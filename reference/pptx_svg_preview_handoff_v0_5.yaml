@@ -1,0 +1,401 @@
+specification:
+  id: pptx-svg-preview
+  version: "0.5-handoff"
+  date: "2026-12-14"
+  language: ja
+  status: draft
+  purpose: >-
+    Workモードの新規チャットでPPTX静的プレビューエンジンの仕様検討と
+    Lean 4形式検証を継続するための引き継ぎ文書。
+  decision_labels:
+    agreed: 会話で合意した方針
+    proposed: 提案したが最終確定していない方針
+    open: 未決事項
+    excluded: 対象外
+  caveat: >-
+    このファイルは過去の設計対話を集約した仕様案であり、Leanによる証明、
+    Rustコードの実装検証、OOXML互換性試験はまだ実施していない。
+
+project:
+  name: PPTX Browser Static Preview Engine
+  primary_goal:
+    status: agreed
+    description: >-
+      公開可能なPPTXをダウンロード前にブラウザ内で軽量かつ拡大縮小に強く
+      静的プレビューする。編集・バックエンド変換は行わない。
+  secondary_goal:
+    status: proposed
+    description: 将来の形式拡張やSVG書き出しを妨げない内部構成。
+  excluded_features:
+    status: excluded
+    items:
+      - PPTX編集
+      - アニメーション再生
+      - 画面遷移エフェクト再生
+      - 動画・音声再生
+      - PowerPointとのピクセル完全一致
+      - サーバーサイドでの変換
+      - Rustの学習コース・演習教材
+  viewer_features:
+    status: agreed
+    items:
+      - スライド切替
+      - 全画面表示
+      - 拡大縮小
+      - 表示対象の遅延生成
+
+architecture:
+  status: agreed
+  pipeline:
+    - PPTX ZIP/OOXML
+    - Rust OOXML package parser
+    - Rust presentation/layout resolver
+    - renderer-neutral display list / IR
+    - Rust SVG generator
+    - TypeScript viewer
+    - Browser SVG rendering
+  responsibilities:
+    rust_core:
+      - ZIPとパーツ/Relationshipの解決
+      - OOXML解析と構造モデル生成
+      - Theme/Master/Layoutの解決
+      - 描画順序、幾何変換、描画用IR生成
+      - SVG生成
+    rust_wasm:
+      - Rustコアのブラウザ向け公開API
+      - 画像等のリソース取得API
+    typescript_core:
+      - WASM初期化・ジョブキュー・Viewer制御
+      - スライド遷移・全画面・拡大縮小
+      - Blob URL・SVG表示・キャッシュ・先読みの管理
+    wrappers:
+      status: proposed
+      description: Vue/React薄いラッパーは将来追加可能。UIコアはフレームワーク非依存。
+  distribution:
+    status: agreed
+    formats:
+      - ESM: dist/esm/index.js + dist/esm/office_preview.wasm
+      - IIFE: dist/browser/office-preview.min.js + dist/browser/office_preview.wasm
+      - TypeScript types: dist/types/index.d.ts
+    notes:
+      - 利用側にRustツールチェーンやnpmは必須としない（IIFE版）。
+      - WASMのURL解決に設定上書き手段を設ける。
+      - HTTP(S)配信を基本としfile://動作を前提としない。
+  rendering:
+    philosophy:
+      status: agreed
+      name: SVG-first Rendering
+      description: >-
+        可能な限りSVGのネイティブ要素に変換する。
+        テキストはtext/tspanとして文字列を維持し、図形はベクター要素、
+        写真等はimageで元バイナリへの参照を用いる。
+    mapping:
+      text: SVG text/tspan
+      shapes: SVG rect/ellipse/path 等
+      group: SVG g/transform
+      image: SVG image + external resource (preview)
+      table: SVG shapes + text
+      charts: SVG primitives where supported
+      smartart: キャッシュ済み展開図形があれば優先的に利用
+    resource_embedding:
+      preview: 画像バイナリとSVGを分離しBlob URLなどで参照・共有
+      standalone_export:
+        status: proposed
+        description: 必要なら画像埋込SVGを別モードで出力
+    fidelity:
+      status: agreed
+      description: >-
+        フォント差異、文字幅、改行位置等の表示差異を許容。
+        SVG textの折返しはブラウザ任せで自動には行われないため別途設計が必要。
+    coordinate_model:
+      status: proposed
+      emu_per_css_px: 9525
+      note: 96 CSS px/inchを採用した場合の換算。
+
+state_models:
+  status: agreed
+  layers:
+    document:
+      states: [idle, loading, ready, failed, disposed]
+      ready_meaning: 文書解析が完了しスライド生成要求が可能。全SVG生成済みではない。
+      design:
+        - Documentは基本的に1回読み込み、再読込時は新規インスタンス。
+        - disposedからの復帰を認めない。
+        - 複数Documentは保持できる。
+    slide:
+      states: [not_generated, queued, generating, ready, failed]
+      design:
+        - 各Slideの生成状態をDocumentの状態と分離。
+        - キャッシュ退避後はnot_generatedへ戻せる。
+        - キュー上のqueuedを明示する。
+    resource:
+      states: [created, active, released]
+      design:
+        - Documentがバイナリを所有する。
+        - ViewerがBlob URLとその参照・失効を管理する。
+        - 複数スライドで共有できる。
+  note: >-
+    Document/Slide/Resourceの三層はモデルの責務分割であり、
+    キュー・Activity Manager・Viewerの状態も別途存在する。
+
+scheduler:
+  status: agreed
+  concurrency:
+    initial_max_running_jobs: 1
+    scope: engine-wide
+    processing_scope:
+      status: proposed
+      description: 初期段階ではPPTX解析とSVG生成を同じワークキューで直列化。
+    future:
+      status: proposed
+      description: メモリ予算を確立した後、Document単位の並列実行を検討。
+  queue:
+    type: priority
+    deduplication: 同じDocument・Slide・世代の重複要求を統合
+    ordering:
+      - 明示的な現在スライド表示要求
+      - アクティブDocumentの先読み
+      - 非アクティブDocumentの先読み（原則新規投入停止）
+    same_class_factors:
+      - Viewerの操作対象状態
+      - タブのvisibilityState
+      - ViewerのIntersectionObserver可視性
+      - 現在位置との距離
+      - 受付順
+    status: proposed
+    notes:
+      - アクティブ度はTypeScript Viewer / Activity Managerが評価する。
+      - 優先度は表示位置やアクティブ状態の変化で再計算する。
+      - 表示ジョブの公平性・先読みの飢餓対策は未確定。
+  cancellation:
+    agreed_principles:
+      - 不要なqueuedジョブは取り消す。
+      - runningジョブは原則協調的キャンセル。
+      - cancel_requestedとcancelledを区別する。
+      - Worker強制終了は原則最終手段。
+      - 古いジョブの完了が新しい表示を上書きしないよう世代照合する。
+      - 再要求時は既存の有効ジョブ・結果を可能な範囲で再利用する。
+    open_details:
+      - 協調的キャンセルのチェックポイントと粒度
+      - 単一Workerの同期WASM実行中の取消通知方式
+      - cancel_requestedジョブの再要求・再利用可否
+      - Document破棄時の停止確認と後始末の順序
+      - Worker異常終了時のDocument再ロードと復旧方法
+
+prefetch:
+  status: agreed
+  purpose: 将来のスライド表示の待ち時間を短縮するため生成を前倒しする。
+  independent_from_cache: true
+  initial_radius: 2
+  candidates: "{j | 0 <= j < N and 0 < |j-i| <= r}"
+  rules:
+    - 先読みは明示的な表示要求より低優先度。
+    - キャッシュヒット済み・既存生成ジョブがある場合は重複登録しない。
+    - スライド移動時に候補と優先度を再計算する。
+    - 非アクティブDocumentの新規先読みは原則停止。
+    - メモリ不足や負荷時は省略・延期を許容。
+    - 候補すべての生成や保持は保証しない。
+  excluded_assumption: 先読み候補集合とキャッシュ保持集合が一致するという制約
+
+cache:
+  status: agreed_goal_open_policy
+  independent_from_prefetch: true
+  goal:
+    id: CACHE-GOAL-001
+    status: agreed
+    primary: 利用者がスライドを再表示する際の待ち時間を短縮する。
+    incidental_effect: SVG再生成回数・CPU使用量の削減は副次的な作用であり最適化の独立目的ではない。
+  principles:
+    - キャッシュは描画結果の再利用による応答性向上のための最適化。
+    - キャッシュ有無で描画結果の意味を変えない。
+    - キャッシュミスでも正しく生成・表示できる。
+    - 先読み結果も表示結果もキャッシュ候補になり得る。
+    - キャッシュの退避はViewerが表示中のDOM/リソースを無効化しない。
+    - 安全性・メモリ予算を表示応答性より優先する。
+    - 先読み範囲外のスライドをキャッシュに保持してよい。
+  candidate_algorithm:
+    status: open
+    options:
+      - LRU
+      - navigation-history aware
+      - position-aware
+      - cost-aware (ただし計算効率自体を目的にしない)
+  capacity:
+    status: open
+    max_slides_per_document: null
+    max_bytes_per_document: null
+    max_bytes_engine: null
+    note: ±2枚はPrefetch半径でありCache枚数制約ではない。
+  admission:
+    status: open
+    question: >-
+      先読み結果を格納するために既存キャッシュを退避するか、
+      メモリ余裕がある場合のみ格納するか。主目的を基準に評価する。
+  semantics:
+    status: agreed
+    note: キャッシュからの退避と画面に表示中のSVG破棄は別操作。
+
+safety:
+  status: defined_not_proved
+  goal: >-
+    メモリ安全、リソース消費の有界性、ライフサイクル整合性、
+    データ整合性、エラー局所化の5性質を個別に規定する。
+  properties:
+    memory_safety:
+      ids: [MS-01, MS-02, MS-03, MS-04]
+      requirements:
+        - Use-after-freeを生じさせない。
+        - 境界外アクセスを生じさせない。
+        - 二重解放を生じさせない。
+        - Rust/WASM/JS境界で無効な参照を公開しない。
+      constraints:
+        - Rustコアは原則Safe Rust。
+        - unsafe利用時は安全性契約と監査を必要とする。
+    resource_boundedness:
+      ids: [RB-01, RB-02, RB-03, RB-04, RB-05, RB-06]
+      requirements:
+        - PPTX入力サイズ制限
+        - ZIP個別/総展開量制限
+        - XML深さ・ノード数・文字列長制限
+        - 描画要素数・SVG出力サイズ制限
+        - 画像・キャッシュ容量制限
+        - サイズ演算のオーバーフロー防止
+      note: >-
+        管理対象予算とブラウザ総メモリは異なる。
+        予算を計測しないアロケーションも別途評価が必要。
+    lifecycle_correctness:
+      ids: [LC-01, LC-02, LC-03, LC-04, LC-05]
+      requirements:
+        - 有効なリソースのみ使用する。
+        - 解放後再利用しない。
+        - 重複解放しない。
+        - Viewer破棄時に所有する参照・Blob URL等を解放する。
+        - 共有参照を持つスライド間で早期失効しない。
+    integrity:
+      ids: [IN-01, IN-02, IN-03, IN-04, IN-05]
+      requirements:
+        - 内部リソース参照は解決可能。
+        - 描画順序を保持する。
+        - 座標変換は有限・有効な値を出力する。
+        - SVGは許可要素/属性/URLに限定する。
+        - 未完成SVGを成功として公開しない。
+    error_containment:
+      ids: [EC-01, EC-02, EC-03, EC-04, EC-05]
+      requirements:
+        - 不正入力を成功扱いしない。
+        - 未対応要素は規定された警告・代替表示を用いる。
+        - スライドの失敗が他の完成済みスライドを破壊しない。
+        - 上限超過を定義済みエラーへ変換する。
+        - 失敗・キャンセル時に未完成の結果を公開しない。
+  operational_invariants:
+    - "running_job_count <= 1"
+    - 破棄済みDocumentから新規生成しない。
+    - 古いDocument ID/ジョブ世代の結果は公開しない。
+    - 参照中のBlob URLを失効させない。
+    - 先読みとキャッシュは相互の集合一致を要求しない。
+  proof_caveat: >-
+    Leanモデル上の証明は、実際のRust/WASM/依存ライブラリ/ブラウザの
+    メモリ安全を自動的に証明するものではない。
+
+formal_verification:
+  language: Lean 4
+  status: planned_not_executed
+  method:
+    - モデルを帰納型・構造体・遷移関数・不変条件として定義する。
+    - 初期状態の安全性を証明する。
+    - 1ステップ遷移が安全性を保存することを証明する。
+    - 任意の有限な操作列について帰納的に安全性保存を証明する。
+    - OOXML→IR→SVGの幾何・参照整合性を段階的に証明する。
+    - Rust実装との適合性を別途テスト・Fuzzingで検証する。
+  intended_properties:
+    - Resource Boundedness
+    - Lifecycle Correctness
+    - Error Containment
+    - Memory Safetyの抽象モデル
+    - Integrity
+    - rendering transform composition correctness
+    - cache/prefetch independence
+    - result rejection after disposal/cancellation
+  expected_first_models:
+    - Document / Slide / Resource state transitions
+    - Priority queue and single running job
+    - Cancellation and stale-result rejection
+    - Cache ownership and memory budgets
+  verification_rules:
+    - 未検証コードを証明済みと呼ばない。
+    - sorryや未承認公理を残して証明完了としない。
+    - Leanバージョンと依存関係を固定する。
+    - 実行時に検証できた定理と未検証の主張を区別する。
+
+unresolved:
+  critical:
+    - id: OPEN-001
+      topic: メモリ予算
+      details: 入力ZIP・展開・XML・IR・SVG・画像・DOM・キャッシュの計測対象と各上限、全体予算配分。
+    - id: OPEN-002
+      topic: キャッシュ退避・採用ポリシー
+      details: 表示待ち時間の短縮を主目的としてLRU等を評価し、先読み生成結果も含む採用基準を決める。
+    - id: OPEN-003
+      topic: キャンセルの具体的実行方式
+      details: Worker/WASMの協調的中断単位、再要求、破棄順序、異常終了復旧。
+    - id: OPEN-004
+      topic: DocumentとJobの正確な状態遷移
+      details: load/parse/render/disposeの競合、QueueとDocumentの関係、失敗時の原子性。
+  important:
+    - id: OPEN-005
+      topic: 表示ジョブ間の公平性
+      details: 複数Documentの明示表示要求が競合したときの優先順と飢餓防止。
+    - id: OPEN-006
+      topic: アクティブ判定
+      details: 同時可視Viewer、複数Viewerで同じDocument表示の扱い。初期は1 Document=1表示位置案。
+    - id: OPEN-007
+      topic: エラー・部分成功の粒度
+      details: 要素/グループ/スライド/文書単位の失敗条件と警告・代替表示。
+    - id: OPEN-008
+      topic: OOXML描画対応範囲
+      details: テキスト折返し、表、グラフ、SmartArt、特殊効果、画像形式ごとの扱い。
+    - id: OPEN-009
+      topic: 数値精度・フォント処理
+      details: パス座標丸め、行分割、フォント置換、テキスト計測。
+    - id: OPEN-010
+      topic: 性能指標
+      details: 初回表示時間、再表示時間、キャッシュヒット、メモリピーク、拡大縮小性能の評価基準。
+    - id: OPEN-011
+      topic: 並列実行の拡張契約
+      details: 将来のDocument単位並列化を可能にする予算分配とスケジューラの条件。
+
+known_risks_and_counterexamples:
+  - id: CT-01
+    description: アクティブ文書の先読みが他文書の明示表示を遅延させる。
+  - id: CT-02
+    description: 古い先読みジョブ完了後に不要なSVGが保持され、予算を超過する。
+  - id: CT-03
+    description: SVGキャッシュ枚数だけでは画像・DOM等の実メモリを制約できない。
+  - id: CT-04
+    description: 共有画像のBlob URLを早期失効させると別スライドが壊れる。
+  - id: CT-05
+    description: 優先度制御により非アクティブジョブが飢餓する可能性。
+  - id: CT-06
+    description: キャンセル要求直後に同じスライドの再要求が来る。
+  - id: CT-07
+    description: 同一Documentの複数Viewerは単一の現在位置や容量計算と衝突する。
+  - id: CT-08
+    description: 複数PPTXの解析を別実行すると1ジョブ制限でもメモリが膨らむ。
+  - id: CT-09
+    description: SVG形式として有効でもテキストレイアウトが環境依存でずれる。
+  - id: CT-10
+    description: キャッシュからの退避とViewer表示中リソースの寿命が混同される。
+
+next_work:
+  intent: >-
+    まず未決事項と既存方針の矛盾をレビューし、質問を最小限にして
+    仕様を具体化したのち、Lean 4モデルと定理の実行可能な初版を作成する。
+  priority:
+    - キャッシュ目的と実際の操作パターンから退避・採用規則を決める。
+    - メモリ予算の対象・制限超過の振る舞いを決める。
+    - Job/Document/Resourceの詳細遷移とキャンセルを定義する。
+    - Lean 4による安全性保存定理と反例検討。
+  handoff_instruction: >-
+    このYAMLのagreedを基本方針として尊重し、open項目は未決として扱う。
+    提案を決定済みに格上げせず、矛盾・反例があれば明示する。
+    Rust学習教材ではなくPPTXプレビューエンジンの技術設計として進める。
