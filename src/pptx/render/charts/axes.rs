@@ -1,0 +1,256 @@
+use super::*;
+
+#[derive(Clone, Copy, Default)]
+pub(super) struct Scale {
+    low: f64,
+    high: f64,
+    min: Option<f64>,
+    max: Option<f64>,
+    major: Option<f64>,
+    percent: bool,
+    reverse: bool,
+    used: bool,
+}
+
+fn number_at(n: N, tag: &str) -> Result<Option<f64>> {
+    child(n, tag)
+        .map(|v| {
+            attr(v, "val")
+                .parse::<f64>()
+                .ok()
+                .filter(|v| v.is_finite() && v.abs() < 1e100)
+                .ok_or(BROKEN)
+        })
+        .transpose()
+}
+
+impl Scale {
+    fn parse(n: N) -> Result<Self> {
+        let scaling = child(n, "scaling").ok_or(BROKEN)?;
+        let min = number_at(scaling, "min")?;
+        let max = number_at(scaling, "max")?;
+        let major = number_at(n, "majorUnit")?;
+        if min.zip(max).is_some_and(|(a, b)| a >= b) || major.is_some_and(|v| v <= 0.) {
+            return Err(BROKEN);
+        }
+        let format = child(n, "numFmt")
+            .map(|v| attr(v, "formatCode"))
+            .unwrap_or("");
+        let percent = format.ends_with('%')
+            && format
+                .trim_end_matches('%')
+                .chars()
+                .all(|c| matches!(c, '0' | '#' | '.' | ','));
+        if format.contains('%') && !percent {
+            return Err(BAD);
+        }
+        let reverse = child(scaling, "orientation").is_some_and(|v| attr(v, "val") == "maxMin");
+        Ok(Self {
+            min,
+            max,
+            major,
+            percent,
+            reverse,
+            ..Self::default()
+        })
+    }
+    pub fn add(&mut self, v: f64, include_zero: bool) -> Result<()> {
+        // Until clipping is supported, never draw a point outside its plot.
+        if self.min.is_some_and(|a| v < a) || self.max.is_some_and(|b| v > b) {
+            return Err(BAD);
+        }
+        if !self.used {
+            self.low = v;
+            self.high = v;
+            self.used = true
+        }
+        self.low = self.low.min(v);
+        self.high = self.high.max(v);
+        if include_zero {
+            self.low = self.low.min(0.);
+            self.high = self.high.max(0.);
+        }
+        if let Some(a) = self.min {
+            self.low = a
+        }
+        if let Some(b) = self.max {
+            self.high = b
+        }
+        Ok(())
+    }
+    pub fn fraction(&self, v: f64) -> f64 {
+        let span = self.high - self.low;
+        let f = if span > 0. {
+            (v.clamp(self.low, self.high) - self.low) / span
+        } else {
+            0.5
+        };
+        if self.reverse {
+            1. - f
+        } else {
+            f
+        }
+    }
+    pub fn ticks(&self) -> Result<Vec<(f64, String)>> {
+        let span = self.high - self.low;
+        let step = self.major.unwrap_or(span / 4.);
+        let n = if span == 0. {
+            0
+        } else if let Some(major) = self.major {
+            let count = span / major;
+            if count > 12. {
+                return Err(BAD);
+            }
+            (count + 1e-9).floor() as usize
+        } else {
+            4
+        };
+        let mut ticks = Vec::new();
+        for i in 0..=n {
+            let v = self.low + i as f64 * step;
+            let label = if self.percent {
+                format!("{}%", tick(100. * v))
+            } else {
+                tick(v)
+            };
+            if ticks.iter().any(|(_, s)| s == &label) {
+                return Err(BAD);
+            }
+            ticks.push((self.fraction(v), label));
+        }
+        Ok(ticks)
+    }
+}
+
+#[derive(Default)]
+pub(super) struct Axes<'a> {
+    defs: BTreeMap<&'a str, N<'a>>,
+    pub y: [Scale; 2],
+    pub x: Scale,
+    pub dual: bool,
+}
+
+impl<'a> Axes<'a> {
+    pub fn parse(plot: N<'a>) -> Result<Self> {
+        let mut axes = Self::default();
+        let mut sides = [false; 3];
+        for n in plot
+            .children()
+            .filter(|n| matches!(n.tag_name().name(), "catAx" | "dateAx" | "valAx"))
+        {
+            let id = attr(child(n, "axId").ok_or(BROKEN)?, "val");
+            if id.is_empty() || axes.defs.insert(id, n).is_some() {
+                return Err(BROKEN);
+            }
+            if axes.defs.len() > 4 {
+                return Err(BAD);
+            }
+            if !n.has_tag_name("valAx") {
+                continue;
+            }
+            let pos = attr(child(n, "axPos").ok_or(BROKEN)?, "val");
+            let side = match pos {
+                "l" => 0,
+                "r" => 1,
+                "b" | "t" => 2,
+                _ => return Err(BAD),
+            };
+            if sides[side] {
+                return Err(BAD);
+            }
+            sides[side] = true;
+            let scale = Scale::parse(n)?;
+            if side == 2 {
+                axes.x = scale
+            } else {
+                axes.y[side] = scale
+            }
+        }
+        axes.dual = sides[0] && sides[1];
+        if sides[1] && !sides[0] {
+            axes.y.swap(0, 1)
+        }
+        Ok(axes)
+    }
+
+    pub fn bind(&self, chart: N, horizontal: bool) -> Result<usize> {
+        let ids: Vec<_> = chart
+            .children()
+            .filter(|n| n.has_tag_name("axId"))
+            .map(|n| attr(n, "val"))
+            .collect();
+        if ids.is_empty() && self.defs.is_empty() && chart.has_tag_name("pieChart") {
+            return Ok(0);
+        }
+        if ids.len() != 2 || ids[0] == ids[1] {
+            return Err(BROKEN);
+        }
+        let scatter = chart.has_tag_name("scatterChart");
+        let mut value = None;
+        let mut bottom = false;
+        for (i, id) in ids.iter().enumerate() {
+            let axis = *self.defs.get(id).ok_or(BROKEN)?;
+            if let Some(cross) = child(axis, "crossAx") {
+                if attr(cross, "val") != ids[1 - i] {
+                    return Err(BROKEN);
+                }
+            }
+            if !axis.has_tag_name("valAx") {
+                if child(axis, "scaling")
+                    .and_then(|v| child(v, "orientation"))
+                    .is_some_and(|n| attr(n, "val") == "maxMin")
+                {
+                    return Err(BAD);
+                }
+                continue;
+            }
+            let pos = attr(child(axis, "axPos").ok_or(BROKEN)?, "val");
+            if matches!(pos, "b" | "t") {
+                bottom = true;
+                if horizontal {
+                    if self.dual || self.x.reverse || self.x.min.is_some() || self.x.max.is_some() {
+                        return Err(BAD);
+                    }
+                    value = Some(0);
+                }
+            } else {
+                if value.is_some() || horizontal {
+                    return Err(BAD);
+                }
+                value = Some(usize::from(self.dual && pos == "r"));
+            }
+        }
+        if bottom != (scatter || horizontal) || (scatter && self.dual) {
+            return Err(BAD);
+        }
+        value.ok_or(BROKEN)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn reversed_percent_axis_and_clip_guard() {
+        let doc=parse("<valAx><scaling><orientation val='maxMin'/><max val='1'/><min val='0.2'/></scaling><majorUnit val='0.2'/><numFmt formatCode='0%'/></valAx>").unwrap();
+        let mut scale = Scale::parse(doc.root_element()).unwrap();
+        scale.add(0.6, true).unwrap();
+        assert!((scale.fraction(0.6) - 0.5).abs() < 1e-10);
+        assert_eq!(scale.fraction(0.), 1.);
+        assert_eq!(scale.ticks().unwrap().last().unwrap().1, "100%");
+        assert_eq!(scale.add(1.1, true), Err(BAD));
+    }
+    #[test]
+    fn reject_invalid_or_excessive_ticks() {
+        for step in ["0", "-1", "NaN", "1e-20"] {
+            let input = format!("<valAx><scaling/><majorUnit val='{step}'/></valAx>");
+            let doc = parse(&input).unwrap();
+            let result = Scale::parse(doc.root_element()).and_then(|mut s| {
+                s.add(1., true)?;
+                s.ticks()
+            });
+            assert!(result.is_err())
+        }
+    }
+}

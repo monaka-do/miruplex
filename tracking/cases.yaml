@@ -1288,3 +1288,19 @@ cases:
     benchmark: {required: false, status: not_required, reason: 描画内容の機能試験, evidence: []}
   history:
   - {from: identified, to: tested, version: '0.8-run07', reason: fbe14c7で再現。Rust単体とChromiumで回帰確認。正式な解決判定は保留}
+- id: CT-39
+  title: 軸定義と参照の同時欠落を正常な面グラフとして公開
+  status: tested
+  target_version: '0.8-run08'
+  targets: [IN-01, IN-05, EC-03, EC-05]
+  fixtures: [T11]
+  resolution:
+    policy: implementation_trial
+    criterion: 軸がない面グラフと不明な第2軸IDはスライド失敗、旧SVGを維持。軸不要の円グラフは引き続き表示
+  verification:
+    lean: {required: true, status: pending, evidence: []}
+    unit_test: {required: true, status: passed, version: '0.8-run08', command: cargo test --locked, evidence: [evidence/phase4-axes.txt]}
+    integration_test: {required: true, status: passed, version: '0.8-run08', command: python tests/charts_browser.py, evidence: [evidence/phase4-axes.txt]}
+    benchmark: {required: false, status: not_required, reason: 欠損時の機能試験, evidence: []}
+  history:
+  - {from: identified, to: tested, version: '0.8-run08', reason: fc7af78で再現し、RustとChromiumで回帰確認。Leanは未実施}

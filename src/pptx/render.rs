@@ -542,13 +542,41 @@ mod regression {
         Ok(scene)
     }
 
+    const REFS: &str = "<axId val='1'/><axId val='2'/>";
+    const Y: &str = "<valAx><axId val='2'/><scaling/><axPos val='l'/><crossAx val='1'/></valAx>";
+    const CAT: &str = "<catAx><axId val='1'/><crossAx val='2'/></catAx>";
+    const X: &str = "<valAx><axId val='1'/><scaling/><axPos val='b'/><crossAx val='2'/></valAx>";
+
+    #[test]
+    fn ct39_missing_axes_are_not_invented() {
+        let series = "<ser><val><ptCount val='1'/><pt idx='0'><v>1</v></pt></val></ser>";
+        for (refs, defs) in [("", ""), (REFS, CAT), ("", Y)] {
+            assert!(matches!(
+                draw(&format!(
+                    "<plotArea><lineChart>{series}{refs}</lineChart>{defs}</plotArea>"
+                )),
+                Err(BROKEN)
+            ));
+        }
+        assert!(draw(&format!(
+            "<plotArea><pieChart>{series}</pieChart></plotArea>"
+        ))
+        .is_ok());
+        for kind in ["bar3DChart", "pie3DChart"] {
+            assert!(matches!(
+                draw(&format!("<plotArea><{kind}>{series}</{kind}></plotArea>")),
+                Err(BAD)
+            ));
+        }
+    }
+
     #[test]
     fn ct36_line_does_not_take_a_bar_slot() {
         let series = "<ser><val><ptCount val='1'/><pt idx='0'><v>10</v></pt></val></ser>";
         for order in [("lineChart", "barChart"), ("barChart", "lineChart")] {
             let (first, last) = order;
             let scene = draw(&format!(
-                "<plotArea><{first}>{series}</{first}><{last}>{series}</{last}></plotArea>"
+                "<plotArea><{first}>{series}{REFS}</{first}><{last}>{series}{REFS}</{last}>{CAT}{Y}</plotArea>"
             ))
             .unwrap();
             let center = scene
@@ -584,7 +612,7 @@ mod regression {
         };
         let chart = |x, y| {
             format!(
-                "<plotArea><scatterChart>{}{}</scatterChart></plotArea>",
+                "<plotArea><scatterChart>{}{}{REFS}</scatterChart>{X}{Y}</plotArea>",
                 series(2, 2),
                 series(x, y)
             )

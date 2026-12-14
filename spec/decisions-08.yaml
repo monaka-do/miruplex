@@ -48,6 +48,12 @@ rules:
       degraded: すべての内容が揃い、画像解像度低下・装飾省略・完全な代替描画を行った場合。文字や表の内容欠落も失敗
       failure_ui: 再試行と失敗位置の前後へ移動する手段を提供
   OPEN-008:
+    chart_roadmap:
+      status: agreed
+      phase_4: 2Dグラフの安定化
+      phase_4_5: 3D棒グラフ・3D円グラフ
+      later: 3D折れ線・3D面グラフ
+      future_study: 3D曲面・複雑な照明
     approved:
       status: agreed
       initial:

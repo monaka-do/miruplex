@@ -63,9 +63,41 @@ area.add_series("発電出力（MW）", [2, 21, 57, 84, 72, 39, 4])
 chart(Type.AREA, "03    /    SOLAR OUTPUT", "太陽光発電の時間別出力",
       "正午に最大出力 84 MW を記録", area)
 
+dual = CategoryChartData()
+dual.categories = [f"{i}月" for i in range(1, 7)]
+dual.add_series("発電量 MWh", [45, 60, 72, 86, 82, 100])
+dual.add_series("自家消費率", [.80, .50, .64, .55, .7, .75])
+chart(Type.COLUMN_CLUSTERED, "04    /    ENERGY USE", "発電量と自家消費率の推移",
+      "2月の発電量は 60 MWh、自家消費率は 50%", dual)
+
 raw = BytesIO()
 deck.save(raw)
 C = "{http://schemas.openxmlformats.org/drawingml/2006/chart}"
+
+
+def secondary_axis(root, broken):
+    plot = root.find(".//" + C + "plotArea")
+    left = plot.find(C + "valAx")
+    top = deepcopy(plot.find(C + "catAx"))
+    right = deepcopy(left)
+    plot.append(top)
+    plot.append(right)
+    for axis, key, cross, pos in [(top, "901", "902", "t"), (right, "902", "901", "r")]:
+        axis.find(C + "axId").set("val", key)
+        axis.find(C + "crossAx").set("val", cross)
+        axis.find(C + "axPos").set("val", pos)
+        axis.find(C + "crosses").set("val", "max")
+    top.find(C + "delete").set("val", "1")
+    right.remove(right.find(C + "majorGridlines"))
+    right.find(C + "axPos").addnext(xml.Element(C + "numFmt", formatCode="0%", sourceLinked="0"))
+    for axis, maximum, step in [(left, "120", "30"), (right, "1", "0.25")]:
+        scaling = axis.find(C + "scaling")
+        xml.SubElement(scaling, C + "max", val=maximum)
+        xml.SubElement(scaling, C + "min", val="0")
+        xml.SubElement(axis, C + "majorUnit", val=step)
+    refs = plot.find(C + "lineChart").findall(C + "axId")
+    refs[0].set("val", "901")
+    refs[1].set("val", "999" if broken else "902")
 
 
 def fixture(broken=False):
@@ -73,7 +105,7 @@ def fixture(broken=False):
     with ZipFile(raw) as source, ZipFile(buf, "w", ZIP_DEFLATED) as dest:
         for path in source.namelist():
             data = source.read(path)
-            if path == "ppt/charts/chart1.xml":
+            if path in ("ppt/charts/chart1.xml", "ppt/charts/chart4.xml"):
                 root = xml.fromstring(data)
                 bars = root.find(".//" + C + "barChart")
                 line = xml.Element(C + "lineChart")
@@ -82,11 +114,22 @@ def fixture(broken=False):
                 for axis in bars.findall(C + "axId"):
                     line.append(deepcopy(axis))
                 bars.addnext(line)
+                if path.endswith("chart4.xml"):
+                    secondary_axis(root, broken)
                 data = xml.tostring(root)
             if broken and path == "ppt/charts/chart2.xml":
                 root = xml.fromstring(data)
                 point = root.find(".//" + C + "yVal//" + C + "pt")
                 point.getparent().remove(point)
+                data = xml.tostring(root)
+            if broken and path == "ppt/charts/chart3.xml":
+                root = xml.fromstring(data)
+                plot = root.find(".//" + C + "plotArea")
+                for axis in ("catAx", "valAx"):
+                    plot.remove(plot.find(C + axis))
+                area_chart = plot.find(C + "areaChart")
+                for ref in area_chart.findall(C + "axId"):
+                    area_chart.remove(ref)
                 data = xml.tostring(root)
             dest.writestr(path, data)
     return buf.getvalue()
@@ -107,6 +150,14 @@ with sync_playwright() as pw:
         page.evaluate("document.fonts.ready")
         page.screenshot(path=out/(name+".png"), full_page=True)
 
+    if os.getenv("BASELINE08"):
+        load(True)
+        page.locator("#page").fill("3")
+        page.locator("#page").press("Enter")
+        expect(slide).to_have_attribute("data-page", "3")
+        print("CT-39 previous build published area without axes")
+        browser.close()
+        raise SystemExit
     load()
     title = slide.get_by_text("上半期の発電実績と計画")
     styles = [title.get_attribute(a) for a in ("font-size", "fill", "font-weight")]
@@ -138,10 +189,41 @@ with sync_playwright() as pw:
     path = slide.locator('path[fill="#2859D9"]').get_attribute("d")
     assert path.endswith(" Z") and path.count(" L ") == 8
     shot("07-area")
+    page.locator("#next").click()
+    expect(slide).to_have_attribute("data-page", "4")
+    expect(slide).to_contain_text("発電量 MWh（左軸）")
+    expect(slide).to_contain_text("自家消費率（右軸）")
+    expect(slide).to_contain_text("100%")
+    expect(slide).to_contain_text("75%")
+    expect(slide).to_contain_text("120")
+    error = slide.evaluate("""el => {
+        const bars=el.querySelectorAll('rect[fill="#2859D9"]');
+        const dots=el.querySelectorAll('ellipse[fill="#DE5A2B"]');
+        const bottom=+bars[1].getAttribute('y') + +bars[1].getAttribute('height');
+        const top=+Array.from(el.querySelectorAll('text')).find(e=>e.textContent==="120").getAttribute("y") - 18*0.32;
+        const height=bottom-top;
+        if (height<100 || bars.length!==6 || dots.length!==6) throw Error("series");
+        return Math.max(Math.abs(+bars[1].getAttribute('height')/height-0.5),
+            Math.abs((bottom-dots[1].getAttribute('cy'))/height-0.5),
+            Math.abs((bottom-dots[0].getAttribute('cy'))/height-0.8))
+    }""")
+    assert error < 1e-6, error
+    print("OK dual axes 60/120 and 50%/100%, normalized error", error)
+    shot("08-dual")
     load(True)
     previous = slide.locator("svg").element_handle()
     page.locator("#next").click()
     expect(page.locator("#status")).to_contain_text("表示失敗")
     assert previous.evaluate("el=>el===document.querySelector('#slide svg')")
     print("OK area closed, incomplete scatter withheld")
+    page.locator("#page").fill("3")
+    page.locator("#page").press("Enter")
+    expect(page.locator("#status")).to_contain_text("3枚目の表示失敗")
+    assert previous.evaluate("el=>el===document.querySelector('#slide svg')")
+    print("OK CT-39 area with missing axes withheld")
+    page.locator("#page").fill("4")
+    page.locator("#page").press("Enter")
+    expect(page.locator("#status")).to_contain_text("4枚目の表示失敗")
+    assert previous.evaluate("el=>el===document.querySelector('#slide svg')")
+    print("OK missing secondary axis ID withheld")
     browser.close()

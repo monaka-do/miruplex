@@ -1,3 +1,9 @@
+# Miruplex ｜ Phase 4 途中 ｜ run08
+
+基点 fc7af787cba9a8235f323d5e9e8b9306fa18a33d。OPEN-008に段階順を記録。charts/axes.rs に数値軸を分離。共通カテゴリの第2軸を試験実装。[範囲・再現・制限](PHASE4.md)。[Rust 11件、Node.js 2件、Chromium 4本](evidence/phase4-axes.txt)。CT-39はtested、Lean未実施。次はPowerPoint参照画像の入手と比較、軸とラベルの再現性を検証。Phase 4.5の3D棒と円は未着手。
+
+---
+
 # Miruplex ｜ Phase 4 描画回帰 ｜ run07
 
 基点 fbe14c7544cd4b7518ec29cdbc9997468455579e。src/pptx/render.rs と render/charts.rs に文字継承、複合グラフ配置、散布図の系列別検査、系列色と目盛りを実装。[再現手順・画面・残課題](PHASE4.md)と[検査ログ](evidence/phase4-charts.txt)。CT-36〜38はtested。Lean検査の追加は未実施。T11は試験資料の追加のみ。未決の仕様に変更なし。次はPowerPointの参照出力と照合し、軸範囲、凡例とラベル、展開図の欠落を検証する。

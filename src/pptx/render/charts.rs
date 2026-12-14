@@ -1,3 +1,4 @@
+mod axes;
 use super::*;
 const PALETTE: [&str; 6] = [
     "#2455de", "#08a897", "#e68740", "#8456ce", "#c64366", "#4789bb",
@@ -48,15 +49,11 @@ fn nums(n: N) -> Result<Vec<f64>> {
 }
 pub(super) fn draw(scene: &mut Scene, root: N, Box2(x, y, w, h): Box2) -> Result<()> {
     let plot = find(root, "plotArea").ok_or(BROKEN)?;
-    if find(plot, "logBase").is_some()
-        || plot.children().filter(|n| n.has_tag_name("valAx")).count() > 1
-            && find(plot, "scatterChart").is_none()
-    {
+    if find(plot, "logBase").is_some() {
         return Err(BAD);
     }
+    let mut axes = axes::Axes::parse(plot)?;
     let mut sets = Vec::new();
-    let mut hi = 0f64;
-    let mut lo = 0f64;
     let mut labels = Vec::new();
     let mut count = 0;
     let mut total = 0;
@@ -74,6 +71,7 @@ pub(super) fn draw(scene: &mut Scene, root: N, Box2(x, y, w, h): Box2) -> Result
             return Err(BAD);
         }
         let horizontal = child(chart, "barDir").is_some_and(|n| attr(n, "val") == "bar");
+        let side = axes.bind(chart, horizontal)?;
         let series = chart
             .children()
             .filter(|n| n.has_tag_name("ser"))
@@ -108,8 +106,10 @@ pub(super) fn draw(scene: &mut Scene, root: N, Box2(x, y, w, h): Box2) -> Result
                 labels = v;
             }
             for &v in &ys {
-                lo = lo.min(v);
-                hi = hi.max(v)
+                axes.y[side].add(v, true)?;
+            }
+            for &v in &xs {
+                axes.x.add(v, false)?;
             }
             let title = child(s, "tx")
                 .and_then(|t| find(t, "v"))
@@ -126,20 +126,22 @@ pub(super) fn draw(scene: &mut Scene, root: N, Box2(x, y, w, h): Box2) -> Result
             let color = paint
                 .map(|v| scene.color(v, fallback))
                 .unwrap_or_else(|| fallback.into());
-            sets.push((kind, horizontal, ys, xs, title, color));
+            sets.push((kind, horizontal, ys, xs, title, color, side));
         }
     }
     if sets.is_empty() {
         return Err(BROKEN);
     }
     let size = (w / 34.).min(h / 12.).clamp(3., 18.);
-    let (l, t, pw, ph) = (x + size * 3., y + size * 2., w - size * 4., h - size * 4.);
+    let (l, t, pw, ph) = (
+        x + size * 3.,
+        y + size * 2.,
+        w - size * if axes.dual { 7. } else { 4. },
+        h - size * 4.,
+    );
     if pw <= 0. || ph <= 0. {
         return Err(BAD);
     }
-    let span = if hi > lo { hi - lo } else { 1. };
-    let cy = |v: f64| t + ph - (v - lo) / span * ph;
-    let zero = cy(0.);
     let scatter = sets[0].0 == "scatterChart";
     let horizontal = sets[0].1;
     if sets
@@ -148,50 +150,48 @@ pub(super) fn draw(scene: &mut Scene, root: N, Box2(x, y, w, h): Box2) -> Result
     {
         return Err(BAD);
     }
-    let xmin = sets
-        .iter()
-        .flat_map(|s| s.3.iter())
-        .copied()
-        .fold(f64::INFINITY, f64::min);
-    let xmax = sets
-        .iter()
-        .flat_map(|s| s.3.iter())
-        .copied()
-        .fold(f64::NEG_INFINITY, f64::max);
     let ink = "#334766";
     scene.approximate = true;
+    if axes.dual && !(sets.iter().any(|s| s.6 == 0) && sets.iter().any(|s| s.6 == 1)) {
+        return Err(BAD);
+    }
     if sets[0].0 != "pieChart" {
         if horizontal {
-            let axis = l - lo / span * pw;
+            let axis = l + axes.y[0].fraction(0.) * pw;
             scene.push(Item::Line(axis, t, axis, t + ph, ink.into()))?;
         } else {
-            scene.push(Item::Line(l, zero, l + pw, zero, "#b1c3dd".into()))?;
-            let divisions = if hi == lo { 0 } else { 4 };
-            for i in 0..=divisions {
-                let v = lo + (hi - lo) * (i as f64 / 4.);
-                let line_y = cy(v);
-                if (line_y - zero).abs() > 1. {
-                    scene.push(Item::Line(l, line_y, l + pw, line_y, "#e4ebf6".into()))?;
+            for side in 0..=usize::from(axes.dual) {
+                let scale = axes.y[side];
+                let zero = t + ph * (1. - scale.fraction(0.));
+                let color = if axes.dual {
+                    sets.iter().find(|s| s.6 == side).ok_or(BROKEN)?.5.as_str()
+                } else {
+                    ink
+                };
+                if side == 0 {
+                    scene.push(Item::Line(l, zero, l + pw, zero, "#b1c3dd".into()))?;
                 }
-                let label = tick(v);
-                let font = size.min(size * 4.3 / label.len() as f64);
-                scene.push(Item::Label(
-                    x,
-                    line_y + font * 0.32,
-                    font,
-                    ink.into(),
-                    label,
-                    false,
-                ))?;
+                for (fraction, label) in scale.ticks()? {
+                    let line_y = t + ph * (1. - fraction);
+                    if side == 0 && (line_y - zero).abs() > 1. {
+                        scene.push(Item::Line(l, line_y, l + pw, line_y, "#e4ebf6".into()))?;
+                    }
+                    let font = size.min(size * 4.3 / label.len() as f64);
+                    let tx = if side == 0 { x } else { l + pw + size * 0.55 };
+                    scene.push(Item::Label(
+                        tx,
+                        line_y + font * 0.32,
+                        font,
+                        color.into(),
+                        label,
+                        false,
+                    ))?;
+                }
             }
         }
     }
     if scatter {
-        let ticks = if xmin == xmax { 1 } else { 5 };
-        for i in 0..ticks {
-            let fraction = if ticks == 1 { 0.5 } else { i as f64 / 4. };
-            let value = xmin + (xmax - xmin) * fraction;
-            let label = tick(value);
+        for (fraction, label) in axes.x.ticks()? {
             scene.push(Item::Label(
                 l + pw * fraction - size * 0.28 * label.len() as f64,
                 t + ph + size * 1.45,
@@ -204,7 +204,10 @@ pub(super) fn draw(scene: &mut Scene, root: N, Box2(x, y, w, h): Box2) -> Result
     }
     let bars = sets.iter().filter(|s| s.0 == "barChart").count();
     let mut bar_slot = 0;
-    for (j, (kind, _, ys, xs, title, color)) in sets.iter().enumerate() {
+    for (j, (kind, _, ys, xs, title, color, side)) in sets.iter().enumerate() {
+        let scale = axes.y[*side];
+        let cy = |v: f64| t + ph * (1. - scale.fraction(v));
+        let zero = cy(0.);
         let c = color.as_str();
         let slot = bar_slot;
         if *kind == "barChart" {
@@ -215,7 +218,11 @@ pub(super) fn draw(scene: &mut Scene, root: N, Box2(x, y, w, h): Box2) -> Result
             y + size,
             size,
             c.into(),
-            title.to_string(),
+            if axes.dual {
+                format!("{}（{}軸）", title, if *side == 0 { "左" } else { "右" })
+            } else {
+                title.to_string()
+            },
             true,
         ))?;
         if *kind == "pieChart" {
@@ -272,12 +279,7 @@ pub(super) fn draw(scene: &mut Scene, root: N, Box2(x, y, w, h): Box2) -> Result
             let mut u = l + step * (i as f64 + 0.5);
             let z = cy(v);
             if scatter {
-                u = l + pw
-                    * if xmax > xmin {
-                        (xs[i] - xmin) / (xmax - xmin)
-                    } else {
-                        0.5
-                    };
+                u = l + pw * axes.x.fraction(xs[i]);
             }
             if j == 0 && !scatter {
                 let text = labels
@@ -297,8 +299,8 @@ pub(super) fn draw(scene: &mut Scene, root: N, Box2(x, y, w, h): Box2) -> Result
                     let width = step * ratio;
                     let bx = u - step * 0.34 + width * slot as f64;
                     let bar = if horizontal {
-                        let x0 = l - lo / span * pw;
-                        let x1 = l + (v - lo) / span * pw;
+                        let x0 = l + scale.fraction(0.) * pw;
+                        let x1 = l + scale.fraction(v) * pw;
                         Box2(
                             x0.min(x1),
                             t + ph * (1. - (bx - l + width) / pw),
