@@ -1,3 +1,11 @@
+# Miruplex ｜ Phase 3
+
+基点 1c4d228039da8cd3bb38fe3431c26c5452799011。[解析範囲・制限・試験手順](PHASE3.md)。RustでZIPとXMLの制限、スライド索引と遅延解析を実装。TypeScript Workerと解析画面を接続した。検査ログは evidence/phase3.txt。CT-06 の解析画面の回帰確認を追記。製品の統合取消試験とは区別し状態は変更しない。
+
+次はPhase 4の描画IR、スタイル継承、SVG生成、内容検証。解析結果の確認だけでは表示成功にしない。後続記録は各時点の内容。
+
+---
+
 # v0.8 ｜ Phase 2.1〜2.3
 
 基点 18722c43956c9b509ace8a2b32ccd35f438a8f63。[検証範囲と次の作業](formal/Phase23.md)。Allocations、Protocol、ProtocolTests、統合台帳、比較器と台帳を更新。CT-33〜35を登録。実装コードは未変更。

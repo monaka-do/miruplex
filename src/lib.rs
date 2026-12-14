@@ -1,5 +1,62 @@
-//! Phase 0 の接続確認専用。製品 API は未定義。
+#![deny(unsafe_code)]
+mod package;
+mod pptx;
+use serde_json::{json, Value};
+use std::cell::RefCell;
+
+#[derive(Default)]
+struct State {
+    input: Vec<u8>,
+    deck: Option<pptx::Deck>,
+    output: Vec<u8>,
+}
+thread_local! {static STATE:RefCell<State>=RefCell::new(State::default());}
+
+// Single Worker ABI. JS may only write the newly allocated slice before open.
+// Output is read synchronously and copied before any further mutation.
+#[allow(unsafe_code)]
 #[no_mangle]
 pub extern "C" fn miruplex_probe(value: u32) -> u32 {
     value.wrapping_add(1)
+}
+
+#[allow(unsafe_code)]
+#[no_mangle]
+pub extern "C" fn input_buffer(len: usize) -> *mut u8 {
+    STATE.with_borrow_mut(|s| {
+        *s = State::default();
+        if len == 0 || len > package::INPUT || s.input.try_reserve_exact(len).is_err() {
+            return std::ptr::null_mut();
+        }
+        s.input.resize(len, 0);
+        s.input.as_mut_ptr()
+    })
+}
+fn reply(f: impl FnOnce(&mut State) -> package::Result<Value>) -> usize {
+    STATE.with_borrow_mut(|s| {
+        let result = f(s).unwrap_or_else(|error| json!({"error":error}));
+        s.output = result.to_string().into_bytes();
+        s.output.len()
+    })
+}
+#[allow(unsafe_code)]
+#[no_mangle]
+pub extern "C" fn open_deck() -> usize {
+    reply(|s| {
+        s.deck = None;
+        let deck = pptx::Deck::open(std::mem::take(&mut s.input))?;
+        let info = deck.info();
+        s.deck = Some(deck);
+        Ok(info)
+    })
+}
+#[allow(unsafe_code)]
+#[no_mangle]
+pub extern "C" fn inspect_slide(index: usize) -> usize {
+    reply(|s| s.deck.as_mut().ok_or("NoDocument")?.inspect(index))
+}
+#[allow(unsafe_code)]
+#[no_mangle]
+pub extern "C" fn output_buffer() -> *const u8 {
+    STATE.with_borrow(|s| s.output.as_ptr())
 }

@@ -1,0 +1,81 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+added 1 package in 562ms
+   Compiling crc32fast v1.5.6
+   Compiling serde_core v1.0.230
+   Compiling cfg-if v1.0.5
+   Compiling simd-adler32 v0.3.10
+   Compiling adler2 v2.0.1
+   Compiling serde v1.0.230
+   Compiling serde_json v1.0.140
+   Compiling memchr v2.8.4
+   Compiling ryu v1.0.23
+   Compiling itoa v1.0.19
+   Compiling byteorder v1.5.1
+   Compiling miniz_oxide v0.9.1
+   Compiling roxmltree v0.20.0
+   Compiling xmlparser v0.13.6
+   Compiling flate2 v1.1.11
+   Compiling zip v0.6.6
+   Compiling miruplex v0.0.0 (<clean-build>)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 4.42s
+     Running unittests src/lib.rs (target/debug/deps/miruplex-6130416935b8469d)
+
+running 5 tests
+test package::tests::paths ... ok
+test package::zip_limits::duplicate_rejected ... ok
+test package::zip_limits::cumulative_keeps_repeated_reads ... ok
+test package::zip_limits::declared_size_bounds ... ok
+test package::tests::xml_limits ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> build
+> cargo build --locked --release --target wasm32-unknown-unknown --target-dir target && tsc && node tools/package.mjs
+
+   Compiling serde_core v1.0.230
+   Compiling crc32fast v1.5.6
+   Compiling cfg-if v1.0.5
+   Compiling simd-adler32 v0.3.10
+   Compiling adler2 v2.0.1
+   Compiling serde v1.0.230
+   Compiling serde_json v1.0.140
+   Compiling itoa v1.0.19
+   Compiling memchr v2.8.4
+   Compiling ryu v1.0.23
+   Compiling byteorder v1.5.1
+   Compiling miniz_oxide v0.9.1
+   Compiling roxmltree v0.20.0
+   Compiling xmlparser v0.13.6
+   Compiling flate2 v1.1.11
+   Compiling zip v0.6.6
+   Compiling miruplex v0.0.0 (<clean-build>)
+    Finished `release` profile [optimized] target(s) in 3.87s
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> test
+> node --test tests/build.test.mjs
+
+✔ 配布用 WASM が単独で起動し、整数を受け渡せる (13.492905ms)
+✔ WASM rejects oversized input before allocation and invalid slide access (4.972673ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 115.443709
+Chromium 138.0.7204.0 接続成功　41 → 42
+接続失敗　Error: HTTP 404
+OK text + picture + table + chart 14439 bytes expanded, image 1441130
+OK Chromium 138.0.7204.0 python-pptx, EMU, layout, circular navigation
+OK CT-06: latest request only
+OK stored ZIP and reversed slide order
+OK lazy slide error and recovery
+OK missing image/chart: slide failure isolated
+OK invalid packages, no external request, file replacement
+OK: 10 specs, 35 cases indexed, 6 navigation + 6 cache examples
+Traceability OK {'identified': 10, 'proved': 23, 'specified': 2}

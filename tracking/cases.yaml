@@ -185,6 +185,10 @@ cases:
   - {from: specified, to: modeled, version: '0.8', reason: Phase 1 の抽象モデルと実行例を検査。全検証は未完了}
   - {from: modeled, to: proved, version: '0.8', reason: Phase 2 で proof_scope 内のみに限定してLean検査と公理確認を実施}
 - id: CT-06
+  phase3_probe:
+    scope: 解析画面でA→B→Aを同一タスクから送信し、最後の応答だけを反映。実行中の協調取消は対象外
+    evidence: evidence/phase3.txt
+    command: python tests/pptx_browser.py
   title: キャンセル要求直後に同じスライドの再要求が来る。
   status: proved
   model: formal/Traces.lean
