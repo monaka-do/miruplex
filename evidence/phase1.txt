@@ -1,0 +1,30 @@
+Lean (version 4.19.0, x86_64-unknown-linux-gnu, commit 6caaee842e94, Release)
+Navigation
+'Miruplex.inverse' depends on axioms: [propext, Quot.sound]
+'Miruplex.empty' depends on axioms: [propext]
+'Miruplex.symmetric' depends on axioms: [propext]
+'Miruplex.membership' depends on axioms: [propext, Quot.sound]
+'Miruplex.unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Miruplex.count' depends on axioms: [propext, Classical.choice, Quot.sound]
+OK 5 guards
+Cache
+[47]
+[49, 51, 47]
+'Miruplex.newest' depends on axioms: [propext, Quot.sound]
+'Miruplex.rejected' depends on axioms: [propext, Quot.sound]
+'Miruplex.inactiveFirst' depends on axioms: [propext]
+OK 10 guards
+Resources
+'Miruplex.internal' does not depend on any axioms
+'Miruplex.growthCharge' depends on axioms: [propext]
+'Miruplex.staleLease' depends on axioms: [propext]
+OK 9 guards
+Engine
+'Miruplex.cancelHolds' depends on axioms: [propext]
+OK 0 guards
+Traces
+(false, 60, [1], 40)
+(40, 30, [1], 0)
+(60, 100, 60, 40)
+(12, true)
+OK 41 guards

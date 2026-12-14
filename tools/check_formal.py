@@ -1,0 +1,29 @@
+"""Check the v0.8 model in a fresh directory with the pinned Lean toolchain."""
+from pathlib import Path
+from tempfile import TemporaryDirectory
+import os, re, subprocess
+
+root = Path(__file__).resolve().parents[1] / "formal"
+version = (root / "lean-toolchain").read_text().strip().split(":v")[1]
+actual = subprocess.check_output(["lean", "--version"], cwd=root, text=True)
+if f"version {version}," not in actual:
+    raise SystemExit(actual)
+print(actual.strip())
+with TemporaryDirectory() as out:
+    for name in ("Navigation", "Cache", "Resources", "Engine", "Traces"):
+        source = root / (name + ".lean")
+        cmd = ["lean", "-DwarningAsError=true", "-o", str(Path(out) / (name + ".olean")), source.name]
+        result = subprocess.run(cmd, cwd=root, env=dict(os.environ, LEAN_PATH=out),
+                                text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+        print(name, result.stdout, sep="\n", end="")
+        result.check_returncode()
+        for row in result.stdout.splitlines():
+            if "depends on axioms:" in row:
+                names = re.search(r"\[(.*)\]", row).group(1).split(", ")
+                if set(names) - {"propext", "Classical.choice", "Quot.sound"}:
+                    raise SystemExit("Unexpected axiom: " + row)
+        src = source.read_text()
+        for theorem in re.findall(r"^theorem (\w+)", src, re.M):
+            if "#print axioms " + theorem not in src or "." + theorem + "'" not in result.stdout:
+                raise SystemExit("Missing audit: " + theorem)
+        print("OK", src.count("#guard "), "guards")

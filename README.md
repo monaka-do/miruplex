@@ -1,5 +1,7 @@
 # Miruplex
 
+現在の進捗は [HANDOFF.md](HANDOFF.md) と [Lean 4 制御モデル](formal/README.md) を参照してください。
+
 ## 最小ビルドと起動確認
 
 Node.js 22 以降（npm 同梱）と rustup を用意し、リポジトリ直下で実行します。初回は Rust 1.85.1 と wasm32-unknown-unknown が自動取得されます。起動用のローカルサーバーには Python 3.9 以降（コマンド名 python）を使用します。

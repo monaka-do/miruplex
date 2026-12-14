@@ -32,7 +32,10 @@ cases:
   target_version: '0.8'
 - id: CT-02
   title: 古い先読みジョブ完了後に不要なSVGが保持され、予算を超過する。
-  status: specified
+  status: modeled
+  model: formal/Traces.lean
+  assumptions: 旧Worker先読み60、停止精算後に新文書の要求80
+  model_run: {version: '0.8', command: python tools/check_formal.py, evidence: evidence/phase1.txt, scope: Phase 1 実行例のみ}
   targets:
   - JOB-02
   - MEM-INV-001
@@ -60,6 +63,8 @@ cases:
       evidence: []
       reason: 本項目は機能の成否で判定し性能閾値を使わない
   target_version: '0.8'
+  history:
+  - {from: specified, to: modeled, version: '0.8', reason: Phase 1 の抽象モデルと実行例を検査。全検証は未完了}
 - id: CT-03
   title: SVGキャッシュ枚数だけでは画像・DOM等の実メモリを制約できない。
   status: identified
@@ -92,7 +97,10 @@ cases:
   target_version: '0.8'
 - id: CT-04
   title: 共有画像のBlob URLを早期失効させると別スライドが壊れる。
-  status: specified
+  status: modeled
+  model: formal/Resources.lean
+  assumptions: 単一画像の共有、Viewer別URL、固有連番
+  model_run: {version: '0.8', command: python tools/check_formal.py, evidence: evidence/phase1.txt, scope: Phase 1 実行例のみ}
   targets:
   - LC-03
   - LC-05
@@ -127,9 +135,13 @@ cases:
     to: specified
     version: '0.8'
     reason: RC2の対策採用。検証は未実施
+  - {from: specified, to: modeled, version: '0.8', reason: Phase 1 の抽象モデルと実行例を検査。全検証は未完了}
 - id: CT-05
   title: 優先度制御により非アクティブジョブが飢餓する可能性。
-  status: specified
+  status: modeled
+  model: formal/Traces.lean
+  assumptions: 実行可能なP0文書3件、処理は終端に達する
+  model_run: {version: '0.8', command: python tools/check_formal.py, evidence: evidence/phase1.txt, scope: Phase 1 実行例のみ}
   targets:
   - JOB-03
   fixtures:
@@ -155,9 +167,14 @@ cases:
       status: pending
       evidence: []
   target_version: '0.8'
+  history:
+  - {from: specified, to: modeled, version: '0.8', reason: Phase 1 の抽象モデルと実行例を検査。全検証は未完了}
 - id: CT-06
   title: キャンセル要求直後に同じスライドの再要求が来る。
-  status: specified
+  status: modeled
+  model: formal/Traces.lean
+  assumptions: 同一文書、単一実行枠、終端で後始末確認
+  model_run: {version: '0.8', command: python tools/check_formal.py, evidence: evidence/phase1.txt, scope: Phase 1 実行例のみ}
   targets:
   - JOB-02
   - JOB-03
@@ -185,6 +202,8 @@ cases:
       evidence: []
       reason: 本項目は機能の成否で判定し性能閾値を使わない
   target_version: '0.8'
+  history:
+  - {from: specified, to: modeled, version: '0.8', reason: Phase 1 の抽象モデルと実行例を検査。全検証は未完了}
 - id: CT-07
   title: 同一Documentの複数Viewerは単一の現在位置や容量計算と衝突する。
   status: specified
@@ -216,7 +235,10 @@ cases:
   target_version: '0.8'
 - id: CT-08
   title: 複数PPTXの解析を別実行すると1ジョブ制限でもメモリが膨らむ。
-  status: specified
+  status: modeled
+  model: formal/Traces.lean
+  assumptions: 3文書の解析、個別予約50、全体100
+  model_run: {version: '0.8', command: python tools/check_formal.py, evidence: evidence/phase1.txt, scope: Phase 1 実行例のみ}
   targets:
   - JOB-01
   - MEM-INV-001
@@ -243,6 +265,8 @@ cases:
       status: pending
       evidence: []
   target_version: '0.8'
+  history:
+  - {from: specified, to: modeled, version: '0.8', reason: Phase 1 の抽象モデルと実行例を検査。全検証は未完了}
 - id: CT-09
   title: SVG形式として有効でもテキストレイアウトが環境依存でずれる。
   status: identified
@@ -275,7 +299,10 @@ cases:
   target_version: '0.8'
 - id: CT-10
   title: キャッシュからの退避とViewer表示中リソースの寿命が混同される。
-  status: specified
+  status: modeled
+  model: formal/Traces.lean
+  assumptions: 表示用参照とテンプレート索引は独立
+  model_run: {version: '0.8', command: python tools/check_formal.py, evidence: evidence/phase1.txt, scope: Phase 1 実行例のみ}
   targets:
   - CACHE-INV-003
   fixtures:
@@ -302,9 +329,14 @@ cases:
       evidence: []
       reason: 本項目は機能の成否で判定し性能閾値を使わない
   target_version: '0.8'
+  history:
+  - {from: specified, to: modeled, version: '0.8', reason: Phase 1 の抽象モデルと実行例を検査。全検証は未完了}
 - id: CT-11
   title: 20中8+8+4に10を追加。4を消してから拒否しない
-  status: specified
+  status: modeled
+  model: formal/Cache.lean
+  assumptions: tests/vectors.yaml の位置50、100枚、容量20、全体予算十分
+  model_run: {version: '0.8', command: python tools/check_formal.py, evidence: evidence/phase1.txt, scope: Phase 1 実行例のみ}
   targets:
   - CACHE-INV-007
   fixtures:
@@ -331,6 +363,8 @@ cases:
       evidence: []
       reason: 本項目は機能の成否で判定し性能閾値を使わない
   target_version: '0.8'
+  history:
+  - {from: specified, to: modeled, version: '0.8', reason: Phase 1 の抽象モデルと実行例を検査。全検証は未完了}
 - id: CT-12
   title: 5枚各4に近傍の19を入れると5枚退避。仕様上許容だが性能評価
   status: identified
@@ -362,7 +396,10 @@ cases:
   target_version: '0.8'
 - id: CT-13
   title: 未表示49と51が1枠を奪い合う。再投入回数を測る
-  status: specified
+  status: modeled
+  model: formal/Traces.lean
+  assumptions: 同一計画IDの間は試行集合を維持、補助上限1
+  model_run: {version: '0.8', command: python tools/check_formal.py, evidence: evidence/phase1.txt, scope: Phase 1 実行例のみ}
   targets:
   - PLAN-01
   fixtures:
@@ -388,9 +425,14 @@ cases:
       status: pending
       evidence: []
   target_version: '0.8'
+  history:
+  - {from: specified, to: modeled, version: '0.8', reason: Phase 1 の抽象モデルと実行例を検査。全検証は未完了}
 - id: CT-14
   title: 単体で上限超過なら他を消さず不採用
-  status: specified
+  status: modeled
+  model: formal/Traces.lean
+  assumptions: 論理上限20、候補25、表示予算100
+  model_run: {version: '0.8', command: python tools/check_formal.py, evidence: evidence/phase1.txt, scope: Phase 1 実行例のみ}
   targets:
   - CACHE-INV-007
   fixtures:
@@ -417,9 +459,14 @@ cases:
       evidence: []
       reason: 本項目は機能の成否で判定し性能閾値を使わない
   target_version: '0.8'
+  history:
+  - {from: specified, to: modeled, version: '0.8', reason: Phase 1 の抽象モデルと実行例を検査。全検証は未完了}
 - id: CT-15
   title: 50→80後に51が完了。旧位置で判定しない
-  status: specified
+  status: modeled
+  model: formal/Cache.lean
+  assumptions: 採用時点の文脈と世代有効性を引数で受け取る
+  model_run: {version: '0.8', command: python tools/check_formal.py, evidence: evidence/phase1.txt, scope: Phase 1 実行例のみ}
   targets:
   - CACHE-INV-004
   fixtures:
@@ -446,6 +493,8 @@ cases:
       evidence: []
       reason: 本項目は機能の成否で判定し性能閾値を使わない
   target_version: '0.8'
+  history:
+  - {from: specified, to: modeled, version: '0.8', reason: Phase 1 の抽象モデルと実行例を検査。全検証は未完了}
 - id: CT-16
   title: 縮退版を通常版として再利用しない
   status: specified
@@ -477,7 +526,10 @@ cases:
   target_version: '0.8'
 - id: CT-17
   title: 全面画像を省略して空白を成功にしない
-  status: specified
+  status: modeled
+  model: formal/Traces.lean
+  assumptions: 全面画像が必須と分類済み。欠損と代替記号は不完全
+  model_run: {version: '0.8', command: python tools/check_formal.py, evidence: evidence/phase1.txt, scope: Phase 1 実行例のみ}
   targets:
   - EC-05
   fixtures:
@@ -504,6 +556,8 @@ cases:
       evidence: []
       reason: 本項目は機能の成否で判定し性能閾値を使わない
   target_version: '0.8'
+  history:
+  - {from: specified, to: modeled, version: '0.8', reason: Phase 1 の抽象モデルと実行例を検査。全検証は未完了}
 - id: CT-18
   title: 縮小後1でも途中100なら空き20では安全に開始できない
   status: identified
@@ -680,7 +734,10 @@ cases:
   target_version: '0.8'
 - id: CT-24
   title: 文字計測キャッシュの無制限増大
-  status: specified
+  status: modeled
+  model: formal/Resources.lean
+  assumptions: 計測条件を固有IDに集約、使用可能枠は外部入力
+  model_run: {version: '0.8', command: python tools/check_formal.py, evidence: evidence/phase1.txt, scope: Phase 1 実行例のみ}
   targets:
   - RB-05
   - MEM-INV-001
@@ -715,9 +772,13 @@ cases:
     to: specified
     version: '0.8'
     reason: RC2の対策採用。検証は未実施
+  - {from: specified, to: modeled, version: '0.8', reason: Phase 1 の抽象モデルと実行例を検査。全検証は未完了}
 - id: CT-25
   title: 旧表示60と新表示50が予算100で共存不能
-  status: specified
+  status: modeled
+  model: formal/Traces.lean
+  assumptions: 旧60、新50、上限100、回収・縮退不能の通知あり
+  model_run: {version: '0.8', command: python tools/check_formal.py, evidence: evidence/phase1.txt, scope: Phase 1 実行例のみ}
   targets:
   - EC-03
   - MEM-INV-008
@@ -752,9 +813,13 @@ cases:
     to: specified
     version: '0.8'
     reason: RC2の対策採用。検証は未実施
+  - {from: specified, to: modeled, version: '0.8', reason: Phase 1 の抽象モデルと実行例を検査。全検証は未完了}
 - id: CT-26
   title: 100枚の文書で1を表示→50へ移動→1を退避→100へ移動→1を先読み。1の最終表示順は維持する。
-  status: specified
+  status: modeled
+  model: formal/Traces.lean
+  assumptions: 表示確定順を文書・位置別に参照、0始まり
+  model_run: {version: '0.8', command: python tools/check_formal.py, evidence: evidence/phase1.txt, scope: Phase 1 実行例のみ}
   targets:
   - HIST-01
   fixtures:
@@ -781,9 +846,14 @@ cases:
       evidence: []
       reason: 本項目は機能の成否で判定し性能閾値を使わない
   target_version: '0.8'
+  history:
+  - {from: specified, to: modeled, version: '0.8', reason: Phase 1 の抽象モデルと実行例を検査。全検証は未完了}
 - id: CT-27
   title: 全体メモリ回収でXを退避後、候補Yを不採用。採用開始時点の索引を保持する。Xは復元しない。
-  status: specified
+  status: modeled
+  model: formal/Cache.lean
+  assumptions: 独立回収完了後の索引を入力する
+  model_run: {version: '0.8', command: python tools/check_formal.py, evidence: evidence/phase1.txt, scope: Phase 1 実行例のみ}
   targets:
   - ADMIT-02
   fixtures:
@@ -810,9 +880,14 @@ cases:
       evidence: []
       reason: 本項目は機能の成否で判定し性能閾値を使わない
   target_version: '0.8'
+  history:
+  - {from: specified, to: modeled, version: '0.8', reason: Phase 1 の抽象モデルと実行例を検査。全検証は未完了}
 - id: CT-28
   title: WASM容量64のうち48が使用中。16を解放しても容量64のまま使用量32になり得る。OS返却16とは扱えない。
-  status: specified
+  status: modeled
+  model: formal/Resources.lean
+  assumptions: 単一線形メモリ、増分はページ単位に丸め済み
+  model_run: {version: '0.8', command: python tools/check_formal.py, evidence: evidence/phase1.txt, scope: Phase 1 実行例のみ}
   targets:
   - ACCOUNT-01
   - GROW-01
@@ -846,9 +921,13 @@ cases:
     to: specified
     version: '0.8'
     reason: RC2の対策採用。検証は未実施
+  - {from: specified, to: modeled, version: '0.8', reason: Phase 1 の抽象モデルと実行例を検査。全検証は未完了}
 - id: CT-29
   title: 本文と2つの図があり図の1つだけ復号に失敗した。本文が残っても内容画像が欠けたため表示失敗。
-  status: specified
+  status: modeled
+  model: formal/Traces.lean
+  assumptions: 本文とは別に必須画像2件の可用性を入力
+  model_run: {version: '0.8', command: python tools/check_formal.py, evidence: evidence/phase1.txt, scope: Phase 1 実行例のみ}
   targets:
   - EC-05
   fixtures:
@@ -875,9 +954,14 @@ cases:
       evidence: []
       reason: 本項目は機能の成否で判定し性能閾値を使わない
   target_version: '0.8'
+  history:
+  - {from: specified, to: modeled, version: '0.8', reason: Phase 1 の抽象モデルと実行例を検査。全検証は未完了}
 - id: CT-30
   title: 先読みSVGがreadyでも表示直前の必須画像取得が失敗。キャッシュヒットだけで表示履歴を更新してはいけない。
-  status: specified
+  status: modeled
+  model: formal/Traces.lean
+  assumptions: 完全性判定を外部から受け取りSVGヒットと表示完了を分離
+  model_run: {version: '0.8', command: python tools/check_formal.py, evidence: evidence/phase1.txt, scope: Phase 1 実行例のみ}
   targets:
   - EC-05
   - HIST-01
@@ -913,3 +997,24 @@ cases:
     to: specified
     version: '0.8'
     reason: RC2の対策採用。検証は未実施
+  - {from: specified, to: modeled, version: '0.8', reason: Phase 1 の抽象モデルと実行例を検査。全検証は未完了}
+- id: CT-31
+  title: 先読みから明示表示への昇格で予約量が最新要求の照合に混入
+  status: modeled
+  model: formal/Traces.lean
+  assumptions: 同一キー、要求40は実行中の予約60内、完了後の表示分は40
+  model_run: {version: '0.8', command: python tools/check_formal.py, evidence: evidence/phase1.txt, scope: Phase 1 実行例のみ}
+  targets: [JOB-03, VIEW-01, MEM-INV-001]
+  fixtures: [T08]
+  resolution:
+    policy: baseline_or_trial
+    criterion: 予約60の実行に同一キーの要求40を合流。終端まで60を保持し、最新要求の表示だけを1回確定する
+  verification:
+    lean: {required: true, status: pending, evidence: []}
+    unit_test: {required: true, status: pending, evidence: []}
+    integration_test: {required: true, status: pending, evidence: []}
+    benchmark: {required: false, status: not_required, evidence: [], reason: 機能の成否で判定}
+  target_version: '0.8'
+  history:
+  - {from: identified, to: specified, version: '0.8', reason: 既存の合流と最新要求の条件を具体化}
+  - {from: specified, to: modeled, version: '0.8', reason: Phase 1 の抽象モデルと実行例を検査。全検証は未完了}

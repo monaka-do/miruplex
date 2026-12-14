@@ -1,3 +1,13 @@
+# Miruplex v0.8 ｜ Phase 1
+
+基点 ae08ef176596699a03440fc9fa58c488d337b1d3。formal/ に現行の抽象モデルと実行例を追加した。製品のコードと合意仕様は変更なし。旧モデルの証明は流用していない。
+
+- ルートで python tools/check_formal.py を実行。Lean 4.19.0 で公開定理13本の公理確認と65個の実行検査に成功。対応表、仮定、未証明範囲は formal/README.md、ログは evidence/phase1.txt。
+- python tools/check.py と python tools/check_tracking.py が成功。counterexamples.md と tracking/cases.yaml に CT-31 を追加。31件中 identified 10、specified 2、modeled 19、resolved 0。既存の試験結果を製品合格に変更していない。
+- 次は Phase 2。まず単一台帳への統合、要求・予約・世代の権限、初期状態と各遷移の保存を検証。任意の有限列に対する帰納証明と証跡表を用意する。性能と実装試験は別工程。
+
+---
+
 # Miruplex 最小ビルド
 
 基点は kikd/miruplex の 85aa0b309563b00c5d308e30837514c62a250fdc。Phase 0 のビルド経路を追加。仕様と反例の状態は変更していない。
