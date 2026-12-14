@@ -1,0 +1,48 @@
+version: "0.8"
+status: agreed
+pipeline:
+- PPTX ZIP
+- Rust OOXML解析
+- Theme・Master・Layout解決
+- renderer-neutral IR
+- SVG生成
+- TypeScript Viewer
+- ブラウザ描画
+worker:
+- WASMランタイム
+- Document保持
+- ZIP索引
+- 対象スライド解析
+- IR作成
+- SVG生成
+- 画像処理
+main:
+- フレームワーク非依存のTypeScript
+- Activity Manager
+- スケジューラ
+- 予算管理
+- SVGキャッシュ
+- Blob URL参照管理
+- Viewer
+transfer: WASMから独立したArrayBufferの所有権移転を優先。コピー中の共存分も予約。転送後の旧参照を使用しない。
+render:
+  text: text/tspanと明示的な改行。フォント差異を許容。ローカル優先、Webフォントは設定時のみ
+  geometry: EMUを可能な限り維持し、f64で行列合成、出力時に丸める。viewBoxで拡大縮小
+  primitives: rect/ellipse/path/g/transform。表は図形と文字。対応グラフはSVG、SmartArtは保存済み展開図形を優先
+  reuse: defsを共有。文字計測は文字列とフォント条件で再利用し、フォント世代変更時に無効化
+  image: SVG内は画像IDを参照し、表示時にViewerがURLを束縛。外部URLは無断取得しない
+  publish: 許可要素・属性・URLと内部参照を検証し、完成したDOMだけを表示に反映
+proposed:
+- Vue・React薄型ラッパー
+- 画像埋込SVG書き出し
+- CSSピクセル当たり9525EMU
+distribution:
+  status: agreed
+  formats:
+  - ESM: dist/esm/index.js + dist/esm/office_preview.wasm
+  - IIFE: dist/browser/office-preview.min.js + dist/browser/office_preview.wasm
+  - TypeScript types: dist/types/index.d.ts
+  notes:
+  - 利用側にRustツールチェーンやnpmは必須としない（IIFE版）。
+  - WASMのURL解決に設定上書き手段を設ける。
+  - HTTP(S)配信を基本としfile://動作を前提としない。

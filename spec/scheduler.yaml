@@ -1,0 +1,27 @@
+version: "0.8"
+status: agreed
+max_running_engine: 1
+scope: [PPTX解析, SVG生成, エンジン管理下の画像変換]
+priority:
+  P0: 明示表示に不可欠な処理。必須の解析・画像処理も昇格
+  P1: その他の明示的な文書解析
+  P2: 表示中画像の高解像度化
+  P3: アクティブ文書の距離1の先読み
+  P4: アクティブ文書の距離2の先読み
+  P5: 非アクティブ文書に残る先読み。新規投入は原則停止
+fairness: 明示表示は文書間ラウンドロビン。同一表示位置では最新需要へ集約。先読み飢餓は許容
+activity: 操作対象・タブ可視性・Viewer交差状態を考慮。位置とアクティブ度の変更時に再評価
+prefetch_order: [循環距離, 直近移動方向との一致, 受付順]
+dedup: 有効な同一キーの待機・実行に合流し必要なら昇格。他の需要を確認してから取消
+cancellation:
+  queued: 不要な待機ジョブを除去
+  running: WASMの分割実行でWorkerのタスク処理へ制御を戻し、取消を協調的に確認
+  cancel_requested: 撤回禁止。新需要を独立保持。停止確認と後始末まで枠・予約を維持し、遅延成功を公開しない
+  terminal: 一致するticketだけが一度だけ枠と予約を返す。残存需要を再評価
+  worker_loss: 旧世代の通知遮断、実行失敗、影響文書を特定。有効表示を可能な限り維持。再読込は新IDで予算確認。強制終了は最終手段
+proposed: [初回移動方向は順方向, 未分割処理は別途停止遅延を測定]
+trial: {zip_chunk_KiB: 64, xml_events: 256, ir_elements: 64, svg_elements: 64, svg_KiB: 64, slice_ms: 4, auto_recovery_max: 1}
+initial_positions_per_document: 1
+fairness_scope: 各実行が終端に到達しスケジュールが続く前提で、実行可能な明示要求がある文書にラウンドロビンで順番を与える。経過時間の保証はしない
+non_interruptible: 取消後も完了と後始末を待ち、実行枠・予約を維持する。結果は表示にもキャッシュにも採用しない
+recovery: 再取得可能な入力は取得手段を保持し復旧専用の不要な複製を避ける。再取得不能の入力で自動復旧を保証しない

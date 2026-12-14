@@ -1,0 +1,42 @@
+version: "0.8"
+status: agreed
+MEM-POLICY-001: 全文書で管理予算を共有し、個別上限も適用
+MEM-POLICY-002: ピーク共存量を事前予約。確保時に使用分へ振替。解放確認後に返却
+MEM-POLICY-003: 表示に必要な解像度で画像を準備
+MEM-POLICY-004: 先読みは原則SVG生成まで
+MEM-POLICY-005: 予算不足時は段階的に負荷軽減
+MEM-POLICY-006: テキスト・図形のベクター情報を可能な限り維持
+ledger:
+  invariant: sum(unique current WASM capacities) + outsideWasm + unusedReservations <= B_engine
+  buckets: {D: 入力・索引・文書, W: 作業領域, C: キャッシュ実体, I: 画像関連, V: Viewer関連, R: 未使用予約}
+  rules:
+    - 共有実体は一度、独立コピーは別々に計上。論理キャッシュ上限は別制約。退避で生存する実体を空きにしない
+    - 加算・乗算・サイズ変換を検査。ZIP累積展開量は領域解放で減算しない。展開中も制限を適用
+    - 転送、SVG文字列化、旧DOMと新DOM、画像変換前後の共存を考慮。失敗・取消時もリーク禁止
+    - DOM・復号は推計を明示。ブラウザ内部・GPU・GC待ち・WASM確保済み領域のピークは実測。実RSS上限は保証対象外
+  future: 並列化時にも全実行の未使用予約と全使用量の合計を予算内に保つ
+degradation_order: [新規先読み停止, 不要ジョブ取消, 未使用資源解放, キャッシュ退避, 画像解像度低減, 非本質的装飾省略, 警告付き画像代替, 表示失敗]
+integrity: テキストの無断削除・表やグラフの数値変更は禁止。主要情報喪失時はfailed
+image:
+  target: 各軸で min(元画素数, ceil(基準CSS寸法 × DPR × ズーム × 品質係数))。切抜き・回転・グループ変換を別途考慮
+  selection: 必要長辺以上の最小段階、元解像度上限、縦横比保持。予算不足時は下位段階を検討
+  key: [文書ID, 画像ID, 解像度, 変換条件]
+  strategy: 操作中は既存画像を利用し、停止後に画像だけ更新。不要なImageBitmapを解放。巨大画像はピーク制御可能な経路を優先
+  guard: 出力寸法だけで判定しない。元画像の展開・縮小・出力の同時使用量を見積もれない経路は安全性保証に含めない
+trial:
+  profiles_MiB:
+    Low: {engine: 128, cache: 16, image: 32, job: 48, prefetch_free: 32}
+    Standard: {engine: 256, cache: 32, image: 64, job: 96, prefetch_free: 64}
+    High: {engine: 512, cache: 64, image: 128, job: 192, prefetch_free: 128}
+  pressure_percent: {near_only: 60, stop: 75, restart_below: 65, critical: 90}
+  standard_limits: {input_MiB: 64, cumulative_zip_MiB: 512, part_MiB: 64, xml_depth: 128, nodes_per_part: 200000, elements_per_slide: 50000, svg_MiB: 16, source_pixels: 40000000}
+  long_edge_px: [128, 256, 512, 1024, 2048, 4096]
+  zoom_debounce_ms: 150
+wasm: 使用中バイトと確保済み線形メモリ容量を別々に記録。使用中の領域は確保済み容量に含まれる。両者の単純加算、解放済みバイトとOSへの返却量の同一視は禁止
+reclamation: 全体予算確保に必要な独立した回収は、後続の生成失敗・採用拒否でも巻き戻さない。回収と採用の各前後で台帳・索引・生存参照を検査する
+CT-28:
+  accounting: D/W/C/I/Vは用途別内訳。WASM内部の実体は現在容量に含む。外部の共有実体・推計は一度だけ。共存中の旧Workerと転送コピーも数える
+  enforcement: WASM最大ページ数を設定。全拡張経路が制御可能ならページ切上げ増分を事前予約し、成功時に振替。失敗時は未使用の増分予約だけ取消
+  fallback: 内部アロケータ等の経路を統制できない場合は起動前に強制最大量を確保。現在容量との差だけを未使用予約に残す。確保不能なら起動拒否
+  views: 拡張後は旧ビューを破棄し、アドレスと長さを再検査して取得。内部の解放は外部予算を増やさない
+  scope: 物理RSSの上限は保証しない

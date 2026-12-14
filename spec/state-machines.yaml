@@ -1,0 +1,49 @@
+version: "0.8"
+status: agreed
+document:
+  states: [idle, loading, ready, failed, disposed]
+  transitions: [idle→loading, loading→ready, loading→failed, 任意の生存状態→disposed]
+  rules: [readyは生成要求可能, 全SVG生成は不要, disposedは終端, 再読込は新ID, 複数文書保持可能]
+slide:
+  states: [not_generated, queued, generating, ready, failed]
+  normal: not_generated→queued→generating→ready
+  other: [退避後はnot_generatedへ戻せる, 失敗時はfailed, 表示中DOMの寿命は独立]
+  proposed: 取消後の状態は最新需要と有効な生成物から再計算する
+job:
+  states: [queued, running, cancel_requested, cancelled, succeeded, failed]
+  normal: [queued→running, running→succeeded, running→failed]
+  cancellation: [queued→cancelled, running→cancel_requested, cancel_requested→cancelled]
+  terminal: [cancelled, succeeded, failed]
+  identity: 文書インスタンスと描画世代、Worker世代、実行ごとに一意のticket、Viewer最新要求番号を区別
+  commit: 完全性・文書生存・世代・実行権を検査し、表示直前にも最新要求番号とキーを再確認。旧失敗も反映しない
+resource:
+  states: [created, active, released]
+  ownership: Documentがバイナリ、ViewerがURLと利用参照を管理。最後の参照で一度だけ失効。再作成時は新世代
+  CT-04:
+    token: [viewerId, uniqueUrlGeneration, leaseSequence]
+    share: Viewer内で文書・画像・解像度・変換条件が同じURLを共有。世代IDはViewer内で一意
+    rules: [準備中と表示中の双方が所有, 二重返却と旧世代は無効, 最後の有効トークン返却で一度だけ失効, 成功時に準備分を表示側に移転, 失敗時は準備分のみ返却, 中断不能処理は終端まで保護]
+dispose: 新規要求拒否→待機需要除去→実行中へ取消通知→表示参照返却→停止確認と後始末→最後の所有者が文書実体を解放
+quality:
+  success: 完成した通常表示
+  degraded: 警告付きで完結した縮退表示。通常版と区別し、画像欠損を隠さない
+  failed: 主要内容の欠落・予算不足・不正入力などで表示不能。未完成物は公開しない
+  note: 品質はSlide状態とは独立。旧表示を残す場合も要求失敗を明示
+serialization: 受付済みイベントを一つずつ反映。非同期完了は別イベント。待機中はキューを塞がず、完了時に所有者と世代を再照合
+failure_class: 一時的失敗と恒久的失敗を区別。恒久的失敗を同条件で自動再試行しない。一時的失敗は再試行可能性を示すだけで自動再試行を保証しない
+viewer:
+  CT-30:
+    lifecycle: [alive, disposed]
+    displayed: [none, "shown(index, quality, leases)"]
+    request: [idle, "preparing(requestId, index)", "failed(requestId, index, error)"]
+    rules:
+      - 生成済みSVGのreadyは画像表示を保証しない。内容画像・グラフが1つでも欠落したら要求失敗。正常なテンプレートの状態は維持
+      - 表示成功時だけ位置・表示履歴・先読み基準を更新し要求をidleへ。最新要求の失敗時は旧表示を維持
+      - 旧通知は自分の準備分だけ精算。disposedなら表示なし・要求なし。後始末はエンジンに移管
+  CT-25:
+    steps:
+      - 準備中候補は最大1。新規操作は最新需要へ集約し、共有分を除くピークを事前予約
+      - 予算不足なら回収と縮退。旧表示は維持し、候補の必須画像・図表の準備を確認
+      - 文書・実行権・世代・要求・Viewer生存を再照合し、再入を防いでDOM交換・参照移転・位置と履歴の確定を同期実行。その後で旧参照を返却
+      - 確定前の失敗時は準備分のみ解放。旧表示と失敗した移動先を区別。初回失敗時はエラー表示
+    scope: エンジンの論理的切替であり物理描画の同時性は保証しない

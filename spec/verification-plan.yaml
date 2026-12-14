@@ -1,0 +1,97 @@
+version: '0.8'
+status: proposed
+toolchain: leanprover/lean4:v4.19.0
+dependency: Std
+method: 初期安全性→全遷移の保存→任意の有限操作列で帰納証明。仕様の仮定と実装適合性を明記
+phase_1_2:
+- model: Navigation
+  targets:
+  - NAV-001
+  - DIST-001
+  cases:
+  - N=0
+  - N=1
+  - N=2
+  - 偶数の対蹠点
+  - 半径が枚数以上
+- model: Cache
+  targets:
+  - HIST-01
+  - DOC-01
+  - ADMIT-02
+  - PLAN-01
+  - CACHE-USE-001
+  - CACHE-EVICT-001
+  - CACHE-ADMIT-001
+  cases:
+  - CT-11
+  - CT-12
+  - CT-13
+  - CT-14
+  - CT-15
+  - CT-26
+  - CT-27
+- model: Scheduler
+  targets:
+  - CANCEL-01
+  - EVENT-01
+  - JOB-01
+  - JOB-02
+  - JOB-03
+  cases:
+  - CT-01
+  - CT-05
+  - CT-06
+  - CT-08
+- model: BudgetResource
+  targets:
+  - ACCOUNT-01
+  - MEM-INV-001
+  - MEM-INV-002
+  - MEM-INV-003
+  - MEM-INV-004
+  - MEM-INV-005
+  - MEM-INV-006
+  - MEM-INV-010
+  cases:
+  - CT-02
+  - CT-04
+  - CT-10
+  - CT-25
+  - CT-28
+- model: ViewerAndResources
+  targets:
+  - LEASE-01
+  - METRIC-01
+  - SWAP-01
+  - GROW-01
+  - VIEW-01
+  cases:
+  - CT-04
+  - CT-24
+  - CT-25
+  - CT-28
+  - CT-30
+- model: Integrated
+  targets:
+  - TRACE-01
+  cases:
+  - 破棄後成功
+  - 古い失敗
+  - 二重終端通知
+  - 予約所有者交替
+  - A→B→A
+later:
+- 描画品質と画像変換
+- 幾何変換合成
+- OOXML参照整合性
+- 実装のプロパティベーステスト
+- Fuzzing
+- ブラウザ試験
+limits:
+- 実行枠はOptionで表せても旧処理が現実に停止したことは別途検証する
+- 自然数の証明だけでは固定幅整数のオーバーフローを排除できない
+- 進行性は停止応答や公平な実行の仮定を明記。安全性から導出しない
+- 旧Preview.leanのPoolは現行ポリシーの証明に流用不可。旧Ledgerは解放権限をモデル化していない
+case_registry: tracking/cases.yaml
+tracking_policy: tracking/README.md

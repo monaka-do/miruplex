@@ -1,0 +1,39 @@
+version: "0.8"
+status: agreed
+CACHE-GOAL-001: 再表示の待ち時間を短縮する。CPU削減は副次効果
+CACHE-USE-001:
+  update: 初回・再表示・先読み結果の実表示確定時にのみ単調増加する表示順を記録
+  unchanged: [生成, 格納, 存在確認, 要求受付, キャンセル, 失敗]
+CACHE-CONTENT-001:
+  key: [documentInstanceId, slideIndex, renderRevision]
+  fields: [SVG, resourceIds, width, height, warnings, accountedBytes, insertedSequence]
+  exclude: [DOM, Blob URL, IR, 解析途中データ, 元画像, デコード済み画像]
+  baseline: UTF-8 Uint8Array。保持する実バッファと付随情報を計上し、部分ビューによる過小評価を避ける
+  reuse: フォント・描画条件変更を世代に反映。通常のズームはSVGを再生成しない。縮退結果の通常版への混入禁止
+CACHE-EVICT-001:
+  order_first_to_evict: [循環距離の降順, 未表示が先, 表示済み同士は最終表示順の昇順, 格納順の昇順]
+  rules: [直前専用枠なし, 先読み範囲外も保持可, 現在表示中の資源と索引は別管理]
+CACHE-ADMIT-001:
+  steps:
+    - 有効な完成結果だけを判定し同一キーを重複登録しない。最新位置と履歴を使用
+    - 単体で容量を超えたら不採用。予算内なら表示は可能
+    - 新規候補より低優先度の既存項目を退避順に並べる
+    - バイト上限と補助枚数上限を満たす最短の先頭部分を仮選択。空の退避計画も許容
+    - 実際に解放できる量で全体予算も確認し、判定後に状態が変われば再計画
+    - 可能なら一括反映。不採用時は採用処理由来の既存索引変更なし。表示実績の更新は独立
+  no_fraction_limit: true
+  provisional_order: 同順位比較時の新規候補には最新の仮格納順を割り当てる
+  transaction: 不採用時の索引不変性は採用処理開始時の索引を基準とする。別の全体メモリ回収は復元しない。割込みで索引が変化したら最新状態から再判定
+prefetch:
+  radius: 2
+  candidates: "{j | 0 <= j < N and 0 < d(i,j) <= r}"
+  rules: [重複排除, 現在位置除外, Nが0なら候補なし, 移動時再計算, 生成も保持も保証しない, 原則SVG生成まで, 容量不足なら省略可]
+  retry: 同一計画では退避・不採用のみを理由に再生成しない。明示要求は抑止対象外
+history: Documentがスライド番号ごとにlastDisplayedSequenceを所有。未表示はnull。退避後もDocument破棄まで保持し、再格納時にも参照。文書再読込時には継承しない
+cross_document: 文書横断退避は非アクティブ文書を優先し、選定文書内でCACHE-EVICT-001を適用。活動状態が同じ文書間の選定はパラメータ化
+text_measurement:
+  id: CT-24
+  scope: エンジン共通。SVG閲覧履歴と独立した計測結果のみのLRU
+  key: [text, effectiveFont, size, weight, style, spacing, language, direction, measurementContext, fontGeneration, その他計測に影響する条件]
+  accounting: キー・値・管理情報を含めバイト数と件数の両上限を守り、全体予算に一度だけ計上。上限値は実測
+  rules: [単体超過は迂回, 不足なら古い利用順に退避, フォント変更時は該当計測値と依存SVGと未完了結果を再判定, 全体圧迫時の解放可, 元の大きなバッファへの部分参照を保持しない]
