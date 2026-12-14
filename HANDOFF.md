@@ -1,3 +1,9 @@
+# Miruplex ｜ Phase 4 途中 ｜ run06
+
+基点 19ec052c2c3e626b29aa972c54f981f64c91f1fe。Rust描画・画像転送・SVG検査・画面切替・撮影試験を追加。[差分の範囲、未完了項目と次の作業](PHASE4.md)。[検査ログ](evidence/phase4.txt)。Rust 5件、Node 2件、ブラウザ3スクリプト通過。CT-29の実装試験を追記。仕様変更なし。以降は履歴。
+
+---
+
 # Miruplex ｜ Phase 3
 
 基点 1c4d228039da8cd3bb38fe3431c26c5452799011。[解析範囲・制限・試験手順](PHASE3.md)。RustでZIPとXMLの制限、スライド索引と遅延解析を実装。TypeScript Workerと解析画面を接続した。検査ログは evidence/phase3.txt。CT-06 の解析画面の回帰確認を追記。製品の統合取消試験とは区別し状態は変更しない。

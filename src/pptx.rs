@@ -1,3 +1,4 @@
+mod render;
 use crate::package::{parse, resolve, Package, Result, BROKEN, LIMIT};
 use serde_json::{json, Value};
 use std::collections::{BTreeMap, BTreeSet};
@@ -96,6 +97,7 @@ fn next_part(pkg: &mut Package, source: Option<&str>, kind: &str) -> Result<Opti
 pub struct Deck {
     pkg: Package,
     paths: Vec<String>,
+    media: Vec<String>,
     width: u32,
     height: u32,
 }
@@ -205,6 +207,7 @@ impl Deck {
         Ok(Self {
             pkg,
             paths,
+            media: Vec::new(),
             width,
             height,
         })
@@ -212,7 +215,12 @@ impl Deck {
     pub fn info(&self) -> Value {
         json!({"count":self.paths.len(),"width":self.width,"height":self.height,"expanded":self.pkg.read_bytes})
     }
+    pub fn resource(&mut self, id: usize) -> Result<Vec<u8>> {
+        let path = self.media.get(id).ok_or(BROKEN)?;
+        self.pkg.bytes(path)
+    }
     pub fn inspect(&mut self, index: usize) -> Result<Value> {
+        self.media.clear();
         let path = self.paths.get(index).ok_or("InvalidSlideIndex")?;
         let refs = links(&mut self.pkg, path, true)?;
         let xml = self.pkg.xml(path)?;
@@ -266,8 +274,17 @@ impl Deck {
         let layout = related(&self.pkg, &refs, "slideLayout")?;
         let master = next_part(&mut self.pkg, layout.as_deref(), "slideMaster")?;
         let theme = next_part(&mut self.pkg, master.as_deref(), "theme")?;
+        let (svg, warning) = render::slide(
+            &mut self.pkg,
+            tree,
+            &refs,
+            [layout.as_deref(), master.as_deref(), theme.as_deref()],
+            self.width,
+            self.height,
+            &mut self.media,
+        )?;
         Ok(
-            json!({"index":index,"path":path,"layout":layout,"master":master,"theme":theme,"elements":elements,
+            json!({"svg":svg,"warning":warning,"media":self.media.len(),"index":index,"path":path,"layout":layout,"master":master,"theme":theme,"elements":elements,
             "relationships":refs.len(),"expanded":self.pkg.read_bytes}),
         )
     }

@@ -1007,6 +1007,10 @@ cases:
   - {from: specified, to: modeled, version: '0.8', reason: Phase 1 の抽象モデルと実行例を検査。全検証は未完了}
   - {from: modeled, to: proved, version: '0.8', reason: Phase 2 で proof_scope 内のみに限定してLean検査と公理確認を実施}
 - id: CT-29
+  phase4_probe:
+    scope: Chromiumで本文・JPEG・PNGのうちPNGだけが復号不能の場合に旧SVGの同一性を確認。履歴と予算の統合は未検証
+    evidence: evidence/phase4.txt
+    command: python tests/screenshots.py
   title: 本文と2つの図があり図の1つだけ復号に失敗した。本文が残っても内容画像が欠けたため表示失敗。
   status: proved
   model: formal/Traces.lean

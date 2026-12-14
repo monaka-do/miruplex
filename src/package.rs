@@ -88,6 +88,9 @@ impl Package {
         })
     }
     pub fn xml(&mut self, name: &str) -> Result<String> {
+        String::from_utf8(self.bytes(name)?).map_err(|_| BROKEN)
+    }
+    pub fn bytes(&mut self, name: &str) -> Result<Vec<u8>> {
         if !self.names.contains(name) {
             return Err(BROKEN);
         }
@@ -112,7 +115,7 @@ impl Package {
         if out.len() as u64 != f.size() {
             return Err(BROKEN);
         }
-        String::from_utf8(out).map_err(|_| BROKEN)
+        Ok(out)
     }
 }
 

@@ -1,0 +1,484 @@
+use super::*;
+use roxmltree::Node;
+use std::fmt::Write;
+mod charts;
+
+type N<'a> = Node<'a, 'a>;
+const BAD: &str = "UnsupportedDrawing";
+const PX: f64 = 9525.;
+fn child<'a>(n: N<'a>, tag: &str) -> Option<N<'a>> {
+    n.children().find(|v| v.has_tag_name(tag))
+}
+fn find<'a>(n: N<'a>, tag: &str) -> Option<N<'a>> {
+    n.descendants().find(|v| v.has_tag_name(tag))
+}
+fn number(n: N, key: &str) -> Result<f64> {
+    let v = n
+        .attribute(key)
+        .ok_or(BROKEN)?
+        .parse::<i64>()
+        .map_err(|_| BROKEN)?;
+    if v.unsigned_abs() > 100_000_000_000 {
+        return Err(LIMIT);
+    }
+    Ok(v as f64 / PX)
+}
+fn attr<'a>(n: N<'a>, k: &str) -> &'a str {
+    n.attribute(k).unwrap_or("")
+}
+fn rel<'a>(refs: &'a Links, n: N, key: &str, kind: &str) -> Result<&'a str> {
+    let id = OFFICE
+        .iter()
+        .find_map(|uri| n.attribute((*uri, key)))
+        .ok_or(BROKEN)?;
+    refs.get(id)
+        .filter(|r| r.kind == kind)
+        .and_then(|r| r.target.as_deref())
+        .ok_or(BROKEN)
+}
+#[derive(Clone, Copy)]
+struct Box2(f64, f64, f64, f64);
+fn bounds(x: N) -> Result<Box2> {
+    let o = child(x, "off").ok_or(BROKEN)?;
+    let e = child(x, "ext").ok_or(BROKEN)?;
+    let b = Box2(
+        number(o, "x")?,
+        number(o, "y")?,
+        number(e, "cx")?,
+        number(e, "cy")?,
+    );
+    if b.2 < 0. || b.3 < 0. {
+        return Err(BROKEN);
+    }
+    Ok(b)
+}
+enum Item {
+    Rect(Box2, String, String, f64),
+    Oval(Box2, String, String),
+    Line(f64, f64, f64, f64, String),
+    Label(f64, f64, f64, String, String, bool),
+    Image(Box2, usize),
+    Path(String, String),
+    Group(String),
+    End,
+}
+#[derive(Default)]
+struct Scene {
+    items: Vec<Item>,
+    colors: BTreeMap<String, String>,
+    approximate: bool,
+}
+fn hex(v: &str) -> Option<String> {
+    (v.len() == 6 && v.bytes().all(|b| b.is_ascii_hexdigit())).then(|| format!("#{v}"))
+}
+impl Scene {
+    fn push(&mut self, i: Item) -> Result<()> {
+        if self.items.len() >= 50000 {
+            return Err(LIMIT);
+        }
+        self.items.push(i);
+        Ok(())
+    }
+    fn color(&self, n: N, default: &str) -> String {
+        let Some(f) = child(n, "solidFill")
+            .or_else(|| child(n, "fillRef"))
+            .or_else(|| child(n, "fontRef"))
+        else {
+            return default.into();
+        };
+        if let Some(rgb) = child(f, "srgbClr") {
+            return hex(attr(rgb, "val")).unwrap_or_else(|| default.into());
+        }
+        let v = child(f, "schemeClr").map(|c| attr(c, "val")).unwrap_or("");
+        self.colors
+            .get(match v {
+                "tx1" => "dk1",
+                "bg1" => "lt1",
+                "tx2" => "dk2",
+                "bg2" => "lt2",
+                _ => v,
+            })
+            .cloned()
+            .unwrap_or_else(|| default.into())
+    }
+    fn svg(self, w: f64, h: f64) -> Result<String> {
+        let mut s = format!("<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 {w} {h}\">");
+        for i in self.items {
+            match i {
+            Item::Rect(Box2(x,y,w,h),c,l,r)=>write!(s,"<rect x='{x}' y='{y}' width='{w}' height='{h}' rx='{r}' fill='{c}' stroke='{l}'/>"),
+            Item::Oval(Box2(x,y,w,h),c,l)=>write!(s,"<ellipse cx='{}' cy='{}' rx='{}' ry='{}' fill='{c}' stroke='{l}'/>",x+w/2.,y+h/2.,w/2.,h/2.),
+            Item::Line(x,y,u,v,c)=>write!(s,"<line x1='{x}' y1='{y}' x2='{u}' y2='{v}' stroke='{c}' stroke-width='2'/>"),
+            Item::Label(x,y,z,c,t,b)=>write!(s,"<text x='{x}' y='{y}' font-size='{z}' font-weight='{}' fill='{c}'>{}</text>",if b{700}else{400},t.replace('&',"&amp;").replace('<',"&lt;").replace('>',"&gt;")),
+            Item::Image(Box2(x,y,w,h),id)=>write!(s,"<image x='{x}' y='{y}' width='{w}' height='{h}' preserveAspectRatio='none' data-image='{id}'/>"),
+            Item::Path(d,c)=>write!(s,"<path d='{d}' fill='{c}'/>"),
+            Item::Group(t)=>write!(s,"<g transform='{t}'>"),
+            Item::End=>write!(s,"</g>")
+        }.map_err(|_|LIMIT)?;
+            if s.len() > 8 << 20 {
+                return Err(LIMIT);
+            }
+        }
+        s.push_str("</svg>");
+        Ok(s)
+    }
+    fn text(&mut self, body: N, Box2(x, y, w, h): Box2, default: f64) -> Result<()> {
+        let props = child(body, "bodyPr").unwrap_or(body);
+        let left = number(props, "lIns").unwrap_or(9.6);
+        let mut top = y + number(props, "tIns").unwrap_or(4.8);
+        let begin = self.items.len();
+        for p in body.children().filter(|n| n.has_tag_name("p")) {
+            let mut offset = left;
+            let start = self.items.len();
+            let mut height = default;
+            for r in p.children().filter(|n| n.is_element()) {
+                if r.has_tag_name("br") {
+                    top += height * 1.2;
+                    offset = left;
+                    continue;
+                }
+                let Some(t) = child(r, "t").and_then(|n| n.text()) else {
+                    continue;
+                };
+                let style = child(r, "rPr").or_else(|| find(p, "defRPr")).unwrap_or(r);
+                let size = attr(style, "sz")
+                    .parse::<u32>()
+                    .map(|v| v as f64 / 75.)
+                    .unwrap_or(default);
+                if size <= 0. || size > 6000. || t.len() > 262144 {
+                    return Err(LIMIT);
+                }
+                height = height.max(size);
+                self.push(Item::Label(
+                    x + offset,
+                    top + size,
+                    size,
+                    self.color(style, "#142343"),
+                    t.into(),
+                    matches!(attr(style, "b"), "1" | "true"),
+                ))?;
+                offset += t
+                    .chars()
+                    .map(|c| if c.is_ascii() { 0.54 } else { 1. })
+                    .sum::<f64>()
+                    * size;
+            }
+            let align = child(p, "pPr").map(|p| attr(p, "algn")).unwrap_or("");
+            let dx = (w - left - offset).max(0.)
+                * match align {
+                    "ctr" => 0.5,
+                    "r" => 1.,
+                    _ => 0.,
+                };
+            for item in &mut self.items[start..] {
+                if let Item::Label(a, ..) = item {
+                    *a += dx
+                }
+            }
+            top += height * 1.2;
+        }
+        let dy = (h - (top - y)).max(0.)
+            * match attr(props, "anchor") {
+                "ctr" => 0.5,
+                "b" => 1.,
+                _ => 0.,
+            };
+        for item in &mut self.items[begin..] {
+            if let Item::Label(_, a, ..) = item {
+                *a += dy
+            }
+        }
+        Ok(())
+    }
+    fn table(&mut self, t: N, Box2(x, y, w, h): Box2) -> Result<()> {
+        let widths = child(t, "tblGrid")
+            .ok_or(BROKEN)?
+            .children()
+            .filter(|n| n.has_tag_name("gridCol"))
+            .map(|n| number(n, "w"))
+            .collect::<Result<Vec<_>>>()?;
+        let rows: Vec<_> = t.children().filter(|n| n.has_tag_name("tr")).collect();
+        let total = widths.iter().sum::<f64>();
+        let heights = rows
+            .iter()
+            .map(|n| number(*n, "h"))
+            .collect::<Result<Vec<_>>>()?;
+        let full = heights.iter().sum::<f64>();
+        if total <= 0. || full <= 0. {
+            return Err(BROKEN);
+        }
+        let mut top = y;
+        for (i, row) in rows.iter().enumerate() {
+            let mut left = x;
+            let rh = h * heights[i] / full;
+            let cells: Vec<_> = row.children().filter(|n| n.has_tag_name("tc")).collect();
+            if cells.len() != widths.len() {
+                return Err(BROKEN);
+            }
+            for (j, cell) in cells.into_iter().enumerate() {
+                if ["gridSpan", "rowSpan", "vMerge", "hMerge"]
+                    .iter()
+                    .any(|k| cell.has_attribute(*k))
+                {
+                    return Err(BAD);
+                }
+                let cw = w * widths[j] / total;
+                let b = Box2(left, top, cw, rh);
+                let fill = self.color(
+                    child(cell, "tcPr").unwrap_or(cell),
+                    if i == 0 { "#dbe7fa" } else { "#ffffff" },
+                );
+                self.push(Item::Rect(b, fill, "#c7d5ea".into(), 0.))?;
+                if let Some(body) = child(cell, "txBody") {
+                    self.text(body, b, 16.)?
+                }
+                left += cw;
+            }
+            top += rh;
+        }
+        Ok(())
+    }
+}
+
+fn placeholder<'a>(n: N<'a>, sources: &[N<'a>]) -> Option<N<'a>> {
+    let ph = find(n, "ph")?;
+    let idx = ph.attribute("idx").unwrap_or("0");
+    for parent in sources {
+        for sp in parent.descendants().filter(|v| v.has_tag_name("sp")) {
+            if let Some(p) = find(sp, "ph") {
+                if p.attribute("idx").unwrap_or("0") == idx {
+                    return find(sp, "xfrm");
+                }
+            }
+        }
+    }
+    None
+}
+
+struct Renderer<'a> {
+    pkg: &'a mut Package,
+    media: &'a mut Vec<String>,
+    scene: Scene,
+}
+impl Renderer<'_> {
+    fn tree(
+        &mut self,
+        root: N,
+        refs: &Links,
+        parents: &[N],
+        background: bool,
+        depth: u8,
+    ) -> Result<()> {
+        if depth > 16 {
+            return Err(LIMIT);
+        }
+        for n in root.children().filter(|n| n.is_element()) {
+            let tag = n.tag_name().name();
+            if matches!(tag, "nvGrpSpPr" | "grpSpPr" | "extLst") {
+                continue;
+            }
+            if background && find(n, "ph").is_some() {
+                continue;
+            }
+            if tag == "grpSp" || tag == "spTree" {
+                let props = child(n, "grpSpPr").and_then(|p| child(p, "xfrm"));
+                if let Some(t) = props {
+                    let Box2(x, y, w, h) = bounds(t)?;
+                    let o = child(t, "chOff").ok_or(BROKEN)?;
+                    let e = child(t, "chExt").ok_or(BROKEN)?;
+                    let (cw, ch) = (number(e, "cx")?, number(e, "cy")?);
+                    if cw <= 0. || ch <= 0. {
+                        return Err(BROKEN);
+                    }
+                    self.scene.push(Item::Group(format!(
+                        "translate({x} {y}) scale({} {}) translate({} {})",
+                        w / cw,
+                        h / ch,
+                        -number(o, "x")?,
+                        -number(o, "y")?
+                    )))?;
+                }
+                self.tree(n, refs, parents, background, depth + 1)?;
+                if props.is_some() {
+                    self.scene.push(Item::End)?
+                }
+                continue;
+            }
+            if !matches!(tag, "sp" | "pic" | "graphicFrame" | "cxnSp") {
+                return Err(BAD);
+            }
+            let prop = child(n, "spPr").unwrap_or(n);
+            let transform = child(prop, "xfrm")
+                .or_else(|| placeholder(n, parents))
+                .ok_or(BAD)?;
+            let b @ Box2(x, y, w, h) = bounds(transform)?;
+            let rot = attr(transform, "rot").parse::<i32>().unwrap_or(0) as f64 / 60000.;
+            if rot != 0. {
+                self.scene.push(Item::Group(format!(
+                    "rotate({rot} {} {})",
+                    x + w / 2.,
+                    y + h / 2.
+                )))?
+            }
+            if tag == "pic" || child(prop, "blipFill").is_some() {
+                let img = find(n, "blip").ok_or(BROKEN)?;
+                let path = rel(refs, img, "embed", "image")?;
+                let id = if let Some(i) = self.media.iter().position(|s| s == path) {
+                    i
+                } else {
+                    if self.media.len() >= 512 {
+                        return Err(LIMIT);
+                    }
+                    self.media.push(path.into());
+                    self.media.len() - 1
+                };
+                self.scene.push(Item::Image(b, id))?;
+            } else if tag == "graphicFrame" {
+                if let Some(t) = find(n, "tbl") {
+                    self.scene.table(t, b)?
+                } else if let Some(c) = find(n, "chart") {
+                    let xml = self.pkg.xml(rel(refs, c, "id", "chart")?)?;
+                    charts::draw(&mut self.scene, parse(&xml)?.root_element(), b)?;
+                } else if let Some(ids) = find(n, "relIds") {
+                    let data = rel(refs, ids, "dm", "diagramData")?;
+                    let rels = links(self.pkg, data, false)?;
+                    let data_xml = self.pkg.xml(data)?;
+                    let data_doc = parse(&data_xml)?;
+                    let id = find(data_doc.root_element(), "dataModelExt")
+                        .and_then(|v| v.attribute("relId"))
+                        .ok_or(BAD)?;
+                    let drawing = rels.get(id).and_then(|r| r.target.as_deref()).ok_or(BAD)?;
+                    let xml = self.pkg.xml(drawing)?;
+                    let doc = parse(&xml)?;
+                    let tree = find(doc.root_element(), "spTree").ok_or(BAD)?;
+                    let r = links(self.pkg, drawing, true)?;
+                    self.scene
+                        .push(Item::Group(format!("translate({x} {y})")))?;
+                    self.tree(tree, &r, &[], false, depth + 1)?;
+                    self.scene.push(Item::End)?;
+                } else {
+                    return Err(BAD);
+                }
+            } else {
+                let style = child(n, "style").unwrap_or(prop);
+                let fill = if child(prop, "noFill").is_some() {
+                    "none".into()
+                } else {
+                    self.scene.color(prop, &self.scene.color(style, "none"))
+                };
+                let line = child(prop, "ln")
+                    .map(|l| self.scene.color(l, "none"))
+                    .unwrap_or("none".into());
+                let geom = child(prop, "prstGeom")
+                    .map(|g| attr(g, "prst"))
+                    .unwrap_or("rect");
+                if child(prop, "custGeom").is_some() {
+                    return Err(BAD);
+                }
+                match geom {
+                    "ellipse" => self.scene.push(Item::Oval(b, fill, line))?,
+                    "line" | "straightConnector1" => self.scene.push(Item::Line(
+                        x,
+                        y,
+                        x + w,
+                        y + h,
+                        if line == "none" {
+                            "#223344".into()
+                        } else {
+                            line
+                        },
+                    ))?,
+                    "rect" | "roundRect" => self.scene.push(Item::Rect(
+                        b,
+                        fill,
+                        line,
+                        if geom == "rect" { 0. } else { w.min(h) / 6. },
+                    ))?,
+                    "triangle" => self.scene.push(Item::Path(
+                        format!(
+                            "M {} {y} L {} {} L {x} {} Z",
+                            x + w / 2.,
+                            x + w,
+                            y + h,
+                            y + h
+                        ),
+                        fill,
+                    ))?,
+                    _ => return Err(BAD),
+                }
+            }
+            if let Some(body) = child(n, "txBody") {
+                self.scene.text(body, b, 24.)?
+            }
+            if rot != 0. {
+                self.scene.push(Item::End)?
+            }
+        }
+        Ok(())
+    }
+}
+
+pub(super) fn slide(
+    pkg: &mut Package,
+    tree: N,
+    refs: &Links,
+    parts: [Option<&str>; 3],
+    width: u32,
+    height: u32,
+    media: &mut Vec<String>,
+) -> Result<(String, bool)> {
+    let w = width as f64 / PX;
+    let h = height as f64 / PX;
+    let mut r = Renderer {
+        pkg,
+        media,
+        scene: Scene::default(),
+    };
+    let xml = parts
+        .iter()
+        .map(|p| p.map(|s| r.pkg.xml(s)).transpose())
+        .collect::<Result<Vec<_>>>()?;
+    let docs = xml
+        .iter()
+        .map(|s| s.as_deref().map(parse).transpose())
+        .collect::<Result<Vec<_>>>()?;
+    if let Some(theme) = &docs[2] {
+        if let Some(colors) = find(theme.root_element(), "clrScheme") {
+            for c in colors.children().filter(|c| c.is_element()) {
+                if let Some(node) = c.first_element_child() {
+                    if let Some(col) = hex(attr(node, "lastClr")).or_else(|| hex(attr(node, "val")))
+                    {
+                        r.scene.colors.insert(c.tag_name().name().into(), col);
+                    }
+                }
+            }
+        }
+    }
+    let parents: Vec<_> = docs[..2]
+        .iter()
+        .flatten()
+        .map(|d| d.root_element())
+        .collect();
+    let mut bg = "#ffffff".to_string();
+    for root in std::iter::once(tree.document().root_element()).chain(parents.iter().copied()) {
+        if let Some(p) = find(root, "bgPr") {
+            if find(p, "blip").is_some() {
+                return Err(BAD);
+            }
+            bg = r.scene.color(p, &bg);
+            break;
+        }
+    }
+    r.scene
+        .push(Item::Rect(Box2(0., 0., w, h), bg, "none".into(), 0.))?;
+    for i in [1, 0] {
+        if let (Some(d), Some(path)) = (&docs[i], parts[i]) {
+            if let Some(t) = find(d.root_element(), "spTree") {
+                let links = links(r.pkg, path, true)?;
+                r.tree(t, &links, &[], true, 0)?;
+            }
+        }
+    }
+    r.tree(tree, refs, &parents, false, 0)?;
+    let warn = r.scene.approximate;
+    Ok((r.scene.svg(w, h)?, warn))
+}

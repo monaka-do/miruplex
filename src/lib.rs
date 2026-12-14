@@ -60,3 +60,17 @@ pub extern "C" fn inspect_slide(index: usize) -> usize {
 pub extern "C" fn output_buffer() -> *const u8 {
     STATE.with_borrow(|s| s.output.as_ptr())
 }
+
+// Same synchronous copy contract as output_buffer. Zero signals failure.
+#[allow(unsafe_code)]
+#[no_mangle]
+pub extern "C" fn image_bytes(id: usize) -> usize {
+    STATE.with_borrow_mut(|s| {
+        s.output = s
+            .deck
+            .as_mut()
+            .and_then(|d| d.resource(id).ok())
+            .unwrap_or_default();
+        s.output.len()
+    })
+}

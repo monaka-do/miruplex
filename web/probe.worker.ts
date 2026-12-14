@@ -7,6 +7,7 @@ interface Engine extends WebAssembly.Exports {
   input_buffer(n: number): number;
   open_deck(): number;
   inspect_slide(index: number): number;
+  image_bytes(id: number): number;
   output_buffer(): number;
 }
 
@@ -37,7 +38,21 @@ try {
         count = deck.count ?? 0;
         postMessage({ deck });
       } else if (Number.isInteger(data.index) && data.index >= 0 && data.index < count) {
-        postMessage({ slide: read(api.inspect_slide(data.index)), index: data.index, requestId: data.requestId });
+        const slide = read(api.inspect_slide(data.index));
+        const images: ArrayBuffer[] = [];
+        let total = 0;
+        for (let id = 0; id < slide.media; id++) {
+          const length = api.image_bytes(id);
+          total += length;
+          if (!length || total > 64 * 1024 ** 2) {
+            slide.error = length ? "LimitExceeded" : "BrokenRequiredPart";
+            break;
+          }
+          const offset = api.output_buffer();
+          images.push(api.memory.buffer.slice(offset, offset + length) as ArrayBuffer);
+        }
+        const send = globalThis.postMessage as unknown as (v:unknown, transfer:ArrayBuffer[]) => void;
+        send({slide, images, index:data.index, requestId:data.requestId}, images);
       } else {
         postMessage({ error: "InvalidSlideIndex" });
       }

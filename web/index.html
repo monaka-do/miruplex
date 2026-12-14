@@ -2,37 +2,43 @@
 <html lang="ja">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; object-src 'none'; base-uri 'none'">
-<title>Miruplex | PPTX解析</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' blob:; script-src 'self' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; object-src 'none'; base-uri 'none'">
+<title>Miruplex | PPTXプレビュー</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#f2f5fc;color:#101c40;font:1rem/1.7 system-ui,sans-serif}
-main{width:min(39rem,92%);margin:8vh auto;background:white;padding:clamp(1rem,5vw,2.6rem);border-radius:20px;box-shadow:0 12px 36px #20326010}
-header,nav{display:flex;align-items:center;justify-content:space-between;gap:.5rem;flex-wrap:wrap}
-img{width:10rem} small{font-size:.76rem;color:#465579;letter-spacing:.08em}
-h1{font-size:1.4rem;margin:1.4rem 0 .4rem}
-p{margin:0 0 1.4rem;font-size:.88rem;color:#53627e}
-button,label,input{font:inherit;border-radius:9px;border:1px solid #ccd5eb;padding:.5rem .8rem;color:#163bcc;background:white}
+body{margin:0;color:#142343;background:#f0f4fa;font:15px/1.6 system-ui,"Noto Sans CJK JP",sans-serif}
+header,nav,.meta{display:flex;align-items:center;gap:16px}
+header{padding:10px 4%;background:white;border-bottom:1px solid #dce3ef}
+header img{width:144px}output{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#415270;border-left:1px solid #dde3ed;padding-left:22px}
+button,label,input{font:inherit;border-radius:9px;border:1px solid #cdd8ea;padding:8px 17px;color:#223959;background:white}
 button,label{cursor:pointer}button:disabled{opacity:.45}
-label{display:block;text-align:center;background:#123feb;color:white;position:relative;border:none;padding:.85rem}
+label{background:#184be7;color:white;position:relative;border:none;font-weight:600}
 label:focus-within{outline:3px solid #14cbb1}
 #file{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer}
-output{display:block;overflow-wrap:anywhere;margin-top:1rem;font-size:.92rem}
-section{margin-top:1rem;border-top:1px solid #dae1f0;padding-top:1rem}
-#size{font-variant-numeric:tabular-nums;font-weight:600;margin-bottom:1rem}
-#page{width:5em;padding:.45rem}
-#detail{white-space:pre-line;overflow-wrap:anywhere;background:#f4f7fc;padding:1rem;border-radius:10px;font-size:.88rem;margin-top:1rem}
+main{width:min(92%,1060px);margin:22px auto}
+#empty{margin:18vh auto;text-align:center;color:#506683}
+#empty h1{color:#142343}
+body:has(#deck:not([hidden])) #empty{display:none}
+.meta{justify-content:space-between;color:#566888;font-size:14px;margin:14px 0;flex-wrap:wrap}
+#slide{background:white;box-shadow:0 6px 22px #162c5412;overflow:hidden;border-radius:5px}
+#slide svg{display:block;width:100%;height:auto;max-height:calc(100svh - 255px);font-family:Arial,"Noto Sans CJK JP",sans-serif;white-space:pre}
+#slide:empty{aspect-ratio:16/9}
+#status{color:#2452bd}#status.error{color:#b12c21}
+nav{justify-content:center;margin:21px auto}
+button:hover{color:#184be7;border-color:#184be7}
+#page{width:4.4em;padding:6px;text-align:center}
+details{color:#526582;font-size:14px}summary{cursor:pointer}
+#detail{white-space:pre-line;overflow-wrap:anywhere;background:white;padding:14px;margin-top:12px}
+@media(max-width:620px){header{flex-wrap:wrap;justify-content:space-between;gap:8px}header img{width:116px}output{order:3;flex-basis:100%;font-size:13px;border:0;padding:0}body{font-size:14px}.meta{gap:5px;font-size:12px}nav{gap:10px}button{padding:7px 12px}}
 </style>
+<header><img src="./miruplex-full.png" alt="Miruplex"><output>接続中…</output><label>PPTXを開く<input id="file" type="file" accept=".pptx"></label></header>
 <main>
-<header><img src="./miruplex-full.png" alt="Miruplex"><small>PHASE 03</small></header>
-<h1>PPTXの構造を確認</h1>
-<p>ファイルはこの端末内で解析します。スライドの描画は未対応です。</p>
-<label>PPTXを選択（最大64 MiB）<input id="file" type="file" accept=".pptx"></label>
-<output></output>
+<div id="empty"><h1>スライドをプレビュー</h1><p>「PPTXを開く」からファイルを選択してください。<br>この端末内で処理します。最大64 MiB。</p></div>
 <section id="deck" hidden>
-<small>スライド寸法</small><div id="size"></div>
-<nav><button id="prev">前へ</button><span><input id="page" aria-label="スライド番号" type="number" min="1"> / <b id="count"></b></span><button id="next">次へ</button></nav>
-<div id="detail" role="status"></div>
+<div class="meta"><span id="status" role="status"></span><span id="size"></span></div>
+<div id="slide"></div>
+<nav><button id="prev">← 前へ</button><span><input id="page" aria-label="スライド番号" type="number" min="1"> / <b id="count"></b></span><button id="next">次へ →</button></nav>
+<details><summary>解析情報</summary><div id="detail"></div></details>
 </section>
 </main>
 <script type="module" src="./main.js"></script>

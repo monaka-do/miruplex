@@ -1,0 +1,62 @@
++ cargo fmt --check
++ cargo test --locked
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.01s
+     Running unittests src/lib.rs (target/debug/deps/miruplex-6130416935b8469d)
+
+running 5 tests
+test package::tests::paths ... ok
+test package::zip_limits::cumulative_keeps_repeated_reads ... ok
+test package::zip_limits::duplicate_rejected ... ok
+test package::zip_limits::declared_size_bounds ... ok
+test package::tests::xml_limits ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+
++ npm run build
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> build
+> cargo build --locked --release --target wasm32-unknown-unknown --target-dir target && tsc && node tools/package.mjs
+
+    Finished `release` profile [optimized] target(s) in 0.01s
++ npm test
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> test
+> node --test tests/build.test.mjs
+
+✔ 配布用 WASM が単独で起動し、整数を受け渡せる (4.394763ms)
+✔ WASM rejects oversized input before allocation and invalid slide access (3.043846ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 79.06661
++ python tools/check.py
+OK: 10 specs, 35 cases indexed, 6 navigation + 6 cache examples
++ python tools/check_tracking.py
+Traceability OK {'identified': 10, 'proved': 23, 'specified': 2}
++ for file in build_browser pptx_browser screenshots
++ bash /tmp/srv4 python tests/build_browser.py
+Chromium 138.0.7204.0 接続成功　41 → 42
+接続失敗　Error: HTTP 404
++ for file in build_browser pptx_browser screenshots
++ bash /tmp/srv4 python tests/pptx_browser.py
+OK text + picture + table + chart 40195 bytes expanded, image 1441130
+OK Chromium 138.0.7204.0 python-pptx, EMU, layout, circular navigation
+OK CT-06: latest request only
+OK stored ZIP and reversed slide order
+OK lazy slide error and recovery
+OK missing image/chart: slide failure isolated
+OK invalid packages, no external request, file replacement
++ for file in build_browser pptx_browser screenshots
++ bash /tmp/srv4 python tests/screenshots.py
+01-cover プレビュー
+02-chart グラフは簡易表示
+03-image プレビュー
+04-failure 3枚目の表示失敗 ・ 1枚目を表示中　必要な画像を読み込めません。 (InvalidImage)
+OK CT-29 PNG + JPEG, previous SVG retained InvalidImage
+OK CT-29 PNG + JPEG, previous SVG retained LimitExceeded
