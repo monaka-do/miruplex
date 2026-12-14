@@ -1,4 +1,4 @@
-現行の証明と制約は [Phase 2 検証結果](Phase2.md) を参照。以下は Phase 1 時点の記録。
+現行の検査は [Phase 2.1〜2.3](Phase23.md)、基礎定理は [Phase 2](Phase2.md) を参照。以下は Phase 1 時点の記録。
 
 # Miruplex v0.8 制御モデル ｜ Phase 1
 

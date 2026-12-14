@@ -1,3 +1,4 @@
+import Allocations
 import Admission
 import Safety
 namespace Miruplex
@@ -25,6 +26,7 @@ structure SystemState where
   index : Index := []
   metrics : List Metric := []
   font : Nat := 0
+  bodies : Bodies := []
 
 -- base includes disjoint external cache and metric allocations. Shared live
 -- bodies must be accounted separately by their surviving owner.
@@ -42,7 +44,7 @@ structure Sound (cfg : Config) (x : SystemState) : Prop where
   limit : x.engine.heap.limit = cfg.budget
   ceiling : x.engine.heap.maxCapacity = cfg.maximum
   pending : x.engine.heap.capacity + x.engine.heap.growth ≤ cfg.maximum
-  base : x.engine.heap.base = charge x.index x.metrics
+  base : x.engine.heap.base = charge x.index x.metrics + external x.bodies
   cache : within (cacheLimits cfg) x.index
   unique : (x.index.map Entry.key).Nodup
   text : metricsOK cfg x.metrics x.font
@@ -53,7 +55,7 @@ def boot (cfg : Config) : SystemState :=
 theorem bootOK (cfg : Config) : Sound cfg (boot cfg) := by
   constructor
   · constructor <;> simp [boot,Engine.total,Engine.reserved,Heap.total]
-  all_goals simp [boot,charge,within,metricsOK,cacheLimits]
+  all_goals simp [boot,charge,external,within,metricsOK,cacheLimits]
 
 def billed (e : Engine) (h : Heap) := {e with heap := h}
 def outside (e : Engine) :=
@@ -75,9 +77,9 @@ private theorem rebase (v : Sound cfg x) (h : Heap)
 -- Admission and replacement are atomic after the charge check. The peak
 -- of a physical copy must have a separate prior work reservation.
 def replaceStore (cfg : Config) (x : SystemState) (xs : Index) (ms : List Metric) (font : Nat) :=
-  let h := {x.engine.heap with base := charge xs ms}
+  let h := {x.engine.heap with base := charge xs ms + external x.bodies}
   if metricsOK cfg ms font && h.total + outside x.engine ≤ cfg.budget then
-    SystemState.mk (billed x.engine h) xs ms font
+    SystemState.mk (billed x.engine h) xs ms font x.bodies
   else x
 
 private theorem storeOK (v : Sound cfg x) (xs ms f)
@@ -92,6 +94,38 @@ private theorem storeOK (v : Sound cfg x) (xs ms f)
     · simpa [v.limit] using b
     · simpa [v.ceiling] using v.pending
   · exact v
+
+def resizeBodies (cfg : Config) (x : SystemState) (bs : Bodies) :=
+  let h := {x.engine.heap with base := charge x.index x.metrics + external bs}
+  if h.total + outside x.engine ≤ cfg.budget then
+    {x with engine := billed x.engine h, bodies := bs}
+  else x
+
+theorem resizeOK (v : Sound cfg x) (bs : Bodies) : Sound cfg (resizeBodies cfg x bs) := by
+  unfold resizeBodies
+  dsimp only
+  split
+  next b =>
+    refine ⟨rebase v _ ?_ v.control.used ?_,v.limit,v.ceiling,v.pending,rfl,v.cache,v.unique,v.text⟩
+    · simpa [v.limit] using b
+    · simpa [v.ceiling] using v.pending
+  · exact v
+
+-- Trusted notification of actual memory release, not Worker loss.
+def resetMemory (x : SystemState) :=
+  let h := {x.engine.heap with capacity := 0, used := 0, growth := 0,
+                               generation := x.engine.heap.generation + 1}
+  {x with engine := billed x.engine h}
+
+theorem resetOK (v : Sound cfg x) : Sound cfg (resetMemory x) := by
+  refine ⟨rebase v _ ?_ (by exact Nat.le_refl 0) (by exact Nat.zero_le _),
+    v.limit,v.ceiling,Nat.zero_le _,v.base,v.cache,v.unique,v.text⟩
+  have b := v.control.budget
+  simp [Engine.total,Heap.total,outside] at b ⊢
+  omega
+
+#print axioms resizeOK
+#print axioms resetOK
 
 inductive MemoryOp where
   | reserve (delta : Nat)

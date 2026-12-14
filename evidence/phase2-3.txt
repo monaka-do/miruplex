@@ -1,0 +1,134 @@
+Lean (version 4.19.0, x86_64-unknown-linux-gnu, commit 6caaee842e94, Release)
+Navigation
+'Miruplex.inverse' depends on axioms: [propext, Quot.sound]
+'Miruplex.empty' depends on axioms: [propext]
+'Miruplex.symmetric' depends on axioms: [propext]
+'Miruplex.membership' depends on axioms: [propext, Quot.sound]
+'Miruplex.unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Miruplex.count' depends on axioms: [propext, Classical.choice, Quot.sound]
+OK 5 guards
+Cache
+[47]
+[49, 51, 47]
+'Miruplex.newest' depends on axioms: [propext, Quot.sound]
+'Miruplex.rejected' depends on axioms: [propext, Quot.sound]
+'Miruplex.inactiveFirst' depends on axioms: [propext]
+OK 10 guards
+Resources
+'Miruplex.internal' does not depend on any axioms
+'Miruplex.growthCharge' depends on axioms: [propext]
+'Miruplex.staleLease' depends on axioms: [propext]
+OK 9 guards
+Engine
+'Miruplex.cancelHolds' depends on axioms: [propext]
+OK 0 guards
+Traces
+(false, 60, [1], 40)
+(40, 30, [1], 0)
+(60, 100, 60, 40)
+(12, true)
+OK 41 guards
+Safety
+'Miruplex.initial' depends on axioms: [propext, Quot.sound]
+'Miruplex.stepValid' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Miruplex.traceValid' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Miruplex.traceSafe' depends on axioms: [propext, Classical.choice, Quot.sound]
+OK 0 guards
+Admission
+'Miruplex.evictionOrder' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Miruplex.admission' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Miruplex.cacheSafe' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Miruplex.noRetry' depends on axioms: [propext]
+OK 0 guards
+Allocations
+'Miruplex.sharedOnce' depends on axioms: [propext]
+'Miruplex.stillOwned' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Miruplex.copied' depends on axioms: [propext, Quot.sound]
+'Miruplex.aliasCharge' depends on axioms: [propext]
+OK 0 guards
+Integrated
+'Miruplex.resizeOK' depends on axioms: [propext, Quot.sound]
+'Miruplex.resetOK' depends on axioms: [propext, Quot.sound]
+'Miruplex.bootOK' depends on axioms: [propext, Quot.sound]
+'Miruplex.preserve' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Miruplex.integratedTrace' depends on axioms: [propext, Classical.choice, Quot.sound]
+OK 0 guards
+Contracts
+'Miruplex.staleTerminal' depends on axioms: [propext, Quot.sound]
+'Miruplex.cancelledFinish' depends on axioms: [propext, Quot.sound]
+'Miruplex.slotBusy' depends on axioms: [propext, Quot.sound]
+'Miruplex.superseded' depends on axioms: [propext, Quot.sound]
+'Miruplex.failedDisplay' depends on axioms: [propext, Quot.sound]
+'Miruplex.confirmed' depends on axioms: [propext, Quot.sound]
+'Miruplex.historyOnly' depends on axioms: [propext, Quot.sound]
+'Miruplex.deferred' depends on axioms: [propext, Quot.sound]
+'Miruplex.noGrowth' depends on axioms: [propext]
+'Miruplex.invalidate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Miruplex.protectedLease' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Miruplex.rejectAtomic' depends on axioms: [propext, Quot.sound]
+'Miruplex.noRollback' depends on axioms: [propext, Quot.sound]
+'Miruplex.deadStep' depends on axioms: [propext, Quot.sound]
+'Miruplex.closedTrace' depends on axioms: [propext, Quot.sound]
+'Miruplex.secondDisplay' depends on axioms: [propext, Quot.sound]
+OK 0 guards
+Ownership
+'Miruplex.emptyPool' depends on axioms: [propext, Quot.sound]
+'Miruplex.acquired' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Miruplex.returned' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Miruplex.doubleReturn' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Miruplex.finalRelease' depends on axioms: [propext, Quot.sound]
+'Miruplex.cacheDoesNotRelease' depends on axioms: [propext, Quot.sound]
+'Miruplex.noRoom' depends on axioms: [propext]
+'Miruplex.mergeReservation' depends on axioms: [propext]
+'Miruplex.retainDisplay' depends on axioms: [propext, Quot.sound]
+'Miruplex.noDuplicate' depends on axioms: [propext, Quot.sound]
+OK 0 guards
+Scheduling
+'Miruplex.rrProgress' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Miruplex.appendFair' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Miruplex.priorityFirst' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Miruplex.requeueCancelled' depends on axioms: [propext]
+'Miruplex.permanentSuppressed' depends on axioms: [propext]
+OK 0 guards
+Regression
+(false, true, 10, 30)
+(100, 75)
+OK 14 guards
+Protocol
+'Miruplex.receiveSafe' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Miruplex.sessionTrace' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Miruplex.wrongGrant' depends on axioms: [propext, Quot.sound]
+'Miruplex.noReuse' depends on axioms: [propext, Quot.sound]
+'Miruplex.blockedWhileDraining' depends on axioms: [propext, Quot.sound]
+'Miruplex.drainReady' depends on axioms: [propext]
+'Miruplex.earlyRelease' depends on axioms: [propext, Quot.sound]
+'Miruplex.oldFrameBlocked' depends on axioms: [propext, Quot.sound]
+'Miruplex.bumped' depends on axioms: [propext, Quot.sound]
+'Miruplex.staleRequest' depends on axioms: [propext, Quot.sound]
+'Miruplex.oldIndex' depends on axioms: [propext, Quot.sound]
+'Miruplex.sameRevision' depends on axioms: [propext, Quot.sound]
+'Miruplex.grantSerial' depends on axioms: [propext, Quot.sound]
+'Miruplex.lateRelease' depends on axioms: [propext, Quot.sound]
+OK 0 guards
+ProtocolTests
+[[0, 0, 1, 10, 0, 10, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+ [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+ [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0],
+ [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+ [1, 0, 2, 20, 0, 20, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0],
+ [1, 0, 2, 20, 0, 20, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0],
+ [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]]
+[[0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0],
+ [0, 0, 0, 0, 0, 10, 10, 2, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0],
+ [0, 0, 0, 0, 0, 10, 0, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0],
+ [0, 1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 3, 0, 0, 1, 0],
+ [0, 1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 3, 0, 0, 1, 0],
+ [0, 1, 0, 0, 0, 10, 10, 4, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 1, 0],
+ [0, 1, 0, 0, 0, 10, 0, 0, 0, 3, 0, 0, 1, 0, 0, 3, 0, 0, 2, 0],
+ [0, 1, 0, 0, 0, 10, 0, 0, 0, 0, 1, 1, 1, 0, 0, 0, 3, 1, 2, 0]]
+[[0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0],
+ [0, 0, 0, 0, 0, 10, 10, 2, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0],
+ [1, 0, 0, 0, 0, 10, 10, 2, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0],
+ [1, 0, 0, 0, 0, 10, 10, 2, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1],
+ [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]]
+OK 20 guards

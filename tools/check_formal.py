@@ -11,7 +11,8 @@ if f"version {version}," not in actual:
 print(actual.strip())
 modules = (
     "Navigation", "Cache", "Resources", "Engine", "Traces", "Safety",
-    "Admission", "Integrated", "Contracts", "Ownership", "Scheduling", "Regression",
+    "Admission", "Allocations", "Integrated", "Contracts", "Ownership", "Scheduling", "Regression",
+    "Protocol", "ProtocolTests",
 )
 if set(modules) != {p.stem for p in root.glob("*.lean")}:
     raise SystemExit("Review module order before running the audit")

@@ -1,3 +1,13 @@
+# v0.8 ｜ Phase 2.1〜2.3
+
+基点 18722c43956c9b509ace8a2b32ccd35f438a8f63。[検証範囲と次の作業](formal/Phase23.md)。Allocations、Protocol、ProtocolTests、統合台帳、比較器と台帳を更新。CT-33〜35を登録。実装コードは未変更。
+
+python tools/check_formal.py で75定理・99実行検査、python tests/compare_protocol.py で比較器の正負例を確認。python tools/check_tracking.py の集計は35件中 identified 10、specified 2、proved 23、resolved 0。旧版の証跡は各時点の記録。
+
+次はPhase 3のZIPとOOXML解析。実装側の差分テスト、任意の需要列の進行性、実体ID付与と実メモリの対応は未完了。過去の検証と混同しない。
+
+---
+
 # Miruplex v0.8 ｜ Phase 2 部分完了
 
 基点 ef6e873139313b9cf5c900ed75ffd620676a970e。formal/ に Safety、Admission、Integrated、Contracts、Ownership、Scheduling、Regression を追加。既存のモデルの順位比較と遷移を整理し、CT-32 の準備枠上書きを修正。製品コードと合意仕様は変更していない。

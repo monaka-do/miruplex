@@ -1,6 +1,6 @@
 # Miruplex
 
-現在の進捗は [HANDOFF.md](HANDOFF.md) と [Phase 2 形式検証](formal/Phase2.md) を参照してください。
+現在の進捗は [HANDOFF.md](HANDOFF.md) と [Phase 2.1〜2.3 検証結果](formal/Phase23.md) を参照してください。
 
 ## 最小ビルドと起動確認
 
