@@ -121,12 +121,52 @@ impl Scene {
         s.push_str("</svg>");
         Ok(s)
     }
-    fn text(&mut self, body: N, Box2(x, y, w, h): Box2, default: f64) -> Result<()> {
+    fn text(&mut self, body: N, Box2(x, y, w, h): Box2, default: f64, parents: &[N]) -> Result<()> {
         let props = child(body, "bodyPr").unwrap_or(body);
         let left = number(props, "lIns").unwrap_or(9.6);
         let mut top = y + number(props, "tIns").unwrap_or(4.8);
+        let shape = body.parent().unwrap_or(body);
+        let layout = parents
+            .first()
+            .and_then(|root| placeholder_shape(shape, *root));
+        let kind = find(shape, "ph")
+            .and_then(|ph| ph.attribute("type"))
+            .or_else(|| layout.and_then(|sp| find(sp, "ph")?.attribute("type")));
+        let master = parents
+            .iter()
+            .find(|n| n.has_tag_name("sldMaster"))
+            .and_then(|m| child(*m, "txStyles"))
+            .and_then(|styles| {
+                child(
+                    styles,
+                    match kind {
+                        Some("title" | "ctrTitle") => "titleStyle",
+                        Some("body" | "obj" | "subTitle") => "bodyStyle",
+                        _ => "otherStyle",
+                    },
+                )
+            });
         let begin = self.items.len();
         for p in body.children().filter(|n| n.has_tag_name("p")) {
+            let para = child(p, "pPr");
+            let level = para
+                .and_then(|n| attr(n, "lvl").parse::<u8>().ok())
+                .unwrap_or(0)
+                .min(8);
+            let key = format!("lvl{}pPr", level + 1);
+            let levels = [
+                para,
+                child(body, "lstStyle").and_then(|n| child(n, &key)),
+                layout
+                    .and_then(|n| child(child(n, "txBody")?, "lstStyle"))
+                    .and_then(|n| child(n, &key)),
+                master.and_then(|n| child(n, &key)),
+            ];
+            let defaults = levels
+                .iter()
+                .flatten()
+                .filter_map(|n| child(*n, "defRPr"))
+                .collect::<Vec<_>>();
             let mut offset = left;
             let start = self.items.len();
             let mut height = default;
@@ -139,8 +179,15 @@ impl Scene {
                 let Some(t) = child(r, "t").and_then(|n| n.text()) else {
                     continue;
                 };
-                let style = child(r, "rPr").or_else(|| find(p, "defRPr")).unwrap_or(r);
-                let size = attr(style, "sz")
+                let styles = child(r, "rPr").into_iter().chain(defaults.iter().copied());
+                let property =
+                    |name: &str| styles.clone().find_map(|n| n.attribute(name)).unwrap_or("");
+                let color = styles
+                    .clone()
+                    .find(|n| child(*n, "solidFill").is_some())
+                    .map(|n| self.color(n, "#142343"))
+                    .unwrap_or_else(|| "#142343".into());
+                let size = property("sz")
                     .parse::<u32>()
                     .map(|v| v as f64 / 75.)
                     .unwrap_or(default);
@@ -152,9 +199,9 @@ impl Scene {
                     x + offset,
                     top + size,
                     size,
-                    self.color(style, "#142343"),
+                    color,
                     t.into(),
-                    matches!(attr(style, "b"), "1" | "true"),
+                    matches!(property("b"), "1" | "true"),
                 ))?;
                 offset += t
                     .chars()
@@ -162,7 +209,11 @@ impl Scene {
                     .sum::<f64>()
                     * size;
             }
-            let align = child(p, "pPr").map(|p| attr(p, "algn")).unwrap_or("");
+            let align = levels
+                .iter()
+                .flatten()
+                .find_map(|p| p.attribute("algn"))
+                .unwrap_or("");
             let dx = (w - left - offset).max(0.)
                 * match align {
                     "ctr" => 0.5,
@@ -229,7 +280,7 @@ impl Scene {
                 );
                 self.push(Item::Rect(b, fill, "#c7d5ea".into(), 0.))?;
                 if let Some(body) = child(cell, "txBody") {
-                    self.text(body, b, 16.)?
+                    self.text(body, b, 16., &[])?
                 }
                 left += cw;
             }
@@ -239,19 +290,16 @@ impl Scene {
     }
 }
 
+fn placeholder_shape<'a>(n: N<'a>, root: N<'a>) -> Option<N<'a>> {
+    let idx = find(n, "ph")?.attribute("idx").unwrap_or("0");
+    root.descendants()
+        .filter(|v| v.has_tag_name("sp"))
+        .find(|sp| find(*sp, "ph").is_some_and(|ph| ph.attribute("idx").unwrap_or("0") == idx))
+}
 fn placeholder<'a>(n: N<'a>, sources: &[N<'a>]) -> Option<N<'a>> {
-    let ph = find(n, "ph")?;
-    let idx = ph.attribute("idx").unwrap_or("0");
-    for parent in sources {
-        for sp in parent.descendants().filter(|v| v.has_tag_name("sp")) {
-            if let Some(p) = find(sp, "ph") {
-                if p.attribute("idx").unwrap_or("0") == idx {
-                    return find(sp, "xfrm");
-                }
-            }
-        }
-    }
-    None
+    sources
+        .iter()
+        .find_map(|root| find(placeholder_shape(n, *root)?, "xfrm"))
 }
 
 struct Renderer<'a> {
@@ -407,7 +455,7 @@ impl Renderer<'_> {
                 }
             }
             if let Some(body) = child(n, "txBody") {
-                self.scene.text(body, b, 24.)?
+                self.scene.text(body, b, 24., parents)?
             }
             if rot != 0. {
                 self.scene.push(Item::End)?
@@ -481,4 +529,93 @@ pub(super) fn slide(
     r.tree(tree, refs, &parents, false, 0)?;
     let warn = r.scene.approximate;
     Ok((r.scene.svg(w, h)?, warn))
+}
+
+#[cfg(test)]
+mod regression {
+    use super::*;
+
+    fn draw(xml: &str) -> Result<Scene> {
+        let doc = parse(xml)?;
+        let mut scene = Scene::default();
+        charts::draw(&mut scene, doc.root_element(), Box2(0., 0., 800., 400.))?;
+        Ok(scene)
+    }
+
+    #[test]
+    fn ct36_line_does_not_take_a_bar_slot() {
+        let series = "<ser><val><ptCount val='1'/><pt idx='0'><v>10</v></pt></val></ser>";
+        for order in [("lineChart", "barChart"), ("barChart", "lineChart")] {
+            let (first, last) = order;
+            let scene = draw(&format!(
+                "<plotArea><{first}>{series}</{first}><{last}>{series}</{last}></plotArea>"
+            ))
+            .unwrap();
+            let center = scene
+                .items
+                .iter()
+                .find_map(|item| match item {
+                    Item::Rect(Box2(x, _, w, _), ..) => Some(x + w / 2.),
+                    _ => None,
+                })
+                .unwrap();
+            assert!(scene.items.iter().any(
+                |item| matches!(item,Item::Oval(Box2(x,_,w,_),..) if (x+w/2.-center).abs()<1e-8)
+            ));
+        }
+    }
+
+    #[test]
+    fn ct37_only_pair_lengths_must_match() {
+        let points = |n: usize| {
+            format!(
+                "<ptCount val='{n}'/>{}",
+                (0..n)
+                    .map(|i| format!("<pt idx='{i}'><v>{i}</v></pt>"))
+                    .collect::<String>()
+            )
+        };
+        let series = |x, y| {
+            format!(
+                "<ser><xVal>{}</xVal><yVal>{}</yVal></ser>",
+                points(x),
+                points(y)
+            )
+        };
+        let chart = |x, y| {
+            format!(
+                "<plotArea><scatterChart>{}{}</scatterChart></plotArea>",
+                series(2, 2),
+                series(x, y)
+            )
+        };
+        assert_eq!(
+            draw(&chart(1, 1))
+                .unwrap()
+                .items
+                .iter()
+                .filter(|i| matches!(i, Item::Oval(..)))
+                .count(),
+            3
+        );
+        assert!(matches!(draw(&chart(1, 2)), Err(BROKEN)));
+        assert!(matches!(draw(&chart(4095, 4095)), Err(LIMIT)));
+    }
+
+    #[test]
+    fn ct38_inherit_each_text_property() {
+        let slide=parse("<sp><ph idx='2'/><txBody><p><pPr><defRPr b='1'/></pPr><r><rPr b='0'/><t>Test</t></r></p></txBody></sp>").unwrap();
+        let layout=parse("<sldLayout><sp><ph idx='2' type='body'/><txBody><lstStyle><lvl1pPr><defRPr sz='3000'/></lvl1pPr></lstStyle></txBody></sp></sldLayout>").unwrap();
+        let master=parse("<sldMaster><txStyles><bodyStyle><lvl1pPr><defRPr sz='1500'><solidFill><srgbClr val='11264C'/></solidFill></defRPr></lvl1pPr></bodyStyle></txStyles></sldMaster>").unwrap();
+        let mut scene = Scene::default();
+        scene
+            .text(
+                find(slide.root_element(), "txBody").unwrap(),
+                Box2(0., 0., 800., 400.),
+                24.,
+                &[layout.root_element(), master.root_element()],
+            )
+            .unwrap();
+        assert!(matches!(&scene.items[0],Item::Label(_,_,40.,c,_,false) if c=="#11264C"));
+    }
 }

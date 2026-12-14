@@ -2,6 +2,16 @@ use super::*;
 const PALETTE: [&str; 6] = [
     "#2455de", "#08a897", "#e68740", "#8456ce", "#c64366", "#4789bb",
 ];
+fn tick(value: f64) -> String {
+    if value == 0. {
+        return "0".into();
+    }
+    if !(0.001..10000.).contains(&value.abs()) {
+        return format!("{value:.2e}");
+    }
+    let s = format!("{value:.4}");
+    s.trim_end_matches('0').trim_end_matches('.').into()
+}
 fn values(n: N) -> Result<Vec<String>> {
     let count = find(n, "ptCount")
         .and_then(|p| attr(p, "val").parse::<usize>().ok())
@@ -49,6 +59,7 @@ pub(super) fn draw(scene: &mut Scene, root: N, Box2(x, y, w, h): Box2) -> Result
     let mut lo = 0f64;
     let mut labels = Vec::new();
     let mut count = 0;
+    let mut total = 0;
     for chart in plot
         .children()
         .filter(|n| n.is_element() && n.tag_name().name().ends_with("Chart"))
@@ -73,11 +84,12 @@ pub(super) fn draw(scene: &mut Scene, root: N, Box2(x, y, w, h): Box2) -> Result
         for s in series {
             let scatter = kind == "scatterChart";
             let ys = nums(child(s, if scatter { "yVal" } else { "val" }).ok_or(BROKEN)?)?;
-            if count != 0 && count != ys.len() {
+            if !scatter && count != 0 && count != ys.len() {
                 return Err(BAD);
             }
             count = ys.len();
-            if sets.len() >= 32 || count * (sets.len() + 1) > 4096 {
+            total += count;
+            if sets.len() >= 32 || total > 4096 {
                 return Err(LIMIT);
             }
             let xs = if scatter {
@@ -103,7 +115,18 @@ pub(super) fn draw(scene: &mut Scene, root: N, Box2(x, y, w, h): Box2) -> Result
                 .and_then(|t| find(t, "v"))
                 .and_then(|n| n.text())
                 .unwrap_or("");
-            sets.push((kind, horizontal, ys, xs, title));
+            let paint = child(s, "spPr").and_then(|sp| {
+                if kind == "lineChart" {
+                    child(sp, "ln")
+                } else {
+                    Some(sp)
+                }
+            });
+            let fallback = PALETTE[sets.len() % PALETTE.len()];
+            let color = paint
+                .map(|v| scene.color(v, fallback))
+                .unwrap_or_else(|| fallback.into());
+            sets.push((kind, horizontal, ys, xs, title, color));
         }
     }
     if sets.is_empty() {
@@ -143,20 +166,50 @@ pub(super) fn draw(scene: &mut Scene, root: N, Box2(x, y, w, h): Box2) -> Result
             scene.push(Item::Line(axis, t, axis, t + ph, ink.into()))?;
         } else {
             scene.push(Item::Line(l, zero, l + pw, zero, "#b1c3dd".into()))?;
-            for v in [hi, lo] {
+            let divisions = if hi == lo { 0 } else { 4 };
+            for i in 0..=divisions {
+                let v = lo + (hi - lo) * (i as f64 / 4.);
+                let line_y = cy(v);
+                if (line_y - zero).abs() > 1. {
+                    scene.push(Item::Line(l, line_y, l + pw, line_y, "#e4ebf6".into()))?;
+                }
+                let label = tick(v);
+                let font = size.min(size * 4.3 / label.len() as f64);
                 scene.push(Item::Label(
                     x,
-                    cy(v),
-                    size,
+                    line_y + font * 0.32,
+                    font,
                     ink.into(),
-                    v.to_string(),
+                    label,
                     false,
                 ))?;
             }
         }
     }
-    for (j, (kind, _, ys, xs, title)) in sets.iter().enumerate() {
-        let c = PALETTE[j % 6];
+    if scatter {
+        let ticks = if xmin == xmax { 1 } else { 5 };
+        for i in 0..ticks {
+            let fraction = if ticks == 1 { 0.5 } else { i as f64 / 4. };
+            let value = xmin + (xmax - xmin) * fraction;
+            let label = tick(value);
+            scene.push(Item::Label(
+                l + pw * fraction - size * 0.28 * label.len() as f64,
+                t + ph + size * 1.45,
+                size,
+                ink.into(),
+                label,
+                false,
+            ))?;
+        }
+    }
+    let bars = sets.iter().filter(|s| s.0 == "barChart").count();
+    let mut bar_slot = 0;
+    for (j, (kind, _, ys, xs, title, color)) in sets.iter().enumerate() {
+        let c = color.as_str();
+        let slot = bar_slot;
+        if *kind == "barChart" {
+            bar_slot += 1;
+        }
         scene.push(Item::Label(
             l + j as f64 * pw / sets.len() as f64,
             y + size,
@@ -240,9 +293,9 @@ pub(super) fn draw(scene: &mut Scene, root: N, Box2(x, y, w, h): Box2) -> Result
             }
             match *kind {
                 "barChart" => {
-                    let ratio = 0.68 / sets.len() as f64;
+                    let ratio = 0.68 / bars as f64;
                     let width = step * ratio;
-                    let bx = u - step * 0.34 + width * j as f64;
+                    let bx = u - step * 0.34 + width * slot as f64;
                     let bar = if horizontal {
                         let x0 = l - lo / span * pw;
                         let x1 = l + (v - lo) / span * pw;

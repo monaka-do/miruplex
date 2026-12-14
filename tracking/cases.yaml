@@ -1240,3 +1240,51 @@ cases:
   - {from: identified, to: specified, version: '0.8', reason: 予約権限と世代保護の合否条件を明記}
   - {from: specified, to: modeled, version: '0.8', reason: 通知入力と制御状態を統合}
   - {from: modeled, to: proved, version: '0.8', reason: proof_scopeの定理と公理を検査。製品は未検証}
+- id: CT-36
+  title: 棒1系列と折れ線1系列の共通軸で棒が左へずれる
+  status: tested
+  target_version: '0.8-run07'
+  targets: [IN-03]
+  fixtures: [T11]
+  resolution:
+    policy: implementation_trial
+    criterion: '同じカテゴリの棒の中心と折れ線の点の横座標が一致する'
+  verification:
+    lean: {required: true, status: pending, evidence: []}
+    unit_test: {required: true, status: passed, version: '0.8-run07', command: cargo test --locked, evidence: [evidence/phase4-charts.txt]}
+    integration_test: {required: true, status: passed, version: '0.8-run07', command: python tests/charts_browser.py, evidence: [evidence/phase4-charts.txt]}
+    benchmark: {required: false, status: not_required, reason: 描画内容の機能試験, evidence: []}
+  history:
+  - {from: identified, to: tested, version: '0.8-run07', reason: fbe14c7で再現。Rust単体とChromiumで回帰確認。正式な解決判定は保留}
+- id: CT-37
+  title: 散布図で系列ごとの点数が6と4のとき表示に失敗する
+  status: tested
+  target_version: '0.8-run07'
+  targets: [IN-05, EC-05, RB-04]
+  fixtures: [T11]
+  resolution:
+    policy: implementation_trial
+    criterion: '同一系列のXYだけを対にし全10点を描画。対の欠落は非公開、総点数制限を維持'
+  verification:
+    lean: {required: true, status: pending, evidence: []}
+    unit_test: {required: true, status: passed, version: '0.8-run07', command: cargo test --locked, evidence: [evidence/phase4-charts.txt]}
+    integration_test: {required: true, status: passed, version: '0.8-run07', command: python tests/charts_browser.py, evidence: [evidence/phase4-charts.txt]}
+    benchmark: {required: false, status: not_required, reason: 描画内容の機能試験, evidence: []}
+  history:
+  - {from: identified, to: tested, version: '0.8-run07', reason: fbe14c7で再現。Rust単体とChromiumで回帰確認。正式な解決判定は保留}
+- id: CT-38
+  title: 段落にサイズと色、文字に太字のみを指定するとサイズと色が既定値に戻る
+  status: tested
+  target_version: '0.8-run07'
+  targets: [EC-02]
+  fixtures: [T11]
+  resolution:
+    policy: implementation_trial
+    criterion: '太字に加えて段落指定の40pxと#11264Cを維持し、明示的な太字解除も優先する'
+  verification:
+    lean: {required: true, status: pending, evidence: []}
+    unit_test: {required: true, status: passed, version: '0.8-run07', command: cargo test --locked, evidence: [evidence/phase4-charts.txt]}
+    integration_test: {required: true, status: passed, version: '0.8-run07', command: python tests/charts_browser.py, evidence: [evidence/phase4-charts.txt]}
+    benchmark: {required: false, status: not_required, reason: 描画内容の機能試験, evidence: []}
+  history:
+  - {from: identified, to: tested, version: '0.8-run07', reason: fbe14c7で再現。Rust単体とChromiumで回帰確認。正式な解決判定は保留}

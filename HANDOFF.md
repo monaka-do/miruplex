@@ -1,3 +1,9 @@
+# Miruplex ｜ Phase 4 描画回帰 ｜ run07
+
+基点 fbe14c7544cd4b7518ec29cdbc9997468455579e。src/pptx/render.rs と render/charts.rs に文字継承、複合グラフ配置、散布図の系列別検査、系列色と目盛りを実装。[再現手順・画面・残課題](PHASE4.md)と[検査ログ](evidence/phase4-charts.txt)。CT-36〜38はtested。Lean検査の追加は未実施。T11は試験資料の追加のみ。未決の仕様に変更なし。次はPowerPointの参照出力と照合し、軸範囲、凡例とラベル、展開図の欠落を検証する。
+
+---
+
 # Miruplex ｜ Phase 4 途中 ｜ run06
 
 基点 19ec052c2c3e626b29aa972c54f981f64c91f1fe。Rust描画・画像転送・SVG検査・画面切替・撮影試験を追加。[差分の範囲、未完了項目と次の作業](PHASE4.md)。[検査ログ](evidence/phase4.txt)。Rust 5件、Node 2件、ブラウザ3スクリプト通過。CT-29の実装試験を追記。仕様変更なし。以降は履歴。
