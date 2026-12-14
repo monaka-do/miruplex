@@ -1,3 +1,5 @@
+現行の証明と制約は [Phase 2 検証結果](Phase2.md) を参照。以下は Phase 1 時点の記録。
+
 # Miruplex v0.8 制御モデル ｜ Phase 1
 
 Lean 4.19.0 と同梱 Std を使用。ルートで `python tools/check_formal.py` を実行する。Python 3.9 以降と PATH 上の lean が必要。各回空の一時ディレクトリにコンパイルし、警告・検査失敗・想定外公理で停止する。[実行ログ](../evidence/phase1.txt) は初回検査分。モデルは製品ビルドから独立している。

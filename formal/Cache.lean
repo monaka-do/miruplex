@@ -5,13 +5,13 @@ structure Key where
   doc : Nat
   slide : Nat
   rev : Nat
-  deriving DecidableEq, BEq, Repr
+  deriving DecidableEq, Repr
 
 structure Entry where
   key : Key
   bytes : Nat
   seq : Nat
-  deriving DecidableEq, BEq, Repr
+  deriving DecidableEq, Repr
 
 abbrev Index := List Entry
 abbrev History := Nat → Nat → Nat
@@ -24,17 +24,18 @@ structure Context where
   history : History
 
 -- rank is an external, injective tie-breaker between same-activity documents.
+def orderKey (c : Context) (e : Entry) : List Nat :=
+  let doc := e.key.doc
+  let i := e.key.slide
+  let n := c.size doc
+  [if c.active doc then 1 else 0, c.rank doc,
+   n - distance n (c.position doc) i, c.history doc i, e.seq]
+
 def earlier (c : Context) (a b : Entry) : Bool :=
-  let x := a.key.doc
-  let y := b.key.doc
-  let d := fun k => distance (c.size x) (c.position x) k
-  let i := a.key.slide
-  let j := b.key.slide
-  if c.active x != c.active y then !c.active x
-  else if x != y then c.rank x < c.rank y
-  else if d i != d j then d i > d j
-  else if c.history x i != c.history x j then c.history x i < c.history x j
-  else a.seq < b.seq
+  decide (orderKey c a < orderKey c b)
+
+def ordered (c : Context) (a b : Entry) : Bool :=
+  decide (orderKey c a ≤ orderKey c b)
 
 def tentative (xs : Index) (k : Key) (bytes : Nat) : Entry :=
   ⟨k,bytes,1 + (xs.map Entry.seq).foldr max 0⟩
@@ -58,19 +59,23 @@ structure Limits where
   fits : Index → Entry → Bool
 
 def victims (c : Context) (xs : Index) (a : Entry) :=
-  (xs.filter (fun e => earlier c e a)).mergeSort (earlier c)
+  (xs.filter (fun e => earlier c e a)).mergeSort (ordered c)
+
+def remaining (xs vs : Index) (n : Nat) :=
+  xs.filter fun e => !(vs.take n).contains e
+
+def within (b : Limits) (xs : Index) : Bool :=
+  xs.length ≤ b.slots && (xs.map Entry.bytes).sum ≤ b.bytes
 
 def plan (c : Context) (b : Limits) (xs : Index) (k : Key) (bytes : Nat) (valid : Bool) :
-    Option Index := do
-  guard (valid && k.slide < c.size k.doc && bytes ≤ b.bytes && !(xs.any (·.key == k)))
-  let a := tentative xs k bytes
-  let vs := victims c xs a
-  let n ← (List.range (vs.length+1)).find? fun n =>
-    let rest := xs.filter fun e => !(vs.take n).contains e
-    rest.length + 1 ≤ b.slots && (rest.map Entry.bytes).sum + bytes ≤ b.bytes
-  let removed := vs.take n
-  guard (b.fits removed a)
-  return a :: xs.filter fun e => !removed.contains e
+    Option Index :=
+  if valid && k.slide < c.size k.doc && bytes ≤ b.bytes && !(xs.any (·.key == k)) then
+    let a := tentative xs k bytes
+    let vs := victims c xs a
+    match (List.range (vs.length+1)).find? (fun n => within b (a :: remaining xs vs n)) with
+    | none => none
+    | some n => if b.fits (vs.take n) a then some (a :: remaining xs vs n) else none
+  else none
 
 def commit (before : Index) (p : Option Index) := p.getD before
 
@@ -80,7 +85,7 @@ theorem rejected (c b xs k bytes valid) (h : plan c b xs k bytes valid = none) :
 
 theorem inactiveFirst (c : Context) (a b : Entry)
     (h : c.active a.key.doc = false) (g : c.active b.key.doc = true) :
-    earlier c a b = true := by simp [earlier,h,g]
+    earlier c a b = true := by simp [earlier,orderKey,h,g]; exact List.Lex.rel (by decide)
 
 structure PlanState where
   attempted : List Key := []

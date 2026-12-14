@@ -1,3 +1,13 @@
+# Miruplex v0.8 ｜ Phase 2 部分完了
+
+基点 ef6e873139313b9cf5c900ed75ffd620676a970e。formal/ に Safety、Admission、Integrated、Contracts、Ownership、Scheduling、Regression を追加。既存のモデルの順位比較と遷移を整理し、CT-32 の準備枠上書きを修正。製品コードと合意仕様は変更していない。
+
+- python tools/check_formal.py は Lean 4.19.0 の公開定理55本と実行検査79個に成功。全操作列の帰納証明、各IDとの対応と仮定は [formal/Phase2.md](formal/Phase2.md)、公理監査は [evidence/phase2.txt](evidence/phase2.txt)。
+- python tools/check.py と python tools/check_tracking.py で台帳を確認。32件中 identified 10件、specified 2件、proved 20件、resolved 0件。proved は台帳の Lean 証明範囲のみ。製品の検証結果は追加していない。
+- 残件は共有実体と複数Worker世代の所有関係、全需要合流と世代無効化の網羅性、実装との対応。現状は正規化した入力と所有者別の課金を前提としている。Phase 3 は未着手。後続の記録は作成当時のもの。
+
+---
+
 # Miruplex v0.8 ｜ Phase 1
 
 基点 ae08ef176596699a03440fc9fa58c488d337b1d3。formal/ に現行の抽象モデルと実行例を追加した。製品のコードと合意仕様は変更なし。旧モデルの証明は流用していない。

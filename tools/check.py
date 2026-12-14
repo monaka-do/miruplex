@@ -18,7 +18,7 @@ assert "lastDisplayedSequence" not in spec["cache-policy"]["CACHE-CONTENT-001"][
 assert spec["scheduler"]["initial_positions_per_document"] == 1
 cases = (root / "counterexamples.md").read_text(encoding="utf-8")
 ids = re.findall(r"^- (CT-[0-9]+)　", cases, re.M)
-assert len(ids) >= 31 and ids == [f"CT-{i:02}" for i in range(1, len(ids)+1)]
+assert len(ids) >= 32 and ids == [f"CT-{i:02}" for i in range(1, len(ids)+1)]
 for item in spec["verification-plan"]["phase_1_2"]:
     assert set(item["targets"]) <= set(spec["invariants"]["properties"])
     for case in item["cases"]:

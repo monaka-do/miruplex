@@ -9,8 +9,14 @@ actual = subprocess.check_output(["lean", "--version"], cwd=root, text=True)
 if f"version {version}," not in actual:
     raise SystemExit(actual)
 print(actual.strip())
+modules = (
+    "Navigation", "Cache", "Resources", "Engine", "Traces", "Safety",
+    "Admission", "Integrated", "Contracts", "Ownership", "Scheduling", "Regression",
+)
+if set(modules) != {p.stem for p in root.glob("*.lean")}:
+    raise SystemExit("Review module order before running the audit")
 with TemporaryDirectory() as out:
-    for name in ("Navigation", "Cache", "Resources", "Engine", "Traces"):
+    for name in modules:
         source = root / (name + ".lean")
         cmd = ["lean", "-DwarningAsError=true", "-o", str(Path(out) / (name + ".olean")), source.name]
         result = subprocess.run(cmd, cwd=root, env=dict(os.environ, LEAN_PATH=out),

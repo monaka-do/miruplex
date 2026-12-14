@@ -9,7 +9,7 @@ def valid(cond,message):
     if not cond: raise ValueError(message)
 def check(data):
     ids=re.findall(r'^- (CT-\d+)　', (ROOT/'counterexamples.md').read_text(encoding='utf8'),re.M)
-    valid(len(ids)>=30 and len(ids)==len(set(ids)), 'duplicate or missing CT')
+    valid(len(ids)>=32 and len(ids)==len(set(ids)), 'duplicate or missing CT')
     targets=load('spec/invariants.yaml')['properties']
     fixtures=load('spec/benchmark-plan.yaml')['fixtures']
     rows=data['cases']

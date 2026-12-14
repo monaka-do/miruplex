@@ -34,7 +34,7 @@ structure Lease where
   viewer : Nat
   generation : Nat
   serial : Nat
-  deriving BEq, DecidableEq, Repr
+  deriving DecidableEq, Repr
 structure Pool where
   next : Nat := 0
   refs : List Lease := []
@@ -57,7 +57,7 @@ def giveBack (p : Pool) (l : Lease) : Pool :=
   else p
 
 theorem staleLease (p : Pool) (l : Lease) (h : p.refs.contains l = false) :
-    giveBack p l = p := by simp [giveBack,h]
+    giveBack p l = p := by simp only [giveBack,h]; simp
 
 structure Metric where
   key : Nat
