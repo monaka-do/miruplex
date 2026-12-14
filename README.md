@@ -1,3 +1,22 @@
+# Miruplex
+
+## 最小ビルドと起動確認
+
+Node.js 22 以降（npm 同梱）と rustup を用意し、リポジトリ直下で実行します。初回は Rust 1.85.1 と wasm32-unknown-unknown が自動取得されます。起動用のローカルサーバーには Python 3.9 以降（コマンド名 python）を使用します。
+
+```sh
+npm ci
+npm run build
+npm test
+npm run preview
+```
+
+[起動確認画面](http://127.0.0.1:4173/) に「接続成功　41 → 42」が出れば、TypeScript から Worker 経由で Rust/WASM の関数を呼び出せています。停止は Ctrl+C です。生成された dist/ は単独で静的 HTTP 配信できます。ファイルの直接起動には対応していません。
+
+PPTX の解析と SVG 描画は未実装です。検証範囲と追加テストは [HANDOFF.md](HANDOFF.md) を参照してください。
+
+---
+
 # PPTX → SVG ｜ v0.8 開発引き継ぎ
 
 v0.7からの合意と5件の対策を各仕様へ反映。controls-08.md に判断理由と境界例を収録。spec/decisions-08.yaml は採否を個別に記載。承認された規則だけ対応する既存箇所に優先する。未承認の案は検討用モデルで評価し、実装の確定条件にはしない。各項目の明示的な status がファイル全体の状態に優先する。

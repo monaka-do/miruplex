@@ -1,0 +1,36 @@
+v24.24.0
+11.21.3
+rustc 1.85.1 (4eb161250 2025-03-15)
+
+added 1 package in 599ms
+
+> build
+> cargo build --locked --release --target wasm32-unknown-unknown --target-dir target && tsc && node tools/package.mjs
+
+
+> test
+> node --test tests/build.test.mjs
+
+✔ 配布用 WASM が単独で起動し、整数を受け渡せる (4.509786ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 87.61708
+OK: 10 specs, 30 cases indexed, 6 navigation + 6 cache examples
+Traceability OK {'identified': 10, 'specified': 20}
+Chromium 138.0.7204.0 接続成功　41 → 42
+接続失敗　Error: HTTP 404
+Lean (version 4.19.0, x86_64-unknown-linux-gnu, commit 6caaee842e94, Release)
+'Preview.from_empty' depends on axioms: [propext, Quot.sound]
+'Preview.cancelled' depends on axioms: [propext]
+'Preview.stale' depends on axioms: [propext]
+'Preview.disposed' depends on axioms: [propext, Quot.sound]
+'Preview.pending' depends on axioms: [propext, Quot.sound]
+'Preview.shared' depends on axioms: [propext, Quot.sound]
+'Preview.prefetch_safe' depends on axioms: [propext, Quot.sound]
+'Preview.busy' depends on axioms: [propext, Quot.sound]
+'Preview.evict_keeps_held' does not depend on any axioms
