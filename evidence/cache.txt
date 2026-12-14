@@ -1,0 +1,3 @@
+repeat_after_scan 144 LRU 128 SLRU 112
+no_reuse 512 LRU 512 SLRU 512
+workload_shift 120 LRU 48 SLRU 96

@@ -1,0 +1,16 @@
+{
+  "chromium": "138.0.7204.0",
+  "images": {
+    "decode": "function",
+    "valid": true,
+    "invalid": false,
+    "sharedBeforeRevocation": true,
+    "fetchAfterRevocation": false
+  },
+  "wasm": {
+    "before": 65536,
+    "after": 131072,
+    "oldViewBytes": 0,
+    "aboveMaxRejected": true
+  }
+}
