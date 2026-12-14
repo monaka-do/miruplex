@@ -1,0 +1,915 @@
+version: '0.8'
+tracking_policy: agreed
+cases:
+- id: CT-01
+  title: アクティブ文書の先読みが他文書の明示表示を遅延させる。
+  status: identified
+  targets:
+  - JOB-03
+  fixtures:
+  - T08
+  - T09
+  resolution:
+    policy: baseline_or_trial
+    criterion: 先読み中に別文書で表示要求。次の実行枠は明示要求を優先し、受付から解放までのp95を記録
+  verification:
+    lean:
+      required: true
+      status: pending
+      evidence: []
+    unit_test:
+      required: true
+      status: pending
+      evidence: []
+    integration_test:
+      required: true
+      status: pending
+      evidence: []
+    benchmark:
+      required: true
+      status: pending
+      evidence: []
+  target_version: '0.8'
+- id: CT-02
+  title: 古い先読みジョブ完了後に不要なSVGが保持され、予算を超過する。
+  status: specified
+  targets:
+  - JOB-02
+  - MEM-INV-001
+  fixtures:
+  - T08
+  resolution:
+    policy: baseline_or_trial
+    criterion: 旧世代の完了を注入。公開も予算超過もなく、自分の予約だけを精算
+  verification:
+    lean:
+      required: true
+      status: pending
+      evidence: []
+    unit_test:
+      required: true
+      status: pending
+      evidence: []
+    integration_test:
+      required: true
+      status: pending
+      evidence: []
+    benchmark:
+      required: false
+      status: not_required
+      evidence: []
+      reason: 本項目は機能の成否で判定し性能閾値を使わない
+  target_version: '0.8'
+- id: CT-03
+  title: SVGキャッシュ枚数だけでは画像・DOM等の実メモリを制約できない。
+  status: identified
+  targets:
+  - MEM-INV-001
+  - RB-05
+  fixtures:
+  - T04
+  - T05
+  resolution:
+    policy: baseline_or_trial
+    criterion: 同じ枚数で画像とDOMの大きさを変える。予算超過0件、実ピークと推計の差を記録
+  verification:
+    lean:
+      required: true
+      status: pending
+      evidence: []
+    unit_test:
+      required: true
+      status: pending
+      evidence: []
+    integration_test:
+      required: true
+      status: pending
+      evidence: []
+    benchmark:
+      required: true
+      status: pending
+      evidence: []
+  target_version: '0.8'
+- id: CT-04
+  title: 共有画像のBlob URLを早期失効させると別スライドが壊れる。
+  status: specified
+  targets:
+  - LC-03
+  - LC-05
+  - LEASE-01
+  fixtures:
+  - T07
+  resolution:
+    policy: agreed
+    criterion: AとBが共有、Aを二重返却、Bを返却、再作成後に旧通知。Bの利用中は有効、世代ごとに失効1回
+    decision: decisions.md#CT-04
+  verification:
+    lean:
+      required: true
+      status: pending
+      evidence: []
+    unit_test:
+      required: true
+      status: pending
+      evidence: []
+    integration_test:
+      required: true
+      status: pending
+      evidence: []
+    benchmark:
+      required: false
+      status: not_required
+      evidence: []
+      reason: 本項目は機能の成否で判定し性能閾値を使わない
+  target_version: '0.8'
+  history:
+  - from: identified
+    to: specified
+    version: '0.8'
+    reason: RC2の対策採用。検証は未実施
+- id: CT-05
+  title: 優先度制御により非アクティブジョブが飢餓する可能性。
+  status: specified
+  targets:
+  - JOB-03
+  fixtures:
+  - T09
+  resolution:
+    policy: baseline_or_trial
+    criterion: 連続要求する2文書と待機する1文書で実行順を検査。実行可能な明示要求を一巡内に処理。先読みは保証外
+  verification:
+    lean:
+      required: true
+      status: pending
+      evidence: []
+    unit_test:
+      required: true
+      status: pending
+      evidence: []
+    integration_test:
+      required: true
+      status: pending
+      evidence: []
+    benchmark:
+      required: true
+      status: pending
+      evidence: []
+  target_version: '0.8'
+- id: CT-06
+  title: キャンセル要求直後に同じスライドの再要求が来る。
+  status: specified
+  targets:
+  - JOB-02
+  - JOB-03
+  fixtures:
+  - T08
+  resolution:
+    policy: baseline_or_trial
+    criterion: A→B→Aの取消中に再要求。旧完了を破棄し新Aの需要を失わない
+  verification:
+    lean:
+      required: true
+      status: pending
+      evidence: []
+    unit_test:
+      required: true
+      status: pending
+      evidence: []
+    integration_test:
+      required: true
+      status: pending
+      evidence: []
+    benchmark:
+      required: false
+      status: not_required
+      evidence: []
+      reason: 本項目は機能の成否で判定し性能閾値を使わない
+  target_version: '0.8'
+- id: CT-07
+  title: 同一Documentの複数Viewerは単一の現在位置や容量計算と衝突する。
+  status: specified
+  targets:
+  - DOC-01
+  fixtures:
+  - T09
+  resolution:
+    policy: baseline_or_trial
+    criterion: 同一文書の独立した第2表示位置を試行し、最初の位置が変わらない
+  verification:
+    lean:
+      required: true
+      status: pending
+      evidence: []
+    unit_test:
+      required: true
+      status: pending
+      evidence: []
+    integration_test:
+      required: true
+      status: pending
+      evidence: []
+    benchmark:
+      required: false
+      status: not_required
+      evidence: []
+      reason: 本項目は機能の成否で判定し性能閾値を使わない
+  target_version: '0.8'
+- id: CT-08
+  title: 複数PPTXの解析を別実行すると1ジョブ制限でもメモリが膨らむ。
+  status: specified
+  targets:
+  - JOB-01
+  - MEM-INV-001
+  fixtures:
+  - T09
+  resolution:
+    policy: baseline_or_trial
+    criterion: 3文書同時に解析要求。取消中を含め実行数1以下、合算予算内
+  verification:
+    lean:
+      required: true
+      status: pending
+      evidence: []
+    unit_test:
+      required: true
+      status: pending
+      evidence: []
+    integration_test:
+      required: true
+      status: pending
+      evidence: []
+    benchmark:
+      required: true
+      status: pending
+      evidence: []
+  target_version: '0.8'
+- id: CT-09
+  title: SVG形式として有効でもテキストレイアウトが環境依存でずれる。
+  status: identified
+  targets:
+  - IN-03
+  fixtures:
+  - T01
+  - T04
+  resolution:
+    policy: baseline_or_trial
+    criterion: 代替フォントと後着フォントを比較。文字欠落と旧計測値混入ゼロ、改行差を記録
+  verification:
+    lean:
+      required: false
+      status: not_required
+      evidence: []
+      reason: 実機・実装の特性は形式証明の対象外
+    unit_test:
+      required: true
+      status: pending
+      evidence: []
+    integration_test:
+      required: true
+      status: pending
+      evidence: []
+    benchmark:
+      required: true
+      status: pending
+      evidence: []
+  target_version: '0.8'
+- id: CT-10
+  title: キャッシュからの退避とViewer表示中リソースの寿命が混同される。
+  status: specified
+  targets:
+  - CACHE-INV-003
+  fixtures:
+  - T07
+  resolution:
+    policy: baseline_or_trial
+    criterion: 表示中に索引退避。DOMと必要参照を維持し実体の二重解放なし
+  verification:
+    lean:
+      required: true
+      status: pending
+      evidence: []
+    unit_test:
+      required: true
+      status: pending
+      evidence: []
+    integration_test:
+      required: true
+      status: pending
+      evidence: []
+    benchmark:
+      required: false
+      status: not_required
+      evidence: []
+      reason: 本項目は機能の成否で判定し性能閾値を使わない
+  target_version: '0.8'
+- id: CT-11
+  title: 20中8+8+4に10を追加。4を消してから拒否しない
+  status: specified
+  targets:
+  - CACHE-INV-007
+  fixtures:
+  - T10
+  resolution:
+    policy: baseline_or_trial
+    criterion: 20枠に8+8+4、候補10。候補を不採用とし4も残る
+  verification:
+    lean:
+      required: true
+      status: pending
+      evidence: []
+    unit_test:
+      required: true
+      status: pending
+      evidence: []
+    integration_test:
+      required: true
+      status: pending
+      evidence: []
+    benchmark:
+      required: false
+      status: not_required
+      evidence: []
+      reason: 本項目は機能の成否で判定し性能閾値を使わない
+  target_version: '0.8'
+- id: CT-12
+  title: 5枚各4に近傍の19を入れると5枚退避。仕様上許容だが性能評価
+  status: identified
+  targets:
+  - CACHE-INV-010
+  fixtures:
+  - T02
+  - T10
+  resolution:
+    policy: baseline_or_trial
+    criterion: 各4の5枚に19を採用したときの退避順・再表示p95・ヒット率を計測。最適性は主張しない
+  verification:
+    lean:
+      required: true
+      status: pending
+      evidence: []
+    unit_test:
+      required: true
+      status: pending
+      evidence: []
+    integration_test:
+      required: true
+      status: pending
+      evidence: []
+    benchmark:
+      required: true
+      status: pending
+      evidence: []
+  target_version: '0.8'
+- id: CT-13
+  title: 未表示49と51が1枠を奪い合う。再投入回数を測る
+  status: specified
+  targets:
+  - PLAN-01
+  fixtures:
+  - T10
+  resolution:
+    policy: baseline_or_trial
+    criterion: 1枠を競合する未表示2枚。退避のみで再生成せず明示要求は通る
+  verification:
+    lean:
+      required: true
+      status: pending
+      evidence: []
+    unit_test:
+      required: true
+      status: pending
+      evidence: []
+    integration_test:
+      required: true
+      status: pending
+      evidence: []
+    benchmark:
+      required: true
+      status: pending
+      evidence: []
+  target_version: '0.8'
+- id: CT-14
+  title: 単体で上限超過なら他を消さず不採用
+  status: specified
+  targets:
+  - CACHE-INV-007
+  fixtures:
+  - T02
+  resolution:
+    policy: baseline_or_trial
+    criterion: 20枠に25を入れようとして拒否。既存不変、表示予算があれば表示可能
+  verification:
+    lean:
+      required: true
+      status: pending
+      evidence: []
+    unit_test:
+      required: true
+      status: pending
+      evidence: []
+    integration_test:
+      required: true
+      status: pending
+      evidence: []
+    benchmark:
+      required: false
+      status: not_required
+      evidence: []
+      reason: 本項目は機能の成否で判定し性能閾値を使わない
+  target_version: '0.8'
+- id: CT-15
+  title: 50→80後に51が完了。旧位置で判定しない
+  status: specified
+  targets:
+  - CACHE-INV-004
+  fixtures:
+  - T08
+  resolution:
+    policy: baseline_or_trial
+    criterion: 50→80の移動後に51完了。最新の位置で判定し失効済み結果は拒否
+  verification:
+    lean:
+      required: true
+      status: pending
+      evidence: []
+    unit_test:
+      required: true
+      status: pending
+      evidence: []
+    integration_test:
+      required: true
+      status: pending
+      evidence: []
+    benchmark:
+      required: false
+      status: not_required
+      evidence: []
+      reason: 本項目は機能の成否で判定し性能閾値を使わない
+  target_version: '0.8'
+- id: CT-16
+  title: 縮退版を通常版として再利用しない
+  status: specified
+  targets:
+  - CACHE-INV-006
+  fixtures:
+  - T04
+  resolution:
+    policy: baseline_or_trial
+    criterion: 縮退後に通常品質へ復帰。通常要求に縮退版を誤用しない
+  verification:
+    lean:
+      required: true
+      status: pending
+      evidence: []
+    unit_test:
+      required: true
+      status: pending
+      evidence: []
+    integration_test:
+      required: true
+      status: pending
+      evidence: []
+    benchmark:
+      required: false
+      status: not_required
+      evidence: []
+      reason: 本項目は機能の成否で判定し性能閾値を使わない
+  target_version: '0.8'
+- id: CT-17
+  title: 全面画像を省略して空白を成功にしない
+  status: specified
+  targets:
+  - EC-05
+  fixtures:
+  - T04
+  resolution:
+    policy: baseline_or_trial
+    criterion: 全面画像が失敗したらfailed。空白DOMを成功公開しない
+  verification:
+    lean:
+      required: true
+      status: pending
+      evidence: []
+    unit_test:
+      required: true
+      status: pending
+      evidence: []
+    integration_test:
+      required: true
+      status: pending
+      evidence: []
+    benchmark:
+      required: false
+      status: not_required
+      evidence: []
+      reason: 本項目は機能の成否で判定し性能閾値を使わない
+  target_version: '0.8'
+- id: CT-18
+  title: 縮小後1でも途中100なら空き20では安全に開始できない
+  status: identified
+  targets:
+  - MEM-INV-002
+  fixtures:
+  - T05
+  resolution:
+    policy: baseline_or_trial
+    criterion: 空き20、復号ピーク100、出力1。元解像度展開を開始せず、制限内経路か失敗
+  verification:
+    lean:
+      required: true
+      status: pending
+      evidence: []
+    unit_test:
+      required: true
+      status: pending
+      evidence: []
+    integration_test:
+      required: true
+      status: pending
+      evidence: []
+    benchmark:
+      required: true
+      status: pending
+      evidence: []
+  target_version: '0.8'
+- id: CT-19
+  title: UTF-8変換とDOM構築でヒットが遅い
+  status: identified
+  targets:
+  - CACHE-INV-006
+  fixtures:
+  - T03
+  - T04
+  resolution:
+    policy: baseline_or_trial
+    criterion: 同一SVGのUTF-8・文字列・DOM変換別に再表示p95と共存ピークを比較
+  verification:
+    lean:
+      required: false
+      status: not_required
+      evidence: []
+      reason: 実機・実装の特性は形式証明の対象外
+    unit_test:
+      required: true
+      status: pending
+      evidence: []
+    integration_test:
+      required: true
+      status: pending
+      evidence: []
+    benchmark:
+      required: true
+      status: pending
+      evidence: []
+  target_version: '0.8'
+- id: CT-20
+  title: 縮小中のピーク超過
+  status: identified
+  targets:
+  - MEM-INV-001
+  fixtures:
+  - T05
+  resolution:
+    policy: baseline_or_trial
+    criterion: 入力・作業領域・縮小結果の共存ピークを記録。予約拒否後に未計上の確保なし
+  verification:
+    lean:
+      required: true
+      status: pending
+      evidence: []
+    unit_test:
+      required: true
+      status: pending
+      evidence: []
+    integration_test:
+      required: true
+      status: pending
+      evidence: []
+    benchmark:
+      required: true
+      status: pending
+      evidence: []
+  target_version: '0.8'
+- id: CT-21
+  title: 先読み後に画像待ち
+  status: identified
+  targets:
+  - EC-05
+  fixtures:
+  - T02
+  - T04
+  resolution:
+    policy: baseline_or_trial
+    criterion: SVGヒットから必須画像の準備完了までを計測。画像未完で成功にしない
+  verification:
+    lean:
+      required: false
+      status: not_required
+      evidence: []
+      reason: 実機・実装の特性は形式証明の対象外
+    unit_test:
+      required: true
+      status: pending
+      evidence: []
+    integration_test:
+      required: true
+      status: pending
+      evidence: []
+    benchmark:
+      required: true
+      status: pending
+      evidence: []
+  target_version: '0.8'
+- id: CT-22
+  title: 細かい分割の処理コスト
+  status: identified
+  targets:
+  - CANCEL-01
+  fixtures:
+  - T08
+  resolution:
+    policy: baseline_or_trial
+    criterion: 分割量を振り取消p95と生成時間を比較。途中の公開なし
+  verification:
+    lean:
+      required: false
+      status: not_required
+      evidence: []
+      reason: 実機・実装の特性は形式証明の対象外
+    unit_test:
+      required: true
+      status: pending
+      evidence: []
+    integration_test:
+      required: true
+      status: pending
+      evidence: []
+    benchmark:
+      required: true
+      status: pending
+      evidence: []
+  target_version: '0.8'
+- id: CT-23
+  title: 段階的解像度の余分な容量
+  status: identified
+  targets:
+  - MEM-INV-009
+  fixtures:
+  - T05
+  resolution:
+    policy: baseline_or_trial
+    criterion: 段階境界の上下を拡大縮小。余分な画素数と再生成数を比較し元の寸法を超えない
+  verification:
+    lean:
+      required: false
+      status: not_required
+      evidence: []
+      reason: 実機・実装の特性は形式証明の対象外
+    unit_test:
+      required: true
+      status: pending
+      evidence: []
+    integration_test:
+      required: true
+      status: pending
+      evidence: []
+    benchmark:
+      required: true
+      status: pending
+      evidence: []
+  target_version: '0.8'
+- id: CT-24
+  title: 文字計測キャッシュの無制限増大
+  status: specified
+  targets:
+  - RB-05
+  - MEM-INV-001
+  - METRIC-01
+  fixtures:
+  - T01
+  - T06
+  resolution:
+    policy: agreed
+    criterion: 異なる文字列を連続投入し上限超過ゼロ。フォント世代変更後に旧結果を再利用しない
+    decision: decisions.md#CT-24
+  verification:
+    lean:
+      required: true
+      status: pending
+      evidence: []
+    unit_test:
+      required: true
+      status: pending
+      evidence: []
+    integration_test:
+      required: true
+      status: pending
+      evidence: []
+    benchmark:
+      required: true
+      status: pending
+      evidence: []
+  target_version: '0.8'
+  history:
+  - from: identified
+    to: specified
+    version: '0.8'
+    reason: RC2の対策採用。検証は未実施
+- id: CT-25
+  title: 旧表示60と新表示50が予算100で共存不能
+  status: specified
+  targets:
+  - EC-03
+  - MEM-INV-008
+  - SWAP-01
+  fixtures:
+  - T04
+  - T05
+  resolution:
+    policy: agreed
+    criterion: 予算100、旧60、新50。縮退不可時に新規準備分だけを解放し旧表示と履歴を維持
+    decision: decisions.md#CT-25
+  verification:
+    lean:
+      required: true
+      status: pending
+      evidence: []
+    unit_test:
+      required: true
+      status: pending
+      evidence: []
+    integration_test:
+      required: true
+      status: pending
+      evidence: []
+    benchmark:
+      required: true
+      status: pending
+      evidence: []
+  target_version: '0.8'
+  history:
+  - from: identified
+    to: specified
+    version: '0.8'
+    reason: RC2の対策採用。検証は未実施
+- id: CT-26
+  title: 100枚の文書で1を表示→50へ移動→1を退避→100へ移動→1を先読み。1の最終表示順は維持する。
+  status: specified
+  targets:
+  - HIST-01
+  fixtures:
+  - T10
+  resolution:
+    policy: baseline_or_trial
+    criterion: 1→50→100、1を退避後に再先読み。最終表示順を維持
+  verification:
+    lean:
+      required: true
+      status: pending
+      evidence: []
+    unit_test:
+      required: true
+      status: pending
+      evidence: []
+    integration_test:
+      required: true
+      status: pending
+      evidence: []
+    benchmark:
+      required: false
+      status: not_required
+      evidence: []
+      reason: 本項目は機能の成否で判定し性能閾値を使わない
+  target_version: '0.8'
+- id: CT-27
+  title: 全体メモリ回収でXを退避後、候補Yを不採用。採用開始時点の索引を保持する。Xは復元しない。
+  status: specified
+  targets:
+  - ADMIT-02
+  fixtures:
+  - T08
+  resolution:
+    policy: baseline_or_trial
+    criterion: 回収でX退避後にY拒否。採用開始時点の索引と一致しXは復活しない
+  verification:
+    lean:
+      required: true
+      status: pending
+      evidence: []
+    unit_test:
+      required: true
+      status: pending
+      evidence: []
+    integration_test:
+      required: true
+      status: pending
+      evidence: []
+    benchmark:
+      required: false
+      status: not_required
+      evidence: []
+      reason: 本項目は機能の成否で判定し性能閾値を使わない
+  target_version: '0.8'
+- id: CT-28
+  title: WASM容量64のうち48が使用中。16を解放しても容量64のまま使用量32になり得る。OS返却16とは扱えない。
+  status: specified
+  targets:
+  - ACCOUNT-01
+  - GROW-01
+  fixtures:
+  - T05
+  - T09
+  resolution:
+    policy: agreed
+    criterion: 容量64で使用48から32へ。外部の空きは増えない。予約前の独断拡張を禁止
+    decision: decisions.md#CT-28
+  verification:
+    lean:
+      required: true
+      status: pending
+      evidence: []
+    unit_test:
+      required: true
+      status: pending
+      evidence: []
+    integration_test:
+      required: true
+      status: pending
+      evidence: []
+    benchmark:
+      required: true
+      status: pending
+      evidence: []
+  target_version: '0.8'
+  history:
+  - from: identified
+    to: specified
+    version: '0.8'
+    reason: RC2の対策採用。検証は未実施
+- id: CT-29
+  title: 本文と2つの図があり図の1つだけ復号に失敗した。本文が残っても内容画像が欠けたため表示失敗。
+  status: specified
+  targets:
+  - EC-05
+  fixtures:
+  - T04
+  resolution:
+    policy: baseline_or_trial
+    criterion: 本文と図2つのうち1つ復号失敗。部分公開なし
+  verification:
+    lean:
+      required: true
+      status: pending
+      evidence: []
+    unit_test:
+      required: true
+      status: pending
+      evidence: []
+    integration_test:
+      required: true
+      status: pending
+      evidence: []
+    benchmark:
+      required: false
+      status: not_required
+      evidence: []
+      reason: 本項目は機能の成否で判定し性能閾値を使わない
+  target_version: '0.8'
+- id: CT-30
+  title: 先読みSVGがreadyでも表示直前の必須画像取得が失敗。キャッシュヒットだけで表示履歴を更新してはいけない。
+  status: specified
+  targets:
+  - EC-05
+  - HIST-01
+  - VIEW-01
+  fixtures:
+  - T04
+  - T08
+  resolution:
+    policy: agreed
+    criterion: SVGヒット後に必須画像失敗。表示成功や履歴更新をしない。遅延成功で上書きしない
+    decision: decisions.md#CT-30
+  verification:
+    lean:
+      required: true
+      status: pending
+      evidence: []
+    unit_test:
+      required: true
+      status: pending
+      evidence: []
+    integration_test:
+      required: true
+      status: pending
+      evidence: []
+    benchmark:
+      required: false
+      status: not_required
+      evidence: []
+      reason: 本項目は機能の成否で判定し性能閾値を使わない
+  target_version: '0.8'
+  history:
+  - from: identified
+    to: specified
+    version: '0.8'
+    reason: RC2の対策採用。検証は未実施
