@@ -3,3 +3,4 @@
 /node_modules/
 *.olean
 /evidence/screenshots/energy-demo.pptx
+__pycache__/

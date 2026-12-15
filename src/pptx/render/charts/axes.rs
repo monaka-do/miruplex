@@ -136,7 +136,7 @@ impl<'a> Axes<'a> {
         let mut sides = [false; 3];
         for n in plot
             .children()
-            .filter(|n| matches!(n.tag_name().name(), "catAx" | "dateAx" | "valAx"))
+            .filter(|n| matches!(n.tag_name().name(), "catAx" | "dateAx" | "valAx" | "serAx"))
         {
             let id = attr(child(n, "axId").ok_or(BROKEN)?, "val");
             if id.is_empty() || axes.defs.insert(id, n).is_some() {
@@ -174,13 +174,34 @@ impl<'a> Axes<'a> {
     }
 
     pub fn bind(&self, chart: N, horizontal: bool) -> Result<usize> {
-        let ids: Vec<_> = chart
+        let mut ids: Vec<_> = chart
             .children()
             .filter(|n| n.has_tag_name("axId"))
             .map(|n| attr(n, "val"))
             .collect();
-        if ids.is_empty() && self.defs.is_empty() && chart.has_tag_name("pieChart") {
+        if ids.is_empty()
+            && self.defs.is_empty()
+            && (chart.has_tag_name("pieChart") || chart.has_tag_name("pie3DChart"))
+        {
             return Ok(0);
+        }
+        if chart.has_tag_name("bar3DChart") && ids.len() == 3 {
+            let count = ids.len();
+            ids.retain(|id| {
+                !self
+                    .defs
+                    .get(id)
+                    .is_some_and(|axis| axis.has_tag_name("serAx"))
+            });
+            if ids.len() + 1 != count {
+                return Err(BROKEN);
+            }
+        }
+        if ids
+            .iter()
+            .any(|id| self.defs.get(id).is_some_and(|n| n.has_tag_name("serAx")))
+        {
+            return Err(BROKEN);
         }
         if ids.len() != 2 || ids[0] == ids[1] {
             return Err(BROKEN);

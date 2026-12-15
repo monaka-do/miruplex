@@ -185,6 +185,17 @@ cases:
   - {from: specified, to: modeled, version: '0.8', reason: Phase 1 の抽象モデルと実行例を検査。全検証は未完了}
   - {from: modeled, to: proved, version: '0.8', reason: Phase 2 で proof_scope 内のみに限定してLean検査と公理確認を実施}
 - id: CT-06
+  tla_probe:
+    scope: 取消後の遅延成功だけを検査。同一スライド再要求は対象外。IgnoreCancelでNoStale違反
+    model: formal/tla/Preview.tla
+    version: '0.8-run13'
+    command: python3 tools/check_tla.py
+    evidence: evidence/tla/run13.txt
+    status: passed
+  phase41_probe:
+    scope: 復号中の次要求で旧SVGを公開せず未開始の画像処理を省く。全状態での取消証明は対象外
+    evidence: evidence/phase41/checks.txt
+    command: python tests/image_batches.py
   phase3_probe:
     scope: 解析画面でA→B→Aを同一タスクから送信し、最後の応答だけを反映。実行中の協調取消は対象外
     evidence: evidence/phase3.txt
@@ -838,8 +849,15 @@ cases:
   - {from: specified, to: modeled, version: '0.8', reason: Phase 1 の抽象モデルと実行例を検査。全検証は未完了}
   - {from: modeled, to: proved, version: '0.8', reason: Phase 2 で proof_scope 内のみに限定してLean検査と公理確認を実施}
 - id: CT-25
+  tla_probe:
+    scope: 旧表示との共存判定。IgnoreOverlapでWithinBudget違反
+    model: formal/tla/Preview.tla
+    version: '0.8-run13'
+    command: python3 tools/check_tla.py
+    evidence: evidence/tla/run13.txt
+    status: passed
   title: 旧表示60と新表示50が予算100で共存不能
-  status: proved
+  status: tested
   model: formal/Traces.lean
   assumptions: 旧60、新50、上限100、回収・縮退不能の通知あり
   model_run: {version: '0.8', command: python tools/check_formal.py, evidence: evidence/phase1.txt, scope: Phase 1 実行例のみ}
@@ -865,12 +883,16 @@ cases:
       axiom_review: 公開定理を検査。propext、Classical.choice、Quot.sound の部分集合
     unit_test:
       required: true
-      status: pending
-      evidence: []
+      status: passed
+      version: '0.8'
+      command: npm test
+      evidence: [evidence/phase5/node.txt, PHASE5.md]
     integration_test:
       required: true
-      status: pending
-      evidence: []
+      status: passed
+      version: '0.8'
+      command: python tools/verify.py budget_browser
+      evidence: [evidence/phase5/checks.txt, PHASE5.md]
     benchmark:
       required: true
       status: pending
@@ -883,6 +905,7 @@ cases:
     reason: RC2の対策採用。検証は未実施
   - {from: specified, to: modeled, version: '0.8', reason: Phase 1 の抽象モデルと実行例を検査。全検証は未完了}
   - {from: modeled, to: proved, version: '0.8', reason: Phase 2 で proof_scope 内のみに限定してLean検査と公理確認を実施}
+  - {from: proved, to: tested, version: '0.8', reason: run13の検証用WASMで共存拒否と旧表示維持を確認。性能試験は未実施}
 - id: CT-26
   title: 100枚の文書で1を表示→50へ移動→1を退避→100へ移動→1を先読み。1の最終表示順は維持する。
   status: proved
@@ -988,12 +1011,15 @@ cases:
       axiom_review: 公開定理を検査。propext、Classical.choice、Quot.sound の部分集合
     unit_test:
       required: true
-      status: pending
-      evidence: []
+      status: passed
+      version: '0.8'
+      command: npm test
+      evidence: [evidence/phase5/node.txt, PHASE5.md]
     integration_test:
       required: true
       status: pending
-      evidence: []
+      scope: run13で単一Worker交替のみ確認。再リンクとT09は未実施
+      evidence: [evidence/phase5/checks.txt, PHASE5.md]
     benchmark:
       required: true
       status: pending
@@ -1007,6 +1033,10 @@ cases:
   - {from: specified, to: modeled, version: '0.8', reason: Phase 1 の抽象モデルと実行例を検査。全検証は未完了}
   - {from: modeled, to: proved, version: '0.8', reason: Phase 2 で proof_scope 内のみに限定してLean検査と公理確認を実施}
 - id: CT-29
+  phase41_probe:
+    scope: 12枚のうち第2組のJPEGが壊れているとき、旧表示保持とURL全解放を確認
+    evidence: evidence/phase41/checks.txt
+    command: python tests/image_batches.py
   phase4_probe:
     scope: Chromiumで本文・JPEG・PNGのうちPNGだけが復号不能の場合に旧SVGの同一性を確認。履歴と予算の統合は未検証
     evidence: evidence/phase4.txt
@@ -1336,3 +1366,43 @@ cases:
     benchmark: {required: false, status: not_required, reason: 描画内容の機能試験, evidence: []}
   history:
   - {from: identified, to: tested, version: '0.8-run09', reason: 955a3e6で再現し、RustとChromiumで回帰確認。Leanは未実施}
+- id: CT-42
+  title: 円グラフの実数と割合を両方指定すると実数が消える
+  status: tested
+  target_version: '0.8-run11'
+  targets: [IN-05, EC-02]
+  fixtures: [T13]
+  resolution:
+    policy: implementation_trial
+    criterion: 合計200の4要素で86（43%）、56（28%）、36（18%）、22（11%）の全組が同時に残る
+  verification:
+    lean: {required: true, status: pending, evidence: []}
+    unit_test: {required: true, status: passed, version: '0.8-run11', command: cargo test --locked, evidence: [evidence/phase45/checks.txt]}
+    integration_test: {required: true, status: passed, version: '0.8-run11', command: python tests/solid_browser.py, evidence: [evidence/phase45/ct42-before.txt, evidence/phase45/checks.txt]}
+    benchmark: {required: false, status: not_required, reason: ラベルの内容検査}
+  history:
+  - {from: identified, to: tested, version: '0.8-run11', reason: 3D円の初期実装で再現。Rust共通処理とChromiumで回帰確認。Lean未実施}
+- id: CT-43
+  tla_probe:
+    scope: 同時に開始した2配置の共有URL。EarlyReleaseでLeaseSafe違反
+    model: formal/tla/Preview.tla
+    version: '0.8-run13'
+    command: python3 tools/check_tla.py
+    evidence: evidence/tla/run13.txt
+    status: passed
+  title: 画像デコードの一部が失敗すると未完了の参照まで失効する
+  target_version: '0.8-run13'
+  status: tested
+  targets: [LEASE-01, SWAP-01, MEM-INV-005, MEM-INV-006]
+  fixtures: [T07, T08]
+  resolution:
+    policy: agreed
+    decision: spec/state-machines.yaml
+    criterion: 同じURLの2配置で1つを失敗、他を保留。最後の終了までURLと予約を保持し、旧表示を変えず候補の資源だけを返却
+  verification:
+    lean: {required: true, status: pending, evidence: []}
+    unit_test: {required: true, status: passed, version: '0.8-run13', command: npm test, evidence: [evidence/phase5/checks.txt]}
+    integration_test: {required: true, status: passed, version: '0.8-run13', command: python tools/verify.py budget_browser, evidence: [evidence/phase5/before.txt, evidence/phase5/checks.txt]}
+    benchmark: {required: false, status: not_required, reason: 所有と解放順序の検査}
+  history:
+  - {from: identified, to: tested, version: '0.8-run13', reason: 58c5ae9で早期失効を確認。単体とChromiumで全件終了後の精算を確認。Lean未実施}

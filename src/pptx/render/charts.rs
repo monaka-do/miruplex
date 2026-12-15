@@ -1,4 +1,5 @@
 mod axes;
+mod solid;
 use super::*;
 const PALETTE: [&str; 6] = [
     "#2455de", "#08a897", "#e68740", "#8456ce", "#c64366", "#4789bb",
@@ -12,6 +13,17 @@ fn tick(value: f64) -> String {
     }
     let s = format!("{value:.4}");
     s.trim_end_matches('0').trim_end_matches('.').into()
+}
+fn pie_value(v: f64, sum: f64, show: bool, pct: bool) -> String {
+    if !pct {
+        return v.to_string();
+    }
+    let percent = tick(v / sum * 100.);
+    if show {
+        format!("{v}（{percent}%）")
+    } else {
+        format!("{percent}%")
+    }
 }
 fn values(n: N) -> Result<Vec<String>> {
     let count = find(n, "ptCount")
@@ -107,6 +119,9 @@ pub(super) fn draw(scene: &mut Scene, root: N, Box2(x, y, w, h): Box2) -> Result
         .and_then(|n| child(n, "legendPos"))
         .map(|p| attr(p, "val"))
         .unwrap_or("r");
+    let mut solid = None;
+    let mut point_colors = Vec::new();
+    let mut boxes = Vec::new();
     let mut sets = Vec::new();
     let mut labels = Vec::new();
     let mut count = 0;
@@ -115,7 +130,23 @@ pub(super) fn draw(scene: &mut Scene, root: N, Box2(x, y, w, h): Box2) -> Result
         .children()
         .filter(|n| n.is_element() && n.tag_name().name().ends_with("Chart"))
     {
-        let kind = chart.tag_name().name();
+        if solid.is_some() {
+            return Err(BAD);
+        }
+        let kind = match chart.tag_name().name() {
+            "bar3DChart" | "pie3DChart" => {
+                if !sets.is_empty() || axes.dual {
+                    return Err(BAD);
+                }
+                solid = Some(solid::View::read(chart_root, chart)?);
+                if chart.has_tag_name("bar3DChart") {
+                    "barChart"
+                } else {
+                    "pieChart"
+                }
+            }
+            kind => kind,
+        };
         if !matches!(
             kind,
             "barChart" | "lineChart" | "areaChart" | "pieChart" | "scatterChart"
@@ -180,11 +211,29 @@ pub(super) fn draw(scene: &mut Scene, root: N, Box2(x, y, w, h): Box2) -> Result
             let color = paint
                 .map(|v| scene.color(v, fallback))
                 .unwrap_or_else(|| fallback.into());
+            if solid.is_some() && kind == "pieChart" {
+                if !sets.is_empty() {
+                    return Err(BAD);
+                }
+                point_colors = (0..count).map(|i| PALETTE[i % 6].to_owned()).collect();
+                let mut seen = BTreeSet::new();
+                for p in s.children().filter(|p| p.has_tag_name("dPt")) {
+                    let i = attr(child(p, "idx").ok_or(BROKEN)?, "val")
+                        .parse::<usize>()
+                        .map_err(|_| BROKEN)?;
+                    if i >= count || !seen.insert(i) {
+                        return Err(BROKEN);
+                    }
+                    if let Some(props) = child(p, "spPr") {
+                        point_colors[i] = scene.color(props, &point_colors[i]);
+                    }
+                }
+            }
             let flags = child(s, "dLbls").or_else(|| child(chart, "dLbls"));
             if flags.is_some_and(|n| {
                 child(n, "dLbl").is_some()
                     || enabled(n, "showSerName")
-                    || enabled(n, "showCatName")
+                    || (enabled(n, "showCatName") && kind != "pieChart")
                     || (enabled(n, "showPercent") && kind != "pieChart")
             }) {
                 return Err(BAD);
@@ -207,11 +256,20 @@ pub(super) fn draw(scene: &mut Scene, root: N, Box2(x, y, w, h): Box2) -> Result
     let l = x + size * 3. + if legend_pos == "l" { side_w } else { 0. };
     let t = y + heading_h + size * if top_key { 2. } else { 1. };
     let pw = w - side_w - size * if axes.dual { 7. } else { 4. };
+    let inset = if solid.is_some() && !pie {
+        w.min(h) * 0.075
+    } else {
+        0.
+    };
+    let l = l + inset;
+    let t = t + inset;
+    let pw = pw - 2. * inset;
     let has_axis_title = plot.children().any(|n| child(n, "title").is_some());
     let pad = if has_axis_title { size * 1.5 } else { 0. };
     let l = l + pad;
     let pw = pw - 2. * pad;
     let ph = h
+        - 2. * inset
         - heading_h
         - size
             * (if top_key {
@@ -389,6 +447,18 @@ pub(super) fn draw(scene: &mut Scene, root: N, Box2(x, y, w, h): Box2) -> Result
             scene.push(Item::Label(kx + mark, ky, font, c.into(), key, true))?;
         }
         if *kind == "pieChart" {
+            if let Some(view) = solid {
+                view.pie(
+                    scene,
+                    Box2(l, t, pw, ph),
+                    ys,
+                    &labels,
+                    &point_colors,
+                    size,
+                    (*show, *pct),
+                )?;
+                continue;
+            }
             let sum: f64 = ys.iter().sum();
             if sets.len() != 1 || sum <= 0. || ys.iter().any(|v| *v < 0.) {
                 return Err(BAD);
@@ -428,11 +498,7 @@ pub(super) fn draw(scene: &mut Scene, root: N, Box2(x, y, w, h): Box2) -> Result
                             .get(i)
                             .cloned()
                             .unwrap_or_else(|| (i + 1).to_string()),
-                        if *pct {
-                            format!("{}%", tick(100. * v / sum))
-                        } else {
-                            v.to_string()
-                        }
+                        pie_value(*v, sum, *show, *pct)
                     ),
                     true,
                 ))?;
@@ -488,12 +554,16 @@ pub(super) fn draw(scene: &mut Scene, root: N, Box2(x, y, w, h): Box2) -> Result
                         label_x = l + scale.fraction(v) * pw;
                         label_center_y = Some(bar.1 + bar.3 / 2.);
                     }
-                    scene.push(Item::Rect(
-                        bar,
-                        c.into(),
-                        "none".into(),
-                        width.min(16.) * 0.12,
-                    ))?;
+                    if solid.is_some() {
+                        boxes.push((bar, c.to_owned()));
+                    } else {
+                        scene.push(Item::Rect(
+                            bar,
+                            c.into(),
+                            "none".into(),
+                            width.min(16.) * 0.12,
+                        ))?;
+                    }
                 }
                 "areaChart" => {
                     write!(area, " L {u} {z}").map_err(|_| LIMIT)?;
@@ -535,6 +605,11 @@ pub(super) fn draw(scene: &mut Scene, root: N, Box2(x, y, w, h): Box2) -> Result
                 format!("{area} L {} {zero} Z", l + pw - step / 2.),
                 c.into(),
             ))?
+        }
+    }
+    if let Some(view) = solid {
+        if !pie {
+            view.bars(scene, Box2(l, t, pw, ph), horizontal, boxes)?;
         }
     }
     for (value, u, z, font, step) in data_labels {

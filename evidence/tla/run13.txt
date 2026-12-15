@@ -1,0 +1,4 @@
+PASS 84 states generated, 41 distinct states found, 0 states left on queue.
+PASS EarlyRelease -> LeaseSafe (3 states)
+PASS IgnoreOverlap -> WithinBudget (7 states)
+PASS IgnoreCancel -> NoStale (6 states)

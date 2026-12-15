@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "build": "cargo build --locked --release --target wasm32-unknown-unknown --target-dir target && tsc && node tools/package.mjs",
-    "test": "node --test tests/build.test.mjs",
+    "test": "node --test tests/build.test.mjs tests/budget.test.mjs",
     "preview": "python -m http.server 4173 --bind 127.0.0.1 --directory dist"
   },
   "devDependencies": {
