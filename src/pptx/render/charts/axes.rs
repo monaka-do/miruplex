@@ -7,7 +7,7 @@ pub(super) struct Scale {
     min: Option<f64>,
     max: Option<f64>,
     major: Option<f64>,
-    percent: bool,
+    pub(super) percent: bool,
     reverse: bool,
     used: bool,
 }

@@ -68,11 +68,21 @@ export async function publish(host:HTMLElement, svg:string, images:ArrayBuffer[]
       await img.decode();
       if (!current()) return;
     }
-    for (const node of candidate.querySelectorAll("image")) {
+    // Bind detached nodes before waiting. Repeated placements can then
+    // share the same load, with a bounded number of pending decode checks.
+    const nodes=candidate.querySelectorAll("image");
+    for (const node of nodes) {
       const id=node.getAttribute("data-image");
       if (id===null || !urls[+id]) throw Error("InvalidImage");
       node.setAttribute("href",urls[+id]);
-      await (node as SVGImageElement & {decode():Promise<void>}).decode();
+    }
+    const batchSize=16;
+    for (let start=0; start<nodes.length; start+=batchSize) {
+      const pending:Promise<void>[]=[];
+      for (let i=start; i<Math.min(start+batchSize,nodes.length); i++) {
+        pending.push((nodes[i] as SVGImageElement & {decode():Promise<void>}).decode());
+      }
+      await Promise.all(pending);
       if (!current()) return;
     }
     if (!current()) return;

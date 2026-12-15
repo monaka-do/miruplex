@@ -302,6 +302,40 @@ fn placeholder<'a>(n: N<'a>, sources: &[N<'a>]) -> Option<N<'a>> {
         .find_map(|root| find(placeholder_shape(n, *root)?, "xfrm"))
 }
 
+// Compare non-empty diagram paragraphs as a multiset. Split runs are
+// permitted. A missing duplicate must not be hidden by another node.
+fn diagram_text(root: N) -> BTreeMap<String, usize> {
+    let mut counts = BTreeMap::new();
+    for p in root.descendants().filter(|n| n.has_tag_name("p")) {
+        let text = p
+            .descendants()
+            .filter(|n| n.has_tag_name("t"))
+            .filter_map(|n| n.text())
+            .collect::<String>();
+        if !text.trim().is_empty() {
+            *counts.entry(text.trim().to_owned()).or_default() += 1;
+        }
+    }
+    counts
+}
+
+fn validate_diagram(model: N, tree: N) -> Result<()> {
+    if !tree
+        .descendants()
+        .any(|n| n.has_tag_name("sp") || n.has_tag_name("pic"))
+    {
+        return Err(BROKEN);
+    }
+    let actual = diagram_text(tree);
+    if diagram_text(model)
+        .iter()
+        .any(|(label, count)| actual.get(label).copied().unwrap_or(0) < *count)
+    {
+        return Err(BROKEN);
+    }
+    Ok(())
+}
+
 struct Renderer<'a> {
     pkg: &'a mut Package,
     media: &'a mut Vec<String>,
@@ -388,20 +422,37 @@ impl Renderer<'_> {
                     charts::draw(&mut self.scene, parse(&xml)?.root_element(), b)?;
                 } else if let Some(ids) = find(n, "relIds") {
                     let data = rel(refs, ids, "dm", "diagramData")?;
-                    let rels = links(self.pkg, data, false)?;
+                    let rels = links(self.pkg, data, true)?;
                     let data_xml = self.pkg.xml(data)?;
                     let data_doc = parse(&data_xml)?;
                     let id = find(data_doc.root_element(), "dataModelExt")
                         .and_then(|v| v.attribute("relId"))
                         .ok_or(BAD)?;
-                    let drawing = rels.get(id).and_then(|r| r.target.as_deref()).ok_or(BAD)?;
+                    let drawing = rels
+                        .get(id)
+                        .or_else(|| refs.get(id))
+                        .filter(|r| r.kind == "diagramDrawing")
+                        .and_then(|r| r.target.as_deref())
+                        .ok_or(BROKEN)?;
                     let xml = self.pkg.xml(drawing)?;
                     let doc = parse(&xml)?;
                     let tree = find(doc.root_element(), "spTree").ok_or(BAD)?;
+                    validate_diagram(data_doc.root_element(), tree)?;
                     let r = links(self.pkg, drawing, true)?;
                     self.scene
                         .push(Item::Group(format!("translate({x} {y})")))?;
+                    let start = self.scene.items.len();
                     self.tree(tree, &r, &[], false, depth + 1)?;
+                    if !self.scene.items[start..].iter().any(|i| match i {
+                        Item::Group(_) | Item::End => false,
+                        Item::Rect(_, fill, stroke, _) | Item::Oval(_, fill, stroke) => {
+                            fill != "none" || stroke != "none"
+                        }
+                        Item::Label(_, _, _, _, t, _) => !t.trim().is_empty(),
+                        _ => true,
+                    }) {
+                        return Err(BROKEN);
+                    }
                     self.scene.push(Item::End)?;
                 } else {
                     return Err(BAD);
@@ -441,6 +492,38 @@ impl Renderer<'_> {
                         line,
                         if geom == "rect" { 0. } else { w.min(h) / 6. },
                     ))?,
+                    "rightArrow" | "chevron" => {
+                        let d = (w / 3.).min(h / 2.);
+                        let path = if geom == "chevron" {
+                            format!(
+                                "M {x} {y} L {} {y} L {} {} L {} {} L {x} {} L {} {} Z",
+                                x + w - d,
+                                x + w,
+                                y + h / 2.,
+                                x + w - d,
+                                y + h,
+                                y + h,
+                                x + d,
+                                y + h / 2.
+                            )
+                        } else {
+                            format!(
+                                "M {x} {} L {} {} L {} {y} L {} {} L {} {} L {} {} L {x} {} Z",
+                                y + h * 0.25,
+                                x + w - d,
+                                y + h * 0.25,
+                                x + w - d,
+                                x + w,
+                                y + h / 2.,
+                                x + w - d,
+                                y + h,
+                                x + w - d,
+                                y + h * 0.75,
+                                y + h * 0.75
+                            )
+                        };
+                        self.scene.push(Item::Path(path, fill))?
+                    }
                     "triangle" => self.scene.push(Item::Path(
                         format!(
                             "M {} {y} L {} {} L {x} {} Z",
@@ -645,5 +728,42 @@ mod regression {
             )
             .unwrap();
         assert!(matches!(&scene.items[0],Item::Label(_,_,40.,c,_,false) if c=="#11264C"));
+    }
+}
+
+#[cfg(test)]
+mod phase4_tests {
+    use super::*;
+
+    #[test]
+    fn ct40_titles_values_and_legend() {
+        let doc=parse("<chart><title><tx><rich><p><r><t>Energy</t></r><r><t> mix</t></r></p></rich></tx></title><plotArea><barChart><ser><tx><v>Wind</v></tx><val><ptCount val='1'/><pt idx='0'><v>37</v></pt></val></ser><dLbls><showVal val='1'/></dLbls><axId val='1'/><axId val='2'/></barChart><catAx><axId val='1'/></catAx><valAx><scaling><max val='100'/></scaling><axId val='2'/><axPos val='l'/><title><tx><v>MW</v></tx></title></valAx></plotArea><legend><legendPos val='b'/></legend></chart>").unwrap();
+        let mut scene = Scene::default();
+        charts::draw(&mut scene, doc.root_element(), Box2(0., 0., 800., 450.)).unwrap();
+        for text in ["Energy mix", "Wind", "37", "MW"] {
+            assert!(scene
+                .items
+                .iter()
+                .any(|i| matches!(i,Item::Label(_,_,_,_,s,_) if s==text)));
+        }
+    }
+
+    #[test]
+    fn ct41_duplicate_diagram_text_and_empty_tree() {
+        let model = parse("<model><p><t>AB</t></p><p><t>AB</t></p></model>").unwrap();
+        for (xml, valid) in [
+            ("<spTree/>", false),
+            ("<spTree><sp><p><t>AB</t></p></sp></spTree>", false),
+            (
+                "<spTree><sp><p><t>A</t><t>B</t></p></sp><sp><p><t>AB</t></p></sp></spTree>",
+                true,
+            ),
+        ] {
+            let tree = parse(xml).unwrap();
+            assert_eq!(
+                validate_diagram(model.root_element(), tree.root_element()).is_ok(),
+                valid
+            );
+        }
     }
 }

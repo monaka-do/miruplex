@@ -1304,3 +1304,35 @@ cases:
     benchmark: {required: false, status: not_required, reason: 欠損時の機能試験, evidence: []}
   history:
   - {from: identified, to: tested, version: '0.8-run08', reason: fc7af78で再現し、RustとChromiumで回帰確認。Leanは未実施}
+- id: CT-40
+  title: 縦棒グラフにタイトル、軸名、値ラベルを設定しても図だけが表示される
+  status: tested
+  target_version: '0.8-run09'
+  targets: [IN-05, EC-02]
+  fixtures: [T12]
+  resolution:
+    policy: implementation_trial
+    criterion: 'グラフ名、軸名、凡例2件、12個の値を含むSVGを生成する'
+  verification:
+    lean: {required: true, status: pending, evidence: []}
+    unit_test: {required: true, status: passed, version: '0.8-run09', command: cargo test --locked, evidence: [evidence/phase4-final.txt]}
+    integration_test: {required: true, status: passed, version: '0.8-run09', command: python tests/phase4_browser.py, evidence: [evidence/phase4-final.txt]}
+    benchmark: {required: false, status: not_required, reason: 描画内容の機能試験, evidence: []}
+  history:
+  - {from: identified, to: tested, version: '0.8-run09', reason: 955a3e6で再現し、RustとChromiumで回帰確認。Leanは未実施}
+- id: CT-41
+  title: SmartArtの展開図が空でも他の本文だけで公開される
+  status: tested
+  target_version: '0.8-run09'
+  targets: [IN-01, IN-05, EC-03, EC-05]
+  fixtures: [T12]
+  resolution:
+    policy: implementation_trial
+    criterion: '展開図が空、モデルの段落が一部不足、または異種参照なら旧SVGを維持する'
+  verification:
+    lean: {required: true, status: pending, evidence: []}
+    unit_test: {required: true, status: passed, version: '0.8-run09', command: cargo test --locked, evidence: [evidence/phase4-final.txt]}
+    integration_test: {required: true, status: passed, version: '0.8-run09', command: python tests/phase4_browser.py, evidence: [evidence/phase4-final.txt]}
+    benchmark: {required: false, status: not_required, reason: 描画内容の機能試験, evidence: []}
+  history:
+  - {from: identified, to: tested, version: '0.8-run09', reason: 955a3e6で再現し、RustとChromiumで回帰確認。Leanは未実施}

@@ -1,3 +1,9 @@
+# Miruplex ｜ Phase 4 合成資料検証完了 ｜ run09
+
+基点 955a3e692cdacbd9c73932fbeea1986aa67f18ef。グラフのタイトル・凡例・値、SmartArtの参照検証・展開図と矢印、画像復号の待機処理を更新。CT-40・41はtested。T04の個別要素版とT12を実行。[範囲と残課題](PHASE4.md)と[検査ログ](evidence/phase4-final.txt)。合意により合成資料を使用。PowerPointとの画像比較は未実施。次の開発段階はPhase 4.5の3D棒と円。今回は未着手。
+
+---
+
 # Miruplex ｜ Phase 4 途中 ｜ run08
 
 基点 fc7af787cba9a8235f323d5e9e8b9306fa18a33d。OPEN-008に段階順を記録。charts/axes.rs に数値軸を分離。共通カテゴリの第2軸を試験実装。[範囲・再現・制限](PHASE4.md)。[Rust 11件、Node.js 2件、Chromium 4本](evidence/phase4-axes.txt)。CT-39はtested、Lean未実施。次はPowerPoint参照画像の入手と比較、軸とラベルの再現性を検証。Phase 4.5の3D棒と円は未着手。

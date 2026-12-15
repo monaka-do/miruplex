@@ -50,12 +50,16 @@ fn links(pkg: &mut Package, source: &str, optional: bool) -> Result<Links> {
         if id.len() > 1024 || raw.len() > 4096 || result.len() >= 32768 {
             return Err(LIMIT);
         }
-        let kind = ty
-            .rsplit_once('/')
-            .filter(|(base, _)| OFFICE.contains(base))
-            .map(|(_, k)| k)
-            .unwrap_or("")
-            .to_owned();
+        let kind = if ty == "http://schemas.microsoft.com/office/2007/relationships/diagramDrawing"
+        {
+            "diagramDrawing".to_owned()
+        } else {
+            ty.rsplit_once('/')
+                .filter(|(base, _)| OFFICE.contains(base))
+                .map(|(_, k)| k)
+                .unwrap_or("")
+                .to_owned()
+        };
         let target = match n.attribute("TargetMode") {
             Some("External") => None,
             None | Some("Internal") => Some(resolve(source, raw)?),
