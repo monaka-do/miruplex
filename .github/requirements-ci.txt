@@ -5,3 +5,4 @@ Pillow==11.3.0
 numpy==2.2.6
 playwright==1.53.0
 XlsxWriter==3.2.5
+psutil==7.0.0

@@ -15,6 +15,9 @@ def fixture():
         shapes=deck.slides.add_slide(deck.slide_layouts[6]).shapes
         shapes.add_textbox(Inches(1),Inches(.4),Inches(8),Inches(.75)).text=f"Memory trial   /   {i+1}"
         if i in (1,2):
+            if i==2:
+                image=BytesIO()
+                Image.new("RGB",(4056,4056),"#224677").save(image,"PNG")
             for x in (1,5):
                 shapes.add_picture(image,Inches(x),Inches(1.6),width=Inches(3.7))
     buf=BytesIO()
@@ -82,7 +85,7 @@ with sync_playwright() as pw:
     expect(host).to_have_attribute("data-page","2")
     old=host.locator("svg").element_handle()
     prior=snapshot()
-    assert 36*1024**2 < prior["image"] < 37*1024**2 and page.evaluate("live.size===1")
+    assert 1024**2 < prior["image"] < 1100*1024 and page.evaluate("live.size===1")
     move(3)
     expect(status).to_contain_text("BudgetExceeded")
     assert old.evaluate("n=>n===document.querySelector('#slide svg')")
@@ -91,6 +94,12 @@ with sync_playwright() as pw:
     move(4)
     expect(host).to_have_attribute("data-page","4")
     assert snapshot()["image"]==0 and page.evaluate("live.size===0")
+    move(3)
+    expect(host).to_have_attribute("data-page","3")
+    expect(status).to_contain_text("画像を縮小表示")
+    assert snapshot()["image"]<128*1024
+    move(4)
+    expect(host).to_have_attribute("data-page","4")
     print("CT-25 shared image charged once, old DOM preserved on budget refusal, recovery OK")
     page.evaluate("hold(false)")
     move(2)

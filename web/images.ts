@@ -1,0 +1,87 @@
+import {sum} from "./budget.js";
+
+const edges=[128,256,512,1024,2048,4096];
+type Input={width:number,height:number,bytes:number,need:number};
+function size(input:Input,stage:number) {
+  const {width,height,bytes}=input;
+  const source=Math.max(width,height);
+  const edge=Math.min(source,edges[stage]??source);
+  const w=Math.ceil(width*edge/source), h=Math.ceil(height*edge/source);
+  const resize=edge<source;
+  // Encoded PNG allowance, including small/narrow image scanline overhead.
+  const encoded=resize ? sum(65536,6*w*h) : bytes;
+  const kept=sum(encoded,4*w*h);
+  // Original Blob + full source decode + resized bitmap, canvas and readback.
+  const scratch=resize ? sum(bytes,4*width*height,12*w*h) : 0;
+  return {w,h,resize,encoded,kept,scratch};
+}
+
+export function planImages(inputs:Input[],room:number) {
+  const stages=inputs.map(i=>{
+    const need=Math.min(Math.max(i.width,i.height),i.need);
+    const idx=edges.findIndex(n=>n>=need);
+    return idx<0 ? edges.length : idx;
+  });
+  const raw=inputs.reduce((n,i)=>sum(n,i.bytes),0);
+  let reduced=false;
+  // Sequential conversion. Each pass lowers the quality tier at most once.
+  for (;;) {
+    let retained=0, extra=0;
+    const plans=inputs.map((input,i)=>{
+      const plan=size(input,stages[i]);
+      retained=sum(retained,plan.kept);
+      extra=Math.max(extra,plan.scratch);
+      return plan;
+    });
+    const peak=sum(raw,retained,extra);
+    if (peak<=room) return {plans,peak,reduced};
+    if (!stages.some(s=>s>0)) throw Error("BudgetExceeded");
+    for (let i=0;i<stages.length;i++) {
+      const original=Math.max(inputs[i].width,inputs[i].height);
+      while (stages[i]>0 && edges[stages[i]-1]>=original) stages[i]--;
+      if (stages[i]>0) stages[i]--;
+    }
+    reduced=true;
+  }
+}
+
+export function requiredEdge(nodes:SVGImageElement[],scale:number) {
+  let edge=1;
+  for (const node of nodes) {
+    let matrix=new DOMMatrix();
+    for (let el:Element|null=node;el;el=el.parentElement) {
+      if (el instanceof SVGGraphicsElement) {
+        const list=el.transform.baseVal;
+        for (let i=list.numberOfItems-1;i>=0;i--)
+          matrix.preMultiplySelf(list.getItem(i).matrix);
+      }
+    }
+    edge=Math.max(edge,Number(node.getAttribute("width"))*Math.hypot(matrix.a,matrix.b)*scale,
+      Number(node.getAttribute("height"))*Math.hypot(matrix.c,matrix.d)*scale);
+  }
+  if (!Number.isFinite(edge)) throw Error("InvalidSVG");
+  return Math.ceil(edge);
+}
+
+export async function prepare(data:ArrayBuffer,type:string,plan:ReturnType<typeof size>) {
+  const original=new Blob([data],{type});
+  if (!plan.resize) return original;
+  const bitmap=await createImageBitmap(original,{
+    resizeWidth:plan.w,resizeHeight:plan.h,resizeQuality:"high"
+  });
+  const canvas=document.createElement("canvas");
+  try {
+    canvas.width=plan.w;
+    canvas.height=plan.h;
+    const context=canvas.getContext("2d");
+    if (!context) throw Error("InvalidImage");
+    context.drawImage(bitmap,0,0);
+    const blob=await new Promise<Blob|null>(resolve=>canvas.toBlob(resolve,"image/png"));
+    if (!blob) throw Error("InvalidImage");
+    if (blob.size>plan.encoded) throw Error("BudgetExceeded");
+    return blob;
+  } finally {
+    bitmap.close();
+    canvas.width=canvas.height=0;
+  }
+}

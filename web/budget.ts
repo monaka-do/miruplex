@@ -36,6 +36,11 @@ export class Ledger {
     this.peak=Math.max(this.peak,total);
     return key;
   }
+  imageRoom(key:symbol,other:number) {
+    const e=this.entries.get(key);
+    if (!e || e.kind!=="job") throw Error("InvalidOwner");
+    return Math.min(e.bytes-sum(other),limits.image-this.snapshot().image+e.image);
+  }
   charge(key:symbol, used:number, image=0) {
     const e=this.entries.get(key);
     if (!e || e.kind==="shown") throw Error("InvalidOwner");

@@ -74,3 +74,18 @@ test("CT-43 a rejected decode does not end the remaining leases",async()=>{
   release();
   await assert.rejects(result,/InvalidImage/);
 });
+
+import {planImages} from "../dist/images.js";
+
+test("Image stages preserve aspect ratio, cap at source, fall back and reject unsafe peaks",()=>{
+  const image={width:3840,height:2160,need:800,bytes:1000};
+  const room=64*1024**2;
+  const normal=planImages([image],room);
+  assert.equal(normal.plans[0].w,1024);
+  assert.equal(normal.plans[0].h,576);
+  const limited=planImages([image],normal.peak-1);
+  assert.equal(limited.reduced,true);
+  assert.equal(limited.plans[0].w,512);
+  assert.equal(planImages([{...image,need:4500}],room).plans[0].w,3840);
+  assert.throws(()=>planImages([image],30*1024**2),/BudgetExceeded/);
+});

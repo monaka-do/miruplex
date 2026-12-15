@@ -1,3 +1,5 @@
+[Phase 5 完了記録と計測](PHASE5-FINAL.md)
+
 # Phase 5　管理予算と表示資源の寿命
 
 v0.8 run13、基点58c5ae9。単一Viewerの試験版。正式な上限は未決。

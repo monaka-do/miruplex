@@ -15,7 +15,7 @@ from threading import Thread
 ROOT = Path(__file__).resolve().parents[1]
 PY = sys.executable
 BROWSER = ("build_browser", "pptx_browser", "screenshots", "charts_browser",
-           "phase4_browser", "image_batches", "solid_browser", "budget_browser")
+           "phase4_browser", "image_batches", "solid_browser", "budget_browser", "resources_browser")
 SUITES = {
     "spec": [[PY, "tools/"+name+".py"] for name in ("check", "check_tracking", "check_phase41")],
     "rust": [["cargo", "fmt", "--check"], ["cargo", "test", "--locked"]],
@@ -78,7 +78,7 @@ def main():
     run = Path(mkdtemp(dir=base))
     log = run/"checks.log"
     env = os.environ.copy()
-    for key in ("MP_BEFORE", "BASELINE", "BASELINE08", "BASELINE45", "OLD09", "MIRUPLEX_DEMO_PATH",
+    for key in ("MP_RSS_ONLY", "MP_BEFORE", "BASELINE", "BASELINE08", "BASELINE45", "OLD09", "MIRUPLEX_DEMO_PATH",
                 "MIRUPLEX_3D_TIMINGS", "PYTHONOPTIMIZE"):
         env.pop(key, None)
 

@@ -6,6 +6,8 @@ interface Engine extends WebAssembly.Exports {
   miruplex_probe(n: number): number;
   input_buffer(n: number): number;
   open_deck(): number;
+  resume_deck(prior:number):number;
+  expanded_bytes():number;
   inspect_slide(index: number): number;
   image_bytes(id: number): number;
   output_buffer(): number;
@@ -71,7 +73,7 @@ try {
           const chunk = reader.readAsArrayBuffer(file.slice(offset, offset + 1024 * 1024));
           new Uint8Array(api.memory.buffer, ptr + offset, chunk.byteLength).set(new Uint8Array(chunk));
         }
-        const deck = read(api.open_deck());
+        const deck = read(data.prior ? api.resume_deck(data.prior) : api.open_deck());
         count = deck.count ?? 0;
         postMessage({ deck, capacity:capacity() });
       } else if (Number.isInteger(data.index) && data.index >= 0 && data.index < count) {
@@ -94,7 +96,7 @@ try {
           images.push(api.memory.buffer.slice(offset, offset + length) as ArrayBuffer);
         }
         const send = globalThis.postMessage as unknown as (v:unknown, transfer:ArrayBuffer[]) => void;
-        send({slide, images, capacity:capacity(), work, index:data.index, requestId:data.requestId}, images);
+        send({slide, images, expanded:api.expanded_bytes(), capacity:capacity(), work, index:data.index, requestId:data.requestId}, images);
       } else {
         postMessage({ error: "InvalidSlideIndex" });
       }

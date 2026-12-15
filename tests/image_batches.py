@@ -43,7 +43,7 @@ with sync_playwright() as pw:
     p.locator("#next").click()
     expect(p.locator("#status")).to_contain_text("InvalidImage")
     assert old.evaluate("n=>n===document.querySelector('#slide svg')")
-    assert p.evaluate("live.size===0 && calls===8")
+    assert p.evaluate("live.size===0 && calls===4")
     print("OK invalid JPEG in second batch: no partial publish, no URL left")
 
     load(deck)

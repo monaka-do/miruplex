@@ -1,0 +1,31 @@
+run14 pre-fix T09 (new document slots without counter restoration)
+CT-44 first/reopened 37120 37120
+run14 cargo test --locked, npm test, Chromium
+test package::zip_limits::reopen_keeps_expansion_limit ... ok
+test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+    Finished `release` profile [optimized] target(s) in 5.61s
+
+✔ CT-25 rejected overlap preserves the old owner and balance (1.704785ms)
+✔ CT-28 capacity is included once and hard bound enforced (13.825446ms)
+✔ Image overlap, arithmetic and stale release fail closed (0.497868ms)
+✔ CT-43 a rejected decode does not end the remaining leases (2.282243ms)
+✔ Image stages preserve aspect ratio, cap at source, fall back and reject unsafe peaks (0.479751ms)
+✔ 配布用 WASM が単独で起動し、整数を受け渡せる (7.300676ms)
+✔ WASM rejects oversized input before allocation and invalid slide access (3.859716ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 110.105356
+CT-43 held through last decode, released on failure
+CT-25 shared image charged once, old DOM preserved on budget refusal, recovery OK
+CT-28 replacement, managed bytes after cleanup {'total': 134225578, 'image': 0, 'used': 1449642, 'wasm': 1441792, 'reserved': 132775936, 'free': 134209878, 'peak': 235944500, 'owners': 2}
+T05 fixture SHA256 11bb0c966fc86ecd1134f4ce5b61b3298b3b205521ddeed9c163875b1279cc60
+T05 Chromium 138.0.7204.0 RSS bytes baseline/peak/end 398319616 465149952 440201216 samples 55 image bytes 1195780
+T09 three documents {'total': 137833143, 'image': 3587563, 'used': 5909175, 'wasm': 2293760, 'reserved': 131923968, 'free': 130602313, 'peak': 237291224, 'owners': 4} restored 累積展開量　445,833 B
+CT-44 first/reopened 37120 445833
+T09 5 more round trips, stable image and owner counts
+T09 all managed bytes returned

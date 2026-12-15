@@ -849,6 +849,10 @@ cases:
   - {from: specified, to: modeled, version: '0.8', reason: Phase 1 の抽象モデルと実行例を検査。全検証は未完了}
   - {from: modeled, to: proved, version: '0.8', reason: Phase 2 で proof_scope 内のみに限定してLean検査と公理確認を実施}
 - id: CT-25
+  run14_probe:
+    command: python tools/verify.py node budget_browser resources_browser
+    scope: 単一実行での予算拒否、画像縮小、共有参照の寿命、3文書の交替を確認
+    evidence: evidence/phase5-final/checks.txt
   tla_probe:
     scope: 旧表示との共存判定。IgnoreOverlapでWithinBudget違反
     model: formal/tla/Preview.tla
@@ -985,8 +989,12 @@ cases:
   - {from: specified, to: modeled, version: '0.8', reason: Phase 1 の抽象モデルと実行例を検査。全検証は未完了}
   - {from: modeled, to: proved, version: '0.8', reason: Phase 2 で proof_scope 内のみに限定してLean検査と公理確認を実施}
 - id: CT-28
+  run14_probe:
+    command: python tools/verify.py node budget_browser resources_browser
+    scope: 単一実行での予算拒否、画像縮小、共有参照の寿命、3文書の交替を確認
+    evidence: evidence/phase5-final/checks.txt
   title: WASM容量64のうち48が使用中。16を解放しても容量64のまま使用量32になり得る。OS返却16とは扱えない。
-  status: proved
+  status: tested
   model: formal/Resources.lean
   assumptions: 単一線形メモリ、増分はページ単位に丸め済み
   model_run: {version: '0.8', command: python tools/check_formal.py, evidence: evidence/phase1.txt, scope: Phase 1 実行例のみ}
@@ -1017,9 +1025,11 @@ cases:
       evidence: [evidence/phase5/node.txt, PHASE5.md]
     integration_test:
       required: true
-      status: pending
-      scope: run13で単一Worker交替のみ確認。再リンクとT09は未実施
-      evidence: [evidence/phase5/checks.txt, PHASE5.md]
+      status: passed
+      version: '0.8'
+      command: python tools/verify.py budget_browser resources_browser
+      scope: run14再リンク、最大容量先取り、T09で3文書の交替
+      evidence: [evidence/phase5-final/checks.txt]
     benchmark:
       required: true
       status: pending
@@ -1032,6 +1042,7 @@ cases:
     reason: RC2の対策採用。検証は未実施
   - {from: specified, to: modeled, version: '0.8', reason: Phase 1 の抽象モデルと実行例を検査。全検証は未完了}
   - {from: modeled, to: proved, version: '0.8', reason: Phase 2 で proof_scope 内のみに限定してLean検査と公理確認を実施}
+  - {from: proved, to: tested, version: '0.8', reason: run14で再リンクとT09に合格。全環境性能評価は後続}
 - id: CT-29
   phase41_probe:
     scope: 12枚のうち第2組のJPEGが壊れているとき、旧表示保持とURL全解放を確認
@@ -1383,6 +1394,10 @@ cases:
   history:
   - {from: identified, to: tested, version: '0.8-run11', reason: 3D円の初期実装で再現。Rust共通処理とChromiumで回帰確認。Lean未実施}
 - id: CT-43
+  run14_probe:
+    command: python tools/verify.py node budget_browser resources_browser
+    scope: 単一実行での予算拒否、画像縮小、共有参照の寿命、3文書の交替を確認
+    evidence: evidence/phase5-final/checks.txt
   tla_probe:
     scope: 同時に開始した2配置の共有URL。EarlyReleaseでLeaseSafe違反
     model: formal/tla/Preview.tla
@@ -1406,3 +1421,20 @@ cases:
     benchmark: {required: false, status: not_required, reason: 所有と解放順序の検査}
   history:
   - {from: identified, to: tested, version: '0.8-run13', reason: 58c5ae9で早期失効を確認。単体とChromiumで全件終了後の精算を確認。Lean未実施}
+- id: CT-44
+  title: Worker交替で同じ文書の累積展開量が初期化される
+  status: tested
+  target_version: '0.8-run14'
+  targets: [RB-02]
+  fixtures: [T09]
+  resolution:
+    policy: agreed
+    decision: spec/memory-policy.yaml
+    criterion: 同一文書の再開時に画像を含む累積展開量を引き継ぐ。512 MiBに達した状態では再展開を拒否する
+  verification:
+    lean: {required: true, status: pending, evidence: []}
+    unit_test: {required: true, status: passed, version: '0.8-run14', command: cargo test --locked, evidence: [evidence/phase5-final/checks.txt]}
+    integration_test: {required: true, status: passed, version: '0.8-run14', command: python tools/verify.py resources_browser, evidence: [evidence/phase5-final/checks.txt]}
+    benchmark: {required: false, status: not_required, reason: 累積上限と文書分離の機能検査}
+  history:
+  - {from: identified, to: tested, version: '0.8-run14', reason: T09の試作で再現。Rust境界値と実ブラウザの3文書で回帰確認。Lean未実施}

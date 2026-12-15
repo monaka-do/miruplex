@@ -97,10 +97,11 @@ def server(path):
     with TemporaryDirectory() as tmp:
         root=Path(tmp)/"web"
         shutil.copytree(path,root)
+        opening="data.prior ? api.resume_deck(data.prior) : api.open_deck()" if "resume_deck" in (root/"probe.worker.js").read_text() else "api.open_deck()"
         inject(root,"probe.worker.js",[
             ("let count = 0;", "let count = 0, open=0, copy=0; const now=()=>performance.now();"),
             ("const ptr =", "const begin=now(); const ptr ="),
-            ("const deck = read(api.open_deck());", "copy=now()-begin; const d0=now(); const deck=read(api.open_deck());open=now()-d0;"),
+            (f"const deck = read({opening});", f"copy=now()-begin; const d0=now(); const deck=read({opening});open=now()-d0;"),
             ("const slide = read(api.inspect_slide(data.index));",
              "const a=now(); const len=api.inspect_slide(data.index); const b=now(); const slide=read(len); const c=now();"),
             ("send({ slide, images,", """const stats={copy, open, wasm:b-a, json:c-b, media:now()-c, replyBytes:len,
