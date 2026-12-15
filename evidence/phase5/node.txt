@@ -1,0 +1,21 @@
+
++ npm test
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> test
+> node --test tests/build.test.mjs tests/budget.test.mjs
+
+✔ CT-25 rejected overlap preserves the old owner and balance (2.568554ms)
+✔ CT-28 capacity is included once and hard bound enforced (22.526735ms)
+✔ Image overlap, arithmetic and stale release fail closed (0.684049ms)
+✔ CT-43 a rejected decode does not end the remaining leases (2.428985ms)
+✔ 配布用 WASM が単独で起動し、整数を受け渡せる (10.426058ms)
+✔ WASM rejects oversized input before allocation and invalid slide access (6.086363ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 155.441955

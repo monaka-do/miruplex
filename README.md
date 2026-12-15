@@ -1,5 +1,16 @@
 # Miruplex
 
+## GitHub Actions でのビルドと検証
+
+[Miruplex CI](https://github.com/kikd/miruplex/actions/workflows/ci.yml) は main 宛てのプルリクエストと main 更新時に実行します。main に設定が入った後は Actions の Run workflow からも開始できます。同じブランチやPRで新しい実行が始まると古い実行を取り消します。
+
+- **Build and test preview** は固定したRustとWASMターゲット、Node.js 22、Python 3.12を使います。`python tools/verify.py all` で仕様と追跡、rustfmt、Rust単体試験、WASMとTypeScriptの再ビルド、Node.js、Chromiumを順に検証します。既存のdistは使いません。
+- **Lean proofs and axiom audit** は formal/lean-toolchain に従い `python3 tools/check_formal.py` を独立して実行します。両ジョブの成功を確認してください。ベンチマークの再測定は別途行います。
+
+実行画面の Summary で結果を確認します。Artifacts は14日間保存し、末尾に対象コミットのSHAを付けます。プレビュー検証が通ると miruplex-dist が生成されます。展開したフォルダで `python -m http.server 4173 --bind 127.0.0.1` を実行すると閲覧できます。失敗時も生成済みのログと画面は miruplex-tests、証明ログは miruplex-lean で確認できます。
+
+ローカルで同じ検証を行う場合は npm ci、rustup component add rustfmt、python -m pip install -r .github/requirements-ci.txt、python -m playwright install --with-deps chromium を実行してください。Linux環境では日本語表示用に fonts-noto-cjk も使用します。
+
 現在の進捗は [HANDOFF.md](HANDOFF.md) と [Phase 2.1〜2.3 検証結果](formal/Phase23.md) を参照してください。
 
 ## PPTXをプレビューする

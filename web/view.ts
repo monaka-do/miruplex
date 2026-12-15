@@ -1,3 +1,4 @@
+import {ledger, sum} from "./budget.js";
 const tags = new Set("svg rect ellipse text image line path g".split(" "));
 const numbers = new Set("x y x1 x2 y1 y2 width height cx cy rx ry stroke-width font-size font-weight".split(" "));
 function check(name:string, value:string) {
@@ -14,13 +15,13 @@ function check(name:string, value:string) {
   }
 }
 // Standard trial source limit. Check before creating a browser decoder.
-function mime(data:ArrayBuffer) {
+function imageInfo(data:ArrayBuffer) {
   const b = new Uint8Array(data);
   const v = new DataView(data);
   function checked(type:string, w:number, h:number) {
     if (!w || !h) throw Error("InvalidImage");
     if (w*h > 40_000_000) throw Error("LimitExceeded");
-    return type;
+    return {type,pixels:w*h};
   }
   if (b.length>=24 && [137,80,78,71,13,10,26,10,0,0,0,13,73,72,68,82].every((n,i)=>b[i]===n))
     return checked("image/png",v.getUint32(16),v.getUint32(20));
@@ -40,15 +41,35 @@ function mime(data:ArrayBuffer) {
   throw Error("InvalidImage");
 }
 let shown:string[] = [];
+let display:symbol|undefined;
+export async function settle(pending:Promise<void>[]) {
+  // Promise.all would release the reservation while other decoders still run.
+  const results=await Promise.allSettled(pending);
+  if (results.some(r=>r.status==="rejected")) throw Error("InvalidImage");
+}
 const revoke = (urls:string[]) => urls.forEach(url=>URL.revokeObjectURL(url));
 export function clear(host:HTMLElement) {
   host.replaceChildren();
   revoke(shown);
   shown = [];
+  if (display) ledger.release(display);
+  display=undefined;
   delete host.dataset.page;
 }
 export async function publish(host:HTMLElement, svg:string, images:ArrayBuffer[], index:number,
-                              current:()=>boolean) {
+                              current:()=>boolean, job:symbol, work:number) {
+  // Estimate one DOM per SVG, including per-node overhead. Allow both trees.
+  let nodes=0;
+  for (let i=0;i<svg.length;i++) if (svg[i]==="<") nodes++;
+  const dom=sum(2*svg.length,512*nodes,4096);
+  const resources=images.map(imageInfo);
+  let raw=0, retainedImages=0;
+  for (let i=0;i<images.length;i++) {
+    raw=sum(raw,images[i].byteLength);
+    retainedImages=sum(retainedImages,images[i].byteLength,4*resources[i].pixels);
+  }
+  const retained=sum(dom,retainedImages);
+  ledger.charge(job,sum(work,dom,raw,retained),sum(raw,retainedImages));
   const doc = new DOMParser().parseFromString(svg, "image/svg+xml");
   if (doc.documentElement.localName !== "svg" || doc.doctype) throw Error("InvalidSVG");
   for (const el of doc.querySelectorAll("*")) {
@@ -60,35 +81,53 @@ export async function publish(host:HTMLElement, svg:string, images:ArrayBuffer[]
   const candidate = document.importNode(doc.documentElement,true);
   const urls:string[] = [];
   try {
-    for (const bytes of images) {
-      const url=URL.createObjectURL(new Blob([bytes],{type:mime(bytes)}));
-      urls.push(url);
-      const img=new Image();
-      img.src=url;
-      await img.decode();
-      if (!current()) return;
-    }
-    // Bind detached nodes before waiting. Repeated placements can then
-    // share the same load, with a bounded number of pending decode checks.
-    const nodes=candidate.querySelectorAll("image");
-    for (const node of nodes) {
+
+    const placements=resources.map(()=>[] as (SVGImageElement & {decode():Promise<void>})[]);
+    for (const node of candidate.querySelectorAll("image")) {
       const id=node.getAttribute("data-image");
-      if (id===null || !urls[+id]) throw Error("InvalidImage");
-      node.setAttribute("href",urls[+id]);
+      if (id===null || !placements[+id]) throw Error("InvalidImage");
+      placements[+id].push(node as SVGImageElement & {decode():Promise<void>});
     }
-    const batchSize=16;
-    for (let start=0; start<nodes.length; start+=batchSize) {
-      const pending:Promise<void>[]=[];
-      for (let i=start; i<Math.min(start+batchSize,nodes.length); i++) {
-        pending.push((nodes[i] as SVGImageElement & {decode():Promise<void>}).decode());
+    // Trial scheduling limits, not a total memory budget. An oversized
+    // resource runs alone. Repeated placements share its object URL.
+    const maxResources=4, maxPixels=2_000_000, maxChecks=16;
+    for (let first=0; first<resources.length;) {
+      let end=first, pixels=0;
+      while (end<resources.length && end-first<maxResources) {
+        const {type,pixels:cost}=resources[end];
+        if (end!==first && pixels+cost>maxPixels) break;
+        if (!placements[end].length) throw Error("InvalidImage");
+        const url=URL.createObjectURL(new Blob([images[end]],{type}));
+        urls.push(url);
+        for (const node of placements[end]) node.setAttribute("href",url);
+        pixels+=cost;
+        end++;
       }
-      await Promise.all(pending);
+      // Decode the actual detached SVG elements before committing. Avoid
+      // a second HTMLImageElement decode for every unique resource.
+      let pending:Promise<void>[]=[];
+      for (let id=first; id<end; id++) {
+        for (const node of placements[id]) {
+          pending.push(Promise.resolve().then(()=>node.decode()));
+          if (pending.length===maxChecks) {
+            await settle(pending);
+            if (!current()) return;
+            pending=[];
+          }
+        }
+      }
+      await settle(pending);
       if (!current()) return;
+      first=end;
     }
     if (!current()) return;
     host.replaceChildren(candidate);
     host.dataset.page=String(index+1);
+    const previous=display;
+    ledger.charge(job,retained,retainedImages);
+    display=ledger.commit(job,retained);
     revoke(shown);
+    if (previous) ledger.release(previous);
     shown=urls;
   } finally {
     if (shown !== urls) revoke(urls);

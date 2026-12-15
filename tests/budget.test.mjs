@@ -1,0 +1,76 @@
+import {test} from "node:test";
+import assert from "node:assert/strict";
+import {readFile} from "node:fs/promises";
+import {Ledger, limits, checkModule, sum} from "../dist/budget.js";
+import {settle} from "../dist/view.js";
+
+test("CT-25 rejected overlap preserves the old owner and balance",()=>{
+  const l=new Ledger(100);
+  const j=l.reserve("job",60);
+  l.charge(j,60,10);
+  const shown=l.commit(j,60), before=l.snapshot();
+  assert.throws(()=>l.reserve("job",50),/BudgetExceeded/);
+  assert.equal(l.release(j),false);
+  assert.deepEqual(l.snapshot(),before);
+  const next=l.reserve("job",40);
+  l.charge(next,40);
+  assert.equal(l.snapshot().free,0);
+  assert.equal(l.release(shown),true);
+  assert.equal(l.release(shown),false);
+  assert.equal(l.snapshot().total,40);
+});
+
+test("CT-28 capacity is included once and hard bound enforced",async()=>{
+  const l=new Ledger();
+  const owner=l.reserve("worker",limits.wasm);
+  const binary=await readFile(new URL("../dist/miruplex.wasm",import.meta.url));
+  checkModule(binary.buffer.slice(binary.byteOffset,binary.byteOffset+binary.length));
+  const {instance}=await WebAssembly.instantiate(binary);
+  const {memory}=instance.exports;
+  for (const pages of [0,1,5]) {
+    memory.grow(pages);
+    l.charge(owner,memory.buffer.byteLength);
+    const s=l.snapshot();
+    assert.equal(s.wasm+s.reserved,limits.wasm);
+    assert.equal(s.free,limits.engine-limits.wasm);
+  }
+  const api=instance.exports;
+  assert.ok(api.input_buffer(8*1024**2));
+  l.charge(owner,memory.buffer.byteLength);
+  const allocated=l.snapshot();
+  api.open_deck(); // invalid package drops the input allocation
+  l.charge(owner,memory.buffer.byteLength);
+  assert.equal(l.snapshot().free,allocated.free);
+  assert.ok(l.snapshot().wasm>=allocated.wasm);
+  assert.throws(()=>memory.grow(limits.wasm/65536+1-memory.buffer.byteLength/65536),RangeError);
+  for (const max of [[0x80,0x20],[]]) {
+    const bad=Uint8Array.from([0,97,115,109,1,0,0,0,5,3+max.length,1,+!!max.length,1,...max]);
+    assert.throws(()=>checkModule(bad.buffer),/BudgetExceeded/);
+  }
+});
+
+test("Image overlap, arithmetic and stale release fail closed",()=>{
+  const l=new Ledger(), a=l.reserve("job",limits.job);
+  l.charge(a,limits.image,limits.image);
+  const shown=l.commit(a,limits.image);
+  const b=l.reserve("job",12);
+  const before=l.snapshot();
+  assert.throws(()=>l.charge(b,1,1),/BudgetExceeded/);
+  assert.throws(()=>l.charge(b,13),/BudgetExceeded/);
+  assert.throws(()=>l.charge(a,0),/InvalidOwner/);
+  for (const n of [-1,1.5,Infinity,NaN,Number.MAX_SAFE_INTEGER]) assert.throws(()=>sum(1,n));
+  assert.deepEqual(l.snapshot(),before);
+  l.release(shown);
+  l.release(b);
+  assert.equal(l.snapshot().total,0);
+});
+
+test("CT-43 a rejected decode does not end the remaining leases",async()=>{
+  let release, done=false;
+  const gate=new Promise(resolve=>{release=resolve});
+  const result=settle([Promise.reject(Error()),gate]).finally(()=>{done=true});
+  await new Promise(resolve=>setImmediate(resolve));
+  assert.equal(done,false);
+  release();
+  await assert.rejects(result,/InvalidImage/);
+});

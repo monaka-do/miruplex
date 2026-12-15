@@ -1,0 +1,110 @@
+"""Keep detailed Miruplex check output on disk. Print one result or a short failure."""
+import argparse
+import os
+import re
+from contextlib import contextmanager
+from functools import partial
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+from tempfile import mkdtemp
+from threading import Thread
+
+ROOT = Path(__file__).resolve().parents[1]
+PY = sys.executable
+BROWSER = ("build_browser", "pptx_browser", "screenshots", "charts_browser",
+           "phase4_browser", "image_batches", "solid_browser", "budget_browser")
+SUITES = {
+    "spec": [[PY, "tools/"+name+".py"] for name in ("check", "check_tracking", "check_phase41")],
+    "rust": [["cargo", "fmt", "--check"], ["cargo", "test", "--locked"]],
+    "build": [["npm", "run", "build"]],
+    "node": [["npm", "test"]],
+}
+
+
+class Quiet(SimpleHTTPRequestHandler):
+    def log_message(self, *args):
+        pass
+
+
+@contextmanager
+def browser_tests(folder):
+    if not (ROOT/"dist/index.html").is_file():
+        raise OSError("dist missing. Run build first.")
+    for name in ("tests", "assets/brand"):
+        shutil.copytree(ROOT/name, folder/name, ignore=shutil.ignore_patterns("__pycache__"))
+    (folder/"evidence/screenshots").mkdir(parents=True)
+    handler = partial(Quiet, directory=str(ROOT/"dist"))
+    with ThreadingHTTPServer(("127.0.0.1", 4173), handler) as server:
+        worker = Thread(target=server.serve_forever, daemon=True)
+        worker.start()
+        try:
+            yield
+        finally:
+            server.shutdown()
+            worker.join()
+
+
+def failure_excerpt(log):
+    # Launchers may append a long command line after the actual exception.
+    with log.open("rb") as f:
+        f.seek(max(0, log.stat().st_size - 65536))
+        lines = f.read().decode(errors="replace").rsplit("\n+ ", 1)[-1].splitlines()
+    marker = re.compile(r"error(?:\[.*?\])?:|panicked at|FAILED|AssertionError|Exception:", re.I)
+    index = next((i for i, line in enumerate(lines) if marker.search(line)), None)
+    if index is None:
+        return "\n".join(lines[-10:])[-900:]
+    return "\n".join(line[:300] for line in lines[index:index + 10])[:900]
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("suites", nargs="*", metavar="SUITE",
+                        help="all (default), spec, rust, build, node, browser or a browser test name")
+    args = parser.parse_args()
+    names = set(args.suites or ["all"])
+    unknown = names.difference(SUITES, BROWSER, {"browser", "all"})
+    if unknown:
+        parser.error("unknown suite: " + ", ".join(sorted(unknown)))
+    if "all" in names:
+        names.update(SUITES)
+        names.add("browser")
+    checks = [c for name, commands in SUITES.items() if name in names for c in commands]
+    selected = [n for n in BROWSER if "browser" in names or n in names]
+    base = ROOT/"target/verify"
+    base.mkdir(parents=True, exist_ok=True)
+    run = Path(mkdtemp(dir=base))
+    log = run/"checks.log"
+    env = os.environ.copy()
+    for key in ("MP_BEFORE", "BASELINE", "BASELINE08", "BASELINE45", "OLD09", "MIRUPLEX_DEMO_PATH",
+                "MIRUPLEX_3D_TIMINGS", "PYTHONOPTIMIZE"):
+        env.pop(key, None)
+
+    def execute(command):
+        with log.open("ab") as f:
+            f.write(("\n+ "+" ".join(command)+"\n").encode())
+            f.flush()
+            subprocess.run(command, cwd=ROOT, env=env, stdout=f,
+                           stderr=subprocess.STDOUT, check=True)
+
+    try:
+        for command in checks:
+            execute(command)
+        if selected:
+            with browser_tests(run):
+                for name in selected:
+                    execute([PY, "-u", str(run/"tests"/(name+".py"))])
+    except (OSError, subprocess.CalledProcessError) as error:
+        print(f"FAIL {str(error)[:300]} | {log.relative_to(ROOT)}")
+        if log.exists():
+            print(failure_excerpt(log))
+        return 1
+    count = len(list((run/"evidence/screenshots").glob("*.png")))
+    print(f"PASS checks={len(checks)} browser={len(selected)} png={count} | {log.relative_to(ROOT)}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1,9 +1,11 @@
+import {ledger, limits, MiB} from "./budget.js";
 import {clear,publish} from "./view.js";
 const get = (id: string) => document.getElementById(id)!;
 const file = get("file") as HTMLInputElement;
 const page = get("page") as HTMLInputElement;
 const output = document.querySelector("output")!;
 const errors: Record<string,string> = {
+  BudgetExceeded: "表示に必要なメモリ予算が不足しています。",
   InvalidPackage: "ZIPの構造を確認できません。",
   BrokenRequiredPart: "必要なXMLまたは参照先が不正です。",
   UnsupportedDocument: "通常のPPTX形式を選択してください。",
@@ -18,15 +20,11 @@ const errors: Record<string,string> = {
 function describe(code:string) {
   return (errors[code] ?? "処理に失敗しました。") + " (" + code + ")";
 }
-let worker: Worker | undefined;
-let count = 0;
-let index = 0;
-let requestId = 0;
-let running = false;
-function dispatchLatest() {
-  running = true;
-  worker!.postMessage({index, requestId});
-}
+let count=0, index=0, requestId=0, generation=0;
+let dispatchLatest=()=>{};
+let retire:()=>Promise<void>=async()=>{};
+let draining=Promise.resolve();
+
 function inspect(i:number) {
   if (!Number.isInteger(i) || i < 0 || i >= count) { page.value = String(index+1); return; }
   index = i;
@@ -36,36 +34,88 @@ function inspect(i:number) {
   get("detail").textContent = "解析中…";
   get("status").textContent = "準備中…";
   requestId++;
-  if (!running) dispatchLatest();
+  dispatchLatest();
 }
-function start(selected?: File) {
+async function start(selected?: File) {
+  const epoch=++generation;
   clear(get("slide"));
-  worker?.terminate();
-  worker = undefined;
-  count = 0;
-  running = false;
-  get("deck").hidden = true;
-  output.textContent = selected ? "解析中…" : "接続中…";
-  if (selected && (selected.size === 0 || selected.size > 64 * 1024 ** 2)) {
-    output.textContent = describe(selected.size ? "LimitExceeded" : "InvalidPackage"); return;
+  count=0;
+  dispatchLatest=()=>{};
+  get("deck").hidden=true;
+  output.textContent=selected ? "解析中…" : "接続中…";
+  const stop=retire;
+  retire=async()=>{};
+  draining=Promise.all([draining,stop()]).then(()=>{});
+  await draining;
+  if (epoch!==generation) return;
+  if (selected && (!selected.size || selected.size>64*MiB)) {
+    output.textContent=describe(selected.size ? "LimitExceeded" : "InvalidPackage");
+    return;
   }
-  const fail = (message: string) => {
+  let owner:symbol|undefined, job:symbol|undefined;
+  let worker:Worker|undefined;
+  let decoding:Promise<void>|undefined;
+  let ticket=-1;
+  const finish=()=>{
+    if (job) ledger.release(job);
+    job=undefined;
+  };
+  const shutdown=()=>{
     worker?.terminate();
-    worker = undefined;
-    get("deck").hidden = true;
-    output.textContent = message;
+    worker=undefined;
+    if (owner) ledger.release(owner);
+    owner=undefined;
+  };
+  const fail=(message:string)=>{
+    shutdown();
+    if (!decoding) finish();
+    dispatchLatest=()=>{};
+    output.textContent=message;
+    if (!get("slide").dataset.page) get("deck").hidden=true;
   };
   try {
-    const current = new Worker(new URL("./probe.worker.js", import.meta.url), {type:"module"});
-    worker = current;
-    current.onerror = () => { if (current === worker) fail("接続失敗　Worker を実行できません"); };
-    current.onmessage = async ({data}) => {
-      if (current !== worker) return;
-      if (data.error) { fail(selected ? describe(data.error) : "接続失敗　" + data.error); return; }
+    owner=ledger.reserve("worker",limits.wasm);
+    job=ledger.reserve("job",8*MiB);
+    const current=new Worker(new URL("./probe.worker.js",import.meta.url),{type:"module"});
+    worker=current;
+    const alive=()=>epoch===generation && current===worker;
+    retire=async()=>{
+      // A stop message is processed only after synchronous WASM has returned.
+      if (worker) {
+        await new Promise<void>(resolve=>{
+          current.onerror=current.onmessageerror=()=>resolve();
+          current.onmessage=({data})=>{ if (data.stopped || data.error) resolve(); };
+          current.postMessage({stop:true});
+        });
+      }
+      shutdown();
+      await decoding?.catch(()=>{});
+      finish();
+    };
+    dispatchLatest=()=>{
+      if (job || !alive() || !count) return;
+      const {free,image}=ledger.snapshot();
+      const grant=Math.min(free,limits.job);
+      if (!grant) { get("status").textContent=describe("BudgetExceeded"); return; }
+      job=ledger.reserve("job",grant);
+      ticket=requestId;
+      current.postMessage({index,requestId,grant,imageFree:limits.image-image});
+    };
+    current.onerror=current.onmessageerror=()=>{ if (alive()) fail(describe("EngineStopped")); };
+    current.onmessage=async({data})=>{
+      if (!alive()) return;
+      if (data.error) { fail(selected ? describe(data.error) : "接続失敗　"+data.error); return; }
+      if (data.slide && (data.requestId!==ticket || !job || decoding)) return;
+      ledger.charge(owner!,data.capacity);
       if (data.result === 42) {
-        if (selected) current.postMessage({file:selected});
+        finish();
+        if (selected) {
+          job=ledger.reserve("job",limits.job);
+          current.postMessage({file:selected,grant:limits.job});
+        }
         else output.textContent = "接続成功　41 → 42";
       } else if (data.deck) {
+        finish();
         const d = data.deck;
         if (d.error) { fail(describe(d.error)); return; }
         count = d.count;
@@ -76,15 +126,19 @@ function start(selected?: File) {
         get("deck").hidden = false;
         inspect(0);
       } else if (data.slide) {
-        const valid = () => current === worker && data.requestId === requestId;
+        const valid = () => alive() && data.requestId === requestId && data.index===index;
         const d = data.slide;
         try {
-          if (valid() && !d.error) await publish(get("slide"),d.svg,data.images,index,valid);
+          if (valid() && !d.error) {
+            decoding=publish(get("slide"),d.svg,data.images,index,valid,job!,data.work);
+            await decoding;
+          }
         } catch (err) {
-          d.error = err instanceof Error && ["InvalidSVG","LimitExceeded"].includes(err.message) ? err.message : "InvalidImage";
+          d.error = err instanceof Error && ["InvalidSVG","LimitExceeded","BudgetExceeded"].includes(err.message) ? err.message : "InvalidImage";
         }
-        if (current !== worker) return;
-        running = false;
+        decoding=undefined;
+        finish();
+        if (!alive()) return;
         if (!valid()) { dispatchLatest(); return; }
         const shown = get("slide").dataset.page;
         get("status").textContent = d.error ?

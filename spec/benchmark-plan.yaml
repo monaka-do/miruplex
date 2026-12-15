@@ -23,4 +23,5 @@ fixtures:
   T10: 100枚で1→100→1、順送り、逆送り
   T11: 描画回帰用の複合グラフ、異なる点数の散布図、面グラフ、文字継承。tests/charts_browser.py で生成
   T12: グラフ見出し・値・凡例、展開済みSmartArtの正常・空・一部欠落・異種参照。tests/phase4_browser.py で合成
+  T13: 3D集合縦棒、単一系列の3D横棒（正負）、3D円、単一の非ゼロ扇形。tests/solid_browser.py で生成
 case_registry: tracking/cases.yaml
