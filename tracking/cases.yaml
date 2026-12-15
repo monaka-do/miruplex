@@ -1438,3 +1438,20 @@ cases:
     benchmark: {required: false, status: not_required, reason: 累積上限と文書分離の機能検査}
   history:
   - {from: identified, to: tested, version: '0.8-run14', reason: T09の試作で再現。Rust境界値と実ブラウザの3文書で回帰確認。Lean未実施}
+- id: CT-45
+  title: 小型JPEGの直接表示で管理量の差以上に反復時のブラウザRSSが増える
+  status: tested
+  target_version: '0.8-run15'
+  targets: [MEM-INV-001, MEM-INV-009]
+  fixtures: [T02, T07]
+  resolution:
+    policy: implementation_trial
+    criterion: 縮小後の寸法と表示結果を維持し、同一資料の20周でピークRSSと表示時間を比較。直接表示を再提案する際は実機と長時間試験で再確認
+  verification:
+    lean: {required: false, status: not_required, reason: ブラウザ内部のRSSは台帳の証明範囲外}
+    unit_test: {required: true, status: passed, version: '0.8-run15', command: npm test, evidence: [evidence/phase51/checks.txt]}
+    integration_test: {required: true, status: passed, version: '0.8-run15', command: python tools/verify.py image_batches resources_browser budget_browser, evidence: [evidence/phase51/checks.txt]}
+    benchmark: {required: true, status: passed, version: '0.8-run15', command: python tests/phase51.py OLD_DIST dist samples.json --order abba, evidence: [evidence/phase51/results.txt]}
+  history:
+  - {from: identified, to: specified, version: '0.8-run15', reason: 直接表示の試作は不採用。メモリと速度を同時に比較して判断する}
+  - {from: specified, to: tested, version: '0.8-run15', reason: 縮小と圧縮PNGを維持する経路を試験。Chromiumの有限比較で画面一致、RSSの増加なし。長時間・他端末は未確認}

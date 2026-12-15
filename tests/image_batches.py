@@ -1,5 +1,6 @@
 """Real Chromium checks for failure and cancellation across decode groups."""
 import os
+from pathlib import Path
 from io import BytesIO
 from zipfile import ZipFile, ZIP_DEFLATED
 from playwright.sync_api import sync_playwright, expect
@@ -65,4 +66,22 @@ with sync_playwright() as pw:
     expect(host).to_have_attribute("data-page","3")
     assert p.evaluate("calls===4 && live.size===0 && historyPages.join(',')==='3'")
     print("OK CT-06 switch during decode: no stale publish or extra batch")
+    p.evaluate("""()=>{
+        const original=HTMLCanvasElement.prototype.toDataURL;
+        window.encodes=0;
+        HTMLCanvasElement.prototype.toDataURL=function(...args){
+          window.encodes++;
+          return original.apply(this,args);
+        }
+    }""")
+    p.locator("#prev").click()
+    expect(host).to_have_attribute("data-page","2")
+    assert p.evaluate("encodes===12 && live.size===12")
+    assert p.evaluate("""()=>[...document.querySelectorAll('#slide image')]
+        .every(img=>live.has(img.getAttribute('href')))""")
+    p.screenshot(path=Path(__file__).resolve().parents[1]/"evidence/screenshots/17-jpegs.png",full_page=True)
+    p.locator("#next").click()
+    expect(host).to_have_attribute("data-page","3")
+    assert p.evaluate("live.size===0")
+    print("OK 12 reduced images, only Blob URLs, all released")
     browser.close()

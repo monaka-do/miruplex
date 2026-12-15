@@ -89,3 +89,16 @@ test("Image stages preserve aspect ratio, cap at source, fall back and reject un
   assert.equal(planImages([{...image,need:4500}],room).plans[0].w,3840);
   assert.throws(()=>planImages([image],30*1024**2),/BudgetExceeded/);
 });
+
+test("Fast encoding spends only spare workspace and keeps the original quality",()=>{
+  const image={width:640,height:360,bytes:54000,need:228};
+  const list=Array(12).fill(image);
+  const fast=planImages(list,64*1024**2);
+  assert.ok(fast.plans.every(p=>p.sync && p.w===256 && p.h===144));
+  const slow=planImages(list,fast.peak-1);
+  assert.equal(slow.reduced,false);
+  assert.ok(slow.plans.every(p=>!p.sync && p.w===256 && p.h===144));
+  assert.equal(fast.peak-slow.peak,12*fast.plans[0].encoded);
+  assert.ok(!planImages([{...image,need:510}],64*1024**2).plans[0].sync);
+  assert.ok(!planImages([{...image,need:640}],64*1024**2).plans[0].sync);
+});

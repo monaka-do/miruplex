@@ -13,7 +13,7 @@ function size(input:Input,stage:number) {
   const kept=sum(encoded,4*w*h);
   // Original Blob + full source decode + resized bitmap, canvas and readback.
   const scratch=resize ? sum(bytes,4*width*height,12*w*h) : 0;
-  return {w,h,resize,encoded,kept,scratch};
+  return {w,h,resize,encoded,kept,scratch,sync:false};
 }
 
 export function planImages(inputs:Input[],room:number) {
@@ -34,7 +34,20 @@ export function planImages(inputs:Input[],room:number) {
       return plan;
     });
     const peak=sum(raw,retained,extra);
-    if (peak<=room) return {plans,peak,reduced};
+    if (peak<=room) {
+      // Never buy latency by reducing quality or removing a mandatory image.
+      // Single slot: only the largest encoder workspace can be live at once.
+      for (const p of plans) {
+        if (!p.resize || p.w*p.h>65536 || reduced) continue;
+        // PNG encoder, UTF-16 URL and slice, atob, typed bytes and Blob copy.
+        const fastScratch=sum(p.scratch,12*p.encoded);
+        if (sum(raw,retained,fastScratch)<=room) {
+          p.sync=true;
+          extra=Math.max(extra,fastScratch);
+        }
+      }
+      return {plans,peak:sum(raw,retained,extra),reduced};
+    }
     if (!stages.some(s=>s>0)) throw Error("BudgetExceeded");
     for (let i=0;i<stages.length;i++) {
       const original=Math.max(inputs[i].width,inputs[i].height);
@@ -63,6 +76,18 @@ export function requiredEdge(nodes:SVGImageElement[],scale:number) {
   return Math.ceil(edge);
 }
 
+// This intermediate URL never enters the SVG, the DOM or the resource cache.
+function smallPng(canvas:HTMLCanvasElement,limit:number) {
+  const prefix="data:image/png;base64,";
+  const value=canvas.toDataURL("image/png");
+  if (!value.startsWith(prefix)) throw Error("InvalidImage");
+  if (value.length-prefix.length>4*Math.ceil(limit/3)) throw Error("BudgetExceeded");
+  const binary=atob(value.slice(prefix.length));
+  const bytes=new Uint8Array(binary.length);
+  for (let i=0;i<bytes.length;i++) bytes[i]=binary.charCodeAt(i);
+  return new Blob([bytes],{type:"image/png"});
+}
+
 export async function prepare(data:ArrayBuffer,type:string,plan:ReturnType<typeof size>) {
   const original=new Blob([data],{type});
   if (!plan.resize) return original;
@@ -76,7 +101,7 @@ export async function prepare(data:ArrayBuffer,type:string,plan:ReturnType<typeo
     const context=canvas.getContext("2d");
     if (!context) throw Error("InvalidImage");
     context.drawImage(bitmap,0,0);
-    const blob=await new Promise<Blob|null>(resolve=>canvas.toBlob(resolve,"image/png"));
+    const blob=plan.sync ? smallPng(canvas,plan.encoded) : await new Promise<Blob|null>(resolve=>canvas.toBlob(resolve,"image/png"));
     if (!blob) throw Error("InvalidImage");
     if (blob.size>plan.encoded) throw Error("BudgetExceeded");
     return blob;
