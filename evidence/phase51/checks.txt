@@ -1,0 +1,12 @@
+✔ Fast encoding spends only spare workspace and keeps the original quality (0.410217ms)
+ℹ pass 8
+OK invalid JPEG in second batch: no partial publish, no URL left
+OK CT-06 switch during decode: no stale publish or extra batch
+OK 12 reduced images, only Blob URLs, all released
+CT-43 held through last decode, released on failure
+CT-25 shared image charged once, old DOM preserved on budget refusal, recovery OK
+CT-28 replacement, managed bytes after cleanup {'total': 134225578, 'image': 0, 'used': 1449642, 'wasm': 1441792, 'reserved': 132775936, 'free': 134209878, 'peak': 235944500, 'owners': 2}
+T09 three documents {'total': 137833143, 'image': 3587563, 'used': 5909175, 'wasm': 2293760, 'reserved': 131923968, 'free': 130602313, 'peak': 237291224, 'owners': 4} restored 累積展開量　445,833 B
+CT-44 first/reopened 37120 445833
+T09 5 more round trips, stable image and owner counts
+T09 all managed bytes returned

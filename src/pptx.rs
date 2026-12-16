@@ -106,8 +106,11 @@ pub struct Deck {
     height: u32,
 }
 impl Deck {
-    pub fn open(bytes: Vec<u8>) -> Result<Self> {
-        let mut pkg = Package::open(bytes)?;
+    pub fn expanded_bytes(&self) -> u32 {
+        self.pkg.read_bytes.try_into().unwrap_or(u32::MAX)
+    }
+    pub fn open(bytes: Vec<u8>, prior: u32) -> Result<Self> {
+        let mut pkg = Package::resume(bytes, prior)?;
         let roots = links(&mut pkg, "", false)?;
         let mut mains = roots.values().filter(|r| r.kind == "officeDocument");
         let main = mains

@@ -59,7 +59,14 @@ pub fn resolve(source: &str, target: &str) -> Result<String> {
 }
 
 impl Package {
+    #[cfg(test)]
     pub fn open(data: Vec<u8>) -> Result<Self> {
+        Self::resume(data, 0)
+    }
+    pub fn resume(data: Vec<u8>, prior: u32) -> Result<Self> {
+        if u64::from(prior) >= TOTAL {
+            return Err(LIMIT);
+        }
         if data.len() > INPUT {
             return Err(LIMIT);
         }
@@ -84,7 +91,7 @@ impl Package {
         Ok(Self {
             zip,
             names,
-            read_bytes: 0,
+            read_bytes: u64::from(prior),
         })
     }
     pub fn xml(&mut self, name: &str) -> Result<String> {
@@ -209,6 +216,18 @@ mod zip_limits {
         p.read_bytes = TOTAL - 7;
         assert!(p.xml("a").is_ok());
         assert_eq!(p.read_bytes, TOTAL);
+        assert_eq!(p.xml("a").unwrap_err(), LIMIT);
+    }
+    #[test]
+    fn reopen_keeps_expansion_limit() {
+        let bytes = archive(&["a"]);
+        let mut p = Package::resume(bytes.clone(), TOTAL as u32 - 7).unwrap();
+        assert!(p.xml("a").is_ok());
+        assert_eq!(
+            Package::resume(bytes.clone(), TOTAL as u32).err(),
+            Some(LIMIT)
+        );
+        let mut p = Package::resume(bytes, TOTAL as u32 - 6).unwrap();
         assert_eq!(p.xml("a").unwrap_err(), LIMIT);
     }
     #[test]

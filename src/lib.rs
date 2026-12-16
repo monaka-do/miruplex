@@ -42,9 +42,22 @@ fn reply(f: impl FnOnce(&mut State) -> package::Result<Value>) -> usize {
 #[allow(unsafe_code)]
 #[no_mangle]
 pub extern "C" fn open_deck() -> usize {
+    resume_deck(0)
+}
+
+// Reopening the same document must not replenish its ZIP expansion allowance.
+#[allow(unsafe_code)]
+#[no_mangle]
+pub extern "C" fn expanded_bytes() -> u32 {
+    STATE.with_borrow(|s| s.deck.as_ref().map_or(0, pptx::Deck::expanded_bytes))
+}
+
+#[allow(unsafe_code)]
+#[no_mangle]
+pub extern "C" fn resume_deck(prior: u32) -> usize {
     reply(|s| {
         s.deck = None;
-        let deck = pptx::Deck::open(std::mem::take(&mut s.input))?;
+        let deck = pptx::Deck::open(std::mem::take(&mut s.input), prior)?;
         let info = deck.info();
         s.deck = Some(deck);
         Ok(info)

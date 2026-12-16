@@ -1,0 +1,9 @@
+A T05 Chromium 138.0.7204.0 RSS bytes baseline/peak/end 392581120 510263296 510263296 samples 28 image bytes 66690718
+B T05 Chromium 138.0.7204.0 RSS bytes baseline/peak/end 396513280 463011840 437223424 samples 51 image bytes 1195780
+B T05 Chromium 138.0.7204.0 RSS bytes baseline/peak/end 392966144 457801728 434442240 samples 23 image bytes 1195780
+A T05 Chromium 138.0.7204.0 RSS bytes baseline/peak/end 391806976 509431808 509431808 samples 23 image bytes 66690718
+A T05 Chromium 138.0.7204.0 RSS bytes baseline/peak/end 392380416 508395520 508395520 samples 23 image bytes 66690718
+B T05 Chromium 138.0.7204.0 RSS bytes baseline/peak/end 389996544 457940992 433209344 samples 29 image bytes 1195780
+T05 fixture SHA256 11bb0c966fc86ecd1134f4ce5b61b3298b3b205521ddeed9c163875b1279cc60
+A median RSS growth MiB 112.18
+B median RSS growth MiB 63.42

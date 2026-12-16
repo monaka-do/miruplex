@@ -93,14 +93,15 @@ class Quiet(SimpleHTTPRequestHandler):
 
 
 @contextmanager
-def server(path):
+def server(path, instrument=None):
     with TemporaryDirectory() as tmp:
         root=Path(tmp)/"web"
         shutil.copytree(path,root)
+        opening="data.prior ? api.resume_deck(data.prior) : api.open_deck()" if "resume_deck" in (root/"probe.worker.js").read_text() else "api.open_deck()"
         inject(root,"probe.worker.js",[
             ("let count = 0;", "let count = 0, open=0, copy=0; const now=()=>performance.now();"),
             ("const ptr =", "const begin=now(); const ptr ="),
-            ("const deck = read(api.open_deck());", "copy=now()-begin; const d0=now(); const deck=read(api.open_deck());open=now()-d0;"),
+            (f"const deck = read({opening});", f"copy=now()-begin; const d0=now(); const deck=read({opening});open=now()-d0;"),
             ("const slide = read(api.inspect_slide(data.index));",
              "const a=now(); const len=api.inspect_slide(data.index); const b=now(); const slide=read(len); const c=now();"),
             ("send({ slide, images,", """const stats={copy, open, wasm:b-a, json:c-b, media:now()-c, replyBytes:len,
@@ -113,6 +114,8 @@ def server(path):
             ("const doc = new DOMParser()", "let start=performance.now();const doc = new DOMParser()"),
             ("const urls = [];", "sample.svg=performance.now()-start;start=performance.now();const urls = [];"),
             ("host.replaceChildren(candidate);","sample.decode=performance.now()-start;host.replaceChildren(candidate);")])
+        if instrument:
+            instrument(root)
         with ThreadingHTTPServer(("127.0.0.1",0),partial(Quiet,directory=root)) as http:
             t=threading.Thread(target=http.serve_forever,daemon=True)
             t.start()
@@ -154,8 +157,8 @@ window.measure=(n)=>new Promise((resolve,reject)=>{
 """
 
 
-def run(pw, folder, deck, cycles, cold, shots):
-    with server(folder) as url:
+def run(pw, folder, deck, cycles, cold, shots, instrument=None):
+    with server(folder,instrument) as url:
         browser=pw.chromium.launch(executable_path=os.getenv("CHROME_BIN"))
         page=browser.new_page(viewport={"width":1280,"height":880},device_scale_factor=1)
         page.add_init_script(INIT)
