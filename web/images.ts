@@ -1,4 +1,4 @@
-import {sum} from "./budget.js";
+import {ledger,MiB,sum} from "./budget.js";
 
 const edges=[128,256,512,1024,2048,4096];
 type Input={width:number,height:number,bytes:number,need:number};
@@ -77,36 +77,81 @@ export function requiredEdge(nodes:SVGImageElement[],scale:number) {
 }
 
 // This intermediate URL never enters the SVG, the DOM or the resource cache.
-function smallPng(canvas:HTMLCanvasElement,limit:number) {
+export function smallPng(canvas:HTMLCanvasElement,limit:number) {
   const prefix="data:image/png;base64,";
   const value=canvas.toDataURL("image/png");
   if (!value.startsWith(prefix)) throw Error("InvalidImage");
-  if (value.length-prefix.length>4*Math.ceil(limit/3)) throw Error("BudgetExceeded");
-  const binary=atob(value.slice(prefix.length));
-  const bytes=new Uint8Array(binary.length);
-  for (let i=0;i<bytes.length;i++) bytes[i]=binary.charCodeAt(i);
+  // Canvas emits padded base64. Check the exact length before decoding:
+  // up to three different byte counts share the same encoded length.
+  const length=value.length-prefix.length;
+  if (!length || length%4) throw Error("InvalidImage");
+  const padding=value.endsWith("==") ? 2 : value.endsWith("=") ? 1 : 0;
+  const size=length/4*3-padding;
+  if (size>limit) throw Error("BudgetExceeded");
+  const payload=value.slice(prefix.length);
+  // ES2022 targets may lack the native decoder. Keep the same conservative
+  // scratch reservation for both paths, including internal browser copies.
+  const typed=Uint8Array as typeof Uint8Array & {fromBase64?:(s:string)=>Uint8Array};
+  let bytes:Uint8Array;
+  if (typeof typed.fromBase64==="function") {
+    bytes=typed.fromBase64(payload);
+  } else {
+    const binary=atob(payload);
+    bytes=new Uint8Array(binary.length);
+    for (let i=0;i<bytes.length;i++) bytes[i]=binary.charCodeAt(i);
+  }
+  if (bytes.length!==size) throw Error("InvalidImage");
   return new Blob([bytes],{type:"image/png"});
 }
 
-export async function prepare(data:ArrayBuffer,type:string,plan:ReturnType<typeof size>) {
-  const original=new Blob([data],{type});
-  if (!plan.resize) return original;
-  const bitmap=await createImageBitmap(original,{
+// Optional benchmark backend. The normal viewer never loads a second codec.
+// One fixed-size module per benchmark page, held until the realm is discarded.
+type DecodeJPEG=(data:ArrayBuffer,w:number,h:number)=>Uint8ClampedArray;
+let turbo:DecodeJPEG|undefined;
+let started=false;
+export async function installTurboTrial(load:()=>Promise<DecodeJPEG>) {
+  if (started || ledger.snapshot().owners) throw Error("InvalidOwner");
+  const owner=ledger.reserve("worker",8*MiB);
+  started=true;
+  // Charge before instantiation, including against the image pool. A failed
+  // load aborts this benchmark page: don't return memory we cannot prove freed.
+  ledger.charge(owner,8*MiB,8*MiB);
+  turbo=await load();
+}
+
+async function resize(data:ArrayBuffer,type:string,plan:ReturnType<typeof size>) {
+  if (turbo && type==="image/jpeg") {
+    const rgba=turbo(data,plan.w,plan.h);
+    if (rgba.length!==4*plan.w*plan.h) throw Error("InvalidImage");
+    const pixels=new ImageData(rgba,plan.w,plan.h);
+    return {paint:(ctx:CanvasRenderingContext2D)=>ctx.putImageData(pixels,0,0),close:()=>{}};
+  }
+  const decoded=await createImageBitmap(new Blob([data],{type}),{
     resizeWidth:plan.w,resizeHeight:plan.h,resizeQuality:"high"
   });
-  const canvas=document.createElement("canvas");
+  return {paint:(ctx:CanvasRenderingContext2D)=>ctx.drawImage(decoded,0,0),close:()=>decoded.close()};
+}
+
+export async function prepare(data:ArrayBuffer,type:string,plan:ReturnType<typeof size>,
+                              current:()=>boolean) {
+  if (!plan.resize) return new Blob([data],{type});
+  const bitmap=await resize(data,type,plan);
+  let surface:HTMLCanvasElement|undefined;
   try {
+    if (!current()) return null;
+    const canvas=document.createElement("canvas");
+    surface=canvas;
     canvas.width=plan.w;
     canvas.height=plan.h;
     const context=canvas.getContext("2d");
     if (!context) throw Error("InvalidImage");
-    context.drawImage(bitmap,0,0);
+    bitmap.paint(context);
     const blob=plan.sync ? smallPng(canvas,plan.encoded) : await new Promise<Blob|null>(resolve=>canvas.toBlob(resolve,"image/png"));
     if (!blob) throw Error("InvalidImage");
     if (blob.size>plan.encoded) throw Error("BudgetExceeded");
     return blob;
   } finally {
     bitmap.close();
-    canvas.width=canvas.height=0;
+    if (surface) surface.width=surface.height=0;
   }
 }

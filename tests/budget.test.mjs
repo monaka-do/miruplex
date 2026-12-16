@@ -102,3 +102,46 @@ test("Fast encoding spends only spare workspace and keeps the original quality",
   assert.ok(!planImages([{...image,need:510}],64*1024**2).plans[0].sync);
   assert.ok(!planImages([{...image,need:640}],64*1024**2).plans[0].sync);
 });
+
+import {smallPng,prepare} from "../dist/images.js";
+
+test("PNG bytes and exact budget for all padding lengths, native and fallback",async()=>{
+  const canvas={toDataURL:()=>url};
+  let url;
+  const native=Uint8Array.fromBase64;
+  const decode=s=>new Uint8Array(Buffer.from(s,"base64"));
+  try {
+    for (const decoder of [undefined,native??decode]) {
+      let calls=0;
+      Uint8Array.fromBase64=decoder && (s=>{calls++;return decoder(s)});
+      for (const n of [65536,65537,65538]) {
+        const bytes=Buffer.from(Array.from({length:n},(_,i)=>i%256));
+        url="data:image/png;base64,"+bytes.toString("base64");
+        const before=calls;
+        assert.throws(()=>smallPng(canvas,n-1),/BudgetExceeded/);
+        assert.equal(calls,before);
+        const blob=smallPng(canvas,n);
+        assert.equal(blob.type,"image/png");
+        assert.deepEqual(Buffer.from(await blob.arrayBuffer()),bytes);
+      }
+      assert.equal(calls,decoder?3:0);
+    }
+    for (url of ["data:,","data:image/png;base64,","data:image/png;base64,AA"])
+      assert.throws(()=>smallPng(canvas,10),/InvalidImage/);
+  } finally {
+    if (native) Uint8Array.fromBase64=native;
+    else delete Uint8Array.fromBase64;
+  }
+});
+
+test("Cancellation during bitmap decode skips canvas and releases the bitmap",async()=>{
+  let finish,closed=0,active=true;
+  globalThis.createImageBitmap=()=>new Promise(r=>{finish=r});
+  try {
+    const job=prepare(new ArrayBuffer(1),"image/jpeg",{resize:true,w:128,h:72,sync:true},()=>active);
+    active=false;
+    finish({close(){closed++}});
+    assert.equal(await job,null);
+    assert.equal(closed,1);
+  } finally { delete globalThis.createImageBitmap; }
+});

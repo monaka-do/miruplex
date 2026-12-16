@@ -1,0 +1,15 @@
+Node v24.24.0, TypeScript 5.8.3. Existing Phase 5.1 WASM, no Rust rebuild.
+tsc PASS; python tools/verify.py node
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 135.951075
+node --js-base-64 --test tests/budget.test.mjs: 8/8 passed
+node tests/phase52-cancel.mjs /tmp/miru51 dist (mock bitmap/canvas)
+/tmp/miru51 { encoded: 1, closed: 1, discarded: false }
+dist { encoded: 0, closed: 1, discarded: true }
+Chromium integration blocked: Playwright executable absent. RSS and browser latency unmeasured.

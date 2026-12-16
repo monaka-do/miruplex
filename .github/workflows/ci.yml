@@ -6,6 +6,19 @@ on:
   pull_request:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      turbo:
+        description: Compare Miruplex Canvas and libjpeg-turbo JPEG decoders
+        type: boolean
+        default: false
+      phase53:
+        description: Run isolated JPEG, SIMD and bitmap trials
+        type: boolean
+        default: false
+      phase52:
+        description: Compare PNG decoder paths and Chromium RSS (ABBA)
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -48,6 +61,36 @@ jobs:
         run: |
           set -o pipefail
           python tools/verify.py all | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Compare PNG decoding with installed Chrome
+        if: github.event_name == 'workflow_dispatch' && inputs.phase52
+        run: |
+          set -eo pipefail
+          CHROME_BIN="$(command -v google-chrome)"
+          export CHROME_BIN
+          python tests/phase52.py | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Compare JPEG and bitmap paths on synthetic slides
+        if: github.event_name == 'workflow_dispatch' && inputs.phase53
+        run: |
+          set -eo pipefail
+          node --test experiments/phase53/*.test.mjs
+          python experiments/phase53/bench.py | tee -a "$GITHUB_STEP_SUMMARY"
+          python experiments/phase53/rss.py | tee -a "$GITHUB_STEP_SUMMARY"
+          python experiments/phase53/browser.py | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Fetch pinned libjpeg-turbo 2.1.5 for the synthetic benchmark
+        if: (github.event_name == 'workflow_dispatch' && inputs.turbo) || github.head_ref == 'bench/miruplex-jpeg-bitmap'
+        uses: actions/checkout@v4
+        with:
+          repository: libjpeg-turbo/libjpeg-turbo
+          ref: 3b19db4e6e7493a748369974819b4c5fa84c7614
+          path: target/turbo/source
+          persist-credentials: false
+      - name: Benchmark libjpeg-turbo inside Miruplex
+        if: (github.event_name == 'workflow_dispatch' && inputs.turbo) || github.head_ref == 'bench/miruplex-jpeg-bitmap'
+        run: |
+          set -eo pipefail
+          sudo apt-get install -y emscripten
+          bash experiments/turbo/build.sh
+          python experiments/turbo/browser.py | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Save verified preview
         uses: actions/upload-artifact@v4
         with:
@@ -61,6 +104,11 @@ jobs:
         with:
           name: miruplex-tests-${{ github.sha }}
           path: |
+            target/turbo/browser.json
+            target/turbo/*.png
+            target/phase53/*.png
+            target/phase53/samples.json
+            target/phase52/
             target/verify/*/checks.log
             target/verify/*/evidence/screenshots/*.png
           if-no-files-found: warn

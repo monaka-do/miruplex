@@ -1,0 +1,8 @@
+Miruplex PR #3 — 21e7118121e55b3ff145ebbd85841ce8aac99303
+https://github.com/monaka-do/miruplex/actions/runs/49799273214/job/153426870440
+python tools/verify.py all
+PASS checks=7 browser=9 png=17
+verify/tmp354qvuy1/checks.log
+# pass 10
+OK CT-46 cancellation after bitmap decode skips PNG and releases bitmap
+Scope: verification step only. Subsequent experimental libjpeg-turbo compilation failed.
