@@ -53,7 +53,7 @@ def pinned_build(folder):
     # on depth-1 checkouts. Supply the verified revision for the manifest.
     with (OUT / "build.log").open("wb") as log:
         result = subprocess.run(["ant", "-f", str(project / "customBuild.xml"), f"-Dgit.revision={REVISION}",
-                         f"-Dgit.shortRevision={REVISION[:7]}", "compile", "dist"],
+                         f"-Dgit.shortRevision={REVISION[:7]}", "compile", "compile-test", "dist"],
                        cwd=folder, stdout=log, stderr=subprocess.STDOUT, timeout=300)
         if result.returncode:
             raise SystemExit((OUT / "build.log").read_text(errors="replace")[-1200:])

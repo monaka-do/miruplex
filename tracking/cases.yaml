@@ -1504,3 +1504,19 @@ cases:
     benchmark: {required: true, status: pending, evidence: []}
   history:
   - {from: identified, to: identified, version: '0.8-run17', reason: experiments/phase53/bench.py で再現。evidence/phase53/results.txt は試作の反例で製品合格証跡ではない}
+- id: CT-49
+  title: Bitmap直接表示で同じ復号方式のPNG経路と画素が一致しない
+  status: identified
+  target_version: '70921f5'
+  targets: [IN-02, IN-03, IN-05]
+  fixtures: [T02, T05]
+  resolution:
+    policy: implementation_trial
+    criterion: 同一復号方式のPNGとBitmapを比較し、各初周のスライド画素が一致すること。採用判断は別途行う
+  verification:
+    lean: {required: false, status: not_required, reason: ブラウザのラスタライズは抽象モデル外}
+    unit_test: {required: true, status: pending, evidence: []}
+    integration_test: {required: true, status: failed, version: '70921f5', command: python experiments/turbo/browser.py, evidence: [evidence/turbo/first-browser.txt]}
+    benchmark: {required: true, status: pending, evidence: [evidence/turbo/first-browser.txt]}
+  history:
+  - {from: identified, to: identified, version: '70921f5', reason: 全6条件の測定が完了したが3復号方式すべてで画素差を確認。CSS拡縮からSVGでの配置に変更して再検査する}
