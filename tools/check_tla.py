@@ -49,9 +49,14 @@ def pinned_build(folder):
         raise SystemExit("Unexpected TLC source revision")
     git("checkout", "-q", "-b", "pinned-tlc", REVISION)
     project = folder / "tlatools/org.lamport.tlatools"
+    # Ant's optional info target walks all ancestors via JGit, which fails
+    # on depth-1 checkouts. Supply the verified revision for the manifest.
     with (OUT / "build.log").open("wb") as log:
-        subprocess.run(["ant", "-f", str(project / "customBuild.xml"), "info", "compile", "dist"],
-                       cwd=folder, stdout=log, stderr=subprocess.STDOUT, check=True, timeout=300)
+        result = subprocess.run(["ant", "-f", str(project / "customBuild.xml"), f"-Dgit.revision={REVISION}",
+                         f"-Dgit.shortRevision={REVISION[:7]}", "compile", "dist"],
+                       cwd=folder, stdout=log, stderr=subprocess.STDOUT, timeout=300)
+        if result.returncode:
+            raise SystemExit((OUT / "build.log").read_text(errors="replace")[-1200:])
     return project / "dist/tla2tools.jar"
 
 
