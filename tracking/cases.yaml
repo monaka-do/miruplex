@@ -1455,3 +1455,51 @@ cases:
   history:
   - {from: identified, to: specified, version: '0.8-run15', reason: 直接表示の試作は不採用。メモリと速度を同時に比較して判断する}
   - {from: specified, to: tested, version: '0.8-run15', reason: 縮小と圧縮PNGを維持する経路を試験。Chromiumの有限比較で画面一致、RSSの増加なし。長時間・他端末は未確認}
+- id: CT-46
+  title: 取消済みの縮小画像をPNG化するため次の表示が待たされる
+  status: specified
+  target_version: '0.8-run16'
+  targets: [CANCEL-01, JOB-02]
+  fixtures: [T02, T08]
+  resolution:
+    policy: implementation_trial
+    criterion: 復号中の取消でPNG化0回、Bitmap解放1回、旧表示の公開とURL残存なし。終了まで予約を保持
+  verification:
+    lean: {required: false, status: not_required, reason: ジョブ遷移は変更せずブラウザAPIの呼出回数を検査}
+    unit_test: {required: true, status: passed, version: '0.8-run16', command: python tools/verify.py node, evidence: [evidence/phase52/checks.txt]}
+    integration_test: {required: true, status: blocked, blocker: ローカルChromium本体なし、移管後CI未実行, evidence: []}
+    benchmark: {required: false, status: not_required, reason: 本件は不要な変換の有無が基準。取消遅延の測定はCT-22で継続}
+  history:
+  - {from: identified, to: specified, version: '0.8-run16', reason: 模擬復号で旧版の変換1回を再現。新版0回、実ブラウザは未確認}
+- id: CT-47
+  title: 縮小JPEG復号で細線のコントラストが変わる
+  status: identified
+  target_version: '0.8-run17'
+  targets: [IN-05, MEM-INV-009]
+  fixtures: [T04, T05]
+  resolution:
+    policy: implementation_trial
+    criterion: 罫線を含む入力を原寸経路に戻すか、先に合意した画質基準で線の保持を検証する
+  verification:
+    lean: {required: false, status: not_required, reason: 色差と視認性の実験で抽象状態機械の対象外}
+    unit_test: {required: true, status: pending, evidence: []}
+    integration_test: {required: true, status: blocked, blocker: 本体未統合かつChromiumなし, evidence: []}
+    benchmark: {required: true, status: pending, evidence: []}
+  history:
+  - {from: identified, to: identified, version: '0.8-run17', reason: experiments/phase53/bench.py で再現。evidence/phase53/results.txt は試作の反例で製品合格証跡ではない}
+- id: CT-48
+  title: 縮小後の隣接差による判定が縞の消失を見逃す
+  status: identified
+  target_version: '0.8-run17'
+  targets: [IN-05, MEM-INV-009]
+  fixtures: [T04, T05]
+  resolution:
+    policy: implementation_trial
+    criterion: 縮小後の隣接差だけで有効化せず、位相反転縞を含む資料で誤採用がないことを確認する
+  verification:
+    lean: {required: false, status: not_required, reason: 色差と視認性の実験で抽象状態機械の対象外}
+    unit_test: {required: true, status: pending, evidence: []}
+    integration_test: {required: true, status: blocked, blocker: 本体未統合かつChromiumなし, evidence: []}
+    benchmark: {required: true, status: pending, evidence: []}
+  history:
+  - {from: identified, to: identified, version: '0.8-run17', reason: experiments/phase53/bench.py で再現。evidence/phase53/results.txt は試作の反例で製品合格証跡ではない}

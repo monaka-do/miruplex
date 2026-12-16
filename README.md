@@ -57,3 +57,9 @@ v0.7 の差分は decisions.md、合意12件は spec/requirements.yaml の prior
 CT-04、24、25、28、30は合意済み。初期状態は specified 20件、identified 10件、resolved 0件。対象版と証跡の確認方法は tracking/README.md を参照。tracking/cases.yaml を引き継ぐ。共通の運用規則は tracking/counterexample-rules.md に収録。
 
 python tools/check_tracking.py、python tests/tracking_negative.py、python tests/tracking_positive.py を実行。有限例と任意のブラウザ実験は evidence/README.md を参照。
+
+[Phase 5.2 の実装候補と測定範囲](PHASE52.md)
+
+[Phase 5.3 のJPEG・SIMD比較実験](PHASE53.md)
+
+[Miruplexにlibjpeg-turboを組み込んだ比較試験](experiments/turbo/README.md)

@@ -103,8 +103,8 @@ export async function publish(host:HTMLElement, svg:string, images:ArrayBuffer[]
         if (end!==first && pixels+cost>maxPixels) break;
         if (!placements[end].length) throw Error("InvalidImage");
         const plan=plans[end];
-        const blob=await prepare(images[end],type,plan);
-        if (!current()) return;
+        const blob=await prepare(images[end],type,plan,current);
+        if (!blob || !current()) return;
         retainedImages=sum(retainedImages,blob.size,4*plan.w*plan.h);
         const url=URL.createObjectURL(blob);
         urls.push(url);

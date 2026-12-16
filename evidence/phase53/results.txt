@@ -1,0 +1,42 @@
+✔ all 256^3 JPEG triples match the fixed point reference (182.546923ms)
+✔ tails, cancellation, ownership, budget (3.197647ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 316.643258
+✔ trial bitmap placement accounts surface and clears it on retirement (6.580946ms)
+✔ cancelled, over-budget, duplicate and lost-context trials do not publish (2.038394ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 129.854392
+Pillow 13.0.0 turbo 3.2.0 Node v24.24.0
+gallery full (640, 360) 20 46.708 49.446
+gallery RGB (320, 180) 20 22.779 24.869
+gallery YCbCr (320, 180) 20 22.176 24.027
+gallery RGB PSNR 44.95 dB abs-p99 4 max 7
+uhd full (3840, 2160) 20 122.741 161.204
+uhd RGB (1920, 1080) 20 52.456 55.56
+uhd YCbCr (1920, 1080) 20 53.483 55.965
+uhd RGB PSNR 49.85 dB abs-p99 2 max 4
+lines RGB PSNR 21.88 dB abs-p99 35 max 56
+gallery scalar 100 2.022 2.444
+gallery simd 100 1.097 1.327
+uhd scalar 100 2.640 2.897
+uhd simd 100 1.444 1.640
+gallery YCbCr+SIMD PSNR 44.87 dB abs-p99 4 max 8
+uhd YCbCr+SIMD PSNR 49.48 dB abs-p99 2 max 5
+lines YCbCr+SIMD PSNR 21.90 dB abs-p99 35 max 56
+gallery full peak RSS MiB n=4 median/min/max 21.27 21.27 21.28
+gallery half peak RSS MiB n=4 median/min/max 20.25 20.25 20.25
+uhd full peak RSS MiB n=4 median/min/max 61.54 61.52 61.54
+uhd half peak RSS MiB n=4 median/min/max 33.41 33.41 33.42
+playwright._impl._errors.Error: BrowserType.launch: Chromium executable missing

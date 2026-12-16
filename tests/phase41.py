@@ -157,7 +157,7 @@ window.measure=(n)=>new Promise((resolve,reject)=>{
 """
 
 
-def run(pw, folder, deck, cycles, cold, shots, instrument=None):
+def run(pw, folder, deck, cycles, cold, shots, instrument=None, check_resources=None, capture=None):
     with server(folder,instrument) as url:
         browser=pw.chromium.launch(executable_path=os.getenv("CHROME_BIN"))
         page=browser.new_page(viewport={"width":1280,"height":880},device_scale_factor=1)
@@ -187,7 +187,10 @@ def run(pw, folder, deck, cycles, cold, shots, instrument=None):
         hashes={}
         def record(index, name):
             row=page.evaluate("n=>measure(n)",index)
-            assert row['urls']==[0,12,0,1][index-1]
+            if check_resources is None:
+                assert row['urls']==[0,12,0,1][index-1]
+            else:
+                check_resources(index,row)
             heap=cdp.send("Runtime.getHeapUsage")
             row.update(scene=name,jsHeap=heap["usedSize"],backing=heap.get("backingStorageSize"))
             rows.append({k:round(v,4) if isinstance(v,float) else v for k,v in row.items()})
@@ -204,6 +207,8 @@ def run(pw, folder, deck, cycles, cold, shots, instrument=None):
                 if i==0:
                     pic=page.locator("#slide").screenshot()
                     hashes[name]=sha(pic)
+                    if capture:
+                        capture(name,pic)
                     if shots and index==2:
                         page.screenshot(path=shots,full_page=True)
         stop.set()

@@ -84,4 +84,23 @@ with sync_playwright() as pw:
     expect(host).to_have_attribute("data-page","3")
     assert p.evaluate("live.size===0")
     print("OK 12 reduced images, only Blob URLs, all released")
+    # Pause the first resized bitmap before prepare() can encode it.
+    p.evaluate("""()=>{
+        window.encodes=0;
+        window.historyPages.length=0;
+        const original=window.createImageBitmap;
+        window.createImageBitmap=async (...args)=>{
+            window.createImageBitmap=original;
+            const bitmap=await original.apply(window,args);
+            window.held=bitmap;
+            await new Promise(resolve=>window.resumeBitmap=resolve);
+            return bitmap;
+        };
+        document.querySelector('#prev').click();
+    }""")
+    p.wait_for_function("typeof window.resumeBitmap==='function'")
+    p.evaluate("()=>{document.querySelector('#next').click();resumeBitmap()}")
+    p.wait_for_function("historyPages.length>0")
+    assert p.evaluate("held.width===0 && encodes===0 && live.size===0 && historyPages.join(',')==='3'")
+    print("OK CT-06 cancellation after bitmap decode skips PNG and releases bitmap")
     browser.close()
