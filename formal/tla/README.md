@@ -1,6 +1,6 @@
 # Phase 5 の有限モデル検査
 
-Java 21とPython 3.10以降の環境でルートから `python3 tools/check_tla.py` を実行する。初回はTLA+ Tools v1.8.0を取得し、SHA-256で照合する。ログと反例の経路は target/tla/ に残る。GitHub ActionsのTLA+ジョブも同じ検査を行う。
+Java 21とPython 3.10以降の環境でルートから `python3 tools/check_tla.py` を実行する。既存の target/tla/tla2tools.jar はrun13のSHA-256で照合し、不一致なら停止する。jarがなければGitとAntを使い、run13と同じTLA+ Toolsのソース（5e4bb0c6d36f18541dce9c5b22bc077b8445d5ff）を一時ディレクトリに取得し、コミットを確認後にビルドする。更新される配布URLには依存しない。ログと反例の経路は target/tla/ に残る。GitHub ActionsのTLA+ジョブも同じ検査を行う。
 
 ## 範囲
 

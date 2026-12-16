@@ -51,7 +51,7 @@ with sync_playwright() as pw:
     p.evaluate("""()=>{
         window.historyPages=[];
         const host=document.querySelector('#slide');
-        new MutationObserver(()=>historyPages.push(host.dataset.page)).observe(host,{childList:true});
+        new MutationObserver(()=>{historyPages.push(host.dataset.page);host.dataset.testCommit="done"}).observe(host,{childList:true});
         window.gate=new Promise(r=>window.release=r);
         window.calls=0;
         document.querySelector('#next').click();
@@ -88,19 +88,23 @@ with sync_playwright() as pw:
     p.evaluate("""()=>{
         window.encodes=0;
         window.historyPages.length=0;
+        delete document.querySelector('#slide').dataset.testCommit;
         const original=window.createImageBitmap;
         window.createImageBitmap=async (...args)=>{
             window.createImageBitmap=original;
             const bitmap=await original.apply(window,args);
             window.held=bitmap;
-            await new Promise(resolve=>window.resumeBitmap=resolve);
+            await new Promise(resolve=>{
+                window.resumeBitmap=resolve;
+                document.querySelector('#slide').dataset.testBitmap="held";
+            });
             return bitmap;
         };
         document.querySelector('#prev').click();
     }""")
-    p.wait_for_function("typeof window.resumeBitmap==='function'")
+    expect(host).to_have_attribute("data-test-bitmap","held")
     p.evaluate("()=>{document.querySelector('#next').click();resumeBitmap()}")
-    p.wait_for_function("historyPages.length>0")
+    expect(host).to_have_attribute("data-test-commit","done")
     assert p.evaluate("held.width===0 && encodes===0 && live.size===0 && historyPages.join(',')==='3'")
-    print("OK CT-06 cancellation after bitmap decode skips PNG and releases bitmap")
+    print("OK CT-46 cancellation after bitmap decode skips PNG and releases bitmap")
     browser.close()

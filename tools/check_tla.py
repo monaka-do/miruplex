@@ -5,17 +5,19 @@ import re
 import shutil
 import subprocess
 from tempfile import TemporaryDirectory
-import urllib.request
+
 
 ROOT = Path(__file__).resolve().parents[1]
 MODEL = ROOT / "formal/tla"
 OUT = ROOT / "target/tla"
 JAR = OUT / "tla2tools.jar"
-URL = "https://github.com/tlaplus/tlaplus/releases/download/v1.8.0/tla2tools.jar"
+# The v1.8.0 release asset is replaced upstream. Pin the source from the
+# manifest of the already verified run13 binary instead of following that URL.
+REVISION = "5e4bb0c6d36f18541dce9c5b22bc077b8445d5ff"
 SHA = "23fd7a13617b05a86f2ed3de0d86776968fa1f4096bbff2f5db98190728d091d"
 
 
-def check(fault, expected):
+def check(jar, fault, expected):
     config = (MODEL / "Preview.cfg").read_text()
     if fault:
         config = config.replace(f"{fault} = FALSE", f"{fault} = TRUE")
@@ -23,7 +25,7 @@ def check(fault, expected):
     with TemporaryDirectory() as tmp, log.open("wb") as output:
         shutil.copy(MODEL / "Preview.tla", tmp)
         (Path(tmp) / "Preview.cfg").write_text(config)
-        cmd = ["java", "-XX:+UseParallelGC", "-Xmx512m", "-cp", str(JAR),
+        cmd = ["java", "-XX:+UseParallelGC", "-Xmx512m", "-cp", str(jar),
                "tlc2.TLC", "-workers", "1", "Preview"]
         result = subprocess.run(cmd, cwd=tmp, stdout=output, stderr=subprocess.STDOUT, timeout=120)
     text = log.read_text()
@@ -37,17 +39,33 @@ def check(fault, expected):
     raise SystemExit(f"{log.name} exit={result.returncode}\n{text[-950:]}")
 
 
+def pinned_build(folder):
+    def git(*args):
+        return subprocess.check_output(["git", *args], cwd=folder, text=True, timeout=180).strip()
+
+    git("init", "-q")
+    git("fetch", "--no-tags", "--depth=1", "https://github.com/tlaplus/tlaplus.git", REVISION)
+    if git("rev-parse", "FETCH_HEAD") != REVISION:
+        raise SystemExit("Unexpected TLC source revision")
+    git("checkout", "-q", "-b", "pinned-tlc", REVISION)
+    project = folder / "tlatools/org.lamport.tlatools"
+    with (OUT / "build.log").open("wb") as log:
+        subprocess.run(["ant", "-f", str(project / "customBuild.xml"), "info", "compile", "dist"],
+                       cwd=folder, stdout=log, stderr=subprocess.STDOUT, check=True, timeout=300)
+    return project / "dist/tla2tools.jar"
+
+
 if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)
-    if not JAR.exists():
-        with urllib.request.urlopen(URL, timeout=60) as response:
-            data = response.read()
-        if hashlib.sha256(data).hexdigest() != SHA:
-            raise SystemExit("Unexpected TLC download digest")
-        JAR.write_bytes(data)
-    if hashlib.sha256(JAR.read_bytes()).hexdigest() != SHA:
-        raise SystemExit("Unexpected TLC jar digest")
-    check("", "")
-    check("EarlyRelease", "LeaseSafe")
-    check("IgnoreOverlap", "WithinBudget")
-    check("IgnoreCancel", "NoStale")
+    with TemporaryDirectory() as tmp:
+        if JAR.exists():
+            if hashlib.sha256(JAR.read_bytes()).hexdigest() != SHA:
+                raise SystemExit("Unexpected TLC jar digest")
+            jar = JAR
+        else:
+            jar = pinned_build(Path(tmp))
+        print("TLC", REVISION, "SHA-256", hashlib.sha256(jar.read_bytes()).hexdigest())
+        check(jar, "", "")
+        check(jar, "EarlyRelease", "LeaseSafe")
+        check(jar, "IgnoreOverlap", "WithinBudget")
+        check(jar, "IgnoreCancel", "NoStale")
