@@ -11,9 +11,9 @@ v0.8 run14。仕様の対象は同一ページ・同一モジュールのエン�
 
 ## 再現と計測
 
-Rust 1.85.1、wasm32-unknown-unknown、npm ci の後に python tools/verify.py all。T05/T09は tests/resources_browser.py。Linux x86_64、Chromium 138.0.7204.0、1280×880、DPR 1。3文書を表示したまま移動、さらに5往復で表示所有者と画像計上量に増加なし。破棄後は管理量0 B。[検査抜粋](evidence/phase5-final/checks.txt)。CIの miruplex-tests に 16-4k.png と予算拒否の 15-budget.png を収録。
+Rust 1.85.1、wasm32-unknown-unknown、npm ci の後に python tools/verify.py all。T05/T09は tests/resources_browser.py。Linux x86_64、Chromium 138.0.7204.0、1280×880、DPR 1。3文書を表示したまま移動、さらに5往復で表示所有者と画像計上量に増加なし。破棄後は管理量0 B。[検査抜粋](../../evidence/phase5-final/checks.txt)。CIの miruplex-tests に 16-4k.png と予算拒否の 15-budget.png を収録。
 
-旧版はPR #1のソースと同等のローカル0fdbe6e。新旧ともにRustから再ビルドした。python tools/compare_rss.py OLD_DIST NEW_DIST で、固定した同一合成資料の初回表示を新規ブラウザで旧・新・新・旧・旧・新の順に実行した。画像は3840×2160のJPEG 2枚。読込前から表示後250msまで約20msごとにブラウザ子プロセス群のRSSを合算した。[6回分の測定値と資料ハッシュ](evidence/phase5-final/rss.txt)。
+旧版はPR #1のソースと同等のローカル0fdbe6e。新旧ともにRustから再ビルドした。python tools/compare_rss.py OLD_DIST NEW_DIST で、固定した同一合成資料の初回表示を新規ブラウザで旧・新・新・旧・旧・新の順に実行した。画像は3840×2160のJPEG 2枚。読込前から表示後250msまで約20msごとにブラウザ子プロセス群のRSSを合算した。[6回分の測定値と資料ハッシュ](../../evidence/phase5-final/rss.txt)。
 
 | 指標 | 旧 | 新 |
 |---|---:|---:|

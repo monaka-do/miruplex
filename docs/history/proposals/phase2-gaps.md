@@ -30,7 +30,7 @@ export LEAN_PATH="$out"
 for name in Navigation Cache Resources Engine Traces Safety Admission Allocations Integrated; do
   lean -DwarningAsError=true -o "$out/$name.olean" "formal/$name.lean"
 done
-lean -DwarningAsError=true proposals/Phase2Gaps.lean
+lean -DwarningAsError=true docs/history/proposals/Phase2Gaps.lean
 python tools/check_tracking.py
 ```
 

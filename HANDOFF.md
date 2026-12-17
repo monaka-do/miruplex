@@ -1,3 +1,11 @@
+# Miruplex ｜ リポジトリ整理
+
+起動・検証手順は [README](README.md)、初期配布の手順・Phase 3〜5.1 の報告・旧モデルは [過去資料](docs/history/README.md)、反例の証跡は [検証記録](evidence/README.md) を参照。CT-25・28 の検証資料と CT-33・34 の旧提案の参照先を更新した。反例の判定、製品コード、VRT の基準画像は変更していない。
+
+`python tools/verify.py spec`、`python tests/tracking_negative.py`、`python tests/tracking_positive.py` に合格。Markdown 内の相対リンクも点検した。Phase 5 の予算拒否画面は当時の PNG を確認できなかったため、現行の基準画像を参考として案内している。
+
+---
+
 # Miruplex ｜ 画像差分テスト CT-102・103
 
 [CIでの確認方法と基準画像の更新手順](visual/README.md)。描画を変えないリファクタリングでは基準画像を維持し、変更前後の差分ゼロを確認する。実際のPowerPoint資料との精度比較は別途行う。
@@ -53,31 +61,31 @@ Rust の塗り解析と SVG 出力、ブラウザの内部参照検査、合成�
 
 # Miruplex ｜ Phase 4 合成資料検証完了 ｜ run09
 
-基点 955a3e692cdacbd9c73932fbeea1986aa67f18ef。グラフのタイトル・凡例・値、SmartArtの参照検証・展開図と矢印、画像復号の待機処理を更新。CT-40・41はtested。T04の個別要素版とT12を実行。[範囲と残課題](PHASE4.md)と[検査ログ](evidence/phase4-final.txt)。合意により合成資料を使用。PowerPointとの画像比較は未実施。次の開発段階はPhase 4.5の3D棒と円。今回は未着手。
+基点 955a3e692cdacbd9c73932fbeea1986aa67f18ef。グラフのタイトル・凡例・値、SmartArtの参照検証・展開図と矢印、画像復号の待機処理を更新。CT-40・41はtested。T04の個別要素版とT12を実行。[範囲と残課題](docs/history/PHASE4.md)と[検査ログ](evidence/phase4-final.txt)。合意により合成資料を使用。PowerPointとの画像比較は未実施。次の開発段階はPhase 4.5の3D棒と円。今回は未着手。
 
 ---
 
 # Miruplex ｜ Phase 4 途中 ｜ run08
 
-基点 fc7af787cba9a8235f323d5e9e8b9306fa18a33d。OPEN-008に段階順を記録。charts/axes.rs に数値軸を分離。共通カテゴリの第2軸を試験実装。[範囲・再現・制限](PHASE4.md)。[Rust 11件、Node.js 2件、Chromium 4本](evidence/phase4-axes.txt)。CT-39はtested、Lean未実施。次はPowerPoint参照画像の入手と比較、軸とラベルの再現性を検証。Phase 4.5の3D棒と円は未着手。
+基点 fc7af787cba9a8235f323d5e9e8b9306fa18a33d。OPEN-008に段階順を記録。charts/axes.rs に数値軸を分離。共通カテゴリの第2軸を試験実装。[範囲・再現・制限](docs/history/PHASE4.md)。[Rust 11件、Node.js 2件、Chromium 4本](evidence/phase4-axes.txt)。CT-39はtested、Lean未実施。次はPowerPoint参照画像の入手と比較、軸とラベルの再現性を検証。Phase 4.5の3D棒と円は未着手。
 
 ---
 
 # Miruplex ｜ Phase 4 描画回帰 ｜ run07
 
-基点 fbe14c7544cd4b7518ec29cdbc9997468455579e。src/pptx/render.rs と render/charts.rs に文字継承、複合グラフ配置、散布図の系列別検査、系列色と目盛りを実装。[再現手順・画面・残課題](PHASE4.md)と[検査ログ](evidence/phase4-charts.txt)。CT-36〜38はtested。Lean検査の追加は未実施。T11は試験資料の追加のみ。未決の仕様に変更なし。次はPowerPointの参照出力と照合し、軸範囲、凡例とラベル、展開図の欠落を検証する。
+基点 fbe14c7544cd4b7518ec29cdbc9997468455579e。src/pptx/render.rs と render/charts.rs に文字継承、複合グラフ配置、散布図の系列別検査、系列色と目盛りを実装。[再現手順・画面・残課題](docs/history/PHASE4.md)と[検査ログ](evidence/phase4-charts.txt)。CT-36〜38はtested。Lean検査の追加は未実施。T11は試験資料の追加のみ。未決の仕様に変更なし。次はPowerPointの参照出力と照合し、軸範囲、凡例とラベル、展開図の欠落を検証する。
 
 ---
 
 # Miruplex ｜ Phase 4 途中 ｜ run06
 
-基点 19ec052c2c3e626b29aa972c54f981f64c91f1fe。Rust描画・画像転送・SVG検査・画面切替・撮影試験を追加。[差分の範囲、未完了項目と次の作業](PHASE4.md)。[検査ログ](evidence/phase4.txt)。Rust 5件、Node 2件、ブラウザ3スクリプト通過。CT-29の実装試験を追記。仕様変更なし。以降は履歴。
+基点 19ec052c2c3e626b29aa972c54f981f64c91f1fe。Rust描画・画像転送・SVG検査・画面切替・撮影試験を追加。[差分の範囲、未完了項目と次の作業](docs/history/PHASE4.md)。[検査ログ](evidence/phase4.txt)。Rust 5件、Node 2件、ブラウザ3スクリプト通過。CT-29の実装試験を追記。仕様変更なし。以降は履歴。
 
 ---
 
 # Miruplex ｜ Phase 3
 
-基点 1c4d228039da8cd3bb38fe3431c26c5452799011。[解析範囲・制限・試験手順](PHASE3.md)。RustでZIPとXMLの制限、スライド索引と遅延解析を実装。TypeScript Workerと解析画面を接続した。検査ログは evidence/phase3.txt。CT-06 の解析画面の回帰確認を追記。製品の統合取消試験とは区別し状態は変更しない。
+基点 1c4d228039da8cd3bb38fe3431c26c5452799011。[解析範囲・制限・試験手順](docs/history/PHASE3.md)。RustでZIPとXMLの制限、スライド索引と遅延解析を実装。TypeScript Workerと解析画面を接続した。検査ログは evidence/phase3.txt。CT-06 の解析画面の回帰確認を追記。製品の統合取消試験とは区別し状態は変更しない。
 
 次はPhase 4の描画IR、スタイル継承、SVG生成、内容検証。解析結果の確認だけでは表示成功にしない。後続記録は各時点の内容。
 
@@ -120,13 +128,13 @@ python tools/check_formal.py で75定理・99実行検査、python tests/compare
 - Rust と Cargo の設定、src/lib.rs で検査専用の関数を提供。
 - npm と TypeScript の設定、web/、tools/package.mjs で静的ファイルを生成。ロックファイルは追跡し、生成物と依存ディレクトリは除外。
 - README の手順と tests/build.test.mjs で起動確認。tests/build_browser.py は別途 Playwright Python と Chromium がある環境で npm run preview の起動中に実行する。必要に応じて CHROME_BIN で実行ファイルを指定する。
-- evidence/build.txt に実測結果を記録。Lean は reference/lean に移動して Lean 4.19.0 で以下を実行した。
+- docs/history/build.txt に実測結果を記録。Lean は docs/history/reference/lean に移動して Lean 4.19.0 で以下を実行した。
 
 ```sh
 lean -DwarningAsError=true -o Preview.olean Preview.lean
 ```
 
-旧モデルの再検査のみ。現行 v0.8 の証明、メモリ上限の保証、実文書処理は未着手。次は START_HERE.md に沿って formal/ で循環距離・採用不変性と CT-11 を扱う。検査専用関数は公開 API に含めない。
+旧モデルの再検査のみ。現行 v0.8 の証明、メモリ上限の保証、実文書処理は未着手。次は docs/history/START_HERE.md に沿って formal/ で循環距離・採用不変性と CT-11 を扱う。検査専用関数は公開 API に含めない。
 
 ## Alpha 復元版
 CT-46〜49 は PR #3 の採番・検証履歴を継承。通常版への移植はPNG変換と取消のみ。比較実験一式は同PRを参照。CT-50〜53 は tracking/cases.yaml と evidence/restore/README.md を参照。ブラウザのフォント実装、色・字形・位置の同一性、RSSは未証明。

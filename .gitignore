@@ -4,3 +4,11 @@
 *.olean
 /evidence/screenshots/energy-demo.pptx
 __pycache__/
+
+# Local input decks, review materials and generated deliverables
+/upload/
+/review/
+/result/
+/deliver/
+/miruplex-comparison.pdf
+/miruplex-slide*.png
