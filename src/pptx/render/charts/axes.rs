@@ -181,7 +181,9 @@ impl<'a> Axes<'a> {
             .collect();
         if ids.is_empty()
             && self.defs.is_empty()
-            && (chart.has_tag_name("pieChart") || chart.has_tag_name("pie3DChart"))
+            && (chart.has_tag_name("doughnutChart")
+                || chart.has_tag_name("pieChart")
+                || chart.has_tag_name("pie3DChart"))
         {
             return Ok(0);
         }
@@ -206,7 +208,7 @@ impl<'a> Axes<'a> {
         if ids.len() != 2 || ids[0] == ids[1] {
             return Err(BROKEN);
         }
-        let scatter = chart.has_tag_name("scatterChart");
+        let scatter = chart.has_tag_name("scatterChart") || chart.has_tag_name("bubbleChart");
         let mut value = None;
         let mut bottom = false;
         for (i, id) in ids.iter().enumerate() {

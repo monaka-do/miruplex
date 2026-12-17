@@ -168,6 +168,12 @@ impl Scene {
                 layout
                     .and_then(|n| child(child(n, "txBody")?, "lstStyle"))
                     .and_then(|n| child(n, &key)),
+                parents
+                    .iter()
+                    .find(|n| n.has_tag_name("sldMaster"))
+                    .filter(|_| matches!(kind, Some("dt" | "ftr" | "sldNum" | "hdr")))
+                    .and_then(|root| placeholder_shape(shape, *root))
+                    .and_then(|sp| child(child(child(sp, "txBody")?, "lstStyle")?, &key)),
                 master.and_then(|n| child(n, &key)),
             ];
             let defaults = levels
@@ -445,7 +451,15 @@ impl Scene {
 }
 
 fn placeholder_shape<'a>(n: N<'a>, root: N<'a>) -> Option<N<'a>> {
-    let idx = find(n, "ph")?.attribute("idx").unwrap_or("0");
+    let ph = find(n, "ph")?;
+    let idx = ph.attribute("idx").unwrap_or("0");
+    let kind = attr(ph, "type");
+    if root.has_tag_name("sldMaster") && matches!(kind, "dt" | "ftr" | "sldNum" | "hdr") {
+        return root
+            .descendants()
+            .filter(|v| v.has_tag_name("sp"))
+            .find(|sp| find(*sp, "ph").is_some_and(|p| attr(p, "type") == kind));
+    }
     root.descendants()
         .filter(|v| v.has_tag_name("sp"))
         .find(|sp| find(*sp, "ph").is_some_and(|ph| ph.attribute("idx").unwrap_or("0") == idx))
@@ -488,6 +502,40 @@ fn validate_diagram(model: N, tree: N) -> Result<()> {
         return Err(BROKEN);
     }
     Ok(())
+}
+
+// Only a single static picture for a known single ink or zoom object.
+// Never substitute a generic compatibility shape for chart content.
+fn preview_picture<'a>(n: N<'a>) -> Option<N<'a>> {
+    let ch = child(n, "Choice")?;
+    let source = ch.first_element_child()?;
+    if source.next_sibling_element().is_some() {
+        return None;
+    }
+    let uri = ch.lookup_namespace_uri(Some(attr(ch, "Requires")))?;
+    match uri {
+        "http://schemas.microsoft.com/office/powerpoint/2010/main"
+            if source.has_tag_name("contentPart") =>
+        {
+            ()
+        }
+        "http://schemas.microsoft.com/office/powerpoint/2016/slidezoom"
+            if source.has_tag_name("graphicFrame") && find(source, "sldZm").is_some() =>
+        {
+            ()
+        }
+        _ => return None,
+    }
+    let fallback = child(n, "Fallback")?;
+    let pic = fallback.first_element_child()?;
+    if !pic.has_tag_name("pic") || pic.next_sibling_element().is_some() {
+        return None;
+    }
+    let blip = child(child(pic, "blipFill")?, "blip")?;
+    OFFICE
+        .iter()
+        .any(|uri| blip.has_attribute((*uri, "embed")))
+        .then_some(fallback)
 }
 
 struct Renderer<'a> {
@@ -540,12 +588,17 @@ impl Renderer<'_> {
                 continue;
             }
             if tag == "AlternateContent" {
+                if let Some(picture) = preview_picture(n) {
+                    self.scene.approximate = true;
+                    self.tree(picture, refs, parents, background, depth + 1)?;
+                    continue;
+                }
                 let choice = n
                     .children()
                     .find(|v| {
                         v.has_tag_name("Choice")
-                            && attr(*v, "Requires") == "a14"
-                            && find(*v, "oMath").is_some()
+                            && ((attr(*v, "Requires") == "a14" && find(*v, "oMath").is_some())
+                                || find(*v, "chart").is_some_and(charts::extended::is_chart))
                     })
                     .ok_or(BAD)?;
                 self.tree(choice, refs, parents, background, depth + 1)?;
@@ -612,8 +665,19 @@ impl Renderer<'_> {
                 if let Some(t) = find(n, "tbl") {
                     self.scene.table(t, b)?
                 } else if let Some(c) = find(n, "chart") {
-                    let xml = self.pkg.xml(rel(refs, c, "id", "chart")?)?;
-                    charts::draw(&mut self.scene, parse(&xml)?.root_element(), b)?;
+                    let extended = charts::extended::is_chart(c);
+                    let xml = self.pkg.xml(rel(
+                        refs,
+                        c,
+                        "id",
+                        if extended { "chartEx" } else { "chart" },
+                    )?)?;
+                    let doc = parse(&xml)?;
+                    if extended {
+                        charts::extended::draw(&mut self.scene, doc.root_element(), b)?;
+                    } else {
+                        charts::draw(&mut self.scene, doc.root_element(), b)?;
+                    }
                 } else if let Some(ids) = find(n, "relIds") {
                     let data = rel(refs, ids, "dm", "diagramData")?;
                     let rels = links(self.pkg, data, true)?;
@@ -743,7 +807,21 @@ impl Renderer<'_> {
             }
             if let Some(body) = child(n, "txBody") {
                 let text_box = child(n, "txXfrm").map(bounds).transpose()?.unwrap_or(b);
-                self.scene.text(body, text_box, 24., parents)?
+                let text_rotation = child(n, "txXfrm")
+                    .and_then(|t| attr(t, "rot").parse::<i32>().ok())
+                    .unwrap_or(0) as f64
+                    / 60000.;
+                if text_rotation != 0. {
+                    self.scene.push(Item::Group(format!(
+                        "rotate({text_rotation} {} {})",
+                        x + w / 2.,
+                        y + h / 2.
+                    )))?;
+                }
+                self.scene.text(body, text_box, 24., parents)?;
+                if text_rotation != 0. {
+                    self.scene.push(Item::End)?;
+                }
             }
             if rot != 0. {
                 self.scene.push(Item::End)?
@@ -996,5 +1074,34 @@ mod phase4_tests {
                 valid
             );
         }
+    }
+}
+
+#[cfg(test)]
+mod compatibility_tests {
+    use super::*;
+    #[test]
+    fn ct60_require_embedded_picture() {
+        for (source, fallback, ok) in [
+            ("contentPart", "pic", true),
+            ("graphicFrame", "pic", false),
+            ("contentPart", "sp", false),
+        ] {
+            let xml=format!("<AlternateContent xmlns:r='{}' xmlns:p14='http://schemas.microsoft.com/office/powerpoint/2010/main'><Choice Requires='p14'><{source}/></Choice><Fallback><{fallback}><blipFill><blip r:embed='r1'/></blipFill></{fallback}></Fallback></AlternateContent>",OFFICE[0]);
+            let d = parse(&xml).unwrap();
+            assert_eq!(preview_picture(d.root_element()).is_some(), ok);
+        }
+    }
+    #[test]
+    fn ct61_master_uses_footer_type() {
+        let d=parse("<sldMaster><sp><ph type='dt' idx='11'/><xfrm/></sp><sp><ph type='ftr' idx='3'/><xfrm id='correct'/></sp></sldMaster>").unwrap();
+        let s = parse("<sp><ph type='ftr' idx='11'/></sp>").unwrap();
+        assert_eq!(
+            attr(
+                placeholder(s.root_element(), &[d.root_element()]).unwrap(),
+                "id"
+            ),
+            "correct"
+        );
     }
 }

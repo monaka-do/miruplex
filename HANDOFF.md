@@ -84,3 +84,6 @@ CT-55 GitHub runnerがHTTP 403の場合はActionsの検証対象ホストを確�
 
 ## resave-1
 主基準は PowerPoint 再保存版 53 枚と PowerPoint 2019 PDF 52 ページ。非表示の48枚目はPDF比較対象外。元の34枚は回帰用、LibreOffice PDF は参考。私有資料はコミット・公開しない。手順と残存差は evidence/restore/resave.md を参照。CT-56〜59 は実装試験のみ、正式採用・証明・実機性能は未確認。
+
+## compat-1
+PowerPoint再保存版48/53、元資料27/34。CT-60〜63は実装試験、CT-64は未対応。静止画像の簡易表示は操作や外部データの再現を含まない。残り33、34、42、43、44は内容を欠いた成功にしない。検証記録は evidence/compat/README.md を参照。

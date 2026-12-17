@@ -1,4 +1,5 @@
 mod axes;
+pub(super) mod extended;
 mod solid;
 use super::*;
 const PALETTE: [&str; 6] = [
@@ -120,6 +121,20 @@ pub(super) fn draw(scene: &mut Scene, root: N, Box2(x, y, w, h): Box2) -> Result
         .map(|p| attr(p, "val"))
         .unwrap_or("r");
     let mut solid = None;
+    let mut stacked = false;
+    let mut bases = Vec::new();
+    let mut amounts = Vec::new();
+    let mut stack = Vec::new();
+    let mut connect = Vec::new();
+    let mut bubbles = Vec::new();
+    let mut largest = 0_f64;
+    let mut hole = None;
+    let mut radar = false;
+    let mut stock = false;
+    let groups = plot
+        .children()
+        .filter(|n| n.is_element() && n.tag_name().name().ends_with("Chart"))
+        .count();
     let mut point_colors = Vec::new();
     let mut boxes = Vec::new();
     let mut sets = Vec::new();
@@ -145,15 +160,44 @@ pub(super) fn draw(scene: &mut Scene, root: N, Box2(x, y, w, h): Box2) -> Result
                     "pieChart"
                 }
             }
+            "doughnutChart" if groups == 1 => {
+                let ratio = child(chart, "holeSize")
+                    .map(|v| attr(v, "val"))
+                    .unwrap_or("50")
+                    .trim_end_matches('%')
+                    .parse::<u32>()
+                    .map_err(|_| BROKEN)?;
+                if !(10..=90).contains(&ratio) {
+                    return Err(BAD);
+                }
+                hole = Some(ratio as f64 / 100.);
+                "pieChart"
+            }
+            "radarChart" if groups == 1 => {
+                radar = true;
+                "lineChart"
+            }
+            "stockChart" if groups == 1 => {
+                stock = true;
+                "lineChart"
+            }
+            "bubbleChart" if groups == 1 => "scatterChart",
             kind => kind,
         };
         if !matches!(
             kind,
             "barChart" | "lineChart" | "areaChart" | "pieChart" | "scatterChart"
-        ) || child(chart, "grouping")
-            .is_some_and(|v| matches!(attr(v, "val"), "stacked" | "percentStacked"))
-        {
+        ) {
             return Err(BAD);
+        }
+        match child(chart, "grouping").map(|v| attr(v, "val")) {
+            Some("stacked")
+                if groups == 1 && matches!(kind, "barChart" | "areaChart") && solid.is_none() =>
+            {
+                stacked = true
+            }
+            Some("stacked" | "percentStacked") => return Err(BAD),
+            _ => {}
         }
         let horizontal = child(chart, "barDir").is_some_and(|n| attr(n, "val") == "bar");
         let side = axes.bind(chart, horizontal)?;
@@ -166,7 +210,19 @@ pub(super) fn draw(scene: &mut Scene, root: N, Box2(x, y, w, h): Box2) -> Result
         }
         for s in series {
             let scatter = kind == "scatterChart";
-            let ys = nums(child(s, if scatter { "yVal" } else { "val" }).ok_or(BROKEN)?)?;
+            connect.push(
+                !scatter
+                    || (child(chart, "scatterStyle").is_some_and(|style| {
+                        matches!(
+                            attr(style, "val"),
+                            "line" | "lineMarker" | "smooth" | "smoothMarker"
+                        )
+                    }) && child(s, "spPr")
+                        .and_then(|p| child(p, "ln"))
+                        .and_then(|l| child(l, "noFill"))
+                        .is_none()),
+            );
+            let mut ys = nums(child(s, if scatter { "yVal" } else { "val" }).ok_or(BROKEN)?)?;
             if !scatter && count != 0 && count != ys.len() {
                 return Err(BAD);
             }
@@ -190,8 +246,21 @@ pub(super) fn draw(scene: &mut Scene, root: N, Box2(x, y, w, h): Box2) -> Result
                 }
                 labels = v;
             }
+            if stacked {
+                amounts.push(ys.clone());
+                stack.resize(count, [0., 0.]);
+                bases.push(accumulate(&mut stack, &mut ys, kind == "barChart")?);
+            }
+            if chart.has_tag_name("bubbleChart") {
+                let sizes = nums(child(s, "bubbleSize").ok_or(BROKEN)?)?;
+                if sizes.len() != count || sizes.iter().any(|v| *v <= 0.) {
+                    return Err(BAD);
+                }
+                largest = sizes.iter().copied().fold(largest, f64::max);
+                bubbles.push(sizes);
+            }
             for &v in &ys {
-                axes.y[side].add(v, true)?;
+                axes.y[side].add(v, !stock)?;
             }
             for &v in &xs {
                 axes.x.add(v, false)?;
@@ -339,7 +408,13 @@ pub(super) fn draw(scene: &mut Scene, root: N, Box2(x, y, w, h): Box2) -> Result
     if axes.dual && !(sets.iter().any(|s| s.6 == 0) && sets.iter().any(|s| s.6 == 1)) {
         return Err(BAD);
     }
-    if sets[0].0 != "pieChart" {
+    if stock && !matches!(sets.len(), 3 | 4) {
+        return Err(BAD);
+    }
+    if radar && count < 3 {
+        return Err(BAD);
+    }
+    if sets[0].0 != "pieChart" && !radar {
         if horizontal {
             for (fraction, text) in axes.y[0].ticks()? {
                 let u = l + pw * fraction;
@@ -430,7 +505,7 @@ pub(super) fn draw(scene: &mut Scene, root: N, Box2(x, y, w, h): Box2) -> Result
                 width,
             )
         };
-        if !key.is_empty() {
+        if !key.is_empty() && !stock {
             let mark = if legend.is_some() { size * 1.2 } else { 0. };
             let font = size.min((kw - mark) / label_width(&key, 1.).max(1.));
             if font < 3. || ky > y + h {
@@ -468,7 +543,12 @@ pub(super) fn draw(scene: &mut Scene, root: N, Box2(x, y, w, h): Box2) -> Result
             for (i, v) in ys.iter().enumerate() {
                 let b = a + std::f64::consts::TAU * v / sum;
                 let color = PALETTE[i % 6].to_owned();
-                if *v == sum {
+                if let Some(ratio) = hole {
+                    if *v > 0. {
+                        let path = sector(cx, cy, r, ratio, a, b);
+                        scene.push(Item::Path(path, color.clone()))?;
+                    }
+                } else if *v == sum {
                     scene.push(Item::Oval(
                         Box2(cx - r, cy - r, r * 2., r * 2.),
                         color.clone(),
@@ -506,9 +586,66 @@ pub(super) fn draw(scene: &mut Scene, root: N, Box2(x, y, w, h): Box2) -> Result
             }
             continue;
         }
+        if radar {
+            let rad = pw.min(ph) * 0.38;
+            let coord = |i: usize, frac: f64| {
+                let angle = std::f64::consts::TAU * i as f64 / count as f64;
+                (
+                    l + pw * 0.5 + rad * frac * angle.sin(),
+                    t + ph * 0.5 - rad * frac * angle.cos(),
+                )
+            };
+            for i in 0..count {
+                let next = (i + 1) % count;
+                if j == 0 {
+                    let (a, b) = coord(i, 1.);
+                    scene.push(Item::Line(
+                        l + pw * 0.5,
+                        t + ph * 0.5,
+                        a,
+                        b,
+                        "#aabacc".into(),
+                    ))?;
+                    for k in 1..=4 {
+                        let (x, y) = coord(i, k as f64 / 4.);
+                        let (u, v) = coord(next, k as f64 / 4.);
+                        scene.push(Item::Line(x, y, u, v, "#dbe3ec".into()))?;
+                    }
+                    let (x, y) = coord(i, 1.2);
+                    centered(
+                        scene,
+                        labels
+                            .get(i)
+                            .cloned()
+                            .unwrap_or_else(|| (i + 1).to_string()),
+                        x,
+                        y + size * 0.35,
+                        size,
+                        pw * 0.27,
+                        ink,
+                    )?;
+                }
+                let (a, b) = coord(i, scale.fraction(ys[i]));
+                let (x, y) = coord(next, scale.fraction(ys[next]));
+                scene.push(Item::Line(a, b, x, y, c.into()))?;
+                scene.push(Item::Oval(
+                    Box2(a - 2., b - 2., 4., 4.),
+                    c.into(),
+                    "none".into(),
+                ))?;
+            }
+            continue;
+        }
+        if stock && j != 0 {
+            continue;
+        }
         let step = pw / count as f64;
         let mut prev = None;
-        let mut area = format!("M {} {zero}", l + step / 2.);
+        let mut area = format!(
+            "M {} {}",
+            l + step / 2.,
+            if stacked { cy(bases[j][0]) } else { zero }
+        );
         for (i, &v) in ys.iter().enumerate() {
             let mut u = l + step * (i as f64 + 0.5);
             let z = cy(v);
@@ -532,14 +669,57 @@ pub(super) fn draw(scene: &mut Scene, root: N, Box2(x, y, w, h): Box2) -> Result
             }
             let mut label_x = u;
             let mut label_center_y = None;
+            let base = if stacked { bases[j][i] } else { 0. };
+            let zero = cy(base);
+            if stock {
+                let k = sets.len() - 3;
+                let (hi, lo, close) = (sets[k].2[i], sets[k + 1].2[i], sets[k + 2].2[i]);
+                if !(lo..=hi).contains(&close) {
+                    return Err(BROKEN);
+                }
+                scene.push(Item::Line(u, cy(hi), u, cy(lo), ink.into()))?;
+                if k == 1 {
+                    let open = ys[i];
+                    if !(lo..=hi).contains(&open) {
+                        return Err(BROKEN);
+                    }
+                    scene.push(Item::Rect(
+                        Box2(
+                            u - step * 0.22,
+                            cy(open).min(cy(close)),
+                            step * 0.44,
+                            (cy(open) - cy(close)).abs().max(1.),
+                        ),
+                        if close >= open { "#ffffff" } else { ink }.into(),
+                        ink.into(),
+                        0.,
+                    ))?;
+                } else {
+                    scene.push(Item::Line(
+                        u,
+                        cy(close),
+                        u + step * 0.21,
+                        cy(close),
+                        ink.into(),
+                    ))?;
+                    for (v, col) in [(hi, PALETTE[0]), (lo, PALETTE[1]), (close, PALETTE[2])] {
+                        scene.push(Item::Oval(
+                            Box2(u - 2., cy(v) - 2., 4., 4.),
+                            col.into(),
+                            "none".into(),
+                        ))?;
+                    }
+                }
+                continue;
+            }
             match *kind {
                 "barChart" => {
-                    let ratio = 0.68 / bars as f64;
+                    let ratio = if stacked { 0.68 } else { 0.68 / bars as f64 };
                     let width = step * ratio;
-                    let bx = u - step * 0.34 + width * slot as f64;
+                    let bx = u - step * 0.34 + width * if stacked { 0. } else { slot as f64 };
                     label_x = bx + width / 2.;
                     let bar = if horizontal {
-                        let x0 = l + scale.fraction(0.) * pw;
+                        let x0 = l + scale.fraction(base) * pw;
                         let x1 = l + scale.fraction(v) * pw;
                         Box2(
                             x0.min(x1),
@@ -569,13 +749,18 @@ pub(super) fn draw(scene: &mut Scene, root: N, Box2(x, y, w, h): Box2) -> Result
                     write!(area, " L {u} {z}").map_err(|_| LIMIT)?;
                 }
                 _ => {
-                    if !scatter {
+                    if connect[j] {
                         if let Some((a, b)) = prev {
                             scene.push(Item::Line(a, b, u, z, c.into()))?
                         }
                     }
+                    let r = if bubbles.is_empty() {
+                        3.
+                    } else {
+                        ph.min(pw) * 0.095 * (bubbles[j][i] / largest).sqrt()
+                    };
                     scene.push(Item::Oval(
-                        Box2(u - 3., z - 3., 6., 6.),
+                        Box2(u - r, z - r, 2. * r, 2. * r),
                         c.into(),
                         "none".into(),
                     ))?;
@@ -583,6 +768,7 @@ pub(super) fn draw(scene: &mut Scene, root: N, Box2(x, y, w, h): Box2) -> Result
                 }
             }
             if *show {
+                let v = if stacked { amounts[j][i] } else { v };
                 let font = size * 0.86;
                 let label_y = if z < t + font {
                     z + font * 1.4
@@ -601,10 +787,21 @@ pub(super) fn draw(scene: &mut Scene, root: N, Box2(x, y, w, h): Box2) -> Result
             }
         }
         if *kind == "areaChart" {
-            scene.push(Item::Path(
-                format!("{area} L {} {zero} Z", l + pw - step / 2.),
-                c.into(),
-            ))?
+            if stacked {
+                for i in (0..count).rev() {
+                    write!(
+                        area,
+                        " L {} {}",
+                        l + step * (i as f64 + 0.5),
+                        cy(bases[j][i])
+                    )
+                    .map_err(|_| LIMIT)?;
+                }
+            } else {
+                write!(area, " L {} {zero}", l + pw - step / 2.).map_err(|_| LIMIT)?;
+            }
+            area.push_str(" Z");
+            scene.push(Item::Path(area, c.into()))?
         }
     }
     if let Some(view) = solid {
@@ -623,4 +820,58 @@ pub(super) fn draw(scene: &mut Scene, root: N, Box2(x, y, w, h): Box2) -> Result
         centered(scene, value, u, z, font, bw, "#162d52")?;
     }
     Ok(())
+}
+
+// Columns diverge at zero. Stacked areas follow the signed cumulative sum.
+fn accumulate(stack: &mut [[f64; 2]], values: &mut [f64], diverge: bool) -> Result<Vec<f64>> {
+    if stack.len() != values.len() {
+        return Err(BROKEN);
+    }
+    let mut bases = Vec::with_capacity(values.len());
+    for (pair, v) in stack.iter_mut().zip(values) {
+        let sum = &mut pair[usize::from(diverge && *v < 0.)];
+        bases.push(*sum);
+        *sum += *v;
+        *v = *sum;
+    }
+    Ok(bases)
+}
+// Two arcs per boundary handle the single nonzero slice as well.
+fn sector(cx: f64, cy: f64, r: f64, hole: f64, a: f64, b: f64) -> String {
+    let mid = (a + b) * 0.5;
+    let pt = |k: f64, t: f64| format!("{} {}", cx + k * t.cos(), cy + k * t.sin());
+    let q = r * hole;
+    format!(
+        "M {} A {r} {r} 0 0 1 {} A {r} {r} 0 0 1 {} L {} A {q} {q} 0 0 0 {} A {q} {q} 0 0 0 {} Z",
+        pt(r, a),
+        pt(r, mid),
+        pt(r, b),
+        pt(q, b),
+        pt(q, mid),
+        pt(q, a)
+    )
+}
+
+#[cfg(test)]
+mod more_tests {
+    use super::*;
+    #[test]
+    fn ct62_stack_signed_values() {
+        for diverge in [true, false] {
+            let mut sums = [[0.; 2]; 2];
+            let mut row = [12., 19.];
+            accumulate(&mut sums, &mut row, diverge).unwrap();
+            let mut next = [8., -5.];
+            let bases = accumulate(&mut sums, &mut next, diverge).unwrap();
+            assert_eq!(bases[0], 12.);
+            assert_eq!(next, if diverge { [20., -5.] } else { [20., 14.] });
+            assert_eq!(bases[1], if diverge { 0. } else { 19. });
+        }
+    }
+    #[test]
+    fn ct62_ring_has_inner_boundary() {
+        let d = sector(0., 0., 10., 0.5, 0., std::f64::consts::TAU);
+        assert_eq!(d.matches(" A ").count(), 4);
+        assert!(d.contains(" A 5 5 0 0 0 "));
+    }
 }

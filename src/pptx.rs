@@ -53,6 +53,8 @@ fn links(pkg: &mut Package, source: &str, optional: bool) -> Result<Links> {
         let kind = if ty == "http://schemas.microsoft.com/office/2007/relationships/diagramDrawing"
         {
             "diagramDrawing".to_owned()
+        } else if ty == "http://schemas.microsoft.com/office/2014/relationships/chartEx" {
+            "chartEx".to_owned()
         } else {
             ty.rsplit_once('/')
                 .filter(|(base, _)| OFFICE.contains(base))

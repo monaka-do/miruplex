@@ -30,6 +30,7 @@ fn star(points: usize, inner: f64) -> String {
 fn preset(g: &str, prop: N) -> Result<String> {
     let ring = "M50 0 A50 50 0 1 1 50 100 A50 50 0 1 1 50 0 Z";
     Ok(match g{
+        "pieWedge"=>"M0 100 A100 100 0 0 1 100 0 L100 100 Z",
         "diamond"=>"M50 0 L100 50 50 100 0 50 Z",
         "parallelogram"=>"M25 0 L100 0 75 100 0 100 Z",
         "trapezoid"=>"M20 0 L80 0 100 100 0 100 Z",
