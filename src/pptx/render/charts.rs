@@ -159,7 +159,46 @@ enum ChartKind {
     Scatter,
 }
 
+struct StackedValues {
+    bases: Vec<f64>,
+    amounts: Vec<f64>,
+}
+
+struct PointLabel<'a> {
+    visible: bool,
+    text: Option<String>,
+    position: &'a str,
+}
+
+struct Labels<'a> {
+    code: &'a str,
+    outside: bool,
+    points: BTreeMap<usize, PointLabel<'a>>,
+}
+
+#[derive(Clone, Copy)]
+struct LineStyle {
+    connect: bool,
+    no_marker: bool,
+    radius: Option<f64>,
+    dashed: bool,
+    pen: Option<f64>,
+}
+
+impl Series<'_> {
+    fn base(&self, i: usize) -> f64 {
+        self.stack.as_ref().map_or(0., |stack| stack.bases[i])
+    }
+}
+
 struct Series<'a> {
+    stack: Option<StackedValues>,
+    bubble_sizes: Option<Vec<f64>>,
+    overlay: analysis::Overlay,
+    line: LineStyle,
+    invert: bool,
+    point_fills: BTreeMap<usize, String>,
+    labels: Labels<'a>,
     kind: ChartKind,
     horizontal: bool,
     values: Vec<f64>,
@@ -188,12 +227,7 @@ pub(super) fn draw(scene: &mut Scene, root: N, Box2(x, y, w, h): Box2) -> Result
     let mut solid = None;
     let mut layered = None;
     let mut stacked = false;
-    let mut bases = Vec::new();
-    let mut amounts = Vec::new();
     let mut stack = Vec::new();
-    let mut connect = Vec::new();
-    let mut line_styles = Vec::new();
-    let mut bubbles = Vec::new();
     let mut largest = 0_f64;
     let mut hole = None;
     let mut radar = false;
@@ -202,13 +236,8 @@ pub(super) fn draw(scene: &mut Scene, root: N, Box2(x, y, w, h): Box2) -> Result
         .children()
         .filter(|n| n.is_element() && n.tag_name().name().ends_with("Chart"))
         .count();
-    let mut invert = Vec::new();
-    let mut point_fills = BTreeMap::new();
-    let mut point_labels = BTreeMap::new();
-    let mut label_styles = Vec::new();
     let mut point_colors = Vec::new();
     let mut boxes = Vec::new();
-    let mut overlays = Vec::new();
     let mut sets = Vec::new();
     let mut labels = Vec::new();
     let mut count = 0;
@@ -300,18 +329,16 @@ pub(super) fn draw(scene: &mut Scene, root: N, Box2(x, y, w, h): Box2) -> Result
         }
         for s in series {
             let scatter = kind == ChartKind::Scatter;
-            connect.push(
-                !scatter
-                    || (child(chart, "scatterStyle").is_some_and(|style| {
-                        matches!(
-                            attr(style, "val"),
-                            "line" | "lineMarker" | "smooth" | "smoothMarker"
-                        )
-                    }) && child(s, "spPr")
-                        .and_then(|p| child(p, "ln"))
-                        .and_then(|l| child(l, "noFill"))
-                        .is_none()),
-            );
+            let connect = !scatter
+                || (child(chart, "scatterStyle").is_some_and(|style| {
+                    matches!(
+                        attr(style, "val"),
+                        "line" | "lineMarker" | "smooth" | "smoothMarker"
+                    )
+                }) && child(s, "spPr")
+                    .and_then(|p| child(p, "ln"))
+                    .and_then(|l| child(l, "noFill"))
+                    .is_none());
             let mut ys = nums(child(s, if scatter { "yVal" } else { "val" }).ok_or(BROKEN)?)?;
             if !scatter && count != 0 && count != ys.len() {
                 return Err(BAD);
@@ -336,19 +363,24 @@ pub(super) fn draw(scene: &mut Scene, root: N, Box2(x, y, w, h): Box2) -> Result
                 }
                 labels = v;
             }
-            if stacked {
-                amounts.push(ys.clone());
+            let stacked_values = if stacked {
+                let amounts = ys.clone();
                 stack.resize(count, [0., 0.]);
-                bases.push(accumulate(&mut stack, &mut ys, kind == ChartKind::Bar)?);
-            }
-            if chart.has_tag_name("bubbleChart") {
+                let bases = accumulate(&mut stack, &mut ys, kind == ChartKind::Bar)?;
+                Some(StackedValues { bases, amounts })
+            } else {
+                None
+            };
+            let bubble_sizes = if chart.has_tag_name("bubbleChart") {
                 let sizes = nums(child(s, "bubbleSize").ok_or(BROKEN)?)?;
                 if sizes.len() != count || sizes.iter().any(|v| *v <= 0.) {
                     return Err(BAD);
                 }
                 largest = sizes.iter().copied().fold(largest, f64::max);
-                bubbles.push(sizes);
-            }
+                Some(sizes)
+            } else {
+                None
+            };
             for &v in &ys {
                 axes.y[side].add(v, !stock)?;
             }
@@ -372,7 +404,6 @@ pub(super) fn draw(scene: &mut Scene, root: N, Box2(x, y, w, h): Box2) -> Result
                 }
                 overlay = analysis::Overlay::read(s, &ys, &mut axes.y[side])?;
             }
-            overlays.push(overlay);
             for &v in &xs {
                 axes.x.add(v, false)?;
             }
@@ -402,8 +433,15 @@ pub(super) fn draw(scene: &mut Scene, root: N, Box2(x, y, w, h): Box2) -> Result
             let pen = line
                 .and_then(|n| attr(n, "w").parse::<u32>().ok())
                 .map(|w| (w as f64 / 9525.).clamp(0.25, 32.));
-            line_styles.push((no_marker, radius, dashed, pen));
-            invert.push(enabled(s, "invertIfNegative"));
+            let line = LineStyle {
+                connect,
+                no_marker,
+                radius,
+                dashed,
+                pen,
+            };
+            let invert = enabled(s, "invertIfNegative");
+            let mut point_fills = BTreeMap::new();
             let index = child(s, "idx")
                 .and_then(|n| attr(n, "val").parse().ok())
                 .unwrap_or(sets.len());
@@ -440,7 +478,7 @@ pub(super) fn draw(scene: &mut Scene, root: N, Box2(x, y, w, h): Box2) -> Result
                     if let Some(props) =
                         child(point, "spPr").filter(|p| child(*p, "solidFill").is_some())
                     {
-                        point_fills.insert((sets.len(), i), scene.color(props, &color));
+                        point_fills.insert(i, scene.color(props, &color));
                     }
                 }
             }
@@ -461,7 +499,7 @@ pub(super) fn draw(scene: &mut Scene, root: N, Box2(x, y, w, h): Box2) -> Result
             let outside = flags
                 .and_then(|n| child(n, "dLblPos"))
                 .is_some_and(|n| attr(n, "val") == "outEnd");
-            label_styles.push((code, outside));
+            let mut point_labels = BTreeMap::new();
             if let Some(flags) = flags {
                 for label in flags.children().filter(|n| n.has_tag_name("dLbl")) {
                     let i = point_index(label, count)?;
@@ -484,7 +522,14 @@ pub(super) fn draw(scene: &mut Scene, root: N, Box2(x, y, w, h): Box2) -> Result
                         .map(|n| attr(n, "val"))
                         .unwrap_or("t");
                     if point_labels
-                        .insert((sets.len(), i), (visible, custom, pos))
+                        .insert(
+                            i,
+                            PointLabel {
+                                visible,
+                                text: custom,
+                                position: pos,
+                            },
+                        )
                         .is_some()
                     {
                         return Err(BROKEN);
@@ -493,6 +538,17 @@ pub(super) fn draw(scene: &mut Scene, root: N, Box2(x, y, w, h): Box2) -> Result
             }
             let pct = flags.is_some_and(|n| enabled(n, "showPercent"));
             sets.push(Series {
+                stack: stacked_values,
+                bubble_sizes,
+                overlay,
+                line,
+                invert,
+                point_fills,
+                labels: Labels {
+                    code,
+                    outside,
+                    points: point_labels,
+                },
                 kind,
                 horizontal,
                 values: ys,
@@ -508,7 +564,7 @@ pub(super) fn draw(scene: &mut Scene, root: N, Box2(x, y, w, h): Box2) -> Result
     if sets.is_empty() {
         return Err(BROKEN);
     }
-    let analytical = overlays.iter().any(analysis::Overlay::active);
+    let analytical = sets.iter().any(|s| s.overlay.active());
     let flat = !radar && solid.is_none() && sets[0].kind != ChartKind::Pie;
     if flat && !analytical {
         for scale in &mut axes.y {
@@ -599,7 +655,7 @@ pub(super) fn draw(scene: &mut Scene, root: N, Box2(x, y, w, h): Box2) -> Result
     } else {
         0.
     };
-    let extra_right = if horizontal && label_styles.iter().any(|s| s.1) {
+    let extra_right = if horizontal && sets.iter().any(|s| s.labels.outside) {
         size * 2.5
     } else {
         0.
@@ -627,7 +683,7 @@ pub(super) fn draw(scene: &mut Scene, root: N, Box2(x, y, w, h): Box2) -> Result
     let (t, ph) = if !horizontal
         && axes.y[0].hidden
         && sets[0].kind == ChartKind::Bar
-        && label_styles.iter().any(|p| p.1)
+        && sets.iter().any(|s| s.labels.outside)
         && ph > size * 5.
     {
         let headroom = ph * 0.12;
@@ -727,7 +783,6 @@ pub(super) fn draw(scene: &mut Scene, root: N, Box2(x, y, w, h): Box2) -> Result
             axes.y[0],
             &sets,
             &labels,
-            &bases,
         );
     }
     let scatter = sets[0].kind == ChartKind::Scatter;
@@ -901,7 +956,7 @@ pub(super) fn draw(scene: &mut Scene, root: N, Box2(x, y, w, h): Box2) -> Result
             && bottom
             && !labels.is_empty()
             && labels.len() <= 10
-            && !overlays[j].has_curve()
+            && !series.overlay.has_curve()
         {
             let delta = kw / labels.len() as f64;
             for (i, label) in labels.iter().enumerate() {
@@ -945,7 +1000,7 @@ pub(super) fn draw(scene: &mut Scene, root: N, Box2(x, y, w, h): Box2) -> Result
                     2.,
                 ))?;
             }
-            if bottom && overlays[j].has_curve() {
+            if bottom && series.overlay.has_curve() {
                 let start = kx + kw * 0.36;
                 scene.push(Item::Line(
                     start,
@@ -959,7 +1014,7 @@ pub(super) fn draw(scene: &mut Scene, root: N, Box2(x, y, w, h): Box2) -> Result
                     ky,
                     font,
                     ink.into(),
-                    overlays[j].name.clone(),
+                    series.overlay.name.clone(),
                     false,
                 ))?;
             }
@@ -1020,7 +1075,11 @@ pub(super) fn draw(scene: &mut Scene, root: N, Box2(x, y, w, h): Box2) -> Result
             let mut key_x = x + (w - labels.iter().map(|s| key_width(s)).sum::<f64>()) / 2.;
             for (i, v) in ys.iter().enumerate() {
                 let b = a + std::f64::consts::TAU * v / sum;
-                let color = point_fills.get(&(j, i)).unwrap_or(&palette[i % 6]).clone();
+                let color = series
+                    .point_fills
+                    .get(&i)
+                    .unwrap_or(&palette[i % 6])
+                    .clone();
                 if let Some(ratio) = hole {
                     if *v > 0. {
                         let path = sector(cx, cy, r, ratio, a, b);
@@ -1166,7 +1225,7 @@ pub(super) fn draw(scene: &mut Scene, root: N, Box2(x, y, w, h): Box2) -> Result
         let mut area = format!(
             "M {} {}",
             start,
-            if stacked { cy(bases[j][0]) } else { zero }
+            if stacked { cy(series.base(0)) } else { zero }
         );
         for (i, &v) in ys.iter().enumerate() {
             let slot_index = if axes.reverse_categories {
@@ -1214,7 +1273,7 @@ pub(super) fn draw(scene: &mut Scene, root: N, Box2(x, y, w, h): Box2) -> Result
             }
             let mut label_x = u;
             let mut label_center_y = None;
-            let base = if stacked { bases[j][i] } else { 0. };
+            let base = series.base(i);
             let zero = cy(base);
             if stock {
                 let k = sets.len() - 3;
@@ -1298,16 +1357,16 @@ pub(super) fn draw(scene: &mut Scene, root: N, Box2(x, y, w, h): Box2) -> Result
                     } else {
                         scene.push(Item::Rect(
                             bar,
-                            if let Some(fill) = point_fills.get(&(j, i)) {
+                            if let Some(fill) = series.point_fills.get(&i) {
                                 fill.clone()
-                            } else if v < base && invert[j] {
+                            } else if v < base && series.invert {
                                 "#ffffff".into()
                             } else if vary {
                                 palette[i % 6].clone()
                             } else {
                                 c.into()
                             },
-                            if v < base && invert[j] {
+                            if v < base && series.invert {
                                 c.into()
                             } else {
                                 "none".into()
@@ -1321,8 +1380,14 @@ pub(super) fn draw(scene: &mut Scene, root: N, Box2(x, y, w, h): Box2) -> Result
                 }
                 ChartKind::Pie => return Err(BAD),
                 ChartKind::Line | ChartKind::Scatter => {
-                    let (no_marker, radius, dashed, pen) = line_styles[j];
-                    if connect[j] {
+                    let LineStyle {
+                        connect,
+                        no_marker,
+                        radius,
+                        dashed,
+                        pen,
+                    } = series.line;
+                    if connect {
                         if let Some((a, b)) = prev {
                             if dashed || pen.is_some() {
                                 let width = pen.unwrap_or(2.);
@@ -1347,14 +1412,12 @@ pub(super) fn draw(scene: &mut Scene, root: N, Box2(x, y, w, h): Box2) -> Result
                             }
                         }
                     }
-                    let r = if bubbles.is_empty() {
-                        if compact {
-                            size * 0.31
-                        } else {
-                            3.
-                        }
+                    let r = if let Some(sizes) = &series.bubble_sizes {
+                        ph.min(pw) * 0.125 * (sizes[i] / largest).sqrt()
+                    } else if compact {
+                        size * 0.31
                     } else {
-                        ph.min(pw) * 0.125 * (bubbles[j][i] / largest).sqrt()
+                        3.
                     };
                     if !no_marker {
                         let r = radius.unwrap_or(r);
@@ -1367,9 +1430,9 @@ pub(super) fn draw(scene: &mut Scene, root: N, Box2(x, y, w, h): Box2) -> Result
                     prev = Some((u, z));
                 }
             }
-            let custom = point_labels.get(&(j, i));
-            if custom.map_or(*show, |p| p.0) {
-                let v = if stacked { amounts[j][i] } else { v };
+            let custom = series.labels.points.get(&i);
+            if custom.map_or(*show, |p| p.visible) {
+                let v = series.stack.as_ref().map_or(v, |stack| stack.amounts[i]);
                 let font = size * 0.86;
                 let label_y = if (v < 0. && z + font * 1.4 < t + ph) || z < t + font {
                     z + font * 1.4
@@ -1377,8 +1440,8 @@ pub(super) fn draw(scene: &mut Scene, root: N, Box2(x, y, w, h): Box2) -> Result
                     z - font * 0.42
                 };
                 let value = custom
-                    .and_then(|p| p.1.clone())
-                    .unwrap_or_else(|| label_number(v, label_styles[j].0, scale.percent));
+                    .and_then(|p| p.text.clone())
+                    .unwrap_or_else(|| label_number(v, series.labels.code, scale.percent));
                 let space = if custom.is_some() || horizontal {
                     pw
                 } else {
@@ -1386,12 +1449,12 @@ pub(super) fn draw(scene: &mut Scene, root: N, Box2(x, y, w, h): Box2) -> Result
                 };
                 let bw = (label_width(&value, font) + font * 0.7).min(space);
                 let mut label_y = label_center_y.map_or(label_y, |center| center + font * 0.35);
-                if horizontal && label_styles[j].1 {
+                if horizontal && series.labels.outside {
                     label_x += if v < 0. { -bw / 2. } else { bw / 2. };
-                } else if custom.is_some_and(|p| p.2 == "b") {
+                } else if custom.is_some_and(|p| p.position == "b") {
                     label_y = z + font * 1.4;
-                } else if custom.is_some() || label_styles[j].1 && v >= 0. {
-                    label_y = z - font * 0.5 - line_styles[j].1.unwrap_or(0.);
+                } else if custom.is_some() || series.labels.outside && v >= 0. {
+                    label_y = z - font * 0.5 - series.line.radius.unwrap_or(0.);
                 }
                 let (lo, hi) = if horizontal || custom.is_some() {
                     (x, x + w)
@@ -1405,8 +1468,13 @@ pub(super) fn draw(scene: &mut Scene, root: N, Box2(x, y, w, h): Box2) -> Result
         if *kind == ChartKind::Area {
             if stacked {
                 for i in (0..count).rev() {
-                    write!(area, " L {} {}", start + step * i as f64, cy(bases[j][i]))
-                        .map_err(|_| LIMIT)?;
+                    write!(
+                        area,
+                        " L {} {}",
+                        start + step * i as f64,
+                        cy(series.base(i))
+                    )
+                    .map_err(|_| LIMIT)?;
                 }
             } else {
                 write!(area, " L {} {zero}", start + step * (count - 1) as f64)
@@ -1415,7 +1483,7 @@ pub(super) fn draw(scene: &mut Scene, root: N, Box2(x, y, w, h): Box2) -> Result
             area.push_str(" Z");
             scene.push(Item::Path(area, c.into()))?
         }
-        overlays[j].draw(scene, Box2(l, t, pw, ph), step, cy)?;
+        series.overlay.draw(scene, Box2(l, t, pw, ph), step, cy)?;
     }
     if let Some(view) = solid {
         if !pie {

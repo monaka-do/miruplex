@@ -515,7 +515,6 @@ impl View {
         scale: axes::Scale,
         rows: &[Series<'_>],
         labels: &[String],
-        bases: &[Vec<f64>],
     ) -> Result<()> {
         let surface = chart.has_tag_name("surface3DChart");
         let bar = chart.has_tag_name("bar3DChart");
@@ -525,11 +524,12 @@ impl View {
             .unwrap_or("box");
         let horiz = child(chart, "barDir").is_some_and(|v| attr(v, "val") == "bar");
         let clustered = child(chart, "grouping").is_some_and(|n| attr(n, "val") == "clustered");
+        let stacked = rows[0].stack.is_some();
         let n = rows[0].values.len();
         let m = rows.len();
         if (n < 2 && !bar)
             || (surface && m < 2)
-            || (!bar && (!bases.is_empty() || horiz))
+            || (!bar && (stacked || horiz))
             || rows.iter().any(|s| s.values.len() != n)
             || (horiz && shape != "cylinder")
             || (!horiz && shape == "cylinder")
@@ -544,7 +544,7 @@ impl View {
         if font < 3. {
             return Err(BAD);
         }
-        let grouped = clustered || !bases.is_empty();
+        let grouped = clustered || stacked;
         let gap = setting(Some(chart), "gapWidth", 150., 0., 500.)? / 100.;
         let gap_depth = setting(Some(chart), "gapDepth", 150., 0., 500.)? / 100.;
         let slots = if clustered { m as f64 } else { 1. };
@@ -751,7 +751,7 @@ impl View {
                 for k in 0..n {
                     let i = if self.yaw.sin() > 0. { n - 1 - k } else { k };
                     let value = values[i];
-                    let base = if bases.is_empty() { 0. } else { bases[j][i] };
+                    let base = rows[j].base(i);
                     if value == base {
                         continue;
                     }
