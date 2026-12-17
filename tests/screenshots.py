@@ -79,9 +79,7 @@ with ZipFile(BytesIO(sample)) as source, ZipFile(bad,"w",ZIP_DEFLATED) as dst:
         dst.writestr(name,b"\x89PNG\r\n\x1a\ninvalid" if name.startswith("ppt/media/") else source.read(name))
 
 with sync_playwright() as pw:
-    # CT-103: rasterize complete tiles in a fixed order for full-page VRT.
-    browser = pw.chromium.launch(executable_path=os.getenv("CHROME_BIN"),
-                                 args=["--disable-partial-raster", "--num-raster-threads=1"])
+    browser=pw.chromium.launch(executable_path=os.getenv("CHROME_BIN"))
     p=browser.new_page(viewport={"width":1280,"height":880})
     p.on("pageerror",lambda e: print(e))
     p.goto("http://127.0.0.1:4173/")
@@ -89,10 +87,7 @@ with sync_playwright() as pw:
         p.locator("#file").set_input_files({"name":"energy-demo.pptx","mimeType":"application/octet-stream","buffer":data})
         expect(p.locator("#slide")).to_have_attribute("data-page","1")
     def shot(name):
-        p.evaluate("""async () => {
-            await document.fonts.ready;
-            await new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)));
-        }""")
+        p.evaluate("document.fonts.ready")
         p.screenshot(path=out/(name+".png"),full_page=True)
         print(name,p.locator("#status").inner_text())
     load(sample)

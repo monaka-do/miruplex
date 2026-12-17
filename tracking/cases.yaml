@@ -2437,6 +2437,7 @@ cases:
   - {from: identified, to: specified, version: visual-2, reason: run39で再現しrun37〜39の操作欄以外の一致を確認}
   - {from: specified, to: specified, version: visual-2, reason: run 50057471144 で別画面の操作欄にも再発。基準と比較条件を維持して追跡}
   - {from: specified, to: specified, version: visual-2, reason: run 50059244718の8枚で再発。撮影時にタイルを再描画し2フレーム待機する。全画素基準は維持}
+  - {from: specified, to: specified, version: visual-2, reason: run 50060170006 でロゴ等にも差が増えたため撮影設定の変更を撤回。基準と比較条件は維持}
 - id: CT-104
   title: 性能劣化の頻度を各回の閾値超過で判定すると継続した遅延を見落とす
   target_version: perf-1
