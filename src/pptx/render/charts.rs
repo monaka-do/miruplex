@@ -150,8 +150,17 @@ fn centered(
         true,
     ))
 }
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+enum ChartKind {
+    Bar,
+    Line,
+    Area,
+    Pie,
+    Scatter,
+}
+
 struct Series<'a> {
-    kind: &'a str,
+    kind: ChartKind,
     horizontal: bool,
     values: Vec<f64>,
     x_values: Vec<f64>,
@@ -218,7 +227,7 @@ pub(super) fn draw(scene: &mut Scene, root: N, Box2(x, y, w, h): Box2) -> Result
                 }
                 solid = Some(solid::View::read(chart_root, chart)?);
                 if chart.has_tag_name("pie3DChart") {
-                    "pieChart"
+                    ChartKind::Pie
                 } else if chart.has_tag_name("bar3DChart") {
                     if (right_key
                         && child(chart, "barDir").is_some_and(|v| attr(v, "val") == "col")
@@ -234,10 +243,10 @@ pub(super) fn draw(scene: &mut Scene, root: N, Box2(x, y, w, h): Box2) -> Result
                     {
                         layered = Some(chart)
                     }
-                    "barChart"
+                    ChartKind::Bar
                 } else {
                     layered = Some(chart);
-                    "lineChart"
+                    ChartKind::Line
                 }
             }
             "doughnutChart" if groups == 1 => {
@@ -251,29 +260,28 @@ pub(super) fn draw(scene: &mut Scene, root: N, Box2(x, y, w, h): Box2) -> Result
                     return Err(BAD);
                 }
                 hole = Some(ratio as f64 / 100.);
-                "pieChart"
+                ChartKind::Pie
             }
             "radarChart" if groups == 1 => {
                 radar = true;
-                "lineChart"
+                ChartKind::Line
             }
             "stockChart" if groups == 1 => {
                 stock = true;
-                "lineChart"
+                ChartKind::Line
             }
-            "bubbleChart" if groups == 1 => "scatterChart",
-            kind => kind,
+            "bubbleChart" if groups == 1 => ChartKind::Scatter,
+            "barChart" => ChartKind::Bar,
+            "lineChart" => ChartKind::Line,
+            "areaChart" => ChartKind::Area,
+            "pieChart" => ChartKind::Pie,
+            "scatterChart" => ChartKind::Scatter,
+            _ => return Err(BAD),
         };
-        if !matches!(
-            kind,
-            "barChart" | "lineChart" | "areaChart" | "pieChart" | "scatterChart"
-        ) {
-            return Err(BAD);
-        }
         match child(chart, "grouping").map(|v| attr(v, "val")) {
             Some("stacked")
                 if groups == 1
-                    && matches!(kind, "barChart" | "areaChart")
+                    && matches!(kind, ChartKind::Bar | ChartKind::Area)
                     && (solid.is_none() || layered.is_some()) =>
             {
                 stacked = true
@@ -291,7 +299,7 @@ pub(super) fn draw(scene: &mut Scene, root: N, Box2(x, y, w, h): Box2) -> Result
             return Err(BROKEN);
         }
         for s in series {
-            let scatter = kind == "scatterChart";
+            let scatter = kind == ChartKind::Scatter;
             connect.push(
                 !scatter
                     || (child(chart, "scatterStyle").is_some_and(|style| {
@@ -331,7 +339,7 @@ pub(super) fn draw(scene: &mut Scene, root: N, Box2(x, y, w, h): Box2) -> Result
             if stacked {
                 amounts.push(ys.clone());
                 stack.resize(count, [0., 0.]);
-                bases.push(accumulate(&mut stack, &mut ys, kind == "barChart")?);
+                bases.push(accumulate(&mut stack, &mut ys, kind == ChartKind::Bar)?);
             }
             if chart.has_tag_name("bubbleChart") {
                 let sizes = nums(child(s, "bubbleSize").ok_or(BROKEN)?)?;
@@ -353,8 +361,8 @@ pub(super) fn draw(scene: &mut Scene, root: N, Box2(x, y, w, h): Box2) -> Result
                 if horizontal
                     || stacked
                     || solid.is_some()
-                    || !matches!(kind, "barChart" | "lineChart")
-                    || (kind == "barChart"
+                    || !matches!(kind, ChartKind::Bar | ChartKind::Line)
+                    || (kind == ChartKind::Bar
                         && chart.children().filter(|n| n.has_tag_name("ser")).count() != 1)
                     || extras
                         > usize::from(child(s, "trendline").is_some())
@@ -373,7 +381,7 @@ pub(super) fn draw(scene: &mut Scene, root: N, Box2(x, y, w, h): Box2) -> Result
                 .and_then(|n| n.text())
                 .unwrap_or("");
             let paint = child(s, "spPr").and_then(|sp| {
-                if kind == "lineChart" {
+                if kind == ChartKind::Line {
                     child(sp, "ln")
                 } else {
                     Some(sp)
@@ -404,7 +412,7 @@ pub(super) fn draw(scene: &mut Scene, root: N, Box2(x, y, w, h): Box2) -> Result
             let color = paint
                 .map(|v| scene.color(v, fallback))
                 .unwrap_or_else(|| fallback.into());
-            if solid.is_some() && kind == "pieChart" {
+            if solid.is_some() && kind == ChartKind::Pie {
                 if !sets.is_empty() {
                     return Err(BAD);
                 }
@@ -422,7 +430,7 @@ pub(super) fn draw(scene: &mut Scene, root: N, Box2(x, y, w, h): Box2) -> Result
                     }
                 }
             }
-            if matches!(kind, "barChart" | "pieChart") && solid.is_none() {
+            if matches!(kind, ChartKind::Bar | ChartKind::Pie) && solid.is_none() {
                 let mut seen = BTreeSet::new();
                 for point in s.children().filter(|n| n.has_tag_name("dPt")) {
                     let i = point_index(point, count)?;
@@ -440,8 +448,8 @@ pub(super) fn draw(scene: &mut Scene, root: N, Box2(x, y, w, h): Box2) -> Result
             if flags.is_some_and(|n| {
                 (child(n, "dLbl").is_some() && !chart.has_tag_name("lineChart"))
                     || enabled(n, "showSerName")
-                    || (enabled(n, "showCatName") && kind != "pieChart")
-                    || (enabled(n, "showPercent") && kind != "pieChart")
+                    || (enabled(n, "showCatName") && kind != ChartKind::Pie)
+                    || (enabled(n, "showPercent") && kind != ChartKind::Pie)
             }) {
                 return Err(BAD);
             }
@@ -501,7 +509,7 @@ pub(super) fn draw(scene: &mut Scene, root: N, Box2(x, y, w, h): Box2) -> Result
         return Err(BROKEN);
     }
     let analytical = overlays.iter().any(analysis::Overlay::active);
-    let flat = !radar && solid.is_none() && sets[0].kind != "pieChart";
+    let flat = !radar && solid.is_none() && sets[0].kind != ChartKind::Pie;
     if flat && !analytical {
         for scale in &mut axes.y {
             scale.auto_range();
@@ -514,7 +522,7 @@ pub(super) fn draw(scene: &mut Scene, root: N, Box2(x, y, w, h): Box2) -> Result
         }
     }
     let vary = sets.len() == 1
-        && sets[0].kind == "barChart"
+        && sets[0].kind == ChartKind::Bar
         && child(plot, "barChart").is_some_and(|v| enabled(v, "varyColors"))
         && solid.is_none();
     let palette: Vec<_> = (0..6).map(|i| accent(scene, i)).collect();
@@ -524,7 +532,7 @@ pub(super) fn draw(scene: &mut Scene, root: N, Box2(x, y, w, h): Box2) -> Result
         .map(|v| 100. / (100. + v.min(500) as f64))
         .unwrap_or(0.68);
     let mut size = (w / 34.).min(h / 12.).clamp(3., 18.);
-    let pie = sets[0].kind == "pieChart";
+    let pie = sets[0].kind == ChartKind::Pie;
     let solid_key = solid.is_some() && right_key;
     if solid.is_some() && !pie {
         let coarse = layered.is_some_and(|c| {
@@ -618,7 +626,7 @@ pub(super) fn draw(scene: &mut Scene, root: N, Box2(x, y, w, h): Box2) -> Result
     // With hidden ticks leave headroom for the outside labels on unbounded bars.
     let (t, ph) = if !horizontal
         && axes.y[0].hidden
-        && sets[0].kind == "barChart"
+        && sets[0].kind == ChartKind::Bar
         && label_styles.iter().any(|p| p.1)
         && ph > size * 5.
     {
@@ -644,7 +652,10 @@ pub(super) fn draw(scene: &mut Scene, root: N, Box2(x, y, w, h): Box2) -> Result
         let right = size
             * if axes.dual {
                 1.95
-            } else if horizontal || sets[0].kind == "scatterChart" || sets[0].kind == "areaChart" {
+            } else if horizontal
+                || sets[0].kind == ChartKind::Scatter
+                || sets[0].kind == ChartKind::Area
+            {
                 1.45
             } else {
                 1.
@@ -719,11 +730,11 @@ pub(super) fn draw(scene: &mut Scene, root: N, Box2(x, y, w, h): Box2) -> Result
             &bases,
         );
     }
-    let scatter = sets[0].kind == "scatterChart";
+    let scatter = sets[0].kind == ChartKind::Scatter;
 
     if sets
         .iter()
-        .any(|s| s.horizontal != horizontal || (s.kind == "scatterChart") != scatter)
+        .any(|s| s.horizontal != horizontal || (s.kind == ChartKind::Scatter) != scatter)
     {
         return Err(BAD);
     }
@@ -738,7 +749,7 @@ pub(super) fn draw(scene: &mut Scene, root: N, Box2(x, y, w, h): Box2) -> Result
     if radar && count < 3 {
         return Err(BAD);
     }
-    if sets[0].kind != "pieChart" && !radar {
+    if sets[0].kind != ChartKind::Pie && !radar {
         if horizontal {
             if !axes.y[0].hidden {
                 for (fraction, text) in axes.y[0].ticks()? {
@@ -828,7 +839,7 @@ pub(super) fn draw(scene: &mut Scene, root: N, Box2(x, y, w, h): Box2) -> Result
             ))?;
         }
     }
-    let bars = sets.iter().filter(|s| s.kind == "barChart").count();
+    let bars = sets.iter().filter(|s| s.kind == ChartKind::Bar).count();
     let mut data_labels = Vec::new();
     let mut category_labels = Vec::new();
     let mut bar_slot = 0;
@@ -849,7 +860,7 @@ pub(super) fn draw(scene: &mut Scene, root: N, Box2(x, y, w, h): Box2) -> Result
         let zero = cy(0.);
         let c = color.as_str();
         let slot = bar_slot;
-        if *kind == "barChart" {
+        if *kind == ChartKind::Bar {
             bar_slot += 1;
         }
         let key = if axes.dual {
@@ -961,7 +972,7 @@ pub(super) fn draw(scene: &mut Scene, root: N, Box2(x, y, w, h): Box2) -> Result
                 !compact,
             ))?;
         }
-        if *kind == "pieChart" {
+        if *kind == ChartKind::Pie {
             if let Some(view) = solid {
                 view.pie(
                     scene,
@@ -1145,7 +1156,7 @@ pub(super) fn draw(scene: &mut Scene, root: N, Box2(x, y, w, h): Box2) -> Result
         }
         let edge = count > 1
             && groups == 1
-            && matches!(*kind, "lineChart" | "areaChart")
+            && matches!(*kind, ChartKind::Line | ChartKind::Area)
             && child(plot, "valAx")
                 .and_then(|ax| child(ax, "crossBetween"))
                 .is_some_and(|v| attr(v, "val") == "midCat");
@@ -1251,7 +1262,7 @@ pub(super) fn draw(scene: &mut Scene, root: N, Box2(x, y, w, h): Box2) -> Result
                 continue;
             }
             match *kind {
-                "barChart" => {
+                ChartKind::Bar => {
                     let fraction = if stacked || bars == 1 {
                         gap
                     } else {
@@ -1305,10 +1316,11 @@ pub(super) fn draw(scene: &mut Scene, root: N, Box2(x, y, w, h): Box2) -> Result
                         ))?;
                     }
                 }
-                "areaChart" => {
+                ChartKind::Area => {
                     write!(area, " L {u} {z}").map_err(|_| LIMIT)?;
                 }
-                _ => {
+                ChartKind::Pie => return Err(BAD),
+                ChartKind::Line | ChartKind::Scatter => {
                     let (no_marker, radius, dashed, pen) = line_styles[j];
                     if connect[j] {
                         if let Some((a, b)) = prev {
@@ -1390,7 +1402,7 @@ pub(super) fn draw(scene: &mut Scene, root: N, Box2(x, y, w, h): Box2) -> Result
                 data_labels.push((value, label_x, label_y, font, space));
             }
         }
-        if *kind == "areaChart" {
+        if *kind == ChartKind::Area {
             if stacked {
                 for i in (0..count).rev() {
                     write!(area, " L {} {}", start + step * i as f64, cy(bases[j][i]))
