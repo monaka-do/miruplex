@@ -19,6 +19,72 @@ function check(name:string, value:string) {
     default: return false;
   }
 }
+// IN-04 / CT-72. Validate before importing any document nodes. Paints form
+// a DAG: ordinary shape -> pattern -> linear gradient, or shape -> gradient.
+const gradients=new Set(["linearGradient","radialGradient"]);
+const paintAttributes:Record<string,string[]>={
+  linearGradient:["id","x1","x2","y1","y2","gradientUnits"],
+  radialGradient:["id","cx","cy","r"],
+  stop:["offset","stop-color","stop-opacity"],
+  pattern:["id","shape-rendering","width","height","patternContentUnits"],
+  defs:[]
+};
+function paintAttribute(tag:string, name:string, value:string) {
+  if (!paintAttributes[tag].includes(name)) return false;
+  switch(name) {
+    case "id": return /^mpg[1-9]\d{0,4}(s[0-3])?$/.test(value);
+    case "gradientUnits": return value==="userSpaceOnUse";
+    case "shape-rendering": return value==="crispEdges";
+    case "patternContentUnits": return value==="objectBoundingBox";
+    case "width": case "height": return value==="1";
+    case "stop-color": return /^#[a-fA-F0-9]{6}$/.test(value);
+    case "offset": case "stop-opacity": return /^(0(\.\d+)?|1)$/.test(value);
+    default: return /^-?\d+(\.\d+)?$/.test(value) && Math.abs(Number(value))<=2;
+  }
+}
+
+export function validateSvg(doc:XMLDocument) {
+  const root=doc.documentElement;
+  const invalid=()=>{throw Error("InvalidSVG")};
+  if (root.localName!=="svg" || doc.doctype) invalid();
+  const ids=new Map<string,Element>();
+  const uses:[Element,string][]=[];
+  for (const el of doc.querySelectorAll("*")) {
+    const tag=el.localName, parent=el.parentElement?.localName;
+    if (el.namespaceURI!=="http://www.w3.org/2000/svg") invalid();
+    if (Object.hasOwn(paintAttributes,tag)) {
+      if (tag==="defs") {
+        if (el.parentElement!==root) invalid();
+      } else if (tag==="stop") {
+        if (!gradients.has(parent??"") || el.childElementCount) invalid();
+      } else {
+        if (parent!=="defs" || !el.id || ids.has(el.id)) invalid();
+        ids.set(el.id,el);
+      }
+      for (const a of el.attributes) if (!paintAttribute(tag,a.name,a.value)) invalid();
+      continue;
+    }
+    if (!tags.has(tag) || parent==="defs" || gradients.has(parent??"") ||
+        (parent==="pattern" && tag!=="path")) invalid();
+    for (const a of el.attributes) {
+      if (a.name==="fill" && ["rect","ellipse","path"].includes(tag) &&
+          /^url\(#mpg[1-9]\d{0,4}(s[0-3])?\)$/.test(a.value)) {
+        uses.push([el,a.value.slice(5,-1)]);
+      } else if (!check(a.name,a.value)) invalid();
+    }
+  }
+  // Two simultaneous viewers can both receive mpg1. Scope every reference.
+  if (ids.size || uses.length) {
+    const prefix="mp-"+Array.from(crypto.getRandomValues(new Uint32Array(4))).join("-")+"-";
+    for (const [el,key] of uses) {
+      const target=ids.get(key);
+      if (!target || (el.closest("pattern") && target.localName!=="linearGradient")) invalid();
+      el.setAttribute("fill","url(#"+prefix+key+")");
+    }
+    for (const [key,el] of ids) el.id=prefix+key;
+  }
+}
+
 // Standard trial source limit. Check before creating a browser decoder.
 function imageInfo(data:ArrayBuffer) {
   const b = new Uint8Array(data);
@@ -95,13 +161,7 @@ export async function publish(host:HTMLElement, svg:string, images:ArrayBuffer[]
   let other=sum(work,dom,dom);
   ledger.charge(job,sum(other,raw),raw);
   const doc = new DOMParser().parseFromString(svg, "image/svg+xml");
-  if (doc.documentElement.localName !== "svg" || doc.doctype) throw Error("InvalidSVG");
-  for (const el of doc.querySelectorAll("*")) {
-    if (el.namespaceURI !== "http://www.w3.org/2000/svg" || !tags.has(el.localName))
-      throw Error("InvalidSVG");
-    for (const a of Array.from(el.attributes))
-      if (!check(a.name,a.value)) throw Error("InvalidSVG");
-  }
+  validateSvg(doc);
   const candidate = document.importNode(doc.documentElement,true) as unknown as SVGSVGElement;
   await prepareFonts(candidate);
   if (!current()) return;

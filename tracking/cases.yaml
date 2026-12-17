@@ -1857,3 +1857,54 @@ cases:
   history:
   - {from: identified, to: specified, version: charts-2, reason: 再保存資料で再現}
   - {from: specified, to: tested, version: charts-2, reason: 実装試験と資料比較}
+- id: CT-70
+  title: 図形のグラデーションが単色化・透明化
+  target_version: gradients-1
+  status: tested
+  targets: [IN-03, RB-04]
+  fixtures: [T03]
+  resolution:
+    policy: implementation_trial
+    criterion: 線形・放射状・矩形で分岐点の色と透明度を保持し、対角線に白い隙間を作らない
+  verification:
+    lean: {required: false, status: not_required, reason: 描画とSVG検査の実装試験}
+    unit_test: {required: true, status: passed, version: gradients-1, command: cargo test --locked gradient, evidence: [evidence/compat/gradients.md]}
+    integration_test: {required: true, status: passed, version: gradients-1, command: python tools/verify.py gradient_browser, evidence: [evidence/compat/gradients.md, evidence/compat/gradient-after.png]}
+    benchmark: {required: false, status: not_required, reason: 描画互換性の確認}
+  history:
+  - {from: identified, to: specified, version: gradients-1, reason: 合成資料と許可条件を定義}
+  - {from: specified, to: tested, version: gradients-1, reason: 単体検査とChromium表示を確認}
+- id: CT-71
+  title: 背景のグラデーションが消失
+  target_version: gradients-1
+  status: tested
+  targets: [IN-02, IN-03]
+  fixtures: [T03]
+  resolution:
+    policy: implementation_trial
+    criterion: 背景の指定位置の色が異なり、テーマの背景スタイルも解決する
+  verification:
+    lean: {required: false, status: not_required, reason: 描画とSVG検査の実装試験}
+    unit_test: {required: true, status: passed, version: gradients-1, command: cargo test --locked gradient, evidence: [evidence/compat/gradients.md]}
+    integration_test: {required: true, status: passed, version: gradients-1, command: python tools/verify.py gradient_browser, evidence: [evidence/compat/gradients.md, evidence/compat/gradient-after.png]}
+    benchmark: {required: false, status: not_required, reason: 描画互換性の確認}
+  history:
+  - {from: identified, to: specified, version: gradients-1, reason: 合成資料と許可条件を定義}
+  - {from: specified, to: tested, version: gradients-1, reason: 単体検査とChromium表示を確認}
+- id: CT-72
+  title: 内部グラデーション参照が検証で拒否される
+  target_version: gradients-1
+  status: tested
+  targets: [IN-01, IN-04]
+  fixtures: [T03]
+  resolution:
+    policy: implementation_trial
+    criterion: 正しい同一SVG内の塗りだけを許可し、複数表示間でIDを分離する
+  verification:
+    lean: {required: false, status: not_required, reason: 描画とSVG検査の実装試験}
+    unit_test: {required: true, status: passed, version: gradients-1, command: python tools/verify.py gradient_browser, evidence: [evidence/compat/gradients.md]}
+    integration_test: {required: true, status: passed, version: gradients-1, command: python tools/verify.py gradient_browser, evidence: [evidence/compat/gradients.md, evidence/compat/gradient-after.png]}
+    benchmark: {required: false, status: not_required, reason: 描画互換性の確認}
+  history:
+  - {from: identified, to: specified, version: gradients-1, reason: 合成資料と許可条件を定義}
+  - {from: specified, to: tested, version: gradients-1, reason: 単体検査とChromium表示を確認}
