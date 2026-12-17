@@ -2420,14 +2420,14 @@ cases:
   - {from: identified, to: specified, version: visual-1, reason: 合成資料を用いて基準PNGと比較する}
   - {from: specified, to: tested, version: visual-1, reason: 同一画像と差分入りの両方で判定を確認}
 - id: CT-103
-  title: メモリ試験の操作欄の描画差で誤検出
+  title: ブラウザ試験の操作欄の描画差で誤検出
   target_version: visual-2
   status: specified
   targets: [EC-03]
-  fixtures: [T05, T07]
+  fixtures: [T05, T07, T11]
   resolution:
     policy: implementation_trial
-    criterion: 15-budget.png にエラー表示と保持中のスライド全体を含め、操作欄を除外。全画素一致で合格する。
+    criterion: 15-budget.png にエラー表示と保持中のスライド全体を含め、操作欄を除外。全画素一致で合格する。通常のグラフ撮影は操作欄を含めて全画素一致を維持する。
   verification:
     lean: {required: false, status: not_required, reason: 実ブラウザの描画差}
     unit_test: {required: false, status: not_required, reason: ブラウザの撮影範囲のみ変更}
@@ -2435,3 +2435,40 @@ cases:
     benchmark: {required: false, status: not_required, reason: 出力一致の判定}
   history:
   - {from: identified, to: specified, version: visual-2, reason: run39で再現しrun37〜39の操作欄以外の一致を確認}
+  - {from: specified, to: specified, version: visual-2, reason: run 50057471144 で別画面の操作欄にも再発。基準と比較条件を維持して追跡}
+  - {from: specified, to: specified, version: visual-2, reason: run 50059244718の8枚で再発。撮影時にタイルを再描画し2フレーム待機する。全画素基準は維持}
+  - {from: specified, to: specified, version: visual-2, reason: run 50060170006 でロゴ等にも差が増えたため撮影設定の変更を撤回。基準と比較条件は維持}
+- id: CT-104
+  title: 性能劣化の頻度を各回の閾値超過で判定すると継続した遅延を見落とす
+  target_version: perf-1
+  status: tested
+  targets: [PERF-01]
+  fixtures: [T15]
+  resolution:
+    policy: implementation_trial
+    criterion: WASMの中央値が20%超かつ0.30ms超悪化し、32対中24対以上で遅ければ失敗。各対に同じ閾値を適用しない。
+  verification:
+    lean: {required: false, status: not_required, reason: CI上の時系列測定を用いた試行判定}
+    unit_test: {required: true, status: passed, version: perf-1, command: python tests/test_perf.py, evidence: [PERFORMANCE.md]}
+    integration_test: {required: true, status: passed, version: perf-1, command: python tools/verify.py perf --perf-base BASE/dist, evidence: [PERFORMANCE.md]}
+    benchmark: {required: true, status: passed, version: perf-1, command: tests/perf.mjs の通常版と遅延版の計測結果を同一判定関数に入力, evidence: [PERFORMANCE.md]}
+  history:
+  - {from: identified, to: specified, version: perf-1, reason: 判定閾値を各対に同時適用すると3D縦棒が18対のみとなり見落とした}
+  - {from: specified, to: tested, version: perf-1, reason: 通常版2組と遅延版でWASM判定を検証。閾値は試行値}
+- id: CT-105
+  title: Workerと画面で別の時計を引き算した値が負になり集計に失敗する
+  target_version: perf-2
+  status: tested
+  targets: [PERF-01]
+  fixtures: [T15]
+  resolution:
+    policy: implementation_trial
+    criterion: 画面側だけで往復時間を計測。時計間の差が負でも正常な集計は完了し、同一時計の負の所要時間は拒否する。
+  verification:
+    lean: {required: false, status: not_required, reason: ブラウザの実時計に依存する}
+    unit_test: {required: true, status: passed, version: perf-2, command: python tests/test_perf.py, evidence: [tests/test_perf.py, PERFORMANCE.md]}
+    integration_test: {required: true, status: passed, version: perf-2, command: python tools/verify.py build perf --perf-base target/perf-base/dist --perf-browser, evidence: [PERFORMANCE.md]}
+    benchmark: {required: true, status: passed, version: perf-2, command: python tools/verify.py build perf --perf-base target/perf-base/dist --perf-browser, evidence: [PERFORMANCE.md]}
+  history:
+  - {from: identified, to: specified, version: perf-2, reason: run 50058411100 で再現。計測は一時コピー内の同一時計に統一}
+  - {from: specified, to: tested, version: perf-2, reason: run 50059244718 の性能ジョブで全264件の往復時間と集計結果を検証}

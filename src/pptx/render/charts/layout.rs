@@ -2,6 +2,7 @@ use super::*;
 
 impl Chart<'_> {
     pub(super) fn layout(&self, bounds: Box2) -> Result<Layout> {
+        profile_scope!(chart_layout);
         let Box2(x, y, w, h) = bounds;
         let mut size = (w / 34.).min(h / 12.).clamp(3., 18.);
         if self.solid_key {

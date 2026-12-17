@@ -25,3 +25,5 @@ main 475f35f の [run 38](https://github.com/monaka-do/miruplex/actions/runs/500
 ### CT-103　操作欄の描画の揺れ
 
 [run 39](https://github.com/monaka-do/miruplex/actions/runs/50043627379) の 15-budget.png で、操作部の縁にRGB各成分で最大1、計8画素の変化が出た。比較範囲は1280×880の画面上端から760pxまでとし、エラー表示と保持されたスライド全体を含める。スライドが下端を越える場合は撮影前に失敗する。基準はrun 38の画像を同じ範囲で切り出した。run 37・38・39のこの範囲は全画素一致。画素の許容差は変更していない。
+
+[run 50059244718](https://github.com/monaka-do/miruplex/actions/runs/50059244718) の01・03・05〜08・16・17で操作欄の縁だけに最大1階調の差を確認した。8枚とも y=70〜759 は全画素一致。[run 50060170006](https://github.com/monaka-do/miruplex/actions/runs/50060170006) で2本のテストの部分ラスタライズを無効化して描画スレッドを1本に固定し、2フレーム待機した結果、ロゴ等にも差が出た。条件変更を撤回し、基準PNG、比較範囲、許容差を維持した。再発時は実際の差分範囲を確認する。

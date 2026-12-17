@@ -282,6 +282,7 @@ pub(super) fn draw(scene: &mut Scene, root: N, bounds: Box2) -> Result<()> {
 
 impl Chart<'_> {
     fn render(&self, scene: &mut Scene, layout: &Layout) -> Result<()> {
+        profile_scope!(chart_draw);
         let Box2(x, y, w, h) = layout.bounds;
         if let Some(chart) = self.layered {
             scene.approximate = true;
