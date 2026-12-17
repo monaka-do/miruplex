@@ -1,3 +1,4 @@
+import {layoutText,prepareFonts} from "./typography.js";
 import {planImages,prepare,requiredEdge} from "./images.js";
 import {ledger, sum} from "./budget.js";
 const tags = new Set("svg rect ellipse text image line path g".split(" "));
@@ -5,6 +6,7 @@ const numbers = new Set("x y x1 x2 y1 y2 width height cx cy rx ry stroke-width f
 function check(name:string, value:string) {
   if (numbers.has(name)) return /^-?\d+(\.\d+)?$/.test(value) && Number.isFinite(Number(value));
   switch (name) {
+    case "data-run": return value.length<=524288;
     case "xmlns": return value === "http://www.w3.org/2000/svg";
     case "fill": case "stroke": return /^(none|#[a-fA-F0-9]{6})$/.test(value);
     case "viewBox": return /^0 0 [0-9.]+ [0-9.]+$/.test(value);
@@ -67,7 +69,7 @@ export async function publish(host:HTMLElement, svg:string, images:ArrayBuffer[]
   const dom=sum(2*svg.length,512*nodes,4096);
   const resources=images.map(imageInfo);
   const raw=images.reduce((n,img)=>sum(n,img.byteLength),0);
-  const other=sum(work,dom,dom);
+  let other=sum(work,dom,dom);
   ledger.charge(job,sum(other,raw),raw);
   const doc = new DOMParser().parseFromString(svg, "image/svg+xml");
   if (doc.documentElement.localName !== "svg" || doc.doctype) throw Error("InvalidSVG");
@@ -78,6 +80,11 @@ export async function publish(host:HTMLElement, svg:string, images:ArrayBuffer[]
       if (!check(a.name,a.value)) throw Error("InvalidSVG");
   }
   const candidate = document.importNode(doc.documentElement,true) as unknown as SVGSVGElement;
+  await prepareFonts(candidate);
+  if (!current()) return;
+  let layout=0;
+  layoutText(candidate,bytes=>{layout=bytes; ledger.charge(job,sum(other,raw,bytes),raw)});
+  other=sum(other,layout);
   const urls:string[] = [];
   try {
 
@@ -135,7 +142,7 @@ export async function publish(host:HTMLElement, svg:string, images:ArrayBuffer[]
     if (reduced) host.dataset.reduced="1";
     else delete host.dataset.reduced;
     const previous=displays.get(host);
-    const retained=sum(dom,retainedImages);
+    const retained=sum(dom,layout,retainedImages);
     ledger.charge(job,retained,retainedImages);
     displays.set(host,{urls,owner:ledger.commit(job,retained)});
     if (previous) {

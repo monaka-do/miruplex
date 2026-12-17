@@ -69,8 +69,8 @@ struct Scene {
     items: Vec<Item>,
     colors: BTreeMap<String, String>,
     approximate: bool,
-    runs:BTreeMap<usize,String>,
-    run_bytes:usize,
+    runs: BTreeMap<usize, String>,
+    run_bytes: usize,
 }
 fn hex(v: &str) -> Option<String> {
     (v.len() == 6 && v.bytes().all(|b| b.is_ascii_hexdigit())).then(|| format!("#{v}"))
@@ -107,7 +107,7 @@ impl Scene {
     }
     fn svg(self, w: f64, h: f64) -> Result<String> {
         let mut s = format!("<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 {w} {h}\">");
-        for (index,i) in self.items.into_iter().enumerate() {
+        for (index, i) in self.items.into_iter().enumerate() {
             match i {
             Item::Rect(Box2(x,y,w,h),c,l,r)=>write!(s,"<rect x='{x}' y='{y}' width='{w}' height='{h}' rx='{r}' fill='{c}' stroke='{l}'/>"),
             Item::Oval(Box2(x,y,w,h),c,l)=>write!(s,"<ellipse cx='{}' cy='{}' rx='{}' ry='{}' fill='{c}' stroke='{l}'/>",x+w/2.,y+h/2.,w/2.,h/2.),
@@ -171,60 +171,174 @@ impl Scene {
                 .flatten()
                 .filter_map(|n| child(*n, "defRPr"))
                 .collect::<Vec<_>>();
-            let align=levels.iter().flatten().find_map(|p|p.attribute("algn")).unwrap_or("");
-            let right=number(props,"rIns").unwrap_or(9.6);
-            let scale=child(props,"normAutofit").and_then(|v|attr(v,"fontScale").parse::<u32>().ok()).unwrap_or(100000).clamp(1000,100000) as f64/100000.;
-            let line_id=self.items.len();
-            let mut line=line_id;
-            let mut height:f64=0.;
-            let spacing=|tag:&str|levels.iter().flatten().find_map(|n|child(child(*n,tag)?,"spcPts")?.attribute("val")?.parse::<u32>().ok()).unwrap_or(0).min(158400) as f64/75.;
-            top+=spacing("spcBef");
+            let align = levels
+                .iter()
+                .flatten()
+                .find_map(|p| p.attribute("algn"))
+                .unwrap_or("");
+            let right = number(props, "rIns").unwrap_or(9.6);
+            let scale = child(props, "normAutofit")
+                .and_then(|v| attr(v, "fontScale").parse::<u32>().ok())
+                .unwrap_or(100000)
+                .clamp(1000, 100000) as f64
+                / 100000.;
+            let mut line = self.items.len();
+            let mut height: f64 = 0.;
+            let spacing = |tag: &str| {
+                levels
+                    .iter()
+                    .flatten()
+                    .find_map(|n| {
+                        child(child(*n, tag)?, "spcPts")?
+                            .attribute("val")?
+                            .parse::<u32>()
+                            .ok()
+                    })
+                    .unwrap_or(0)
+                    .min(158400) as f64
+                    / 75.
+            };
+            top += spacing("spcBef");
             for r in p.children().filter(|n| n.is_element()) {
                 if r.has_tag_name("br") {
-                    top+=if height>0.{height}else{default}*1.2;
-                    height=0.;
-                    line=self.items.len();
+                    for item in &mut self.items[line..] {
+                        if let Item::Label(_, baseline, ..) = item {
+                            *baseline += height * 1.03;
+                        }
+                    }
+                    top += (if height > 0. { height } else { default }) * 1.2;
+                    height = 0.;
+                    line = self.items.len();
                     continue;
                 }
-                let equation=r.has_tag_name("m") || r.has_tag_name("oMath");
-                let t=if equation {"∑"}else if let Some(t)=child(r,"t").and_then(|n|n.text()){t}else{continue};
-                let direct=if equation{r.descendants().find(|v|v.has_tag_name("rPr")&&v.has_attribute("sz"))}else{child(r,"rPr")};
-                let styles=direct.into_iter().chain(defaults.iter().copied()).collect::<Vec<_>>();
-                let prop=|key:&str|styles.iter().find_map(|v|v.attribute(key)).unwrap_or("");
-                let size=prop("sz").parse::<u32>().map(|n|n as f64/75.).unwrap_or(default)*scale;
-                if !(0.1..=6000.).contains(&size)||t.len()>262144{return Err(LIMIT)}
-                let color=styles.iter().find(|v|child(**v,"solidFill").is_some()||child(**v,"noFill").is_some())
-                    .map(|n|if child(*n,"noFill").is_some(){"none".into()}else{self.color(*n,"#000000")}).unwrap_or_else(||self.colors.get("dk1").cloned().unwrap_or_else(||"#000000".into()));
-                height=height.max(size);
-                let mut data=self.run_style(&styles);
-                data["line"]=json!(line);
-                data["box"]=json!(begin);
-                data["width"]=json!((w-left-right).max(0.));
-                data["align"]=json!(match align{"ctr"=>0.5,"r"=>1.,_=>0.});
-                data["wrap"]=json!(attr(props,"wrap")!="none");
-                data["vertical"]=json!(match attr(props,"vert"){"eaVert"=>1,"vert"=>2,"vert270"=>3,"wordArtVert"=>4,_=>0});
-                data["height"]=json!(h);
-                if equation{
-                    if r.descendants().take(513).count()>512 || r.range().len()>32768{return Err(LIMIT)}
-                    data["math"]=math::convert(r,0)?;
-                    data["block"]=json!(child(r,"oMathPara").is_some());
-                    self.approximate=true;
+                let equation = r.has_tag_name("m") || r.has_tag_name("oMath");
+                let t = if equation {
+                    "∑"
+                } else if let Some(t) = child(r, "t").and_then(|n| n.text()) {
+                    t
+                } else {
+                    continue;
+                };
+                let direct = if equation {
+                    r.descendants()
+                        .find(|v| v.has_tag_name("rPr") && v.has_attribute("sz"))
+                } else {
+                    child(r, "rPr")
+                };
+                let styles = direct
+                    .into_iter()
+                    .chain(defaults.iter().copied())
+                    .collect::<Vec<_>>();
+                let prop = |key: &str| styles.iter().find_map(|v| v.attribute(key)).unwrap_or("");
+                let size = prop("sz")
+                    .parse::<u32>()
+                    .map(|n| n as f64 / 75.)
+                    .unwrap_or(default)
+                    * scale;
+                if !(0.1..=6000.).contains(&size) || t.len() > 262144 {
+                    return Err(LIMIT);
                 }
-                let encoded=data.to_string().replace('&',"&amp;").replace('<',"&lt;").replace('\'',"&apos;");
-                self.run_bytes+=encoded.len();
-                if self.run_bytes>8<<20{return Err(LIMIT)}
-                self.runs.insert(self.items.len(),format!(" data-run='{encoded}'"));
-                self.push(Item::Label(x+left,top,size,color,t.into(),matches!(prop("b"),"1"|"true")))?;
+                let color = styles
+                    .iter()
+                    .find(|v| child(**v, "solidFill").is_some() || child(**v, "noFill").is_some())
+                    .map(|n| {
+                        if child(*n, "noFill").is_some() {
+                            "none".into()
+                        } else {
+                            self.color(*n, "#000000")
+                        }
+                    })
+                    .unwrap_or_else(|| {
+                        self.colors
+                            .get("dk1")
+                            .cloned()
+                            .unwrap_or_else(|| "#000000".into())
+                    });
+                height = height.max(size);
+                let mut data = self.run_style(&styles);
+                data["line"] = json!(line);
+                data["box"] = json!(begin);
+                data["width"] = json!((w - left - right).max(0.));
+                data["align"] = json!(match align {
+                    "ctr" => 0.5,
+                    "r" => 1.,
+                    _ => 0.,
+                });
+                data["wrap"] = json!(attr(props, "wrap") != "none");
+                data["vertical"] = json!(match attr(props, "vert") {
+                    "eaVert" => 1,
+                    "vert" => 2,
+                    "vert270" => 3,
+                    "wordArtVert" => 4,
+                    _ => 0,
+                });
+                data["height"] = json!((h
+                    - number(props, "tIns").unwrap_or(4.8)
+                    - number(props, "bIns").unwrap_or(4.8))
+                .max(0.));
+                data["columns"] = json!(attr(props, "numCol")
+                    .parse::<usize>()
+                    .unwrap_or(1)
+                    .clamp(1, 16));
+                data["gap"] = json!(number(props, "spcCol").unwrap_or(0.).max(0.));
+                data["reduction"] = json!(
+                    child(props, "normAutofit")
+                        .and_then(|v| attr(v, "lnSpcReduction").parse::<u32>().ok())
+                        .unwrap_or(0)
+                        .min(20000) as f64
+                        / 100000.
+                );
+                if equation {
+                    if r.descendants().take(513).count() > 512
+                        || r.range().len() > 32768
+                        || r.descendants().any(|v| {
+                            v.attributes()
+                                .any(|a| a.name() == "val" && a.value().len() > 80)
+                        })
+                    {
+                        return Err(LIMIT);
+                    }
+                    data["math"] = math::convert(r, 0)?;
+                    data["block"] = json!(child(r, "oMathPara").is_some());
+                    self.approximate = true;
+                }
+                let encoded = data
+                    .to_string()
+                    .replace('&', "&amp;")
+                    .replace('<', "&lt;")
+                    .replace('\'', "&apos;");
+                self.run_bytes += encoded.len();
+                if self.run_bytes > 8 << 20 {
+                    return Err(LIMIT);
+                }
+                self.runs
+                    .insert(self.items.len(), format!(" data-run='{encoded}'"));
+                self.push(Item::Label(
+                    x + left,
+                    top,
+                    size,
+                    color,
+                    t.into(),
+                    matches!(prop("b"), "1" | "true"),
+                ))?;
             }
-            if height==0.{height=default*scale;}
-            let reduction=child(props,"normAutofit").and_then(|v|attr(v,"lnSpcReduction").parse::<u32>().ok()).unwrap_or(0).min(20000) as f64/100000.;
-            let advance=height*1.2*(1.-reduction);
-            for item in &mut self.items[line_id..]{
-                if let Item::Label(_,baseline,z,..)=item{*baseline+=if *baseline==top{height*1.03}else{*z};}
+            if height == 0. {
+                height = default * scale;
             }
-            top+=advance+spacing("spcAft");
+            let reduction = child(props, "normAutofit")
+                .and_then(|v| attr(v, "lnSpcReduction").parse::<u32>().ok())
+                .unwrap_or(0)
+                .min(20000) as f64
+                / 100000.;
+            let advance = height * 1.2 * (1. - reduction);
+            for item in &mut self.items[line..] {
+                if let Item::Label(_, baseline, ..) = item {
+                    *baseline += height * 1.03;
+                }
+            }
+            top += advance + spacing("spcAft");
         }
-        let dy = (h - number(props,"bIns").unwrap_or(4.8) - (top - y)).max(0.)
+        let dy = (h - number(props, "bIns").unwrap_or(4.8) - (top - y)).max(0.)
             * match attr(props, "anchor") {
                 "ctr" => 0.5,
                 "b" => 1.,
@@ -382,9 +496,16 @@ impl Renderer<'_> {
                 }
                 continue;
             }
-            if tag=="AlternateContent"{
-                let choice=n.children().find(|v|v.has_tag_name("Choice") && attr(*v,"Requires")=="a14" && find(*v,"oMath").is_some()).ok_or(BAD)?;
-                self.tree(choice,refs,parents,background,depth+1)?;
+            if tag == "AlternateContent" {
+                let choice = n
+                    .children()
+                    .find(|v| {
+                        v.has_tag_name("Choice")
+                            && attr(*v, "Requires") == "a14"
+                            && find(*v, "oMath").is_some()
+                    })
+                    .ok_or(BAD)?;
+                self.tree(choice, refs, parents, background, depth + 1)?;
                 continue;
             }
             if !matches!(tag, "sp" | "pic" | "graphicFrame" | "cxnSp") {
