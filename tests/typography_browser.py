@@ -54,12 +54,20 @@ with sync_playwright() as pw:
     expect(root.locator('text[stroke="#C00000"]')).to_have_count(1)
     assert abs(float(root.locator('text[stroke]').get_attribute('stroke-width')) - 4/3) < .001
     expect(root.locator("path")).to_have_count(4)
-    assert root.evaluate("""e=>{
+    metrics = root.evaluate("""e=>{
       const t=[...e.querySelectorAll('text')], a=t.find(x=>x.textContent==='WWW'), b=t.find(x=>x.textContent==='iii');
-      return Math.abs(+b.getAttribute('x')-a.getAttribute('x')-a.getComputedTextLength())<1 &&
-        !!e.querySelector('path[stroke-dasharray]') && !!e.querySelector('path[d*="q"]') &&
-        [...document.fonts].filter(f=>f.status==='loaded' && f.family.startsWith('Miruplex')).length===2
+      return {
+        delta: Math.abs(+b.getAttribute('x')-a.getAttribute('x')-a.getComputedTextLength()),
+        dotted: !!e.querySelector('path[stroke-dasharray]'),
+        wave: !!e.querySelector('path[d*="q"]'),
+        fonts: [...document.fonts].map(f=>[f.family.replaceAll('"',''),f.status])
+      }
     }""")
+    print("run metrics", metrics)
+    assert metrics["delta"] < 1, metrics
+    assert metrics["dotted"] and metrics["wave"], metrics
+    for name in ("Miruplex Math", "Miruplex Emoji"):
+        assert [name, "loaded"] in metrics["fonts"], metrics
     out = Path(__file__).resolve().parents[1]/"evidence/screenshots"
     out.mkdir(exist_ok=True, parents=True)
     root.locator("svg").screenshot(path=out/"restore.png")
