@@ -6,8 +6,8 @@ GitHub Actions の Miruplex CI で `python tools/verify.py all` を実行する�
 
 - PR ではビルド、試験と成果物の保存まで。Cloudflare の資格情報を使用しない。
 - main への push または main の手動実行で preview・lean・tla の全ジョブ成功後に同じ実行の公開用成果物を配信する。GitHub Actions の cf 環境に置く secrets は CLOUDFLARE_ACCOUNT_ID と CLOUDFLARE_API_TOKEN（対象アカウントの Cloudflare Pages 編集権限）。
-- 初回はプロジェクト miruplex-demo-monaka-do が存在しない場合に限り Direct Upload で作成。既に同名のプロジェクトがある場合はマージ前に用途を確認する。DNS変更権限は使用しない。
-- 初回公開後、Cloudflare Pages の当該プロジェクトの Custom domains から miruplex.kikd.dev を追加し、表示されるDNS変更を確認する。既存の同名レコードがある場合は上書きしない。ルートの kikd.dev は変更しない。
+- 配信先は既存の Direct Upload プロジェクト miruplex-demo。自動割り当てのホスト名は miruplex-demo-monaka-do.pages.dev。プロジェクト名とホスト名は異なる。
+- main と miruplex.kikd.dev の紐付けが確認できない場合は公開を中止。プロジェクトの自動作成とDNS変更は行わない。公開後に独自ドメインでWASM・view.js・typography.jsのバイト一致を確認する。
 - 公開後は HTTPS、WASMのContent-Type、CSP、サンプルの切替、手元ファイルの再表示を確認する。問題時は Pages の Deployments で以前の成功版へ戻し、変更を取り消すPRを作る。
 
 ## 実機能のローカル検証
