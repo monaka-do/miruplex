@@ -53,7 +53,7 @@ impl View {
             }
             explode = setting(child(chart, "ser"), "explosion", 0., 0., 100.)? / 100.;
         } else {
-            if yaw >= 90. && yaw <= 270. || pitch.abs() >= 90. {
+            if (90. ..=270.).contains(&yaw) || pitch.abs() >= 90. {
                 return Err(BAD);
             }
             if chart.has_tag_name("bar3DChart") {
@@ -322,167 +322,6 @@ fn shade(color: &str, amount: f64) -> Result<String> {
         channel(8),
         channel(0)
     ))
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    fn view(yaw: f64) -> View {
-        View {
-            pitch: 35f64.to_radians(),
-            yaw: yaw.to_radians(),
-            depth: 1.,
-            right: true,
-            perspective: 0.,
-            explode: 0.,
-        }
-    }
-
-    #[test]
-    fn ct91_projection_respects_view_and_fits_extreme_depth() {
-        let mut camera = view(20.);
-        let ortho = camera.camera(Box2(0., 0., 400., 210.), 0.75, 0.35);
-        assert_eq!(ortho(0., 0., 0.).1, ortho(1., 0., 0.).1);
-        camera.right = false;
-        camera.perspective = 0.125;
-        let skew = camera.camera(Box2(0., 0., 400., 210.), 0.75, 0.35);
-        assert!(skew(1., 0., 0.).1 > skew(0., 0., 0.).1);
-        assert!(skew(1., 0., 0.).0 - skew(0., 0., 0.).0 > skew(1., 0., 1.).0 - skew(0., 0., 1.).0);
-        camera.perspective = 1.;
-        let extreme = camera.camera(Box2(0., 0., 400., 210.), 20., 0.35);
-        for i in 0..8 {
-            let (x, y) = extreme((i & 1) as f64, ((i >> 1) & 1) as f64, ((i >> 2) & 1) as f64);
-            assert!((-0.001..400.001).contains(&x) && (-0.001..210.001).contains(&y));
-        }
-    }
-    #[test]
-    fn ct92_interpolate_both_band_edges() {
-        let triangle = [(0., -10., 0.), (1., 30., 0.), (0., -10., 1.)];
-        let band = clip(&clip(&triangle, 0., true), 20., false);
-        assert_eq!(band.len(), 4);
-        for (u, value, _) in band {
-            assert!((value == 0. && u == 0.25) || (value == 20. && u == 0.75));
-        }
-    }
-    #[test]
-    fn ct93_perspective_pie_keeps_category_labels() {
-        let mut scene = Scene::default();
-        let mut camera = view(0.);
-        camera.right = false;
-        camera.perspective = 0.125;
-        camera.explode = 0.25;
-        camera
-            .pie(
-                &mut scene,
-                Box2(0., 0., 500., 250.),
-                &[40., 60.],
-                &["A".into(), "B".into()],
-                &["#447799".into(), "#334466".into()],
-                14.,
-                (false, false),
-            )
-            .unwrap();
-        let keys = scene
-            .items
-            .iter()
-            .filter_map(|v| {
-                if let Item::Label(_, _, _, _, s, _) = v {
-                    Some(s.as_str())
-                } else {
-                    None
-                }
-            })
-            .collect::<Vec<_>>();
-        assert_eq!(keys, ["A", "B"]);
-        assert!(scene.items.iter().any(|v| matches!(v, Item::Drawing(..))));
-    }
-    #[test]
-    fn ct42_both_amount_and_share() {
-        assert_eq!(pie_value(86., 200., true, true), "86（43%）");
-        assert_eq!(pie_value(86., 200., false, true), "43%");
-        assert_eq!(pie_value(86., 200., true, false), "86");
-    }
-
-    #[test]
-    fn wrapped_front_half_and_single_slice() {
-        let mut scene = Scene::default();
-        let plot = Box2(0., 0., 800., 420.);
-        // Start at 45 degrees. A full pie crosses the front boundary twice.
-        view(135.)
-            .pie(
-                &mut scene,
-                plot,
-                &[5., 0.],
-                &["one".into(), "two".into()],
-                &["#ff0000".into(), "#0000ff".into()],
-                18.,
-                (true, true),
-            )
-            .unwrap();
-        assert_eq!(
-            scene
-                .items
-                .iter()
-                .filter(|i| matches!(i, Item::Path(..)))
-                .count(),
-            2
-        );
-        assert_eq!(
-            scene
-                .items
-                .iter()
-                .filter(|i| matches!(i, Item::Oval(..)))
-                .count(),
-            1
-        );
-        assert!(matches!(scene.items.last(), Some(Item::Oval(..))));
-    }
-
-    #[test]
-    fn sort_faces_and_preserve_the_front_measurement() {
-        let plot = Box2(0., 0., 800., 420.);
-        for yaw in [20., 340.] {
-            let mut scene = Scene::default();
-            let mut camera = view(yaw);
-            camera.perspective = 0.5;
-            camera
-                .bars(
-                    &mut scene,
-                    plot,
-                    false,
-                    vec![
-                        (Box2(200., 50., 100., 300.), "#ff0000".into()),
-                        (Box2(300., 100., 100., 250.), "#0033ee".into()),
-                    ],
-                )
-                .unwrap();
-            assert_eq!(scene.items.len(), 6);
-            let expected = if yaw == 20. { 200. } else { 300. };
-            assert!(
-                matches!(scene.items.last(),Some(Item::Rect(Box2(x,y,_,h),..)) if *x==expected && y+h==350.)
-            );
-        }
-    }
-
-    #[test]
-    fn incomplete_depth_series_and_missing_values_fail() {
-        for body in [
-            "<ser/><ser/>",
-            "<ser><val/></ser><shape val='pyramid'/>",
-            "<ser><val/></ser><grouping val='percentStacked'/>",
-            "<shape val='cylinder'/>",
-            "<grouping val='stacked'/>",
-        ] {
-            let xml = format!("<chart><bar3DChart><barDir val='col'/>{body}</bar3DChart></chart>");
-            let doc = parse(&xml).unwrap();
-            let root = doc.root_element();
-            assert!(matches!(
-                View::read(root, child(root, "bar3DChart").unwrap()),
-                Err(BAD)
-            ));
-        }
-    }
 }
 
 // Project the two faces of each wedge separately. The front rim is closer
@@ -814,7 +653,7 @@ impl View {
             .parent()
             .and_then(|p| child(p, "serAx"))
             .is_some_and(|a| !enabled(a, "delete"));
-        for j in 0..entries {
+        for (j, _) in palette.iter().enumerate() {
             let cy = y + h * 0.46 + (j as f64 - (entries - 1) as f64 / 2.) * font * 1.75;
             let (text, color) = if surface {
                 let k = entries - 1 - j;
@@ -1080,5 +919,166 @@ impl View {
         }
 
         Ok(())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn view(yaw: f64) -> View {
+        View {
+            pitch: 35f64.to_radians(),
+            yaw: yaw.to_radians(),
+            depth: 1.,
+            right: true,
+            perspective: 0.,
+            explode: 0.,
+        }
+    }
+
+    #[test]
+    fn ct91_projection_respects_view_and_fits_extreme_depth() {
+        let mut camera = view(20.);
+        let ortho = camera.camera(Box2(0., 0., 400., 210.), 0.75, 0.35);
+        assert_eq!(ortho(0., 0., 0.).1, ortho(1., 0., 0.).1);
+        camera.right = false;
+        camera.perspective = 0.125;
+        let skew = camera.camera(Box2(0., 0., 400., 210.), 0.75, 0.35);
+        assert!(skew(1., 0., 0.).1 > skew(0., 0., 0.).1);
+        assert!(skew(1., 0., 0.).0 - skew(0., 0., 0.).0 > skew(1., 0., 1.).0 - skew(0., 0., 1.).0);
+        camera.perspective = 1.;
+        let extreme = camera.camera(Box2(0., 0., 400., 210.), 20., 0.35);
+        for i in 0..8 {
+            let (x, y) = extreme((i & 1) as f64, ((i >> 1) & 1) as f64, ((i >> 2) & 1) as f64);
+            assert!((-0.001..400.001).contains(&x) && (-0.001..210.001).contains(&y));
+        }
+    }
+    #[test]
+    fn ct92_interpolate_both_band_edges() {
+        let triangle = [(0., -10., 0.), (1., 30., 0.), (0., -10., 1.)];
+        let band = clip(&clip(&triangle, 0., true), 20., false);
+        assert_eq!(band.len(), 4);
+        for (u, value, _) in band {
+            assert!((value == 0. && u == 0.25) || (value == 20. && u == 0.75));
+        }
+    }
+    #[test]
+    fn ct93_perspective_pie_keeps_category_labels() {
+        let mut scene = Scene::default();
+        let mut camera = view(0.);
+        camera.right = false;
+        camera.perspective = 0.125;
+        camera.explode = 0.25;
+        camera
+            .pie(
+                &mut scene,
+                Box2(0., 0., 500., 250.),
+                &[40., 60.],
+                &["A".into(), "B".into()],
+                &["#447799".into(), "#334466".into()],
+                14.,
+                (false, false),
+            )
+            .unwrap();
+        let keys = scene
+            .items
+            .iter()
+            .filter_map(|v| {
+                if let Item::Label(_, _, _, _, s, _) = v {
+                    Some(s.as_str())
+                } else {
+                    None
+                }
+            })
+            .collect::<Vec<_>>();
+        assert_eq!(keys, ["A", "B"]);
+        assert!(scene.items.iter().any(|v| matches!(v, Item::Drawing(..))));
+    }
+    #[test]
+    fn ct42_both_amount_and_share() {
+        assert_eq!(pie_value(86., 200., true, true), "86（43%）");
+        assert_eq!(pie_value(86., 200., false, true), "43%");
+        assert_eq!(pie_value(86., 200., true, false), "86");
+    }
+
+    #[test]
+    fn wrapped_front_half_and_single_slice() {
+        let mut scene = Scene::default();
+        let plot = Box2(0., 0., 800., 420.);
+        // Start at 45 degrees. A full pie crosses the front boundary twice.
+        view(135.)
+            .pie(
+                &mut scene,
+                plot,
+                &[5., 0.],
+                &["one".into(), "two".into()],
+                &["#ff0000".into(), "#0000ff".into()],
+                18.,
+                (true, true),
+            )
+            .unwrap();
+        assert_eq!(
+            scene
+                .items
+                .iter()
+                .filter(|i| matches!(i, Item::Path(..)))
+                .count(),
+            2
+        );
+        assert_eq!(
+            scene
+                .items
+                .iter()
+                .filter(|i| matches!(i, Item::Oval(..)))
+                .count(),
+            1
+        );
+        assert!(matches!(scene.items.last(), Some(Item::Oval(..))));
+    }
+
+    #[test]
+    fn sort_faces_and_preserve_the_front_measurement() {
+        let plot = Box2(0., 0., 800., 420.);
+        for yaw in [20., 340.] {
+            let mut scene = Scene::default();
+            let mut camera = view(yaw);
+            camera.perspective = 0.5;
+            camera
+                .bars(
+                    &mut scene,
+                    plot,
+                    false,
+                    vec![
+                        (Box2(200., 50., 100., 300.), "#ff0000".into()),
+                        (Box2(300., 100., 100., 250.), "#0033ee".into()),
+                    ],
+                )
+                .unwrap();
+            assert_eq!(scene.items.len(), 6);
+            let expected = if yaw == 20. { 200. } else { 300. };
+            assert!(
+                matches!(scene.items.last(),Some(Item::Rect(Box2(x,y,_,h),..)) if *x==expected && y+h==350.)
+            );
+        }
+    }
+
+    #[test]
+    fn incomplete_depth_series_and_missing_values_fail() {
+        for body in [
+            "<ser/><ser/>",
+            "<ser><val/></ser><shape val='pyramid'/>",
+            "<ser><val/></ser><grouping val='percentStacked'/>",
+            "<shape val='cylinder'/>",
+            "<grouping val='stacked'/>",
+        ] {
+            let xml = format!("<chart><bar3DChart><barDir val='col'/>{body}</bar3DChart></chart>");
+            let doc = parse(&xml).unwrap();
+            let root = doc.root_element();
+            assert!(matches!(
+                View::read(root, child(root, "bar3DChart").unwrap()),
+                Err(BAD)
+            ));
+        }
     }
 }

@@ -5,7 +5,7 @@ pub(crate) fn is_chart(n: N) -> bool {
     n.has_tag_name((NS, "chart"))
 }
 
-fn level<'a>(n: N<'a>) -> Result<Vec<Option<&'a str>>> {
+fn level(n: N<'_>) -> Result<Vec<Option<&str>>> {
     let count = attr(n, "ptCount").parse::<usize>().map_err(|_| BROKEN)?;
     if count == 0 || count > 4096 {
         return Err(LIMIT);
@@ -622,59 +622,6 @@ fn boxes<'a>(
     }
     Ok(())
 }
-#[cfg(test)]
-mod tests {
-    use super::*;
-    #[test]
-    fn ct89_rectangles_partition_parent_by_weight() {
-        let weights = [6., 5., 4., 4., 3., 1.];
-        let cells = tiles(Box2(7., 11., 460., 200.), &weights);
-        assert_eq!(cells.len(), weights.len());
-        for (i, &Box2(x, y, w, h)) in cells.iter().enumerate() {
-            assert!((w * h - 4000. * weights[i]).abs() < 1e-8);
-            assert!(x >= 7. && y >= 11. && x + w <= 467.000001 && y + h <= 211.000001);
-            for &Box2(a, b, c, d) in &cells[..i] {
-                assert!(
-                    x + w <= a + 1e-8
-                        || a + c <= x + 1e-8
-                        || y + h <= b + 1e-8
-                        || b + d <= y + 1e-8
-                );
-            }
-        }
-    }
-    #[test]
-    fn ct63_bins_and_quartiles() {
-        let (_, _, counts) = histogram(&[12., 10., 11., 13., 15.]).unwrap();
-        assert_eq!(counts, [4., 1.]);
-        assert!(histogram(&[3., 3.]).is_err());
-        assert_eq!(
-            quartiles(&[1., 2., 3., 4., 7.], false).unwrap(),
-            [1.5, 3., 5.5]
-        );
-        assert_eq!(
-            quartiles(&[1., 2., 3., 4., 7.], true).unwrap(),
-            [2., 3., 4.]
-        );
-    }
-    #[test]
-    fn ct63_read_actual_chart_data() {
-        let render = |extra: &str, idx: &str| {
-            let xml=format!("<chartSpace xmlns='{NS}'><data id='0'><numDim type='val'><lvl ptCount='2'><pt idx='0'>2</pt><pt idx='{idx}'>-1</pt></lvl></numDim></data><series layoutId='waterfall'><dataId val='0'/></series>{extra}</chartSpace>");
-            let d = parse(&xml).unwrap();
-            let mut scene = Scene::default();
-            draw(&mut scene, d.root_element(), Box2(0., 0., 450., 360.))?;
-            Ok::<_, &'static str>(scene)
-        };
-        let out = render("", "1").unwrap();
-        assert!(out
-            .items
-            .iter()
-            .any(|v| matches!(v,Item::Rect(_,color,..) if color=="#cf5147")));
-        assert!(render("", "0").is_err());
-        assert!(render("<series layoutId='regionMap'/>", "1").is_err());
-    }
-}
 
 fn pareto_plot(
     scene: &mut Scene,
@@ -751,4 +698,57 @@ fn pareto_plot(
         prev = Some((center, t));
     }
     Ok(())
+}
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn ct89_rectangles_partition_parent_by_weight() {
+        let weights = [6., 5., 4., 4., 3., 1.];
+        let cells = tiles(Box2(7., 11., 460., 200.), &weights);
+        assert_eq!(cells.len(), weights.len());
+        for (i, &Box2(x, y, w, h)) in cells.iter().enumerate() {
+            assert!((w * h - 4000. * weights[i]).abs() < 1e-8);
+            assert!(x >= 7. && y >= 11. && x + w <= 467.000001 && y + h <= 211.000001);
+            for &Box2(a, b, c, d) in &cells[..i] {
+                assert!(
+                    x + w <= a + 1e-8
+                        || a + c <= x + 1e-8
+                        || y + h <= b + 1e-8
+                        || b + d <= y + 1e-8
+                );
+            }
+        }
+    }
+    #[test]
+    fn ct63_bins_and_quartiles() {
+        let (_, _, counts) = histogram(&[12., 10., 11., 13., 15.]).unwrap();
+        assert_eq!(counts, [4., 1.]);
+        assert!(histogram(&[3., 3.]).is_err());
+        assert_eq!(
+            quartiles(&[1., 2., 3., 4., 7.], false).unwrap(),
+            [1.5, 3., 5.5]
+        );
+        assert_eq!(
+            quartiles(&[1., 2., 3., 4., 7.], true).unwrap(),
+            [2., 3., 4.]
+        );
+    }
+    #[test]
+    fn ct63_read_actual_chart_data() {
+        let render = |extra: &str, idx: &str| {
+            let xml=format!("<chartSpace xmlns='{NS}'><data id='0'><numDim type='val'><lvl ptCount='2'><pt idx='0'>2</pt><pt idx='{idx}'>-1</pt></lvl></numDim></data><series layoutId='waterfall'><dataId val='0'/></series>{extra}</chartSpace>");
+            let d = parse(&xml).unwrap();
+            let mut scene = Scene::default();
+            draw(&mut scene, d.root_element(), Box2(0., 0., 450., 360.))?;
+            Ok::<_, &'static str>(scene)
+        };
+        let out = render("", "1").unwrap();
+        assert!(out
+            .items
+            .iter()
+            .any(|v| matches!(v,Item::Rect(_,color,..) if color=="#cf5147")));
+        assert!(render("", "0").is_err());
+        assert!(render("<series layoutId='regionMap'/>", "1").is_err());
+    }
 }

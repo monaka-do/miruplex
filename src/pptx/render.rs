@@ -426,7 +426,7 @@ impl Scene {
                     .parse::<usize>()
                     .unwrap_or(1)
                     .clamp(1, 16));
-                if attr(props, "numCol") != "" {
+                if !attr(props, "numCol").is_empty() {
                     data["rtlColumns"] = json!(matches!(attr(props, "rtlCol"), "1" | "true"));
                     data["hanging"] = json!(levels
                         .iter()
@@ -659,7 +659,7 @@ fn validate_diagram(model: N, tree: N) -> Result<()> {
 
 // Only a single static picture for a known single ink or zoom object.
 // Never substitute a generic compatibility shape for chart content.
-fn preview_picture<'a>(n: N<'a>) -> Option<N<'a>> {
+fn preview_picture(n: N<'_>) -> Option<N<'_>> {
     let ch = child(n, "Choice")?;
     let source = ch.first_element_child()?;
     if source.next_sibling_element().is_some() {
@@ -668,15 +668,9 @@ fn preview_picture<'a>(n: N<'a>) -> Option<N<'a>> {
     let uri = ch.lookup_namespace_uri(Some(attr(ch, "Requires")))?;
     match uri {
         "http://schemas.microsoft.com/office/powerpoint/2010/main"
-            if source.has_tag_name("contentPart") =>
-        {
-            ()
-        }
+            if source.has_tag_name("contentPart") => {}
         "http://schemas.microsoft.com/office/powerpoint/2016/slidezoom"
-            if source.has_tag_name("graphicFrame") && find(source, "sldZm").is_some() =>
-        {
-            ()
-        }
+            if source.has_tag_name("graphicFrame") && find(source, "sldZm").is_some() => {}
         _ => return None,
     }
     let fallback = child(n, "Fallback")?;
@@ -1020,7 +1014,7 @@ impl Renderer<'_> {
                 }
                 if matches!(geom, "ellipse" | "roundRect" | "rect")
                     && pen != 1.
-                    && !ln.is_some_and(|l| attr(l, "cmpd") == "dbl")
+                    && ln.is_none_or(|l| attr(l, "cmpd") != "dbl")
                 {
                     self.scene
                         .extra(start_shape, format!(" stroke-width='{pen}'"));
@@ -1315,12 +1309,11 @@ mod regression {
     #[test]
     fn ct37_only_pair_lengths_must_match() {
         let points = |n: usize| {
-            format!(
-                "<ptCount val='{n}'/>{}",
-                (0..n)
-                    .map(|i| format!("<pt idx='{i}'><v>{i}</v></pt>"))
-                    .collect::<String>()
-            )
+            let mut text = format!("<ptCount val='{n}'/>");
+            for i in 0..n {
+                write!(text, "<pt idx='{i}'><v>{i}</v></pt>").unwrap();
+            }
+            text
         };
         let series = |x, y| {
             format!(

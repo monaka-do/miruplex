@@ -1319,9 +1319,7 @@ pub(super) fn draw(scene: &mut Scene, root: N, Box2(x, y, w, h): Box2) -> Result
             if custom.map_or(*show, |p| p.0) {
                 let v = if stacked { amounts[j][i] } else { v };
                 let font = size * 0.86;
-                let label_y = if v < 0. && z + font * 1.4 < t + ph {
-                    z + font * 1.4
-                } else if z < t + font {
+                let label_y = if (v < 0. && z + font * 1.4 < t + ph) || z < t + font {
                     z + font * 1.4
                 } else {
                     z - font * 0.42
