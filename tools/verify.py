@@ -63,16 +63,20 @@ def failure_excerpt(log):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("suites", nargs="*", metavar="SUITE",
-                        help="all (default), spec, rust, build, node, browser or a browser test name")
+                        help="all (default), spec, rust, build, node, browser, visual or a browser test name")
     args = parser.parse_args()
     names = set(args.suites or ["all"])
-    unknown = names.difference(SUITES, BROWSER, {"browser", "all"})
+    unknown = names.difference(SUITES, BROWSER, {"browser", "visual", "all"})
     if unknown:
         parser.error("unknown suite: " + ", ".join(sorted(unknown)))
+    if "visual" in names:
+        names.add("browser")
     if "all" in names:
         names.update(SUITES)
         names.add("browser")
     checks = [c for name, commands in SUITES.items() if name in names for c in commands]
+    if "visual" in names:
+        checks.append([PY, "tools/test_visual_diff.py"])
     selected = [n for n in BROWSER if "browser" in names or n in names]
     base = ROOT/"target/verify"
     base.mkdir(parents=True, exist_ok=True)
@@ -102,6 +106,12 @@ def main():
         if log.exists():
             print(failure_excerpt(log))
         return 1
+    if "visual" in names:
+        report = run/"visual"
+        result = subprocess.run([PY, "tools/visual_diff.py", str(run/"evidence/screenshots"), str(report)])
+        print(f"Visual report: {report.relative_to(ROOT)}/index.html")
+        if result.returncode:
+            return 1
     count = len(list((run/"evidence/screenshots").glob("*.png")))
     print(f"PASS checks={len(checks)} browser={len(selected)} png={count} | {log.relative_to(ROOT)}")
     return 0

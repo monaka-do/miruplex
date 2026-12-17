@@ -90,7 +90,12 @@ with sync_playwright() as pw:
     expect(status).to_contain_text("BudgetExceeded")
     assert old.evaluate("n=>n===document.querySelector('#slide svg')")
     assert snapshot()["total"]==prior["total"] and page.evaluate("live.size===1")
-    page.screenshot(path=Path(__file__).resolve().parents[1]/"evidence/screenshots/15-budget.png")
+    # CT-103: keep the error and complete retained slide, not the focused
+    # numeric input below it. Reject a layout shift outside the capture.
+    box = host.bounding_box()
+    assert box and box["y"] + box["height"] <= 760
+    page.screenshot(path=Path(__file__).resolve().parents[1]/"evidence/screenshots/15-budget.png",
+                    clip={"x": 0, "y": 0, "width": 1280, "height": 760})
     move(4)
     expect(host).to_have_attribute("data-page","4")
     assert snapshot()["image"]==0 and page.evaluate("live.size===0")

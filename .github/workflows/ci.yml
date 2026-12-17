@@ -44,10 +44,10 @@ jobs:
           python -m pip install -r .github/requirements-ci.txt
           python -m playwright install --with-deps chromium
           sudo apt-get install -y fonts-noto-cjk
-      - name: Verify specs, Rust, WASM build, Node and Chromium
+      - name: Verify specs, Rust, WASM, Node, Chromium and visual regressions
         run: |
           set -o pipefail
-          python tools/verify.py all | tee -a "$GITHUB_STEP_SUMMARY"
+          python tools/verify.py all visual | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Save tested public site
         uses: actions/upload-artifact@v4
         with:
@@ -70,6 +70,7 @@ jobs:
           path: |
             evidence/demo/*.png
             target/verify/*/checks.log
+            target/verify/*/visual/
             target/verify/*/evidence/screenshots/*.png
           if-no-files-found: warn
           retention-days: 14

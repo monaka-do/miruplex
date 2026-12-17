@@ -2402,3 +2402,36 @@ cases:
   history:
   - {from: identified, to: specified, version: point-styles-1, reason: 9de7994で再現し表示条件を定義}
   - {from: specified, to: tested, version: point-styles-1, reason: 単体・合成資料と原本の照合}
+- id: CT-102
+  title: 撮影のみでは描画の変化を自動検知できない
+  target_version: visual-1
+  status: tested
+  targets: [IN-02, EC-03]
+  fixtures: [T11, T12, T13, T14]
+  resolution:
+    policy: implementation_trial
+    criterion: 合成資料の同一描画は通過。画素・寸法・対象集合の変更は失敗し、画素差があれば該当画像と範囲を記録する。
+  verification:
+    lean: {required: false, status: not_required, reason: CIの実画像比較}
+    unit_test: {required: true, status: passed, version: visual-1, command: python tools/test_visual_diff.py, evidence: [visual/README.md]}
+    integration_test: {required: true, status: passed, version: visual-1, command: python tools/visual_diff.py でrun37と38の成果物を比較し1画素変更も確認, evidence: [visual/README.md]}
+    benchmark: {required: false, status: not_required, reason: 出力一致の判定}
+  history:
+  - {from: identified, to: specified, version: visual-1, reason: 合成資料を用いて基準PNGと比較する}
+  - {from: specified, to: tested, version: visual-1, reason: 同一画像と差分入りの両方で判定を確認}
+- id: CT-103
+  title: メモリ試験の操作欄の描画差で誤検出
+  target_version: visual-2
+  status: specified
+  targets: [EC-03]
+  fixtures: [T05, T07]
+  resolution:
+    policy: implementation_trial
+    criterion: 15-budget.png にエラー表示と保持中のスライド全体を含め、操作欄を除外。全画素一致で合格する。
+  verification:
+    lean: {required: false, status: not_required, reason: 実ブラウザの描画差}
+    unit_test: {required: false, status: not_required, reason: ブラウザの撮影範囲のみ変更}
+    integration_test: {required: true, status: pending, evidence: [visual/README.md]}
+    benchmark: {required: false, status: not_required, reason: 出力一致の判定}
+  history:
+  - {from: identified, to: specified, version: visual-2, reason: run39で再現しrun37〜39の操作欄以外の一致を確認}
