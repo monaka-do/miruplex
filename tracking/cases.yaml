@@ -1588,3 +1588,19 @@ cases:
   history:
   - {from: identified, to: specified, version: 'alpha-restore-1', reason: 合成資料と手元の比較資料で確認}
 
+- id: CT-54
+  title: 配信先の相違により旧版が残る
+  target_version: 'alpha-pages-2'
+  status: specified
+  targets: [EC-05]
+  fixtures: [T14]
+  resolution:
+    policy: implementation_trial
+    criterion: 別プロジェクトを作成せず、独自ドメインで配信中のWASMと文字描画JSが試験済み成果物と一致して初めて成功
+  verification:
+    lean: {required: false, status: not_required, reason: 外部サービスの配信設定}
+    unit_test: {required: false, status: not_required, reason: 配信結果のバイト照合で検査}
+    integration_test: {required: true, status: pending, evidence: []}
+    benchmark: {required: false, status: not_required, reason: 公開版の識別}
+  history:
+  - {from: identified, to: specified, version: 'alpha-pages-2', reason: run18配信後に独自ドメインとpages.devの差異を確認}
