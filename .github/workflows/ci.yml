@@ -128,6 +128,7 @@ jobs:
           retention-days: 14
 
   pages:
+    environment: cf
     name: Deploy verified Alpha to Cloudflare Pages
     needs: [preview, lean, tla]
     if: github.repository == 'monaka-do/miruplex' && github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
