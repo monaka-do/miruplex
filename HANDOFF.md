@@ -74,3 +74,6 @@ lean -DwarningAsError=true -o Preview.olean Preview.lean
 ```
 
 旧モデルの再検査のみ。現行 v0.8 の証明、メモリ上限の保証、実文書処理は未着手。次は START_HERE.md に沿って formal/ で循環距離・採用不変性と CT-11 を扱う。検査専用関数は公開 API に含めない。
+
+## Alpha 復元版
+CT-46〜49 は PR #3 の採番・検証履歴を継承。通常版への移植はPNG変換と取消のみ。比較実験一式は同PRを参照。CT-50〜53 は tracking/cases.yaml と evidence/restore/README.md を参照。ブラウザのフォント実装、色・字形・位置の同一性、RSSは未証明。

@@ -60,7 +60,7 @@ enum Item {
     Oval(Box2, String, String),
     Line(f64, f64, f64, f64, String),
     Label(f64, f64, f64, String, String, bool),
-    Image(Box2, usize, f64),
+    Image(Box2, usize, f64, bool),
     Path(String, String),
     Drawing(String, String, String),
     Group(String),
@@ -115,7 +115,7 @@ impl Scene {
             Item::Oval(Box2(x,y,w,h),c,l)=>write!(s,"<ellipse cx='{}' cy='{}' rx='{}' ry='{}' fill='{c}' stroke='{l}'/>",x+w/2.,y+h/2.,w/2.,h/2.),
             Item::Line(x,y,u,v,c)=>write!(s,"<line x1='{x}' y1='{y}' x2='{u}' y2='{v}' stroke='{c}' stroke-width='2'/>"),
             Item::Label(x,y,z,c,t,b)=>write!(s,"<text x='{x}' y='{y}' font-size='{z}' font-weight='{}' fill='{c}'{}>{}</text>",if b{700}else{400},self.runs.get(&index).map(String::as_str).unwrap_or(""),t.replace('&',"&amp;").replace('<',"&lt;").replace('>',"&gt;")),
-            Item::Image(Box2(x,y,w,h),id,opacity)=>write!(s,"<image opacity='{opacity}' x='{x}' y='{y}' width='{w}' height='{h}' preserveAspectRatio='none' data-image='{id}'/>"),
+            Item::Image(Box2(x,y,w,h),id,opacity,fallback)=>write!(s,"<image data-raster='{fallback}' opacity='{opacity}' x='{x}' y='{y}' width='{w}' height='{h}' preserveAspectRatio='none' data-image='{id}'/>"),
             Item::Drawing(d,fill,stroke)=>write!(s,"<path d='{d}' fill='{fill}' stroke='{stroke}'/>"),
             Item::Path(d,c)=>write!(s,"<path d='{d}' fill='{c}'/>"),
             Item::Group(t)=>write!(s,"<g transform='{t}'>"),
@@ -216,7 +216,7 @@ impl Scene {
                 }
                 let equation = r.has_tag_name("m") || r.has_tag_name("oMath");
                 let t = if equation {
-                    "∑"
+                    ""
                 } else if let Some(t) = child(r, "t").and_then(|n| n.text()) {
                     t
                 } else {
@@ -252,10 +252,17 @@ impl Scene {
                         }
                     })
                     .unwrap_or_else(|| {
-                        self.colors
+                        let default = self
+                            .colors
                             .get("dk1")
+                            .map(String::as_str)
+                            .unwrap_or("#000000");
+                        child(shape, "style")
+                            .and_then(|s| child(s, "fontRef"))
+                            .and_then(|f| child(f, "schemeClr"))
+                            .and_then(|c| self.colors.get(attr(c, "val")))
                             .cloned()
-                            .unwrap_or_else(|| "#000000".into())
+                            .unwrap_or_else(|| default.into())
                     });
                 height = height.max(size);
                 let mut data = self.run_style(&styles);
@@ -575,6 +582,10 @@ impl Renderer<'_> {
             }
             if tag == "pic" || child(prop, "blipFill").is_some() {
                 let img = find(n, "blip").ok_or(BROKEN)?;
+                if find(img, "svgBlip").is_some() {
+                    // Prefer the packaged raster representation over active document SVG.
+                    self.scene.approximate = true;
+                }
                 let path = rel(refs, img, "embed", "image")?;
                 let id = if let Some(i) = self.media.iter().position(|s| s == path) {
                     i
@@ -585,7 +596,8 @@ impl Renderer<'_> {
                     self.media.push(path.into());
                     self.media.len() - 1
                 };
-                self.scene.push(Item::Image(b, id, 1.))?;
+                self.scene
+                    .push(Item::Image(b, id, 1., find(img, "svgBlip").is_some()))?;
             } else if tag == "graphicFrame" {
                 if let Some(t) = find(n, "tbl") {
                     self.scene.table(t, b)?
@@ -792,7 +804,12 @@ pub(super) fn slide(
                     .unwrap_or(100000)
                     .min(100000) as f64
                     / 100000.;
-                background = Some(Item::Image(Box2(0., 0., w, h), r.media.len(), opacity));
+                background = Some(Item::Image(
+                    Box2(0., 0., w, h),
+                    r.media.len(),
+                    opacity,
+                    false,
+                ));
                 r.media.push(path.into());
             }
             bg = r.scene.color(p, &bg);

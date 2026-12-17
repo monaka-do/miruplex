@@ -12,7 +12,7 @@ const pendingFonts=new Map<string,Promise<void>>();
 function ensureFont(name:string,source:string){
   let ready=pendingFonts.get(name);
   if(!ready){
-    const face=new FontFace(name,source);
+    const face=new FontFace(name,source,name==="Miruplex Emoji"?{unicodeRange:"U+1F000-1FAFF,U+2600-27BF,U+FE0F,U+200D,U+E0020-E007F"}:{});
     ready=face.load().then(font=>{document.fonts.add(font)}).catch(()=>{pendingFonts.delete(name)});
     pendingFonts.set(name,ready);
   }
@@ -73,6 +73,7 @@ function attrs(el:Element,values:Record<string,string|number>){
 function face(el:SVGTextElement,s:Style,size:number){
   const t=el.style;
   t.whiteSpace="pre";
+  t.textRendering="geometricPrecision";
   t.fontFamily=fonts(s.latin,s.ea,pictograph.test(el.textContent!));
   if(s.italic)t.fontStyle="italic";
   if(s.caps===1)el.textContent=el.textContent!.toUpperCase();

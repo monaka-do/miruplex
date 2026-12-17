@@ -189,3 +189,18 @@ impl Scene {
         }
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn ct52_paths_reject_non_numeric_and_unknown_geometry() {
+        let d =
+            parse("<path><moveTo><pt x='1' y='2'/></moveTo><lnTo><pt x='4' y='3'/></lnTo></path>")
+                .unwrap();
+        assert_eq!(custom(d.root_element()).unwrap(), "M 1 2L 4 3");
+        let bad = parse("<path><moveTo><pt x='guide' y='2'/></moveTo></path>").unwrap();
+        assert_eq!(custom(bad.root_element()), Err(BAD));
+        assert_eq!(preset("unimplemented", d.root_element()), Err(BAD));
+    }
+}

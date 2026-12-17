@@ -1,0 +1,28 @@
+PR #3 / 70921f532ac003bdc5135b453f4189cec8a3d7e0 / https://github.com/monaka-do/miruplex/actions/runs/49800083952/job/153429652090
+browser.py: FAILED strict pixel comparison; all timing blocks captured. n frame-p50 p95 dom bitmap png svgDecode kept
+['OK CT-46 cancellation after bitmap decode skips PNG and releases bitmap']
+158.0.8127.88 12 f2ebeb1110182f23e2e5827b224b85f5f655ebcae298bfda6c53a4ccc3dd6601
+canvas-png RSS 1173.4 1224.6
+gallery 40 96.3 145.6 67.7 30.6 16.2 9.8 2459161
+uhd 40 113.8 146.3 96.2 54.9 13.2 10.7 3126880
+full-bitmap RSS 1082.9 1083.4
+gallery 40 41.3 50.4 37.6 32.0 0 0 1818624
+uhd 40 97.7 103.2 94.7 84.6 0 0 2363392
+gallery diff% 33.774 MAE 0.759 max 88
+uhd diff% 19.579 MAE 0.269 max 76
+half-png RSS 1175.1 1179.2
+gallery 40 80.4 96.5 57.4 20.8 13.2 13.7 2426822
+uhd 40 96.9 130.2 82.3 44.7 14.8 10.3 3093170
+canvas-bitmap RSS 1091.0 1103.8
+gallery 40 46.9 47.1 27 21.4 0 0 1818624
+uhd 40 80.3 81.2 62.7 52.9 0 0 2363392
+gallery diff% 33.127 MAE 0.745 max 89
+uhd diff% 19.32 MAE 0.267 max 76
+full-png RSS 1181.1 1179.1
+gallery 40 97.1 113.4 67.5 32.2 14.1 12.5 2465379
+uhd 40 130.8 163.9 117.9 81.7 14.8 10 3124702
+half-bitmap RSS 1084.2 1083.5
+gallery 40 32.5 38.5 24.6 19.3 0 0 1818624
+uhd 40 58.2 61.5 55.5 45.8 0 0 2363392
+gallery diff% 30.067 MAE 0.689 max 88
+uhd diff% 17.271 MAE 0.25 max 76

@@ -56,3 +56,46 @@ impl Scene {
         v
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn ct50_decorations_are_numeric_and_untrusted_text_is_escaped() {
+        let doc=parse(r#"<sp><txBody><p><r><rPr u="dbl" strike="sngStrike"><ln w="12700"><solidFill><srgbClr val="C00000"/></solidFill></ln><highlight><srgbClr val="FFEE00"/></highlight><latin typeface="x' &amp; &lt;"/></rPr><t>&lt;script&gt;</t></r></p></txBody></sp>"#).unwrap();
+        let mut scene = Scene::default();
+        scene
+            .text(
+                child(doc.root_element(), "txBody").unwrap(),
+                Box2(0., 0., 600., 100.),
+                24.,
+                &[],
+            )
+            .unwrap();
+        let svg = scene.svg(600., 100.).unwrap();
+        let output = parse(&svg).unwrap();
+        let text = child(output.root_element(), "text").unwrap();
+        let run: Value = serde_json::from_str(attr(text, "data-run")).unwrap();
+        assert_eq!(run["u"], 2);
+        assert_eq!(run["strike"], 1);
+        assert_eq!(run["mark"], "#FFEE00");
+        assert_eq!(run["weight"], 4. / 3.);
+        assert_eq!(text.text(), Some("<script>"));
+    }
+    #[test]
+    fn ct51_math_fraction_and_invalid_input() {
+        let doc =
+            parse("<oMath><f><num><r><t>x</t></r></num><den><r><t>2</t></r></den></f></oMath>")
+                .unwrap();
+        let tree = math::convert(doc.root_element(), 0).unwrap();
+        assert_eq!(tree[1][0][0], "mfrac");
+        assert_eq!(
+            math::convert(parse("<oMath><script/></oMath>").unwrap().root_element(), 0),
+            Err(BAD)
+        );
+        assert_eq!(
+            math::convert(parse("<f><num/></f>").unwrap().root_element(), 0),
+            Err(BROKEN)
+        );
+    }
+}

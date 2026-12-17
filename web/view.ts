@@ -6,6 +6,7 @@ const numbers = new Set("opacity x y x1 x2 y1 y2 width height cx cy rx ry stroke
 function check(name:string, value:string) {
   if (numbers.has(name)) return /^-?\d+(\.\d+)?$/.test(value) && Number.isFinite(Number(value));
   switch (name) {
+    case "data-raster": return value==="true"||value==="false";
     case "data-run": return value.length<=524288;
     case "xmlns": return value === "http://www.w3.org/2000/svg";
     case "fill": case "stroke": return /^(none|#[a-fA-F0-9]{6})$/.test(value);
