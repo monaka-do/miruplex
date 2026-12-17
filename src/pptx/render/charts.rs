@@ -87,6 +87,41 @@ fn caption(n: N) -> Result<String> {
 fn enabled(n: N, key: &str) -> bool {
     child(n, key).is_some_and(|v| !matches!(attr(v, "val"), "0" | "false"))
 }
+fn point_index(point: N, count: usize) -> Result<usize> {
+    attr(child(point, "idx").ok_or(BROKEN)?, "val")
+        .parse::<usize>()
+        .ok()
+        .filter(|i| *i < count)
+        .ok_or(BROKEN)
+}
+
+// Group the integer part only. Unknown codes retain the existing numeric fallback.
+fn label_number(v: f64, code: &str, percent: bool) -> String {
+    let code = code.split(';').next().unwrap_or("");
+    if code == "0.0" {
+        return format!("{v:.1}");
+    }
+    if code == "#,##0" {
+        let digits = format!("{:.0}", v.abs().round());
+        let mut text = String::new();
+        if v <= -0.5 {
+            text.push('-');
+        }
+        for (i, d) in digits.chars().enumerate() {
+            if i > 0 && (digits.len() - i) % 3 == 0 {
+                text.push(',');
+            }
+            text.push(d);
+        }
+        return text;
+    }
+    if percent {
+        format!("{}%", tick(100. * v))
+    } else {
+        v.to_string()
+    }
+}
+
 fn label_width(text: &str, size: f64) -> f64 {
     size * text
         .chars()
@@ -136,6 +171,7 @@ pub(super) fn draw(scene: &mut Scene, root: N, Box2(x, y, w, h): Box2) -> Result
     let mut amounts = Vec::new();
     let mut stack = Vec::new();
     let mut connect = Vec::new();
+    let mut line_styles = Vec::new();
     let mut bubbles = Vec::new();
     let mut largest = 0_f64;
     let mut hole = None;
@@ -146,6 +182,9 @@ pub(super) fn draw(scene: &mut Scene, root: N, Box2(x, y, w, h): Box2) -> Result
         .filter(|n| n.is_element() && n.tag_name().name().ends_with("Chart"))
         .count();
     let mut invert = Vec::new();
+    let mut point_fills = BTreeMap::new();
+    let mut point_labels = BTreeMap::new();
+    let mut label_styles = Vec::new();
     let mut point_colors = Vec::new();
     let mut boxes = Vec::new();
     let mut overlays = Vec::new();
@@ -328,6 +367,22 @@ pub(super) fn draw(scene: &mut Scene, root: N, Box2(x, y, w, h): Box2) -> Result
                     Some(sp)
                 }
             });
+            let marker = child(s, "marker").filter(|_| chart.has_tag_name("lineChart"));
+            let no_marker = marker
+                .and_then(|m| child(m, "symbol"))
+                .is_some_and(|n| attr(n, "val") == "none");
+            let radius = marker
+                .and_then(|m| child(m, "size"))
+                .and_then(|n| attr(n, "val").parse::<u8>().ok())
+                .map(|pt| f64::from(pt.clamp(2, 72)) * 2. / 3.);
+            let line = paint.filter(|_| chart.has_tag_name("lineChart"));
+            let dashed = line
+                .and_then(|n| child(n, "prstDash"))
+                .is_some_and(|n| attr(n, "val") == "dash");
+            let pen = line
+                .and_then(|n| attr(n, "w").parse::<u32>().ok())
+                .map(|w| (w as f64 / 9525.).clamp(0.25, 32.));
+            line_styles.push((no_marker, radius, dashed, pen));
             invert.push(enabled(s, "invertIfNegative"));
             let index = child(s, "idx")
                 .and_then(|n| attr(n, "val").parse().ok())
@@ -355,9 +410,23 @@ pub(super) fn draw(scene: &mut Scene, root: N, Box2(x, y, w, h): Box2) -> Result
                     }
                 }
             }
+            if matches!(kind, "barChart" | "pieChart") && solid.is_none() {
+                let mut seen = BTreeSet::new();
+                for point in s.children().filter(|n| n.has_tag_name("dPt")) {
+                    let i = point_index(point, count)?;
+                    if !seen.insert(i) {
+                        return Err(BROKEN);
+                    }
+                    if let Some(props) =
+                        child(point, "spPr").filter(|p| child(*p, "solidFill").is_some())
+                    {
+                        point_fills.insert((sets.len(), i), scene.color(props, &color));
+                    }
+                }
+            }
             let flags = child(s, "dLbls").or_else(|| child(chart, "dLbls"));
             if flags.is_some_and(|n| {
-                child(n, "dLbl").is_some()
+                (child(n, "dLbl").is_some() && !chart.has_tag_name("lineChart"))
                     || enabled(n, "showSerName")
                     || (enabled(n, "showCatName") && kind != "pieChart")
                     || (enabled(n, "showPercent") && kind != "pieChart")
@@ -365,6 +434,43 @@ pub(super) fn draw(scene: &mut Scene, root: N, Box2(x, y, w, h): Box2) -> Result
                 return Err(BAD);
             }
             let show = flags.is_some_and(|n| enabled(n, "showVal") && !enabled(n, "delete"));
+            let code = flags
+                .and_then(|n| child(n, "numFmt"))
+                .map(|n| attr(n, "formatCode"))
+                .unwrap_or("");
+            let outside = flags
+                .and_then(|n| child(n, "dLblPos"))
+                .is_some_and(|n| attr(n, "val") == "outEnd");
+            label_styles.push((code, outside));
+            if let Some(flags) = flags {
+                for label in flags.children().filter(|n| n.has_tag_name("dLbl")) {
+                    let i = point_index(label, count)?;
+                    if enabled(label, "showSerName")
+                        || enabled(label, "showCatName")
+                        || enabled(label, "showPercent")
+                    {
+                        return Err(BAD);
+                    }
+                    let custom = child(label, "tx").map(caption).transpose()?;
+                    let visible = !enabled(flags, "delete")
+                        && !enabled(label, "delete")
+                        && (custom.is_some()
+                            || if child(label, "showVal").is_some() {
+                                enabled(label, "showVal")
+                            } else {
+                                show
+                            });
+                    let pos = child(label, "dLblPos")
+                        .map(|n| attr(n, "val"))
+                        .unwrap_or("t");
+                    if point_labels
+                        .insert((sets.len(), i), (visible, custom, pos))
+                        .is_some()
+                    {
+                        return Err(BROKEN);
+                    }
+                }
+            }
             let pct = flags.is_some_and(|n| enabled(n, "showPercent"));
             sets.push((kind, horizontal, ys, xs, title, color, side, show, pct));
         }
@@ -435,7 +541,7 @@ pub(super) fn draw(scene: &mut Scene, root: N, Box2(x, y, w, h): Box2) -> Result
     let bottom = !pie && legend.is_some() && legend_pos == "b";
     let side_legend = !pie && legend.is_some() && matches!(legend_pos, "l" | "r" | "tr");
     let side_w = if side_legend { w * 0.25 } else { 0. };
-    let top_key = !bottom && !side_legend;
+    let top_key = (legend.is_some() || axes.dual) && !bottom && !side_legend;
     let l = x + size * 3. + if legend_pos == "l" { side_w } else { 0. };
     let t = y + heading_h + size * if top_key { 2. } else { 1. };
     let pw = w - side_w - size * if axes.dual { 7. } else { 4. };
@@ -447,6 +553,29 @@ pub(super) fn draw(scene: &mut Scene, root: N, Box2(x, y, w, h): Box2) -> Result
     let l = l + inset;
     let t = t + inset;
     let pw = pw - 2. * inset;
+    // Reserve space for category names and end labels outside horizontal bars.
+    let horizontal = sets[0].1;
+    let category_width = if horizontal {
+        labels
+            .iter()
+            .map(|s| label_width(s, size))
+            .fold(0., f64::max)
+            .min(w * 0.43)
+    } else {
+        0.
+    };
+    let extra_left = if horizontal {
+        (category_width - size * 2.5).max(0.)
+    } else {
+        0.
+    };
+    let extra_right = if horizontal && label_styles.iter().any(|s| s.1) {
+        size * 2.5
+    } else {
+        0.
+    };
+    let l = l + extra_left;
+    let pw = pw - extra_left - extra_right;
     let has_axis_title = plot.children().any(|n| child(n, "title").is_some());
     let pad = if has_axis_title { size * 1.5 } else { 0. };
     let l = l + pad;
@@ -463,9 +592,21 @@ pub(super) fn draw(scene: &mut Scene, root: N, Box2(x, y, w, h): Box2) -> Result
                 3.
             })
         - pad;
-    let horizontal = sets[0].1;
+
+    // With hidden ticks leave headroom for the outside labels on unbounded bars.
+    let (t, ph) = if !horizontal
+        && axes.y[0].hidden
+        && sets[0].0 == "barChart"
+        && label_styles.iter().any(|p| p.1)
+        && ph > size * 5.
+    {
+        let headroom = ph * 0.12;
+        (t + headroom, ph - headroom)
+    } else {
+        (t, ph)
+    };
     let inside = axes.y[0].fraction(0.) > 0. && axes.y[0].fraction(0.) < 1.;
-    let (l, t, pw, ph) = if compact && !has_axis_title {
+    let (l, t, pw, ph) = if compact && !has_axis_title && extra_left == 0. && extra_right == 0. {
         let top = if heading.is_some() { size * 3.95 } else { size };
         let left = if horizontal && inside {
             size * 1.65
@@ -581,16 +722,18 @@ pub(super) fn draw(scene: &mut Scene, root: N, Box2(x, y, w, h): Box2) -> Result
     }
     if sets[0].0 != "pieChart" && !radar {
         if horizontal {
-            for (fraction, text) in axes.y[0].ticks()? {
-                let u = l + pw * fraction;
-                scene.push(Item::Line(
-                    u,
-                    t,
-                    u,
-                    t + ph,
-                    if compact { "#999999" } else { "#e4ebf6" }.into(),
-                ))?;
-                centered(scene, text, u, t + ph + size * 1.4, size, pw / 5., ink)?;
+            if !axes.y[0].hidden {
+                for (fraction, text) in axes.y[0].ticks()? {
+                    let u = l + pw * fraction;
+                    scene.push(Item::Line(
+                        u,
+                        t,
+                        u,
+                        t + ph,
+                        if compact { "#999999" } else { "#e4ebf6" }.into(),
+                    ))?;
+                    centered(scene, text, u, t + ph + size * 1.4, size, pw / 5., ink)?;
+                }
             }
             let axis = l + axes.y[0].fraction(0.) * pw;
             scene.push(Item::Line(axis, t, axis, t + ph, ink.into()))?;
@@ -605,6 +748,9 @@ pub(super) fn draw(scene: &mut Scene, root: N, Box2(x, y, w, h): Box2) -> Result
                 };
                 if side == 0 {
                     scene.push(Item::Line(l, zero, l + pw, zero, "#b1c3dd".into()))?;
+                }
+                if scale.hidden {
+                    continue;
                 }
                 for (fraction, label) in scale.ticks()? {
                     let line_y = t + ph * (1. - fraction);
@@ -731,7 +877,11 @@ pub(super) fn draw(scene: &mut Scene, root: N, Box2(x, y, w, h): Box2) -> Result
                     false,
                 ))?;
             }
-        } else if !key.is_empty() && (!stock || bottom) && !(pie && (compact || solid_key)) {
+        } else if (legend.is_some() || axes.dual)
+            && !key.is_empty()
+            && (!stock || bottom)
+            && !(pie && (compact || solid_key))
+        {
             let mark = if compact {
                 size * 0.8
             } else if legend.is_some() {
@@ -799,7 +949,13 @@ pub(super) fn draw(scene: &mut Scene, root: N, Box2(x, y, w, h): Box2) -> Result
             if sets.len() != 1 || sum <= 0. || ys.iter().any(|v| *v < 0.) {
                 return Err(BAD);
             }
-            let (cx, cy, r) = if compact {
+            let (cx, cy, r) = if legend.is_none() && !*show && !*pct {
+                (
+                    x + w / 2.,
+                    y + heading_h + (h - heading_h) / 2.,
+                    w.min(h - heading_h) * 0.47,
+                )
+            } else if compact {
                 (
                     x + w * 0.5,
                     t + ph * 0.5,
@@ -817,7 +973,7 @@ pub(super) fn draw(scene: &mut Scene, root: N, Box2(x, y, w, h): Box2) -> Result
             let mut key_x = x + (w - labels.iter().map(|s| key_width(s)).sum::<f64>()) / 2.;
             for (i, v) in ys.iter().enumerate() {
                 let b = a + std::f64::consts::TAU * v / sum;
-                let color = palette[i % 6].clone();
+                let color = point_fills.get(&(j, i)).unwrap_or(&palette[i % 6]).clone();
                 if let Some(ratio) = hole {
                     if *v > 0. {
                         let path = sector(cx, cy, r, ratio, a, b);
@@ -877,7 +1033,7 @@ pub(super) fn draw(scene: &mut Scene, root: N, Box2(x, y, w, h): Box2) -> Result
                             ink,
                         )?;
                     }
-                } else {
+                } else if legend.is_some() || *show || *pct {
                     scene.push(Item::Label(
                         l + pw * 0.56,
                         t + size * 1.35 * (i + 1) as f64,
@@ -966,7 +1122,12 @@ pub(super) fn draw(scene: &mut Scene, root: N, Box2(x, y, w, h): Box2) -> Result
             if stacked { cy(bases[j][0]) } else { zero }
         );
         for (i, &v) in ys.iter().enumerate() {
-            let mut u = start + step * i as f64;
+            let slot_index = if axes.reverse_categories {
+                count - 1 - i
+            } else {
+                i
+            };
+            let mut u = start + step * slot_index as f64;
             let z = cy(v);
             if scatter {
                 u = l + pw * axes.x.fraction(xs[i]);
@@ -976,14 +1137,21 @@ pub(super) fn draw(scene: &mut Scene, root: N, Box2(x, y, w, h): Box2) -> Result
                     .get(i)
                     .cloned()
                     .unwrap_or_else(|| (i + 1).to_string());
+                let label_size = if horizontal {
+                    size.min(category_width.max(size * 2.5) / label_width(&text, 1.).max(1.))
+                        .min(ph / count as f64 * 0.85)
+                } else {
+                    size
+                };
                 let (ax, ay) = if horizontal {
                     (
                         if compact && inside {
                             l + pw * scale.fraction(0.) - size * 2.4
                         } else {
-                            l - size * 3.
+                            l - label_width(&text, label_size) - size * 0.45
                         },
-                        t + ph * (1. - (i as f64 + 0.5) / count as f64),
+                        t + ph * (1. - (slot_index as f64 + 0.5) / count as f64)
+                            + label_size * 0.32,
                     )
                 } else {
                     (
@@ -995,7 +1163,7 @@ pub(super) fn draw(scene: &mut Scene, root: N, Box2(x, y, w, h): Box2) -> Result
                         },
                     )
                 };
-                category_labels.push(Item::Label(ax, ay, size, ink.into(), text, false));
+                category_labels.push(Item::Label(ax, ay, label_size, ink.into(), text, false));
             }
             let mut label_x = u;
             let mut label_center_y = None;
@@ -1079,7 +1247,9 @@ pub(super) fn draw(scene: &mut Scene, root: N, Box2(x, y, w, h): Box2) -> Result
                     } else {
                         scene.push(Item::Rect(
                             bar,
-                            if v < base && invert[j] {
+                            if let Some(fill) = point_fills.get(&(j, i)) {
+                                fill.clone()
+                            } else if v < base && invert[j] {
                                 "#ffffff".into()
                             } else if vary {
                                 palette[i % 6].clone()
@@ -1099,9 +1269,30 @@ pub(super) fn draw(scene: &mut Scene, root: N, Box2(x, y, w, h): Box2) -> Result
                     write!(area, " L {u} {z}").map_err(|_| LIMIT)?;
                 }
                 _ => {
+                    let (no_marker, radius, dashed, pen) = line_styles[j];
                     if connect[j] {
                         if let Some((a, b)) = prev {
-                            scene.push(Item::Line(a, b, u, z, c.into()))?
+                            if dashed || pen.is_some() {
+                                let width = pen.unwrap_or(2.);
+                                if dashed {
+                                    scene.extra(
+                                        scene.items.len(),
+                                        format!(
+                                            " stroke-dasharray='{:.2} {:.2}'",
+                                            width * 4.,
+                                            width * 3.
+                                        ),
+                                    );
+                                }
+                                scene.push(Item::Drawing(
+                                    format!("M{a} {b} L{u} {z}"),
+                                    "none".into(),
+                                    c.into(),
+                                    width,
+                                ))?;
+                            } else {
+                                scene.push(Item::Line(a, b, u, z, c.into()))?;
+                            }
                         }
                     }
                     let r = if bubbles.is_empty() {
@@ -1113,15 +1304,19 @@ pub(super) fn draw(scene: &mut Scene, root: N, Box2(x, y, w, h): Box2) -> Result
                     } else {
                         ph.min(pw) * 0.125 * (bubbles[j][i] / largest).sqrt()
                     };
-                    scene.push(Item::Oval(
-                        Box2(u - r, z - r, 2. * r, 2. * r),
-                        c.into(),
-                        "none".into(),
-                    ))?;
+                    if !no_marker {
+                        let r = radius.unwrap_or(r);
+                        scene.push(Item::Oval(
+                            Box2(u - r, z - r, 2. * r, 2. * r),
+                            c.into(),
+                            if radius.is_some() { "#ffffff" } else { "none" }.into(),
+                        ))?;
+                    }
                     prev = Some((u, z));
                 }
             }
-            if *show {
+            let custom = point_labels.get(&(j, i));
+            if custom.map_or(*show, |p| p.0) {
                 let v = if stacked { amounts[j][i] } else { v };
                 let font = size * 0.86;
                 let label_y = if v < 0. && z + font * 1.4 < t + ph {
@@ -1131,15 +1326,30 @@ pub(super) fn draw(scene: &mut Scene, root: N, Box2(x, y, w, h): Box2) -> Result
                 } else {
                     z - font * 0.42
                 };
-                let value = if scale.percent {
-                    format!("{}%", tick(100. * v))
+                let value = custom
+                    .and_then(|p| p.1.clone())
+                    .unwrap_or_else(|| label_number(v, label_styles[j].0, scale.percent));
+                let space = if custom.is_some() || horizontal {
+                    pw
                 } else {
-                    v.to_string()
+                    step
                 };
-                let bw = (label_width(&value, font) + font * 0.7).min(step);
-                let label_y = label_center_y.map_or(label_y, |center| center + font * 0.35);
-                label_x = label_x.clamp(l + bw / 2., (l + pw - bw / 2.).max(l + bw / 2.));
-                data_labels.push((value, label_x, label_y, font, step));
+                let bw = (label_width(&value, font) + font * 0.7).min(space);
+                let mut label_y = label_center_y.map_or(label_y, |center| center + font * 0.35);
+                if horizontal && label_styles[j].1 {
+                    label_x += if v < 0. { -bw / 2. } else { bw / 2. };
+                } else if custom.is_some_and(|p| p.2 == "b") {
+                    label_y = z + font * 1.4;
+                } else if custom.is_some() || label_styles[j].1 && v >= 0. {
+                    label_y = z - font * 0.5 - line_styles[j].1.unwrap_or(0.);
+                }
+                let (lo, hi) = if horizontal || custom.is_some() {
+                    (x, x + w)
+                } else {
+                    (l, l + pw)
+                };
+                label_x = label_x.clamp(lo + bw / 2., (hi - bw / 2.).max(lo + bw / 2.));
+                data_labels.push((value, label_x, label_y, font, space));
             }
         }
         if *kind == "areaChart" {
@@ -1211,6 +1421,111 @@ fn sector(cx: f64, cy: f64, r: f64, hole: f64, a: f64, b: f64) -> String {
 #[cfg(test)]
 mod more_tests {
     use super::*;
+    fn sample_chart(kind: &str, body: &str, category: &str, bounds: &str) -> Result<Scene> {
+        let (cat, val) = if kind == "bar" {
+            ("l", "b")
+        } else {
+            ("b", "l")
+        };
+        let chart = if kind == "line" {
+            "lineChart"
+        } else {
+            "barChart"
+        };
+        let xml = format!(
+            r#"<chart><plotArea><{chart}><barDir val="{kind}"/>
+        <ser><tx><v>Unused legend</v></tx>{body}
+        <cat><ptCount val="2"/><pt idx="0"><v>First</v></pt><pt idx="1"><v>Last</v></pt></cat>
+        <val><ptCount val="2"/><pt idx="0"><v>1200</v></pt><pt idx="1"><v>300</v></pt></val>
+        </ser><axId val="1"/><axId val="2"/></{chart}>
+        <catAx><axId val="1"/><scaling><orientation val="{category}"/></scaling><axPos val="{cat}"/></catAx>
+        <valAx><axId val="2"/><scaling>{bounds}</scaling><axPos val="{val}"/><delete/></valAx>
+        </plotArea></chart>"#
+        );
+        let doc = parse(&xml)?;
+        let mut scene = Scene::default();
+        draw(&mut scene, doc.root_element(), Box2(0., 0., 640., 360.))?;
+        Ok(scene)
+    }
+
+    #[test]
+    fn ct95_96_reverse_bars_and_explicit_bounds() {
+        for rev in [true, false] {
+            let scene = sample_chart(
+                "bar",
+                "",
+                if rev { "maxMin" } else { "minMax" },
+                "<min val='0'/><max val='2400'/>",
+            )
+            .unwrap();
+            let bars: Vec<_> = scene
+                .items
+                .iter()
+                .filter_map(|item| match item {
+                    Item::Rect(b, ..) => Some(b),
+                    _ => None,
+                })
+                .collect();
+            assert_eq!(bars.len(), 2);
+            assert_eq!(bars[0].1 < bars[1].1, rev);
+            assert!((bars[0].2 - (640. - bars[0].0 - 18.) / 2.).abs() < 0.01);
+            let labels: Vec<_> = scene
+                .items
+                .iter()
+                .filter_map(|item| match item {
+                    Item::Label(_, y, _, _, _, _) => Some(y),
+                    _ => None,
+                })
+                .collect();
+            assert_eq!(labels[0] < labels[1], rev);
+        }
+        assert!(matches!(
+            sample_chart("bar", "", "maxMin", "<max val='1000'/>"),
+            Err(BAD)
+        ));
+    }
+
+    #[test]
+    fn ct98_point_label_overrides_and_bad_index() {
+        let body="<dLbls><dLbl><idx val='1'/><tx><rich><t>Goal &amp; 40%</t></rich></tx></dLbl><showVal val='0'/></dLbls>";
+        let svg = sample_chart("line", body, "minMax", "")
+            .unwrap()
+            .svg(640., 360.)
+            .unwrap();
+        assert_eq!(svg.matches("Goal &amp; 40%").count(), 1);
+        assert!(!svg.contains(">1200<"));
+        assert!(matches!(
+            sample_chart("line", &body.replace("val='1'", "val='2'"), "minMax", ""),
+            Err(BROKEN)
+        ));
+        assert!(matches!(
+            sample_chart(
+                "line",
+                &body.replace("</dLbl>", "</dLbl><dLbl><idx val='1'/></dLbl>"),
+                "minMax",
+                ""
+            ),
+            Err(BROKEN)
+        ));
+    }
+
+    #[test]
+    fn ct99_101_color_format_hidden_axis_and_absent_legend() {
+        let style="<dPt><idx val='1'/><spPr><solidFill><srgbClr val='CD4321'/></solidFill></spPr></dPt><dLbls><numFmt formatCode='#,##0'/><showVal val='1'/></dLbls>";
+        let svg = sample_chart("col", style, "minMax", "")
+            .unwrap()
+            .svg(640., 360.)
+            .unwrap();
+        assert_eq!(svg.matches("#CD4321").count(), 1);
+        assert_eq!(svg.matches("<text ").count(), 4);
+        assert!(svg.contains(">1,200<") && !svg.contains("Unused legend"));
+        assert_eq!(label_number(-1234567., "#,##0;-#,##0", false), "-1,234,567");
+        assert_eq!(label_number(2., "0.0", false), "2.0");
+        assert!(matches!(
+            sample_chart("col", &style.repeat(2), "minMax", ""),
+            Err(BROKEN)
+        ));
+    }
     #[test]
     fn ct88_theme_accent_and_fallback() {
         let mut scene = Scene::default();

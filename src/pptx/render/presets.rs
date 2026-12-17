@@ -261,6 +261,17 @@ mod tests {
         (scene, b)
     }
     #[test]
+    fn ct94_97_rounded_tail_and_down_arrow() {
+        let (s,_)=sample("wedgeRoundRectCallout","<spPr><prstGeom><avLst><gd name='adj1' fmla='val 35000'/><gd name='adj2' fmla='val 72000'/></avLst></prstGeom></spPr>");
+        assert!(
+            matches!(&s.items[0],Item::Drawing(d,..) if d.contains("170.0000 122.0000") && d.matches('A').count()==4)
+        );
+        let (s, _) = sample("downArrow", "<spPr/>");
+        assert!(
+            matches!(&s.items[0],Item::Drawing(d,..) if d.contains("100.0000 100.0000") && d.contains("50.0000 0.0000"))
+        );
+    }
+    #[test]
     fn ct83_elliptic_hole_and_signed_adjustment() {
         let (s, _) = sample("donut", "<spPr/>");
         assert!(

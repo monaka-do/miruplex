@@ -996,6 +996,51 @@ pub(super) fn definition(name: &str) -> Option<&'static str> {
     </path>
   </pathLst>
 </donut>"#,
+        "downArrow" => r#"<downArrow>
+  <avLst>
+    <gd name="adj1" fmla="val 50000" />
+    <gd name="adj2" fmla="val 50000" />
+  </avLst>
+  <gdLst>
+    <gd name="maxAdj2" fmla="*/ 100000 h ss" />
+    <gd name="a1" fmla="pin 0 adj1 100000" />
+    <gd name="a2" fmla="pin 0 adj2 maxAdj2" />
+    <gd name="dy1" fmla="*/ ss a2 100000" />
+    <gd name="y1" fmla="+- b 0 dy1" />
+    <gd name="dx1" fmla="*/ w a1 200000" />
+    <gd name="x1" fmla="+- hc 0 dx1" />
+    <gd name="x2" fmla="+- hc dx1 0" />
+    <gd name="dy2" fmla="*/ x1 dy1 wd2" />
+    <gd name="y2" fmla="+- y1 dy2 0" />
+  </gdLst>
+  <rect l="x1" t="t" r="x2" b="y2" />
+  <pathLst>
+    <path>
+      <moveTo>
+        <pt x="l" y="y1" />
+      </moveTo>
+      <lnTo>
+        <pt x="x1" y="y1" />
+      </lnTo>
+      <lnTo>
+        <pt x="x1" y="t" />
+      </lnTo>
+      <lnTo>
+        <pt x="x2" y="t" />
+      </lnTo>
+      <lnTo>
+        <pt x="x2" y="y1" />
+      </lnTo>
+      <lnTo>
+        <pt x="r" y="y1" />
+      </lnTo>
+      <lnTo>
+        <pt x="hc" y="b" />
+      </lnTo>
+      <close />
+    </path>
+  </pathLst>
+</downArrow>"#,
         "ellipse" => r#"<ellipse>
   <gdLst>
     <gd name="idx" fmla="cos wd2 2700000" />
@@ -2438,6 +2483,111 @@ pub(super) fn definition(name: &str) -> Option<&'static str> {
     </path>
   </pathLst>
 </wedgeRectCallout>"#,
+        "wedgeRoundRectCallout" => r#"<wedgeRoundRectCallout>
+  <avLst>
+    <gd name="adj1" fmla="val -20833" />
+    <gd name="adj2" fmla="val 62500" />
+    <gd name="adj3" fmla="val 16667" />
+  </avLst>
+  <gdLst>
+    <gd name="dxPos" fmla="*/ w adj1 100000" />
+    <gd name="dyPos" fmla="*/ h adj2 100000" />
+    <gd name="xPos" fmla="+- hc dxPos 0" />
+    <gd name="yPos" fmla="+- vc dyPos 0" />
+    <gd name="dq" fmla="*/ dxPos h w" />
+    <gd name="ady" fmla="abs dyPos" />
+    <gd name="adq" fmla="abs dq" />
+    <gd name="dz" fmla="+- ady 0 adq" />
+    <gd name="xg1" fmla="?: dxPos 7 2" />
+    <gd name="xg2" fmla="?: dxPos 10 5" />
+    <gd name="x1" fmla="*/ w xg1 12" />
+    <gd name="x2" fmla="*/ w xg2 12" />
+    <gd name="yg1" fmla="?: dyPos 7 2" />
+    <gd name="yg2" fmla="?: dyPos 10 5" />
+    <gd name="y1" fmla="*/ h yg1 12" />
+    <gd name="y2" fmla="*/ h yg2 12" />
+    <gd name="t1" fmla="?: dxPos l xPos" />
+    <gd name="xl" fmla="?: dz l t1" />
+    <gd name="t2" fmla="?: dyPos x1 xPos" />
+    <gd name="xt" fmla="?: dz t2 x1" />
+    <gd name="t3" fmla="?: dxPos xPos r" />
+    <gd name="xr" fmla="?: dz r t3" />
+    <gd name="t4" fmla="?: dyPos xPos x1" />
+    <gd name="xb" fmla="?: dz t4 x1" />
+    <gd name="t5" fmla="?: dxPos y1 yPos" />
+    <gd name="yl" fmla="?: dz y1 t5" />
+    <gd name="t6" fmla="?: dyPos t yPos" />
+    <gd name="yt" fmla="?: dz t6 t" />
+    <gd name="t7" fmla="?: dxPos yPos y1" />
+    <gd name="yr" fmla="?: dz y1 t7" />
+    <gd name="t8" fmla="?: dyPos yPos b" />
+    <gd name="yb" fmla="?: dz t8 b" />
+    <gd name="u1" fmla="*/ ss adj3 100000" />
+    <gd name="u2" fmla="+- r 0 u1" />
+    <gd name="v2" fmla="+- b 0 u1" />
+    <gd name="il" fmla="*/ u1 29289 100000" />
+    <gd name="ir" fmla="+- r 0 il" />
+    <gd name="ib" fmla="+- b 0 il" />
+  </gdLst>
+  <rect l="il" t="il" r="ir" b="ib" />
+  <pathLst>
+    <path>
+      <moveTo>
+        <pt x="l" y="u1" />
+      </moveTo>
+      <arcTo wR="u1" hR="u1" stAng="cd2" swAng="cd4" />
+      <lnTo>
+        <pt x="x1" y="t" />
+      </lnTo>
+      <lnTo>
+        <pt x="xt" y="yt" />
+      </lnTo>
+      <lnTo>
+        <pt x="x2" y="t" />
+      </lnTo>
+      <lnTo>
+        <pt x="u2" y="t" />
+      </lnTo>
+      <arcTo wR="u1" hR="u1" stAng="3cd4" swAng="cd4" />
+      <lnTo>
+        <pt x="r" y="y1" />
+      </lnTo>
+      <lnTo>
+        <pt x="xr" y="yr" />
+      </lnTo>
+      <lnTo>
+        <pt x="r" y="y2" />
+      </lnTo>
+      <lnTo>
+        <pt x="r" y="v2" />
+      </lnTo>
+      <arcTo wR="u1" hR="u1" stAng="0" swAng="cd4" />
+      <lnTo>
+        <pt x="x2" y="b" />
+      </lnTo>
+      <lnTo>
+        <pt x="xb" y="yb" />
+      </lnTo>
+      <lnTo>
+        <pt x="x1" y="b" />
+      </lnTo>
+      <lnTo>
+        <pt x="u1" y="b" />
+      </lnTo>
+      <arcTo wR="u1" hR="u1" stAng="cd4" swAng="cd4" />
+      <lnTo>
+        <pt x="l" y="y2" />
+      </lnTo>
+      <lnTo>
+        <pt x="xl" y="yl" />
+      </lnTo>
+      <lnTo>
+        <pt x="l" y="y1" />
+      </lnTo>
+      <close />
+    </path>
+  </pathLst>
+</wedgeRoundRectCallout>"#,
         _ => return None,
     })
 }

@@ -9,6 +9,7 @@ pub(super) struct Scale {
     major: Option<f64>,
     pub(super) percent: bool,
     reverse: bool,
+    pub hidden: bool,
     used: bool,
 }
 
@@ -51,6 +52,7 @@ impl Scale {
             major,
             percent,
             reverse,
+            hidden: enabled(n, "delete"),
             ..Self::default()
         })
     }
@@ -208,6 +210,8 @@ pub(super) struct Axes<'a> {
     pub y: [Scale; 2],
     pub x: Scale,
     pub dual: bool,
+    pub reverse_categories: bool,
+    horizontal_bound: bool,
 }
 
 impl<'a> Axes<'a> {
@@ -253,7 +257,7 @@ impl<'a> Axes<'a> {
         Ok(axes)
     }
 
-    pub fn bind(&self, chart: N, horizontal: bool) -> Result<usize> {
+    pub fn bind(&mut self, chart: N, horizontal: bool) -> Result<usize> {
         let mut ids: Vec<_> = chart
             .children()
             .filter(|n| n.has_tag_name("axId"))
@@ -315,7 +319,10 @@ impl<'a> Axes<'a> {
                     .and_then(|v| child(v, "orientation"))
                     .is_some_and(|n| attr(n, "val") == "maxMin")
                 {
-                    return Err(BAD);
+                    if !horizontal || !chart.has_tag_name("barChart") {
+                        return Err(BAD);
+                    }
+                    self.reverse_categories = true;
                 }
                 continue;
             }
@@ -323,8 +330,14 @@ impl<'a> Axes<'a> {
             if matches!(pos, "b" | "t") {
                 bottom = true;
                 if horizontal {
-                    if self.dual || self.x.reverse || self.x.min.is_some() || self.x.max.is_some() {
+                    if self.dual || self.x.reverse {
                         return Err(BAD);
+                    }
+                    // The bar renderer uses y for the value scale in either direction.
+                    // Copy only once so multiple groups keep their accumulated range.
+                    if !self.horizontal_bound {
+                        self.y[0] = self.x;
+                        self.horizontal_bound = true;
                     }
                     value = Some(0);
                 }
