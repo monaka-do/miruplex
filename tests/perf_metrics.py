@@ -81,12 +81,12 @@ def summarize(wasm, blocks):
               "| Stage | Calls | Median | p95 |", "|---|---:|---:|---:|", *stages]
     if blocks:
         lines += ["", "### Chromium · current median ms (overlapping intervals)", "",
-                  "| Scene | Worker transfer | JSON | SVG + layout | Images | DOM | 2 rAF |",
+                  "| Scene | Worker round trip | JSON | SVG + layout | Images | DOM | 2 rAF |",
                   "|---|---:|---:|---:|---:|---:|---:|"]
         for scene in ("first", "text", "gallery", "dense", "uhd"):
             rows = [row for block in blocks if block["tag"] == "b"
                     for row in [r for r in block["rows"] if r["scene"] == scene][1:]]
-            metrics = ["transit", "json", "svg", "decode", "dom", "frame"]
+            metrics = ["roundtrip", "json", "svg", "decode", "dom", "frame"]
             cells = [f"{quantiles([r[key] for r in rows])[0]:.2f}" for key in metrics]
             lines.append(f"| {scene} | " + " | ".join(cells) + " |")
     lines += ["", "**FAIL** " + ", ".join(failures) if failures else "**PASS**", ""]

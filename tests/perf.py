@@ -65,13 +65,26 @@ def fixtures(out):
     return mixed
 
 
+def instrument(root):
+    phase51.instrument(root)
+    # CT-105. Worker and Window time origins can be rounded independently.
+    # Keep the old signed estimate for diagnostics, but time the actual request
+    # and reply on the same Window clock for the report.
+    phase41.inject(root, "engine.js", [
+        ("const reply = await this.receive({ index,",
+         "const requestStart = performance.now(); const reply = await this.receive({ index,"),
+        ("source.expanded = reply.expanded;",
+         "reply.stats.roundtrip = performance.now() - requestStart; source.expanded = reply.expanded;")
+    ])
+
+
 def chromium(base, current, deck, out):
     blocks = []
     with phase41.sync_playwright() as pw:
         for tag in "abbabaab":
             folder = base if tag == "a" else current
             block = phase41.run(pw, folder, deck, cycles=7, cold=5, shots=None,
-                                instrument=phase51.instrument)
+                                instrument=instrument)
             blocks.append(dict(tag=tag, **block))
             (out/"browser.json").write_text(json.dumps(blocks))
     return blocks

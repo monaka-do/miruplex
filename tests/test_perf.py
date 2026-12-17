@@ -44,11 +44,16 @@ class PerformanceTests(unittest.TestCase):
                 for i in range(5 if scene == "first" else 7):
                     slow = tag == "b" and (not i or scene == "gallery")
                     rows.append(dict(scene=scene, dom=70 if slow else 10, json=1,
-                                     transit=1, svg=1, decode=1, frame=90))
+                                     transit=-.1001, roundtrip=3, svg=1, decode=1, frame=90))
             blocks.append(dict(tag=tag, rows=rows))
         self.assertEqual(summarize(samples(), blocks)[1], ["DOM/gallery"])
         with self.assertRaises(ValueError):
             summarize(samples(), blocks[:-1])
+        # CT-105: a signed cross-clock delta is not a duration. Actual negative
+        # same-clock durations must still fail, not be clamped to zero.
+        blocks[1]["rows"][1]["roundtrip"] = -.1
+        with self.assertRaises(ValueError):
+            summarize(samples(), blocks)
 
     def test_bad_samples(self):
         self.assertEqual(quantiles(range(1, 21)), (10.5, 19))

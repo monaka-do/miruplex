@@ -2453,3 +2453,19 @@ cases:
   history:
   - {from: identified, to: specified, version: perf-1, reason: 判定閾値を各対に同時適用すると3D縦棒が18対のみとなり見落とした}
   - {from: specified, to: tested, version: perf-1, reason: 通常版2組と遅延版でWASM判定を検証。閾値は試行値}
+- id: CT-105
+  title: Workerと画面で別の時計を引き算した値が負になり集計に失敗する
+  target_version: perf-2
+  status: specified
+  targets: [PERF-01]
+  fixtures: [T15]
+  resolution:
+    policy: implementation_trial
+    criterion: 画面側だけで往復時間を計測。時計間の差が負でも正常な集計は完了し、同一時計の負の所要時間は拒否する。
+  verification:
+    lean: {required: false, status: not_required, reason: ブラウザの実時計に依存する}
+    unit_test: {required: true, status: passed, version: perf-2, command: python tests/test_perf.py, evidence: [tests/test_perf.py, PERFORMANCE.md]}
+    integration_test: {required: true, status: pending, evidence: [PERFORMANCE.md]}
+    benchmark: {required: true, status: pending, evidence: [PERFORMANCE.md]}
+  history:
+  - {from: identified, to: specified, version: perf-2, reason: run 50058411100 で再現。計測は一時コピー内の同一時計に統一}
