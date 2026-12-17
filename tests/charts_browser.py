@@ -226,4 +226,33 @@ with sync_playwright() as pw:
     expect(page.locator("#status")).to_contain_text("4枚目の表示失敗")
     assert previous.evaluate("el=>el===document.querySelector('#slide svg')")
     print("OK missing secondary axis ID withheld")
+    # A second, independent deck avoids renumbering the original negative controls.
+    deck = Presentation()
+    deck.slide_width, deck.slide_height = Inches(13+1/3), Inches(7.5)
+    mixed = CategoryChartData()
+    mixed.categories = ["東", "西", "南", "北"]
+    mixed.add_series("発電量", [12, 19, 7, 15])
+    mixed.add_series("調整量", [8, -5, 14, 10])
+    chart(Type.COLUMN_STACKED, "05    /    BALANCE", "地域ごとの発電量と調整量",
+          "西地区の調整量はマイナス5 MWh", mixed)
+    ring = CategoryChartData()
+    ring.categories = ["太陽光", "風力", "水力"]
+    ring.add_series("電源構成", [45, 35, 20])
+    chart(Type.DOUGHNUT, "06    /    MIX", "電源別の構成比", "単位はパーセント", ring)
+    data = BytesIO()
+    deck.save(data)
+    page.locator("#file").set_input_files({"name": "mix.pptx",
+        "mimeType": "application/octet-stream", "buffer": data.getvalue()})
+    expect(slide).to_contain_text("地域ごとの発電量")
+    bars = slide.locator("rect[rx]").evaluate_all("""nodes => nodes.filter(n => +n.getAttribute('rx') > 0)
+        .map(n=>({x:n.x.baseVal.value,y:n.y.baseVal.value,h:n.height.baseVal.value}))""")
+    assert len(bars) == 8 and bars[1]["x"] == bars[5]["x"]
+    assert abs(bars[1]["y"]+bars[1]["h"]-bars[5]["y"]) < .01
+    assert abs(bars[4]["y"]+bars[4]["h"]-bars[0]["y"]) < .01
+    shot("16-stacked")
+    page.locator("#next").click()
+    expect(slide).to_have_attribute("data-page", "2")
+    expect(slide.locator("path")).to_have_count(3)
+    assert slide.locator("path").evaluate_all("xs=>xs.every(p=>p.getAttribute('d').split(' A ').length===5)")
+    shot("17-ring")
     browser.close()

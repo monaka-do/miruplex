@@ -31,8 +31,8 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(Handler, directory=str(site))
     slide=page.locator("#slide")
     expect(slide).to_have_attribute("data-page","1")
     for path, count, allowed in [
-        (Path(sys.argv[1]), 34, {16,17,24,25,27,29,30,33,34}),
-        (Path(sys.argv[2]), 53, {16,17,27,33,34,37,39,40,41,42,43,44,49,50,52}),
+        (Path(sys.argv[1]), 34, {24,25,27,29,30,33,34}),
+        (Path(sys.argv[2]), 53, {33,34,42,43,44}),
     ]:
         page.locator("#file").set_input_files(path)
         expect(page.locator("output")).to_have_text(path.name)
@@ -46,6 +46,23 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(Handler, directory=str(site))
             if slide.get_attribute("data-page") != str(i):
                 failed.add(i)
                 continue
+            if i == 16:
+                assert slide.locator("path").count() >= 3
+            if i == 17:
+                assert slide.locator("ellipse").count() >= 12
+            if count == 53 and i in (50, 52):
+                expect(slide.locator("image")).to_have_count(1 if i == 50 else 2)
+            if count == 53 and i in (27, 37, 39, 40, 41, 49):
+                labels = {
+                    27: ("A1", "B1", "C1", "D1"),
+                    37: ("バブル", "株価"),
+                    39: ("Waterfall", "Chart Title"),
+                    40: ("Best", "Worst", "First", "Sixth"),
+                    41: ("Thing 4", "BoxWhisker"),
+                    49: ("2026/12/16", "フッターのテキスト", "49"),
+                }
+                for label in labels[i]:
+                    expect(slide).to_contain_text(label)
             if count == 53 and i == 18:
                 expect(slide.get_by_text("SVG", exact=True)).to_be_visible()
                 expect(slide.locator("ellipse[fill='#7030a0']")).to_be_visible()

@@ -1687,3 +1687,86 @@ cases:
     benchmark: {required: false, status: not_required, reason: 描画差の再現}
   history:
   - {from: identified, to: specified, version: resave-1, reason: PowerPoint再保存で再現}
+- id: CT-60
+  title: インクとズームの静止画
+  target_version: compat-1
+  status: tested
+  targets: [EC-02, EC-05]
+  fixtures: [T14]
+  resolution:
+    policy: implementation_trial
+    criterion: Choice未対応で50・52が失敗。単一既知要素の埋め込み代替画像を検証し、外部参照と一般図形は拒否
+  verification:
+    lean: {required: false, status: not_required, reason: 表示互換性}
+    unit_test: {required: true, status: passed, version: compat-1, command: cargo test --locked --offline ct6, evidence: [evidence/compat/README.md]}
+    integration_test: {required: true, status: passed, version: compat-1, command: python tests/resave_local.py ORIGINAL.pptx RESAVED.pptx, evidence: [evidence/compat/README.md]}
+    benchmark: {required: false, status: not_required, reason: 表示差の検査}
+  history:
+  - {from: identified, to: specified, version: compat-1, reason: 保存版で再現}
+  - {from: specified, to: tested, version: compat-1, reason: Rustとブラウザ試験で確認}
+- id: CT-61
+  title: マスターのフッター種別
+  target_version: compat-1
+  status: tested
+  targets: [EC-02, EC-05]
+  fixtures: [T14]
+  resolution:
+    policy: implementation_trial
+    criterion: 49でidxが異なると失敗。種類を照合し保存済みの日付・フッター・番号を表示
+  verification:
+    lean: {required: false, status: not_required, reason: 表示互換性}
+    unit_test: {required: true, status: passed, version: compat-1, command: cargo test --locked --offline ct6, evidence: [evidence/compat/README.md]}
+    integration_test: {required: true, status: passed, version: compat-1, command: python tests/resave_local.py ORIGINAL.pptx RESAVED.pptx, evidence: [evidence/compat/README.md]}
+    benchmark: {required: false, status: not_required, reason: 表示差の検査}
+  history:
+  - {from: identified, to: specified, version: compat-1, reason: 保存版で再現}
+  - {from: specified, to: tested, version: compat-1, reason: Rustとブラウザ試験で確認}
+- id: CT-62
+  title: 混在グラフの欠落
+  target_version: compat-1
+  status: tested
+  targets: [EC-02, EC-05]
+  fixtures: [T14]
+  resolution:
+    policy: implementation_trial
+    criterion: 16・17・37で一部系列が非対応。負の積み上げと内側境界、レーダー・バブル・株価を確認し、欠損系列は拒否
+  verification:
+    lean: {required: false, status: not_required, reason: 表示互換性}
+    unit_test: {required: true, status: passed, version: compat-1, command: cargo test --locked --offline ct6, evidence: [evidence/compat/README.md]}
+    integration_test: {required: true, status: passed, version: compat-1, command: python tests/resave_local.py ORIGINAL.pptx RESAVED.pptx, evidence: [evidence/compat/README.md]}
+    benchmark: {required: false, status: not_required, reason: 表示差の検査}
+  history:
+  - {from: identified, to: specified, version: compat-1, reason: 保存版で再現}
+  - {from: specified, to: tested, version: compat-1, reason: Rustとブラウザ試験で確認}
+- id: CT-63
+  title: ChartExの代替図形
+  target_version: compat-1
+  status: tested
+  targets: [EC-02, EC-05]
+  fixtures: [T14]
+  resolution:
+    policy: implementation_trial
+    criterion: 39〜41の代替図形では元データが消える。実データから描画し、未知系列と重複点は失敗
+  verification:
+    lean: {required: false, status: not_required, reason: 表示互換性}
+    unit_test: {required: true, status: passed, version: compat-1, command: cargo test --locked --offline ct6, evidence: [evidence/compat/README.md]}
+    integration_test: {required: true, status: passed, version: compat-1, command: python tests/resave_local.py ORIGINAL.pptx RESAVED.pptx, evidence: [evidence/compat/README.md]}
+    benchmark: {required: false, status: not_required, reason: 表示差の検査}
+  history:
+  - {from: identified, to: specified, version: compat-1, reason: 保存版で再現}
+  - {from: specified, to: tested, version: compat-1, reason: Rustとブラウザ試験で確認}
+- id: CT-64
+  title: WMF名のEMF
+  target_version: compat-1
+  status: identified
+  targets: [EC-02, EC-05]
+  fixtures: [T14]
+  resolution:
+    policy: implementation_trial
+    criterion: 44の埋め込みExcel画像で拡張子と内容が不一致。将来はバイナリ検証で形式を区別し、不正レコードは拒否
+  verification:
+    lean: {required: false, status: not_required, reason: 表示互換性}
+    unit_test: {required: true, status: pending, evidence: []}
+    integration_test: {required: true, status: pending, evidence: []}
+    benchmark: {required: false, status: not_required, reason: 表示差の検査}
+  history: []
