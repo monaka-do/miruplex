@@ -8,16 +8,19 @@ pub(super) mod extended;
 mod layout;
 mod parse;
 mod polar;
-use polar::sector;
 mod solid;
 use super::*;
+use polar::sector;
 const PALETTE: [&str; 6] = [
     "#2455de", "#08a897", "#e68740", "#8456ce", "#c64366", "#4789bb",
 ];
 fn accent(scene: &Scene, i: usize) -> String {
+    const KEYS: [&str; 6] = [
+        "accent1", "accent2", "accent3", "accent4", "accent5", "accent6",
+    ];
     scene
         .colors
-        .get(&format!("accent{}", 1 + i % 6))
+        .get(KEYS[i % 6])
         .cloned()
         .unwrap_or_else(|| PALETTE[i % 6].into())
 }
@@ -42,7 +45,8 @@ fn pie_value(v: f64, sum: f64, show: bool, pct: bool) -> String {
         format!("{percent}%")
     }
 }
-fn values(n: N) -> Result<Vec<String>> {
+// Validate the complete cache before parsing numbers to retain error precedence.
+fn values(n: N) -> Result<Vec<&str>> {
     let count = find(n, "ptCount")
         .and_then(|p| attr(p, "val").parse::<usize>().ok())
         .ok_or(BROKEN)?;
@@ -53,13 +57,7 @@ fn values(n: N) -> Result<Vec<String>> {
     for pt in n.descendants().filter(|p| p.has_tag_name("pt")) {
         let i = attr(pt, "idx").parse::<usize>().map_err(|_| BROKEN)?;
         let v = child(pt, "v").and_then(|v| v.text()).ok_or(BROKEN)?;
-        if v.len() > 1024
-            || points
-                .get_mut(i)
-                .ok_or(BROKEN)?
-                .replace(v.to_owned())
-                .is_some()
-        {
+        if v.len() > 1024 || points.get_mut(i).ok_or(BROKEN)?.replace(v).is_some() {
             return Err(BROKEN);
         }
     }
@@ -235,12 +233,11 @@ struct Chart<'a> {
     groups: usize,
     point_colors: Vec<String>,
     sets: Vec<Series<'a>>,
-    labels: Vec<String>,
+    labels: Vec<&'a str>,
     count: usize,
     analytical: bool,
     flat: bool,
     vary: bool,
-    palette: Vec<String>,
     gap: f64,
     pie: bool,
     solid_key: bool,
@@ -318,8 +315,9 @@ impl Chart<'_> {
         self.draw_axes(scene, layout)?;
         let mut foreground = Foreground::default();
         let mut bar_slot = 0;
+        let mut legend = self.compact_legend(layout);
         for (j, series) in self.sets.iter().enumerate() {
-            self.legend_entry(scene, layout, j)?;
+            self.legend_entry(scene, layout, j, legend.as_mut())?;
             if series.kind == ChartKind::Pie {
                 self.draw_pie(scene, layout, series)?;
             } else if self.radar {
@@ -383,10 +381,40 @@ fn accumulate(stack: &mut [[f64; 2]], values: &mut [f64], diverge: bool) -> Resu
     }
     Ok(bases)
 }
-// Two arcs per boundary handle the single nonzero slice as well.
 #[cfg(test)]
 mod more_tests {
     use super::*;
+    #[test]
+    fn point_cache_preserves_order_and_rejects_duplicate_or_missing_indices() {
+        let xml = parse(
+            r#"<val><ptCount val="2"/><pt idx="1"><v>42</v></pt><pt idx="0"><v>3</v></pt></val>"#,
+        )
+        .unwrap();
+        assert_eq!(nums(xml.root_element()).unwrap(), [3., 42.]);
+        for extra in [
+            "",
+            r#"<pt idx="0"><v>2</v></pt>"#,
+            r#"<pt idx="2"><v>2</v></pt>"#,
+        ] {
+            let raw = format!(r#"<val><ptCount val="2"/><pt idx="0"><v>1</v></pt>{extra}</val>"#);
+            let xml = parse(&raw).unwrap();
+            assert_eq!(nums(xml.root_element()), Err(BROKEN));
+        }
+    }
+
+    #[test]
+    fn unknown_chart_kind_is_an_unsupported_drawing() {
+        let xml = parse("<chart><plotArea><unknownChart/></plotArea></chart>").unwrap();
+        assert_eq!(
+            draw(
+                &mut Scene::default(),
+                xml.root_element(),
+                Box2(0., 0., 640., 360.)
+            ),
+            Err(BAD)
+        );
+    }
+
     fn sample_chart(kind: &str, body: &str, category: &str, bounds: &str) -> Result<Scene> {
         let (cat, val) = if kind == "bar" {
             ("l", "b")

@@ -69,8 +69,8 @@ impl Chart<'_> {
             let color = series
                 .point_fills
                 .get(&i)
-                .unwrap_or(&self.palette[i % 6])
-                .clone();
+                .cloned()
+                .unwrap_or_else(|| accent(scene, i));
             if let Some(ratio) = self.hole {
                 if *v > 0. {
                     let path = sector(cx, cy, r, ratio, a, b);
@@ -113,10 +113,10 @@ impl Chart<'_> {
                     baseline,
                     key_size,
                     layout.ink.into(),
-                    self.labels[i].clone(),
+                    self.labels[i].to_owned(),
                     false,
                 ))?;
-                key_x += key_width(&self.labels[i]);
+                key_x += key_width(self.labels[i]);
                 if (*show || *pct) && *v > 0. {
                     let radius = r * (self.hole.unwrap_or(0.5) + 1.) / 2.;
                     let theta = (a + b) / 2.;
@@ -140,7 +140,7 @@ impl Chart<'_> {
                         "{}  {}",
                         self.labels
                             .get(i)
-                            .cloned()
+                            .map(|s| (*s).to_owned())
                             .unwrap_or_else(|| (i + 1).to_string()),
                         pie_value(*v, sum, *show, *pct)
                     ),
@@ -186,7 +186,7 @@ impl Chart<'_> {
                     scene,
                     self.labels
                         .get(i)
-                        .cloned()
+                        .map(|s| (*s).to_owned())
                         .unwrap_or_else(|| (i + 1).to_string()),
                     x,
                     y + layout.size * 0.35,
@@ -207,6 +207,7 @@ impl Chart<'_> {
         Ok(())
     }
 }
+// Two arcs per boundary handle the single nonzero slice as well.
 pub(super) fn sector(cx: f64, cy: f64, r: f64, hole: f64, a: f64, b: f64) -> String {
     let mid = (a + b) * 0.5;
     let pt = |k: f64, t: f64| format!("{} {}", cx + k * t.cos(), cy + k * t.sin());

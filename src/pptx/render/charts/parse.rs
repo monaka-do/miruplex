@@ -213,11 +213,11 @@ impl<'a> Chart<'a> {
             }
             let horizontal = child(chart, "barDir").is_some_and(|n| attr(n, "val") == "bar");
             let side = axes.bind(chart, horizontal)?;
-            let series = chart
+            let mut series = chart
                 .children()
                 .filter(|n| n.has_tag_name("ser"))
-                .collect::<Vec<_>>();
-            if series.is_empty() {
+                .peekable();
+            if series.peek().is_none() {
                 return Err(BROKEN);
             }
             for s in series {
@@ -308,10 +308,9 @@ impl<'a> Chart<'a> {
                     .and_then(|n| attr(n, "val").parse().ok())
                     .unwrap_or(sets.len());
                 let default_color = accent(scene, index);
-                let fallback = default_color.as_str();
                 let color = paint
-                    .map(|v| scene.color(v, fallback))
-                    .unwrap_or_else(|| fallback.into());
+                    .map(|v| scene.color(v, &default_color))
+                    .unwrap_or(default_color);
                 if solid.is_some() && kind == ChartKind::Pie {
                     if !sets.is_empty() {
                         return Err(BAD);
@@ -382,7 +381,6 @@ impl<'a> Chart<'a> {
             && sets[0].kind == ChartKind::Bar
             && child(plot, "barChart").is_some_and(|v| enabled(v, "varyColors"))
             && solid.is_none();
-        let palette: Vec<_> = (0..6).map(|i| accent(scene, i)).collect();
         let gap = child(plot, "barChart")
             .and_then(|c| child(c, "gapWidth"))
             .and_then(|n| attr(n, "val").trim_end_matches('%').parse::<u32>().ok())
@@ -421,7 +419,6 @@ impl<'a> Chart<'a> {
             analytical,
             flat,
             vary,
-            palette,
             gap,
             pie,
             solid_key,

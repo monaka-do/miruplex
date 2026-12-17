@@ -1,5 +1,14 @@
 use super::*;
 
+pub(super) struct CompactLegend {
+    left: f64,
+    scale: f64,
+    offset: f64,
+}
+fn slot(title: &str, size: f64) -> f64 {
+    label_width(title, size) + size * 1.6
+}
+
 impl Chart<'_> {
     pub(super) fn titles(&mut self, scene: &mut Scene, layout: &Layout) -> Result<()> {
         let Box2(x, y, w, h) = layout.bounds;
@@ -166,27 +175,40 @@ impl Chart<'_> {
         }
         Ok(())
     }
-    pub(super) fn legend_entry(&self, scene: &mut Scene, layout: &Layout, j: usize) -> Result<()> {
+    pub(super) fn compact_legend(&self, layout: &Layout) -> Option<CompactLegend> {
+        if !layout.compact || self.analytical || self.vary || self.axes.dual {
+            return None;
+        }
+        let Box2(x, _, w, _) = layout.bounds;
+        let total = self
+            .sets
+            .iter()
+            .map(|s| slot(s.title, layout.size))
+            .sum::<f64>();
+        let scale = (layout.area.2 / total).min(1.);
+        Some(CompactLegend {
+            left: x + (w - total * scale) / 2.,
+            scale,
+            offset: 0.,
+        })
+    }
+    pub(super) fn legend_entry(
+        &self,
+        scene: &mut Scene,
+        layout: &Layout,
+        j: usize,
+        legend: Option<&mut CompactLegend>,
+    ) -> Result<()> {
         let series = &self.sets[j];
         let Series { title, side, .. } = series;
         let c = series.color.as_str();
         let Box2(x, y, w, h) = layout.bounds;
         let Box2(l, t, pw, _) = layout.area;
-        let key = if self.axes.dual {
-            format!("{}（{}軸）", title, if *side == 0 { "左" } else { "右" })
-        } else {
-            title.to_string()
-        };
-        let (kx, ky, kw) = if layout.compact && !self.analytical && !self.vary && !self.axes.dual {
-            let slot = |s: &str| label_width(s, layout.size) + layout.size * 1.6;
-            let total = self.sets.iter().map(|s| slot(s.title)).sum::<f64>();
-            let scale = (pw / total).min(1.);
-            (
-                x + (w - total * scale) / 2.
-                    + self.sets[..j].iter().map(|s| slot(s.title)).sum::<f64>() * scale,
-                y + h - layout.size * 1.12,
-                slot(title) * scale,
-            )
+        let (kx, ky, kw) = if let Some(legend) = legend {
+            let width = slot(title, layout.size);
+            let left = legend.left + legend.offset * legend.scale;
+            legend.offset += width;
+            (left, y + h - layout.size * 1.12, width * legend.scale)
         } else if layout.side_legend {
             (
                 if self.legend_pos == "l" {
@@ -226,7 +248,7 @@ impl Chart<'_> {
                         layout.size * 0.65,
                         layout.size * 0.65,
                     ),
-                    self.palette[i % 6].clone(),
+                    accent(scene, i),
                     "none".into(),
                     0.,
                 ))?;
@@ -235,15 +257,19 @@ impl Chart<'_> {
                     ky,
                     layout.size * 0.9,
                     layout.ink.into(),
-                    label.clone(),
+                    (*label).to_owned(),
                     false,
                 ))?;
             }
-        } else if (self.legend.is_some() || self.axes.dual)
-            && !key.is_empty()
+        } else if (self.axes.dual || (self.legend.is_some() && !title.is_empty()))
             && (!self.stock || layout.bottom)
             && !(self.pie && (layout.compact || self.solid_key))
         {
+            let key = if self.axes.dual {
+                format!("{}（{}軸）", title, if *side == 0 { "左" } else { "右" })
+            } else {
+                title.to_string()
+            };
             let mark = if layout.compact {
                 layout.size * 0.8
             } else if self.legend.is_some() {

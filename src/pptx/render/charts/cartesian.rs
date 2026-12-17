@@ -14,7 +14,7 @@ impl Chart<'_> {
         let text = self
             .labels
             .get(i)
-            .cloned()
+            .map(|s| (*s).to_owned())
             .unwrap_or_else(|| (i + 1).to_string());
         let label_size = if self.horizontal {
             layout
@@ -81,15 +81,19 @@ impl Chart<'_> {
         let step = pw / (self.count - usize::from(edge)) as f64;
         let start = l + if edge { 0. } else { step / 2. };
         let mut prev = None;
-        let mut area = format!(
-            "M {} {}",
-            start,
-            if self.stacked {
-                cy(series.base(0))
-            } else {
-                zero
-            }
-        );
+        let mut area = if *kind == ChartKind::Area {
+            format!(
+                "M {} {}",
+                start,
+                if self.stacked {
+                    cy(series.base(0))
+                } else {
+                    zero
+                }
+            )
+        } else {
+            String::new()
+        };
         for (i, &v) in ys.iter().enumerate() {
             let slot_index = if self.axes.reverse_categories {
                 self.count - 1 - i
@@ -197,7 +201,7 @@ impl Chart<'_> {
                             } else if v < base && series.invert {
                                 "#ffffff".into()
                             } else if self.vary {
-                                self.palette[i % 6].clone()
+                                accent(scene, i)
                             } else {
                                 c.into()
                             },

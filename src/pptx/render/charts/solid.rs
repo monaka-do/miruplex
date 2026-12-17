@@ -3,7 +3,7 @@ use super::*;
 
 pub(super) struct Pie<'a> {
     pub values: &'a [f64],
-    pub labels: &'a [String],
+    pub labels: &'a [&'a str],
     pub colors: &'a [String],
     pub show: bool,
     pub percent: bool,
@@ -212,7 +212,7 @@ impl View {
             let color = &colors[i];
             let part = pie_value(value, sum, show, percent);
             let row = if simple {
-                labels[i].clone()
+                labels[i].to_owned()
             } else {
                 format!("{}   {}", labels[i], part)
             };
@@ -514,7 +514,7 @@ impl View {
         Box2(x, y, w, h): Box2,
         scale: axes::Scale,
         rows: &[Series<'_>],
-        labels: &[String],
+        labels: &[&str],
     ) -> Result<()> {
         let surface = chart.has_tag_name("surface3DChart");
         let bar = chart.has_tag_name("bar3DChart");
@@ -902,7 +902,7 @@ impl View {
                 scene,
                 labels
                     .get(i)
-                    .cloned()
+                    .map(|s| (*s).to_owned())
                     .unwrap_or_else(|| (i + 1).to_string()),
                 p.0 - if horiz { font * 1.4 } else { 0. },
                 p.1 + font * if horiz { 0.3 } else { 1.25 },
@@ -989,7 +989,7 @@ mod tests {
                 Box2(0., 0., 500., 250.),
                 Pie {
                     values: &[40., 60.],
-                    labels: &["A".into(), "B".into()],
+                    labels: &["A", "B"],
                     colors: &["#447799".into(), "#334466".into()],
                     show: false,
                     percent: false,
@@ -1029,7 +1029,7 @@ mod tests {
                 plot,
                 Pie {
                     values: &[5., 0.],
-                    labels: &["one".into(), "two".into()],
+                    labels: &["one", "two"],
                     colors: &["#ff0000".into(), "#0000ff".into()],
                     show: true,
                     percent: true,
