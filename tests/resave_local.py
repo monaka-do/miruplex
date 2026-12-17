@@ -1,0 +1,58 @@
+"""Local-only regression. Pass the original PPTX and then the PowerPoint resave."""
+import sys
+from functools import partial
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+import os
+from pathlib import Path
+from threading import Thread
+from playwright.sync_api import sync_playwright, expect
+
+root = Path(__file__).resolve().parents[1]
+site = root / "target/pages"
+csp = (site / "_headers").read_text().split("Content-Security-Policy: ")[1].splitlines()[0]
+
+
+class Handler(SimpleHTTPRequestHandler):
+    def log_message(self, *args):
+        pass
+
+    def end_headers(self):
+        self.send_header("Content-Security-Policy", csp)
+        super().end_headers()
+
+
+with ThreadingHTTPServer(("127.0.0.1", 0), partial(Handler, directory=str(site))) as server, sync_playwright() as pw:
+    Thread(target=server.serve_forever, daemon=True).start()
+    browser=pw.chromium.launch(executable_path=os.getenv('CHROME_BIN'))
+    page=browser.new_page(viewport={'width':1440,'height':1050})
+    page.on('pageerror',lambda err:print(str(err)[:120]))
+    page.on('console',lambda m:print(m.text[:120]) if m.type=='error' else None)
+    page.goto(f'http://127.0.0.1:{server.server_port}/')
+    slide=page.locator("#slide")
+    expect(slide).to_have_attribute("data-page","1")
+    for path, count, allowed in [
+        (Path(sys.argv[1]), 34, {16,17,24,25,27,29,30,33,34}),
+        (Path(sys.argv[2]), 53, {16,17,27,33,34,37,39,40,41,42,43,44,49,50,52}),
+    ]:
+        page.locator("#file").set_input_files(path)
+        expect(page.locator("output")).to_have_text(path.name)
+        expect(page.locator("#count")).to_have_text(str(count))
+        failed = set()
+        for i in range(1, count + 1):
+            page.locator("#page").fill(str(i))
+            page.locator("#page").press("Enter")
+            page.wait_for_function("""n=>document.querySelector('#slide').dataset.page===n ||
+                document.querySelector('#status').textContent.startsWith(n+'枚目の表示失敗')""", arg=str(i))
+            if slide.get_attribute("data-page") != str(i):
+                failed.add(i)
+                continue
+            if count == 53 and i == 18:
+                expect(slide.get_by_text("SVG", exact=True)).to_be_visible()
+                expect(slide.locator("ellipse[fill='#7030a0']")).to_be_visible()
+            if count == 53 and i in (25, 26):
+                expect(slide.get_by_text("Second para" if i == 25 else "ParentA", exact=True)).to_be_visible()
+                assert slide.locator("path[stroke-width]").evaluate_all("""paths=>paths.some(p=>
+                    p.getAttribute('stroke') !== 'none' && p.getCTM().a*p.getAttribute('stroke-width') > 0.5)""")
+        print(count, sorted(failed))
+        assert not failed - allowed
+    browser.close()

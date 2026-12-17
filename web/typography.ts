@@ -42,7 +42,7 @@ function fonts(latin:string,ea:string,useEmoji:boolean){
 }
 type Style={
   box:number; line:number; columns:number; gap:number; reduction:number; width:number; height:number; align:number; vertical:number;
-  wrap:boolean; italic:boolean; u:number; strike:number; mark?:string;
+  diagram?:boolean; wrap:boolean; italic:boolean; u:number; strike:number; mark?:string;
   rise:number; spacing:number; caps:number; latin:string; ea:string;
   outline?:string; weight:number; opacity?:number; math?:unknown; block?:boolean;
 };
@@ -82,7 +82,7 @@ function face(el:SVGTextElement,s:Style,size:number){
   if(s.opacity!==undefined)t.fillOpacity=String(s.opacity);
   if(s.rise)el.setAttribute("font-size",String(size*.65));
   if(s.outline){
-    attrs(el,{stroke:color(s.outline),"stroke-width":s.weight,"stroke-linejoin":"round","paint-order":"stroke fill"});
+    attrs(el,{stroke:color(s.outline),"stroke-width":s.weight,"stroke-linejoin":"round","paint-order":"fill stroke"});
   }
 }
 function decorate(el:SVGTextElement,s:Style,x:number,y:number,w:number,z:number){
@@ -208,6 +208,12 @@ export function layoutText(root:SVGSVGElement,reserve:(bytes:number)=>void){
         const w=size?.width??probe.getComputedTextLength();
         const value=probe.textContent!;
         if(!Number.isFinite(w)||size&&(!w||!size.height))throw Error("UnsupportedDrawing");
+        // Keep a short cached SmartArt label together across font substitutions.
+        if(s.diagram && runs.length===1 && !s.vertical && !math && extent>0 && w>extent && w<=extent*1.3){
+          attrs(run.el,{textLength:extent,lengthAdjust:"spacingAndGlyphs"});
+          parts.push({run,value,w:extent,h:0});
+          continue;
+        }
         if(s.wrap&&extent>0&&(width+w>extent+.5||s.vertical)&&!math&&value.length>1){
           let start=0,end=0,used=0;
           for(const {index,segment} of graphemes.segment(value)){

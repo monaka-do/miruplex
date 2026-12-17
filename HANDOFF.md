@@ -81,3 +81,6 @@ CT-46〜49 は PR #3 の採番・検証履歴を継承。通常版への移植�
 CT-54 公開先は demo/README.md を参照。独自ドメインの配信確認は外部サービスを含むため形式証明の対象外。
 
 CT-55 GitHub runnerがHTTP 403の場合はActionsの検証対象ホストを確認し、独自ドメインは別環境でも照合する。
+
+## resave-1
+主基準は PowerPoint 再保存版 53 枚と PowerPoint 2019 PDF 52 ページ。非表示の48枚目はPDF比較対象外。元の34枚は回帰用、LibreOffice PDF は参考。私有資料はコミット・公開しない。手順と残存差は evidence/restore/resave.md を参照。CT-56〜59 は実装試験のみ、正式採用・証明・実機性能は未確認。

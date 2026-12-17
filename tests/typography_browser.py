@@ -52,6 +52,7 @@ with sync_playwright() as pw:
     expect(root.locator("mfrac msqrt")).to_have_count(1)
     expect(root.locator('rect[fill="#FFF061"]')).to_have_count(1)
     expect(root.locator('text[stroke="#C00000"]')).to_have_count(1)
+    expect(root.locator('text[stroke="#C00000"]')).to_have_attribute("paint-order", "fill stroke")
     assert abs(float(root.locator('text[stroke]').get_attribute('stroke-width')) - 4/3) < .001
     expect(root.locator("path")).to_have_count(4)
     metrics = root.evaluate("""e=>{
