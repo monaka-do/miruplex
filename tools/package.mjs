@@ -8,3 +8,4 @@ for (const [name,subset] of [["stix-two-math","latin"],["noto-emoji","emoji"]]) 
   await copyFile(dir+"/files/"+name+"-"+subset+"-400-normal.woff2","dist/"+name+".woff2");
   await copyFile(dir+"/LICENSE","dist/"+name+"-LICENSE.txt");
 }
+await copyFile("assets/presets-LICENSE.txt", "dist/presets-LICENSE.txt");

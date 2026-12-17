@@ -2,10 +2,15 @@ use super::*;
 use roxmltree::Node;
 use std::fmt::Write;
 mod charts;
+mod effects;
 mod geometry;
 mod gradient;
+mod lines;
 mod math;
 mod metafile;
+mod preset_data;
+mod presets;
+mod table;
 mod typography;
 mod vector;
 
@@ -76,6 +81,7 @@ struct Scene {
     paints: gradient::Paints,
     colors: BTreeMap<String, String>,
     approximate: bool,
+    extras: BTreeMap<usize, String>,
     runs: BTreeMap<usize, String>,
     run_bytes: usize,
     meta_bytes: usize,
@@ -86,6 +92,80 @@ fn hex(v: &str) -> Option<String> {
     (v.len() == 6 && v.bytes().all(|b| b.is_ascii_hexdigit())).then(|| format!("#{v}"))
 }
 impl Scene {
+    fn picture(&mut self, prop: N, img: N, b: Box2, id: usize, fallback: bool) -> Result<()> {
+        let fill = img.parent().ok_or(BROKEN)?;
+        let geom = child(prop, "prstGeom")
+            .map(|v| attr(v, "prst"))
+            .unwrap_or("");
+        let shape = match geom {
+            "heart" => 1,
+            "ellipse" => 2,
+            _ => 0,
+        };
+        let percent = |n: Option<N>, k, default| {
+            n.and_then(|v| attr(v, k).parse::<i32>().ok())
+                .unwrap_or(default)
+                .clamp(-100000, 100000)
+        };
+        let crop = child(fill, "srcRect");
+        let tile = child(fill, "tile");
+        let lum = child(img, "lum");
+        let mut tint = Vec::new();
+        if let Some(d) = child(img, "duotone") {
+            for c in d.children().filter(Node::is_element).take(2) {
+                let (rgb, _) = self.single_color(c)?;
+                tint.extend(rgb.map(|v| (v * 255.).round() as i32));
+            }
+        }
+        let clear = child(img, "clrChange")
+            .and_then(|v| Some((child(v, "clrFrom")?, child(v, "clrTo")?)))
+            .is_some_and(|(a, b)| {
+                self.paint(a).is_ok_and(|v| v.0 == "#FFFFFF")
+                    && self.paint(b).is_ok_and(|v| v.1 == 0.)
+            });
+        let mut flags = vec![
+            shape,
+            percent(crop, "l", 0),
+            percent(crop, "t", 0),
+            percent(crop, "r", 0),
+            percent(crop, "b", 0),
+            percent(tile, "sx", if tile.is_some() { 100000 } else { 0 }),
+            percent(tile, "sy", if tile.is_some() { 100000 } else { 0 }),
+            percent(lum, "bright", 0),
+            percent(lum, "contrast", 0),
+            i32::from(child(img, "grayscl").is_some()),
+            percent(child(img, "biLevel"), "thresh", -1),
+            i32::from(clear),
+        ];
+        if tint.len() == 6 {
+            flags.extend(tint)
+        }
+        if flags
+            .iter()
+            .enumerate()
+            .any(|(i, v)| *v != if i == 10 { -1 } else { 0 })
+        {
+            self.extra(
+                self.items.len(),
+                format!(
+                    " data-picture='{}'",
+                    flags
+                        .iter()
+                        .map(i32::to_string)
+                        .collect::<Vec<_>>()
+                        .join(",")
+                ),
+            );
+        }
+        let alpha = percent(child(img, "alphaModFix"), "amt", 100000).max(0) as f64 / 100000.;
+        self.push(Item::Image(b, id, alpha, fallback))
+    }
+}
+
+impl Scene {
+    fn extra(&mut self, index: usize, attrs: String) {
+        self.extras.entry(index).or_default().push_str(&attrs);
+    }
     fn push(&mut self, i: Item) -> Result<()> {
         if self.items.len() + self.paints.nodes >= 50000 {
             return Err(LIMIT);
@@ -100,20 +180,9 @@ impl Scene {
         else {
             return default.into();
         };
-        if let Some(rgb) = child(f, "srgbClr") {
-            return hex(attr(rgb, "val")).unwrap_or_else(|| default.into());
-        }
-        let v = child(f, "schemeClr").map(|c| attr(c, "val")).unwrap_or("");
-        self.colors
-            .get(match v {
-                "tx1" => "dk1",
-                "bg1" => "lt1",
-                "tx2" => "dk2",
-                "bg2" => "lt2",
-                _ => v,
-            })
-            .cloned()
-            .unwrap_or_else(|| default.into())
+        self.paint(f)
+            .map(|v| v.0)
+            .unwrap_or_else(|_| default.into())
     }
     fn svg(self, w: f64, h: f64) -> Result<String> {
         let mut s = format!("<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 {w} {h}\">");
@@ -121,16 +190,17 @@ impl Scene {
             write!(s, "<defs>{}</defs>", self.paints.defs).map_err(|_| LIMIT)?;
         }
         for (index, i) in self.items.into_iter().enumerate() {
+            let extra = self.extras.get(&index).map(String::as_str).unwrap_or("");
             match i {
-            Item::Rect(Box2(x,y,w,h),c,l,r)=>write!(s,"<rect x='{x}' y='{y}' width='{w}' height='{h}' rx='{r}' fill='{c}' stroke='{l}'/>"),
-            Item::Oval(Box2(x,y,w,h),c,l)=>write!(s,"<ellipse cx='{}' cy='{}' rx='{}' ry='{}' fill='{c}' stroke='{l}'/>",x+w/2.,y+h/2.,w/2.,h/2.),
+            Item::Rect(Box2(x,y,w,h),c,l,r)=>write!(s,"<rect x='{x}' y='{y}' width='{w}' height='{h}' rx='{r}' fill='{c}' stroke='{l}'{extra}/>"),
+            Item::Oval(Box2(x,y,w,h),c,l)=>write!(s,"<ellipse cx='{}' cy='{}' rx='{}' ry='{}' fill='{c}' stroke='{l}'{extra}/>",x+w/2.,y+h/2.,w/2.,h/2.),
             Item::Line(x,y,u,v,c)=>write!(s,"<line x1='{x}' y1='{y}' x2='{u}' y2='{v}' stroke='{c}' stroke-width='2'/>"),
-            Item::Label(x,y,z,c,t,b)=>write!(s,"<text x='{x}' y='{y}' font-size='{z}' font-weight='{}' fill='{c}'{}>{}</text>",if b{700}else{400},self.runs.get(&index).map(String::as_str).unwrap_or(""),t.replace('&',"&amp;").replace('<',"&lt;").replace('>',"&gt;")),
-            Item::Image(Box2(x,y,w,h),id,opacity,fallback)=>write!(s,"<image data-raster='{fallback}' opacity='{opacity}' x='{x}' y='{y}' width='{w}' height='{h}' preserveAspectRatio='none' data-image='{id}'/>"),
+            Item::Label(x,y,z,c,t,b)=>write!(s,"<text x='{x}' y='{y}' font-size='{z}' font-weight='{}' fill='{c}'{extra}{}>{}</text>",if b{700}else{400},self.runs.get(&index).map(String::as_str).unwrap_or(""),t.replace('&',"&amp;").replace('<',"&lt;").replace('>',"&gt;")),
+            Item::Image(Box2(x,y,w,h),id,opacity,fallback)=>write!(s,"<image data-raster='{fallback}' opacity='{opacity}' x='{x}' y='{y}' width='{w}' height='{h}' preserveAspectRatio='none' data-image='{id}'{extra}/>"),
             Item::Pixels(d,c,a)=>write!(s,"<path d='{d}' fill='{c}' opacity='{a}'/>"),
-            Item::Drawing(d,fill,stroke,pen)=>write!(s,"<path d='{d}' fill='{fill}' stroke='{stroke}' stroke-width='{pen}'/>"),
-            Item::Path(d,c)=>write!(s,"<path d='{d}' fill='{c}'/>"),
-            Item::Group(t)=>write!(s,"<g transform='{t}'>"),
+            Item::Drawing(d,fill,stroke,pen)=>write!(s,"<path d='{d}' fill='{fill}' stroke='{stroke}' stroke-width='{pen}'{extra}/>"),
+            Item::Path(d,c)=>write!(s,"<path d='{d}' fill='{c}'{extra}/>"),
+            Item::Group(t)=>write!(s,"<g transform='{t}'{extra}>"),
             Item::End=>write!(s,"</g>")
         }.map_err(|_|LIMIT)?;
             if s.len() > 8 << 20 {
@@ -145,6 +215,24 @@ impl Scene {
         let left = number(props, "lIns").unwrap_or(9.6);
         let mut top = y + number(props, "tIns").unwrap_or(4.8);
         let shape = body.parent().unwrap_or(body);
+        let cell_props = child(shape, "tcPr").unwrap_or(props);
+        let warp = child(props, "prstTxWarp")
+            .map(|p| attr(p, "prst"))
+            .unwrap_or("");
+        let bend = match warp {
+            "textArchUp" => 1,
+            "textArchDown" => 2,
+            "textCircle" => 3,
+            "textWave1" => 4,
+            "textInflate" => 5,
+            "textDeflate" => 6,
+            "textChevron" => 7,
+            "textTriangle" => 8,
+            "textSlantUp" => 9,
+            "textFadeRight" => 10,
+            "textButton" => 11,
+            _ => 0,
+        };
         let layout = parents
             .first()
             .and_then(|root| placeholder_shape(shape, *root));
@@ -259,30 +347,59 @@ impl Scene {
                 if !(0.1..=6000.).contains(&size) || t.len() > 262144 {
                     return Err(LIMIT);
                 }
-                let color = styles
-                    .iter()
-                    .find(|v| child(**v, "solidFill").is_some() || child(**v, "noFill").is_some())
-                    .map(|n| {
-                        if child(*n, "noFill").is_some() {
-                            "none".into()
-                        } else {
-                            self.color(*n, "#000000")
-                        }
+                // A fontRef without an explicit color only selects a typeface (CT-82).
+                let shape_ink = child(shape, "style")
+                    .and_then(|v| child(v, "fontRef"))
+                    .filter(|_| {
+                        direct.is_none_or(|v| {
+                            child(v, "solidFill").is_none() && child(v, "noFill").is_none()
+                        })
                     })
-                    .unwrap_or_else(|| {
-                        let default = self
-                            .colors
-                            .get("dk1")
-                            .map(String::as_str)
-                            .unwrap_or("#000000");
-                        child(shape, "style")
-                            .and_then(|s| child(s, "fontRef"))
-                            .and_then(|f| child(f, "schemeClr"))
-                            .and_then(|c| self.colors.get(attr(c, "val")))
-                            .cloned()
-                            .unwrap_or_else(|| default.into())
-                    });
+                    .filter(|_| child(shape, "nvSpPr").is_some_and(|v| find(v, "ph").is_none()))
+                    .and_then(|v| self.paint(v).ok());
+                let color = if let Some((ink, _)) = shape_ink {
+                    ink
+                } else {
+                    let ink = styles
+                        .iter()
+                        .find(|v| {
+                            child(**v, "solidFill").is_some() || child(**v, "noFill").is_some()
+                        })
+                        .map(|n| {
+                            if child(*n, "noFill").is_some() {
+                                "none".into()
+                            } else {
+                                self.color(*n, "#000000")
+                            }
+                        })
+                        .unwrap_or_else(|| {
+                            let default = self
+                                .colors
+                                .get("dk1")
+                                .map(String::as_str)
+                                .unwrap_or("#000000");
+                            child(shape, "style")
+                                .and_then(|s| child(s, "fontRef"))
+                                .and_then(|f| child(f, "schemeClr"))
+                                .and_then(|c| self.colors.get(attr(c, "val")))
+                                .cloned()
+                                .unwrap_or_else(|| default.into())
+                        });
+                    ink
+                };
                 height = height.max(size);
+                let color = if let Some(g) = direct.and_then(|r| child(r, "gradFill")) {
+                    self.gradient(g, None, Box2(x, y, w, h), 0.)?
+                } else {
+                    color
+                };
+                if let Some(run) = direct {
+                    self.effect(self.items.len(), run)?;
+                }
+                if bend > 0 {
+                    self.extra(self.items.len(), format!(" data-warp='{bend}'"));
+                    self.approximate = true;
+                }
                 let mut data = self.run_style(&styles);
                 data["line"] = json!(line);
                 data["box"] = json!(begin);
@@ -292,9 +409,9 @@ impl Scene {
                     "r" => 1.,
                     _ => 0.,
                 });
-                data["diagram"] = json!(child(shape, "txXfrm").is_some());
+                data["diagram"] = json!(child(shape, "txXfrm").is_some() || !warp.is_empty());
                 data["wrap"] = json!(attr(props, "wrap") != "none");
-                data["vertical"] = json!(match attr(props, "vert") {
+                data["vertical"] = json!(match attr(cell_props, "vert") {
                     "eaVert" => 1,
                     "vert" => 2,
                     "vert270" => 3,
@@ -309,6 +426,14 @@ impl Scene {
                     .parse::<usize>()
                     .unwrap_or(1)
                     .clamp(1, 16));
+                if attr(props, "numCol") != "" {
+                    data["rtlColumns"] = json!(matches!(attr(props, "rtlCol"), "1" | "true"));
+                    data["hanging"] = json!(levels
+                        .iter()
+                        .flatten()
+                        .find_map(|n| n.attribute("hangingPunct"))
+                        .is_some_and(|v| matches!(v, "1" | "true")));
+                }
                 data["gap"] = json!(number(props, "spcCol").unwrap_or(0.).max(0.));
                 data["reduction"] = json!(
                     child(props, "normAutofit")
@@ -368,7 +493,7 @@ impl Scene {
             top += advance + spacing("spcAft");
         }
         let dy = (h - number(props, "bIns").unwrap_or(4.8) - (top - y)).max(0.)
-            * match attr(props, "anchor") {
+            * match attr(cell_props, "anchor") {
                 "ctr" => 0.5,
                 "b" => 1.,
                 _ => 0.,
@@ -389,17 +514,35 @@ impl Scene {
             .collect::<Result<Vec<_>>>()?;
         let rows: Vec<_> = t.children().filter(|n| n.has_tag_name("tr")).collect();
         let total = widths.iter().sum::<f64>();
-        let heights = rows
+        let mut heights = rows
             .iter()
             .map(|n| number(*n, "h"))
             .collect::<Result<Vec<_>>>()?;
-        let full = heights.iter().sum::<f64>();
+        let mut full = heights.iter().sum::<f64>();
+        if h > full {
+            for (row, rh) in rows.iter().zip(heights.iter_mut()) {
+                let lines = row
+                    .children()
+                    .filter(|v| v.has_tag_name("tc") && v.attribute("rowSpan").is_none())
+                    .filter_map(|v| child(v, "txBody"))
+                    .map(|v| v.children().filter(|p| p.has_tag_name("p")).count())
+                    .max()
+                    .unwrap_or(0);
+                if lines > 1 {
+                    let extra = (lines as f64 * 28.8 + 9.6 - *rh).max(0.).min(h - full);
+                    *rh += extra;
+                    full += extra;
+                }
+            }
+        }
         if total <= 0. || full <= 0. {
             return Err(BROKEN);
         }
         if widths.len().saturating_mul(rows.len()) > 50000 {
             return Err(LIMIT);
         }
+        let style = table::Style::parse(self, t);
+        let mut borders = Vec::new();
         let mut covered = vec![vec![false; widths.len()]; rows.len()];
         let mut top = y;
         for (i, row) in rows.iter().enumerate() {
@@ -445,17 +588,16 @@ impl Scene {
                     w * widths[j..j + cols].iter().sum::<f64>() / total,
                     h * heights[i..i + rows].iter().sum::<f64>() / full,
                 );
-                let fill = self.color(
-                    child(cell, "tcPr").unwrap_or(cell),
-                    if i == 0 { "#dbe7fa" } else { "#ffffff" },
-                );
-                self.push(Item::Rect(b, fill, "#c7d5ea".into(), 0.))?;
-                if let Some(body) = child(cell, "txBody") {
-                    self.text(body, b, 16., &[])?
+                style.draw(self, cell, b, i, j, heights.len())?;
+                if let Some(p) = child(cell, "tcPr") {
+                    borders.push((p, b));
                 }
                 left += cw;
             }
             top += rh;
+        }
+        for (p, b) in borders {
+            table::borders(self, p, b)?
         }
         Ok(())
     }
@@ -554,6 +696,8 @@ struct Renderer<'a> {
     media: &'a mut Vec<String>,
     scene: Scene,
     styles: Vec<N<'a>>,
+    line_styles: Vec<N<'a>>,
+    effect_styles: Vec<N<'a>>,
 }
 impl Renderer<'_> {
     fn tree(
@@ -588,8 +732,17 @@ impl Renderer<'_> {
                     if cw <= 0. || ch <= 0. {
                         return Err(BROKEN);
                     }
+                    let rot = attr(t, "rot").parse::<i32>().unwrap_or(0) as f64 / 60000.;
+                    let flip = |k| {
+                        if matches!(attr(t, k), "1" | "true") {
+                            -1.
+                        } else {
+                            1.
+                        }
+                    };
+                    let (cx, cy) = (x + w / 2., y + h / 2.);
                     self.scene.push(Item::Group(format!(
-                        "translate({x} {y}) scale({} {}) translate({} {})",
+                        "rotate({rot} {cx} {cy}) translate({cx} {cy}) scale({} {}) translate({} {}) translate({x} {y}) scale({} {}) translate({} {})",flip("flipH"),flip("flipV"),-cx,-cy,
                         w / cw,
                         h / ch,
                         -number(o, "x")?,
@@ -622,6 +775,12 @@ impl Renderer<'_> {
             if !matches!(tag, "sp" | "pic" | "graphicFrame" | "cxnSp") {
                 return Err(BAD);
             }
+            if n.children()
+                .find_map(|v| child(v, "cNvPr"))
+                .is_some_and(|v| matches!(attr(v, "hidden"), "1" | "true"))
+            {
+                continue;
+            }
             let prop = child(n, "spPr").unwrap_or(n);
             let transform = child(prop, "xfrm")
                 .or_else(|| placeholder(n, parents))
@@ -650,6 +809,8 @@ impl Renderer<'_> {
                     -cx, -cy
                 )))?;
             }
+            let mut shape_text = b;
+            let depth_group = self.scene.depth(prop, b)?;
             if tag == "pic" || child(prop, "blipFill").is_some() {
                 let img = find(n, "blip").ok_or(BROKEN)?;
                 let vector = find(img, "svgBlip");
@@ -683,7 +844,7 @@ impl Renderer<'_> {
                             self.media.push(path.into());
                             self.media.len() - 1
                         };
-                        self.scene.push(Item::Image(b, id, 1., vector.is_some()))?;
+                        self.scene.picture(prop, img, b, id, vector.is_some())?;
                     }
                 }
             } else if tag == "graphicFrame" {
@@ -758,6 +919,8 @@ impl Renderer<'_> {
                 }
             } else {
                 let style = child(n, "style").unwrap_or(prop);
+                let start_shape = self.scene.items.len();
+                let mut opacity = 1.;
                 let fill = if child(prop, "noFill").is_some() {
                     "none".into()
                 } else {
@@ -770,15 +933,44 @@ impl Renderer<'_> {
                         .filter(|v| {
                             v.has_tag_name("gradFill") && child(prop, "solidFill").is_none()
                         });
-                    if let Some(g) = child(prop, "gradFill").or(inherited) {
+                    if let Some(pat) = child(prop, "pattFill") {
+                        self.scene.hatch(pat)?
+                    } else if let Some(g) = child(prop, "gradFill").or(inherited) {
                         self.scene.gradient(g, reference, b, rot)?
                     } else {
+                        if let Some(fill) = child(prop, "solidFill").or(reference) {
+                            opacity = self.scene.paint(fill).map(|v| v.1).unwrap_or(1.);
+                        }
                         self.scene.color(prop, &self.scene.color(style, "none"))
                     }
                 };
-                let line = child(prop, "ln")
-                    .map(|l| self.scene.color(l, "none"))
-                    .unwrap_or("none".into());
+                let style_index = |key: &str| {
+                    attr(child(style, key)?, "idx")
+                        .parse::<usize>()
+                        .ok()?
+                        .checked_sub(1)
+                };
+                let ln = child(prop, "ln");
+                let theme_line = style_index("lnRef")
+                    .and_then(|i| self.line_styles.get(i).copied())
+                    .filter(|n| child(*n, "noFill").is_none());
+                let line = if ln.is_some_and(|l| child(l, "noFill").is_some()) {
+                    "none".into()
+                } else {
+                    let inherited = theme_line
+                        .filter(|_| !depth_group)
+                        .and_then(|_| child(style, "lnRef"))
+                        .and_then(|r| self.scene.paint(r).ok())
+                        .map(|c| c.0)
+                        .unwrap_or_else(|| "none".into());
+                    ln.map(|l| self.scene.color(l, &inherited))
+                        .unwrap_or(inherited)
+                };
+                let pen = ln
+                    .and_then(|l| number(l, "w").ok())
+                    .or_else(|| theme_line.and_then(|l| number(l, "w").ok()))
+                    .unwrap_or(1.)
+                    .clamp(0., 168.);
                 let geom = child(prop, "prstGeom")
                     .map(|g| attr(g, "prst"))
                     .unwrap_or("rect");
@@ -787,19 +979,20 @@ impl Renderer<'_> {
                 } else {
                     geom
                 };
+                let preset = preset_data::definition(geom);
                 match geom {
                     "ellipse" => self.scene.push(Item::Oval(b, fill, line))?,
-                    "line" | "straightConnector1" => self.scene.push(Item::Line(
-                        x,
-                        y,
-                        x + w,
-                        y + h,
-                        if line == "none" {
-                            "#223344".into()
+                    "line" | "straightConnector1" | "bentConnector3" | "curvedConnector3" => {
+                        let ink = if line == "none" {
+                            child(style, "lnRef")
+                                .and_then(|r| self.scene.paint(r).ok())
+                                .map(|c| c.0)
+                                .unwrap_or_else(|| "#223344".into())
                         } else {
                             line
-                        },
-                    ))?,
+                        };
+                        self.scene.connector(geom, prop, b, ink)?
+                    }
                     "rect" | "roundRect" => self.scene.push(Item::Rect(
                         b,
                         fill,
@@ -810,57 +1003,96 @@ impl Renderer<'_> {
                             w.min(h) * geometry::adjustment(prop, "adj", 1. / 6.).min(0.5)
                         },
                     ))?,
-                    "rightArrow" | "chevron" => {
-                        let d = (w / 3.).min(h / 2.);
-                        let inset = (1. - geometry::adjustment(prop, "adj1", 0.5)) * 0.5 * h;
-                        let path = if geom == "chevron" {
-                            format!(
-                                "M {x} {y} L {} {y} L {} {} L {} {} L {x} {} L {} {} Z",
-                                x + w - d,
-                                x + w,
-                                y + h / 2.,
-                                x + w - d,
-                                y + h,
-                                y + h,
-                                x + d,
-                                y + h / 2.
-                            )
+                    _ => {
+                        if let Some(xml) = preset {
+                            shape_text =
+                                presets::draw(&mut self.scene, xml, prop, b, fill, line, pen)?;
                         } else {
-                            format!(
-                                "M {x} {} L {} {} L {} {y} L {} {} L {} {} L {} {} L {x} {} Z",
-                                y + inset,
-                                x + w - d,
-                                y + inset,
-                                x + w - d,
-                                x + w,
-                                y + h / 2.,
-                                x + w - d,
-                                y + h,
-                                x + w - d,
-                                y + h - inset,
-                                y + h - inset
-                            )
-                        };
-                        self.scene.push(Item::Path(path, fill))?
+                            self.scene.shape_path(prop, geom, b, fill, line)?
+                        }
                     }
-                    "triangle" => self.scene.push(Item::Path(
-                        format!(
-                            "M {} {y} L {} {} L {x} {} Z",
-                            x + w / 2.,
-                            x + w,
-                            y + h,
-                            y + h
-                        ),
-                        fill,
-                    ))?,
-                    _ => self.scene.shape_path(prop, geom, b, fill, line)?,
+                }
+                if !depth_group && matches!(geom, "ellipse" | "roundRect") && find(n, "t").is_some()
+                {
+                    let doc = parse(preset.ok_or(BAD)?)?;
+                    let def = doc.root_element();
+                    shape_text = presets::text_rect(def, &presets::guides(def, prop, w, h)?, b)?;
+                }
+                if matches!(geom, "ellipse" | "roundRect" | "rect")
+                    && pen != 1.
+                    && !ln.is_some_and(|l| attr(l, "cmpd") == "dbl")
+                {
+                    self.scene
+                        .extra(start_shape, format!(" stroke-width='{pen}'"));
+                }
+                if let Some(ln) = child(prop, "ln") {
+                    if geom == "triangle" {
+                        let join = if child(ln, "round").is_some() {
+                            "round"
+                        } else if child(ln, "bevel").is_some() {
+                            "bevel"
+                        } else {
+                            "miter"
+                        };
+                        self.scene
+                            .extra(start_shape, format!(" stroke-linejoin='{join}'"));
+                    }
+                    if geom == "rect" && attr(ln, "cmpd") == "dbl" {
+                        let inset = number(ln, "w").unwrap_or(3.).min(w.min(h) / 2.) / 3.;
+                        let color = self.scene.color(ln, "#000000");
+                        self.scene
+                            .extra(start_shape, format!(" stroke-width='{inset}'"));
+                        self.scene.push(Item::Rect(
+                            Box2(
+                                x + 2. * inset,
+                                y + 2. * inset,
+                                (w - 4. * inset).max(0.),
+                                (h - 4. * inset).max(0.),
+                            ),
+                            "none".into(),
+                            color,
+                            0.,
+                        ))?;
+                        self.scene
+                            .extra(start_shape + 1, format!(" stroke-width='{inset}'"));
+                    }
+                }
+                for index in start_shape..self.scene.items.len() {
+                    if !matches!(self.scene.items[index], Item::Group(_) | Item::End) {
+                        // A zero-area SVG bounding box clips the entire filter output.
+                        if w == 0. || h == 0. {
+                            break;
+                        }
+                        let effects = if depth_group
+                            || child(prop, "effectLst").is_some()
+                            || child(prop, "effectDag").is_some()
+                        {
+                            prop
+                        } else {
+                            style_index("effectRef")
+                                .and_then(|i| self.effect_styles.get(i).copied())
+                                .unwrap_or(prop)
+                        };
+                        self.scene.effect(index, effects)?;
+                        break;
+                    }
+                }
+                if opacity < 1. {
+                    for i in start_shape..self.scene.items.len() {
+                        if !matches!(self.scene.items[i], Item::Group(_) | Item::End) {
+                            self.scene.extra(i, format!(" fill-opacity='{opacity}'"));
+                        }
+                    }
                 }
             }
             if fx < 0 || fy < 0 {
                 self.scene.push(Item::End)?;
             }
             if let Some(body) = child(n, "txBody") {
-                let text_box = child(n, "txXfrm").map(bounds).transpose()?.unwrap_or(b);
+                let text_box = child(n, "txXfrm")
+                    .map(bounds)
+                    .transpose()?
+                    .unwrap_or(shape_text);
                 let text_rotation = child(n, "txXfrm")
                     .and_then(|t| attr(t, "rot").parse::<i32>().ok())
                     .unwrap_or(0) as f64
@@ -876,6 +1108,9 @@ impl Renderer<'_> {
                 if text_rotation != 0. {
                     self.scene.push(Item::End)?;
                 }
+            }
+            if depth_group {
+                self.scene.push(Item::End)?;
             }
             if rot != 0. {
                 self.scene.push(Item::End)?
@@ -908,9 +1143,19 @@ pub(super) fn slide(
         pkg,
         media,
         styles: vec![],
+        line_styles: vec![],
+        effect_styles: vec![],
         scene: Scene::default(),
     };
     if let Some(theme) = &docs[2] {
+        for (key, target) in [
+            ("lnStyleLst", &mut r.line_styles),
+            ("effectStyleLst", &mut r.effect_styles),
+        ] {
+            if let Some(list) = find(theme.root_element(), key) {
+                target.extend(list.children().filter(Node::is_element));
+            }
+        }
         if let Some(list) = find(theme.root_element(), "fillStyleLst") {
             r.styles = list.children().filter(Node::is_element).collect();
         }
@@ -1184,6 +1429,134 @@ mod compatibility_tests {
                 "id"
             ),
             "correct"
+        );
+    }
+}
+
+#[cfg(test)]
+mod fidelity {
+    use super::*;
+
+    #[test]
+    fn ct90_paragraphs_share_column_context() {
+        let doc=parse("<sp><txBody><bodyPr numCol='2' spcCol='182880' rtlCol='1'/><p><r><t>東</t></r></p><p><r><t>西</t></r></p></txBody></sp>").unwrap();
+        let mut scene = Scene::default();
+        scene
+            .text(
+                find(doc.root_element(), "txBody").unwrap(),
+                Box2(0., 0., 300., 150.),
+                18.,
+                &[],
+            )
+            .unwrap();
+        let runs = scene
+            .runs
+            .values()
+            .map(|v| {
+                serde_json::from_str::<serde_json::Value>(v.split('\'').nth(1).unwrap()).unwrap()
+            })
+            .collect::<Vec<_>>();
+        assert_eq!(runs.len(), 2);
+        assert_eq!(runs[0]["box"], runs[1]["box"]);
+        assert_ne!(runs[0]["line"], runs[1]["line"]);
+        for run in runs {
+            assert_eq!(run["columns"], 2);
+            assert_eq!(run["gap"], 19.2);
+            assert_eq!(run["rtlColumns"], true);
+        }
+    }
+
+    #[test]
+    fn ct82_font_without_color_inherits() {
+        let doc=parse("<sp><nvSpPr/><style><fontRef idx='minor'/></style><txBody><bodyPr/><p><pPr><defRPr><solidFill><srgbClr val='123456'/></solidFill></defRPr></pPr><r><t>Diagram</t></r></p></txBody></sp>").unwrap();
+        let mut scene = Scene::default();
+        scene
+            .text(
+                find(doc.root_element(), "txBody").unwrap(),
+                Box2(0., 0., 200., 100.),
+                18.,
+                &[],
+            )
+            .unwrap();
+        assert!(matches!(&scene.items[0],Item::Label(_,_,_,color,..) if color=="#123456"));
+    }
+
+    #[test]
+    fn ct81_connector_and_tip() {
+        let doc = parse("<spPr><ln><tailEnd type='triangle'/></ln></spPr>").unwrap();
+        for (kind, fragment) in [
+            ("bentConnector3", "L50 0 L50 40"),
+            ("curvedConnector3", "C50 0 50 40"),
+        ] {
+            let mut scene = Scene::default();
+            scene
+                .connector(
+                    kind,
+                    doc.root_element(),
+                    Box2(0., 0., 100., 40.),
+                    "#112233".into(),
+                )
+                .unwrap();
+            let svg = scene.svg(100., 40.).unwrap();
+            assert!(
+                svg.contains(fragment)
+                    && svg.contains("translate(100 40)")
+                    && svg.contains("stroke='#112233'")
+            );
+        }
+    }
+
+    #[test]
+    fn ct73_to_78_paint_geometry_and_color() {
+        let doc=parse("<test><solidFill/><solidFill><srgbClr val='C00000'><alpha val='50000'/></srgbClr></solidFill><solidFill><schemeClr val='accent1'><lumMod val='50000'/></schemeClr></solidFill></test>").unwrap();
+        let mut s = Scene::default();
+        s.colors.insert("accent1".into(), "#808080".into());
+        let fills: Vec<_> = doc
+            .root_element()
+            .children()
+            .map(|p| s.paint(p).unwrap())
+            .collect();
+        assert_eq!(
+            fills,
+            vec![
+                ("#000000".into(), 1.),
+                ("#C00000".into(), 0.5),
+                ("#404040".into(), 1.)
+            ]
+        );
+        for name in [
+            "pct20",
+            "pct50",
+            "horz",
+            "vert",
+            "cross",
+            "dnDiag",
+            "diagBrick",
+            "smCheck",
+        ] {
+            let markup = format!("<pattFill prst='{name}'/>");
+            let d = parse(&markup).unwrap();
+            s.hatch(d.root_element()).unwrap();
+        }
+        let doc=parse("<bgPr><gradFill><gsLst><gs pos='0'><srgbClr val='FFFFFF'/></gs><gs pos='100000'><srgbClr val='78AADC'/></gs></gsLst><lin ang='18900000'/></gradFill></bgPr>").unwrap();
+        s.gradient(
+            find(doc.root_element(), "gradFill").unwrap(),
+            None,
+            Box2(0., 0., 1280., 720.),
+            0.,
+        )
+        .unwrap();
+        let svg = s.svg(1280., 720.).unwrap();
+        assert_eq!(svg.matches("<pattern ").count(), 8);
+        assert_eq!(svg.matches("<stop ").count(), 17);
+        let doc=parse("<gradFill><gsLst><gs pos='0'><srgbClr val='7030A0'/></gs><gs pos='100000'><srgbClr val='7030A0'><alpha val='0'/></srgbClr></gs></gsLst><path path='circle'/></gradFill>").unwrap();
+        let mut s = Scene::default();
+        s.gradient(doc.root_element(), None, Box2(20., 10., 80., 60.), 0.)
+            .unwrap();
+        let svg = s.svg(160., 90.).unwrap();
+        assert!(
+            svg.contains("cx='60' cy='40' r='50'")
+                && svg.contains("stop-color='#000000' stop-opacity='0'")
         );
     }
 }

@@ -13,6 +13,7 @@ OUT.mkdir(parents=True, exist_ok=True)
 for name in ("index.html", "demo.css", "demo.js", "_headers", "_redirects"):
     copyfile(ROOT / "demo" / name, OUT / name)
 fonts = {name + suffix for name in ("stix-two-math", "noto-emoji") for suffix in (".woff2", "-LICENSE.txt")}
+fonts.add("presets-LICENSE.txt")
 for name in fonts:
     copyfile(ROOT / "dist" / name, OUT / name)
 for name in ("budget.js", "engine.js", "images.js", "main.js", "probe.worker.js",

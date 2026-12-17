@@ -68,14 +68,31 @@ fn linear_mix(c: f64, op: &str, v: f64) -> f64 {
 }
 
 impl Scene {
-    fn stop_color(&mut self, n: N, reference: Option<N>) -> Result<([f64; 3], f64)> {
+    fn stop_color(&self, n: N, reference: Option<N>, approx: &mut bool) -> Result<([f64; 3], f64)> {
         let color = n.first_element_child().ok_or(BROKEN)?;
+        self.convert_color(color, reference, approx)
+    }
+    pub(super) fn single_color(&self, c: N) -> Result<([f64; 3], f64)> {
+        self.convert_color(c, None, &mut false)
+    }
+    fn convert_color(
+        &self,
+        color: N,
+        reference: Option<N>,
+        approx: &mut bool,
+    ) -> Result<([f64; 3], f64)> {
         let key = attr(color, "val");
         let (mut rgb, mut alpha) = if color.has_tag_name("schemeClr") && key == "phClr" {
-            self.stop_color(reference.ok_or(BAD)?, None)?
+            self.stop_color(reference.ok_or(BAD)?, None, approx)?
         } else {
             let value = match color.tag_name().name() {
                 "srgbClr" => hex(key),
+                "prstClr" => match key {
+                    "black" => Some("#000000".into()),
+                    "white" => Some("#ffffff".into()),
+                    "red" => Some("#ff0000".into()),
+                    _ => None,
+                },
                 "sysClr" => hex(attr(color, "lastClr")),
                 "schemeClr" => self
                     .colors
@@ -90,7 +107,7 @@ impl Scene {
                 _ => None,
             };
             let Some(value) = value else {
-                self.approximate = true;
+                *approx = true;
                 return Ok(([0.; 3], 1.));
             };
             let mut channels = [0.; 3];
@@ -104,7 +121,7 @@ impl Scene {
         for t in color.children().filter(Node::is_element) {
             let op = t.tag_name().name();
             let Some(v) = fraction(attr(t, "val")) else {
-                self.approximate = true;
+                *approx = true;
                 continue;
             };
             match op {
@@ -115,11 +132,24 @@ impl Scene {
                     rgb = adjust(rgb, op, v)
                 }
                 "tint" | "shade" => rgb = rgb.map(|x| linear_mix(x, op, v.clamp(0., 1.))),
-                _ => self.approximate = true,
+                _ => *approx = true,
             }
             alpha = alpha.clamp(0., 1.);
         }
         Ok((rgb, alpha))
+    }
+
+    pub(super) fn paint(&self, n: N) -> Result<(String, f64)> {
+        if n.first_element_child().is_none() && n.has_tag_name("solidFill") {
+            return Ok(("#000000".into(), 1.));
+        }
+        let mut approx = false;
+        let (rgb, alpha) = self.stop_color(n, None, &mut approx)?;
+        if approx && child(n, "schemeClr").is_some_and(|v| attr(v, "val") == "phClr") {
+            return Err(BAD);
+        }
+        let [r, g, b] = rgb.map(|v| (v * 255.).round() as u8);
+        Ok((format!("#{r:02X}{g:02X}{b:02X}"), alpha))
     }
 
     pub(super) fn gradient(
@@ -136,13 +166,39 @@ impl Scene {
                 return Err(LIMIT);
             }
             let pos = fraction(attr(stop, "pos")).ok_or(BROKEN)?.clamp(0., 1.);
-            let (rgb, a) = self.stop_color(stop, reference)?;
+            let mut approx = false;
+            let (rgb, a) = self.stop_color(stop, reference, &mut approx)?;
+            self.approximate |= approx;
+            // PowerPoint fades fully transparent endpoints toward transparent black.
+            let rgb = if a == 0. { [0.; 3] } else { rgb };
             points.push((pos, rgb.map(|x| (255. * x).round() as u8), a));
         }
         if points.is_empty() {
             return Err(BROKEN);
         }
         points.sort_by(|a, b| a.0.total_cmp(&b.0));
+        // Approximate the eased, linear-light ramp used for two-color backgrounds.
+        if g.parent().is_some_and(|v| v.has_tag_name("bgPr"))
+            && points.len() == 2
+            && points[0].0 == 0.
+            && points[1].0 == 1.
+            && points.iter().all(|t| t.2 == 1.)
+            && child(g, "lin").is_some()
+        {
+            let (a, b) = (points[0].1, points[1].1);
+            points = (0..=16)
+                .map(|i| {
+                    let t = i as f64 / 16.;
+                    let weight = t * t * (3. - 2. * t);
+                    let rgb = std::array::from_fn(|k| {
+                        ((1. - weight) * (a[k] as f64).powf(2.2) + weight * (b[k] as f64).powf(2.2))
+                            .powf(1. / 2.2)
+                            .round() as u8
+                    });
+                    (t, rgb, 1.)
+                })
+                .collect();
+        }
         let mut stops = String::new();
         for (offset, [r, g, b], alpha) in &points {
             write!(stops,"<stop offset='{offset}' stop-color='#{r:02x}{g:02x}{b:02x}' stop-opacity='{alpha}'/>").map_err(|_|LIMIT)?;
@@ -187,10 +243,11 @@ impl Scene {
                 if attr(path, "path") != "circle" {
                     self.approximate = true
                 }
-                let r = x.max(1. - x).hypot(y.max(1. - y));
+                let r = (w * x.max(1. - x)).hypot(h * y.max(1. - y));
+                let (x, y) = (b.0 + x * w, b.1 + y * h);
                 write!(
                     p.defs,
-                    "<radialGradient id='{id}' cx='{x}' cy='{y}' r='{r}'>{stops}</radialGradient>"
+                    "<radialGradient gradientUnits='userSpaceOnUse' id='{id}' cx='{x}' cy='{y}' r='{r}'>{stops}</radialGradient>"
                 )
                 .map_err(|_| LIMIT)?;
             }
@@ -258,5 +315,39 @@ mod tests {
             Scene::default().gradient(d.root_element(), None, Box2(0., 0., 1., 1.), 0.),
             Err(LIMIT)
         );
+    }
+}
+
+impl Scene {
+    pub(super) fn hatch(&mut self, p: N) -> Result<String> {
+        let fg = child(p, "fgClr")
+            .and_then(|n| self.paint(n).ok())
+            .map(|v| v.0)
+            .unwrap_or("#000000".into());
+        let bg = child(p, "bgClr")
+            .and_then(|n| self.paint(n).ok())
+            .map(|v| v.0)
+            .unwrap_or("#ffffff".into());
+        // Fixed tile geometry only. No paths or identifiers from the document.
+        let (size,d)=match attr(p,"prst"){
+            "pct20"|"pct25"=>(4,"M0 0 L1 0 1 2 0 2 Z M2 2 L3 2 3 4 2 4 Z"),
+            "pct50"=>(2,"M0 0 L1 0 1 1 0 1 Z M1 1 L2 1 2 2 1 2 Z"),
+            "horz"=>(8,"M0 0 L8 0 8 1 0 1 Z"),
+            "vert"=>(8,"M0 0 L1 0 1 8 0 8 Z"),
+            "cross"=>(8,"M0 0 L8 0 8 1 1 1 1 8 0 8 Z"),
+            "dnDiag"=>(8,"M0 0 L1 0 8 7 8 8 7 8 0 1 Z"),
+            "diagBrick"=>(16,"M0 0 L1 0 0 1 Z M0 7 L7 0 9 0 0 9 Z M0 15 L15 0 16 0 16 1 1 16 0 16 Z M7 16 L16 7 16 9 9 16 Z M0 8 L1 7 5 11 4 12 Z M8 0 L9 0 13 3 12 4 Z M4 4 L5 3 9 7 8 8 Z M12 12 L13 11 16 14 16 16 Z"),
+            "smCheck"=>(4,"M0 0 L2 0 2 2 0 2 Z M2 2 L4 2 4 4 2 4 Z"),
+            _=>{self.approximate=true;return Ok(bg)}
+        };
+        let paint = &mut self.paints;
+        paint.nodes += 3;
+        paint.count += 1;
+        let id = format!("mpg{}", paint.count);
+        write!(paint.defs,"<pattern id='{id}' patternUnits='userSpaceOnUse' width='{size}' height='{size}'><path fill='{bg}' d='M0 0 L{size} 0 {size} {size} 0 {size} Z'/><path fill='{fg}' d='{d}'/></pattern>").map_err(|_|LIMIT)?;
+        if paint.defs.len() > 4 << 20 {
+            return Err(LIMIT);
+        }
+        Ok(format!("url(#{id})"))
     }
 }

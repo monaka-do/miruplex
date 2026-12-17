@@ -46,11 +46,16 @@ pub(crate) fn draw(scene: &mut Scene, root: N, Box2(x, y, w, h): Box2) -> Result
     scene.approximate = true;
     let size = (h * 0.04).min(w * 0.04);
     if let Some(title) = find(root, "title") {
+        let size = find(title, "rPr")
+            .and_then(|r| attr(r, "sz").parse::<f64>().ok())
+            .filter(|s| s.is_finite())
+            .map(|s| (s / 75.).clamp(3., (h * 0.1).max(3.)))
+            .unwrap_or(size);
         centered(
             scene,
             caption(title)?,
             x + w / 2.,
-            y + size,
+            y + size * 1.35,
             size,
             w,
             "#253551",
@@ -59,7 +64,12 @@ pub(crate) fn draw(scene: &mut Scene, root: N, Box2(x, y, w, h): Box2) -> Result
     let area = Box2(x + w * 0.05, y + h * 0.1, w * 0.9, h * 0.8);
     let kind = attr(s, "layoutId");
     if kind == "boxWhisker" {
-        return boxes(scene, area, root, std::iter::once(s).chain(series));
+        return boxes(
+            scene,
+            Box2(x + w * 0.046, y + h * 0.087, w * 0.94, h * 0.856),
+            root,
+            std::iter::once(s).chain(series),
+        );
     }
     let pareto = if let Some(extra) = series.next() {
         if kind != "clusteredColumn"
@@ -83,38 +93,61 @@ pub(crate) fn draw(scene: &mut Scene, root: N, Box2(x, y, w, h): Box2) -> Result
                 return Err(BROKEN);
             }
             let max = vals.iter().copied().fold(0., f64::max);
+            let label_size = size * 0.75;
+            let left = labels
+                .iter()
+                .flatten()
+                .map(|v| label_width(v, label_size))
+                .fold(0., f64::max)
+                .min(w * 0.35)
+                + size;
+            let has_key = child(s, "tx").is_some();
+            let top = if has_key { h * 0.18 } else { h * 0.1 };
+            let area = Box2(
+                x + left,
+                y + top,
+                w - left - size * 0.7,
+                h - top - size * 0.6,
+            );
             let step = area.3 / vals.len() as f64;
+            scene.push(Item::Line(
+                area.0,
+                area.1,
+                area.0,
+                area.1 + area.3,
+                "#d2d2d2".into(),
+            ))?;
             if let Some(tx) = child(s, "tx") {
                 centered(
                     scene,
                     caption(tx)?,
                     x + w * 0.55,
-                    y + size * 2.,
+                    y + size * 3.4,
                     size * 0.8,
                     w,
                     "#334766",
                 )?;
             }
             for (i, v) in vals.iter().enumerate() {
-                let width = area.2 * 0.82 * v / max;
+                let width = area.2 * v / max;
                 let cy = area.1 + step * (i as f64 + 0.5);
                 centered(
                     scene,
                     labels[i].ok_or(BROKEN)?.to_owned(),
-                    x + w * 0.1,
+                    x + left * 0.48,
                     cy + size * 0.35,
-                    size.min(step * 0.5),
+                    label_size.min(step * 0.5),
                     w * 0.18,
                     "#334766",
                 )?;
                 scene.push(Item::Rect(
                     Box2(
-                        x + w * 0.59 - width / 2.,
-                        cy - step * 0.18,
+                        area.0 + (area.2 - width) / 2.,
+                        cy - step * 0.15625,
                         width,
-                        step * 0.36,
+                        step * 0.3125,
                     ),
-                    PALETTE[0].into(),
+                    accent(scene, 0),
                     "none".into(),
                     0.,
                 ))?;
@@ -169,6 +202,13 @@ pub(crate) fn draw(scene: &mut Scene, root: N, Box2(x, y, w, h): Box2) -> Result
             if levels.is_empty() {
                 return Err(BROKEN);
             }
+            let margin = size * 0.4;
+            let top = if find(root, "title").is_some() {
+                size * 1.9
+            } else {
+                margin
+            };
+            let area = Box2(x + margin, y + top, w - 2. * margin, h - top - margin);
             let radius = area.2.min(area.3) / 2.;
             let tree = Tree {
                 weights: &weights,
@@ -294,6 +334,53 @@ fn columns(
     Ok(())
 }
 
+// Squarify sorted siblings along the shorter edge. Each strip uses exactly
+// its share of the remaining area, without reserving space for header bands.
+fn tiles(mut b: Box2, weights: &[f64]) -> Vec<Box2> {
+    let mut result = Vec::with_capacity(weights.len());
+    let mut total = weights.iter().sum::<f64>();
+    let mut i = 0;
+    while i < weights.len() {
+        let vertical = b.2 >= b.3;
+        let side = b.2.min(b.3);
+        let k = side / b.2.max(b.3) * total;
+        let score =
+            |sum: f64, last: f64| (k * weights[i] / (sum * sum)).max(sum * sum / (k * last));
+        let mut sum = weights[i];
+        let mut j = i + 1;
+        while j < weights.len() && score(sum + weights[j], weights[j]) <= score(sum, weights[j - 1])
+        {
+            sum += weights[j];
+            j += 1;
+        }
+        let thickness = b.2.max(b.3)
+            * if j == weights.len() {
+                1.
+            } else {
+                (sum / total).min(1.)
+            };
+        let mut offset = 0.;
+        for value in &weights[i..j] {
+            let length = side * value / sum;
+            result.push(if vertical {
+                Box2(b.0, b.1 + offset, thickness, length)
+            } else {
+                Box2(b.0 + offset, b.1, length, thickness)
+            });
+            offset += length;
+        }
+        if vertical {
+            b.0 += thickness;
+            b.2 -= thickness;
+        } else {
+            b.1 += thickness;
+            b.3 -= thickness;
+        }
+        total -= sum;
+        i = j;
+    }
+    result
+}
 struct Tree<'a> {
     weights: &'a [f64],
     levels: &'a [Vec<Option<&'a str>>],
@@ -319,15 +406,24 @@ impl Tree<'_> {
         let total = self.weights[indices.clone()].iter().sum::<f64>();
         let mut offset = 0.;
         let mut i = indices.start;
-        let mut sibling = 0;
+        let mut siblings = Vec::new();
         while i < indices.end {
             let end = (i + 1..indices.end)
                 .find(|&j| row[j].is_some())
                 .unwrap_or(indices.end);
-            let fraction = self.weights[i..end].iter().sum::<f64>() / total;
+            siblings.push((i, end, self.weights[i..end].iter().sum::<f64>()));
+            i = end;
+        }
+        siblings.sort_by(|a, b| b.2.total_cmp(&a.2));
+        let rects = tiles(
+            Box2(x, y, w, h),
+            &siblings.iter().map(|s| s.2).collect::<Vec<_>>(),
+        );
+        for (sibling, (i, end, weight)) in siblings.into_iter().enumerate() {
+            let fraction = weight / total;
             let label = row[i].ok_or(BROKEN)?.to_string();
             let col = if depth == 0 { sibling % 6 } else { color };
-            let paint = PALETTE[col].to_owned();
+            let paint = accent(scene, col);
             let a = start + offset * span;
             let sweep = span * fraction;
             let children = depth + 1 < self.levels.len()
@@ -335,11 +431,7 @@ impl Tree<'_> {
             if !children && end - i > 1 {
                 return Err(BROKEN);
             }
-            let mut rect = if w >= h {
-                Box2(x + w * offset, y, w * fraction, h)
-            } else {
-                Box2(x, y + h * offset, w, h * fraction)
-            };
+            let rect = rects[sibling];
             let (tx, ty, width, font) = if self.round {
                 let (cx, cy) = self.center;
                 let inner = self.ring * (depth + 1) as f64;
@@ -359,25 +451,41 @@ impl Tree<'_> {
                     self.ring * 0.17,
                 )
             } else {
-                scene.push(Item::Rect(rect, paint, "#ffffff".into(), 0.))?;
-                let font = 14_f64.min(rect.3 * 0.2);
-                let pos = (
-                    rect.0 + rect.2 / 2.,
-                    rect.1 + if children { font * 0.8 } else { rect.3 / 2. },
-                    rect.2 * 0.92,
+                if !children {
+                    scene.push(Item::Rect(rect, paint, "#ffffff".into(), 0.))?;
+                }
+                let font = 12_f64.min(rect.3 * 0.35);
+                (
+                    rect.0 + 5.,
+                    rect.1 + rect.3 - 2. - font * 0.3,
+                    rect.2 - 8.,
                     font,
-                );
-                rect.1 += font * 1.6;
-                rect.3 -= font * 1.6;
-                pos
+                )
             };
-            centered(scene, label, tx, ty + font * 0.3, font, width, "#ffffff")?;
             if children {
                 self.draw(scene, i..end, depth + 1, rect, (a, sweep), col)?
             }
+            if self.round {
+                centered(scene, label, tx, ty + font * 0.3, font, width, "#ffffff")?;
+            } else if depth == 0 || !children {
+                let font = font.min(width / label_width(&label, 1.).max(1.));
+                if font < 3. {
+                    return Err(BAD);
+                }
+                scene.push(Item::Label(
+                    tx,
+                    if children {
+                        rect.1 + font + 4.
+                    } else {
+                        ty + font * 0.3
+                    },
+                    font,
+                    "#ffffff".into(),
+                    label,
+                    false,
+                ))?;
+            }
             offset += fraction;
-            i = end;
-            sibling += 1;
         }
         Ok(())
     }
@@ -448,6 +556,7 @@ fn boxes<'a>(
         let q = quartiles(&v, inclusive)?;
         data.push((v, q, find(s, "visibility")));
     }
+    scale.round_range();
     let cy = |v| y + h * (1. - scale.fraction(v));
     for (f, label) in scale.ticks()? {
         let t = y + h * (1. - f);
@@ -462,7 +571,8 @@ fn boxes<'a>(
             "#334766",
         )?;
     }
-    let step = w / data.len() as f64;
+    let step = w / (data.len() as f64 + 3.);
+    let left = x + step * 1.5;
     let ink = "#283d59";
     for (j, (v, [q1, q2, q3], vis)) in data.into_iter().enumerate() {
         let pad = (q3 - q1) * 1.5;
@@ -473,8 +583,8 @@ fn boxes<'a>(
             .rev()
             .find(|n| *n <= q3 + pad)
             .ok_or(BAD)?;
-        let u = x + step * (j as f64 + 0.5);
-        let r = step * 0.38;
+        let u = left + step * (j as f64 + 0.5);
+        let r = step * 0.45;
         scene.push(Item::Line(u, cy(low), u, cy(high), ink.into()))?;
         for z in [low, high] {
             scene.push(Item::Line(
@@ -487,7 +597,7 @@ fn boxes<'a>(
         }
         scene.push(Item::Rect(
             Box2(u - r, cy(q3), 2. * r, cy(q1) - cy(q3)),
-            PALETTE[j % 6].into(),
+            accent(scene, j),
             ink.into(),
             0.,
         ))?;
@@ -515,6 +625,24 @@ fn boxes<'a>(
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn ct89_rectangles_partition_parent_by_weight() {
+        let weights = [6., 5., 4., 4., 3., 1.];
+        let cells = tiles(Box2(7., 11., 460., 200.), &weights);
+        assert_eq!(cells.len(), weights.len());
+        for (i, &Box2(x, y, w, h)) in cells.iter().enumerate() {
+            assert!((w * h - 4000. * weights[i]).abs() < 1e-8);
+            assert!(x >= 7. && y >= 11. && x + w <= 467.000001 && y + h <= 211.000001);
+            for &Box2(a, b, c, d) in &cells[..i] {
+                assert!(
+                    x + w <= a + 1e-8
+                        || a + c <= x + 1e-8
+                        || y + h <= b + 1e-8
+                        || b + d <= y + 1e-8
+                );
+            }
+        }
+    }
     #[test]
     fn ct63_bins_and_quartiles() {
         let (_, _, counts) = histogram(&[12., 10., 11., 13., 15.]).unwrap();

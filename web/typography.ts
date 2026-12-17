@@ -42,7 +42,7 @@ function fonts(latin:string,ea:string,useEmoji:boolean){
 }
 type Style={
   box:number; line:number; columns:number; gap:number; reduction:number; width:number; height:number; align:number; vertical:number;
-  diagram?:boolean; wrap:boolean; italic:boolean; u:number; strike:number; mark?:string;
+  rtlColumns?:boolean; hanging?:boolean; diagram?:boolean; wrap:boolean; italic:boolean; u:number; strike:number; mark?:string;
   rise:number; spacing:number; caps:number; latin:string; ea:string;
   outline?:string; weight:number; opacity?:number; math?:unknown; block?:boolean;
 };
@@ -111,12 +111,12 @@ function decorate(el:SVGTextElement,s:Style,x:number,y:number,w:number,z:number)
   line(s.strike,y-z*.31);
 }
 type Run={el:SVGTextElement;s:Style;z:number;probe:SVGTextElement;math?:MathMLElement};
-type Part={run:Run;value:string;w:number;h:number};
+type Part={fit?:number;run:Run;value:string;w:number;h:number};
 function renderLine(parts:Part[],origin:number,baseline:number,offset:number){
   const first=parts[0].run.s;
   const width=parts.reduce((n,p)=>n+p.w,0);
   let x=origin+(first.width-width)*(first.block ? .5 : first.align);
-  for(const {run:{el,s,z,math},value,w,h} of parts){
+  for(const {run:{el,s,z,math},value,w,h,fit} of parts){
     const y=baseline-s.rise*z;
     if(math){
       const box=document.createElementNS(svgNS,"foreignObject");
@@ -126,6 +126,7 @@ function renderLine(parts:Part[],origin:number,baseline:number,offset:number){
     }else{
       const out=el.cloneNode(false) as SVGTextElement;
       out.textContent=value;
+      if(fit)attrs(out,{textLength:fit,lengthAdjust:"spacingAndGlyphs"});
       attrs(out,{x,y});
       if(s.vertical){
         if(s.vertical===1||s.vertical===4){
@@ -185,22 +186,37 @@ export function layoutText(root:SVGSVGElement,reserve:(bytes:number)=>void){
   }
   document.body.append(box);
   try{
-    let prev=-1,extra=0;
+    let prev=-1,extra=0,column=0,top=0;
     const graphemes=new Intl.Segmenter("ja",{granularity:"grapheme"});
     for(const runs of lines.values()){
       const {el,s}=runs[0];
-      if(s.box!==prev){extra=0;prev=s.box}
       const origin=Number(el.getAttribute("x")),base=Number(el.getAttribute("y"));
       const step=Math.max(...runs.map(r=>r.z))*1.2*(1-s.reduction);
       const across=(s.width-(s.columns-1)*s.gap)/s.columns;
       const extent=s.vertical?s.height:across;
-      const perColumn=Math.max(1,Math.floor(s.height/step));
-      let column=0,offset=0;
-      if(!s.vertical) s.width=across;
-      let parts:Part[]=[],width=0;
+      const multi=!s.vertical && s.columns>1;
+      const ascent=Math.max(...runs.map(r=>r.z))*1.03;
+      if(s.box!==prev){
+        extra=0;column=0;prev=s.box;top=base-ascent;
+      }
+      // Rust supplies paragraph baselines. Carry the wrapped advance and
+      // column across explicit breaks, resetting only on a new text body.
+      const nextColumn=()=>{
+        if(multi && column+1<s.columns && base+extra-top>s.height+step*.2){
+          column++;extra=top+ascent-base;
+        }
+      };
+      nextColumn();
+      let offset=0;
+      if(!s.vertical)for(const r of runs)r.s.width=across;
+      let parts:Part[]=[],width=0,mixedFit=false;
       const flush=()=>{
-        if(parts.length)renderLine(parts,origin+column*(across+s.gap),base+extra,offset);
-        parts=[];width=0;
+        const visual=multi && s.rtlColumns ? s.columns-1-column : column;
+        if(multi && s.wrap && parts.length===1 && parts[0].w>extent && parts[0].w<=extent*1.07 && mixedFit){
+          parts[0].fit=extent;parts[0].w=extent;
+        }
+        if(parts.length)renderLine(parts,origin+visual*(across+s.gap),base+extra,offset);
+        parts=[];width=0;mixedFit=false;
       };
       for(const run of runs){
         const {probe,math}=run;
@@ -214,22 +230,39 @@ export function layoutText(root:SVGSVGElement,reserve:(bytes:number)=>void){
           parts.push({run,value,w:extent,h:0});
           continue;
         }
-        if(s.wrap&&extent>0&&(width+w>extent+.5||s.vertical)&&!math&&value.length>1){
+        if(s.wrap&&extent>0&&(width+w>extent+.5||s.vertical)&&!math&&value.length>0){
           let start=0,end=0,used=0;
+          // Small metric differences in fallback Latin fonts can push one
+          // full-width character out of a narrow, mixed-script column.
+          const mixed=multi && runs.length===1 && /[a-zA-Z]/.test(value) && /[ぁ-ヿ一-龯]/.test(value);
+          const append=(end:number)=>{
+            if(end===start)return;
+            const slice=value.slice(start,end);
+            parts.push({run,value:slice,w:used,h:0});
+          };
           for(const {index,segment} of graphemes.segment(value)){
-            const length=s.vertical===4 ? run.z : probe.getSubStringLength(index,segment.length);
-            if(width+used+length>extent+.5 && (used||width) && !/^[、。！？）」』]/.test(segment)){
-              if(index>start)parts.push({run,value:value.slice(start,index),w:used,h:0});
+            const measured=probe.getSubStringLength(index,segment.length);
+            // A CJK stop at the start of a wrapped row retains a full cell
+            // even when the probe kerns consecutive punctuation.
+            const length=s.vertical===4 ? run.z : multi && /^[、。]$/.test(segment)
+              ? Math.max(measured,run.z+run.s.spacing) : measured;
+            const over=width+used+length>extent+.5;
+            // In columns, limit punctuation overhang to a quarter em and
+            // never consume more than half the gutter.
+            const hang=(!multi || (s.hanging && width+used+length<=extent+Math.min(run.z/4,s.gap/2))) && /^[、。！？）」』]/.test(segment);
+            const fit=mixed && over && used+length<=extent*1.07 && /[a-zA-Z]/.test(value.slice(start,index));
+            if(fit)mixedFit=true;
+            if(over && (used||width) && !hang && !fit){
+              append(index);
               reserve(cost+=2048);
               flush();
               if(s.vertical)offset+=step;
-              else if(column+1<s.columns && extra+step>=step*perColumn){column++;extra=0}
-              else extra+=step;
+              else {extra+=step;nextColumn()}
               start=index;used=0;
             }
             used+=length;end=index+segment.length;
           }
-          parts.push({run,value:value.slice(start,end),w:used,h:0});width+=used;
+          append(end);width+=used;
         }else{
           parts.push({run,value,w,h:size?.height??0});width+=w;
         }

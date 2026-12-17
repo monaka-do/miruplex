@@ -244,7 +244,10 @@ with sync_playwright() as pw:
     page.locator("#file").set_input_files({"name": "mix.pptx",
         "mimeType": "application/octet-stream", "buffer": data.getvalue()})
     expect(slide).to_contain_text("地域ごとの発電量")
-    bars = slide.locator("rect[rx]").evaluate_all("""nodes => nodes.filter(n => +n.getAttribute('rx') > 0)
+    # CT-88. Square corners are intentional. Identify both series by their
+    # explicit paints, including the outline of an inverted negative value.
+    bars = slide.locator("rect[rx]").evaluate_all("""nodes => nodes.filter(n =>
+        ["fill","stroke"].some(k=>["#2859D9","#DE5A2B"].includes(n.getAttribute(k))) && +n.getAttribute("rx")===0)
         .map(n=>({x:n.x.baseVal.value,y:n.y.baseVal.value,h:n.height.baseVal.value}))""")
     assert len(bars) == 8 and bars[1]["x"] == bars[5]["x"]
     assert abs(bars[1]["y"]+bars[1]["h"]-bars[5]["y"]) < .01

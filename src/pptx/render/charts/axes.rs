@@ -78,6 +78,86 @@ impl Scale {
         }
         Ok(())
     }
+    // Trial auto-scale for linear Office charts. Leave user bounds and
+    // intervals untouched, and keep zero on a major gridline.
+    pub(super) fn auto_range(&mut self) {
+        if !self.used
+            || self.min.is_some()
+            || self.max.is_some()
+            || self.major.is_some()
+            || self.percent
+        {
+            return;
+        }
+        let lo = self.low.min(0.) * 1.08;
+        let hi = self.high.max(0.) * 1.08;
+        let span = hi - lo;
+        if span < 1e-9 || !span.is_finite() {
+            return;
+        }
+        let power = 10f64.powf((span / 6.).log10().floor());
+        for factor in [1., 2., 5., 10., 20.] {
+            let unit = power * factor;
+            let a = (lo / unit).floor();
+            let b = (hi / unit).ceil();
+            if b - a <= if lo < 0. && hi > 0. { 9. } else { 7. } {
+                self.low = a * unit;
+                self.high = b * unit;
+                self.major = Some(unit);
+                break;
+            }
+        }
+    }
+    pub(super) fn solid_range(&mut self, coarse: bool) {
+        if !coarse {
+            return self.round_range();
+        }
+        if self.min.is_some() || self.max.is_some() || self.major.is_some() {
+            return;
+        }
+        let span = self.high - self.low;
+        if span < 1e-9 {
+            return;
+        }
+        let power = 10f64.powf((span / 3.).log10().floor());
+        if let Some(unit) = [1., 2., 5., 10.]
+            .into_iter()
+            .map(|v| power * v)
+            .find(|v| span / v <= 3.5)
+        {
+            self.low = (self.low / unit).floor() * unit;
+            self.high = (self.high / unit).ceil() * unit;
+            self.major = Some(unit);
+        }
+    }
+    pub(super) fn boundaries(&self) -> Result<Vec<f64>> {
+        let step = self.major.unwrap_or((self.high - self.low) / 4.);
+        let mut cuts = (0..self.ticks()?.len())
+            .map(|i| self.low + i as f64 * step)
+            .collect::<Vec<_>>();
+        if cuts.last().is_some_and(|v| *v < self.high) {
+            cuts.push(self.high);
+        }
+        Ok(cuts)
+    }
+    pub(super) fn round_range(&mut self) {
+        if self.min.is_some() || self.max.is_some() || self.major.is_some() {
+            return;
+        }
+        let span = self.high - self.low;
+        if !span.is_finite() || span < 1e-9 {
+            return;
+        }
+        let power = 10f64.powf((span / 5.).log10().floor());
+        let unit = [1., 2., 5., 10.]
+            .into_iter()
+            .map(|f| power * f)
+            .find(|s| span / s <= 7.)
+            .unwrap_or(power * 10.);
+        self.low = (self.low / unit).floor() * unit;
+        self.high = (self.high / unit).ceil() * unit;
+        self.major = Some(unit);
+    }
     pub fn fraction(&self, v: f64) -> f64 {
         let span = self.high - self.low;
         let f = if span > 0. {
@@ -266,6 +346,33 @@ impl<'a> Axes<'a> {
 mod tests {
     use super::*;
 
+    #[test]
+    fn ct87_auto_range_keeps_zero_and_respects_explicit_bounds() {
+        let mut scale = Scale::default();
+        for value in [-5., 19.] {
+            scale.add(value, true).unwrap();
+        }
+        scale.auto_range();
+        assert_eq!(
+            scale
+                .ticks()
+                .unwrap()
+                .iter()
+                .map(|t| t.1.as_str())
+                .collect::<Vec<_>>(),
+            ["-10", "-5", "0", "5", "10", "15", "20", "25"]
+        );
+        let mut fixed = Scale {
+            min: Some(1.),
+            max: Some(9.),
+            major: Some(2.),
+            ..Scale::default()
+        };
+        fixed.add(5., false).unwrap();
+        fixed.auto_range();
+        assert_eq!(fixed.ticks().unwrap().len(), 5);
+        assert_eq!(fixed.fraction(5.), 0.5);
+    }
     #[test]
     fn reversed_percent_axis_and_clip_guard() {
         let doc=parse("<valAx><scaling><orientation val='maxMin'/><max val='1'/><min val='0.2'/></scaling><majorUnit val='0.2'/><numFmt formatCode='0%'/></valAx>").unwrap();
