@@ -71,6 +71,7 @@ dependencies = [
 name = "miruplex"
 version = "0.0.0"
 dependencies = [
+ "flate2",
  "roxmltree",
  "serde_json",
  "xmlparser",

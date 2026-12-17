@@ -31,8 +31,8 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(Handler, directory=str(site))
     slide=page.locator("#slide")
     expect(slide).to_have_attribute("data-page","1")
     for path, count, allowed in [
-        (Path(sys.argv[1]), 34, {24,25,27,29,30,33,34}),
-        (Path(sys.argv[2]), 53, {33,34,42}),
+        (Path(sys.argv[1]), 34, {24,25,27,29,30}),
+        (Path(sys.argv[2]), 53, set()),
     ]:
         page.locator("#file").set_input_files(path)
         expect(page.locator("output")).to_have_text(path.name)
@@ -46,6 +46,22 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(Handler, directory=str(site))
             if slide.get_attribute("data-page") != str(i):
                 failed.add(i)
                 continue
+            if count == 53 and i == 33:
+                expect(slide.locator("ellipse")).to_have_count(24)
+                assert slide.locator("path").count() >= 60
+                expect(slide).to_contain_text("福岡")
+            if count == 53 and i == 34:
+                expect(slide.locator("path[stroke='#dddde6']")).to_have_count(36)
+                expect(slide).to_contain_text("x7")
+                expect(slide).to_contain_text("A   40")
+                assert slide.locator("path").count() >= 60
+            if count == 53 and i == 42:
+                for name in ["Mali  4", "Cameroon  3", "Niger  5", "Uganda  4",
+                             "Eritrea  5", "Kenya  6", "Côte d'Ivoire  7", "Benin  5",
+                             "Morocco  4", "Rwanda  5", "100%", "Powered by Bing"]:
+                    expect(slide).to_contain_text(name)
+                expect(slide.locator("path[stroke-width='0.45']")).to_have_count(58)
+                expect(slide.locator("line[stroke='#cf5147']")).to_have_count(1)
             if count == 53 and i == 43:
                 for color in ("#c00000", "#00b050", "#7030a0"):
                     assert slide.locator(f'path[fill="{color}"]').count() >= 2

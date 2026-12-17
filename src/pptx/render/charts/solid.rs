@@ -1,4 +1,4 @@
-// Static projection of box bars and an unseparated, single-series pie.
+// Static projections for classic DrawingML 3D charts.
 use super::*;
 use std::f64::consts::{FRAC_PI_2, PI, TAU};
 
@@ -25,6 +25,7 @@ pub(super) struct View {
     yaw: f64,
     depth: f64,
     perspective: f64,
+    explode: f64,
 }
 
 impl View {
@@ -39,32 +40,46 @@ impl View {
             .and_then(|n| child(n, "rAngAx"))
             .map(|n| matches!(attr(n, "val"), "1" | "true"))
             .unwrap_or(true);
+        let mut explode = 0.;
         if pie {
             if pitch <= 0.
-                || chart
-                    .descendants()
-                    .any(|n| n.has_tag_name("explosion") && attr(n, "val") != "0")
+                || chart.descendants().any(|n| {
+                    n.has_tag_name("explosion")
+                        && !n.parent().is_some_and(|p| p.has_tag_name("ser"))
+                })
             {
                 return Err(BAD);
             }
+            explode = setting(child(chart, "ser"), "explosion", 0., 0., 100.)? / 100.;
         } else {
-            let grouping = child(chart, "grouping")
-                .map(|n| attr(n, "val"))
-                .unwrap_or("standard");
-            if !matches!(grouping, "clustered" | "standard")
-                || (grouping == "standard"
-                    && chart.children().filter(|s| s.has_tag_name("ser")).count() > 1)
-                || chart
-                    .descendants()
-                    .any(|n| n.has_tag_name("shape") && attr(n, "val") != "box")
-                || !child(chart, "barDir").is_some_and(|n| matches!(attr(n, "val"), "bar" | "col"))
-                || (yaw >= 90. && yaw <= 270.)
-                || pitch.abs() >= 90.
-            {
+            if yaw >= 90. && yaw <= 270. || pitch.abs() >= 90. {
                 return Err(BAD);
+            }
+            if chart.has_tag_name("bar3DChart") {
+                if child(chart, "ser").is_none()
+                    || chart
+                        .children()
+                        .filter(|s| s.has_tag_name("ser"))
+                        .any(|s| child(s, "val").is_none())
+                {
+                    return Err(BAD);
+                }
+                if !child(chart, "barDir").is_some_and(|n| matches!(attr(n, "val"), "bar" | "col"))
+                    || chart.descendants().any(|n| {
+                        n.has_tag_name("shape")
+                            && (!matches!(attr(n, "val"), "box" | "cone" | "cylinder")
+                                || n.parent() != Some(chart))
+                    })
+                    || child(chart, "grouping").is_some_and(|n| {
+                        !matches!(attr(n, "val"), "clustered" | "standard" | "stacked")
+                    })
+                {
+                    return Err(BAD);
+                }
             }
         }
         Ok(Self {
+            explode,
             pitch: pitch.to_radians(),
             yaw: yaw.to_radians(),
             depth,
@@ -150,12 +165,12 @@ impl View {
         }
         let ratio = self.pitch.sin();
         let thick = (0.24 * self.depth).min(0.7) * self.pitch.cos();
-        let rx = (w * 0.265).min(h * 0.96 / (2. * ratio + thick));
+        let rx = (w * 0.265).min(h * 0.96 / (2. * ratio + thick)) / (1. + self.explode);
         let ry = rx * ratio;
         let dz = rx * thick;
         let cx = l + w * 0.285;
         let cy = t + (h - dz) / 2.;
-        let point = |a: f64| (cx + rx * a.cos(), cy + ry * a.sin());
+
         let start = self.yaw - FRAC_PI_2;
         let mut angle = start;
         let mut tops = Vec::new();
@@ -190,6 +205,24 @@ impl View {
             let end = start + TAU * (cumulative / sum);
             if end <= angle {
                 return Err(BAD);
+            }
+            let mid = (angle + end) * 0.5;
+            let shift = if value == sum { 0. } else { self.explode };
+            let cx = cx + rx * shift * mid.cos();
+            let cy = cy + ry * shift * mid.sin();
+            let point = |a: f64| (cx + rx * a.cos(), cy + ry * a.sin());
+            if shift > 0. {
+                for theta in [angle, end] {
+                    let (a, b) = point(theta);
+                    scene.push(Item::Path(
+                        format!(
+                            "M {cx} {cy} L {a} {b} L {a} {} L {cx} {} Z",
+                            b + dz,
+                            cy + dz
+                        ),
+                        shade(color, -0.35)?,
+                    ))?;
+                }
             }
             // Intersect the wedge with each visible half-turn. This also
             // covers slices that cross the 0/360 degree boundary.
@@ -259,6 +292,7 @@ mod tests {
             yaw: yaw.to_radians(),
             depth: 1.,
             perspective: 0.,
+            explode: 0.,
         }
     }
 
@@ -331,9 +365,11 @@ mod tests {
     }
 
     #[test]
-    fn unsupported_depth_series_and_non_box_shapes_fail() {
+    fn incomplete_depth_series_and_missing_values_fail() {
         for body in [
             "<ser/><ser/>",
+            "<ser><val/></ser><shape val='pyramid'/>",
+            "<ser><val/></ser><grouping val='percentStacked'/>",
             "<shape val='cylinder'/>",
             "<grouping val='stacked'/>",
         ] {
@@ -345,5 +381,303 @@ mod tests {
                 Err(BAD)
             ));
         }
+    }
+}
+
+impl View {
+    pub(super) fn layers(
+        self,
+        scene: &mut Scene,
+        chart: N,
+        Box2(x, y, w, h): Box2,
+        scale: axes::Scale,
+        rows: &[(&[f64], &str, &str)],
+        labels: &[String],
+        bases: &[Vec<f64>],
+    ) -> Result<()> {
+        let surface = chart.has_tag_name("surface3DChart");
+        let bar = chart.has_tag_name("bar3DChart");
+        let area = chart.has_tag_name("area3DChart");
+        let shape = child(chart, "shape")
+            .map(|v| attr(v, "val"))
+            .unwrap_or("box");
+        let horiz = child(chart, "barDir").is_some_and(|v| attr(v, "val") == "bar");
+        let clustered = child(chart, "grouping").is_some_and(|n| attr(n, "val") == "clustered");
+        let n = rows[0].0.len();
+        let m = rows.len();
+        if n < 2
+            || (surface && m < 2)
+            || (!bar && (!bases.is_empty() || horiz))
+            || rows.iter().any(|s| s.0.len() != n)
+            || (horiz && shape != "cylinder")
+            || (!horiz && shape == "cylinder")
+            || enabled(chart, "wireframe")
+        {
+            return Err(BAD);
+        }
+        let font = (w * 0.037).min(h * 0.078).min(h * 0.75 / m as f64);
+        if font < 3. {
+            return Err(BAD);
+        }
+        let left = x + w * 0.11;
+        let bottom = y + h * 0.84;
+        let spread = if clustered || !bases.is_empty() {
+            0.24
+        } else {
+            self.depth.min(1.4)
+        };
+        let dx = w * 0.38 * self.yaw.sin() * spread;
+        let dy = h * 0.78 * self.pitch.sin() * spread;
+        let pw = w * 0.66 - dx.abs();
+        let ph = h * 0.75 - dy.abs();
+        if pw <= 0. || ph <= 0. {
+            return Err(BAD);
+        }
+        let project = |u: f64, v: f64, z: f64| {
+            let shrink = 1. / (1. + self.perspective * 0.55 * z);
+            (
+                left + (-dx).max(0.) + dx * z + pw * (0.5 + (u - 0.5) * shrink),
+                bottom + dy.min(0.) - dy * z - ph * (0.5 + (v - 0.5) * shrink),
+            )
+        };
+        let ink = "#34455b";
+        let line = |s: &mut Scene, (a, b): (f64, f64), (c, d): (f64, f64), col: &str| {
+            s.push(Item::Line(a, b, c, d, col.into()))
+        };
+        for (fraction, label) in scale.ticks()? {
+            let (a, b) = if horiz {
+                (fraction, 0.)
+            } else {
+                (0., fraction)
+            };
+            let p = project(a, b, 0.);
+            let q = project(a, b, 1.);
+            line(scene, p, q, "#ccd6e2")?;
+            line(
+                scene,
+                q,
+                project(if horiz { a } else { 1. }, if horiz { 1. } else { b }, 1.),
+                "#ccd6e2",
+            )?;
+            centered(
+                scene,
+                label,
+                p.0 - if horiz { 0. } else { font * 1.4 },
+                p.1 + font * if horiz { 1.25 } else { 0.3 },
+                font * 0.8,
+                font * 2.7,
+                ink,
+            )?;
+        }
+        for i in 0..n {
+            let t = if bar {
+                (i as f64 + 0.5) / n as f64
+            } else {
+                i as f64 / (n - 1) as f64
+            };
+            let p = if horiz {
+                project(0., t, 0.)
+            } else {
+                project(t, 0., 0.)
+            };
+            centered(
+                scene,
+                labels
+                    .get(i)
+                    .cloned()
+                    .unwrap_or_else(|| (i + 1).to_string()),
+                p.0 - if horiz { font * 1.4 } else { 0. },
+                p.1 + font * if horiz { 0.3 } else { 1.25 },
+                font * 0.85,
+                pw / n as f64,
+                ink,
+            )?;
+        }
+        let palette = ["#416ab0", "#c34446", "#88b449", "#7754a0"];
+        let min = rows
+            .iter()
+            .flat_map(|r| r.0.iter().copied())
+            .fold(f64::INFINITY, f64::min);
+        let max = rows
+            .iter()
+            .flat_map(|r| r.0.iter().copied())
+            .fold(f64::NEG_INFINITY, f64::max);
+        let cut = |k: usize| min + (max - min) * k as f64 / 4.;
+        if surface && max <= min {
+            return Err(BAD);
+        }
+        for j in 0..if surface { 4 } else { m } {
+            let cy = y + h * 0.16 + j as f64 * font * 1.35;
+            let (text, color) = if surface {
+                (format!("{}–{}", tick(cut(j)), tick(cut(j + 1))), palette[j])
+            } else {
+                (rows[j].1.to_string(), rows[j].2)
+            };
+            scene.push(Item::Rect(
+                Box2(x + w * 0.8, cy, font * 0.65, font * 0.65),
+                color.into(),
+                "none".into(),
+                0.,
+            ))?;
+            let size = font.min(w * 0.16 / label_width(&text, 1.).max(1.));
+            if size < 3. {
+                return Err(BAD);
+            }
+            scene.push(Item::Label(
+                x + w * 0.8 + font,
+                cy + font * 0.65,
+                size,
+                ink.into(),
+                text,
+                false,
+            ))?;
+        }
+        let vertex = |j: usize, i: usize| {
+            project(
+                i as f64 / (n - 1) as f64,
+                scale.fraction(rows[j].0[i]),
+                j as f64 / (m - 1).max(1) as f64,
+            )
+        };
+        for j in (0..m).rev() {
+            let (values, _, color) = rows[j];
+            if surface {
+                if j == 0 {
+                    continue;
+                }
+                for i in 1..n {
+                    let corners = [(j, i - 1), (j, i), (j - 1, i), (j - 1, i - 1)];
+                    let mut path = String::new();
+                    let mut mean = 0.;
+                    for (row, col) in corners {
+                        let (a, b) = vertex(row, col);
+                        write!(path, "{} {a} {b} ", if path.is_empty() { "M" } else { "L" })
+                            .map_err(|_| LIMIT)?;
+                        mean += rows[row].0[col] * 0.25;
+                    }
+                    path.push('Z');
+                    let band = (1..4).filter(|&k| mean >= cut(k)).count();
+                    scene.push(Item::Drawing(
+                        path,
+                        palette[band].into(),
+                        "#dddde6".into(),
+                        0.7,
+                    ))?;
+                }
+            } else if bar {
+                let z = if clustered || !bases.is_empty() {
+                    0.
+                } else {
+                    j as f64 / m as f64
+                };
+                let mut boxes = Vec::new();
+                for (i, &value) in values.iter().enumerate() {
+                    let base = if bases.is_empty() { 0. } else { bases[j][i] };
+                    let slot = if clustered {
+                        (j as f64 + 0.5) / m as f64
+                    } else {
+                        0.5
+                    };
+                    let u = (i as f64 + 0.12 + slot * 0.76) / n as f64;
+                    let radius = 0.31 * (if horiz { ph } else { pw })
+                        / n as f64
+                        / if clustered { m as f64 } else { 1. };
+                    if value == base {
+                        continue;
+                    }
+                    if horiz {
+                        let (a, b) = project(scale.fraction(base), u, z);
+                        let (c, _) = project(scale.fraction(value), u, z);
+                        let cap = (radius * 0.34).min((c - a).abs() * 0.4);
+                        scene.push(Item::Rect(
+                            Box2(a.min(c), b - radius, (a - c).abs(), radius * 2.),
+                            color.into(),
+                            "none".into(),
+                            0.,
+                        ))?;
+                        scene.push(Item::Oval(
+                            Box2(c - cap, b - radius, 2. * cap, radius * 2.),
+                            shade(color, -0.24)?,
+                            "none".into(),
+                        ))?;
+                        line(
+                            scene,
+                            (a, b - radius * 0.55),
+                            (c, b - radius * 0.55),
+                            &shade(color, 0.36)?,
+                        )?;
+                    } else {
+                        let (a, b) = project(u, scale.fraction(base), z);
+                        let (_, tip) = project(u, scale.fraction(value), z);
+                        if shape == "cone" {
+                            let ry = radius * 0.35;
+                            scene.push(Item::Oval(
+                                Box2(a - radius, b - ry, radius * 2., ry * 2.),
+                                shade(color, -0.2)?,
+                                "none".into(),
+                            ))?;
+                            scene.push(Item::Path(
+                                format!(
+                                    "M {} {b} L {a} {tip} L {} {b} A {radius} {ry} 0 0 1 {} {b} Z",
+                                    a - radius,
+                                    a + radius,
+                                    a - radius
+                                ),
+                                color.into(),
+                            ))?;
+                            scene.push(Item::Path(
+                                format!(
+                                    "M {a} {tip} L {} {b} L {} {} Z",
+                                    a + radius,
+                                    a + radius * 0.35,
+                                    b + ry
+                                ),
+                                shade(color, -0.24)?,
+                            ))?;
+                        } else {
+                            boxes.push((
+                                Box2(a - radius, b.min(tip), radius * 2., (b - tip).abs()),
+                                color.to_owned(),
+                            ));
+                        }
+                    }
+                }
+                if !boxes.is_empty() {
+                    self.bars(scene, Box2(left, bottom - ph, pw, ph), false, boxes)?
+                }
+            } else {
+                let z = j as f64 / (m - 1).max(1) as f64;
+                let (x0, y0) = project(0., scale.fraction(0.), z);
+                let mut path = format!("M {x0} {y0}");
+                for i in 0..n {
+                    let (a, b) = vertex(j, i);
+                    if area {
+                        write!(path, " L {a} {b}").map_err(|_| LIMIT)?;
+                    } else if i > 0 {
+                        let (u, v) = vertex(j, i - 1);
+                        let thick = font * 0.32;
+                        scene.push(Item::Drawing(
+                            format!(
+                                "M {u} {v} L {a} {b} L {} {} L {} {} Z",
+                                a + thick,
+                                b - thick,
+                                u + thick,
+                                v - thick
+                            ),
+                            color.into(),
+                            shade(color, -0.24)?,
+                            1.2,
+                        ))?;
+                        line(scene, (u, v), (a, b), color)?;
+                    }
+                }
+                if area {
+                    let (a, b) = project(1., scale.fraction(0.), z);
+                    write!(path, " L {a} {b} Z").map_err(|_| LIMIT)?;
+                    scene.push(Item::Drawing(path, color.into(), shade(color, -0.3)?, 2.))?;
+                }
+            }
+        }
+        Ok(())
     }
 }

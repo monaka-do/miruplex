@@ -78,6 +78,7 @@ struct Scene {
     run_bytes: usize,
     meta_bytes: usize,
     meta_points: usize,
+    map_points: usize,
 }
 fn hex(v: &str) -> Option<String> {
     (v.len() == 6 && v.bytes().all(|b| b.is_ascii_hexdigit())).then(|| format!("#{v}"))

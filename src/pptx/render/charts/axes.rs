@@ -187,16 +187,28 @@ impl<'a> Axes<'a> {
         {
             return Ok(0);
         }
-        if chart.has_tag_name("bar3DChart") && ids.len() == 3 {
-            let count = ids.len();
-            ids.retain(|id| {
-                !self
-                    .defs
-                    .get(id)
-                    .is_some_and(|axis| axis.has_tag_name("serAx"))
-            });
-            if ids.len() + 1 != count {
-                return Err(BROKEN);
+        if matches!(
+            chart.tag_name().name(),
+            "bar3DChart" | "line3DChart" | "area3DChart" | "surface3DChart"
+        ) && ids.len() == 3
+        {
+            if chart.has_tag_name("bar3DChart")
+                && ids[2] == "0"
+                && !self.defs.contains_key("0")
+                && !self.defs.values().any(|v| v.has_tag_name("serAx"))
+            {
+                ids.pop();
+            } else {
+                let count = ids.len();
+                ids.retain(|id| {
+                    !self
+                        .defs
+                        .get(id)
+                        .is_some_and(|axis| axis.has_tag_name("serAx"))
+                });
+                if ids.len() + 1 != count {
+                    return Err(BROKEN);
+                }
             }
         }
         if ids
@@ -274,6 +286,30 @@ mod tests {
                 s.ticks()
             });
             assert!(result.is_err())
+        }
+    }
+}
+
+#[cfg(test)]
+mod depth_tests {
+    use super::*;
+    #[test]
+    fn ct67_only_undefined_trailing_zero_is_optional() {
+        for (kind, id, ok) in [
+            ("bar3DChart", "0", true),
+            ("bar3DChart", "9", false),
+            ("line3DChart", "0", false),
+        ] {
+            let xml=format!("<plotArea><{kind}><axId val='1'/><axId val='2'/><axId val='{id}'/></{kind}><catAx><axId val='1'/><crossAx val='2'/></catAx><valAx><axId val='2'/><scaling/><axPos val='l'/><crossAx val='1'/></valAx></plotArea>");
+            let d = parse(&xml).unwrap();
+            let root = d.root_element();
+            assert_eq!(
+                Axes::parse(root)
+                    .unwrap()
+                    .bind(child(root, kind).unwrap(), false)
+                    .is_ok(),
+                ok
+            )
         }
     }
 }

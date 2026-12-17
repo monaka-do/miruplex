@@ -1806,3 +1806,54 @@ cases:
   history:
   - {from: identified, to: specified, version: metafile-1, reason: 静止画の入力と制限を定義}
   - {from: specified, to: tested, version: metafile-1, reason: 単体・ブラウザ検証を実施}
+- id: CT-67
+  title: 3D棒の奥行き軸
+  target_version: charts-2
+  status: tested
+  targets: [EC-02, EC-05]
+  fixtures: [T13, T14]
+  resolution:
+    policy: implementation_trial
+    criterion: 実在する軸を残し、未定義の末尾0と他の不正IDを区別
+  verification:
+    lean: {required: false, status: not_required, reason: 描画実装試験}
+    unit_test: {required: true, status: passed, version: charts-2, command: cargo test --offline --locked pptx::render, evidence: [evidence/compat/charts-2.md]}
+    integration_test: {required: true, status: passed, version: charts-2, command: python tests/resave_local.py ORIGINAL.pptx RESAVED.pptx, evidence: [evidence/compat/charts-2.md]}
+    benchmark: {required: false, status: not_required, reason: 表示互換性の確認}
+  history:
+  - {from: identified, to: specified, version: charts-2, reason: 再保存資料で再現}
+  - {from: specified, to: tested, version: charts-2, reason: 実装試験と資料比較}
+- id: CT-68
+  title: 奥行き系列と分離円
+  target_version: charts-2
+  status: tested
+  targets: [EC-02, EC-05]
+  fixtures: [T13, T14]
+  resolution:
+    policy: implementation_trial
+    criterion: 投影と系列の値を確認、異常な分離量と回転は前画面を維持
+  verification:
+    lean: {required: false, status: not_required, reason: 描画実装試験}
+    unit_test: {required: true, status: passed, version: charts-2, command: cargo test --offline --locked pptx::render, evidence: [evidence/compat/charts-2.md]}
+    integration_test: {required: true, status: passed, version: charts-2, command: python tools/verify.py solid_browser, evidence: [evidence/compat/charts-2.md]}
+    benchmark: {required: false, status: not_required, reason: 表示互換性の確認}
+  history:
+  - {from: identified, to: specified, version: charts-2, reason: 再保存資料で再現}
+  - {from: specified, to: tested, version: charts-2, reason: 実装試験と資料比較}
+- id: CT-69
+  title: 埋め込み地図と累積線
+  target_version: charts-2
+  status: tested
+  targets: [EC-02, EC-05]
+  fixtures: [T13, T14]
+  resolution:
+    policy: implementation_trial
+    criterion: 値と国境を名前で対応付け、地図なし・一部欠落は拒否する
+  verification:
+    lean: {required: false, status: not_required, reason: 描画実装試験}
+    unit_test: {required: true, status: passed, version: charts-2, command: cargo test --offline --locked pptx::render, evidence: [evidence/compat/charts-2.md]}
+    integration_test: {required: true, status: passed, version: charts-2, command: python tools/verify.py map_browser, evidence: [evidence/compat/charts-2.md]}
+    benchmark: {required: false, status: not_required, reason: 表示互換性の確認}
+  history:
+  - {from: identified, to: specified, version: charts-2, reason: 再保存資料で再現}
+  - {from: specified, to: tested, version: charts-2, reason: 実装試験と資料比較}

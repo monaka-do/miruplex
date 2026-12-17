@@ -121,6 +121,7 @@ pub(super) fn draw(scene: &mut Scene, root: N, Box2(x, y, w, h): Box2) -> Result
         .map(|p| attr(p, "val"))
         .unwrap_or("r");
     let mut solid = None;
+    let mut layered = None;
     let mut stacked = false;
     let mut bases = Vec::new();
     let mut amounts = Vec::new();
@@ -149,15 +150,27 @@ pub(super) fn draw(scene: &mut Scene, root: N, Box2(x, y, w, h): Box2) -> Result
             return Err(BAD);
         }
         let kind = match chart.tag_name().name() {
-            "bar3DChart" | "pie3DChart" => {
+            "bar3DChart" | "pie3DChart" | "area3DChart" | "line3DChart" | "surface3DChart" => {
                 if !sets.is_empty() || axes.dual {
                     return Err(BAD);
                 }
                 solid = Some(solid::View::read(chart_root, chart)?);
-                if chart.has_tag_name("bar3DChart") {
+                if chart.has_tag_name("pie3DChart") {
+                    "pieChart"
+                } else if chart.has_tag_name("bar3DChart") {
+                    if child(chart, "shape").is_some_and(|n| attr(n, "val") != "box")
+                        || (child(chart, "grouping")
+                            .map(|v| attr(v, "val"))
+                            .unwrap_or("standard")
+                            != "clustered"
+                            && chart.children().filter(|n| n.has_tag_name("ser")).count() > 1)
+                    {
+                        layered = Some(chart)
+                    }
                     "barChart"
                 } else {
-                    "pieChart"
+                    layered = Some(chart);
+                    "lineChart"
                 }
             }
             "doughnutChart" if groups == 1 => {
@@ -192,7 +205,9 @@ pub(super) fn draw(scene: &mut Scene, root: N, Box2(x, y, w, h): Box2) -> Result
         }
         match child(chart, "grouping").map(|v| attr(v, "val")) {
             Some("stacked")
-                if groups == 1 && matches!(kind, "barChart" | "areaChart") && solid.is_none() =>
+                if groups == 1
+                    && matches!(kind, "barChart" | "areaChart")
+                    && (solid.is_none() || layered.is_some()) =>
             {
                 stacked = true
             }
@@ -394,6 +409,22 @@ pub(super) fn draw(scene: &mut Scene, root: N, Box2(x, y, w, h): Box2) -> Result
     }
     if pw <= 0. || ph <= 0. {
         return Err(BAD);
+    }
+    if let Some(chart) = layered {
+        scene.approximate = true;
+        let rows = sets
+            .iter()
+            .map(|s| (s.2.as_slice(), s.4, s.5.as_str()))
+            .collect::<Vec<_>>();
+        return solid.ok_or(BAD)?.layers(
+            scene,
+            chart,
+            Box2(x, y + heading_h, w, h - heading_h),
+            axes.y[0],
+            &rows,
+            &labels,
+            &bases,
+        );
     }
     let scatter = sets[0].0 == "scatterChart";
     let horizontal = sets[0].1;
