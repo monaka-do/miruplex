@@ -15,7 +15,7 @@ mod typography;
 mod vector;
 
 type N<'a> = Node<'a, 'a>;
-const BAD: &str = "UnsupportedDrawing";
+use crate::error::PreviewError::UnsupportedDrawing as BAD;
 const PX: f64 = 9525.;
 fn child<'a>(n: N<'a>, tag: &str) -> Option<N<'a>> {
     n.children().find(|v| v.has_tag_name(tag))

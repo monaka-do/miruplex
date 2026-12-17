@@ -741,7 +741,7 @@ mod tests {
             let d = parse(&xml).unwrap();
             let mut scene = Scene::default();
             draw(&mut scene, d.root_element(), Box2(0., 0., 450., 360.))?;
-            Ok::<_, &'static str>(scene)
+            Ok::<_, crate::error::PreviewError>(scene)
         };
         let out = render("", "1").unwrap();
         assert!(out

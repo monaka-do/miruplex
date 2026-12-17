@@ -1,4 +1,5 @@
 mod render;
+use crate::error::PreviewError;
 use crate::package::{parse, resolve, Package, Result, BROKEN, LIMIT};
 use serde_json::{json, Value};
 use std::collections::{BTreeMap, BTreeSet};
@@ -154,7 +155,7 @@ impl Deck {
                 .copied()
         };
         if content(main) != Some(MAIN) {
-            return Err("UnsupportedDocument");
+            return Err(PreviewError::UnsupportedDocument);
         }
         let rels = links(&mut pkg, main, false)?;
         let xml = pkg.xml(main)?;
@@ -211,7 +212,7 @@ impl Deck {
             paths.push(part.clone());
         }
         if paths.is_empty() {
-            return Err("EmptyPresentation");
+            return Err(PreviewError::EmptyPresentation);
         }
         Ok(Self {
             pkg,
@@ -230,7 +231,10 @@ impl Deck {
     }
     pub fn inspect(&mut self, index: usize) -> Result<Value> {
         self.media.clear();
-        let path = self.paths.get(index).ok_or("InvalidSlideIndex")?;
+        let path = self
+            .paths
+            .get(index)
+            .ok_or(PreviewError::InvalidSlideIndex)?;
         let refs = links(&mut self.pkg, path, true)?;
         let xml = self.pkg.xml(path)?;
         let doc = parse(&xml)?;
@@ -263,7 +267,7 @@ impl Deck {
                         return Err(BROKEN);
                     }
                 } else if link.kind != "hyperlink" {
-                    return Err("ExternalResource");
+                    return Err(PreviewError::ExternalResource);
                 }
             }
         }
