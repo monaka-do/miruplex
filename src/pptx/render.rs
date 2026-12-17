@@ -4,6 +4,7 @@ use std::fmt::Write;
 mod charts;
 mod geometry;
 mod math;
+mod metafile;
 mod typography;
 mod vector;
 
@@ -64,6 +65,7 @@ enum Item {
     Image(Box2, usize, f64, bool),
     Path(String, String),
     Drawing(String, String, String, f64),
+    Pixels(String, String, f64),
     Group(String),
     End,
 }
@@ -74,6 +76,8 @@ struct Scene {
     approximate: bool,
     runs: BTreeMap<usize, String>,
     run_bytes: usize,
+    meta_bytes: usize,
+    meta_points: usize,
 }
 fn hex(v: &str) -> Option<String> {
     (v.len() == 6 && v.bytes().all(|b| b.is_ascii_hexdigit())).then(|| format!("#{v}"))
@@ -117,6 +121,7 @@ impl Scene {
             Item::Line(x,y,u,v,c)=>write!(s,"<line x1='{x}' y1='{y}' x2='{u}' y2='{v}' stroke='{c}' stroke-width='2'/>"),
             Item::Label(x,y,z,c,t,b)=>write!(s,"<text x='{x}' y='{y}' font-size='{z}' font-weight='{}' fill='{c}'{}>{}</text>",if b{700}else{400},self.runs.get(&index).map(String::as_str).unwrap_or(""),t.replace('&',"&amp;").replace('<',"&lt;").replace('>',"&gt;")),
             Item::Image(Box2(x,y,w,h),id,opacity,fallback)=>write!(s,"<image data-raster='{fallback}' opacity='{opacity}' x='{x}' y='{y}' width='{w}' height='{h}' preserveAspectRatio='none' data-image='{id}'/>"),
+            Item::Pixels(d,c,a)=>write!(s,"<path d='{d}' fill='{c}' opacity='{a}'/>"),
             Item::Drawing(d,fill,stroke,pen)=>write!(s,"<path d='{d}' fill='{fill}' stroke='{stroke}' stroke-width='{pen}'/>"),
             Item::Path(d,c)=>write!(s,"<path d='{d}' fill='{c}'/>"),
             Item::Group(t)=>write!(s,"<g transform='{t}'>"),
@@ -557,6 +562,9 @@ impl Renderer<'_> {
         }
         for n in root.children().filter(|n| n.is_element()) {
             let tag = n.tag_name().name();
+            if root.has_tag_name("oleObj") && tag == "embed" {
+                continue;
+            }
             if matches!(tag, "nvGrpSpPr" | "grpSpPr" | "extLst") {
                 continue;
             }
@@ -650,19 +658,45 @@ impl Renderer<'_> {
                         self.scene.approximate = true;
                     }
                     let path = rel(refs, img, "embed", "image")?;
-                    let id = if let Some(i) = self.media.iter().position(|s| s == path) {
-                        i
+                    if path.rsplit_once('.').is_some_and(|(_, ext)| {
+                        ext.eq_ignore_ascii_case("emf") || ext.eq_ignore_ascii_case("wmf")
+                    }) {
+                        let bytes = self
+                            .pkg
+                            .bounded_bytes(path, metafile::MAX_BYTES - self.scene.meta_bytes)?;
+                        self.scene.meta_bytes += bytes.len();
+                        self.scene.metafile(&bytes, b)?;
                     } else {
-                        if self.media.len() >= 512 {
-                            return Err(LIMIT);
-                        }
-                        self.media.push(path.into());
-                        self.media.len() - 1
-                    };
-                    self.scene.push(Item::Image(b, id, 1., vector.is_some()))?;
+                        let id = if let Some(i) = self.media.iter().position(|s| s == path) {
+                            i
+                        } else {
+                            if self.media.len() >= 512 {
+                                return Err(LIMIT);
+                            }
+                            self.media.push(path.into());
+                            self.media.len() - 1
+                        };
+                        self.scene.push(Item::Image(b, id, 1., vector.is_some()))?;
+                    }
                 }
             } else if tag == "graphicFrame" {
-                if let Some(t) = find(n, "tbl") {
+                if let Some(data) = child(n, "graphic")
+                    .and_then(|g| child(g, "graphicData"))
+                    .filter(|d| {
+                        attr(*d, "uri")
+                            == "http://schemas.openxmlformats.org/presentationml/2006/ole"
+                    })
+                {
+                    let container = child(data, "AlternateContent")
+                        .and_then(|a| child(a, "Fallback"))
+                        .unwrap_or(data);
+                    let ole = child(container, "oleObj").ok_or(BAD)?;
+                    if child(ole, "embed").is_none() || child(ole, "pic").is_none() {
+                        return Err(BAD);
+                    }
+                    self.scene.approximate = true;
+                    self.tree(ole, refs, parents, background, depth + 1)?;
+                } else if let Some(t) = find(n, "tbl") {
                     self.scene.table(t, b)?
                 } else if let Some(c) = find(n, "chart") {
                     let extended = charts::extended::is_chart(c);

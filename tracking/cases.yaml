@@ -1757,16 +1757,52 @@ cases:
   - {from: specified, to: tested, version: compat-1, reason: Rustとブラウザ試験で確認}
 - id: CT-64
   title: WMF名のEMF
-  target_version: compat-1
-  status: identified
+  target_version: metafile-1
+  status: tested
   targets: [EC-02, EC-05]
   fixtures: [T14]
   resolution:
     policy: implementation_trial
-    criterion: 44の埋め込みExcel画像で拡張子と内容が不一致。将来はバイナリ検証で形式を区別し、不正レコードは拒否
+    criterion: 混在資料の拡張子に依存せずヘッダーを確認し、表とアイコンを表示
   verification:
-    lean: {required: false, status: not_required, reason: 表示互換性}
-    unit_test: {required: true, status: pending, evidence: []}
-    integration_test: {required: true, status: pending, evidence: []}
-    benchmark: {required: false, status: not_required, reason: 表示差の検査}
-  history: []
+    lean: {required: false, status: not_required, reason: 静止画の実装試験}
+    unit_test: {required: true, status: passed, version: metafile-1, command: cargo test --locked --offline metafile, evidence: [evidence/compat/metafile.md]}
+    integration_test: {required: true, status: passed, version: metafile-1, command: 'python tools/verify.py metafile_browser && python tests/resave_local.py ORIGINAL.pptx RESAVED.pptx', evidence: [evidence/compat/metafile.md]}
+    benchmark: {required: false, status: not_required, reason: 範囲検査と表示の判定。最適化は別途測定}
+  history:
+  - {from: identified, to: specified, version: metafile-1, reason: 静止画の入力と制限を定義}
+  - {from: specified, to: tested, version: metafile-1, reason: 単体・ブラウザ検証を実施}
+- id: CT-65
+  title: EMFの申告数と終端の差
+  target_version: metafile-1
+  status: tested
+  targets: [EC-02, EC-05]
+  fixtures: [T14]
+  resolution:
+    policy: implementation_trial
+    criterion: EOFを含まない申告でも終端まで検査し、欠落や余剰を拒否
+  verification:
+    lean: {required: false, status: not_required, reason: 静止画の実装試験}
+    unit_test: {required: true, status: passed, version: metafile-1, command: cargo test --locked --offline metafile, evidence: [evidence/compat/metafile.md]}
+    integration_test: {required: true, status: passed, version: metafile-1, command: 'python tools/verify.py metafile_browser && python tests/resave_local.py ORIGINAL.pptx RESAVED.pptx', evidence: [evidence/compat/metafile.md]}
+    benchmark: {required: false, status: not_required, reason: 範囲検査と表示の判定。最適化は別途測定}
+  history:
+  - {from: identified, to: specified, version: metafile-1, reason: 静止画の入力と制限を定義}
+  - {from: specified, to: tested, version: metafile-1, reason: 単体・ブラウザ検証を実施}
+- id: CT-66
+  title: 描画レコードの上限超過
+  target_version: metafile-1
+  status: tested
+  targets: [EC-02, EC-05]
+  fixtures: [T14]
+  resolution:
+    policy: implementation_trial
+    criterion: 範囲外や上限超過を拒否し、途中結果を表示しない
+  verification:
+    lean: {required: false, status: not_required, reason: 静止画の実装試験}
+    unit_test: {required: true, status: passed, version: metafile-1, command: cargo test --locked --offline metafile, evidence: [evidence/compat/metafile.md]}
+    integration_test: {required: true, status: passed, version: metafile-1, command: 'python tools/verify.py metafile_browser && python tests/resave_local.py ORIGINAL.pptx RESAVED.pptx', evidence: [evidence/compat/metafile.md]}
+    benchmark: {required: false, status: not_required, reason: 範囲検査と表示の判定。最適化は別途測定}
+  history:
+  - {from: identified, to: specified, version: metafile-1, reason: 静止画の入力と制限を定義}
+  - {from: specified, to: tested, version: metafile-1, reason: 単体・ブラウザ検証を実施}
