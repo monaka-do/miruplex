@@ -1908,3 +1908,360 @@ cases:
   history:
   - {from: identified, to: specified, version: gradients-1, reason: 合成資料と許可条件を定義}
   - {from: specified, to: tested, version: gradients-1, reason: 単体検査とChromium表示を確認}
+- id: CT-73
+  title: 放射状の円が縦横比で伸びる
+  target_version: fidelity-1
+  status: tested
+  targets: [IN-03, EC-02]
+  fixtures: [T03]
+  resolution:
+    policy: implementation_trial
+    criterion: 非正方形の楕円で縦横の距離を実座標にそろえ、内部平均差を2未満にする
+  verification:
+    lean: {required: false, status: not_required, reason: 描画互換性の実装試験}
+    unit_test: {required: true, status: passed, version: fidelity-1, command: cargo test --locked, evidence: [evidence/compat/fidelity.md]}
+    integration_test: {required: true, status: passed, version: fidelity-1, command: "Chromium 133 比較資料5枚目とPDFの照合（手順は証跡に記載）", evidence: [evidence/compat/fidelity.md]}
+    benchmark: {required: false, status: not_required, reason: 描画の目視・画素検証}
+  history:
+  - {from: identified, to: specified, version: fidelity-1, reason: 比較資料で再現し試行基準を定義}
+  - {from: specified, to: tested, version: fidelity-1, reason: 実装試験と添付資料の照合}
+- id: CT-74
+  title: 透明な終点に向かう中間色が明るい
+  target_version: fidelity-1
+  status: tested
+  targets: [IN-03, EC-02]
+  fixtures: [T03]
+  resolution:
+    policy: implementation_trial
+    criterion: 同一色から完全透過する楕円で下地の帯を除いた内部平均差を10未満にする
+  verification:
+    lean: {required: false, status: not_required, reason: 描画互換性の実装試験}
+    unit_test: {required: true, status: passed, version: fidelity-1, command: cargo test --locked, evidence: [evidence/compat/fidelity.md]}
+    integration_test: {required: true, status: passed, version: fidelity-1, command: "Chromium 133 比較資料5枚目とPDFの照合（手順は証跡に記載）", evidence: [evidence/compat/fidelity.md]}
+    benchmark: {required: false, status: not_required, reason: 描画の目視・画素検証}
+  history:
+  - {from: identified, to: specified, version: fidelity-1, reason: 比較資料で再現し試行基準を定義}
+  - {from: specified, to: tested, version: fidelity-1, reason: 実装試験と添付資料の照合}
+- id: CT-75
+  title: 空の単色指定にテーマ色が入る
+  target_version: fidelity-1
+  status: tested
+  targets: [IN-03, EC-02]
+  fixtures: [T03]
+  resolution:
+    policy: implementation_trial
+    criterion: 色のないsolidFillを持つ帯の両端が黒になる
+  verification:
+    lean: {required: false, status: not_required, reason: 描画互換性の実装試験}
+    unit_test: {required: true, status: passed, version: fidelity-1, command: cargo test --locked, evidence: [evidence/compat/fidelity.md]}
+    integration_test: {required: true, status: passed, version: fidelity-1, command: "Chromium 133 比較資料5枚目とPDFの照合（手順は証跡に記載）", evidence: [evidence/compat/fidelity.md]}
+    benchmark: {required: false, status: not_required, reason: 描画の目視・画素検証}
+  history:
+  - {from: identified, to: specified, version: fidelity-1, reason: 比較資料で再現し試行基準を定義}
+  - {from: specified, to: tested, version: fidelity-1, reason: 実装試験と添付資料の照合}
+- id: CT-76
+  title: 単色の透過指定が失われる
+  target_version: fidelity-1
+  status: tested
+  targets: [IN-03, EC-02]
+  fixtures: [T03]
+  resolution:
+    policy: implementation_trial
+    criterion: 赤の50%透過で背後の黒い帯が見える
+  verification:
+    lean: {required: false, status: not_required, reason: 描画互換性の実装試験}
+    unit_test: {required: true, status: passed, version: fidelity-1, command: cargo test --locked, evidence: [evidence/compat/fidelity.md]}
+    integration_test: {required: true, status: passed, version: fidelity-1, command: "Chromium 133 比較資料5枚目とPDFの照合（手順は証跡に記載）", evidence: [evidence/compat/fidelity.md]}
+    benchmark: {required: false, status: not_required, reason: 描画の目視・画素検証}
+  history:
+  - {from: identified, to: specified, version: fidelity-1, reason: 比較資料で再現し試行基準を定義}
+  - {from: specified, to: tested, version: fidelity-1, reason: 実装試験と添付資料の照合}
+- id: CT-77
+  title: 模様の代わりに同じグラデーションが描かれる
+  target_version: fidelity-1
+  status: tested
+  targets: [IN-03, EC-02]
+  fixtures: [T03]
+  resolution:
+    policy: implementation_trial
+    criterion: 8種類のpattFillを指定色の反復タイルで区別する
+  verification:
+    lean: {required: false, status: not_required, reason: 描画互換性の実装試験}
+    unit_test: {required: true, status: passed, version: fidelity-1, command: cargo test --locked, evidence: [evidence/compat/fidelity.md]}
+    integration_test: {required: true, status: passed, version: fidelity-1, command: "Chromium 133 比較資料5枚目とPDFの照合（手順は証跡に記載）", evidence: [evidence/compat/fidelity.md]}
+    benchmark: {required: false, status: not_required, reason: 描画の目視・画素検証}
+  history:
+  - {from: identified, to: specified, version: fidelity-1, reason: 比較資料で再現し試行基準を定義}
+  - {from: specified, to: tested, version: fidelity-1, reason: 実装試験と添付資料の照合}
+- id: CT-78
+  title: 背景の2色の中間色が異なる
+  target_version: fidelity-1
+  status: tested
+  targets: [IN-03, EC-02]
+  fixtures: [T03]
+  resolution:
+    policy: implementation_trial
+    criterion: 315度の背景中央領域の平均差を2未満にする
+  verification:
+    lean: {required: false, status: not_required, reason: 描画互換性の実装試験}
+    unit_test: {required: true, status: passed, version: fidelity-1, command: cargo test --locked, evidence: [evidence/compat/fidelity.md]}
+    integration_test: {required: true, status: passed, version: fidelity-1, command: "Chromium 133 比較資料20枚目とPDFの照合（手順は証跡に記載）", evidence: [evidence/compat/fidelity.md]}
+    benchmark: {required: false, status: not_required, reason: 描画の目視・画素検証}
+  history:
+  - {from: identified, to: specified, version: fidelity-1, reason: 比較資料で再現し試行基準を定義}
+  - {from: specified, to: tested, version: fidelity-1, reason: 実装試験と添付資料の照合}
+- id: CT-79
+  title: 近似線・式・決定係数が消える
+  target_version: fidelity-1
+  status: tested
+  targets: [IN-03, EC-02]
+  fixtures: [T11]
+  resolution:
+    policy: implementation_trial
+    criterion: 4種の線を描き3式の決定係数がPDFと小数4桁で一致する
+  verification:
+    lean: {required: false, status: not_required, reason: 描画互換性の実装試験}
+    unit_test: {required: true, status: passed, version: fidelity-1, command: cargo test --locked, evidence: [evidence/compat/fidelity.md]}
+    integration_test: {required: true, status: passed, version: fidelity-1, command: "Chromium 133 比較資料38枚目とPDFの照合（手順は証跡に記載）", evidence: [evidence/compat/fidelity.md]}
+    benchmark: {required: false, status: not_required, reason: 描画の目視・画素検証}
+  history:
+  - {from: identified, to: specified, version: fidelity-1, reason: 比較資料で再現し試行基準を定義}
+  - {from: specified, to: tested, version: fidelity-1, reason: 実装試験と添付資料の照合}
+- id: CT-80
+  title: 棒グラフから誤差棒が消える
+  target_version: fidelity-1
+  status: tested
+  targets: [IN-03, EC-02]
+  fixtures: [T11]
+  resolution:
+    policy: implementation_trial
+    criterion: 4種の誤差の計24本を表示し端の有無と範囲を区別する
+  verification:
+    lean: {required: false, status: not_required, reason: 描画互換性の実装試験}
+    unit_test: {required: true, status: passed, version: fidelity-1, command: cargo test --locked, evidence: [evidence/compat/fidelity.md]}
+    integration_test: {required: true, status: passed, version: fidelity-1, command: "Chromium 133 比較資料38枚目とPDFの照合（手順は証跡に記載）", evidence: [evidence/compat/fidelity.md]}
+    benchmark: {required: false, status: not_required, reason: 描画の目視・画素検証}
+  history:
+  - {from: identified, to: specified, version: fidelity-1, reason: 比較資料で再現し試行基準を定義}
+  - {from: specified, to: tested, version: fidelity-1, reason: 実装試験と添付資料の照合}
+- id: CT-81
+  title: テーマの線色を持つコネクタの経路が消える
+  target_version: fidelity-1
+  status: tested
+  targets: [IN-03, EC-02]
+  fixtures: [T03]
+  resolution:
+    policy: implementation_trial
+    criterion: 直線・折れ線・曲線を接続点間に描き終端を指定どおりにする
+  verification:
+    lean: {required: false, status: not_required, reason: 描画互換性の実装試験}
+    unit_test: {required: true, status: passed, version: fidelity-1, command: cargo test --locked, evidence: [evidence/compat/fidelity.md]}
+    integration_test: {required: true, status: passed, version: fidelity-1, command: "Chromium 133 比較資料46枚目とPDFの照合（手順は証跡に記載）", evidence: [evidence/compat/fidelity.md]}
+    benchmark: {required: false, status: not_required, reason: 描画の目視・画素検証}
+  history:
+  - {from: identified, to: specified, version: fidelity-1, reason: 比較資料で再現し試行基準を定義}
+  - {from: specified, to: tested, version: fidelity-1, reason: 実装試験と添付資料の照合}
+- id: CT-82
+  title: 図の色のないfontRefでページ全体が失敗する
+  target_version: fidelity-1
+  status: tested
+  targets: [IN-03, EC-02]
+  fixtures: [T12]
+  resolution:
+    policy: implementation_trial
+    criterion: 空のfontRefで文字色を継承しSmartArtの3ページを表示できる
+  verification:
+    lean: {required: false, status: not_required, reason: 描画互換性の実装試験}
+    unit_test: {required: true, status: passed, version: fidelity-1, command: cargo test --locked, evidence: [evidence/compat/fidelity.md]}
+    integration_test: {required: true, status: passed, version: fidelity-1, command: "Chromium 133 比較資料24・27・29枚目とPDFの照合（手順は証跡に記載）", evidence: [evidence/compat/fidelity.md]}
+    benchmark: {required: false, status: not_required, reason: 描画の目視・画素検証}
+  history:
+  - {from: identified, to: specified, version: fidelity-1, reason: 比較資料で再現し試行基準を定義}
+  - {from: specified, to: tested, version: fidelity-1, reason: 実装試験と添付資料の照合}
+- id: CT-83
+  title: 固定パスの円形矢印が全周になりドーナツの穴も縮む
+  target_version: presets-1
+  status: tested
+  targets: [IN-03, EC-02]
+  fixtures: [T03]
+  resolution:
+    policy: implementation_trial
+    criterion: 開始角と掃引角を反映し、幅200・高さ100のドーナツの内半径が75と25になる
+  verification:
+    lean: {required: false, status: not_required, reason: 描画互換性の実装試験}
+    unit_test: {required: true, status: passed, version: presets-1, command: cargo test --locked, evidence: [evidence/compat/presets.md]}
+    integration_test: {required: true, status: passed, version: presets-1, command: "Chromium 133 比較資料2枚目とPDFの照合（手順は証跡に記載）", evidence: [evidence/compat/presets.md]}
+    benchmark: {required: false, status: not_required, reason: 描画の目視・画素検証}
+  history:
+  - {from: identified, to: specified, version: presets-1, reason: 比較資料で再現し試行基準を定義}
+  - {from: specified, to: tested, version: presets-1, reason: 実装試験と添付資料の照合}
+- id: CT-84
+  title: 立方体や円柱の面に白い抜けができる
+  target_version: presets-1
+  status: tested
+  targets: [IN-03, EC-02]
+  fixtures: [T03]
+  resolution:
+    policy: implementation_trial
+    criterion: 立方体の面を分離し明暗2面と輪郭を描画する
+  verification:
+    lean: {required: false, status: not_required, reason: 描画互換性の実装試験}
+    unit_test: {required: true, status: passed, version: presets-1, command: cargo test --locked, evidence: [evidence/compat/presets.md]}
+    integration_test: {required: true, status: passed, version: presets-1, command: "Chromium 133 比較資料2枚目とPDFの照合（手順は証跡に記載）", evidence: [evidence/compat/presets.md]}
+    benchmark: {required: false, status: not_required, reason: 描画の目視・画素検証}
+  history:
+  - {from: identified, to: specified, version: presets-1, reason: 比較資料で再現し試行基準を定義}
+  - {from: specified, to: tested, version: presets-1, reason: 実装試験と添付資料の照合}
+- id: CT-85
+  title: 三角形の文字が左に寄る
+  target_version: presets-1
+  status: tested
+  targets: [IN-03, EC-02]
+  fixtures: [T03]
+  resolution:
+    policy: implementation_trial
+    criterion: 幅200・高さ100の標準三角形で文字領域を左50・上50・幅100・高さ50にする
+  verification:
+    lean: {required: false, status: not_required, reason: 描画互換性の実装試験}
+    unit_test: {required: true, status: passed, version: presets-1, command: cargo test --locked, evidence: [evidence/compat/presets.md]}
+    integration_test: {required: true, status: passed, version: presets-1, command: "Chromium 133 比較資料2枚目とPDFの照合（手順は証跡に記載）", evidence: [evidence/compat/presets.md]}
+    benchmark: {required: false, status: not_required, reason: 描画の目視・画素検証}
+  history:
+  - {from: identified, to: specified, version: presets-1, reason: 比較資料で再現し試行基準を定義}
+  - {from: specified, to: tested, version: presets-1, reason: 実装試験と添付資料の照合}
+- id: CT-86
+  title: 外側の影で水平線が消える
+  target_version: presets-1
+  status: tested
+  targets: [IN-03, EC-02]
+  fixtures: [T03]
+  resolution:
+    policy: implementation_trial
+    criterion: 高さゼロの線に境界枠依存のフィルターを付けず、水平線の109検査位置のうち105以上で着色を確認する
+  verification:
+    lean: {required: false, status: not_required, reason: 描画互換性の実装試験}
+    unit_test: {required: true, status: passed, version: presets-1, command: cargo test --locked, evidence: [evidence/compat/presets.md]}
+    integration_test: {required: true, status: passed, version: presets-1, command: "Chromium 133 比較資料4枚目とPDFの照合（手順は証跡に記載）", evidence: [evidence/compat/presets.md]}
+    benchmark: {required: false, status: not_required, reason: 描画の目視・画素検証}
+  history:
+  - {from: identified, to: specified, version: presets-1, reason: 比較資料で再現し試行基準を定義}
+  - {from: specified, to: tested, version: presets-1, reason: 実装試験と添付資料の照合}
+- id: CT-87
+  title: 自動目盛りでゼロや負値の位置が分かりにくい
+  target_version: charts-1
+  status: tested
+  targets: [IN-05, EC-02]
+  fixtures: [T11]
+  resolution:
+    policy: implementation_trial
+    criterion: 負5から19の範囲で負10から25の5刻みを描画し、明示した軸範囲は保持する
+  verification:
+    lean: {required: false, status: not_required, reason: 描画互換性の実装試験}
+    unit_test: {required: true, status: passed, version: charts-1, command: cargo test --locked, evidence: [evidence/compat/chart-columns.md]}
+    integration_test: {required: true, status: passed, version: charts-1, command: "Chromium 133 比較資料16枚目とPDFの照合（手順は証跡に記載）", evidence: [evidence/compat/chart-columns.md]}
+    benchmark: {required: false, status: not_required, reason: 描画の目視・画素検証}
+  history:
+  - {from: identified, to: specified, version: charts-1, reason: 比較資料で再現し試行基準を定義}
+  - {from: specified, to: tested, version: charts-1, reason: 実装試験と添付資料の照合}
+- id: CT-88
+  title: テーマの系列色と積み上げ面の両端が異なる
+  target_version: charts-1
+  status: tested
+  targets: [IN-05, EC-02]
+  fixtures: [T11]
+  resolution:
+    policy: implementation_trial
+    criterion: テーマの先頭2色を反映し、積み上げの負値と正値の接続位置を維持する
+  verification:
+    lean: {required: false, status: not_required, reason: 描画互換性の実装試験}
+    unit_test: {required: true, status: passed, version: charts-1, command: cargo test --locked, evidence: [evidence/compat/chart-columns.md]}
+    integration_test: {required: true, status: passed, version: charts-1, command: "Chromium 133 比較資料16・17枚目とPDFの照合（手順は証跡に記載）", evidence: [evidence/compat/chart-columns.md]}
+    benchmark: {required: false, status: not_required, reason: 描画の目視・画素検証}
+  history:
+  - {from: identified, to: specified, version: charts-1, reason: 比較資料で再現し試行基準を定義}
+  - {from: specified, to: tested, version: charts-1, reason: 実装試験と添付資料の照合}
+- id: CT-89
+  title: 階層グラフの帯分割で面積比と系列色が変わる
+  target_version: charts-1
+  status: tested
+  targets: [IN-05, EC-02]
+  fixtures: [T14]
+  resolution:
+    policy: implementation_trial
+    criterion: 親の範囲内を重複なく重量比で分割し40枚目の差分率を下げる
+  verification:
+    lean: {required: false, status: not_required, reason: 描画互換性の実装試験}
+    unit_test: {required: true, status: passed, version: charts-1, command: cargo test --locked, evidence: [evidence/compat/chart-columns.md]}
+    integration_test: {required: true, status: passed, version: charts-1, command: "Chromium 133 比較資料40枚目とPDFの照合（手順は証跡に記載）", evidence: [evidence/compat/chart-columns.md]}
+    benchmark: {required: false, status: not_required, reason: 描画の目視・画素検証}
+  history:
+  - {from: identified, to: specified, version: charts-1, reason: 比較資料で再現し試行基準を定義}
+  - {from: specified, to: tested, version: charts-1, reason: 実装試験と添付資料の照合}
+- id: CT-90
+  title: 段組みの改行がずれ後続段落が左段に戻る
+  target_version: charts-1
+  status: tested
+  targets: [IN-03, EC-02]
+  fixtures: [T01]
+  resolution:
+    policy: implementation_trial
+    criterion: 左右方向それぞれ8段落を4段落ずつ2列で描画し、比較資料の段組みは空白を除く27行が一致する
+  verification:
+    lean: {required: false, status: not_required, reason: 描画互換性の実装試験}
+    unit_test: {required: true, status: passed, version: charts-1, command: cargo test --locked, evidence: [evidence/compat/chart-columns.md]}
+    integration_test: {required: true, status: passed, version: charts-1, command: "Chromium 133 比較資料12枚目とPDFの照合（手順は証跡に記載）", evidence: [evidence/compat/chart-columns.md]}
+    benchmark: {required: false, status: not_required, reason: 描画の目視・画素検証}
+  history:
+  - {from: identified, to: specified, version: charts-1, reason: 比較資料で再現し試行基準を定義}
+  - {from: specified, to: tested, version: charts-1, reason: 実装試験と添付資料の照合}
+- id: CT-91
+  title: 奥行き方向の縦棒で手前と奥の正面が平行になる
+  target_version: projection-1
+  status: tested
+  targets: [IN-05, EC-02]
+  fixtures: [T13]
+  resolution:
+    policy: implementation_trial
+    criterion: 透視投影で手前が奥より広がり投影枠の各頂点が描画範囲に収まる
+  verification:
+    lean: {required: false, status: not_required, reason: 描画互換性の実装試験}
+    unit_test: {required: true, status: passed, version: projection-1, command: cargo test --locked, evidence: [evidence/compat/projection.md]}
+    integration_test: {required: true, status: passed, version: projection-1, command: "Chromium 133 比較資料33枚目とPDFの照合（手順は証跡に記載）", evidence: [evidence/compat/projection.md]}
+    benchmark: {required: false, status: not_required, reason: 描画の目視・画素検証}
+  history:
+  - {from: identified, to: specified, version: projection-1, reason: 比較資料で再現し試行基準を定義}
+  - {from: specified, to: tested, version: projection-1, reason: 実装試験と添付資料の照合}
+- id: CT-92
+  title: サーフェスの色境界が格子に固定される
+  target_version: projection-1
+  status: tested
+  targets: [IN-05, EC-02]
+  fixtures: [T13]
+  resolution:
+    policy: implementation_trial
+    criterion: 三角形の二つの境界を補間し軸ラベルを面より後に描く
+  verification:
+    lean: {required: false, status: not_required, reason: 描画互換性の実装試験}
+    unit_test: {required: true, status: passed, version: projection-1, command: cargo test --locked, evidence: [evidence/compat/projection.md]}
+    integration_test: {required: true, status: passed, version: projection-1, command: "Chromium 133 比較資料34枚目とPDFの照合（手順は証跡に記載）", evidence: [evidence/compat/projection.md]}
+    benchmark: {required: false, status: not_required, reason: 描画の目視・画素検証}
+  history:
+  - {from: identified, to: specified, version: projection-1, reason: 比較資料で再現し試行基準を定義}
+  - {from: specified, to: tested, version: projection-1, reason: 実装試験と添付資料の照合}
+- id: CT-93
+  title: 分割円の奥行きと凡例が表示指定と異なる
+  target_version: projection-1
+  status: tested
+  targets: [IN-05, EC-02]
+  fixtures: [T13]
+  resolution:
+    policy: implementation_trial
+    criterion: 扇形の上下を投影し、値非表示の凡例は項目名だけにする
+  verification:
+    lean: {required: false, status: not_required, reason: 描画互換性の実装試験}
+    unit_test: {required: true, status: passed, version: projection-1, command: cargo test --locked, evidence: [evidence/compat/projection.md]}
+    integration_test: {required: true, status: passed, version: projection-1, command: "Chromium 133 比較資料34枚目とPDFの照合（手順は証跡に記載）", evidence: [evidence/compat/projection.md]}
+    benchmark: {required: false, status: not_required, reason: 描画の目視・画素検証}
+  history:
+  - {from: identified, to: specified, version: projection-1, reason: 比較資料で再現し試行基準を定義}
+  - {from: specified, to: tested, version: projection-1, reason: 実装試験と添付資料の照合}

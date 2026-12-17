@@ -1,3 +1,28 @@
+# Miruplex ｜ 3Dグラフ projection-1
+
+CT-91〜93 の [投影・色境界・分割円の比較記録](evidence/compat/projection.md)。次はサーフェスの陰影、複数の面が交差する場合の前後関係、軸ラベルの衝突を検証する。
+
+---
+
+# Miruplex ｜ グラフと段組み charts-1
+
+CT-87〜90 の [実装試験と比較記録](evidence/compat/chart-columns.md)。グラフの明示設定を維持しつつ自動目盛り、凡例、階層区画、横書きの段送りを変更。次はラベルの重なり、散布図のマーカー、フォント差を確認する。
+
+---
+
+# Miruplex ｜ プリセット図形 presets-1
+
+CT-83〜86 の再現条件と実測値は [比較記録](evidence/compat/presets.md) に記載。次は面取りの色、文字の影、ラベルの改行を確認する。
+
+---
+
+# Miruplex ｜ 描画改善 fidelity-1
+
+基点 6345975。近似線と誤差棒・接続線、色の継承と画像処理、塗り、表、装飾を変更。CT-73〜82 は tested。
+[確認方法・数値・残る制約](evidence/compat/fidelity.md)。次は27枚目のSmartArtと35枚目の文字変形、40枚目の階層グラフを確認する。
+
+---
+
 # Miruplex ｜ 図形と背景のグラデーション
 
 基点 dad9c58。CT-70〜72 は tested。[試験手順・画像・制約](evidence/compat/gradients.md)。

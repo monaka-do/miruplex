@@ -1,0 +1,291 @@
+// Only the bundled definitions are interpreted. A slide can override declared
+// adjustments with signed integer constants, never supply its own formulas.
+use super::*;
+use std::collections::BTreeMap;
+type Guides<'a> = BTreeMap<&'a str, f64>;
+const DEG: f64 = 60000.;
+fn value(vars: &Guides, key: &str) -> Result<f64> {
+    vars.get(key)
+        .copied()
+        .or_else(|| key.parse().ok())
+        .ok_or(BAD)
+}
+fn formula(vars: &Guides, expr: &str) -> Result<f64> {
+    let mut parts = expr.split_whitespace();
+    let op = parts.next().ok_or(BAD)?;
+    let mut next = || value(vars, parts.next().unwrap_or("0"));
+    let (a, b, c) = (next()?, next()?, next()?);
+    let angle = (b / DEG).to_radians();
+    Ok(match op {
+        "val" => a,
+        "+-" => a + b - c,
+        "*/" | "+/" if c == 0. => 0.,
+        "*/" => a * b / c,
+        "+/" => (a + b) / c,
+        "abs" => a.abs(),
+        "min" => a.min(b),
+        "max" => a.max(b),
+        "pin" => b.max(a).min(c),
+        "?:" => {
+            if a > 0. {
+                b
+            } else {
+                c
+            }
+        }
+        "mod" => a.hypot(b).hypot(c),
+        "sqrt" => a.max(0.).sqrt(),
+        "at2" => b.atan2(a).to_degrees() * DEG,
+        "cos" => a * angle.cos(),
+        "sin" => a * angle.sin(),
+        "cat2" => a * c.atan2(b).cos(),
+        "sat2" => a * c.atan2(b).sin(),
+        _ => return Err(BAD),
+    })
+}
+pub(super) fn guides<'a>(def: N<'a>, prop: N, w: f64, h: f64) -> Result<Guides<'a>> {
+    let mut vars = Guides::from([
+        ("w", w),
+        ("h", h),
+        ("l", 0.),
+        ("t", 0.),
+        ("r", w),
+        ("b", h),
+        ("ss", w.min(h)),
+        ("vc", h / 2.),
+        ("hc", w / 2.),
+        ("wd2", w / 2.),
+        ("hd2", h / 2.),
+        ("wd3", w / 3.),
+        ("hd3", h / 3.),
+        ("wd4", w / 4.),
+        ("hd4", h / 4.),
+        ("wd12", w / 12.),
+        ("cd2", 180. * DEG),
+        ("cd4", 90. * DEG),
+        ("3cd4", 270. * DEG),
+    ]);
+    let overrides = child(prop, "prstGeom").and_then(|n| child(n, "avLst"));
+    for list in ["avLst", "gdLst"] {
+        let Some(nodes) = child(def, list) else {
+            continue;
+        };
+        for gd in nodes.children().filter(Node::is_element) {
+            let key = attr(gd, "name");
+            let mut v = formula(&vars, attr(gd, "fmla"))?;
+            if list == "avLst" {
+                if let Some(n) = overrides.and_then(|a| {
+                    a.children()
+                        .find(|g| g.has_tag_name("gd") && attr(*g, "name") == key)
+                }) {
+                    if let Some(raw) = attr(n, "fmla")
+                        .strip_prefix("val ")
+                        .and_then(|s| s.parse::<i32>().ok())
+                    {
+                        v = raw as f64;
+                    }
+                }
+            }
+            if !v.is_finite() {
+                return Err(LIMIT);
+            }
+            vars.insert(key, v);
+        }
+    }
+    Ok(vars)
+}
+// DrawingML gives the polar angle of the radius, not the ellipse parameter.
+// Split full turns so SVG never drops an arc with coincident endpoints.
+fn arc(
+    d: &mut String,
+    current: &mut (f64, f64),
+    rx: f64,
+    ry: f64,
+    start: f64,
+    sweep: f64,
+    scale: (f64, f64),
+) {
+    if rx <= 0. || ry <= 0. || sweep == 0. {
+        return;
+    }
+    let offset = |degrees: f64| {
+        let (s, c) = (degrees / DEG).to_radians().sin_cos();
+        let theta = (rx * s).atan2(ry * c);
+        (rx * theta.cos() * scale.0, ry * theta.sin() * scale.1)
+    };
+    let (ox, oy) = offset(start);
+    let center = (current.0 - ox, current.1 - oy);
+    let steps = if sweep.abs() >= 360. * DEG { 2 } else { 1 };
+    let (a, b) = (rx * scale.0, ry * scale.1);
+    let large = (sweep.abs() / steps as f64 > 180. * DEG) as u8;
+    let forward = (sweep > 0.) as u8;
+    for i in 1..=steps {
+        let delta = offset(start + sweep * i as f64 / steps as f64);
+        *current = (center.0 + delta.0, center.1 + delta.1);
+        write!(
+            d,
+            "A{a:.4} {b:.4} 0 {large} {forward} {:.4} {:.4}",
+            current.0, current.1
+        )
+        .unwrap();
+    }
+}
+fn path(p: N, vars: &Guides, Box2(x, y, w, h): Box2) -> Result<String> {
+    let scale = |k: &str, size: f64| {
+        p.attribute(k)
+            .map_or(1., |v| size / v.parse::<f64>().unwrap())
+    };
+    let (sx, sy) = (scale("w", w), scale("h", h));
+    let mut d = String::new();
+    let mut current = (x, y);
+    for cmd in p.children().filter(Node::is_element) {
+        let v = |k| value(vars, attr(cmd, k));
+        d.push(match cmd.tag_name().name() {
+            "moveTo" => 'M',
+            "lnTo" => 'L',
+            "quadBezTo" => 'Q',
+            "cubicBezTo" => 'C',
+            "close" => 'Z',
+            "arcTo" => {
+                arc(
+                    &mut d,
+                    &mut current,
+                    v("wR")?,
+                    v("hR")?,
+                    v("stAng")?,
+                    v("swAng")?,
+                    (sx, sy),
+                );
+                continue;
+            }
+            _ => return Err(BAD),
+        });
+        for pt in cmd.children().filter(Node::is_element) {
+            current = (
+                x + value(vars, attr(pt, "x"))? * sx,
+                y + value(vars, attr(pt, "y"))? * sy,
+            );
+            write!(d, " {:.4} {:.4}", current.0, current.1).unwrap();
+        }
+    }
+    Ok(d)
+}
+pub(super) fn draw(
+    scene: &mut Scene,
+    xml: &str,
+    prop: N,
+    b: Box2,
+    fill: String,
+    line: String,
+    pen: f64,
+) -> Result<Box2> {
+    let doc = parse(xml)?;
+    let def = doc.root_element();
+    let Box2(_, _, w, h) = b;
+    let vars = guides(def, prop, w, h)?;
+    {
+        scene.approximate = true;
+        for p in child(def, "pathLst")
+            .ok_or(BAD)?
+            .children()
+            .filter(Node::is_element)
+        {
+            let mut d = path(p, &vars, b)?;
+            // Keep all painted faces on the same objectBoundingBox gradient.
+            // Zero-length subpaths add bounds without adding any filled area.
+            if fill.starts_with("url(")
+                && matches!(
+                    def.tag_name().name(),
+                    "can" | "bevel" | "cube" | "smileyFace" | "foldedCorner"
+                )
+                && attr(p, "fill") != "none"
+            {
+                for (x, y) in [(b.0, b.1), (b.0 + w, b.1 + h)] {
+                    write!(d, "M{x:.4} {y:.4}Z").unwrap();
+                }
+            }
+            let mode = attr(p, "fill");
+            let ink = if mode == "none" {
+                "none".into()
+            } else {
+                fill.clone()
+            };
+            let stroke = if attr(p, "stroke") == "false" {
+                "none".into()
+            } else {
+                line.clone()
+            };
+            let tint = match mode {
+                "lighten" => Some(("#ffffff", 0.4)),
+                "lightenLess" => Some(("#ffffff", 0.2)),
+                "darken" => Some(("#000000", 0.4)),
+                "darkenLess" => Some(("#000000", 0.2)),
+                _ => None,
+            };
+            if let Some((color, alpha)) = tint.filter(|_| ink != "none") {
+                scene.push(Item::Path(d.clone(), ink))?;
+                scene.push(Item::Pixels(d.clone(), color.into(), alpha))?;
+                if stroke != "none" {
+                    scene.push(Item::Drawing(d, "none".into(), stroke, pen))?;
+                }
+            } else {
+                scene.push(Item::Drawing(d, ink, stroke, pen))?;
+            }
+        }
+    }
+    text_rect(def, &vars, b)
+}
+pub(super) fn text_rect(def: N, vars: &Guides, Box2(x, y, _, _): Box2) -> Result<Box2> {
+    let rect = child(def, "rect").ok_or(BAD)?;
+    let v = |k| value(vars, attr(rect, k));
+    let (l, t, r, bt) = (v("l")?, v("t")?, v("r")?, v("b")?);
+    Ok(Box2(x + l, y + t, (r - l).max(0.), (bt - t).max(0.)))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    fn sample(name: &str, props: &str) -> (Scene, Box2) {
+        let doc = parse(props).unwrap();
+        let mut scene = Scene::default();
+        let b = draw(
+            &mut scene,
+            preset_data::definition(name).unwrap(),
+            doc.root_element(),
+            Box2(0., 0., 200., 100.),
+            "#4477aa".into(),
+            "#111111".into(),
+            1.,
+        )
+        .unwrap();
+        (scene, b)
+    }
+    #[test]
+    fn ct83_elliptic_hole_and_signed_adjustment() {
+        let (s, _) = sample("donut", "<spPr/>");
+        assert!(
+            matches!(&s.items[0],Item::Drawing(d,..) if d.contains("A75.0000 25.0000") && d.matches('A').count()>=4)
+        );
+        let (s,_)=sample("wedgeRectCallout","<spPr><prstGeom><avLst><gd name='adj1' fmla='val -25000'/><gd name='adj2' fmla='val 90000'/></avLst></prstGeom></spPr>");
+        assert!(matches!(&s.items[0],Item::Drawing(d,..) if d.contains("50.0000 140.0000")));
+    }
+    #[test]
+    fn ct84_facets_have_separate_shading_and_outline() {
+        let (s, _) = sample("cube", "<spPr/>");
+        assert_eq!(
+            s.items
+                .iter()
+                .filter(|i| matches!(i, Item::Pixels(..)))
+                .count(),
+            2
+        );
+        assert!(
+            matches!(s.items.last(),Some(Item::Drawing(_,fill,line,_)) if fill=="none" && line=="#111111")
+        );
+    }
+    #[test]
+    fn ct85_triangle_text_inside_lower_half() {
+        let (_, b) = sample("triangle", "<spPr/>");
+        assert_eq!((b.0, b.1, b.2, b.3), (50., 50., 100., 50.));
+    }
+}
