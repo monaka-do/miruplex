@@ -1,6 +1,6 @@
 # Phase 4 ｜ run09 合成資料での2D描画検証
 
-[グラフ](evidence/screenshots/09-labels.png) ｜ [展開図](evidence/screenshots/10-diagram.png) ｜ [高密度表示](evidence/screenshots/11-density.png) ｜ [検査ログ](evidence/phase4-final.txt)
+[グラフ](../../evidence/screenshots/09-labels.png) ｜ [展開図](../../evidence/screenshots/10-diagram.png) ｜ [高密度表示](../../evidence/screenshots/11-density.png) ｜ [検査ログ](../../evidence/phase4-final.txt)
 
 合成資料での機能試験を完了。対象は静的SVGへの変換、スタイル継承、公開前検証、内容欠落時の旧表示保持。PowerPointの参照PNGとの比較は行っていない。試験結果から未決の描画範囲や予算値を確定しない。
 
@@ -20,7 +20,7 @@
 
 # Phase 4 ｜ run08 左右の数値軸
 
-[4枚目のChromium画面](evidence/screenshots/08-dual.png) ｜ [試験ログ](evidence/phase4-axes.txt)
+[4枚目のChromium画面](../../evidence/screenshots/08-dual.png) ｜ [試験ログ](../../evidence/phase4-axes.txt)
 
 下記手順の tests/charts_browser.py を実行する。合成PPTXに4枚目を追加。軸IDと交差軸の参照から左右を判別し、数値の最小・最大・主目盛り・逆順・単純な百分率を扱う。左は発電量0〜120 MWh、右は自家消費率0〜100%。2月の60 MWhと50%の位置が共に高さの半分、1月の80%が高さの8割であることを検証。左右の表示を系列名に付加。PowerPoint出力画像との比較は未実施。
 
@@ -36,10 +36,10 @@ CT-39の再現はfc7af78のdistを配信し、run08のテストを BASELINE08=1 
 
 | 試験 | fbe14c7 | run07 |
 |---|---|---|
-| CT-36 [棒と折れ線](evidence/screenshots/05-combo.png) | 中心の横ずれ最大29.376 SVG単位 | 6カテゴリすべて0。棒系列だけで幅を分割 |
-| CT-37 [散布図](evidence/screenshots/06-scatter.png) | 系列長が違うとUnsupportedDrawing | 6点と4点を描画。Y値1件欠落は旧SVGを保持 |
+| CT-36 [棒と折れ線](../../evidence/screenshots/05-combo.png) | 中心の横ずれ最大29.376 SVG単位 | 6カテゴリすべて0。棒系列だけで幅を分割 |
+| CT-37 [散布図](../../evidence/screenshots/06-scatter.png) | 系列長が違うとUnsupportedDrawing | 6点と4点を描画。Y値1件欠落は旧SVGを保持 |
 | CT-38 1枚目の見出し | 24px・#142343 | 40px・#11264C。太字を維持 |
-| [面グラフ](evidence/screenshots/07-area.png) | 未検査 | 7点と基線で閉じるパスを確認 |
+| [面グラフ](../../evidence/screenshots/07-area.png) | 未検査 | 7点と基線で閉じるパスを確認 |
 
 文字属性ごとに直接指定、段落、リスト、対応レイアウトのリスト、マスターの文字スタイルを参照。レイアウトとマスターの優先関係はRust単体で確認。全プレースホルダーやフォントの完全な継承は未検証。グラフの数値目盛りは簡易計算。明示軸範囲・書式や凡例配置、積み上げ、第2軸、複数面の重なり、PowerPointとの一致度は保証しない。Leanによる描画の証明は未実施。
 
@@ -63,10 +63,10 @@ Chromium 138、1280×880。最後のスクリプトが架空資料 `evidence/scr
 
 | 操作 | 結果 |
 | --- | --- |
-| ファイルを開く | [1枚目の文字・図形](evidence/screenshots/01-cover.png) |
-| 次へ | [棒グラフと表](evidence/screenshots/02-chart.png) |
-| 次へ | [埋め込みPNG](evidence/screenshots/03-image.png) |
-| PNGを破損させた別コピーを開き、1枚目で前へ | [末尾の失敗を通知し、1枚目を保持](evidence/screenshots/04-failure.png) |
+| ファイルを開く | [1枚目の文字・図形](../../evidence/screenshots/01-cover.png) |
+| 次へ | [棒グラフと表](../../evidence/screenshots/02-chart.png) |
+| 次へ | [埋め込みPNG](../../evidence/screenshots/03-image.png) |
+| PNGを破損させた別コピーを開き、1枚目で前へ | [末尾の失敗を通知し、1枚目を保持](../../evidence/screenshots/04-failure.png) |
 
 ## 実装と境界
 

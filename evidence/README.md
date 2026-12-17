@@ -1,7 +1,15 @@
-# RC2 の個別実験
+# 検証記録
 
-- python tests/text_trace.py は同じ重みの仮想キー列でLRUとSLRUのミス数を比較。出力 cache.txt は操作数、LRUミス、SLRUミス。保護24/全32枠は試験条件。文字描画時間や実資料を測定していない。
-- python tests/viewer_proposal.py は提案の有限例。出力 viewer.txt。予約の算術、返却、旧通知の例で、DOMや実エンジンの試験ではない。
-- python tests/probes_rc2.py はPython PlaywrightとChromiumが必要。CHROME_BIN に実行ファイルパスを設定可能。Chromium 138.0.7204.0での結果は chromium.json。ローカル生成PNGと不正バイト列のSVG画像デコード、共有URLの新規取得可否、非共有WASMメモリの1ページ拡張・上限超過を確認した。OSへの返却、アロケータ挙動、実機の画面品質、全ブラウザ互換性は未評価。
+このディレクトリには、反例の再現結果、計測値、合成資料で撮影した画面を保存しています。検証済みの範囲は各記録に記載した版と条件に限ります。
 
-個別実験で製品のテスト合格やLean証明を代用しない。
+| 確認したい内容 | 記録 |
+|---|---|
+| グラフ・図形・テキスト | [互換性の検証](compat/README.md)、[グラデーション](compat/gradients.md)、[プリセット図形](compat/presets.md)、[グラフと段組み](compat/chart-columns.md)、[データ点の書式](compat/point-styles.md) |
+| 再保存や表示の復元 | [復元試験](restore/README.md)、[再保存後の比較](restore/resave.md) |
+| ブラウザでの表示 | [Phase 4 の画面と条件](../docs/history/PHASE4.md)、[デモの撮影結果](demo/) |
+| 性能・管理予算 | [Phase 4.1 の測定値](phase41/samples.json)、[Phase 5 の検証](../docs/history/PHASE5-FINAL.md)、[現在の性能試験](../PERFORMANCE.md) |
+| 制御モデル | [Lean 検証](../formal/README.md)、[TLA+ 実行ログ](tla/run13.txt) |
+
+[反例台帳](../tracking/cases.yaml) が参照する証跡は [check_tracking.py](../tools/check_tracking.py) が、Phase 4.1 の計測データは [check_phase41.py](../tools/check_phase41.py) が検査します。移動時は参照先も更新し、リポジトリ直下で `python tools/verify.py spec` を実行してください。
+
+画像差分テストの[基準画像](../visual/baseline/)と、ここにある過去の撮影結果は用途が異なります。初期の [RC2 個別実験](../docs/history/rc2/README.md) は過去資料にまとめています。

@@ -17,9 +17,9 @@ v0.8 run13、基点58c5ae9。単一Viewerの試験版。正式な上限は未決
 
 - 変更前 SHA-256 0c624c3b2401b545eb4054fc9131645d12e314c06011d533bffeeb74e06944d3
 - 検証版 SHA-256 e1daddb87582a7b936d6fd8e07986548413476d1e3a753fb602ffbf1af249450
-- [全体回帰](evidence/phase5/checks.txt) は python tools/verify.py spec node browser。Chromium 138で8本。CT-28に不正入力8 MiBの解放試験を追加し [Node単体6件](evidence/phase5/node.txt) を再実行した。台帳更新後の追跡検査は別記。
-- [CT-43の旧版再現](evidence/phase5/before.txt) は58c5ae9の配信URLを環境変数 MP_BEFORE に指定し python tests/budget_browser.py を直接実行する。T07の共有画像を2か所に配置。片方を拒否し、もう片方を保留してURL寿命を検査した。修正版は未完了中の予約と全件終了後の解放を確認した。
-- [予算拒否時の画面](evidence/screenshots/15-budget.png) は合成PPTX、1280×880。3072×3072の同一PNGを2配置した2枚目から3枚目へ移動。各スライドの復号推計は36 MiBで、共存時に64 MiBを超える。旧DOMを維持し、4枚目に進むと画像課金もURLもゼロ。保留中のファイル交替後も画像課金ゼロ、所有者2つ。全体の最大予約込み合計は256 MiB。
+- [全体回帰](../../evidence/phase5/checks.txt) は python tools/verify.py spec node browser。Chromium 138で8本。CT-28に不正入力8 MiBの解放試験を追加し [Node単体6件](../../evidence/phase5/node.txt) を再実行した。台帳更新後の追跡検査は別記。
+- [CT-43の旧版再現](../../evidence/phase5/before.txt) は58c5ae9の配信URLを環境変数 MP_BEFORE に指定し python tests/budget_browser.py を直接実行する。T07の共有画像を2か所に配置。片方を拒否し、もう片方を保留してURL寿命を検査した。修正版は未完了中の予約と全件終了後の解放を確認した。
+- 予算拒否の試験は合成PPTX、1280×880。当時の画面は未収録。[現行のVRT基準画像](../../visual/baseline/15-budget.png) を参考にできる。3072×3072の同一PNGを2配置した2枚目から3枚目へ移動。各スライドの復号推計は36 MiBで、共存時に64 MiBを超える。旧DOMを維持し、4枚目に進むと画像課金もURLもゼロ。保留中のファイル交替後も画像課金ゼロ、所有者2つ。全体の最大予約込み合計は256 MiB。
 
 ## 残る検証
 

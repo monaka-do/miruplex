@@ -890,13 +890,13 @@ cases:
       status: passed
       version: '0.8'
       command: npm test
-      evidence: [evidence/phase5/node.txt, PHASE5.md]
+      evidence: [evidence/phase5/node.txt, docs/history/PHASE5.md]
     integration_test:
       required: true
       status: passed
       version: '0.8'
       command: python tools/verify.py budget_browser
-      evidence: [evidence/phase5/checks.txt, PHASE5.md]
+      evidence: [evidence/phase5/checks.txt, docs/history/PHASE5.md]
     benchmark:
       required: true
       status: pending
@@ -1022,7 +1022,7 @@ cases:
       status: passed
       version: '0.8'
       command: npm test
-      evidence: [evidence/phase5/node.txt, PHASE5.md]
+      evidence: [evidence/phase5/node.txt, docs/history/PHASE5.md]
     integration_test:
       required: true
       status: passed
@@ -1202,7 +1202,7 @@ cases:
   target_version: '0.8'
   targets: [GROW-01, ACCOUNT-01, EVENT-01]
   fixtures: [T09]
-  observation: {source: proposals/Phase2Gaps.lean, evidence: evidence/phase2-gaps.txt, details: proposals/phase2-gaps.md}
+  observation: {source: docs/history/proposals/Phase2Gaps.lean, evidence: evidence/phase2-gaps.txt, details: docs/history/proposals/phase2-gaps.md}
   resolution:
     policy: agreed
     decision: decisions.md#phase23
@@ -1232,7 +1232,7 @@ cases:
   target_version: '0.8'
   targets: [VIEW-01, CACHE-INV-006, SWAP-01]
   fixtures: [T01, T08]
-  observation: {source: proposals/Phase2Gaps.lean, evidence: evidence/phase2-gaps.txt, details: proposals/phase2-gaps.md}
+  observation: {source: docs/history/proposals/Phase2Gaps.lean, evidence: evidence/phase2-gaps.txt, details: docs/history/proposals/phase2-gaps.md}
   resolution:
     policy: agreed
     decision: decisions.md#phase23

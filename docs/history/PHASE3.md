@@ -26,4 +26,4 @@ python tests/build_browser.py
 python tests/pptx_browser.py
 ```
 
-[検査ログ](evidence/phase3.txt)。python-pptxで生成したテスト資料を使用。Microsoft PowerPointで保存した実資料の互換性は未確認。
+[検査ログ](../../evidence/phase3.txt)。python-pptxで生成したテスト資料を使用。Microsoft PowerPointで保存した実資料の互換性は未確認。
