@@ -31,6 +31,7 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(Handler, directory=str(site))
         errors, requests = [], []
         page.on("pageerror", lambda e: errors.append(str(e)))
         page.on("request", lambda r: requests.append((r.method, r.url)))
+        page.on("response", lambda r: errors.append(f"{r.status} {r.url}") if r.status >= 400 else None)
         page.on("console",lambda m: errors.append(m.text[:160]) if m.type=="error" else None)
         page.goto(url)
         slide = page.locator("#slide")

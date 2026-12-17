@@ -23,3 +23,5 @@ v0.8 run13の web/main.ts、web/view.ts、web/budget.ts の処理を手で抽象
 各比較は個別の設定で行い、想定した不変条件違反とTLCの終了コード12を要求する。通常設定はエラーなしの完走が条件。[結果](../../evidence/tla/run13.txt) は重複を除く41状態、探索深さ11。台帳の全43件のうち関連3件に有限検査の記録を付加した。状態別件数は identified 10、specified 2、proved 22、tested 9。既存の判定は維持する。
 
 コードとモデルの対応証明、同一スライドの再要求、Worker異常、複数文書、物理メモリ量、未完了のLean検査は対象外。CT-43のLean、CT-25の性能検証、CT-06の再要求を含む競合試験は引き続き必要。
+
+2026-12-17に [v1.8.0 の配布物](https://github.com/tlaplus/tlaplus/releases/tag/v1.8.0) を再確認。GitHub Releases API の asset 888255022 の SHA-256 と配布ファイルが一致し、リリースノートの SHA-1 とも一致。固定値の変更後も既存キャッシュを含めて SHA-256 を照合する。古いJARが残る場合は target/tla/tla2tools.jar のみを退避して再取得する。
