@@ -1,0 +1,19 @@
+name: Check CT-55 public assets
+on:
+  push:
+    branches: [diagnose/ct55-public-assets]
+permissions: {}
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - run: |
+          for path in 'miruplex.wasm?revision=593847a511049c520d59e7aba6bba38ae5299082' miruplex.wasm view.js typography.js ''; do
+            echo "GET /$path"
+            curl -sS --max-time 15 -D headers -o response "https://miruplex.kikd.dev/$path"
+            grep -iE '^(HTTP/|cf-ray:|cf-mitigated:|server:|content-type:)' headers
+            if grep -q ' 403' headers; then
+              grep -Eio 'error (code: )?[0-9]{4}|Just a moment|you have been blocked|Access denied' response | head -3 || true
+            else sha256sum response; fi
+          done
