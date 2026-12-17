@@ -1,3 +1,17 @@
+# Miruplex ｜ CT-94〜101 実装試験
+
+[再現手順と結果](evidence/compat/point-styles.md)。8件を実装し試験済み。原本は10枚表示。タイトル位置やページ番号などの差が残る。
+
+## 旧版9de7994の調査記録
+
+CT-99〜101 同じ本番WASMで inspect_slide(2) の warning=true。添付3枚目SVGと比較し、棒12本の数値は一致。先頭と末尾の個別配色、4桁の桁区切り、数値軸目盛りと凡例の表示に差。
+
+### CT-94〜98 原因調査
+
+2026-12-17 本番 9de7994。配信WASM SHA256 17d1960c5eaecb77030c888805c75be89bcbc078f3e4a63481deacc456eaa7e6。poc.zip 内のPPTX（同梱しない）を Node 24 の input_buffer に転送し open_deck 後、inspect_slide(0..9) で1・4・5・6枚目が UnsupportedDrawing。他6枚は成功。spTree の先頭2要素と各オブジェクト1個ずつを残して分離。4枚目は項目軸逆順の解除と数値軸minの削除を両方行うと通過。さらに角丸吹き出しと下矢印を矩形に置換し、折れ線の個別ラベルを外すと全10枚が通過。診断用の変更は修正に採用しない。
+
+---
+
 # Miruplex ｜ 3Dグラフ projection-1
 
 CT-91〜93 の [投影・色境界・分割円の比較記録](evidence/compat/projection.md)。次はサーフェスの陰影、複数の面が交差する場合の前後関係、軸ラベルの衝突を検証する。

@@ -6,10 +6,10 @@ from xml.etree import ElementTree as ET
 from zipfile import ZipFile
 
 names = """bentArrow bevel blockArc can chevron circularArrow cloud cloudCallout
-cube diamond donut ellipse flowChartDocument foldedCorner heart hexagon homePlate
+cube diamond donut downArrow ellipse flowChartDocument foldedCorner heart hexagon homePlate
 irregularSeal1 leftRightArrow lightningBolt moon noSmoking octagon parallelogram
 plus rightArrow roundRect rtTriangle smileyFace star12 star5 sun trapezoid triangle
-uturnArrow wedgeRectCallout""".split()
+uturnArrow wedgeRectCallout wedgeRoundRectCallout""".split()
 with ZipFile(sys.argv[1]) as jar:
     raw = jar.read("org/apache/poi/sl/draw/geom/presetShapeDefinitions.xml")
 if hashlib.sha256(raw).hexdigest() != "a7dad593d27bd70536b41da9b761fa16409536cc0c25ef2b6c7a61c5d9b3e738":

@@ -2266,3 +2266,139 @@ cases:
   history:
   - {from: identified, to: specified, version: projection-1, reason: 比較資料で再現し試行基準を定義}
   - {from: specified, to: tested, version: projection-1, reason: 実装試験と添付資料の照合}
+- id: CT-94
+  title: 1枚目の角丸吹き出し
+  target_version: point-styles-1
+  status: tested
+  targets: [EC-02, IN-05]
+  fixtures: [T14]
+  resolution:
+    policy: implementation_trial
+    criterion: 調整値を反映して丸角と尾を描く。元資料の該当ページを欠落なく表示する。
+  verification:
+    lean: {required: false, status: not_required, reason: 描画互換性の実装試験}
+    unit_test: {required: true, status: passed, version: point-styles-1, command: cargo test --locked, evidence: [evidence/compat/point-styles.md]}
+    integration_test: {required: true, status: passed, version: point-styles-1, command: python tools/verify.py point_styles_browser および原本のブラウザ照合, evidence: [evidence/compat/point-styles.md, evidence/compat/point-styles.png]}
+    benchmark: {required: false, status: not_required, reason: 描画可否の確認}
+  history:
+  - {from: identified, to: specified, version: point-styles-1, reason: 9de7994で再現し表示条件を定義}
+  - {from: specified, to: tested, version: point-styles-1, reason: 単体・合成資料と原本の照合}
+- id: CT-95
+  title: 4枚目の横棒グラフの項目逆順
+  target_version: point-styles-1
+  status: tested
+  targets: [EC-02, IN-05]
+  fixtures: [T14]
+  resolution:
+    policy: implementation_trial
+    criterion: 棒と項目名を対応させたまま順序を反転する。元資料の該当ページを欠落なく表示する。
+  verification:
+    lean: {required: false, status: not_required, reason: 描画互換性の実装試験}
+    unit_test: {required: true, status: passed, version: point-styles-1, command: cargo test --locked, evidence: [evidence/compat/point-styles.md]}
+    integration_test: {required: true, status: passed, version: point-styles-1, command: python tools/verify.py point_styles_browser および原本のブラウザ照合, evidence: [evidence/compat/point-styles.md, evidence/compat/point-styles.png]}
+    benchmark: {required: false, status: not_required, reason: 描画可否の確認}
+  history:
+  - {from: identified, to: specified, version: point-styles-1, reason: 9de7994で再現し表示条件を定義}
+  - {from: specified, to: tested, version: point-styles-1, reason: 単体・合成資料と原本の照合}
+- id: CT-96
+  title: 4枚目の横棒グラフの明示的下限
+  target_version: point-styles-1
+  status: tested
+  targets: [EC-02, IN-05]
+  fixtures: [T14]
+  resolution:
+    policy: implementation_trial
+    criterion: 下限0を横方向のスケールに反映する。元資料の該当ページを欠落なく表示する。
+  verification:
+    lean: {required: false, status: not_required, reason: 描画互換性の実装試験}
+    unit_test: {required: true, status: passed, version: point-styles-1, command: cargo test --locked, evidence: [evidence/compat/point-styles.md]}
+    integration_test: {required: true, status: passed, version: point-styles-1, command: python tools/verify.py point_styles_browser および原本のブラウザ照合, evidence: [evidence/compat/point-styles.md, evidence/compat/point-styles.png]}
+    benchmark: {required: false, status: not_required, reason: 描画可否の確認}
+  history:
+  - {from: identified, to: specified, version: point-styles-1, reason: 9de7994で再現し表示条件を定義}
+  - {from: specified, to: tested, version: point-styles-1, reason: 単体・合成資料と原本の照合}
+- id: CT-97
+  title: 5枚目の下向き矢印
+  target_version: point-styles-1
+  status: tested
+  targets: [EC-02, IN-05]
+  fixtures: [T14]
+  resolution:
+    policy: implementation_trial
+    criterion: 下向きの軸と矢尻を描く。元資料の該当ページを欠落なく表示する。
+  verification:
+    lean: {required: false, status: not_required, reason: 描画互換性の実装試験}
+    unit_test: {required: true, status: passed, version: point-styles-1, command: cargo test --locked, evidence: [evidence/compat/point-styles.md]}
+    integration_test: {required: true, status: passed, version: point-styles-1, command: python tools/verify.py point_styles_browser および原本のブラウザ照合, evidence: [evidence/compat/point-styles.md, evidence/compat/point-styles.png]}
+    benchmark: {required: false, status: not_required, reason: 描画可否の確認}
+  history:
+  - {from: identified, to: specified, version: point-styles-1, reason: 9de7994で再現し表示条件を定義}
+  - {from: specified, to: tested, version: point-styles-1, reason: 単体・合成資料と原本の照合}
+- id: CT-98
+  title: 6枚目の折れ線の個別データラベル
+  target_version: point-styles-1
+  status: tested
+  targets: [EC-02, IN-05]
+  fixtures: [T14]
+  resolution:
+    policy: implementation_trial
+    criterion: 系列と点の指定に従い4件の文字列を表示する。元資料の該当ページを欠落なく表示する。
+  verification:
+    lean: {required: false, status: not_required, reason: 描画互換性の実装試験}
+    unit_test: {required: true, status: passed, version: point-styles-1, command: cargo test --locked, evidence: [evidence/compat/point-styles.md]}
+    integration_test: {required: true, status: passed, version: point-styles-1, command: python tools/verify.py point_styles_browser および原本のブラウザ照合, evidence: [evidence/compat/point-styles.md, evidence/compat/point-styles.png]}
+    benchmark: {required: false, status: not_required, reason: 描画可否の確認}
+  history:
+  - {from: identified, to: specified, version: point-styles-1, reason: 9de7994で再現し表示条件を定義}
+  - {from: specified, to: tested, version: point-styles-1, reason: 単体・合成資料と原本の照合}
+- id: CT-99
+  title: 3枚目の縦棒の個別配色
+  target_version: point-styles-1
+  status: tested
+  targets: [EC-02, IN-05]
+  fixtures: [T14]
+  resolution:
+    policy: implementation_trial
+    criterion: '先頭と末尾のdPtの指定が失われ全12本同色。指定された2本だけを強調色にする。'
+  verification:
+    lean: {required: false, status: not_required, reason: 描画互換性の実装試験}
+    unit_test: {required: true, status: passed, version: point-styles-1, command: cargo test --locked, evidence: [evidence/compat/point-styles.md]}
+    integration_test: {required: true, status: passed, version: point-styles-1, command: python tools/verify.py point_styles_browser および原本のブラウザ照合, evidence: [evidence/compat/point-styles.md, evidence/compat/point-styles.png]}
+    benchmark: {required: false, status: not_required, reason: 描画可否の確認}
+  history:
+  - {from: identified, to: specified, version: point-styles-1, reason: 9de7994で再現し表示条件を定義}
+  - {from: specified, to: tested, version: point-styles-1, reason: 単体・合成資料と原本の照合}
+- id: CT-100
+  title: 3枚目の値ラベルの桁区切り
+  target_version: point-styles-1
+  status: tested
+  targets: [EC-02, IN-05]
+  fixtures: [T14]
+  resolution:
+    policy: implementation_trial
+    criterion: '書式 #,##0 が無視され1200と表示。1,200と表示する。'
+  verification:
+    lean: {required: false, status: not_required, reason: 描画互換性の実装試験}
+    unit_test: {required: true, status: passed, version: point-styles-1, command: cargo test --locked, evidence: [evidence/compat/point-styles.md]}
+    integration_test: {required: true, status: passed, version: point-styles-1, command: python tools/verify.py point_styles_browser および原本のブラウザ照合, evidence: [evidence/compat/point-styles.md, evidence/compat/point-styles.png]}
+    benchmark: {required: false, status: not_required, reason: 描画可否の確認}
+  history:
+  - {from: identified, to: specified, version: point-styles-1, reason: 9de7994で再現し表示条件を定義}
+  - {from: specified, to: tested, version: point-styles-1, reason: 単体・合成資料と原本の照合}
+- id: CT-101
+  title: 3枚目の縦棒の軸と凡例
+  target_version: point-styles-1
+  status: tested
+  targets: [EC-02, IN-05]
+  fixtures: [T14]
+  resolution:
+    policy: implementation_trial
+    criterion: '非表示の数値軸の目盛りと未指定の凡例が追加される。添付SVGと同様に両方を表示しない。'
+  verification:
+    lean: {required: false, status: not_required, reason: 描画互換性の実装試験}
+    unit_test: {required: true, status: passed, version: point-styles-1, command: cargo test --locked, evidence: [evidence/compat/point-styles.md]}
+    integration_test: {required: true, status: passed, version: point-styles-1, command: python tools/verify.py point_styles_browser および原本のブラウザ照合, evidence: [evidence/compat/point-styles.md, evidence/compat/point-styles.png]}
+    benchmark: {required: false, status: not_required, reason: 描画可否の確認}
+  history:
+  - {from: identified, to: specified, version: point-styles-1, reason: 9de7994で再現し表示条件を定義}
+  - {from: specified, to: tested, version: point-styles-1, reason: 単体・合成資料と原本の照合}
