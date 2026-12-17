@@ -2420,14 +2420,14 @@ cases:
   - {from: identified, to: specified, version: visual-1, reason: 合成資料を用いて基準PNGと比較する}
   - {from: specified, to: tested, version: visual-1, reason: 同一画像と差分入りの両方で判定を確認}
 - id: CT-103
-  title: メモリ試験の操作欄の描画差で誤検出
+  title: ブラウザ試験の操作欄の描画差で誤検出
   target_version: visual-2
   status: specified
   targets: [EC-03]
-  fixtures: [T05, T07]
+  fixtures: [T05, T07, T11]
   resolution:
     policy: implementation_trial
-    criterion: 15-budget.png にエラー表示と保持中のスライド全体を含め、操作欄を除外。全画素一致で合格する。
+    criterion: 15-budget.png にエラー表示と保持中のスライド全体を含め、操作欄を除外。全画素一致で合格する。通常のグラフ撮影は操作欄を含めて全画素一致を維持する。
   verification:
     lean: {required: false, status: not_required, reason: 実ブラウザの描画差}
     unit_test: {required: false, status: not_required, reason: ブラウザの撮影範囲のみ変更}
@@ -2435,6 +2435,7 @@ cases:
     benchmark: {required: false, status: not_required, reason: 出力一致の判定}
   history:
   - {from: identified, to: specified, version: visual-2, reason: run39で再現しrun37〜39の操作欄以外の一致を確認}
+  - {from: specified, to: specified, version: visual-2, reason: run 50057471144 で別画面の操作欄にも再発。基準と比較条件を維持して追跡}
 - id: CT-104
   title: 性能劣化の頻度を各回の閾値超過で判定すると継続した遅延を見落とす
   target_version: perf-1

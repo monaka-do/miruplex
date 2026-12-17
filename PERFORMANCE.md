@@ -4,7 +4,7 @@ perf-1 は [測定計画](spec/benchmark-plan.yaml) の一部を Linux CI で試
 
 ## 実行方法
 
-Miruplex CI は PR ではマージ先の基点とマージ候補、main 更新では更新前と更新後を同じランナーでビルドする。手動実行は同じコミットを両側で測り、環境のばらつきを確認する。通常のテストと VRT の後に実行し、失敗時は公開を停止する。Actions の Summary に中央値・p95・変化率・判定を表示する。各試行と計測区間の記録は miruplex-tests の成果物内の perf/ に14日間保存する。
+Miruplex CI は PR ではマージ先の基点とマージ候補、main 更新では更新前と更新後を同じランナーでビルドする。手動実行は同じコミットを両側で測り、環境のばらつきを確認する。通常のテスト・VRT と独立したジョブで実行し、失敗時は公開を停止する。Actions の Summary に中央値・p95・変化率・判定を表示する。各試行と計測区間の記録は miruplex-performance の成果物内の perf/ に14日間保存する。
 
 ローカルでは Rust ツールチェーンと WASM ターゲット、Node.js 22、Python 3.12 と CI 依存関係を用意する。以下は作業ブランチと origin/main を比較する例。Chromium がない環境では最後の --perf-browser を外すと WASM だけを実行できる。
 
