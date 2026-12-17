@@ -20,6 +20,7 @@ SUITES = {
     "spec": [[PY, "tools/"+name+".py"] for name in ("check", "check_tracking", "check_phase41")],
     "rust": [["cargo", "fmt", "--check"], ["cargo", "test", "--locked"]],
     "build": [["npm", "run", "build"]],
+    "demo": [[PY, "tools/demo.py"], [PY, "tests/demo_browser.py"]],
     "node": [["npm", "test"]],
 }
 

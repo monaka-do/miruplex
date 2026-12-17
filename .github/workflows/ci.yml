@@ -48,6 +48,13 @@ jobs:
         run: |
           set -o pipefail
           python tools/verify.py all | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Save tested public site
+        uses: actions/upload-artifact@v4
+        with:
+          name: miruplex-pages-${{ github.sha }}
+          path: target/pages/
+          if-no-files-found: error
+          retention-days: 7
       - name: Save verified preview
         uses: actions/upload-artifact@v4
         with:
@@ -61,6 +68,7 @@ jobs:
         with:
           name: miruplex-tests-${{ github.sha }}
           path: |
+            evidence/demo/*.png
             target/verify/*/checks.log
             target/verify/*/evidence/screenshots/*.png
           if-no-files-found: warn
@@ -118,3 +126,43 @@ jobs:
           name: miruplex-tla-${{ github.sha }}
           path: target/tla/*.log
           retention-days: 14
+
+  pages:
+    name: Deploy verified Alpha to Cloudflare Pages
+    needs: [preview, lean, tla]
+    if: github.repository == 'monaka-do/miruplex' && github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: miruplex-pages-${{ github.sha }}
+          path: site
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Install deployment CLI without credentials
+        run: npm install --no-audit --no-fund --no-save --ignore-scripts wrangler@4.175.0
+      - name: Deploy the tested site
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          PROJECT: miruplex-demo-monaka-do
+          WRANGLER_SEND_METRICS: 'false'
+        run: |
+          set -euo pipefail
+          test -s site/index.html && test -s site/miruplex.wasm && test -s site/_headers
+          : "${CLOUDFLARE_API_TOKEN:?Missing Cloudflare token}"
+          [[ "$CLOUDFLARE_ACCOUNT_ID" =~ ^[a-fA-F0-9]{32}$ ]] || { echo 'Check Cloudflare account ID'; exit 1; }
+          endpoint="https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/pages/projects"
+          auth="Authorization: Bearer $CLOUDFLARE_API_TOKEN"
+          code=$(curl -sS -H "$auth" -o project.json -w '%{http_code}' "$endpoint/$PROJECT")
+          if [[ "$code" == 404 ]]; then
+            curl -fsS -H "$auth" -H 'Content-Type: application/json' -o project.json \
+              --data "$(jq -nc --arg name "$PROJECT" '{name:$name,production_branch:"main"}')" "$endpoint"
+          elif [[ "$code" != 200 ]]; then
+            echo "Cloudflare Pages lookup failed (HTTP $code)"
+            exit 1
+          fi
+          jq -e --arg name "$PROJECT" '.success and .result.name==$name and .result.production_branch=="main" and (.result.source==null)' project.json >/dev/null
+          ./node_modules/.bin/wrangler pages deploy site --project-name="$PROJECT" --branch=main --commit-hash="$GITHUB_SHA"
