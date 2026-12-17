@@ -110,6 +110,7 @@ impl Package {
         String::from_utf8(self.bytes(name)?).map_err(|_| BROKEN)
     }
     pub fn bytes(&mut self, name: &str) -> Result<Vec<u8>> {
+        profile_scope!(zip_read);
         if !self.names.contains(name) {
             return Err(BROKEN);
         }
@@ -140,6 +141,7 @@ impl Package {
 
 // Bound nesting and tokens before building the part-local XML tree.
 pub fn parse(text: &str) -> Result<Document<'_>> {
+    profile_scope!(xml_parse);
     let mut depth = 0usize;
     let mut nodes = 0usize;
     for token in Tokenizer::from(text) {

@@ -25,4 +25,5 @@ fixtures:
   T12: グラフ見出し・値・凡例、展開済みSmartArtの正常・空・一部欠落・異種参照。tests/phase4_browser.py で合成
   T13: 3D集合縦棒、単一系列の3D横棒（正負）、3D円、単一の非ゼロ扇形。tests/solid_browser.py で生成
   T14: 文字装飾・数式・不正タグの合成資料 tests/typography_browser.py と手元の描画比較資料。比較資料は同梱しない。
+  T15: tests/perf.py で生成。通常文字・画像12枚・文字150件・4K画像の4枚と、32系列折れ線・3D縦棒の2枚。
 case_registry: tracking/cases.yaml

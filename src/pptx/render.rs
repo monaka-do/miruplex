@@ -287,6 +287,7 @@ impl Renderer<'_> {
         background: bool,
         depth: u8,
     ) -> Result<()> {
+        profile_scope!(shape_tree);
         if depth > 16 {
             return Err(LIMIT);
         }

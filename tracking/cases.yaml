@@ -2435,3 +2435,20 @@ cases:
     benchmark: {required: false, status: not_required, reason: 出力一致の判定}
   history:
   - {from: identified, to: specified, version: visual-2, reason: run39で再現しrun37〜39の操作欄以外の一致を確認}
+- id: CT-104
+  title: 性能劣化の頻度を各回の閾値超過で判定すると継続した遅延を見落とす
+  target_version: perf-1
+  status: tested
+  targets: [PERF-01]
+  fixtures: [T15]
+  resolution:
+    policy: implementation_trial
+    criterion: WASMの中央値が20%超かつ0.30ms超悪化し、32対中24対以上で遅ければ失敗。各対に同じ閾値を適用しない。
+  verification:
+    lean: {required: false, status: not_required, reason: CI上の時系列測定を用いた試行判定}
+    unit_test: {required: true, status: passed, version: perf-1, command: python tests/test_perf.py, evidence: [PERFORMANCE.md]}
+    integration_test: {required: true, status: passed, version: perf-1, command: python tools/verify.py perf --perf-base BASE/dist, evidence: [PERFORMANCE.md]}
+    benchmark: {required: true, status: passed, version: perf-1, command: tests/perf.mjs の通常版と遅延版の計測結果を同一判定関数に入力, evidence: [PERFORMANCE.md]}
+  history:
+  - {from: identified, to: specified, version: perf-1, reason: 判定閾値を各対に同時適用すると3D縦棒が18対のみとなり見落とした}
+  - {from: specified, to: tested, version: perf-1, reason: 通常版2組と遅延版でWASM判定を検証。閾値は試行値}

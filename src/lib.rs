@@ -1,5 +1,15 @@
 #![deny(unsafe_code)]
 mod error;
+// The normal build has no profiling imports or timing instructions.
+#[cfg(all(feature = "profile-stages", target_arch = "wasm32"))]
+#[macro_use]
+mod profile;
+
+#[cfg(not(all(feature = "profile-stages", target_arch = "wasm32")))]
+macro_rules! profile_scope {
+    ($name:ident) => {};
+}
+
 mod package;
 mod pptx;
 use serde_json::{json, Value};
@@ -36,6 +46,7 @@ pub extern "C" fn input_buffer(len: usize) -> *mut u8 {
 fn reply(f: impl FnOnce(&mut State) -> package::Result<Value>) -> usize {
     STATE.with_borrow_mut(|s| {
         let result = f(s).unwrap_or_else(|error| json!({"error":error.code()}));
+        profile_scope!(json_encode);
         s.output = result.to_string().into_bytes();
         s.output.len()
     })

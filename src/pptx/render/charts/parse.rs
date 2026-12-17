@@ -105,6 +105,7 @@ impl<'a> Labels<'a> {
 
 impl<'a> Chart<'a> {
     pub(super) fn parse(scene: &Scene, root: N<'a>) -> Result<Self> {
+        profile_scope!(chart_parse);
         let plot = find(root, "plotArea").ok_or(BROKEN)?;
         if find(plot, "logBase").is_some() {
             return Err(BAD);

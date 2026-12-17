@@ -63,10 +63,16 @@ def failure_excerpt(log):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("suites", nargs="*", metavar="SUITE",
-                        help="all (default), spec, rust, build, node, browser, visual or a browser test name")
+                        help="all (default), spec, rust, build, node, browser, visual, perf or a browser test name")
+    parser.add_argument("--perf-base", type=Path, help="comparison dist directory for perf")
+    parser.add_argument("--perf-browser", action="store_true", help="include paired Chromium runs")
     args = parser.parse_args()
     names = set(args.suites or ["all"])
-    unknown = names.difference(SUITES, BROWSER, {"browser", "visual", "all"})
+    if "perf" in names and not args.perf_base:
+        parser.error("perf requires --perf-base PATH pointing to a built dist")
+    if "perf" not in names and (args.perf_base or args.perf_browser):
+        parser.error("use perf with --perf-base and --perf-browser")
+    unknown = names.difference(SUITES, BROWSER, {"browser", "visual", "all", "perf"})
     if unknown:
         parser.error("unknown suite: " + ", ".join(sorted(unknown)))
     if "visual" in names:
@@ -82,6 +88,10 @@ def main():
     base.mkdir(parents=True, exist_ok=True)
     run = Path(mkdtemp(dir=base))
     log = run/"checks.log"
+    if "perf" in names:
+        checks.append([PY, "tests/test_perf.py"])
+        checks.append([PY, "tests/perf.py", str(args.perf_base.resolve()), str(run/"perf")]
+                      + (["--browser"] if args.perf_browser else []))
     env = os.environ.copy()
     for key in ("MP_RSS_ONLY", "MP_BEFORE", "BASELINE", "BASELINE08", "BASELINE45", "OLD09", "MIRUPLEX_DEMO_PATH",
                 "MIRUPLEX_3D_TIMINGS", "PYTHONOPTIMIZE"):
@@ -106,6 +116,10 @@ def main():
         if log.exists():
             print(failure_excerpt(log))
         return 1
+    finally:
+        summary = run/"perf/summary.md"
+        if summary.is_file():
+            print(summary.read_text())
     if "visual" in names:
         report = run/"visual"
         result = subprocess.run([PY, "tools/visual_diff.py", str(run/"evidence/screenshots"), str(report)])

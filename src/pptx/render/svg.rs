@@ -2,6 +2,7 @@ use super::*;
 
 impl Scene {
     pub(super) fn svg(self, w: f64, h: f64) -> Result<String> {
+        profile_scope!(svg_write);
         let mut s = format!("<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 {w} {h}\">");
         if !self.paints.defs.is_empty() {
             write!(s, "<defs>{}</defs>", self.paints.defs).map_err(|_| LIMIT)?;

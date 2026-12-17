@@ -8,6 +8,7 @@ impl Scene {
         default: f64,
         parents: &[N],
     ) -> Result<()> {
+        profile_scope!(text);
         let props = child(body, "bodyPr").unwrap_or(body);
         let left = number(props, "lIns").unwrap_or(9.6);
         let mut top = y + number(props, "tIns").unwrap_or(4.8);

@@ -42,6 +42,7 @@ jobs:
         run: |
           cargo clippy --locked --all-targets -- -D warnings
           cargo clippy --locked --target wasm32-unknown-unknown --lib -- -D warnings
+          cargo clippy --locked --target wasm32-unknown-unknown --lib --features profile-stages -- -D warnings
       - name: Install test dependencies
         run: |
           npm ci
@@ -52,6 +53,22 @@ jobs:
         run: |
           set -o pipefail
           python tools/verify.py all visual | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Check out performance baseline
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha || github.event.before || github.sha }}
+          path: target/perf-base
+          persist-credentials: false
+      - name: Build baseline on the same runner
+        working-directory: target/perf-base
+        run: |
+          npm ci
+          npm run build
+      - name: Profile stages and check WASM and Chromium regressions
+        run: |
+          set -eo pipefail
+          echo "Base $(git -C target/perf-base rev-parse HEAD) → $GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
+          python tools/verify.py perf --perf-base target/perf-base/dist --perf-browser | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Save tested public site
         uses: actions/upload-artifact@v4
         with:
@@ -74,6 +91,8 @@ jobs:
           path: |
             evidence/demo/*.png
             target/verify/*/checks.log
+            target/verify/*/perf/*.json
+            target/verify/*/perf/summary.md
             target/verify/*/visual/
             target/verify/*/evidence/screenshots/*.png
           if-no-files-found: warn

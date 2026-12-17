@@ -35,6 +35,7 @@ fn amounts(data: N, kind: &str) -> Result<Vec<f64>> {
         .collect()
 }
 pub(crate) fn draw(scene: &mut Scene, root: N, Box2(x, y, w, h): Box2) -> Result<()> {
+    profile_scope!(chart_draw);
     if !root.has_tag_name((NS, "chartSpace")) || w < 20. || h < 20. {
         return Err(BAD);
     }
