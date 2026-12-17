@@ -1,5 +1,14 @@
 // Static projections for classic DrawingML 3D charts.
 use super::*;
+
+pub(super) struct Pie<'a> {
+    pub values: &'a [f64],
+    pub labels: &'a [String],
+    pub colors: &'a [String],
+    pub show: bool,
+    pub percent: bool,
+}
+
 use std::f64::consts::{FRAC_PI_2, PI, TAU};
 
 fn setting(node: Option<N>, key: &str, fallback: f64, min: f64, max: f64) -> Result<f64> {
@@ -146,11 +155,14 @@ impl View {
         self,
         scene: &mut Scene,
         plot: Box2,
-        values: &[f64],
-        labels: &[String],
-        colors: &[String],
+        Pie {
+            values,
+            labels,
+            colors,
+            show,
+            percent,
+        }: Pie<'_>,
         size: f64,
-        (show, percent): (bool, bool),
     ) -> Result<()> {
         let Box2(l, t, w, h) = plot;
         let sum: f64 = values.iter().sum();
@@ -501,7 +513,7 @@ impl View {
         chart: N,
         Box2(x, y, w, h): Box2,
         scale: axes::Scale,
-        rows: &[(&[f64], &str, &str)],
+        rows: &[Series<'_>],
         labels: &[String],
         bases: &[Vec<f64>],
     ) -> Result<()> {
@@ -513,12 +525,12 @@ impl View {
             .unwrap_or("box");
         let horiz = child(chart, "barDir").is_some_and(|v| attr(v, "val") == "bar");
         let clustered = child(chart, "grouping").is_some_and(|n| attr(n, "val") == "clustered");
-        let n = rows[0].0.len();
+        let n = rows[0].values.len();
         let m = rows.len();
         if (n < 2 && !bar)
             || (surface && m < 2)
             || (!bar && (!bases.is_empty() || horiz))
-            || rows.iter().any(|s| s.0.len() != n)
+            || rows.iter().any(|s| s.values.len() != n)
             || (horiz && shape != "cylinder")
             || (!horiz && shape == "cylinder")
             || enabled(chart, "wireframe")
@@ -638,7 +650,7 @@ impl View {
         let palette = (0..entries).map(|j| accent(scene, j)).collect::<Vec<_>>();
         let longest = rows
             .iter()
-            .map(|r| label_width(r.1, font))
+            .map(|r| label_width(r.title, font))
             .fold(0., f64::max);
         let key_x = if surface {
             x + w * 0.85
@@ -662,7 +674,7 @@ impl View {
                     palette[k].as_str(),
                 )
             } else {
-                (rows[j].1.to_owned(), rows[j].2)
+                (rows[j].title.to_owned(), rows[j].color.as_str())
             };
             scene.push(Item::Rect(
                 Box2(key_x, cy - font * 0.3, font * 0.54, font * 0.54),
@@ -698,12 +710,13 @@ impl View {
             } else {
                 m - 1 - order
             };
-            let (values, _, color) = rows[j];
+            let values = &rows[j].values;
+            let color = rows[j].color.as_str();
             if surface {
                 if j == 0 {
                     continue;
                 }
-                let sample = |j: usize, i: usize| (category(i), rows[j].0[i], layer(j));
+                let sample = |j: usize, i: usize| (category(i), rows[j].values[i], layer(j));
                 for k in 1..n {
                     let i = if self.yaw.sin() < 0. { n - k } else { k };
                     let [a, b, c, d] = [
@@ -900,18 +913,18 @@ impl View {
         }
         if serial && !grouped {
             for (j, row) in rows.iter().enumerate() {
-                if row.1.is_empty() {
+                if row.title.is_empty() {
                     continue;
                 }
                 let (a, b) = project(1., crossing, layer(j));
-                let size = font.min((key_x - a - font * 0.5) / label_width(row.1, 1.).max(1.));
+                let size = font.min((key_x - a - font * 0.5) / label_width(row.title, 1.).max(1.));
                 if size >= 3. {
                     scene.push(Item::Label(
                         a + font * 0.45,
                         b + size * 0.3,
                         size,
                         ink.into(),
-                        row.1.to_string(),
+                        row.title.to_string(),
                         false,
                     ))?;
                 }
@@ -974,11 +987,14 @@ mod tests {
             .pie(
                 &mut scene,
                 Box2(0., 0., 500., 250.),
-                &[40., 60.],
-                &["A".into(), "B".into()],
-                &["#447799".into(), "#334466".into()],
+                Pie {
+                    values: &[40., 60.],
+                    labels: &["A".into(), "B".into()],
+                    colors: &["#447799".into(), "#334466".into()],
+                    show: false,
+                    percent: false,
+                },
                 14.,
-                (false, false),
             )
             .unwrap();
         let keys = scene
@@ -1011,11 +1027,14 @@ mod tests {
             .pie(
                 &mut scene,
                 plot,
-                &[5., 0.],
-                &["one".into(), "two".into()],
-                &["#ff0000".into(), "#0000ff".into()],
+                Pie {
+                    values: &[5., 0.],
+                    labels: &["one".into(), "two".into()],
+                    colors: &["#ff0000".into(), "#0000ff".into()],
+                    show: true,
+                    percent: true,
+                },
                 18.,
-                (true, true),
             )
             .unwrap();
         assert_eq!(

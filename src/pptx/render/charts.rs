@@ -150,6 +150,18 @@ fn centered(
         true,
     ))
 }
+struct Series<'a> {
+    kind: &'a str,
+    horizontal: bool,
+    values: Vec<f64>,
+    x_values: Vec<f64>,
+    title: &'a str,
+    color: String,
+    side: usize,
+    show_value: bool,
+    show_percent: bool,
+}
+
 pub(super) fn draw(scene: &mut Scene, root: N, Box2(x, y, w, h): Box2) -> Result<()> {
     let plot = find(root, "plotArea").ok_or(BROKEN)?;
     if find(plot, "logBase").is_some() {
@@ -472,14 +484,24 @@ pub(super) fn draw(scene: &mut Scene, root: N, Box2(x, y, w, h): Box2) -> Result
                 }
             }
             let pct = flags.is_some_and(|n| enabled(n, "showPercent"));
-            sets.push((kind, horizontal, ys, xs, title, color, side, show, pct));
+            sets.push(Series {
+                kind,
+                horizontal,
+                values: ys,
+                x_values: xs,
+                title,
+                color,
+                side,
+                show_value: show,
+                show_percent: pct,
+            });
         }
     }
     if sets.is_empty() {
         return Err(BROKEN);
     }
     let analytical = overlays.iter().any(analysis::Overlay::active);
-    let flat = !radar && solid.is_none() && sets[0].0 != "pieChart";
+    let flat = !radar && solid.is_none() && sets[0].kind != "pieChart";
     if flat && !analytical {
         for scale in &mut axes.y {
             scale.auto_range();
@@ -492,7 +514,7 @@ pub(super) fn draw(scene: &mut Scene, root: N, Box2(x, y, w, h): Box2) -> Result
         }
     }
     let vary = sets.len() == 1
-        && sets[0].0 == "barChart"
+        && sets[0].kind == "barChart"
         && child(plot, "barChart").is_some_and(|v| enabled(v, "varyColors"))
         && solid.is_none();
     let palette: Vec<_> = (0..6).map(|i| accent(scene, i)).collect();
@@ -502,7 +524,7 @@ pub(super) fn draw(scene: &mut Scene, root: N, Box2(x, y, w, h): Box2) -> Result
         .map(|v| 100. / (100. + v.min(500) as f64))
         .unwrap_or(0.68);
     let mut size = (w / 34.).min(h / 12.).clamp(3., 18.);
-    let pie = sets[0].0 == "pieChart";
+    let pie = sets[0].kind == "pieChart";
     let solid_key = solid.is_some() && right_key;
     if solid.is_some() && !pie {
         let coarse = layered.is_some_and(|c| {
@@ -554,7 +576,7 @@ pub(super) fn draw(scene: &mut Scene, root: N, Box2(x, y, w, h): Box2) -> Result
     let t = t + inset;
     let pw = pw - 2. * inset;
     // Reserve space for category names and end labels outside horizontal bars.
-    let horizontal = sets[0].1;
+    let horizontal = sets[0].horizontal;
     let category_width = if horizontal {
         labels
             .iter()
@@ -596,7 +618,7 @@ pub(super) fn draw(scene: &mut Scene, root: N, Box2(x, y, w, h): Box2) -> Result
     // With hidden ticks leave headroom for the outside labels on unbounded bars.
     let (t, ph) = if !horizontal
         && axes.y[0].hidden
-        && sets[0].0 == "barChart"
+        && sets[0].kind == "barChart"
         && label_styles.iter().any(|p| p.1)
         && ph > size * 5.
     {
@@ -622,7 +644,7 @@ pub(super) fn draw(scene: &mut Scene, root: N, Box2(x, y, w, h): Box2) -> Result
         let right = size
             * if axes.dual {
                 1.95
-            } else if horizontal || sets[0].0 == "scatterChart" || sets[0].0 == "areaChart" {
+            } else if horizontal || sets[0].kind == "scatterChart" || sets[0].kind == "areaChart" {
                 1.45
             } else {
                 1.
@@ -687,31 +709,27 @@ pub(super) fn draw(scene: &mut Scene, root: N, Box2(x, y, w, h): Box2) -> Result
     }
     if let Some(chart) = layered {
         scene.approximate = true;
-        let rows = sets
-            .iter()
-            .map(|s| (s.2.as_slice(), s.4, s.5.as_str()))
-            .collect::<Vec<_>>();
         return solid.ok_or(BAD)?.layers(
             scene,
             chart,
             Box2(x, y + heading_h, w, h - heading_h),
             axes.y[0],
-            &rows,
+            &sets,
             &labels,
             &bases,
         );
     }
-    let scatter = sets[0].0 == "scatterChart";
+    let scatter = sets[0].kind == "scatterChart";
 
     if sets
         .iter()
-        .any(|s| s.1 != horizontal || (s.0 == "scatterChart") != scatter)
+        .any(|s| s.horizontal != horizontal || (s.kind == "scatterChart") != scatter)
     {
         return Err(BAD);
     }
     let ink = if compact { "#262626" } else { "#334766" };
     scene.approximate = true;
-    if axes.dual && !(sets.iter().any(|s| s.6 == 0) && sets.iter().any(|s| s.6 == 1)) {
+    if axes.dual && !(sets.iter().any(|s| s.side == 0) && sets.iter().any(|s| s.side == 1)) {
         return Err(BAD);
     }
     if stock && !matches!(sets.len(), 3 | 4) {
@@ -720,7 +738,7 @@ pub(super) fn draw(scene: &mut Scene, root: N, Box2(x, y, w, h): Box2) -> Result
     if radar && count < 3 {
         return Err(BAD);
     }
-    if sets[0].0 != "pieChart" && !radar {
+    if sets[0].kind != "pieChart" && !radar {
         if horizontal {
             if !axes.y[0].hidden {
                 for (fraction, text) in axes.y[0].ticks()? {
@@ -742,7 +760,11 @@ pub(super) fn draw(scene: &mut Scene, root: N, Box2(x, y, w, h): Box2) -> Result
                 let scale = axes.y[side];
                 let zero = t + ph * (1. - scale.fraction(0.));
                 let color = if axes.dual && !compact {
-                    sets.iter().find(|s| s.6 == side).ok_or(BROKEN)?.5.as_str()
+                    sets.iter()
+                        .find(|s| s.side == side)
+                        .ok_or(BROKEN)?
+                        .color
+                        .as_str()
                 } else {
                     ink
                 };
@@ -806,11 +828,22 @@ pub(super) fn draw(scene: &mut Scene, root: N, Box2(x, y, w, h): Box2) -> Result
             ))?;
         }
     }
-    let bars = sets.iter().filter(|s| s.0 == "barChart").count();
+    let bars = sets.iter().filter(|s| s.kind == "barChart").count();
     let mut data_labels = Vec::new();
     let mut category_labels = Vec::new();
     let mut bar_slot = 0;
-    for (j, (kind, _, ys, xs, title, color, side, show, pct)) in sets.iter().enumerate() {
+    for (j, series) in sets.iter().enumerate() {
+        let Series {
+            kind,
+            values: ys,
+            x_values: xs,
+            title,
+            color,
+            side,
+            show_value: show,
+            show_percent: pct,
+            ..
+        } = series;
         let scale = axes.y[*side];
         let cy = |v: f64| t + ph * (1. - scale.fraction(v));
         let zero = cy(0.);
@@ -826,11 +859,11 @@ pub(super) fn draw(scene: &mut Scene, root: N, Box2(x, y, w, h): Box2) -> Result
         };
         let (kx, ky, kw) = if compact && !analytical && !vary && !axes.dual {
             let slot = |s: &str| label_width(s, size) + size * 1.6;
-            let total = sets.iter().map(|s| slot(s.4)).sum::<f64>();
+            let total = sets.iter().map(|s| slot(s.title)).sum::<f64>();
             let scale = (pw / total).min(1.);
             (
                 x + (w - total * scale) / 2.
-                    + sets[..j].iter().map(|s| slot(s.4)).sum::<f64>() * scale,
+                    + sets[..j].iter().map(|s| slot(s.title)).sum::<f64>() * scale,
                 y + h - size * 1.12,
                 slot(title) * scale,
             )
@@ -937,11 +970,14 @@ pub(super) fn draw(scene: &mut Scene, root: N, Box2(x, y, w, h): Box2) -> Result
                     } else {
                         Box2(l, t, pw, ph)
                     },
-                    ys,
-                    &labels,
-                    &point_colors,
+                    solid::Pie {
+                        values: ys,
+                        labels: &labels,
+                        colors: &point_colors,
+                        show: *show,
+                        percent: *pct,
+                    },
                     size,
-                    (*show, *pct),
                 )?;
                 continue;
             }
@@ -1171,7 +1207,11 @@ pub(super) fn draw(scene: &mut Scene, root: N, Box2(x, y, w, h): Box2) -> Result
             let zero = cy(base);
             if stock {
                 let k = sets.len() - 3;
-                let (hi, lo, close) = (sets[k].2[i], sets[k + 1].2[i], sets[k + 2].2[i]);
+                let (hi, lo, close) = (
+                    sets[k].values[i],
+                    sets[k + 1].values[i],
+                    sets[k + 2].values[i],
+                );
                 if !(lo..=hi).contains(&close) {
                     return Err(BROKEN);
                 }
