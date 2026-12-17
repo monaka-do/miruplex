@@ -21,3 +21,7 @@
 main 475f35f の [run 38](https://github.com/monaka-do/miruplex/actions/runs/50036393124) から、合成資料のブラウザ試験28枚を採用。グラデーション、プリセット図形、2D・3Dグラフ、段組み、文字、画像、表示失敗時の保持などを含む。デモのdesktop・mobileは表示時間の数字が変わるため別の機能試験で確認する。
 
 比較実装 visual-1 で [run 37](https://github.com/monaka-do/miruplex/actions/runs/50035839319) の同じ28枚と比較し全件一致。run 38の撮影結果のコピーで point-styles.png の (42,42) だけをRGB (0,1,2) にすると27件合格、1画素の差、範囲 [42,42,43,43]、終了値1。再現用の最小ケースは `python tools/test_visual_diff.py`。RGBのみ、アルファのみ、符号化だけの変更、サイズ違い、欠落、未登録、破損、空集合を検証する。
+
+### CT-103　操作欄の描画の揺れ
+
+[run 39](https://github.com/monaka-do/miruplex/actions/runs/50043627379) の 15-budget.png で、操作部の縁にRGB各成分で最大1、計8画素の変化が出た。比較範囲は1280×880の画面上端から760pxまでとし、エラー表示と保持されたスライド全体を含める。スライドが下端を越える場合は撮影前に失敗する。基準はrun 38の画像を同じ範囲で切り出した。run 37・38・39のこの範囲は全画素一致。画素の許容差は変更していない。
