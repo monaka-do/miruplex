@@ -1,4 +1,5 @@
 use super::*;
+mod map;
 const NS: &str = "http://schemas.microsoft.com/office/drawing/2014/chartex";
 pub(crate) fn is_chart(n: N) -> bool {
     n.has_tag_name((NS, "chart"))
@@ -60,11 +61,21 @@ pub(crate) fn draw(scene: &mut Scene, root: N, Box2(x, y, w, h): Box2) -> Result
     if kind == "boxWhisker" {
         return boxes(scene, area, root, std::iter::once(s).chain(series));
     }
-    if series.next().is_some() {
-        return Err(BAD);
-    }
+    let pareto = if let Some(extra) = series.next() {
+        if kind != "clusteredColumn"
+            || attr(extra, "layoutId") != "paretoLine"
+            || attr(extra, "ownerIdx") != "0"
+            || series.next().is_some()
+        {
+            return Err(BAD);
+        }
+        true
+    } else {
+        false
+    };
     let d = source(root, s)?;
     match kind {
+        "regionMap" => map::draw(scene, s, d, area),
         "funnel" => {
             let vals = amounts(d, "val")?;
             let labels = level(child(child(d, "strDim").ok_or(BROKEN)?, "lvl").ok_or(BROKEN)?)?;
@@ -129,6 +140,9 @@ pub(crate) fn draw(scene: &mut Scene, root: N, Box2(x, y, w, h): Box2) -> Result
                 return Err(BAD);
             }
             let (min, max, counts) = histogram(&vals)?;
+            if pareto {
+                return pareto_plot(scene, area, &counts, min, max);
+            }
             columns(scene, area, &counts, Some((min, max)))
         }
         "treemap" | "sunburst" => {
@@ -532,4 +546,81 @@ mod tests {
         assert!(render("", "0").is_err());
         assert!(render("<series layoutId='regionMap'/>", "1").is_err());
     }
+}
+
+fn pareto_plot(
+    scene: &mut Scene,
+    Box2(x, y, w, h): Box2,
+    counts: &[f64],
+    low: f64,
+    high: f64,
+) -> Result<()> {
+    let mut bins = counts.iter().copied().enumerate().collect::<Vec<_>>();
+    bins.sort_by(|a, b| b.1.total_cmp(&a.1));
+    let total = counts.iter().sum::<f64>();
+    let width = w * 0.9;
+    let step = width / bins.len() as f64;
+    let interval = (high - low) / bins.len() as f64;
+    let font = h * 0.037;
+    for k in 0..=4 {
+        let t = y + h * (1. - k as f64 / 4.);
+        scene.push(Item::Line(x, t, x + width, t, "#dbe3ec".into()))?;
+        centered(
+            scene,
+            format!("{}%", 25 * k),
+            x + width + w * 0.05,
+            t,
+            font,
+            w * 0.09,
+            "#334766",
+        )?;
+        centered(
+            scene,
+            tick(bins[0].1 * k as f64 / 4.),
+            x - w * 0.025,
+            t,
+            font,
+            w * 0.05,
+            "#334766",
+        )?;
+    }
+    let mut sum = 0.;
+    let mut prev = None;
+    for (j, (idx, n)) in bins.iter().enumerate() {
+        let center = x + step * (j as f64 + 0.5);
+        let base = low + interval * (*idx as f64);
+        let height = h * n / bins[0].1;
+        scene.push(Item::Rect(
+            Box2(center - step / 2., y + h - height, step, height),
+            "#477dbc".into(),
+            "#ffffff".into(),
+            0.,
+        ))?;
+        centered(
+            scene,
+            format!(
+                "{}{}, {}]",
+                if *idx == 0 { "[" } else { "(" },
+                tick(base),
+                tick(base + interval)
+            ),
+            center,
+            y + h + font * 1.3,
+            font,
+            step,
+            "#334766",
+        )?;
+        sum += n;
+        let t = y + h * (1. - sum / total);
+        if let Some((a, b)) = prev {
+            scene.push(Item::Line(a, b, center, t, "#cf5147".into()))?;
+        }
+        scene.push(Item::Oval(
+            Box2(center - 3., t - 3., 6., 6.),
+            "#cf5147".into(),
+            "none".into(),
+        ))?;
+        prev = Some((center, t));
+    }
+    Ok(())
 }

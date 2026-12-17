@@ -95,8 +95,8 @@ def fixture(fault=""):
                     if number==2 and fault=="zero":
                         for v in node.findall(".//"+C+"val//"+C+"pt/"+C+"v"):
                             v.text="0"
-                    if number==2 and fault=="explode":
-                        node.find(C+"ser/"+C+"tx").addnext(xml.Element(C+"explosion",val="15"))
+                    if number==2 and fault in ("explode","invalid-explosion"):
+                        node.find(C+"ser/"+C+"tx").addnext(xml.Element(C+"explosion",val="15" if fault=="explode" else "999"))
                 else:
                     first=node.find(C+"axId")
                     first.addprevious(xml.Element(C+"shape",val="box"))
@@ -179,7 +179,14 @@ with sync_playwright() as pw:
         for idx, rows in enumerate(times):
             print("Page",idx+1,"DOM and 2rAF ms p50/p95",
                   [[sorted(col)[k] for k in [9,18]] for col in zip(*rows)])
-    for mode in ["zero","explode","badrot"]:
+    load("explode")
+    expect(host).to_have_attribute("data-page","1")
+    p.locator("#next").click()
+    expect(host).to_have_attribute("data-page","2")
+    expect(host).to_contain_text("86（43%）")
+    assert host.locator("path").count() >= 12
+    host.locator("svg").screenshot(path=out/"18-exploded.png")
+    for mode in ["zero","invalid-explosion","badrot"]:
         load(mode)
         expect(host).to_have_attribute("data-page","1")
         old=host.locator("svg").element_handle()
