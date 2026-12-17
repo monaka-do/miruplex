@@ -136,7 +136,9 @@ def fixture(broken=False):
 
 
 with sync_playwright() as pw:
-    browser = pw.chromium.launch(executable_path=os.getenv("CHROME_BIN"))
+    # CT-103: rasterize complete tiles in a fixed order for full-page VRT.
+    browser = pw.chromium.launch(executable_path=os.getenv("CHROME_BIN"),
+                                 args=["--disable-partial-raster", "--num-raster-threads=1"])
     page = browser.new_page(viewport={"width": 1280, "height": 880})
     page.goto("http://127.0.0.1:4173/")
     slide = page.locator("#slide")
@@ -147,7 +149,10 @@ with sync_playwright() as pw:
         expect(slide).to_have_attribute("data-page", "1")
 
     def shot(name):
-        page.evaluate("document.fonts.ready")
+        page.evaluate("""async () => {
+            await document.fonts.ready;
+            await new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)));
+        }""")
         page.screenshot(path=out/(name+".png"), full_page=True)
 
     if os.getenv("BASELINE08"):

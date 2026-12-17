@@ -154,3 +154,5 @@ CT-103 は [初回CI](https://github.com/monaka-do/miruplex/actions/runs/5005747
 
 ## perf-2
 CT-105。Worker 往復は画面側の単一時計で計測する。別時計間の符号付き推定値は参考用。CIの WASM and Chromium performance で全区間の集計を確認する。端末固有の時間精度についての保証はない。
+
+perf-2 の性能ジョブは264件のブラウザ計測を確認（CT-105 tested）。CT-103の再発に対して撮影する2本だけでラスタライズ条件を固定した。再現性の継続確認が必要。

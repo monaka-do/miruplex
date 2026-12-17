@@ -48,3 +48,5 @@ for n in 0..2_000_000 { std::hint::black_box(n); }
 ## CT-105 と Chromium の計測範囲
 
 [初回の独立ジョブ](https://github.com/monaka-do/miruplex/actions/runs/50058411100) では Chromium 158.0.8127.88 の264件中22件で画面受信時刻と Worker 送信時刻の差が負になり、最小値は −0.1001 ms だった。別の時計の丸めが影響し得る。browser.json の transit は既存の符号付き参考値として保管し、時間の集計には使わない。perf-2 では、画面側でスライド要求を送る直前と受信直後に performance.now() を読み、差を roundtrip に記録する。Worker の計算・画像取り出し・通信を含む。負の所要時間は丸めず失敗とする。DOM反映の判定条件は変更しない。
+
+[perf-2 の性能ジョブ](https://github.com/monaka-do/miruplex/actions/runs/50059244718/job/154325405668) で比較元 e6a56d7 と変更候補 12cd258 を測定し合格。全264件で往復時間を記録し、最小は0.9ms。従来の時計差が負の37件も含めて確認した。初回DOM反映の中央値は65.05 → 65.75ms、4K画像は100.55 → 99.40ms。同じ実行のVRTは操作欄の差分で失敗したため、性能ジョブの結果と区別する。

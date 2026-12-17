@@ -2436,6 +2436,7 @@ cases:
   history:
   - {from: identified, to: specified, version: visual-2, reason: run39で再現しrun37〜39の操作欄以外の一致を確認}
   - {from: specified, to: specified, version: visual-2, reason: run 50057471144 で別画面の操作欄にも再発。基準と比較条件を維持して追跡}
+  - {from: specified, to: specified, version: visual-2, reason: run 50059244718の8枚で再発。撮影時にタイルを再描画し2フレーム待機する。全画素基準は維持}
 - id: CT-104
   title: 性能劣化の頻度を各回の閾値超過で判定すると継続した遅延を見落とす
   target_version: perf-1
@@ -2456,7 +2457,7 @@ cases:
 - id: CT-105
   title: Workerと画面で別の時計を引き算した値が負になり集計に失敗する
   target_version: perf-2
-  status: specified
+  status: tested
   targets: [PERF-01]
   fixtures: [T15]
   resolution:
@@ -2465,7 +2466,8 @@ cases:
   verification:
     lean: {required: false, status: not_required, reason: ブラウザの実時計に依存する}
     unit_test: {required: true, status: passed, version: perf-2, command: python tests/test_perf.py, evidence: [tests/test_perf.py, PERFORMANCE.md]}
-    integration_test: {required: true, status: pending, evidence: [PERFORMANCE.md]}
-    benchmark: {required: true, status: pending, evidence: [PERFORMANCE.md]}
+    integration_test: {required: true, status: passed, version: perf-2, command: python tools/verify.py build perf --perf-base target/perf-base/dist --perf-browser, evidence: [PERFORMANCE.md]}
+    benchmark: {required: true, status: passed, version: perf-2, command: python tools/verify.py build perf --perf-base target/perf-base/dist --perf-browser, evidence: [PERFORMANCE.md]}
   history:
   - {from: identified, to: specified, version: perf-2, reason: run 50058411100 で再現。計測は一時コピー内の同一時計に統一}
+  - {from: specified, to: tested, version: perf-2, reason: run 50059244718 の性能ジョブで全264件の往復時間と集計結果を検証}
