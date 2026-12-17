@@ -1606,13 +1606,13 @@ cases:
   - {from: identified, to: specified, version: 'alpha-pages-2', reason: run18配信後に独自ドメインとpages.devの差異を確認}
 - id: CT-55
   title: 独自ドメインの403により公開後の検証が失敗
-  target_version: 'alpha-pages-3'
+  target_version: 'alpha-pages-4'
   status: specified
   targets: [EC-05]
   fixtures: [T14]
   resolution:
     policy: implementation_trial
-    criterion: 403は明示的に警告。別の本番ホストの紐付けと実ファイルを全て検証。独自ドメインは別環境で確認する。
+    criterion: CIで独自ドメインの紐付けとactive状態を確認し本番Pagesの3ファイルを照合。独自ドメインのHTTPSと3ファイルは別途実測する。
   verification:
     lean: {required: false, status: not_required, reason: 外部サービスの応答}
     unit_test: {required: false, status: not_required, reason: 実配信ファイル比較}
@@ -1620,6 +1620,7 @@ cases:
     benchmark: {required: false, status: not_required, reason: 公開版の識別}
   history:
   - {from: identified, to: specified, version: 'alpha-pages-3', reason: run20で外部環境とCIからの応答が異なる}
+  - {from: specified, to: specified, version: 'alpha-pages-4', reason: 'GitHub Actions run 50028521016 と Cloudflare Ray a6b5245b0a779181 で Bot Fight モードを確認。保護維持と検証経路の分離を採用'}
 - id: CT-56
   title: パスの座標系省略
   target_version: resave-1

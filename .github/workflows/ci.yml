@@ -160,40 +160,30 @@ jobs:
           curl -fsS -H "$auth" -o project.json "$endpoint/$PROJECT"
           jq -e --arg name "$PROJECT" '
             .success and .result.name==$name and .result.production_branch=="main"
-            and (.result.source==null)
+            and (.result.source==null) and .result.subdomain=="miruplex-demo-monaka-do.pages.dev"
             and (.result.domains | index("miruplex.kikd.dev") != null)
           ' project.json >/dev/null || { echo 'Unexpected Pages target or custom domain'; exit 1; }
           ./node_modules/.bin/wrangler pages deploy site --project-name="$PROJECT" --branch=main --commit-hash="$GITHUB_SHA"
-      - name: Verify production bundle and domain binding
+          curl -fsS --max-time 30 -H "$auth" -o domain.json "$endpoint/$PROJECT/domains/miruplex.kikd.dev"
+          jq -e '.success == true and .result.name == "miruplex.kikd.dev" and .result.status == "active"' domain.json >/dev/null ||
+            { echo 'Custom domain is not active'; exit 1; }
+          echo 'Cloudflare Pages API confirmed miruplex.kikd.dev is active. Direct HTTP check is separate (CT-55).' >> "$GITHUB_STEP_SUMMARY"
+      - name: Verify production Pages bundle
         run: |
           set -euo pipefail
-          host=miruplex.kikd.dev
-          mismatch=no
-          pages=miruplex-demo-monaka-do.pages.dev
+          host=miruplex-demo-monaka-do.pages.dev
           for attempt in {1..12}; do
-            matched=yes
             for file in miruplex.wasm view.js typography.js; do
               code=$(curl -sS --max-time 10 -w '%{http_code}' "https://$host/$file?revision=$GITHUB_SHA" -o current) || code=000
-              if [[ "$code" == 403 && "$mismatch" == no && "$host" == miruplex.kikd.dev ]]; then
-                jq -e --arg pages "$pages" '
-                  .result.subdomain == $pages and (.result.domains | index("miruplex.kikd.dev") != null)
-                ' project.json >/dev/null
-                echo "::warning::Runner received HTTP 403 on custom domain. Checking bound production Pages host. Verify custom domain separately."
-                host=$pages
-                matched=no
-                break
-              fi
               if [[ "$code" != 200 ]] || ! cmp -s current "site/$file"; then
-                if [[ "$code" == 200 ]]; then mismatch=yes; fi
-                matched=no
-                break
+                if (( attempt == 12 )); then
+                  echo "Could not verify $host/$file (HTTP $code)"
+                  exit 1
+                fi
+                sleep 5
+                continue 2
               fi
             done
-            if [[ "$matched" == yes ]]; then
-              echo "Verified WASM, view.js and typography.js on $host" >> "$GITHUB_STEP_SUMMARY"
-              exit 0
-            fi
-            sleep 5
+            echo "Verified WASM, view.js and typography.js on $host" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
           done
-          echo "Could not verify $host/$file (HTTP $code)"
-          exit 1
