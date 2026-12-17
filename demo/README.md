@@ -13,3 +13,5 @@ GitHub Actions の Miruplex CI で `python tools/verify.py all` を実行する�
 ## 実機能のローカル検証
 
 Linux Chromium 133、1440×960 と 390×844 のCSSビューポートで確認。evidence/demo の desktop.png と mobile.png は自作PPTXの1枚目。表紙、行程、架空データの3ページを移動し全画面表示後にファイルを選び直した。選び直し時の通信は同一オリジンのWorker・予算モジュール・WASMのGETのみ。Cloudflare上の挙動、実スマートフォン、Safariは別途確認が必要。表示時間はDOM反映まで、管理メモリは描画時の台帳推計で、ピークRSSではない。GitHubのmainを基にしたAlpha版であり、文字装飾と数式の検証結果は evidence/restore を参照。
+
+CT-55 で GitHub ホストからの独自ドメイン取得が HTTP 403 になった。403 に限り Cloudflare のプロジェクト情報で両ホストを照合し、警告付きで本番 pages.dev の全3ファイルを再検査する。実際に検査したホストを Actions のサマリーに残す。独自ドメインは別環境で確認する。HTTP 200 で内容が不一致の場合は代替しない。

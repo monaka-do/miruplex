@@ -164,19 +164,36 @@ jobs:
             and (.result.domains | index("miruplex.kikd.dev") != null)
           ' project.json >/dev/null || { echo 'Unexpected Pages target or custom domain'; exit 1; }
           ./node_modules/.bin/wrangler pages deploy site --project-name="$PROJECT" --branch=main --commit-hash="$GITHUB_SHA"
-      - name: Verify production bundle on the custom domain
+      - name: Verify production bundle and domain binding
         run: |
           set -euo pipefail
+          host=miruplex.kikd.dev
+          mismatch=no
+          pages=miruplex-demo-monaka-do.pages.dev
           for attempt in {1..12}; do
             matched=yes
             for file in miruplex.wasm view.js typography.js; do
-              if ! curl -fsS --max-time 10 "https://miruplex.kikd.dev/$file?revision=$GITHUB_SHA" -o current || ! cmp -s current "site/$file"; then
+              code=$(curl -sS --max-time 10 -w '%{http_code}' "https://$host/$file?revision=$GITHUB_SHA" -o current) || code=000
+              if [[ "$code" == 403 && "$mismatch" == no && "$host" == miruplex.kikd.dev ]]; then
+                jq -e --arg pages "$pages" '
+                  .result.subdomain == $pages and (.result.domains | index("miruplex.kikd.dev") != null)
+                ' project.json >/dev/null
+                echo "::warning::Runner received HTTP 403 on custom domain. Checking bound production Pages host. Verify custom domain separately."
+                host=$pages
+                matched=no
+                break
+              fi
+              if [[ "$code" != 200 ]] || ! cmp -s current "site/$file"; then
+                if [[ "$code" == 200 ]]; then mismatch=yes; fi
                 matched=no
                 break
               fi
             done
-            if [[ "$matched" == yes ]]; then exit 0; fi
+            if [[ "$matched" == yes ]]; then
+              echo "Verified WASM, view.js and typography.js on $host" >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
             sleep 5
           done
-          echo "Production assets do not match the tested bundle ($file)"
+          echo "Could not verify $host/$file (HTTP $code)"
           exit 1
