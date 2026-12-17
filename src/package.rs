@@ -94,6 +94,12 @@ impl Package {
             read_bytes: u64::from(prior),
         })
     }
+    pub fn bounded_bytes(&mut self, name: &str, limit: usize) -> Result<Vec<u8>> {
+        if self.zip.by_name(name).map_err(|_| BROKEN)?.size() > limit as u64 {
+            return Err(LIMIT);
+        }
+        self.bytes(name)
+    }
     pub fn small_xml(&mut self, name: &str, limit: u64) -> Result<String> {
         if self.zip.by_name(name).map_err(|_| BROKEN)?.size() > limit {
             return Err(LIMIT);

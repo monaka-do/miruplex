@@ -87,3 +87,6 @@ CT-55 GitHub runnerがHTTP 403の場合はActionsの検証対象ホストを確�
 
 ## compat-1
 PowerPoint再保存版48/53、元資料27/34。CT-60〜63は実装試験、CT-64は未対応。静止画像の簡易表示は操作や外部データの再現を含まない。残り33、34、42、43、44は内容を欠いた成功にしない。検証記録は evidence/compat/README.md を参照。
+
+## metafile-1
+43・44枚目を簡易表示。EMFとPlaceable WMFの静止画サブセットのみ。OLEは埋め込みプレビューだけを処理する。CT-64〜66は実装試験まで。上限はtrial。未対応は33・34・42。evidence/compat/metafile.md 参照。

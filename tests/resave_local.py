@@ -32,7 +32,7 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(Handler, directory=str(site))
     expect(slide).to_have_attribute("data-page","1")
     for path, count, allowed in [
         (Path(sys.argv[1]), 34, {24,25,27,29,30,33,34}),
-        (Path(sys.argv[2]), 53, {33,34,42,43,44}),
+        (Path(sys.argv[2]), 53, {33,34,42}),
     ]:
         page.locator("#file").set_input_files(path)
         expect(page.locator("output")).to_have_text(path.name)
@@ -46,6 +46,14 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(Handler, directory=str(site))
             if slide.get_attribute("data-page") != str(i):
                 failed.add(i)
                 continue
+            if count == 53 and i == 43:
+                for color in ("#c00000", "#00b050", "#7030a0"):
+                    assert slide.locator(f'path[fill="{color}"]').count() >= 2
+                assert slide.locator("path[d*='C']").count() > 0
+            if count == 53 and i == 44:
+                expect(slide.locator("image")).to_have_count(1)
+                assert slide.locator("path[opacity]").count() > 0
+                expect(slide).to_contain_text("Microsoft Excel Worksheet")
             if i == 16:
                 assert slide.locator("path").count() >= 3
             if i == 17:
