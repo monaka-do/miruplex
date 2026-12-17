@@ -6,11 +6,11 @@ use std::{
 use xmlparser::{ElementEnd, Token, Tokenizer};
 use zip::ZipArchive;
 
-pub type Result<T> = std::result::Result<T, &'static str>;
+use crate::error::PreviewError;
+use PreviewError::InvalidPackage as INVALID;
+pub(crate) use PreviewError::{BrokenRequiredPart as BROKEN, LimitExceeded as LIMIT};
+pub type Result<T> = std::result::Result<T, PreviewError>;
 pub const INPUT: usize = 64 << 20;
-pub const LIMIT: &str = "LimitExceeded";
-pub const BROKEN: &str = "BrokenRequiredPart";
-const INVALID: &str = "InvalidPackage";
 const PART: u64 = 64 << 20;
 const TOTAL: u64 = 512 << 20;
 

@@ -135,3 +135,102 @@ pub(super) fn borders(scene: &mut Scene, p: N, Box2(x, y, w, h): Box2) -> Result
     }
     Ok(())
 }
+
+impl Scene {
+    pub(super) fn table(&mut self, t: N, Box2(x, y, w, h): Box2) -> Result<()> {
+        let widths = child(t, "tblGrid")
+            .ok_or(BROKEN)?
+            .children()
+            .filter(|n| n.has_tag_name("gridCol"))
+            .map(|n| number(n, "w"))
+            .collect::<Result<Vec<_>>>()?;
+        let rows: Vec<_> = t.children().filter(|n| n.has_tag_name("tr")).collect();
+        let total = widths.iter().sum::<f64>();
+        let mut heights = rows
+            .iter()
+            .map(|n| number(*n, "h"))
+            .collect::<Result<Vec<_>>>()?;
+        let mut full = heights.iter().sum::<f64>();
+        if h > full {
+            for (row, rh) in rows.iter().zip(heights.iter_mut()) {
+                let lines = row
+                    .children()
+                    .filter(|v| v.has_tag_name("tc") && v.attribute("rowSpan").is_none())
+                    .filter_map(|v| child(v, "txBody"))
+                    .map(|v| v.children().filter(|p| p.has_tag_name("p")).count())
+                    .max()
+                    .unwrap_or(0);
+                if lines > 1 {
+                    let extra = (lines as f64 * 28.8 + 9.6 - *rh).max(0.).min(h - full);
+                    *rh += extra;
+                    full += extra;
+                }
+            }
+        }
+        if total <= 0. || full <= 0. {
+            return Err(BROKEN);
+        }
+        if widths.len().saturating_mul(rows.len()) > 50000 {
+            return Err(LIMIT);
+        }
+        let style = table::Style::parse(self, t);
+        let mut borders = Vec::new();
+        let mut covered = vec![vec![false; widths.len()]; rows.len()];
+        let mut top = y;
+        for (i, row) in rows.iter().enumerate() {
+            let mut left = x;
+            let rh = h * heights[i] / full;
+            let cells: Vec<_> = row.children().filter(|n| n.has_tag_name("tc")).collect();
+            if cells.len() != widths.len() {
+                return Err(BROKEN);
+            }
+            for (j, cell) in cells.into_iter().enumerate() {
+                let cw = w * widths[j] / total;
+                let merged = ["vMerge", "hMerge"]
+                    .iter()
+                    .any(|key| matches!(attr(cell, key), "1" | "true"));
+                if merged != covered[i][j] {
+                    return Err(BROKEN);
+                }
+                if merged {
+                    left += cw;
+                    continue;
+                }
+                let span = |key: &str, max: usize| {
+                    cell.attribute(key)
+                        .unwrap_or("1")
+                        .parse::<usize>()
+                        .ok()
+                        .filter(|v| *v > 0 && *v <= max)
+                        .ok_or(BROKEN)
+                };
+                let cols = span("gridSpan", widths.len() - j)?;
+                let rows = span("rowSpan", heights.len() - i)?;
+                for row in &mut covered[i..i + rows] {
+                    for slot in &mut row[j..j + cols] {
+                        if *slot {
+                            return Err(BROKEN);
+                        }
+                        *slot = true;
+                    }
+                }
+                let b = Box2(
+                    left,
+                    top,
+                    w * widths[j..j + cols].iter().sum::<f64>() / total,
+                    h * heights[i..i + rows].iter().sum::<f64>() / full,
+                );
+                style.draw(self, cell, b, i, j, heights.len())?;
+                if let Some(p) = child(cell, "tcPr") {
+                    borders.push((p, b));
+                }
+                left += cw;
+            }
+            top += rh;
+        }
+        for (p, b) in borders {
+            table::borders(self, p, b)?
+        }
+        Ok(())
+    }
+}

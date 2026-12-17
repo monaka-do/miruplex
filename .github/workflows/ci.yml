@@ -35,9 +35,13 @@ jobs:
       - name: Install pinned Rust and WASM target
         run: |
           rustup show active-toolchain
-          rustup component add rustfmt
+          rustup component add rustfmt clippy
           rustup target add wasm32-unknown-unknown
           rustc -V
+      - name: Clippy (host and WASM)
+        run: |
+          cargo clippy --locked --all-targets -- -D warnings
+          cargo clippy --locked --target wasm32-unknown-unknown --lib -- -D warnings
       - name: Install test dependencies
         run: |
           npm ci

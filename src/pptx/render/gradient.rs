@@ -283,6 +283,40 @@ impl Scene {
     }
 }
 
+impl Scene {
+    pub(super) fn hatch(&mut self, p: N) -> Result<String> {
+        let fg = child(p, "fgClr")
+            .and_then(|n| self.paint(n).ok())
+            .map(|v| v.0)
+            .unwrap_or("#000000".into());
+        let bg = child(p, "bgClr")
+            .and_then(|n| self.paint(n).ok())
+            .map(|v| v.0)
+            .unwrap_or("#ffffff".into());
+        // Fixed tile geometry only. No paths or identifiers from the document.
+        let (size,d)=match attr(p,"prst"){
+            "pct20"|"pct25"=>(4,"M0 0 L1 0 1 2 0 2 Z M2 2 L3 2 3 4 2 4 Z"),
+            "pct50"=>(2,"M0 0 L1 0 1 1 0 1 Z M1 1 L2 1 2 2 1 2 Z"),
+            "horz"=>(8,"M0 0 L8 0 8 1 0 1 Z"),
+            "vert"=>(8,"M0 0 L1 0 1 8 0 8 Z"),
+            "cross"=>(8,"M0 0 L8 0 8 1 1 1 1 8 0 8 Z"),
+            "dnDiag"=>(8,"M0 0 L1 0 8 7 8 8 7 8 0 1 Z"),
+            "diagBrick"=>(16,"M0 0 L1 0 0 1 Z M0 7 L7 0 9 0 0 9 Z M0 15 L15 0 16 0 16 1 1 16 0 16 Z M7 16 L16 7 16 9 9 16 Z M0 8 L1 7 5 11 4 12 Z M8 0 L9 0 13 3 12 4 Z M4 4 L5 3 9 7 8 8 Z M12 12 L13 11 16 14 16 16 Z"),
+            "smCheck"=>(4,"M0 0 L2 0 2 2 0 2 Z M2 2 L4 2 4 4 2 4 Z"),
+            _=>{self.approximate=true;return Ok(bg)}
+        };
+        let paint = &mut self.paints;
+        paint.nodes += 3;
+        paint.count += 1;
+        let id = format!("mpg{}", paint.count);
+        write!(paint.defs,"<pattern id='{id}' patternUnits='userSpaceOnUse' width='{size}' height='{size}'><path fill='{bg}' d='M0 0 L{size} 0 {size} {size} 0 {size} Z'/><path fill='{fg}' d='{d}'/></pattern>").map_err(|_|LIMIT)?;
+        if paint.defs.len() > 4 << 20 {
+            return Err(LIMIT);
+        }
+        Ok(format!("url(#{id})"))
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -315,39 +349,5 @@ mod tests {
             Scene::default().gradient(d.root_element(), None, Box2(0., 0., 1., 1.), 0.),
             Err(LIMIT)
         );
-    }
-}
-
-impl Scene {
-    pub(super) fn hatch(&mut self, p: N) -> Result<String> {
-        let fg = child(p, "fgClr")
-            .and_then(|n| self.paint(n).ok())
-            .map(|v| v.0)
-            .unwrap_or("#000000".into());
-        let bg = child(p, "bgClr")
-            .and_then(|n| self.paint(n).ok())
-            .map(|v| v.0)
-            .unwrap_or("#ffffff".into());
-        // Fixed tile geometry only. No paths or identifiers from the document.
-        let (size,d)=match attr(p,"prst"){
-            "pct20"|"pct25"=>(4,"M0 0 L1 0 1 2 0 2 Z M2 2 L3 2 3 4 2 4 Z"),
-            "pct50"=>(2,"M0 0 L1 0 1 1 0 1 Z M1 1 L2 1 2 2 1 2 Z"),
-            "horz"=>(8,"M0 0 L8 0 8 1 0 1 Z"),
-            "vert"=>(8,"M0 0 L1 0 1 8 0 8 Z"),
-            "cross"=>(8,"M0 0 L8 0 8 1 1 1 1 8 0 8 Z"),
-            "dnDiag"=>(8,"M0 0 L1 0 8 7 8 8 7 8 0 1 Z"),
-            "diagBrick"=>(16,"M0 0 L1 0 0 1 Z M0 7 L7 0 9 0 0 9 Z M0 15 L15 0 16 0 16 1 1 16 0 16 Z M7 16 L16 7 16 9 9 16 Z M0 8 L1 7 5 11 4 12 Z M8 0 L9 0 13 3 12 4 Z M4 4 L5 3 9 7 8 8 Z M12 12 L13 11 16 14 16 16 Z"),
-            "smCheck"=>(4,"M0 0 L2 0 2 2 0 2 Z M2 2 L4 2 4 4 2 4 Z"),
-            _=>{self.approximate=true;return Ok(bg)}
-        };
-        let paint = &mut self.paints;
-        paint.nodes += 3;
-        paint.count += 1;
-        let id = format!("mpg{}", paint.count);
-        write!(paint.defs,"<pattern id='{id}' patternUnits='userSpaceOnUse' width='{size}' height='{size}'><path fill='{bg}' d='M0 0 L{size} 0 {size} {size} 0 {size} Z'/><path fill='{fg}' d='{d}'/></pattern>").map_err(|_|LIMIT)?;
-        if paint.defs.len() > 4 << 20 {
-            return Err(LIMIT);
-        }
-        Ok(format!("url(#{id})"))
     }
 }

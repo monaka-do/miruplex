@@ -1,4 +1,5 @@
 #![deny(unsafe_code)]
+mod error;
 mod package;
 mod pptx;
 use serde_json::{json, Value};
@@ -34,7 +35,7 @@ pub extern "C" fn input_buffer(len: usize) -> *mut u8 {
 }
 fn reply(f: impl FnOnce(&mut State) -> package::Result<Value>) -> usize {
     STATE.with_borrow_mut(|s| {
-        let result = f(s).unwrap_or_else(|error| json!({"error":error}));
+        let result = f(s).unwrap_or_else(|error| json!({"error":error.code()}));
         s.output = result.to_string().into_bytes();
         s.output.len()
     })
@@ -66,7 +67,12 @@ pub extern "C" fn resume_deck(prior: u32) -> usize {
 #[allow(unsafe_code)]
 #[no_mangle]
 pub extern "C" fn inspect_slide(index: usize) -> usize {
-    reply(|s| s.deck.as_mut().ok_or("NoDocument")?.inspect(index))
+    reply(|s| {
+        s.deck
+            .as_mut()
+            .ok_or(error::PreviewError::NoDocument)?
+            .inspect(index)
+    })
 }
 #[allow(unsafe_code)]
 #[no_mangle]
@@ -86,4 +92,34 @@ pub extern "C" fn image_bytes(id: usize) -> usize {
             .unwrap_or_default();
         s.output.len()
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use error::PreviewError::*;
+
+    #[test]
+    fn worker_error_responses_keep_their_public_codes() {
+        for (error, code) in [
+            (LimitExceeded, "LimitExceeded"),
+            (BrokenRequiredPart, "BrokenRequiredPart"),
+            (InvalidPackage, "InvalidPackage"),
+            (UnsupportedDrawing, "UnsupportedDrawing"),
+            (UnsupportedDocument, "UnsupportedDocument"),
+            (EmptyPresentation, "EmptyPresentation"),
+            (InvalidSlideIndex, "InvalidSlideIndex"),
+            (ExternalResource, "ExternalResource"),
+            (NoDocument, "NoDocument"),
+        ] {
+            let len = reply(|_| Err(error));
+            STATE.with_borrow(|s| {
+                assert_eq!(len, s.output.len());
+                assert_eq!(
+                    serde_json::from_slice::<Value>(&s.output).unwrap(),
+                    json!({"error": code})
+                );
+            });
+        }
+    }
 }

@@ -413,10 +413,7 @@ impl Player<'_> {
             // Inert WMFC metadata. Only play the actual WMF records.
             0x626
                 if word(b, 6)? == 15
-                    && slice(b, 10, word(b, 8)? as usize)?.starts_with(b"WMFC") =>
-            {
-                ()
-            }
+                    && slice(b, 10, word(b, 8)? as usize)?.starts_with(b"WMFC") => {}
             _ => return Err(BAD),
         }
         Ok(())

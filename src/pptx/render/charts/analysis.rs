@@ -25,11 +25,11 @@ fn fit(y: &[f64], degree: usize) -> Result<Vec<f64>> {
     let mut m = [[0.; 8]; 7];
     for (i, v) in y.iter().enumerate() {
         let x = (i as f64 + 1. - mid) / mid;
-        for a in 0..=degree {
-            for b in 0..=degree {
-                m[a][b] += x.powi((a + b) as i32)
+        for (a, row) in m.iter_mut().take(degree + 1).enumerate() {
+            for (b, cell) in row.iter_mut().take(degree + 1).enumerate() {
+                *cell += x.powi((a + b) as i32)
             }
-            m[a][degree + 1] += v * x.powi(a as i32);
+            row[degree + 1] += v * x.powi(a as i32);
         }
     }
     for i in 0..=degree {
@@ -176,7 +176,7 @@ impl Overlay {
                     } else {
                         for k in (0..=degree).rev() {
                             if c[k] < 0. {
-                                label.push_str("−")
+                                label.push('−')
                             } else if k < degree {
                                 label.push('+')
                             }
