@@ -79,3 +79,5 @@ lean -DwarningAsError=true -o Preview.olean Preview.lean
 CT-46〜49 は PR #3 の採番・検証履歴を継承。通常版への移植はPNG変換と取消のみ。比較実験一式は同PRを参照。CT-50〜53 は tracking/cases.yaml と evidence/restore/README.md を参照。ブラウザのフォント実装、色・字形・位置の同一性、RSSは未証明。
 
 CT-54 公開先は demo/README.md を参照。独自ドメインの配信確認は外部サービスを含むため形式証明の対象外。
+
+CT-55 GitHub runnerがHTTP 403の場合はActionsの検証対象ホストを確認し、独自ドメインは別環境でも照合する。

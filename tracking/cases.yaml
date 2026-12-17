@@ -1604,3 +1604,19 @@ cases:
     benchmark: {required: false, status: not_required, reason: 公開版の識別}
   history:
   - {from: identified, to: specified, version: 'alpha-pages-2', reason: run18配信後に独自ドメインとpages.devの差異を確認}
+- id: CT-55
+  title: 独自ドメインの403により公開後の検証が失敗
+  target_version: 'alpha-pages-3'
+  status: specified
+  targets: [EC-05]
+  fixtures: [T14]
+  resolution:
+    policy: implementation_trial
+    criterion: 403は明示的に警告。別の本番ホストの紐付けと実ファイルを全て検証。独自ドメインは別環境で確認する。
+  verification:
+    lean: {required: false, status: not_required, reason: 外部サービスの応答}
+    unit_test: {required: false, status: not_required, reason: 実配信ファイル比較}
+    integration_test: {required: true, status: pending, evidence: []}
+    benchmark: {required: false, status: not_required, reason: 公開版の識別}
+  history:
+  - {from: identified, to: specified, version: 'alpha-pages-3', reason: run20で外部環境とCIからの応答が異なる}
