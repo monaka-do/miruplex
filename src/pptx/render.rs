@@ -5,6 +5,7 @@ mod charts;
 mod geometry;
 mod math;
 mod typography;
+mod vector;
 
 type N<'a> = Node<'a, 'a>;
 const BAD: &str = "UnsupportedDrawing";
@@ -62,7 +63,7 @@ enum Item {
     Label(f64, f64, f64, String, String, bool),
     Image(Box2, usize, f64, bool),
     Path(String, String),
-    Drawing(String, String, String),
+    Drawing(String, String, String, f64),
     Group(String),
     End,
 }
@@ -116,7 +117,7 @@ impl Scene {
             Item::Line(x,y,u,v,c)=>write!(s,"<line x1='{x}' y1='{y}' x2='{u}' y2='{v}' stroke='{c}' stroke-width='2'/>"),
             Item::Label(x,y,z,c,t,b)=>write!(s,"<text x='{x}' y='{y}' font-size='{z}' font-weight='{}' fill='{c}'{}>{}</text>",if b{700}else{400},self.runs.get(&index).map(String::as_str).unwrap_or(""),t.replace('&',"&amp;").replace('<',"&lt;").replace('>',"&gt;")),
             Item::Image(Box2(x,y,w,h),id,opacity,fallback)=>write!(s,"<image data-raster='{fallback}' opacity='{opacity}' x='{x}' y='{y}' width='{w}' height='{h}' preserveAspectRatio='none' data-image='{id}'/>"),
-            Item::Drawing(d,fill,stroke)=>write!(s,"<path d='{d}' fill='{fill}' stroke='{stroke}'/>"),
+            Item::Drawing(d,fill,stroke,pen)=>write!(s,"<path d='{d}' fill='{fill}' stroke='{stroke}' stroke-width='{pen}'/>"),
             Item::Path(d,c)=>write!(s,"<path d='{d}' fill='{c}'/>"),
             Item::Group(t)=>write!(s,"<g transform='{t}'>"),
             Item::End=>write!(s,"</g>")
@@ -274,6 +275,7 @@ impl Scene {
                     "r" => 1.,
                     _ => 0.,
                 });
+                data["diagram"] = json!(child(shape, "txXfrm").is_some());
                 data["wrap"] = json!(attr(props, "wrap") != "none");
                 data["vertical"] = json!(match attr(props, "vert") {
                     "eaVert" => 1,
@@ -582,22 +584,30 @@ impl Renderer<'_> {
             }
             if tag == "pic" || child(prop, "blipFill").is_some() {
                 let img = find(n, "blip").ok_or(BROKEN)?;
-                if find(img, "svgBlip").is_some() {
-                    // Prefer the packaged raster representation over active document SVG.
-                    self.scene.approximate = true;
-                }
-                let path = rel(refs, img, "embed", "image")?;
-                let id = if let Some(i) = self.media.iter().position(|s| s == path) {
-                    i
+                let vector = find(img, "svgBlip");
+                if let Some(v) =
+                    vector.filter(|_| !OFFICE.iter().any(|uri| img.has_attribute((*uri, "embed"))))
+                {
+                    let path = rel(refs, v, "embed", "image")?;
+                    let xml = self.pkg.small_xml(path, 64 * 1024)?;
+                    self.scene.vector(&xml, b)?;
                 } else {
-                    if self.media.len() >= 512 {
-                        return Err(LIMIT);
+                    if vector.is_some() {
+                        // Prefer the packaged raster representation over active document SVG.
+                        self.scene.approximate = true;
                     }
-                    self.media.push(path.into());
-                    self.media.len() - 1
-                };
-                self.scene
-                    .push(Item::Image(b, id, 1., find(img, "svgBlip").is_some()))?;
+                    let path = rel(refs, img, "embed", "image")?;
+                    let id = if let Some(i) = self.media.iter().position(|s| s == path) {
+                        i
+                    } else {
+                        if self.media.len() >= 512 {
+                            return Err(LIMIT);
+                        }
+                        self.media.push(path.into());
+                        self.media.len() - 1
+                    };
+                    self.scene.push(Item::Image(b, id, 1., vector.is_some()))?;
+                }
             } else if tag == "graphicFrame" {
                 if let Some(t) = find(n, "tbl") {
                     self.scene.table(t, b)?
@@ -732,7 +742,8 @@ impl Renderer<'_> {
                 self.scene.push(Item::End)?;
             }
             if let Some(body) = child(n, "txBody") {
-                self.scene.text(body, b, 24., parents)?
+                let text_box = child(n, "txXfrm").map(bounds).transpose()?.unwrap_or(b);
+                self.scene.text(body, text_box, 24., parents)?
             }
             if rot != 0. {
                 self.scene.push(Item::End)?

@@ -94,6 +94,12 @@ impl Package {
             read_bytes: u64::from(prior),
         })
     }
+    pub fn small_xml(&mut self, name: &str, limit: u64) -> Result<String> {
+        if self.zip.by_name(name).map_err(|_| BROKEN)?.size() > limit {
+            return Err(LIMIT);
+        }
+        self.xml(name)
+    }
     pub fn xml(&mut self, name: &str) -> Result<String> {
         String::from_utf8(self.bytes(name)?).map_err(|_| BROKEN)
     }

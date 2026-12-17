@@ -130,6 +130,14 @@ fn custom(path: N) -> Result<String> {
     }
     Ok(d)
 }
+// Without a path viewport DrawingML coordinates are already EMUs.
+fn extent(path: N, key: &str, pixels: f64) -> Result<f64> {
+    if path.has_attribute(key) {
+        num(path, key)
+    } else {
+        Ok(pixels * PX)
+    }
+}
 impl Scene {
     pub(super) fn shape_path(
         &mut self,
@@ -149,7 +157,15 @@ impl Scene {
                 w / pw,
                 h / ph
             )))?;
-            self.push(Item::Drawing(d, ink, stroke))?;
+            // Compensate for the local viewport transform, preserving slide zoom.
+            // Non-uniform transforms use a geometric mean as an approximation.
+            let pen = child(prop, "ln")
+                .and_then(|ln| number(ln, "w").ok())
+                .unwrap_or(1.)
+                .max(0.);
+            let scale = ((w / pw) * (h / ph)).sqrt();
+            let pen = if scale > 0. { pen / scale } else { 0. };
+            self.push(Item::Drawing(d, ink, stroke, pen))?;
             self.push(Item::End)
         };
         if let Some(g) = child(prop, "custGeom") {
@@ -159,8 +175,8 @@ impl Scene {
                 count += 1;
                 emit(
                     custom(p)?,
-                    num(p, "w")?,
-                    num(p, "h")?,
+                    extent(p, "w", w)?,
+                    extent(p, "h", h)?,
                     if attr(p, "fill") == "none" {
                         "none".into()
                     } else {
@@ -193,6 +209,37 @@ impl Scene {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn ct56_optional_viewport() {
+        for (attrs, ok) in [
+            ("", true),
+            ("w='100'", true),
+            ("h='bad'", false),
+            ("w='0'", false),
+        ] {
+            let xml=format!("<spPr><custGeom><pathLst><path {attrs}><moveTo><pt x='0' y='0'/></moveTo><lnTo><pt x='9525' y='19050'/></lnTo></path></pathLst></custGeom></spPr>");
+            let doc = parse(&xml).unwrap();
+            let mut s = Scene::default();
+            assert_eq!(
+                s.shape_path(
+                    doc.root_element(),
+                    "",
+                    Box2(0., 0., 1., 2.),
+                    "none".into(),
+                    "#000000".into()
+                )
+                .is_ok(),
+                ok
+            );
+            if attrs.is_empty() {
+                assert!(matches!(&s.items[1],Item::Drawing(_,_,_,pen) if (*pen-PX).abs()<0.001));
+                assert!(s
+                    .svg(1., 2.)
+                    .unwrap()
+                    .contains(&format!("scale({0} {0})", 1. / PX)));
+            }
+        }
+    }
     #[test]
     fn ct52_paths_reject_non_numeric_and_unknown_geometry() {
         let d =

@@ -1620,3 +1620,70 @@ cases:
     benchmark: {required: false, status: not_required, reason: 公開版の識別}
   history:
   - {from: identified, to: specified, version: 'alpha-pages-3', reason: run20で外部環境とCIからの応答が異なる}
+- id: CT-56
+  title: パスの座標系省略
+  target_version: resave-1
+  status: tested
+  targets: [EC-02, EC-05]
+  fixtures: [T14]
+  resolution:
+    policy: implementation_trial
+    criterion: 幅高さなしの数値パスで変換失敗。省略軸をEMUとして25・26を表示し、不正な明示値は拒否
+  verification:
+    lean: {required: false, status: not_required, reason: 描画互換性}
+    unit_test: {required: true, status: passed, version: resave-1, command: cargo test --locked --offline ct5, evidence: [evidence/restore/resave.md]}
+    integration_test: {required: true, status: passed, version: resave-1, command: python tests/resave_local.py ORIGINAL.pptx RESAVED.pptx, evidence: [evidence/restore/resave.md]}
+    benchmark: {required: false, status: not_required, reason: 描画差の再現}
+  history:
+  - {from: identified, to: specified, version: resave-1, reason: PowerPoint再保存で再現}
+  - {from: specified, to: tested, version: resave-1, reason: Rustとブラウザで確認}
+- id: CT-57
+  title: 代替PNG参照のないSVG
+  target_version: resave-1
+  status: tested
+  targets: [EC-02, EC-05]
+  fixtures: [T14]
+  resolution:
+    policy: implementation_trial
+    criterion: svgBlipのみで18が失敗。限定図形を再構築し外部参照・未知要素は拒否
+  verification:
+    lean: {required: false, status: not_required, reason: 描画互換性}
+    unit_test: {required: true, status: passed, version: resave-1, command: cargo test --locked --offline ct5, evidence: [evidence/restore/resave.md]}
+    integration_test: {required: true, status: passed, version: resave-1, command: python tests/resave_local.py ORIGINAL.pptx RESAVED.pptx, evidence: [evidence/restore/resave.md]}
+    benchmark: {required: false, status: not_required, reason: 描画差の再現}
+  history:
+  - {from: identified, to: specified, version: resave-1, reason: PowerPoint再保存で再現}
+  - {from: specified, to: tested, version: resave-1, reason: Rustとブラウザで確認}
+- id: CT-58
+  title: SmartArtの接続線が消える
+  target_version: resave-1
+  status: tested
+  targets: [EC-02, EC-05]
+  fixtures: [T14]
+  resolution:
+    policy: implementation_trial
+    criterion: EMUのパスで線幅も縮小される。25・26の線幅を変換後も維持
+  verification:
+    lean: {required: false, status: not_required, reason: 描画互換性}
+    unit_test: {required: true, status: passed, version: resave-1, command: cargo test --locked --offline ct5, evidence: [evidence/restore/resave.md]}
+    integration_test: {required: true, status: passed, version: resave-1, command: python tests/resave_local.py ORIGINAL.pptx RESAVED.pptx, evidence: [evidence/restore/resave.md]}
+    benchmark: {required: false, status: not_required, reason: 描画差の再現}
+  history:
+  - {from: identified, to: specified, version: resave-1, reason: PowerPoint再保存で再現}
+  - {from: specified, to: tested, version: resave-1, reason: Rustとブラウザで確認}
+- id: CT-59
+  title: SmartArtの短いラベルが分割される
+  target_version: resave-1
+  status: specified
+  targets: [EC-02, EC-05]
+  fixtures: [T14]
+  resolution:
+    policy: implementation_trial
+    criterion: 代替フォントでParentAの末尾だけ折返し。短い単一ランを計測し枠に収める
+  verification:
+    lean: {required: false, status: not_required, reason: 描画互換性}
+    unit_test: {required: true, status: pending, evidence: []}
+    integration_test: {required: true, status: passed, version: resave-1, command: python tests/resave_local.py ORIGINAL.pptx RESAVED.pptx, evidence: [evidence/restore/resave.md]}
+    benchmark: {required: false, status: not_required, reason: 描画差の再現}
+  history:
+  - {from: identified, to: specified, version: resave-1, reason: PowerPoint再保存で再現}
