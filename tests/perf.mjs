@@ -106,6 +106,10 @@ for (const deck of inputs) {
     const {calls} = trace.finish();
     assert.equal(profiled.hash, b.hash, "Profiling changed the response or media");
     for (const name of deck.required) assert.ok(calls[name] > 0, "Missing stage " + name);
+    // These fixed decks reuse one layout, master and theme. Guard the work
+    // itself even when a noisy timing sample would hide repeated parsing.
+    assert.ok(calls.xml_parse <= deck.maxXmlParses,
+        deck.name + ": XML parses " + calls.xml_parse + " exceed " + deck.maxXmlParses);
     const rows = [], stages = [];
     // AB, BA, AB, BA. Warm all three modules, discard those samples.
     for (let i = -6; i < 32; ++i) {
