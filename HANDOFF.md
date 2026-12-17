@@ -1,3 +1,11 @@
+# Miruplex ｜ 図形と背景のグラデーション
+
+基点 dad9c58。CT-70〜72 は tested。[試験手順・画像・制約](evidence/compat/gradients.md)。
+Rust の塗り解析と SVG 出力、ブラウザの内部参照検査、合成資料による回帰試験、台帳を更新。
+次は PowerPoint の参照画像で放射状・矩形の中心と色の変化を比較する。
+
+---
+
 # Miruplex ｜ Phase 4 合成資料検証完了 ｜ run09
 
 基点 955a3e692cdacbd9c73932fbeea1986aa67f18ef。グラフのタイトル・凡例・値、SmartArtの参照検証・展開図と矢印、画像復号の待機処理を更新。CT-40・41はtested。T04の個別要素版とT12を実行。[範囲と残課題](PHASE4.md)と[検査ログ](evidence/phase4-final.txt)。合意により合成資料を使用。PowerPointとの画像比較は未実施。次の開発段階はPhase 4.5の3D棒と円。今回は未着手。

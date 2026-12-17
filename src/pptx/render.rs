@@ -3,6 +3,7 @@ use roxmltree::Node;
 use std::fmt::Write;
 mod charts;
 mod geometry;
+mod gradient;
 mod math;
 mod metafile;
 mod typography;
@@ -72,6 +73,7 @@ enum Item {
 #[derive(Default)]
 struct Scene {
     items: Vec<Item>,
+    paints: gradient::Paints,
     colors: BTreeMap<String, String>,
     approximate: bool,
     runs: BTreeMap<usize, String>,
@@ -85,7 +87,7 @@ fn hex(v: &str) -> Option<String> {
 }
 impl Scene {
     fn push(&mut self, i: Item) -> Result<()> {
-        if self.items.len() >= 50000 {
+        if self.items.len() + self.paints.nodes >= 50000 {
             return Err(LIMIT);
         }
         self.items.push(i);
@@ -115,6 +117,9 @@ impl Scene {
     }
     fn svg(self, w: f64, h: f64) -> Result<String> {
         let mut s = format!("<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 {w} {h}\">");
+        if !self.paints.defs.is_empty() {
+            write!(s, "<defs>{}</defs>", self.paints.defs).map_err(|_| LIMIT)?;
+        }
         for (index, i) in self.items.into_iter().enumerate() {
             match i {
             Item::Rect(Box2(x,y,w,h),c,l,r)=>write!(s,"<rect x='{x}' y='{y}' width='{w}' height='{h}' rx='{r}' fill='{c}' stroke='{l}'/>"),
@@ -548,6 +553,7 @@ struct Renderer<'a> {
     pkg: &'a mut Package,
     media: &'a mut Vec<String>,
     scene: Scene,
+    styles: Vec<N<'a>>,
 }
 impl Renderer<'_> {
     fn tree(
@@ -755,7 +761,20 @@ impl Renderer<'_> {
                 let fill = if child(prop, "noFill").is_some() {
                     "none".into()
                 } else {
-                    self.scene.color(prop, &self.scene.color(style, "none"))
+                    let reference = child(style, "fillRef");
+                    let inherited = reference
+                        .and_then(|v| attr(v, "idx").parse::<usize>().ok())
+                        .and_then(|i| i.checked_sub(1))
+                        .and_then(|i| self.styles.get(i))
+                        .copied()
+                        .filter(|v| {
+                            v.has_tag_name("gradFill") && child(prop, "solidFill").is_none()
+                        });
+                    if let Some(g) = child(prop, "gradFill").or(inherited) {
+                        self.scene.gradient(g, reference, b, rot)?
+                    } else {
+                        self.scene.color(prop, &self.scene.color(style, "none"))
+                    }
                 };
                 let line = child(prop, "ln")
                     .map(|l| self.scene.color(l, "none"))
@@ -877,20 +896,24 @@ pub(super) fn slide(
 ) -> Result<(String, bool)> {
     let w = width as f64 / PX;
     let h = height as f64 / PX;
-    let mut r = Renderer {
-        pkg,
-        media,
-        scene: Scene::default(),
-    };
     let xml = parts
         .iter()
-        .map(|p| p.map(|s| r.pkg.xml(s)).transpose())
+        .map(|p| p.map(|s| pkg.xml(s)).transpose())
         .collect::<Result<Vec<_>>>()?;
     let docs = xml
         .iter()
         .map(|s| s.as_deref().map(parse).transpose())
         .collect::<Result<Vec<_>>>()?;
+    let mut r = Renderer {
+        pkg,
+        media,
+        styles: vec![],
+        scene: Scene::default(),
+    };
     if let Some(theme) = &docs[2] {
+        if let Some(list) = find(theme.root_element(), "fillStyleLst") {
+            r.styles = list.children().filter(Node::is_element).collect();
+        }
         if let Some(colors) = find(theme.root_element(), "clrScheme") {
             for c in colors.children().filter(|c| c.is_element()) {
                 if let Some(node) = c.first_element_child() {
@@ -913,6 +936,26 @@ pub(super) fn slide(
         .chain(parents.iter().copied())
         .enumerate()
     {
+        if let Some(reference) = find(root, "bgRef") {
+            if let Some(g) = docs[2]
+                .as_ref()
+                .and_then(|t| find(t.root_element(), "bgFillStyleLst"))
+                .and_then(|lst| {
+                    lst.children().filter(Node::is_element).nth(
+                        attr(reference, "idx")
+                            .parse::<usize>()
+                            .ok()?
+                            .checked_sub(1001)?,
+                    )
+                })
+                .filter(|n| n.has_tag_name("gradFill"))
+            {
+                bg = r
+                    .scene
+                    .gradient(g, Some(reference), Box2(0., 0., w, h), 0.)?;
+                break;
+            }
+        }
         if let Some(p) = find(root, "bgPr") {
             if let Some(img) = find(p, "blip") {
                 let related;
@@ -936,7 +979,11 @@ pub(super) fn slide(
                 ));
                 r.media.push(path.into());
             }
-            bg = r.scene.color(p, &bg);
+            bg = if let Some(g) = child(p, "gradFill") {
+                r.scene.gradient(g, None, Box2(0., 0., w, h), 0.)?
+            } else {
+                r.scene.color(p, &bg)
+            };
             break;
         }
     }
