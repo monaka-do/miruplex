@@ -271,6 +271,7 @@ fn preview_picture(n: N<'_>) -> Option<N<'_>> {
 }
 
 struct Renderer<'a> {
+    presets: presets::Definitions,
     pkg: &'a mut Package,
     media: &'a mut Vec<String>,
     scene: Scene,
@@ -585,8 +586,15 @@ impl Renderer<'_> {
                     ))?,
                     _ => {
                         if let Some(xml) = preset {
-                            shape_text =
-                                presets::draw(&mut self.scene, xml, prop, b, fill, line, pen)?;
+                            shape_text = presets::draw(
+                                &mut self.scene,
+                                self.presets.root(xml)?,
+                                prop,
+                                b,
+                                fill,
+                                line,
+                                pen,
+                            )?;
                         } else {
                             self.scene.shape_path(prop, geom, b, fill, line)?
                         }
@@ -594,8 +602,7 @@ impl Renderer<'_> {
                 }
                 if !depth_group && matches!(geom, "ellipse" | "roundRect") && find(n, "t").is_some()
                 {
-                    let doc = parse(preset.ok_or(BAD)?)?;
-                    let def = doc.root_element();
+                    let def = self.presets.root(preset.ok_or(BAD)?)?;
                     shape_text = presets::text_rect(def, &presets::guides(def, prop, w, h)?, b)?;
                 }
                 if matches!(geom, "ellipse" | "roundRect" | "rect")
@@ -704,22 +711,19 @@ pub(super) fn slide(
     pkg: &mut Package,
     tree: N,
     refs: &Links,
-    parts: [Option<&str>; 3],
+    parts: &inherited::Parts,
     width: u32,
     height: u32,
     media: &mut Vec<String>,
 ) -> Result<(String, bool)> {
     let w = width as f64 / PX;
     let h = height as f64 / PX;
-    let xml = parts
-        .iter()
-        .map(|p| p.map(|s| pkg.xml(s)).transpose())
-        .collect::<Result<Vec<_>>>()?;
-    let docs = xml
-        .iter()
-        .map(|s| s.as_deref().map(parse).transpose())
-        .collect::<Result<Vec<_>>>()?;
+    let docs = parts
+        .docs
+        .each_ref()
+        .map(|d| d.as_ref().map(|doc| doc.borrow_dependent()));
     let mut r = Renderer {
+        presets: Default::default(),
         pkg,
         media,
         styles: vec![],
@@ -783,12 +787,10 @@ pub(super) fn slide(
         }
         if let Some(p) = find(root, "bgPr") {
             if let Some(img) = find(p, "blip") {
-                let related;
                 let source = if level == 0 {
                     refs
                 } else {
-                    related = links(r.pkg, parts[level - 1].ok_or(BROKEN)?, true)?;
-                    &related
+                    parts.refs[level - 1].as_deref().ok_or(BROKEN)?
                 };
                 let path = rel(source, img, "embed", "image")?;
                 let opacity = find(img, "alphaModFix")
@@ -818,10 +820,10 @@ pub(super) fn slide(
         r.scene.push(image)?;
     }
     for i in [1, 0] {
-        if let (Some(d), Some(path)) = (&docs[i], parts[i]) {
+        if let Some(d) = docs[i] {
             if let Some(t) = find(d.root_element(), "spTree") {
-                let links = links(r.pkg, path, true)?;
-                r.tree(t, &links, &[], true, 0)?;
+                let links = parts.refs[i].as_deref().ok_or(BROKEN)?;
+                r.tree(t, links, &[], true, 0)?;
             }
         }
     }

@@ -1,3 +1,4 @@
+mod inherited;
 mod render;
 use crate::error::PreviewError;
 use crate::package::{parse, resolve, Package, Result, BROKEN, LIMIT};
@@ -95,13 +96,8 @@ fn related(pkg: &Package, links: &Links, kind: &str) -> Result<Option<String>> {
     Ok(Some(path.clone()))
 }
 
-fn next_part(pkg: &mut Package, source: Option<&str>, kind: &str) -> Result<Option<String>> {
-    let Some(path) = source else { return Ok(None) };
-    let refs = links(pkg, path, true)?;
-    related(pkg, &refs, kind)
-}
-
 pub struct Deck {
+    inherited: inherited::Cache,
     pkg: Package,
     paths: Vec<String>,
     media: Vec<String>,
@@ -218,6 +214,7 @@ impl Deck {
             pkg,
             paths,
             media: Vec::new(),
+            inherited: inherited::Cache::default(),
             width,
             height,
         })
@@ -284,20 +281,18 @@ impl Deck {
                 }
             }
         }
-        let layout = related(&self.pkg, &refs, "slideLayout")?;
-        let master = next_part(&mut self.pkg, layout.as_deref(), "slideMaster")?;
-        let theme = next_part(&mut self.pkg, master.as_deref(), "theme")?;
+        let parts = self.inherited.load(&mut self.pkg, &refs)?;
         let (svg, warning) = render::slide(
             &mut self.pkg,
             tree,
             &refs,
-            [layout.as_deref(), master.as_deref(), theme.as_deref()],
+            &parts,
             self.width,
             self.height,
             &mut self.media,
         )?;
         Ok(
-            json!({"svg":svg,"warning":warning,"media":self.media.len(),"index":index,"path":path,"layout":layout,"master":master,"theme":theme,"elements":elements,
+            json!({"svg":svg,"warning":warning,"media":self.media.len(),"index":index,"path":path,"layout":parts.layout,"master":parts.master,"theme":parts.theme,"elements":elements,
             "relationships":refs.len(),"expanded":self.pkg.read_bytes}),
         )
     }

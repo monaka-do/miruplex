@@ -57,8 +57,8 @@ def fixtures(out):
     (out/"charts.pptx").write_bytes(charts())
     required = ["zip_read", "xml_parse", "shape_tree", "svg_write", "json_encode"]
     cases = [
-        dict(name="mixed", slides=phase41.scenes, required=required + ["text"]),
-        dict(name="charts", slides=["line32", "columns3d"],
+        dict(name="mixed", slides=phase41.scenes, maxXmlParses=17, required=required + ["text"]),
+        dict(name="charts", slides=["line32", "columns3d"], maxXmlParses=15,
              required=required + ["chart_parse", "chart_layout", "chart_draw"]),
     ]
     (out/"cases.json").write_text(json.dumps(cases))

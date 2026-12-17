@@ -2,6 +2,29 @@
 // adjustments with signed integer constants, never supply its own formulas.
 use super::*;
 use std::collections::BTreeMap;
+
+// A small FIFO per slide. Only the built-in XML is shared. Guides depend on
+// the shape's dimensions and adjustments and must be evaluated on every draw.
+#[derive(Default)]
+pub(super) struct Definitions(Vec<roxmltree::Document<'static>>);
+
+impl Definitions {
+    pub(super) fn root(&mut self, xml: &'static str) -> Result<N<'_>> {
+        if let Some(i) = self
+            .0
+            .iter()
+            .position(|doc| std::ptr::eq(doc.input_text(), xml))
+        {
+            return Ok(self.0[i].root_element());
+        }
+        if self.0.len() == 4 {
+            self.0.remove(0);
+        }
+        self.0.push(parse(xml)?);
+        Ok(self.0.last().unwrap().root_element())
+    }
+}
+
 type Guides<'a> = BTreeMap<&'a str, f64>;
 const DEG: f64 = 60000.;
 fn value(vars: &Guides, key: &str) -> Result<f64> {
@@ -172,15 +195,13 @@ fn path(p: N, vars: &Guides, Box2(x, y, w, h): Box2) -> Result<String> {
 }
 pub(super) fn draw(
     scene: &mut Scene,
-    xml: &str,
+    def: N,
     prop: N,
     b: Box2,
     fill: String,
     line: String,
     pen: f64,
 ) -> Result<Box2> {
-    let doc = parse(xml)?;
-    let def = doc.root_element();
     let Box2(_, _, w, h) = b;
     let vars = guides(def, prop, w, h)?;
     {
@@ -245,12 +266,36 @@ pub(super) fn text_rect(def: N, vars: &Guides, Box2(x, y, _, _): Box2) -> Result
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn preset_cache_shares_only_definitions() {
+        let mut defs = Definitions::default();
+        let xml = preset_data::definition("roundRect").unwrap();
+        let adjusted = parse(
+            "<spPr><prstGeom><avLst><gd name='adj' fmla='val 35000'/></avLst></prstGeom></spPr>",
+        )
+        .unwrap();
+        let plain = parse("<spPr/>").unwrap();
+        let a = guides(defs.root(xml).unwrap(), adjusted.root_element(), 100., 50.).unwrap();
+        assert_eq!(a["adj"], 35000.);
+        let b = guides(defs.root(xml).unwrap(), plain.root_element(), 200., 100.).unwrap();
+        assert_ne!(b["adj"], 35000.);
+        assert_eq!(b["w"], 200.);
+        assert_eq!(defs.0.len(), 1);
+        for name in ["ellipse", "cube", "donut", "downArrow"] {
+            defs.root(preset_data::definition(name).unwrap()).unwrap();
+        }
+        assert_eq!(defs.0.len(), 4);
+        assert_eq!(defs.root(xml).unwrap().document().input_text(), xml);
+    }
+
     fn sample(name: &str, props: &str) -> (Scene, Box2) {
         let doc = parse(props).unwrap();
         let mut scene = Scene::default();
         let b = draw(
             &mut scene,
-            preset_data::definition(name).unwrap(),
+            Definitions::default()
+                .root(preset_data::definition(name).unwrap())
+                .unwrap(),
             doc.root_element(),
             Box2(0., 0., 200., 100.),
             "#4477aa".into(),
