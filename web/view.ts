@@ -2,7 +2,7 @@ import {layoutText,prepareFonts} from "./typography.js";
 import {planImages,prepare,requiredEdge} from "./images.js";
 import {ledger, sum} from "./budget.js";
 const tags = new Set("svg rect ellipse text image line path g".split(" "));
-const numbers = new Set("x y x1 x2 y1 y2 width height cx cy rx ry stroke-width font-size font-weight".split(" "));
+const numbers = new Set("opacity x y x1 x2 y1 y2 width height cx cy rx ry stroke-width font-size font-weight".split(" "));
 function check(name:string, value:string) {
   if (numbers.has(name)) return /^-?\d+(\.\d+)?$/.test(value) && Number.isFinite(Number(value));
   switch (name) {
@@ -10,7 +10,7 @@ function check(name:string, value:string) {
     case "xmlns": return value === "http://www.w3.org/2000/svg";
     case "fill": case "stroke": return /^(none|#[a-fA-F0-9]{6})$/.test(value);
     case "viewBox": return /^0 0 [0-9.]+ [0-9.]+$/.test(value);
-    case "d": return /^[MLAZ0-9. -]+$/.test(value);
+    case "d": return /^[MLAZCQ0-9. -]+$/.test(value);
     case "transform": return /^(?:(?:rotate|translate|scale)\([0-9. -]+\) *)+$/.test(value);
     case "data-image": return /^\d+$/.test(value);
     case "preserveAspectRatio": return value === "none";
@@ -28,6 +28,27 @@ function imageInfo(data:ArrayBuffer) {
   }
   if (b.length>=24 && [137,80,78,71,13,10,26,10,0,0,0,13,73,72,68,82].every((n,i)=>b[i]===n))
     return checked("image/png",v.getUint32(16),v.getUint32(20));
+  // A single-frame GIF is static. Reject animations and oversized subframes
+  // before handing bytes to the browser decoder.
+  if (b.length>=13 && b[0]===71 && b[1]===73 && b[2]===70) {
+    const w=v.getUint16(6,true), h=v.getUint16(8,true);
+    const palette=(flags:number)=>flags&128 ? 6<<(flags&7) : 0;
+    let i=13+palette(b[10]), frame=false;
+    while(i<b.length){
+      const marker=b[i++];
+      if(marker===59 && frame && i===b.length)return checked("image/gif",w,h);
+      if(marker===33)i++;
+      else if(marker===44 && !frame && i+9<b.length){
+        if(v.getUint16(i,true)+v.getUint16(i+4,true)>w ||
+           v.getUint16(i+2,true)+v.getUint16(i+6,true)>h)throw Error("InvalidImage");
+        frame=true;
+        i+=10+palette(b[i+8]);
+      }else throw Error("InvalidImage");
+      while(i<b.length && b[i])i+=1+b[i];
+      i++;
+    }
+    throw Error("InvalidImage");
+  }
   if (b[0]===255 && b[1]===216) {
     let pos=2;
     while (b[pos]===255) {

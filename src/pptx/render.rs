@@ -2,6 +2,7 @@ use super::*;
 use roxmltree::Node;
 use std::fmt::Write;
 mod charts;
+mod geometry;
 mod math;
 mod typography;
 
@@ -59,8 +60,9 @@ enum Item {
     Oval(Box2, String, String),
     Line(f64, f64, f64, f64, String),
     Label(f64, f64, f64, String, String, bool),
-    Image(Box2, usize),
+    Image(Box2, usize, f64),
     Path(String, String),
+    Drawing(String, String, String),
     Group(String),
     End,
 }
@@ -113,7 +115,8 @@ impl Scene {
             Item::Oval(Box2(x,y,w,h),c,l)=>write!(s,"<ellipse cx='{}' cy='{}' rx='{}' ry='{}' fill='{c}' stroke='{l}'/>",x+w/2.,y+h/2.,w/2.,h/2.),
             Item::Line(x,y,u,v,c)=>write!(s,"<line x1='{x}' y1='{y}' x2='{u}' y2='{v}' stroke='{c}' stroke-width='2'/>"),
             Item::Label(x,y,z,c,t,b)=>write!(s,"<text x='{x}' y='{y}' font-size='{z}' font-weight='{}' fill='{c}'{}>{}</text>",if b{700}else{400},self.runs.get(&index).map(String::as_str).unwrap_or(""),t.replace('&',"&amp;").replace('<',"&lt;").replace('>',"&gt;")),
-            Item::Image(Box2(x,y,w,h),id)=>write!(s,"<image x='{x}' y='{y}' width='{w}' height='{h}' preserveAspectRatio='none' data-image='{id}'/>"),
+            Item::Image(Box2(x,y,w,h),id,opacity)=>write!(s,"<image opacity='{opacity}' x='{x}' y='{y}' width='{w}' height='{h}' preserveAspectRatio='none' data-image='{id}'/>"),
+            Item::Drawing(d,fill,stroke)=>write!(s,"<path d='{d}' fill='{fill}' stroke='{stroke}'/>"),
             Item::Path(d,c)=>write!(s,"<path d='{d}' fill='{c}'/>"),
             Item::Group(t)=>write!(s,"<g transform='{t}'>"),
             Item::End=>write!(s,"</g>")
@@ -368,6 +371,10 @@ impl Scene {
         if total <= 0. || full <= 0. {
             return Err(BROKEN);
         }
+        if widths.len().saturating_mul(rows.len()) > 50000 {
+            return Err(LIMIT);
+        }
+        let mut covered = vec![vec![false; widths.len()]; rows.len()];
         let mut top = y;
         for (i, row) in rows.iter().enumerate() {
             let mut left = x;
@@ -377,14 +384,41 @@ impl Scene {
                 return Err(BROKEN);
             }
             for (j, cell) in cells.into_iter().enumerate() {
-                if ["gridSpan", "rowSpan", "vMerge", "hMerge"]
-                    .iter()
-                    .any(|k| cell.has_attribute(*k))
-                {
-                    return Err(BAD);
-                }
                 let cw = w * widths[j] / total;
-                let b = Box2(left, top, cw, rh);
+                let merged = ["vMerge", "hMerge"]
+                    .iter()
+                    .any(|key| matches!(attr(cell, key), "1" | "true"));
+                if merged != covered[i][j] {
+                    return Err(BROKEN);
+                }
+                if merged {
+                    left += cw;
+                    continue;
+                }
+                let span = |key: &str, max: usize| {
+                    cell.attribute(key)
+                        .unwrap_or("1")
+                        .parse::<usize>()
+                        .ok()
+                        .filter(|v| *v > 0 && *v <= max)
+                        .ok_or(BROKEN)
+                };
+                let cols = span("gridSpan", widths.len() - j)?;
+                let rows = span("rowSpan", heights.len() - i)?;
+                for row in &mut covered[i..i + rows] {
+                    for slot in &mut row[j..j + cols] {
+                        if *slot {
+                            return Err(BROKEN);
+                        }
+                        *slot = true;
+                    }
+                }
+                let b = Box2(
+                    left,
+                    top,
+                    w * widths[j..j + cols].iter().sum::<f64>() / total,
+                    h * heights[i..i + rows].iter().sum::<f64>() / full,
+                );
                 let fill = self.color(
                     child(cell, "tcPr").unwrap_or(cell),
                     if i == 0 { "#dbe7fa" } else { "#ffffff" },
@@ -524,6 +558,21 @@ impl Renderer<'_> {
                     y + h / 2.
                 )))?
             }
+            let flip = |key| {
+                if matches!(attr(transform, key), "1" | "true") {
+                    -1
+                } else {
+                    1
+                }
+            };
+            let (fx, fy) = (flip("flipH"), flip("flipV"));
+            if fx < 0 || fy < 0 {
+                let (cx, cy) = (x + w / 2., y + h / 2.);
+                self.scene.push(Item::Group(format!(
+                    "translate({cx} {cy}) scale({fx} {fy}) translate({} {})",
+                    -cx, -cy
+                )))?;
+            }
             if tag == "pic" || child(prop, "blipFill").is_some() {
                 let img = find(n, "blip").ok_or(BROKEN)?;
                 let path = rel(refs, img, "embed", "image")?;
@@ -536,7 +585,7 @@ impl Renderer<'_> {
                     self.media.push(path.into());
                     self.media.len() - 1
                 };
-                self.scene.push(Item::Image(b, id))?;
+                self.scene.push(Item::Image(b, id, 1.))?;
             } else if tag == "graphicFrame" {
                 if let Some(t) = find(n, "tbl") {
                     self.scene.table(t, b)?
@@ -593,9 +642,11 @@ impl Renderer<'_> {
                 let geom = child(prop, "prstGeom")
                     .map(|g| attr(g, "prst"))
                     .unwrap_or("rect");
-                if child(prop, "custGeom").is_some() {
-                    return Err(BAD);
-                }
+                let geom = if child(prop, "custGeom").is_some() {
+                    "custom"
+                } else {
+                    geom
+                };
                 match geom {
                     "ellipse" => self.scene.push(Item::Oval(b, fill, line))?,
                     "line" | "straightConnector1" => self.scene.push(Item::Line(
@@ -613,10 +664,15 @@ impl Renderer<'_> {
                         b,
                         fill,
                         line,
-                        if geom == "rect" { 0. } else { w.min(h) / 6. },
+                        if geom == "rect" {
+                            0.
+                        } else {
+                            w.min(h) * geometry::adjustment(prop, "adj", 1. / 6.).min(0.5)
+                        },
                     ))?,
                     "rightArrow" | "chevron" => {
                         let d = (w / 3.).min(h / 2.);
+                        let inset = (1. - geometry::adjustment(prop, "adj1", 0.5)) * 0.5 * h;
                         let path = if geom == "chevron" {
                             format!(
                                 "M {x} {y} L {} {y} L {} {} L {} {} L {x} {} L {} {} Z",
@@ -632,17 +688,17 @@ impl Renderer<'_> {
                         } else {
                             format!(
                                 "M {x} {} L {} {} L {} {y} L {} {} L {} {} L {} {} L {x} {} Z",
-                                y + h * 0.25,
+                                y + inset,
                                 x + w - d,
-                                y + h * 0.25,
+                                y + inset,
                                 x + w - d,
                                 x + w,
                                 y + h / 2.,
                                 x + w - d,
                                 y + h,
                                 x + w - d,
-                                y + h * 0.75,
-                                y + h * 0.75
+                                y + h - inset,
+                                y + h - inset
                             )
                         };
                         self.scene.push(Item::Path(path, fill))?
@@ -657,8 +713,11 @@ impl Renderer<'_> {
                         ),
                         fill,
                     ))?,
-                    _ => return Err(BAD),
+                    _ => self.scene.shape_path(prop, geom, b, fill, line)?,
                 }
+            }
+            if fx < 0 || fy < 0 {
+                self.scene.push(Item::End)?;
             }
             if let Some(body) = child(n, "txBody") {
                 self.scene.text(body, b, 24., parents)?
@@ -713,10 +772,28 @@ pub(super) fn slide(
         .map(|d| d.root_element())
         .collect();
     let mut bg = "#ffffff".to_string();
-    for root in std::iter::once(tree.document().root_element()).chain(parents.iter().copied()) {
+    let mut background = None;
+    for (level, root) in std::iter::once(tree.document().root_element())
+        .chain(parents.iter().copied())
+        .enumerate()
+    {
         if let Some(p) = find(root, "bgPr") {
-            if find(p, "blip").is_some() {
-                return Err(BAD);
+            if let Some(img) = find(p, "blip") {
+                let related;
+                let source = if level == 0 {
+                    refs
+                } else {
+                    related = links(r.pkg, parts[level - 1].ok_or(BROKEN)?, true)?;
+                    &related
+                };
+                let path = rel(source, img, "embed", "image")?;
+                let opacity = find(img, "alphaModFix")
+                    .and_then(|a| attr(a, "amt").parse::<u32>().ok())
+                    .unwrap_or(100000)
+                    .min(100000) as f64
+                    / 100000.;
+                background = Some(Item::Image(Box2(0., 0., w, h), r.media.len(), opacity));
+                r.media.push(path.into());
             }
             bg = r.scene.color(p, &bg);
             break;
@@ -724,6 +801,9 @@ pub(super) fn slide(
     }
     r.scene
         .push(Item::Rect(Box2(0., 0., w, h), bg, "none".into(), 0.))?;
+    if let Some(image) = background {
+        r.scene.push(image)?;
+    }
     for i in [1, 0] {
         if let (Some(d), Some(path)) = (&docs[i], parts[i]) {
             if let Some(t) = find(d.root_element(), "spTree") {
