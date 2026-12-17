@@ -55,7 +55,7 @@ export function mount(root:ParentNode) {
           throw Error("InvalidImage");
         }
         if (!valid()) return;
-        const warnings=[d.warning?"グラフは簡易表示":"",host.dataset.reduced?"画像を縮小表示":""];
+        const warnings=[host.querySelector('image[data-raster="true"]')?"SVG画像は代替画像を表示":d.warning?"一部の要素を簡易表示":"",host.dataset.reduced?"画像を縮小表示":""];
         get("status").textContent=warnings.filter(Boolean).join(" ・ ") || "プレビュー";
         get("status").classList.remove("error");
         get("detail").textContent=[d.path,"図形など "+d.elements+" 件　参照 "+d.relationships+" 件",

@@ -12,8 +12,11 @@ OUT = ROOT / "target/pages"
 OUT.mkdir(parents=True, exist_ok=True)
 for name in ("index.html", "demo.css", "demo.js", "_headers", "_redirects"):
     copyfile(ROOT / "demo" / name, OUT / name)
+fonts = {name + suffix for name in ("stix-two-math", "noto-emoji") for suffix in (".woff2", "-LICENSE.txt")}
+for name in fonts:
+    copyfile(ROOT / "dist" / name, OUT / name)
 for name in ("budget.js", "engine.js", "images.js", "main.js", "probe.worker.js",
-             "view.js", "miruplex.wasm"):
+             "view.js", "typography.js", "miruplex.wasm"):
     copyfile(ROOT / "dist" / name, OUT / name)
 with Image.open(ROOT / "dist/miruplex-full.png") as logo:
     logo.thumbnail((480, 160), Image.Resampling.LANCZOS)
@@ -87,8 +90,8 @@ for i, temp in enumerate([3,4,6,9,12,14]):
 label(58,481,"デモ用の架空のデータです",14,"B1D7ED")
 label(821,481,"03   /   03",14,"FFFFFF")
 deck.save(OUT / "alps.pptx")
-expected = {"index.html","demo.css","demo.js","_headers","_redirects","budget.js",
-            "engine.js","images.js","main.js","probe.worker.js","view.js",
+expected = fonts | {"index.html","demo.css","demo.js","_headers","_redirects","budget.js",
+            "engine.js","images.js","main.js","probe.worker.js","view.js","typography.js",
             "miruplex.wasm","miruplex-full.png","alps.pptx"}
 if {f.name for f in OUT.iterdir()} != expected or any(
     f.is_symlink() or not f.is_file() for f in OUT.iterdir()

@@ -1455,3 +1455,136 @@ cases:
   history:
   - {from: identified, to: specified, version: '0.8-run15', reason: 直接表示の試作は不採用。メモリと速度を同時に比較して判断する}
   - {from: specified, to: tested, version: '0.8-run15', reason: 縮小と圧縮PNGを維持する経路を試験。Chromiumの有限比較で画面一致、RSSの増加なし。長時間・他端末は未確認}
+- id: CT-46
+  title: 取消済みの縮小画像をPNG化するため次の表示が待たされる
+  status: tested
+  target_version: '21e7118'
+  targets: [CANCEL-01, JOB-02]
+  fixtures: [T02, T08]
+  resolution:
+    policy: implementation_trial
+    criterion: 復号中の取消でPNG化0回、Bitmap解放1回、旧表示の公開とURL残存なし。終了まで予約を保持
+  verification:
+    lean: {required: false, status: not_required, reason: ジョブ遷移は変更せずブラウザAPIの呼出回数を検査}
+    unit_test: {required: true, status: passed, version: '21e7118', command: python tools/verify.py all, evidence: [evidence/phase52/ct46-ci.txt]}
+    integration_test: {required: true, status: passed, version: '21e7118', command: python tools/verify.py all, evidence: [evidence/phase52/ct46-ci.txt]}
+    benchmark: {required: false, status: not_required, reason: 本件は不要な変換の有無が基準。取消遅延の測定はCT-22で継続}
+  history:
+  - {from: identified, to: specified, version: '0.8-run16', reason: 模擬復号で旧版の変換1回を再現。新版0回、実ブラウザは未確認}
+  - {from: specified, to: tested, version: '21e7118', reason: Chromiumで縮小中の取消を実行。PNG化なし、Bitmap解放、旧画面公開なし、残存URLなしを確認}
+- id: CT-47
+  title: 縮小JPEG復号で細線のコントラストが変わる
+  status: identified
+  target_version: '0.8-run17'
+  targets: [IN-05, MEM-INV-009]
+  fixtures: [T04, T05]
+  resolution:
+    policy: implementation_trial
+    criterion: 罫線を含む入力を原寸経路に戻すか、先に合意した画質基準で線の保持を検証する
+  verification:
+    lean: {required: false, status: not_required, reason: 色差と視認性の実験で抽象状態機械の対象外}
+    unit_test: {required: true, status: pending, evidence: []}
+    integration_test: {required: true, status: blocked, blocker: 本体未統合かつChromiumなし, evidence: []}
+    benchmark: {required: true, status: pending, evidence: []}
+  history:
+  - {from: identified, to: identified, version: '0.8-run17', reason: experiments/phase53/bench.py で再現。evidence/phase53/results.txt は試作の反例で製品合格証跡ではない}
+- id: CT-48
+  title: 縮小後の隣接差による判定が縞の消失を見逃す
+  status: identified
+  target_version: '0.8-run17'
+  targets: [IN-05, MEM-INV-009]
+  fixtures: [T04, T05]
+  resolution:
+    policy: implementation_trial
+    criterion: 縮小後の隣接差だけで有効化せず、位相反転縞を含む資料で誤採用がないことを確認する
+  verification:
+    lean: {required: false, status: not_required, reason: 色差と視認性の実験で抽象状態機械の対象外}
+    unit_test: {required: true, status: pending, evidence: []}
+    integration_test: {required: true, status: blocked, blocker: 本体未統合かつChromiumなし, evidence: []}
+    benchmark: {required: true, status: pending, evidence: []}
+  history:
+  - {from: identified, to: identified, version: '0.8-run17', reason: experiments/phase53/bench.py で再現。evidence/phase53/results.txt は試作の反例で製品合格証跡ではない}
+- id: CT-49
+  title: Bitmap直接表示で同じ復号方式のPNG経路と画素が一致しない
+  status: identified
+  target_version: '70921f5'
+  targets: [IN-02, IN-03, IN-05]
+  fixtures: [T02, T05]
+  resolution:
+    policy: implementation_trial
+    criterion: 同一復号方式のPNGとBitmapを比較し、各初周のスライド画素が一致すること。採用判断は別途行う
+  verification:
+    lean: {required: false, status: not_required, reason: ブラウザのラスタライズは抽象モデル外}
+    unit_test: {required: true, status: pending, evidence: []}
+    integration_test: {required: true, status: failed, version: '70921f5', command: python experiments/turbo/browser.py, evidence: [evidence/turbo/first-browser.txt]}
+    benchmark: {required: true, status: pending, evidence: [evidence/turbo/first-browser.txt]}
+  history:
+  - {from: identified, to: identified, version: '70921f5', reason: 全6条件の測定が完了したが3復号方式すべてで画素差を確認。CSS拡縮からSVGでの配置に変更して再検査する}
+- id: CT-50
+  title: 混在書式での測定幅と表示幅の差
+  target_version: 'alpha-restore-1'
+  status: tested
+  targets: [EC-02, EC-05]
+  fixtures: [T14]
+  resolution:
+    policy: implementation_trial
+    criterion: 混在ランの配置差1px未満、輪郭幅と蛍光色を保持
+  verification:
+    lean: {required: false, status: not_required, reason: ブラウザ依存の描画品質}
+    unit_test: {required: true, status: passed, version: 'alpha-restore-1', command: cargo test --locked, evidence: [evidence/restore/README.md]}
+    integration_test: {required: true, status: passed, version: 'alpha-restore-1', command: python tools/verify.py typography_browser, evidence: [evidence/restore/README.md, evidence/restore/restore.png]}
+    benchmark: {required: false, status: not_required, reason: 描画と失敗時の挙動を検査}
+  history:
+  - {from: identified, to: specified, version: 'alpha-restore-1', reason: 合成資料と手元の比較資料で確認}
+  - {from: specified, to: tested, version: 'alpha-restore-1', reason: RustとChromiumで合成例を確認。他環境は未検証}
+- id: CT-51
+  title: 数式の消失と数式用フォント欠落
+  target_version: 'alpha-restore-1'
+  status: tested
+  targets: [EC-02, EC-05]
+  fixtures: [T14]
+  resolution:
+    policy: implementation_trial
+    criterion: 分数・根号とフォントを確認し、未知タグは前画面を保持
+  verification:
+    lean: {required: false, status: not_required, reason: ブラウザ依存の描画品質}
+    unit_test: {required: true, status: passed, version: 'alpha-restore-1', command: cargo test --locked, evidence: [evidence/restore/README.md]}
+    integration_test: {required: true, status: passed, version: 'alpha-restore-1', command: python tools/verify.py typography_browser, evidence: [evidence/restore/README.md, evidence/restore/restore.png]}
+    benchmark: {required: false, status: not_required, reason: 描画と失敗時の挙動を検査}
+  history:
+  - {from: identified, to: specified, version: 'alpha-restore-1', reason: 合成資料と手元の比較資料で確認}
+  - {from: specified, to: tested, version: 'alpha-restore-1', reason: RustとChromiumで合成例を確認。他環境は未検証}
+- id: CT-52
+  title: 対応可能な輪郭による全体失敗
+  target_version: 'alpha-restore-1'
+  status: specified
+  targets: [EC-02, EC-05]
+  fixtures: [T14]
+  resolution:
+    policy: implementation_trial
+    criterion: 数値パスの端点と実表示を確認、未知の座標式は拒否
+  verification:
+    lean: {required: false, status: not_required, reason: ブラウザ依存の描画品質}
+    unit_test: {required: true, status: passed, version: 'alpha-restore-1', command: cargo test --locked, evidence: [evidence/restore/README.md]}
+    integration_test: {required: true, status: pending, evidence: []}
+    benchmark: {required: false, status: not_required, reason: 描画と失敗時の挙動を検査}
+  history:
+  - {from: identified, to: specified, version: 'alpha-restore-1', reason: 合成資料と手元の比較資料で確認}
+
+- id: CT-53
+  title: 原図とラスタ代替の相違
+  target_version: 'alpha-restore-1'
+  status: specified
+  targets: [EC-02, EC-05]
+  fixtures: [T14]
+  resolution:
+    policy: implementation_trial
+    criterion: 代替画像であることを明示し、欠落時は失敗
+  verification:
+    lean: {required: false, status: not_required, reason: ブラウザ依存の描画品質}
+    unit_test: {required: true, status: pending, evidence: []}
+    integration_test: {required: true, status: pending, evidence: []}
+    benchmark: {required: false, status: not_required, reason: 描画と失敗時の挙動を検査}
+  history:
+  - {from: identified, to: specified, version: 'alpha-restore-1', reason: 合成資料と手元の比較資料で確認}
+

@@ -8,6 +8,8 @@
     "preview": "python -m http.server 4173 --bind 127.0.0.1 --directory dist"
   },
   "devDependencies": {
+    "@fontsource/noto-emoji": "5.3.3",
+    "@fontsource/stix-two-math": "5.3.1",
     "typescript": "5.8.3"
   }
 }

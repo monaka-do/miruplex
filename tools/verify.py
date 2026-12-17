@@ -14,14 +14,14 @@ from threading import Thread
 
 ROOT = Path(__file__).resolve().parents[1]
 PY = sys.executable
-BROWSER = ("build_browser", "pptx_browser", "screenshots", "charts_browser",
+BROWSER = ("build_browser", "pptx_browser", "typography_browser", "screenshots", "charts_browser",
            "phase4_browser", "image_batches", "solid_browser", "budget_browser", "resources_browser")
 SUITES = {
     "spec": [[PY, "tools/"+name+".py"] for name in ("check", "check_tracking", "check_phase41")],
     "rust": [["cargo", "fmt", "--check"], ["cargo", "test", "--locked"]],
     "build": [["npm", "run", "build"]],
     "demo": [[PY, "tools/demo.py"], [PY, "tests/demo_browser.py"]],
-    "node": [["npm", "test"]],
+    "node": [["npm", "test"], ["node","tests/phase52-cancel.mjs","dist"]],
 }
 
 
