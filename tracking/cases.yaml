@@ -2475,7 +2475,7 @@ cases:
 - id: CT-106
   title: ページ切替後に旧計測の完了が新しい値や操作状態に反映されるおそれ
   target_version: demo-memory-1
-  status: specified
+  status: tested
   targets: [EVENT-01]
   fixtures: [T08]
   resolution:
@@ -2483,8 +2483,9 @@ cases:
     criterion: 計測中に移動または資料を交替。新しい計測中や完了後に旧応答が成功・失敗しても値とボタンは変化しない。
   verification:
     lean: {required: false, status: not_required, reason: デモ専用のブラウザAPIと表示状態}
-    unit_test: {required: true, status: pending}
-    integration_test: {required: true, status: pending}
+    unit_test: {required: true, status: passed, version: demo-memory-1, command: python tests/demo_browser.py の check_measurement_states, evidence: [tests/demo_browser.py, demo/README.md]}
+    integration_test: {required: true, status: passed, version: demo-memory-1, command: python tools/verify.py all visual, evidence: [demo/README.md, evidence/demo/desktop.png, evidence/demo/mobile.png]}
     benchmark: {required: false, status: not_required, reason: 計測の完了順と表示先の検証}
   history:
   - {from: identified, to: specified, version: demo-memory-1, reason: 非同期計測の遅延を想定し表示要求の世代で無効化}
+  - {from: specified, to: tested, version: demo-memory-1, reason: CI 50208724496 で遅延応答と実際の Chromium 計測を確認。実機は未確認}
