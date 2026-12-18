@@ -5,6 +5,7 @@ import os
 import re
 from pathlib import Path
 from threading import Thread
+from urllib.parse import urlsplit
 from playwright.sync_api import sync_playwright, expect
 
 root = Path(__file__).resolve().parents[1]
@@ -17,12 +18,42 @@ headers = dict(line.strip().split(": ", 1)
 mib = re.compile(r"^\d+\.\d{2} MiB$")
 
 
+# CT-107: a cached pre-isolation worker has the same body but no COEP.
+# Header-only deployments need a fresh URL all the way from the HTML entry.
+def check_asset_urls():
+    html = (site / "index.html").read_text()
+    revision = re.search(r'demo\.js(\?v=[0-9a-f]{16})"', html).group(1)
+    assets = {p.name for p in site.iterdir() if p.suffix in {".js", ".wasm", ".css"}}
+    visited = set()
+
+    def visit(name):
+        if name in visited:
+            return
+        visited.add(name)
+        if name.endswith((".html", ".js")):
+            source = (site / name).read_text()
+            for url in re.findall(r"""["'](\./[^"']+)["']""", source):
+                ref = urlsplit(url).path[2:]
+                if ref in assets:
+                    assert url == "./" + ref + revision, url
+                    visit(ref)
+
+    visit("index.html")
+    assert visited == assets | {"index.html"}, visited
+    return revision
+
+
+revision = check_asset_urls()
+
+
 class Handler(SimpleHTTPRequestHandler):
     def log_message(self, *args):
         pass
 
     def end_headers(self):
         for name, value in headers.items():
+            if self.path == "/probe.worker.js" and name == "Cross-Origin-Embedder-Policy":
+                continue
             self.send_header(name, value)
         super().end_headers()
 
@@ -68,6 +99,15 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(Handler, directory=str(site))
     Thread(target=server.serve_forever, daemon=True).start()
     url = f"http://127.0.0.1:{server.server_port}/"
     browser = pw.chromium.launch(executable_path=os.getenv("CHROME_BIN"))
+    # Recreate the old URL on an isolated page and check that its worker fails.
+    stale = browser.new_page()
+    old_engine = (site / "engine.js").read_text().replace("probe.worker.js"+revision, "probe.worker.js")
+    stale.route("**/engine.js"+revision, lambda route: route.fulfill(
+        content_type="application/javascript", body=old_engine))
+    stale.goto(url)
+    expect(stale.locator("output")).to_contain_text("EngineStopped")
+    stale.close()
+
     for width, height, name in [(1440, 960, "desktop"), (390, 844, "mobile")]:
         page = browser.new_page(viewport={"width":width,"height":height})
         errors, requests = [], []
@@ -82,6 +122,7 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(Handler, directory=str(site))
         slide = page.locator("#slide")
         expect(slide).to_have_attribute("data-page", "1")
         expect(slide).to_contain_text("北アルプスの朝")
+        assert ("GET", url+"probe.worker.js"+revision) in requests, requests
         expect(page.locator("#elapsed")).to_contain_text("ms")
         for field in ("memory", "wasm", "images"):
             expect(page.locator("#"+field)).to_have_text(mib)
@@ -105,7 +146,7 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(Handler, directory=str(site))
         page.keyboard.press("ArrowRight")
         expect(slide).to_have_attribute("data-page","3")
         page.locator("#full").click()
-        page.wait_for_function("document.fullscreenElement || document.querySelector('.expanded')")
+        page.locator("#panel:fullscreen, #panel.expanded").wait_for()
         page.locator("#full").click()
         assert all(m=="GET" and u.startswith(url) for m,u in requests),requests
         requests.clear()
@@ -116,7 +157,7 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(Handler, directory=str(site))
             window.dispatchEvent(new DragEvent('drop',{dataTransfer:t}));}""")
         expect(page.locator("#notice")).to_contain_text(".pptx")
         # Opening another document starts a fresh worker; only static engine GETs are expected.
-        assert all(m=="GET" and u in {url+n for n in ("probe.worker.js","budget.js","miruplex.wasm")} for m,u in requests),requests
+        assert all(m=="GET" and u in {url+n+revision for n in ("probe.worker.js","budget.js","miruplex.wasm")} for m,u in requests),requests
         if name == "desktop":
             requests.clear()
             check_measurement_states(page)

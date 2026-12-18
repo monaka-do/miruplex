@@ -2489,3 +2489,20 @@ cases:
   history:
   - {from: identified, to: specified, version: demo-memory-1, reason: 非同期計測の遅延を想定し表示要求の世代で無効化}
   - {from: specified, to: tested, version: demo-memory-1, reason: CI 50208724496 で遅延応答と実際の Chromium 計測を確認。実機は未確認}
+- id: CT-107
+  title: 分離を要求するHTMLとCOEPのない旧Worker応答が混在して起動に失敗する
+  target_version: demo-cache-1
+  status: tested
+  targets: [LC-01, EC-05]
+  fixtures: [T16]
+  resolution:
+    policy: implementation_trial
+    criterion: 版なしWorkerからCOEPを除き旧URLでEngineStoppedを再現。配信ヘッダーの変更で起動経路のURLを更新しサンプルを表示できる。
+  verification:
+    lean: {required: false, status: not_required, reason: CDNとブラウザの応答に依存}
+    unit_test: {required: true, status: passed, version: demo-cache-1, command: tests/demo_browser.py の check_asset_urls, evidence: [tests/demo_browser.py, demo/README.md]}
+    integration_test: {required: true, status: passed, version: demo-cache-1, command: python tests/demo_browser.py, evidence: [tests/demo_browser.py, demo/README.md]}
+    benchmark: {required: false, status: not_required, reason: 起動可否と配信ヘッダーの試験}
+  history:
+  - {from: identified, to: specified, version: demo-cache-1, reason: 独自ドメインとPagesの応答比較とWorkerのCOEP単独除去で再現}
+  - {from: specified, to: tested, version: demo-cache-1, reason: CI 50229834515 のデモ試験で旧Workerの失敗と版付きWorkerの表示・メモリ計測を確認}
