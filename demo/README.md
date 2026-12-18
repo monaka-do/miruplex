@@ -15,3 +15,10 @@ GitHub Actions の Miruplex CI で `python tools/verify.py all visual` を実行
 Linux Chromium 133、1440×960 と 390×844 のCSSビューポートで確認。evidence/demo の desktop.png と mobile.png は自作PPTXの1枚目。表紙、行程、架空データの3ページを移動し全画面表示後にファイルを選び直した。選び直し時の通信は同一オリジンのWorker・予算モジュール・WASMのGETのみ。Cloudflare上の挙動、実スマートフォン、Safariは別途確認が必要。表示時間はDOM反映まで、管理メモリは描画時の台帳推計で、ピークRSSではない。GitHubのmainを基にしたAlpha版であり、文字装飾と数式の検証結果は evidence/restore を参照。
 
 CT-55 で GitHub runner の WASM 取得に Bot Fight モードが発動した（[診断ログ](https://github.com/monaka-do/miruplex/actions/runs/50028521016)）。保護は維持する。CI は公開前にプロジェクトの本番ホストとドメインの紐付け、公開後に Pages API のドメイン名と active 状態を確認する。本番ホストでの不一致や403が続けば失敗する。独自ドメインへの直接アクセスは別環境で https://miruplex.kikd.dev/ の HTTPS 応答と上記3ファイルの本番ホストとの一致を確認する。API の active は実際のHTTP応答を保証しない。
+
+## メモリ計測（demo-memory-1）
+
+- スライド表示時に管理台帳を1回読み、管理メモリ推計とその内訳のうち WASM の線形メモリ確保容量と画像の推計を MiB で表示する。差分には SVG・文字配置などが含まれる。
+- 「計測する」でのみ `performance.measureUserAgentSpecificMemory()` を呼ぶ。ページと Worker を含むブラウザ側の推計で、管理値との加算や差し引きには使えない。OS の RSS、ピーク値、Rust の使用中ヒープ量は取得しない。数値は画面内だけで扱い、記録・送信しない。
+- Pages の `_headers` で COOP を same-origin、COEP を require-corp に設定する。分離されないページや API 非対応ブラウザでは「計測非対応」と表示する。通常の `python -m http.server` では分離用ヘッダーが付かない。API のある Chromium での検証は `python tools/verify.py build demo` を使う。デモ試験用サーバーは配信予定の共通ヘッダーを使う。
+- 結果を待つ間もスライドを操作できる。30秒で待機を打ち切り、失敗後は再計測できる。ページや資料が切り替わると前の結果は無効になる。ブラウザ内部の処理そのものは中断できない。

@@ -2,6 +2,7 @@
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 import os
+import re
 from pathlib import Path
 from threading import Thread
 from playwright.sync_api import sync_playwright, expect
@@ -10,7 +11,10 @@ root = Path(__file__).resolve().parents[1]
 site = root / "target/pages"
 out = root / "evidence/demo"
 out.mkdir(parents=True, exist_ok=True)
-csp = (site / "_headers").read_text().split("Content-Security-Policy: ")[1].splitlines()[0]
+headers = dict(line.strip().split(": ", 1)
+               for line in (site / "_headers").read_text().split("/miruplex.wasm")[0].splitlines()
+               if line.startswith("  "))
+mib = re.compile(r"^\d+\.\d{2} MiB$")
 
 
 class Handler(SimpleHTTPRequestHandler):
@@ -18,8 +22,46 @@ class Handler(SimpleHTTPRequestHandler):
         pass
 
     def end_headers(self):
-        self.send_header("Content-Security-Policy", csp)
+        for name, value in headers.items():
+            self.send_header(name, value)
         super().end_headers()
+
+
+def check_measurement_states(page):
+    # CT-106. Control the order of completion, including a late failure.
+    page.evaluate("""() => {
+        window.pending = [];
+        performance.measureUserAgentSpecificMemory = () => new Promise((resolve, reject) =>
+            pending.push({resolve, reject}));
+    }""")
+    measure, result = page.locator("#measure"), page.locator("#app-memory")
+    measure.click()
+    expect(measure).to_be_disabled()
+    expect(result).to_have_text("計測中…")
+    page.locator("#next").click()
+    expect(page.locator("#slide")).to_have_attribute("data-page", "2")
+    expect(result).to_have_text("未計測")
+    measure.click()
+    page.evaluate("pending[0].resolve({bytes: 1048576})")
+    expect(result).to_have_text("計測中…")
+    expect(measure).to_be_disabled()
+    page.evaluate("pending[1].resolve({bytes: 2621440})")
+    expect(result).to_have_text("2.50 MiB")
+    measure.click()
+    page.locator("#sample").click()
+    expect(page.locator("#slide")).to_have_attribute("data-page", "1")
+    measure.click()
+    page.evaluate("pending[3].resolve({bytes: 4194304})")
+    expect(result).to_have_text("4.00 MiB")
+    page.evaluate("pending[2].reject(new Error('late'))")
+    expect(result).to_have_text("4.00 MiB")
+    measure.click()
+    page.evaluate("pending[4].reject(new Error('measurement failed'))")
+    expect(result).to_have_text("計測失敗")
+    expect(measure).to_be_enabled()
+    measure.click()
+    page.evaluate("pending[5].resolve({bytes: 5242880})")
+    expect(result).to_have_text("5.00 MiB")
 
 
 with ThreadingHTTPServer(("127.0.0.1", 0), partial(Handler, directory=str(site))) as server, sync_playwright() as pw:
@@ -33,16 +75,33 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(Handler, directory=str(site))
         page.on("request", lambda r: requests.append((r.method, r.url)))
         page.on("response", lambda r: errors.append(f"{r.status} {r.url}") if r.status >= 400 else None)
         page.on("console",lambda m: errors.append(m.text[:160]) if m.type=="error" else None)
+        if name == "mobile":
+            page.add_init_script("Object.defineProperty(performance, 'measureUserAgentSpecificMemory', {value: undefined})")
         page.goto(url)
+        assert page.evaluate("crossOriginIsolated")
         slide = page.locator("#slide")
         expect(slide).to_have_attribute("data-page", "1")
         expect(slide).to_contain_text("北アルプスの朝")
         expect(page.locator("#elapsed")).to_contain_text("ms")
-        expect(page.locator("#memory")).to_contain_text("MiB")
+        for field in ("memory", "wasm", "images"):
+            expect(page.locator("#"+field)).to_have_text(mib)
+        assert float(page.locator("#wasm").inner_text().split()[0]) > 0
+        result, measure = page.locator("#app-memory"), page.locator("#measure")
+        if name == "desktop":
+            expect(result).to_have_text("未計測")
+            measure.click()
+            # Real Chromium measurement may wait until the next garbage collection.
+            expect(result).to_have_text(mib, timeout=35000)
+            assert float(result.inner_text().split()[0]) > 0
+            expect(measure).to_be_enabled()
+        else:
+            expect(result).to_have_text("計測非対応")
+            expect(measure).to_be_hidden()
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
         page.screenshot(path=out/f"{name}.png",full_page=True)
         page.locator("#next").click()
         expect(slide).to_have_attribute("data-page", "2")
+        expect(result).to_have_text("未計測" if name == "desktop" else "計測非対応")
         page.keyboard.press("ArrowRight")
         expect(slide).to_have_attribute("data-page","3")
         page.locator("#full").click()
@@ -58,6 +117,10 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(Handler, directory=str(site))
         expect(page.locator("#notice")).to_contain_text(".pptx")
         # Opening another document starts a fresh worker; only static engine GETs are expected.
         assert all(m=="GET" and u in {url+n for n in ("probe.worker.js","budget.js","miruplex.wasm")} for m,u in requests),requests
+        if name == "desktop":
+            requests.clear()
+            check_measurement_states(page)
+            assert all(m=="GET" and u.startswith(url) for m,u in requests),requests
         assert not errors,errors
         page.close()
     browser.close()
