@@ -34,7 +34,15 @@
 <nav><button id="prev" aria-label="前のスライド">←</button>
 <span><input id="page" type="number" min="1" aria-label="スライド番号"> / <b id="count"></b></span>
 <button id="next" aria-label="次のスライド">→</button></nav>
+<div class="metrics">
 <div class="numbers"><div>表示時間<strong id="elapsed">—</strong></div><div>管理メモリ推計<strong id="memory">—</strong></div></div>
+<div class="breakdown"><span>うち WASM 確保容量 <b id="wasm">—</b></span><span>画像推計 <b id="images">—</b></span></div>
+<div class="app-memory">
+<span id="app-label">アプリ全体のメモリ推計</span>
+<span id="app-memory" role="status" aria-labelledby="app-label">未計測</span>
+<button type="button" id="measure" aria-describedby="app-label" disabled>計測する</button>
+</div>
+</div>
 <div class="state"><span id="status" role="status"></span><span id="size" hidden></span></div>
 <div id="detail" hidden></div>
 </div>
@@ -44,7 +52,10 @@
 <div class="notes">
 <details id="guide"><summary>使い方と計測方法</summary>
 <p>ファイルを選択し、左右の矢印またはページ番号で移動します。矢印キーでも操作できます。<a href="./alps.pptx" download>サンプル資料を保存</a></p>
-<p>表示時間はファイルを開く処理またはページ移動の開始から、スライドが画面の構造に反映されるまでです。サンプルの取得時間は含みません。管理メモリはエンジンが追跡する使用量の推計で、ブラウザ全体の実メモリやピーク値とは異なります。</p></details>
+<p>表示時間はファイルを開く処理またはページ移動の開始から、スライドが画面の構造に反映されるまでです。サンプルの取得時間は含みません。</p>
+<p>管理メモリ推計は、描画時にエンジンが管理している容量です。WASM の確保容量、表示用の画像、SVG や文字配置の推計などを含みます。WASM の確保容量には未使用の領域も含まれます。</p>
+<p>「計測する」を押すと、対応ブラウザがこのページ全体のメモリを Worker も含めて推計します。完了まで数十秒かかることがあります。ページや資料を切り替えると結果をクリアします。</p>
+<p>ブラウザが集計する範囲や計測のタイミングによっては、アプリ全体の推計が管理メモリ推計を下回ることがあります。2つの値は合算できません。どちらも端末の実メモリ使用量やピーク値とは異なります。計測結果は外部に送信しません。</p></details>
 <details id="support"><summary>対応状況と制限</summary>
 <p>Alpha版はPPTXの閲覧専用です。文字、基本図形、表、画像、一部のグラフに対応します。数式の一部はMathMLで表示し、必要に応じて当サイトから数式・絵文字用フォントを読み込みます。未対応の図形や数式があるページは表示できない場合があります。フォントや配置は元の資料と異なる場合があります。</p>
 <p>パスワード保護、動画・音声の再生、アニメーション、編集には対応していません。外部リンクの参照先は取得しません。</p></details>
