@@ -1,0 +1,75 @@
+name: Miruplex CI notification
+
+on:
+  workflow_run:
+    workflows: ["Miruplex CI"]
+    types: [completed]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: ci-notice-${{ github.event.workflow_run.id }}-${{ github.event.workflow_run.run_attempt }}
+  cancel-in-progress: false
+
+jobs:
+  notify:
+    if: github.repository == 'monaka-do/miruplex'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      # No checkout or artifact download. Never execute code from the triggering PR.
+      - name: Post one result per run and attempt
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: python
+        run: |
+          import json, os, re, subprocess
+          from pathlib import Path
+
+          run = json.loads(Path(os.environ["GITHUB_EVENT_PATH"]).read_text())["workflow_run"]
+          repo = os.environ["GITHUB_REPOSITORY"]
+          sha, event = run["head_sha"], run["event"]
+          if not re.fullmatch("[0-9a-f]{40}", sha) or run["path"] != ".github/workflows/ci.yml":
+              raise SystemExit("Unexpected workflow or SHA")
+
+          def pages(path):
+              data = subprocess.check_output(["gh", "api", "--paginate", "--slurp",
+                                              f"repos/{repo}/{path}?per_page=100"])
+              return [item for page in json.loads(data) for item in page]
+
+          main = event in ("push", "workflow_dispatch") and run["head_branch"] == "main"
+          if event == "pull_request" and run.get("pull_requests"):
+              candidates = run["pull_requests"]
+          else:
+              candidates = pages(f"commits/{sha}/pulls")
+
+          def matches(pr):
+              if pr["base"]["ref"] != "main":
+                  return False
+              if main:
+                  return pr.get("merged_at") and pr.get("merge_commit_sha") == sha
+              return (event in ("pull_request", "workflow_dispatch") and
+                      pr["head"]["sha"] == sha and pr["head"]["ref"] == run["head_branch"])
+
+          targets = {int(pr["number"]) for pr in candidates if matches(pr)}
+          if len(targets) != 1:
+              print("No unique matching PR. Skipping notification.")
+              raise SystemExit(0)
+
+          number = targets.pop()
+          rid, attempt = int(run["id"]), int(run["run_attempt"])
+          key = f"<!-- miruplex-ci:{rid}:{attempt} -->"
+          path = f"issues/{number}/comments"
+          if any(c["user"] and c["user"]["login"] == "github-actions[bot]" and
+                 c["body"].startswith(key) for c in pages(path)):
+              print("Already notified.")
+              raise SystemExit(0)
+
+          stage = "main" if main else "PR"
+          url = f"https://github.com/{repo}/actions/runs/{rid}/attempts/{attempt}"
+          body = (f"{key}\n**Miruplex CI · {stage} · {run['conclusion']}**"
+                  f" · [Run #{int(run['run_number'])} / {attempt}]({url}) · `{sha[:12]}`")
+          subprocess.run(["gh", "api", "--silent", "--method", "POST",
+                          f"repos/{repo}/{path}", "-f", f"body={body}"], check=True)
