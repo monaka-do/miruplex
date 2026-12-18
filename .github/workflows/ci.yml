@@ -258,3 +258,20 @@ jobs:
             echo "Verified HTML, versioned worker and runtime files with COOP/COEP on $host" >> "$GITHUB_STEP_SUMMARY"
             exit 0
           done
+
+  resume_probe:
+    name: Test PR comment after CI
+    needs: [preview, performance, lean, tla]
+    if: always() && github.event_name == 'pull_request' && github.event.action == 'opened' && github.event.pull_request.head.repo.full_name == 'monaka-do/miruplex' && github.head_ref == 'test/pr-comment-resume-7c81' && github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    permissions:
+      pull-requests: write
+    steps:
+      - name: Post one test result
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+          RESULTS: ${{ join(needs.*.result, ', ') }}
+        run: |
+          gh pr comment "$PR" --repo "$GITHUB_REPOSITORY" --body "CI通知テスト [resume-7c81] 検証4ジョブ終了 ($RESULTS) $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
