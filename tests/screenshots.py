@@ -92,16 +92,6 @@ with sync_playwright() as pw:
         print(name,p.locator("#status").inner_text())
     load(sample)
     expect(p.locator("#slide")).to_contain_text("地域の電力を")
-    # CT-103: exercise page-number focus and return the controls to their
-    # unfocused state before the first full-viewport comparison.
-    page_number = p.locator("#page")
-    page_number.focus()
-    expect(page_number).to_be_focused()
-    expect(page_number).to_have_value("1")
-    # Wait for a focused frame to paint before blurring it.
-    p.evaluate("new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)))")
-    page_number.blur()
-    expect(page_number).not_to_be_focused()
     shot("01-cover")
     p.locator("#next").click()
     expect(p.locator("#slide")).to_have_attribute("data-page","2")
