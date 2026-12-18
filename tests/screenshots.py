@@ -92,12 +92,14 @@ with sync_playwright() as pw:
         print(name,p.locator("#status").inner_text())
     load(sample)
     expect(p.locator("#slide")).to_contain_text("地域の電力を")
-    # CT-103: exercise the previous button and restore its normal paint
-    # before capturing the first slide. Keep the full viewport comparison.
-    prev = p.locator("#prev")
-    prev.hover()
-    p.mouse.move(0, 0)
-    expect(p.locator("#prev:hover")).to_have_count(0)
+    # CT-103: exercise page-number focus and return the controls to their
+    # unfocused state before the first full-viewport comparison.
+    page_number = p.locator("#page")
+    page_number.focus()
+    expect(page_number).to_be_focused()
+    expect(page_number).to_have_value("1")
+    page_number.blur()
+    expect(page_number).not_to_be_focused()
     shot("01-cover")
     p.locator("#next").click()
     expect(p.locator("#slide")).to_have_attribute("data-page","2")
