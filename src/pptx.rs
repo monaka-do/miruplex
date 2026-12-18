@@ -22,6 +22,7 @@ const SLIDE: &str = "application/vnd.openxmlformats-officedocument.presentationm
 struct Link {
     kind: String,
     target: Option<String>,
+    page: Option<usize>,
 }
 type Links = BTreeMap<String, Link>;
 fn links(pkg: &mut Package, source: &str, optional: bool) -> Result<Links> {
@@ -71,7 +72,14 @@ fn links(pkg: &mut Package, source: &str, optional: bool) -> Result<Links> {
         };
         if id.is_empty()
             || result
-                .insert(id.to_owned(), Link { kind, target })
+                .insert(
+                    id.to_owned(),
+                    Link {
+                        kind,
+                        target,
+                        page: None,
+                    },
+                )
                 .is_some()
         {
             return Err(BROKEN);
@@ -232,7 +240,23 @@ impl Deck {
             .paths
             .get(index)
             .ok_or(PreviewError::InvalidSlideIndex)?;
-        let refs = links(&mut self.pkg, path, true)?;
+        let mut refs = links(&mut self.pkg, path, true)?;
+        // CT-113. Resolve slide relationships by presentation order, never by
+        // parsing filenames. External and unlisted parts have no page number.
+        if refs.values().any(|link| link.kind == "slide") {
+            let pages: BTreeMap<_, _> = self
+                .paths
+                .iter()
+                .enumerate()
+                .map(|(i, name)| (name, i + 1))
+                .collect();
+            for link in refs.values_mut().filter(|link| link.kind == "slide") {
+                link.page = link
+                    .target
+                    .as_ref()
+                    .and_then(|name| pages.get(name).copied());
+            }
+        }
         let xml = self.pkg.xml(path)?;
         let doc = parse(&xml)?;
         let root = doc.root_element();

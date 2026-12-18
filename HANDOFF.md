@@ -1,3 +1,27 @@
+# Miruplex ｜ 和欧混在文と画像の継承 text-flow-2
+
+CT-117・118 は tested。共有11枚目の上段5枠の改行を照合し、別部品の同名画像IDを合成資料で検査した。CT-115・116 の実機照合には tools/office_bullets.py で生成した2枚の PowerPoint PDF が必要。[レビュー、試験条件と残る差](evidence/flow2/README.md)。承認・解決判定は未実施。
+
+---
+
+# Miruplex ｜ 英数字の折り返し・縦書き・画像行頭記号 text-flow-1
+
+CT-114〜116 は tested。レビュー時に空白だけの行が生じる条件を追加し修正。次は縦書きと画像行頭記号の PowerPoint 出力との比較、表セルや別部品からの画像の継承を確認する。[検証条件と制限](evidence/flow/README.md)。承認・解決判定は未実施。
+
+---
+
+# Miruplex ｜ 段落・透過・リンク layout-1
+
+CT-111〜113 は tested。CT-74 は透明端の再検証で再開し、同じ判定条件で tested に戻した。内部移動は今回のリンク再現依頼に伴う試験対応。外部通信は禁止を維持。[再現条件・レビュー結果・残る制限](evidence/layout/README.md)。次は英数字の折り返しと縦書きの行頭記号を確認する。承認・解決判定は未実施。
+
+---
+
+# Miruplex ｜ 図形の3D投影 shape-depth-1
+
+CT-108〜110 の3件は tested。既存のグラフ処理は変更せず、図形のカメラと材質を分離し、側面の色・輪郭・正面直交カメラの回転を試験実装した。[比較画像、再現コマンド、対象外](evidence/depth/README.md)。次は同じ合成資料を PowerPoint で描画し、透視投影、光源とベベルの差を確認する。承認・解決判定は未実施。
+
+---
+
 # Miruplex ｜ リポジトリ整理
 
 起動・検証手順は [README](README.md)、初期配布の手順・Phase 3〜5.1 の報告・旧モデルは [過去資料](docs/history/README.md)、反例の証跡は [検証記録](evidence/README.md) を参照。CT-25・28 の検証資料と CT-33・34 の旧提案の参照先を更新した。反例の判定、製品コード、VRT の基準画像は変更していない。

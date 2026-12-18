@@ -39,6 +39,19 @@ fn number(n: N, key: &str) -> Result<f64> {
 fn attr<'a>(n: N<'a>, k: &str) -> &'a str {
     n.attribute(k).unwrap_or("")
 }
+// Pictures and picture bullets share one entry per embedded media part.
+fn media_id(media: &mut Vec<String>, path: &str) -> Result<usize> {
+    if let Some(id) = media.iter().position(|p| p == path) {
+        return Ok(id);
+    }
+    if media.len() >= 512 {
+        return Err(LIMIT);
+    }
+    let id = media.len();
+    media.push(path.into());
+    Ok(id)
+}
+
 fn rel<'a>(refs: &'a Links, n: N, key: &str, kind: &str) -> Result<&'a str> {
     let id = OFFICE
         .iter()
@@ -48,6 +61,16 @@ fn rel<'a>(refs: &'a Links, n: N, key: &str, kind: &str) -> Result<&'a str> {
         .filter(|r| r.kind == kind)
         .and_then(|r| r.target.as_deref())
         .ok_or(BROKEN)
+}
+// Only explicitly requested slide jumps can leave the static drawing.
+fn slide_jump(click: N, refs: &Links) -> Option<usize> {
+    if attr(click, "action") != "ppaction://hlinksldjump" {
+        return None;
+    }
+    let id = OFFICE
+        .iter()
+        .find_map(|uri| click.attribute((*uri, "id")))?;
+    refs.get(id)?.page
 }
 #[derive(Clone, Copy)]
 struct Box2(f64, f64, f64, f64);
@@ -80,6 +103,7 @@ enum Item {
 #[derive(Default)]
 struct Scene {
     items: Vec<Item>,
+    inherited_refs: [Option<std::rc::Rc<Links>>; 2],
     paints: gradient::Paints,
     colors: BTreeMap<String, String>,
     approximate: bool,
@@ -362,6 +386,16 @@ impl Renderer<'_> {
             {
                 continue;
             }
+            let jump = n
+                .children()
+                .find_map(|v| child(v, "cNvPr"))
+                .and_then(|v| child(v, "hlinkClick"))
+                .and_then(|v| slide_jump(v, refs));
+            if let Some(page) = jump {
+                self.scene
+                    .extra(self.scene.items.len(), format!(" data-slide='{page}'"));
+                self.scene.push(Item::Group("scale(1 1)".into()))?;
+            }
             let prop = child(n, "spPr").unwrap_or(n);
             let transform = child(prop, "xfrm")
                 .or_else(|| placeholder(n, parents))
@@ -416,15 +450,7 @@ impl Renderer<'_> {
                         self.scene.meta_bytes += bytes.len();
                         self.scene.metafile(&bytes, b)?;
                     } else {
-                        let id = if let Some(i) = self.media.iter().position(|s| s == path) {
-                            i
-                        } else {
-                            if self.media.len() >= 512 {
-                                return Err(LIMIT);
-                            }
-                            self.media.push(path.into());
-                            self.media.len() - 1
-                        };
+                        let id = media_id(self.media, path)?;
                         self.scene.picture(prop, img, b, id, vector.is_some())?;
                     }
                 }
@@ -446,7 +472,7 @@ impl Renderer<'_> {
                     self.scene.approximate = true;
                     self.tree(ole, refs, parents, background, depth + 1)?;
                 } else if let Some(t) = find(n, "tbl") {
-                    self.scene.table(t, b)?
+                    self.scene.table(t, b, refs, self.media)?
                 } else if let Some(c) = find(n, "chart") {
                     let extended = charts::extended::is_chart(c);
                     let xml = self.pkg.xml(rel(
@@ -691,7 +717,13 @@ impl Renderer<'_> {
                         y + h / 2.
                     )))?;
                 }
-                self.scene.text(body, text_box, 24., parents)?;
+                self.scene.text_with_links(
+                    body,
+                    text_box,
+                    24.,
+                    parents,
+                    Some((refs, self.media)),
+                )?;
                 if text_rotation != 0. {
                     self.scene.push(Item::End)?;
                 }
@@ -701,6 +733,9 @@ impl Renderer<'_> {
             }
             if rot != 0. {
                 self.scene.push(Item::End)?
+            }
+            if jump.is_some() {
+                self.scene.push(Item::End)?;
             }
         }
         Ok(())
@@ -729,7 +764,10 @@ pub(super) fn slide(
         styles: vec![],
         line_styles: vec![],
         effect_styles: vec![],
-        scene: Scene::default(),
+        scene: Scene {
+            inherited_refs: parts.refs.clone(),
+            ..Scene::default()
+        },
     };
     if let Some(theme) = &docs[2] {
         for (key, target) in [
@@ -1137,7 +1175,7 @@ mod fidelity {
         let svg = s.svg(160., 90.).unwrap();
         assert!(
             svg.contains("cx='60' cy='40' r='50'")
-                && svg.contains("stop-color='#000000' stop-opacity='0'")
+                && svg.contains("stop-color='#7030a0' stop-opacity='0'")
         );
     }
 }

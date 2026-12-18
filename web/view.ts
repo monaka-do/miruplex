@@ -17,7 +17,12 @@ function check(name:string, value:string) {
     case "viewBox": return /^0 0 [0-9.]+ [0-9.]+$/.test(value);
     case "d": return /^[MLAZCQ0-9. -]+$/.test(value);
     case "transform": return /^(?:(?:rotate|translate|scale)\([0-9. -]+\) *)+$/.test(value);
-    case "data-depth": return /^\d{1,3}(\.\d+)?,\d{1,2}(\.\d+)?,[0-6]$/.test(value);
+    case "data-depth": {
+      if (!/^-?\d{1,4}\.\d{4},-?\d{1,4}\.\d{4},\d{1,2}\.\d{4},[0-3],(-1|\d{1,8}),[01]\.\d{5},-?[01],-?[01]$/.test(value)) return false;
+      const [dx,dy,bevel,,rgb,alpha,lx,ly]=value.split(",").map(Number);
+      return Math.abs(dx)<=1280 && Math.abs(dy)<=1280 && bevel<=32 &&
+        rgb<=0xffffff && alpha<=1 && (lx!==0||ly!==0);
+    }
     case "data-effect": return /^[1-5](,-?\d{1,8}(?:\.\d+)?){5}$/.test(value);
     case "data-warp": return /^(?:[1-9]|10|11)$/.test(value);
     case "data-picture": return /^-?\d{1,6}(,-?\d{1,6}){11,17}$/.test(value);
@@ -75,6 +80,7 @@ export function validateSvg(doc:XMLDocument) {
     if (!tags.has(tag) || parent==="defs" || gradients.has(parent??"") ||
         (parent==="pattern" && tag!=="path")) invalid();
     for (const a of el.attributes) {
+      if (a.name==="data-slide" && (tag==="g" || tag==="text") && /^[1-9]\d{0,4}$/.test(a.value)) continue;
       if (a.name==="fill" && ["rect","ellipse","path","text"].includes(tag) &&
           /^url\(#mpg[1-9]\d{0,4}(s[0-3])?\)$/.test(a.value)) {
         uses.push([el,a.value.slice(5,-1)]);
@@ -157,6 +163,92 @@ function pictureEffects(root:SVGSVGElement,resources:{width:number,height:number
   }
 }
 
+// CT-108/109. Sweep the visible half of a convex outline along the depth
+// vector. Work in the bottom-right quadrant and reflect the result back.
+function extrude(face:SVGGraphicsElement, defs:Element, id:string, depth:number[]) {
+  const [dx,dy,,material,color,alpha,lx,ly]=depth;
+  const fill=face.getAttribute("fill")??"none";
+  if ((!dx&&!dy) || (fill==="none" && color===-1 && material!==3)) return;
+  const rgb=color!==-1?color:fill.startsWith("#")?parseInt(fill.slice(1),16):null;
+  const sx=dx<0?-1:1, sy=dy<0?-1:1, a=Math.abs(dx), b=Math.abs(dy);
+  const opacity=color===-1?Number(face.getAttribute("fill-opacity")??1):alpha;
+  // Local side normals, diffuse key light and a weaker fill from the left.
+  function shade(nx:number,ny:number) {
+    if (rgb===null) return fill;
+    const dot=(nx*sx*lx+ny*sy*ly)/Math.hypot(lx,ly);
+    const level=Math.max(.24, .46 + .30*dot - .12*nx*sx + (material===1 ? .04 : 0));
+    const channel=(value:number)=>Math.round((value&255)*level).toString(16).padStart(2,"0");
+    return "#"+channel(rgb>>16)+channel(rgb>>8)+channel(rgb);
+  }
+  // A freeform path may have holes or several subpaths. Keep the bounded
+  // approximation for these and wireframes, using the actual paint and camera.
+  if (face.localName==="path" || material===3) {
+    const length=Math.hypot(a,b);
+    const steps=Math.min(12,Math.ceil(length/3));
+    const paint=shade(a/length,b/length);
+    for(let i=steps;i>=1;i--){
+      const side=face.cloneNode(false) as SVGGraphicsElement;
+      side.style.filter="";
+      if(material===3) {
+        side.setAttribute("fill-opacity","0.15");
+        side.setAttribute("stroke-opacity","0.35");
+      } else {
+        side.setAttribute("fill",paint);
+        side.setAttribute("fill-opacity",String(opacity));
+        side.setAttribute("stroke","none");
+      }
+      side.setAttribute("transform",`translate(${dx*i/steps} ${dy*i/steps})`);
+      face.before(side);
+    }
+    return;
+  }
+  const num=(key:string)=>Number(face.getAttribute(key));
+  const oval=face.localName==="ellipse";
+  const w=oval?2*num("rx"):num("width"), h=oval?2*num("ry"):num("height");
+  if(w<=0||h<=0)return;
+  const x=oval?num("cx")-w/2:num("x"), y=oval?num("cy")-h/2:num("y");
+  const rx=oval?w/2:Math.min(num("rx"),w/2,h/2), ry=oval?h/2:rx;
+  const transform=`translate(${x+(sx<0?w:0)} ${y+(sy<0?h:0)}) scale(${sx} ${sy})`;
+  function wall(d:string,paint:string) {
+    const path=svgElement(face.parentElement!,"path",{d,transform,fill:paint,"fill-opacity":opacity});
+    face.before(path);
+  }
+  if(!rx||!ry) {
+    if(a)wall(`M${w} 0 L${w+a} ${b} L${w+a} ${h+b} L${w} ${h} Z`,shade(1,0));
+    if(b)wall(`M0 ${h} L${w} ${h} L${w+a} ${h+b} L${a} ${h+b} Z`,shade(0,1));
+    return;
+  }
+  // Tangency occurs where the ellipse normal is perpendicular to (a,b).
+  // The opposite tangent is the reflection about the centre. Reuse the same
+  // three arcs in reverse order for the back edge.
+  const angle=Math.atan2(-ry*a,rx*b);
+  const px=w-rx+rx*Math.cos(angle), py=ry+ry*Math.sin(angle);
+  const qx=w-px, qy=h-py;
+  const cw=`A${rx} ${ry} 0 0 1`, ccw=`A${rx} ${ry} 0 0 0`;
+  const d=`M${px} ${py} ${cw} ${w} ${ry} L${w} ${h-ry} ${cw} ${w-rx} ${h} L${rx} ${h} ${cw} ${qx} ${qy}
+    L${qx+a} ${qy+b} ${ccw} ${rx+a} ${h+b} L${w-rx+a} ${h+b} ${ccw} ${w+a} ${h-ry+b}
+    L${w+a} ${ry+b} ${ccw} ${px+a} ${py+b} Z`;
+  if(rgb===null)return wall(d,fill);
+  // Project stops onto the vector perpendicular to the extrusion so the
+  // lighting stays constant along each generator, even for a wide ellipse.
+  const span=(px-qx)*b+(qy-py)*a, scale=span/(a*a+b*b);
+  const ramp=svgElement(defs,"linearGradient",{id,gradientUnits:"userSpaceOnUse",
+    x1:px,y1:py,x2:px-b*scale,y2:py+a*scale});
+  function stop(x:number,y:number,t:number) {
+    const nx=Math.cos(t)/rx, ny=Math.sin(t)/ry, len=Math.hypot(nx,ny);
+    const offset=Math.min(1,Math.max(0,((px-x)*b+(y-py)*a)/span));
+    svgElement(ramp,"stop",{offset,"stop-color":shade(nx/len,ny/len)});
+  }
+  stop(px,py,angle);
+  stop(w,ry,0);
+  stop(w,h-ry,0);
+  stop(w-rx+rx*Math.SQRT1_2,h-ry+ry*Math.SQRT1_2,Math.PI/4);
+  stop(w-rx,h,Math.PI/2);
+  stop(rx,h,Math.PI/2);
+  stop(qx,qy,angle+Math.PI);
+  wall(d,"url(#"+id+")");
+}
+
 function drawingEffects(root:SVGSVGElement){
   const targets=root.querySelectorAll<SVGGraphicsElement>("[data-effect],[data-depth],[data-warp]");
   if(!targets.length)return;
@@ -222,21 +314,13 @@ function drawingEffects(root:SVGSVGElement){
       if(warp===10)el.setAttribute("transform","translate(0 "+base*.2+") scale(1 .8)");
     }
     if(el.hasAttribute("data-depth")&&el.localName==="g"){
-      const [depth,bevel,material]=el.getAttribute("data-depth")!.split(",").map(Number);
+      const depth=el.getAttribute("data-depth")!.split(",").map(Number);
+      const [,,bevel,material]=depth;
       const face=el.querySelector<SVGGraphicsElement>("rect,ellipse,path");
       if(!face)continue;
       if(material===3){face.setAttribute("fill","#dddddd");face.setAttribute("fill-opacity","0.45");face.setAttribute("stroke","#687788")}
-      if(material===1)face.style.filter="brightness(1.22) saturate(.55)";
-      const steps=Math.min(12,Math.ceil(depth/3));
-      for(let i=steps;i>=1;i--){
-        const side=face.cloneNode(false) as SVGGraphicsElement;
-        if(material!==3)side.setAttribute("fill",i>steps/2?"#304f78":"#426592");
-        else {side.setAttribute("fill-opacity","0.15");side.setAttribute("stroke-opacity","0.35");}
-        side.style.filter="";
-        const [dx,dy]=material===4?[.36,-.36]:material===5?[-.56,.68]:material===6?[-.55,-.28]:[-.36,.26];
-        side.setAttribute("transform","translate("+(depth*dx*i/steps)+" "+(depth*dy*i/steps)+")");
-        face.before(side);
-      }
+      if(material===1)face.style.filter="brightness(1.04) saturate(.94)";
+      extrude(face,defs,prefix+(serial++),depth);
       if(bevel){
         shadow(face,2,bevel*.6,-bevel*.24,-bevel*.38,"#102040",.85);
         if(face.localName==="rect"){

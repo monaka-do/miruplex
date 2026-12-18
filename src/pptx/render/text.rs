@@ -1,19 +1,132 @@
 use super::*;
 
+// CT-111. Keep list counters local to the text body and level.
+fn number_label(kind: &str, mut n: u32) -> Option<String> {
+    let mut label = String::new();
+    match kind {
+        "circleNumDbPlain" if (1..=20).contains(&n) => {
+            return char::from_u32(0x2460 + n - 1).map(|c| c.to_string())
+        }
+        _ if kind.starts_with("arabic") => label = n.to_string(),
+        _ if kind.starts_with("alphaLc") || kind.starts_with("alphaUc") => {
+            while n > 0 {
+                n -= 1;
+                label.insert(0, (b'A' + (n % 26) as u8) as char);
+                n /= 26;
+            }
+        }
+        _ if n < 4000 && (kind.starts_with("romanLc") || kind.starts_with("romanUc")) => {
+            for (value, letters) in [
+                (1000, "M"),
+                (900, "CM"),
+                (500, "D"),
+                (400, "CD"),
+                (100, "C"),
+                (90, "XC"),
+                (50, "L"),
+                (40, "XL"),
+                (10, "X"),
+                (9, "IX"),
+                (5, "V"),
+                (4, "IV"),
+                (1, "I"),
+            ] {
+                while n >= value {
+                    label.push_str(letters);
+                    n -= value;
+                }
+            }
+        }
+        _ => return None,
+    }
+    if kind.contains("Lc") {
+        label.make_ascii_lowercase();
+    }
+    if kind.ends_with("ParenBoth") {
+        label.insert(0, '(');
+    }
+    if kind.ends_with("ParenBoth") || kind.ends_with("ParenR") {
+        label.push(')');
+    }
+    if kind.ends_with("Period") {
+        label.push('.');
+    }
+    Some(label)
+}
+
 impl Scene {
+    // CT-118. Resolve the selected bullet only. A layout or master can use
+    // an rId identical to the current slide's for an unrelated image.
+    fn bullet_media(
+        &self,
+        body: N,
+        pic: N,
+        local: &Links,
+        media: &mut Vec<String>,
+    ) -> Result<usize> {
+        let refs = if std::ptr::eq(pic.document(), body.document()) {
+            local
+        } else {
+            let index = match pic.document().root_element().tag_name().name() {
+                "sldLayout" => 0,
+                "sldMaster" => 1,
+                _ => return Err(BROKEN),
+            };
+            self.inherited_refs[index].as_deref().ok_or(BROKEN)?
+        };
+        let blip = child(pic, "blip").ok_or(BROKEN)?;
+        let id = OFFICE
+            .iter()
+            .find_map(|uri| blip.attribute((*uri, "embed")));
+        if id.is_none() && OFFICE.iter().any(|uri| blip.has_attribute((*uri, "link"))) {
+            return Err(PreviewError::ExternalResource);
+        }
+        let image = refs
+            .get(id.ok_or(BROKEN)?)
+            .filter(|link| link.kind == "image")
+            .ok_or(BROKEN)?;
+        media_id(
+            media,
+            image
+                .target
+                .as_deref()
+                .ok_or(PreviewError::ExternalResource)?,
+        )
+    }
+
+    #[cfg(test)]
     pub(super) fn text(
+        &mut self,
+        body: N,
+        bounds: Box2,
+        default: f64,
+        parents: &[N],
+    ) -> Result<()> {
+        self.text_with_links(body, bounds, default, parents, None)
+    }
+
+    pub(super) fn text_with_links(
         &mut self,
         body: N,
         Box2(x, y, w, h): Box2,
         default: f64,
         parents: &[N],
+        mut resources: Option<(&Links, &mut Vec<String>)>,
     ) -> Result<()> {
         profile_scope!(text);
+        let refs = resources.as_ref().map(|(links, _)| *links);
         let props = child(body, "bodyPr").unwrap_or(body);
         let left = number(props, "lIns").unwrap_or(9.6);
         let mut top = y + number(props, "tIns").unwrap_or(4.8);
         let shape = body.parent().unwrap_or(body);
         let cell_props = child(shape, "tcPr").unwrap_or(props);
+        let vertical = match attr(cell_props, "vert") {
+            "eaVert" => 1,
+            "vert" => 2,
+            "vert270" => 3,
+            "wordArtVert" => 4,
+            _ => 0,
+        };
         let warp = child(props, "prstTxWarp")
             .map(|p| attr(p, "prst"))
             .unwrap_or("");
@@ -34,9 +147,11 @@ impl Scene {
         let layout = parents
             .first()
             .and_then(|root| placeholder_shape(shape, *root));
-        let kind = find(shape, "ph")
-            .and_then(|ph| ph.attribute("type"))
-            .or_else(|| layout.and_then(|sp| find(sp, "ph")?.attribute("type")));
+        let kind = find(shape, "ph").map(|ph| {
+            ph.attribute("type")
+                .or_else(|| layout.and_then(|sp| find(sp, "ph")?.attribute("type")))
+                .unwrap_or("obj")
+        });
         let master = parents
             .iter()
             .find(|n| n.has_tag_name("sldMaster"))
@@ -52,7 +167,21 @@ impl Scene {
                 )
             });
         let begin = self.items.len();
-        for p in body.children().filter(|n| n.has_tag_name("p")) {
+        let mut counters = [("", 0u32); 9];
+        // A single centered SmartArt label already has a fitted text frame.
+        // Preserve its placement; apply line spacing only to additional rows.
+        let fitted_label = child(shape, "txXfrm").is_some()
+            && attr(cell_props, "anchor") == "ctr"
+            && body.children().filter(|n| n.has_tag_name("p")).count() == 1
+            && find(body, "br").is_none();
+        let outer_spacing =
+            fitted_label || !matches!(attr(props, "spcFirstLastPara"), "0" | "false");
+        let mut paragraphs = body
+            .children()
+            .filter(|n| n.has_tag_name("p"))
+            .enumerate()
+            .peekable();
+        while let Some((index, p)) = paragraphs.next() {
             let para = child(p, "pPr");
             let level = para
                 .and_then(|n| attr(n, "lvl").parse::<u8>().ok())
@@ -89,7 +218,86 @@ impl Scene {
                 .unwrap_or(100000)
                 .clamp(1000, 100000) as f64
                 / 100000.;
-            let mut line = self.items.len();
+            let paragraph = |key: &str| levels.iter().flatten().find_map(|n| child(*n, key));
+            let margin = |key: &str| {
+                levels
+                    .iter()
+                    .flatten()
+                    .find_map(|n| number(*n, key).ok())
+                    .unwrap_or(0.)
+            };
+            let (mar_l, mar_r, indent) = (margin("marL"), margin("marR"), margin("indent"));
+            let bullet = levels.iter().flatten().find_map(|n| {
+                n.children().find(|v| {
+                    matches!(
+                        v.tag_name().name(),
+                        "buChar" | "buAutoNum" | "buNone" | "buBlip"
+                    )
+                })
+            });
+            let i = level as usize;
+            counters[i + 1..].fill(("", 0));
+            let mut marker = if let Some(auto) = bullet.filter(|n| n.has_tag_name("buAutoNum")) {
+                let kind = attr(auto, "type");
+                let start = attr(auto, "startAt")
+                    .parse::<u32>()
+                    .unwrap_or(1)
+                    .clamp(1, 32767);
+                let restart = auto.parent() == para && auto.has_attribute("startAt");
+                let next = if counters[i].0 == kind && !restart {
+                    counters[i].1 + 1
+                } else {
+                    start
+                };
+                counters[i] = (kind, next);
+                number_label(kind, next)
+            } else {
+                counters[i] = ("", 0);
+                bullet
+                    .filter(|n| n.has_tag_name("buChar"))
+                    .and_then(|n| attr(n, "char").chars().next())
+                    .map(|c| c.to_string())
+            };
+            // CT-116. Relationship ids are scoped to the XML part. A bullet
+            // inherited from another part must never use this slide's rId.
+            let mut picture = bullet.filter(|n| n.has_tag_name("buBlip"));
+            let first_indent = if marker.is_some() || picture.is_some() {
+                0.
+            } else {
+                indent
+            };
+            let spacing_rule = paragraph("lnSpc")
+                .and_then(|n| n.first_element_child())
+                .and_then(|n| Some((n.tag_name().name(), attr(n, "val").parse::<u32>().ok()?)));
+            let reduction = child(props, "normAutofit")
+                .and_then(|v| attr(v, "lnSpcReduction").parse::<u32>().ok())
+                .unwrap_or(0)
+                .min(20000) as f64
+                / 100000.;
+            let advance = |size: f64| match spacing_rule {
+                Some(("spcPts", v)) => v.min(158400) as f64 / 75.,
+                Some(("spcPct", v)) => {
+                    size * 1.2 * (1. - reduction) * v.min(13200000) as f64 / 100000.
+                }
+                _ => size * 1.2 * (1. - reduction),
+            };
+            let finish_line = |items: &mut [Item], height: f64| {
+                let size = if height > 0. { height } else { default * scale };
+                let (step, baseline) = if fitted_label {
+                    (size * 1.2, size * 1.03)
+                } else {
+                    let step = advance(size);
+                    (step, size * 1.03 + (step - size * 1.2 * (1. - reduction)))
+                };
+                for item in items {
+                    if let Item::Label(_, y, ..) = item {
+                        *y += baseline;
+                    }
+                }
+                step
+            };
+            let first_line = self.items.len();
+            let mut line = first_line;
             let mut height: f64 = 0.;
             let spacing = |tag: &str| {
                 levels
@@ -105,15 +313,14 @@ impl Scene {
                     .min(158400) as f64
                     / 75.
             };
-            top += spacing("spcBef");
+            if outer_spacing || index > 0 {
+                top += spacing("spcBef");
+            }
             for r in p.children().filter(|n| n.is_element()) {
                 if r.has_tag_name("br") {
-                    for item in &mut self.items[line..] {
-                        if let Item::Label(_, baseline, ..) = item {
-                            *baseline += height * 1.03;
-                        }
-                    }
-                    top += (if height > 0. { height } else { default }) * 1.2;
+                    top += finish_line(&mut self.items[line..], height);
+                    marker = None;
+                    picture = None;
                     height = 0.;
                     line = self.items.len();
                     continue;
@@ -126,6 +333,9 @@ impl Scene {
                 } else {
                     continue;
                 };
+                if t.is_empty() && !equation && picture.is_some() {
+                    continue;
+                }
                 let direct = if equation {
                     r.descendants()
                         .find(|v| v.has_tag_name("rPr") && v.has_attribute("sz"))
@@ -155,7 +365,16 @@ impl Scene {
                     })
                     .filter(|_| child(shape, "nvSpPr").is_some_and(|v| find(v, "ph").is_none()))
                     .and_then(|v| self.paint(v).ok());
-                let color = if let Some((ink, _)) = shape_ink {
+                let click = direct.and_then(|r| child(r, "hlinkClick"));
+                let color = if click.is_some()
+                    && direct.is_some_and(|r| {
+                        child(r, "solidFill").is_none() && child(r, "noFill").is_none()
+                    }) {
+                    self.colors
+                        .get("hlink")
+                        .cloned()
+                        .unwrap_or_else(|| "#0000FF".into())
+                } else if let Some((ink, _)) = shape_ink {
                     ink
                 } else {
                     let ink = styles
@@ -199,9 +418,56 @@ impl Scene {
                     self.approximate = true;
                 }
                 let mut data = self.run_style(&styles);
+                if let Some(link) = click {
+                    if prop("u").is_empty() {
+                        data["u"] = json!(1);
+                    }
+                    if let Some(page) = refs.and_then(|rs| slide_jump(link, rs)) {
+                        self.extra(self.items.len(), format!(" data-slide='{page}'"));
+                    }
+                }
+                // Delay registration until a run exists. A blank paragraph
+                // cannot own a media entry with no corresponding placement.
+                if let Some(pic) = picture.take() {
+                    let (links, media) = resources.as_mut().ok_or(BROKEN)?;
+                    let id = self.bullet_media(body, pic, links, media)?;
+                    data["markerImage"] = json!(id);
+                    data["markerOffset"] = json!(indent);
+                    let rule = levels.iter().flatten().find_map(|n| {
+                        n.children().find(|v| {
+                            matches!(v.tag_name().name(), "buSzPct" | "buSzPts" | "buSzTx")
+                        })
+                    });
+                    if let Some(n) = rule {
+                        let v = attr(n, "val").parse::<u32>().ok();
+                        let edge = match (n.tag_name().name(), v) {
+                            ("buSzPct", Some(v)) => size * v.clamp(25000, 400000) as f64 / 100000.,
+                            ("buSzPts", Some(v)) => v.clamp(100, 400000) as f64 / 75. * scale,
+                            _ => size,
+                        };
+                        data["markerSize"] = json!(edge);
+                    }
+                }
+                if let Some(symbol) = marker.take() {
+                    data["marker"] = json!(symbol);
+                    data["markerOffset"] = json!(indent);
+                    if let Some((ink, _)) = paragraph("buClr").and_then(|n| self.paint(n).ok()) {
+                        data["markerColor"] = json!(ink);
+                    }
+                }
                 data["line"] = json!(line);
                 data["box"] = json!(begin);
-                data["width"] = json!((w - left - right).max(0.));
+                let margins = if vertical == 0 { mar_l + mar_r } else { 0. };
+                data["width"] = json!((w - left - right - margins).max(0.));
+                if line == first_line && first_indent != 0. {
+                    data["indent"] = json!(first_indent);
+                }
+                if spacing_rule.is_some() {
+                    data["step"] = json!(advance(size));
+                }
+                if matches!(align, "just" | "dist" | "justLow" | "thaiDist") {
+                    data["justify"] = json!(if align == "dist" { 2 } else { 1 });
+                }
                 data["align"] = json!(match align {
                     "ctr" => 0.5,
                     "r" => 1.,
@@ -209,17 +475,22 @@ impl Scene {
                 });
                 data["diagram"] = json!(child(shape, "txXfrm").is_some() || !warp.is_empty());
                 data["wrap"] = json!(attr(props, "wrap") != "none");
-                data["vertical"] = json!(match attr(cell_props, "vert") {
-                    "eaVert" => 1,
-                    "vert" => 2,
-                    "vert270" => 3,
-                    "wordArtVert" => 4,
-                    _ => 0,
-                });
-                data["height"] = json!((h
-                    - number(props, "tIns").unwrap_or(4.8)
-                    - number(props, "bIns").unwrap_or(4.8))
-                .max(0.));
+                data["vertical"] = json!(vertical);
+                // CT-115. Paragraph margins follow the inline axis. In vert270
+                // that axis starts at the bottom and runs towards the top.
+                let top_inset = number(props, "tIns").unwrap_or(4.8);
+                let bottom_inset = number(props, "bIns").unwrap_or(4.8);
+                let mut extent = h - top_inset - bottom_inset;
+                if vertical != 0 {
+                    extent -= mar_l + mar_r;
+                    data["flowY"] = json!(if vertical == 3 {
+                        y + h - bottom_inset - mar_l
+                    } else {
+                        y + top_inset + mar_l
+                    });
+                    data["flowOffset"] = json!(top - y - top_inset);
+                }
+                data["height"] = json!(extent.max(0.));
                 data["columns"] = json!(attr(props, "numCol")
                     .parse::<usize>()
                     .unwrap_or(1)
@@ -233,13 +504,7 @@ impl Scene {
                         .is_some_and(|v| matches!(v, "1" | "true")));
                 }
                 data["gap"] = json!(number(props, "spcCol").unwrap_or(0.).max(0.));
-                data["reduction"] = json!(
-                    child(props, "normAutofit")
-                        .and_then(|v| attr(v, "lnSpcReduction").parse::<u32>().ok())
-                        .unwrap_or(0)
-                        .min(20000) as f64
-                        / 100000.
-                );
+                data["reduction"] = json!(reduction);
                 if equation {
                     if r.descendants().take(513).count() > 512
                         || r.range().len() > 32768
@@ -266,7 +531,7 @@ impl Scene {
                 self.runs
                     .insert(self.items.len(), format!(" data-run='{encoded}'"));
                 self.push(Item::Label(
-                    x + left,
+                    x + left + if vertical == 0 { mar_l } else { 0. },
                     top,
                     size,
                     color,
@@ -274,21 +539,10 @@ impl Scene {
                     matches!(prop("b"), "1" | "true"),
                 ))?;
             }
-            if height == 0. {
-                height = default * scale;
+            top += finish_line(&mut self.items[line..], height);
+            if outer_spacing || paragraphs.peek().is_some() {
+                top += spacing("spcAft");
             }
-            let reduction = child(props, "normAutofit")
-                .and_then(|v| attr(v, "lnSpcReduction").parse::<u32>().ok())
-                .unwrap_or(0)
-                .min(20000) as f64
-                / 100000.;
-            let advance = height * 1.2 * (1. - reduction);
-            for item in &mut self.items[line..] {
-                if let Item::Label(_, baseline, ..) = item {
-                    *baseline += height * 1.03;
-                }
-            }
-            top += advance + spacing("spcAft");
         }
         let dy = (h - number(props, "bIns").unwrap_or(4.8) - (top - y)).max(0.)
             * match attr(cell_props, "anchor") {
@@ -302,5 +556,140 @@ impl Scene {
             }
         }
         Ok(())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn ct115_vertical_list_margins() {
+        for (mode, start) in [
+            ("eaVert", 40.),
+            ("vert", 40.),
+            ("wordArtVert", 40.),
+            ("vert270", 150.),
+        ] {
+            let xml = format!(
+                r#"<txBody><bodyPr vert="{mode}" tIns="95250" bIns="190500" lIns="0" rIns="0"/>
+                <p><pPr marL="285750" marR="95250" indent="-285750"><buChar char="●"/></pPr><r><t>A</t></r></p>
+                <p><r><t>B</t></r></p></txBody>"#
+            );
+            let doc = parse(&xml).unwrap();
+            let mut scene = Scene::default();
+            scene
+                .text(doc.root_element(), Box2(0., 0., 100., 200.), 20., &[])
+                .unwrap();
+            let svg = scene.svg(100., 200.).unwrap();
+            let doc = parse(&svg).unwrap();
+            let styles: Vec<serde_json::Value> = doc
+                .descendants()
+                .filter_map(|n| n.attribute("data-run"))
+                .map(|v| serde_json::from_str(v).unwrap())
+                .collect();
+            assert_eq!(styles[0]["width"], 100.);
+            assert_eq!(styles[0]["height"], 130.);
+            assert_eq!(styles[0]["flowY"], start);
+            assert_eq!(styles[0]["markerOffset"], -30.);
+            assert_eq!(styles[1]["flowOffset"], 24.);
+        }
+    }
+    #[test]
+    fn ct111_spacing_indents_and_list_numbers() {
+        let doc=parse(r#"<txBody><lstStyle><lvl1pPr marL="342900" indent="-342900" algn="dist">
+        <lnSpc><spcPts val="3000"/></lnSpc><buAutoNum type="romanUcParenR" startAt="4"/></lvl1pPr></lstStyle>
+        <p><r><t>A</t></r><r><t>B</t></r></p><p><r><t>C</t></r></p>
+        <p><pPr><lnSpc><spcPct val="150000"/></lnSpc><buNone/></pPr><r><t>D</t></r></p></txBody>"#).unwrap();
+        let mut scene = Scene::default();
+        scene
+            .text(doc.root_element(), Box2(0., 0., 500., 500.), 20., &[])
+            .unwrap();
+        let svg = scene.svg(500., 500.).unwrap();
+        let parsed = parse(&svg).unwrap();
+        let styles: Vec<serde_json::Value> = parsed
+            .root_element()
+            .children()
+            .filter(Node::is_element)
+            .map(|n| serde_json::from_str(attr(n, "data-run")).unwrap())
+            .collect();
+        assert_eq!(styles[0]["marker"], "IV)");
+        assert_eq!(styles[0]["markerOffset"], -36.);
+        assert_eq!(styles[0]["step"], 40.);
+        assert_eq!(styles[0]["justify"], 2);
+        assert!(styles[1]["marker"].is_null());
+        assert_eq!(styles[2]["marker"], "V)");
+        assert!(styles[3]["marker"].is_null());
+        assert_eq!(styles[3]["step"], 36.);
+        assert_eq!(number_label("circleNumDbPlain", 1).as_deref(), Some("①"));
+        assert_eq!(
+            number_label("alphaLcParenBoth", 27).as_deref(),
+            Some("(aa)")
+        );
+    }
+
+    #[test]
+    fn ct111_suppress_outer_spacing_only() {
+        let doc = parse(r#"<txBody><bodyPr spcFirstLastPara="0"/>
+          <lstStyle><lvl1pPr><spcBef><spcPts val="750"/></spcBef><spcAft><spcPts val="1500"/></spcAft></lvl1pPr></lstStyle>
+          <p><r><t>A</t></r></p><p><r><t>B</t></r></p></txBody>"#).unwrap();
+        let mut s = Scene::default();
+        s.text(doc.root_element(), Box2(0., 0., 500., 500.), 20., &[])
+            .unwrap();
+        let [Item::Label(_, a, ..), Item::Label(_, b, ..)] = &s.items[..] else {
+            panic!()
+        };
+        assert!((*a - 25.4).abs() < 0.001 && (b - a - 54.).abs() < 0.001);
+    }
+    #[test]
+    fn ct118_relationship_scope_and_overrides() {
+        let body = parse(r#"<sp><ph idx="1"/><txBody xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
+            <p><r><t>layout</t></r></p>
+            <p><pPr lvl="1"/><r><t>master</t></r></p>
+            <p><pPr><buNone/></pPr><r><t>off</t></r></p>
+            <p><pPr><buBlip><blip r:embed="same"/></buBlip></pPr><r><t>local</t></r></p>
+        </txBody></sp>"#).unwrap();
+        let layout = parse(r#"<sldLayout xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
+            <sp><ph idx="1"/><txBody><lstStyle><lvl1pPr><buBlip><blip r:embed="same"/></buBlip></lvl1pPr></lstStyle></txBody></sp>
+        </sldLayout>"#).unwrap();
+        let master = parse(r#"<sldMaster xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
+            <txStyles><bodyStyle><lvl2pPr><buBlip><blip r:embed="same"/></buBlip></lvl2pPr></bodyStyle></txStyles>
+        </sldMaster>"#).unwrap();
+        let links = |path: Option<&str>| {
+            Links::from([(
+                "same".into(),
+                Link {
+                    kind: "image".into(),
+                    target: path.map(String::from),
+                    page: None,
+                },
+            )])
+        };
+        let render = |master_links: Links| {
+            let mut scene = Scene {
+                inherited_refs: [
+                    Some(links(Some("layout.png")).into()),
+                    Some(master_links.into()),
+                ],
+                ..Scene::default()
+            };
+            let mut media = Vec::new();
+            scene.text_with_links(
+                find(body.root_element(), "txBody").unwrap(),
+                Box2(0., 0., 600., 400.),
+                24.,
+                &[layout.root_element(), master.root_element()],
+                Some((&links(Some("slide.png")), &mut media)),
+            )?;
+            let svg = scene.svg(600., 400.)?;
+            assert_eq!(svg.matches("markerImage").count(), 3);
+            Ok(media)
+        };
+        assert_eq!(
+            render(links(Some("master.png"))).unwrap(),
+            ["layout.png", "master.png", "slide.png"]
+        );
+        assert_eq!(render(links(None)), Err(PreviewError::ExternalResource));
+        assert_eq!(render(Links::new()), Err(BROKEN));
     }
 }

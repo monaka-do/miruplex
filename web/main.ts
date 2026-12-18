@@ -55,6 +55,14 @@ export function mount(root:ParentNode) {
           throw Error("InvalidImage");
         }
         if (!valid()) return;
+        for (const link of host.querySelectorAll<SVGElement>("[data-slide]")) {
+          const target=Number(link.dataset.slide);
+          if (target>count) continue;
+          link.style.cursor="pointer";
+          link.setAttribute("role","link");
+          link.setAttribute("aria-label",target+"枚目へ移動");
+          link.setAttribute("tabindex","0");
+        }
         const warnings=[host.querySelector('image[data-raster="true"]')?"SVG画像は代替画像を表示":d.warning?"一部の要素を簡易表示":"",host.dataset.reduced?"画像を縮小表示":""];
         get("status").textContent=warnings.filter(Boolean).join(" ・ ") || "プレビュー";
         get("status").classList.remove("error");
@@ -89,6 +97,20 @@ export function mount(root:ParentNode) {
     output.textContent="解析中…";
     return request(0);
   }
+  // CT-113. Only page numbers from the current, validated slide are
+  // actionable. No URLs, window navigation or document code.
+  function jump(event:MouseEvent|KeyboardEvent) {
+    if (event instanceof KeyboardEvent && (event.key!=="Enter" || event.repeat)) return;
+    const link=event.target instanceof Element && event.target.closest("[data-slide]");
+    if (!link || !host.contains(link)) return;
+    const n=Number(link.getAttribute("data-slide"))-1;
+    if (Number.isInteger(n) && n>=0 && n<count) {
+      event.preventDefault();
+      void request(n);
+    }
+  }
+  host.addEventListener("click",jump);
+  host.addEventListener("keydown",jump);
   file.onchange=()=>{
     const selected=file.files?.[0];
     if (selected) void open(selected);
@@ -104,6 +126,8 @@ export function mount(root:ParentNode) {
   void request(0);
   return {open,dispose(){
     disposed=true;
+    host.removeEventListener("click",jump);
+    host.removeEventListener("keydown",jump);
     file.onchange=page.onchange=get("prev").onclick=get("next").onclick=null;
     clear(host);
     const old=source;
