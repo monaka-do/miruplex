@@ -7,7 +7,7 @@ GitHub Actions の Miruplex CI で `python tools/verify.py all visual` を実行
 - PR ではビルド、試験と成果物の保存まで。Cloudflare の資格情報を使用しない。
 - main への push または main の手動実行で preview・performance・lean・tla の全ジョブ成功後に同じ実行の公開用成果物を配信する。GitHub Actions の cf 環境に置く secrets は CLOUDFLARE_ACCOUNT_ID と CLOUDFLARE_API_TOKEN（対象アカウントの Cloudflare Pages 編集権限）。
 - 配信先は既存の Direct Upload プロジェクト miruplex-demo。自動割り当てのホスト名は miruplex-demo-monaka-do.pages.dev。プロジェクト名とホスト名は異なる。
-- main と miruplex.kikd.dev の紐付けが確認できない場合は公開を中止。プロジェクトの自動作成とDNS変更は行わない。公開後に本番 Pages ホストでWASM・view.js・typography.jsのバイト一致を確認する。
+- main と miruplex.kikd.dev の紐付けが確認できない場合は公開を中止。プロジェクトの自動作成とDNS変更は行わない。公開後に本番 Pages ホストで HTML・起動用 JS・Worker・WASM のバイト一致と COOP・COEP を確認する。
 - 公開後は HTTPS、WASMのContent-Type、CSP、サンプルの切替、手元ファイルの再表示を確認する。問題時は Pages の Deployments で以前の成功版へ戻し、変更を取り消すPRを作る。
 
 ## 実機能のローカル検証
@@ -31,3 +31,21 @@ CT-55 で GitHub runner の WASM 取得に Bot Fight モードが発動した（
 - [デスクトップ幅](../evidence/demo/desktop.png) は1440×960。計測ボタンで実際の API を呼び、アプリ全体 1.43 MiB、管理メモリ 1.48 MiB、うち WASM 1.44 MiB と画像 0.00 MiB を表示した。集計範囲と時点が異なるため、値の大小を合否条件にしない。
 - [モバイル幅](../evidence/demo/mobile.png) は390×844。API を無効にして非対応表示とページ移動を確認。実機のブラウザ対応状況は未確認。
 - `tests/demo_browser.py` の `check_measurement_states` で応答順を制御した。旧ページの成功を新しい計測中に返してもボタンは無効のまま。資料交替前の失敗を新しい計測成功後に返しても表示値は変わらない。現在の計測の失敗後には再計測できた。通常の API での実測とは別に実施した。
+
+## CT-107　Worker の配信ヘッダーとキャッシュ
+
+2026-12-18 の main `8533ec1` で独自ドメインのサンプルが起動時に EngineStopped となった。両ホストの HTML には COEP（require-corp）と COOP（same-origin）があった。Worker の GET 応答は次の通り。
+
+| ホストとパス | HTTP | CF-Cache-Status | max-age | COEP |
+|---|---:|---|---:|---|
+| miruplex.kikd.dev/probe.worker.js | 200 | REVALIDATED | 14400 | なし |
+| miruplex.kikd.dev/probe.worker.js?v=8533ec1 | 200 | MISS | 14400 | require-corp |
+| miruplex-demo-monaka-do.pages.dev/probe.worker.js | 200 | 記載なし | 0 | require-corp |
+
+3応答とも4,410バイトで SHA-256 は `9c4465452fb2a29da554c8abd9278363f1890d86ea08073ca5ad42417529eea6`。ファイルの一致だけでは起動を保証できない。HTTP 403 の CT-55 とは別の事象。
+
+Linux Chromium 158、公開用の合成資料「北アルプスの朝」で、Worker から COEP だけを除くと ERR_BLOCKED_BY_RESPONSE と EngineStopped が再現した。COOP だけを除く場合と両方を付けた場合は1枚目が表示された。
+
+`tools/demo.py` は配信ヘッダー、JS、CSS、WASM から共通の版を作って各参照 URL に付ける。HTML から Worker までの途中のモジュールにも付け、旧 Worker URL と新しい HTML の混在を防ぐ。管理台帳を共有する budget.js の URL は同一に保つ。元の dist/ と保護設定は変えない。
+
+`python tools/verify.py build demo` で再現できる。テストサーバーは版なしの Worker だけ COEP を省略する。旧 URL での失敗、新 URL での起動、アプリのメモリ計測と資料交替を検査する。独自ドメインでは公開後に HTML から参照をたどり、実際の Worker URL のヘッダーとブラウザでの表示を別途確認する。

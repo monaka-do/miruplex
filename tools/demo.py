@@ -1,4 +1,6 @@
 """Build the isolated public Pages directory. Never glob a checkout or dist/."""
+import re
+from hashlib import sha256
 from pathlib import Path
 from shutil import copyfile
 from PIL import Image
@@ -98,3 +100,15 @@ if {f.name for f in OUT.iterdir()} != expected or any(
     f.is_symlink() or not f.is_file() for f in OUT.iterdir()
 ):
     raise ValueError("Unexpected public files. Build in a clean workspace.")
+
+# CT-107: headers can change without changing the worker body or its ETag.
+# Version the full module graph together so every import shares one ledger.
+assets = sorted(name for name in expected if name.endswith((".js", ".wasm", ".css")))
+digest = sha256()
+for name in ["_headers", *assets]:
+    digest.update(name.encode() + b"\0" + sha256((OUT / name).read_bytes()).digest())
+version = digest.hexdigest()[:16]
+reference = re.compile(r"""(["']\./)([\w.-]+\.(?:js|css|wasm))(?=["'])""")
+for path in [OUT / "index.html", *OUT.glob("*.js")]:
+    source = path.read_text(encoding="utf-8")
+    path.write_text(reference.sub(lambda m: m[0] + "?v=" + version, source), encoding="utf-8")

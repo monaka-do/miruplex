@@ -234,10 +234,16 @@ jobs:
         run: |
           set -euo pipefail
           host=miruplex-demo-monaka-do.pages.dev
+          version=$(sed -nE 's/.*demo\.js\?v=([0-9a-f]{16})".*/\1/p' site/index.html)
+          [[ "$version" =~ ^[0-9a-f]{16}$ ]]
           for attempt in {1..12}; do
-            for file in miruplex.wasm view.js typography.js; do
-              code=$(curl -sS --max-time 10 -w '%{http_code}' "https://$host/$file?revision=$GITHUB_SHA" -o current) || code=000
-              if [[ "$code" != 200 ]] || ! cmp -s current "site/$file"; then
+            for file in index.html demo.js main.js engine.js probe.worker.js miruplex.wasm view.js typography.js; do
+              path="$file?v=$version"
+              if [[ "$file" == index.html ]]; then path=""; fi
+              code=$(curl -sS --max-time 10 -D headers -w '%{http_code}' "https://$host/$path" -o current) || code=000
+              if [[ "$code" != 200 ]] || ! cmp -s current "site/$file" ||
+                 ! grep -Eiq '^cross-origin-embedder-policy:[[:space:]]*require-corp[[:space:]]*$' headers ||
+                 ! grep -Eiq '^cross-origin-opener-policy:[[:space:]]*same-origin[[:space:]]*$' headers; then
                 if (( attempt == 12 )); then
                   echo "Could not verify $host/$file (HTTP $code)"
                   exit 1
@@ -246,6 +252,6 @@ jobs:
                 continue 2
               fi
             done
-            echo "Verified WASM, view.js and typography.js on $host" >> "$GITHUB_STEP_SUMMARY"
+            echo "Verified HTML, versioned worker and runtime files with COOP/COEP on $host" >> "$GITHUB_STEP_SUMMARY"
             exit 0
           done
