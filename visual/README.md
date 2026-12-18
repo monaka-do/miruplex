@@ -4,10 +4,11 @@
 
 ## 変更を確認する
 
-- Miruplex CI の preview ジョブで `python tools/verify.py all visual` を実行する。PR、mainへのpush、手動実行が対象。既存のブラウザ試験のPNGを1回だけ生成し、この実行分だけを検査する。差分が残ると公開ジョブには進まない。
+- CT-103 のため、PR、main への push、手動実行で基準画像との比較を一時停止中。CI は `python tools/test_visual_diff.py` と `python tools/verify.py all` を実行し、撮影した PNG を保存する。停止中は差分レポートを生成せず、画像の変化は公開を止めない。
+- 再開時は `.github/workflows/ci.yml` の停止案内と単独の比較ツール試験を削除し、`python tools/verify.py all visual` に戻す。再開前に停止中の変更と基準画像との差を確認する。
 - ローカルではCIと同じ依存関係で `python tools/verify.py build visual` を実行する。既にビルド済みなら `python tools/verify.py visual`。通常の `all` 単独や個別試験では環境依存の画像比較を行わない。
 - ファイル名の集合、画像サイズ、RGBAの全画素が一致した場合のみ合格。圧縮形式や付帯情報は比較しない。欠落・追加・破損・空集合も失敗になる。画素の許容差は0。OS、Chromium、フォントが異なる場合はまずCIで再現を確認する。
-- ActionsのSummaryで対象名、差分画素数、範囲を確認する。座標は左上原点で右端と下端は含めない。Artifactsの `miruplex-tests-<SHA>` を展開し、`target/verify/<実行ID>/visual/index.html` を開く。基準・今回・差分を並べて表示し、赤が差分、紫枠がその範囲。サイズ変更時は2枚を並べる。機械処理用に results.json も保存する。保持期間は14日。撮影自体が途中で失敗した場合は checks.log を先に確認する。
+- 比較の再開後はActionsのSummaryで対象名、差分画素数、範囲を確認する。座標は左上原点で右端と下端は含めない。Artifactsの `miruplex-tests-<SHA>` を展開し、`target/verify/<実行ID>/visual/index.html` を開く。基準・今回・差分を並べて表示し、赤が差分、紫枠がその範囲。サイズ変更時は2枚を並べる。機械処理用に results.json も保存する。保持期間は14日。撮影自体が途中で失敗した場合は checks.log を先に確認する。
 
 ## 意図した変更を反映する
 

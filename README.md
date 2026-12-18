@@ -48,7 +48,7 @@ python tools/verify.py all visual
 
 | ジョブ | 検証内容 |
 |---|---|
-| Build and test preview | Clippy、仕様・反例台帳、Rust、WASM、Node.js、Chromium、画像差分 |
+| Build and test preview | Clippy、仕様・反例台帳、Rust、WASM、Node.js、Chromium、スクリーンショット保存（画像差分は一時停止中、CT-103） |
 | WASM and Chromium performance | 同じランナーでの変更前後の性能比較、メモリ容量、処理別の計測 |
 | Lean proofs and axiom audit | 定理の検査と使用公理の監査 |
 | TLA+ preview lifecycle | 有限モデルの不変条件、後処理、規則を外した場合の違反検出 |
