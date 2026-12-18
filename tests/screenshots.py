@@ -98,6 +98,8 @@ with sync_playwright() as pw:
     page_number.focus()
     expect(page_number).to_be_focused()
     expect(page_number).to_have_value("1")
+    # Wait for a focused frame to paint before blurring it.
+    p.evaluate("new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)))")
     page_number.blur()
     expect(page_number).not_to_be_focused()
     shot("01-cover")
