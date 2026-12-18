@@ -1928,7 +1928,7 @@ cases:
   - {from: specified, to: tested, version: fidelity-1, reason: 実装試験と添付資料の照合}
 - id: CT-74
   title: 透明な終点に向かう中間色が明るい
-  target_version: fidelity-1
+  target_version: layout-1
   status: tested
   targets: [IN-03, EC-02]
   fixtures: [T03]
@@ -1937,12 +1937,14 @@ cases:
     criterion: 同一色から完全透過する楕円で下地の帯を除いた内部平均差を10未満にする
   verification:
     lean: {required: false, status: not_required, reason: 描画互換性の実装試験}
-    unit_test: {required: true, status: passed, version: fidelity-1, command: cargo test --locked, evidence: [evidence/compat/fidelity.md]}
-    integration_test: {required: true, status: passed, version: fidelity-1, command: "Chromium 133 比較資料5枚目とPDFの照合（手順は証跡に記載）", evidence: [evidence/compat/fidelity.md]}
+    unit_test: {required: true, status: passed, version: layout-1, command: cargo test --locked, evidence: [evidence/layout/README.md]}
+    integration_test: {required: true, status: passed, version: layout-1, command: "Chromium 156 で5枚目の帯を除いた内部を照合", evidence: [evidence/layout/README.md]}
     benchmark: {required: false, status: not_required, reason: 描画の目視・画素検証}
   history:
   - {from: identified, to: specified, version: fidelity-1, reason: 比較資料で再現し試行基準を定義}
   - {from: specified, to: tested, version: fidelity-1, reason: 実装試験と添付資料の照合}
+  - {from: tested, to: specified, version: layout-1, reason: 同じ透過近似で帯を除く差が20.73となり再開。旧証跡は evidence/compat/fidelity.md}
+  - {from: specified, to: tested, version: layout-1, reason: CT-112の端点色の修正後は1.06で基準内}
 - id: CT-75
   title: 空の単色指定にテーマ色が入る
   target_version: fidelity-1
@@ -2506,3 +2508,190 @@ cases:
   history:
   - {from: identified, to: specified, version: demo-cache-1, reason: 独自ドメインとPagesの応答比較とWorkerのCOEP単独除去で再現}
   - {from: specified, to: tested, version: demo-cache-1, reason: CI 50229834515 のデモ試験で旧Workerの失敗と版付きWorkerの表示・メモリ計測を確認}
+- id: CT-108
+  title: 材質で押し出し方向が変わり側面色も失う
+  target_version: shape-depth-1
+  status: tested
+  targets: [IN-02, IN-04]
+  fixtures: [T03]
+  resolution:
+    policy: implementation_trial
+    criterion: 同じ斜投影で材質を変更しても押し出し方向が一致し、正面由来の色と明示した側面色を反映。
+  verification:
+    lean: {required: false, status: not_required, reason: 図形の投影と描画の有限例}
+    unit_test: {required: true, status: passed, version: shape-depth-1, command: cargo test --locked render::effects, evidence: [src/pptx/render/effects.rs, evidence/depth/README.md]}
+    integration_test: {required: true, status: passed, version: shape-depth-1, command: python tools/verify.py build depth_browser, evidence: [tests/depth_browser.py, evidence/depth/README.md, evidence/depth/depth.png]}
+    benchmark: {required: false, status: not_required, reason: 表示の再現性を確認する試験}
+  history:
+  - {from: identified, to: specified, version: shape-depth-1, reason: 材質とカメラを同じ識別子に格納し側面に固定色を使用}
+  - {from: specified, to: tested, version: shape-depth-1, reason: Rustと合成資料によるChromium試験に合格。PowerPoint実機との比較は未実施}
+- id: CT-109
+  title: 等角投影の段差と正面投影の余分な側面
+  target_version: shape-depth-1
+  status: tested
+  targets: [IN-02, IN-03, RB-04]
+  fixtures: [T03]
+  resolution:
+    policy: implementation_trial
+    criterion: 等角投影で三軸が等長。矩形は最大2側面、楕円と角丸矩形は1曲面。正面投影の側面は0。
+  verification:
+    lean: {required: false, status: not_required, reason: 図形の投影と描画の有限例}
+    unit_test: {required: true, status: passed, version: shape-depth-1, command: cargo test --locked render::effects, evidence: [src/pptx/render/effects.rs, evidence/depth/README.md]}
+    integration_test: {required: true, status: passed, version: shape-depth-1, command: python tools/verify.py build depth_browser, evidence: [tests/depth_browser.py, evidence/depth/README.md, evidence/depth/depth.png]}
+    benchmark: {required: false, status: not_required, reason: 表示の再現性を確認する試験}
+  history:
+  - {from: identified, to: specified, version: shape-depth-1, reason: 合成図形の離れた複製と正面の不要な押し出しを確認}
+  - {from: specified, to: tested, version: shape-depth-1, reason: Rustと合成資料によるChromium試験に合格。PowerPoint実機との比較は未実施}
+- id: CT-110
+  title: 正面直交カメラの明示回転を無視
+  target_version: shape-depth-1
+  status: tested
+  targets: [IN-03, IN-04]
+  fixtures: [T03]
+  resolution:
+    policy: implementation_trial
+    criterion: 緯度・経度・回転の8条件で前面と背面の頂点の座標誤差が0.01px未満。
+  verification:
+    lean: {required: false, status: not_required, reason: 図形の投影と描画の有限例}
+    unit_test: {required: true, status: passed, version: shape-depth-1, command: cargo test --locked render::effects, evidence: [src/pptx/render/effects.rs, evidence/depth/README.md]}
+    integration_test: {required: true, status: passed, version: shape-depth-1, command: python tools/verify.py build depth_browser, evidence: [tests/depth_browser.py, evidence/depth/README.md, evidence/depth/rotation.png]}
+    benchmark: {required: false, status: not_required, reason: 表示の再現性を確認する試験}
+  history:
+  - {from: identified, to: specified, version: shape-depth-1, reason: 回転を変えた8個の矩形が同じ方向で表示される}
+  - {from: specified, to: tested, version: shape-depth-1, reason: Rustと合成資料によるChromium試験に合格。PowerPoint実機との比較は未実施}
+- id: CT-111
+  title: 段落の配置と箇条書き
+  target_version: layout-1
+  status: tested
+  targets: [IN-02, IN-03, RB-04]
+  fixtures: [T01]
+  resolution:
+    policy: implementation_trial
+    criterion: 固定30ptで40px刻み。記号の基線と本文が折り返し後も一致し、均等割り付けと両端揃えの最終行を区別。
+  verification:
+    lean: {required: false, status: not_required, reason: 描画と入力操作の有限例}
+    unit_test: {required: true, status: passed, version: layout-1, command: cargo test --locked, evidence: [evidence/layout/README.md]}
+    integration_test: {required: true, status: passed, version: layout-1, command: python tools/verify.py build paragraph_browser, evidence: [tests/paragraph_browser.py, evidence/layout/README.md, evidence/layout/paragraph.png]}
+    benchmark: {required: false, status: not_required, reason: 表示とリンク操作の再現試験}
+  history:
+  - {from: identified, to: specified, version: layout-1, reason: 共有資料とPowerPoint出力の照合から合成資料の試験条件を設定}
+  - {from: specified, to: tested, version: layout-1, reason: RustとChromiumの試験に合格}
+- id: CT-112
+  title: 透過端点の色と不透明度の二重減衰
+  target_version: layout-1
+  status: tested
+  targets: [IN-03, IN-04]
+  fixtures: [T03]
+  resolution:
+    policy: implementation_trial
+    criterion: 透明端に指定した色を保持し、50%位置の青成分と前景背景の平均との差が12未満。
+  verification:
+    lean: {required: false, status: not_required, reason: 描画と入力操作の有限例}
+    unit_test: {required: true, status: passed, version: layout-1, command: cargo test --locked, evidence: [evidence/layout/README.md]}
+    integration_test: {required: true, status: passed, version: layout-1, command: python tools/verify.py build gradient_browser, evidence: [tests/gradient_browser.py, evidence/layout/README.md, evidence/layout/gradient.png]}
+    benchmark: {required: false, status: not_required, reason: 表示とリンク操作の再現試験}
+  history:
+  - {from: identified, to: specified, version: layout-1, reason: 共有資料とPowerPoint出力の照合から合成資料の試験条件を設定}
+  - {from: specified, to: tested, version: layout-1, reason: RustとChromiumの試験に合格}
+- id: CT-113
+  title: リンク書式と資料内の移動
+  target_version: layout-1
+  status: tested
+  targets: [IN-01, IN-04, EC-01]
+  fixtures: [T03]
+  resolution:
+    policy: implementation_trial
+    criterion: スライド部品名と表示順が異なっても内部リンクの文字・画像・図形から正しいページへ移動。外部リンクの通信はゼロ。
+  verification:
+    lean: {required: false, status: not_required, reason: 描画と入力操作の有限例}
+    unit_test: {required: true, status: passed, version: layout-1, command: cargo test --locked, evidence: [evidence/layout/README.md]}
+    integration_test: {required: true, status: passed, version: layout-1, command: python tools/verify.py build links_browser, evidence: [tests/links_browser.py, evidence/layout/README.md, evidence/layout/links.png]}
+    benchmark: {required: false, status: not_required, reason: 表示とリンク操作の再現試験}
+  history:
+  - {from: identified, to: specified, version: layout-1, reason: 共有資料とPowerPoint出力の照合から合成資料の試験条件を設定}
+  - {from: specified, to: tested, version: layout-1, reason: RustとChromiumの試験に合格}
+- id: CT-114
+  title: 書式をまたぐ英数字の折り返し
+  target_version: text-flow-1
+  status: tested
+  targets: [IN-02, IN-03, RB-04]
+  fixtures: [T01]
+  resolution:
+    policy: implementation_trial
+    criterion: 単語、小数と桁区切りを保持する。等幅12文字を空白でつないだ場合に空白だけの行を作らない。
+  verification:
+    lean: {required: false, status: not_required, reason: 描画と入力操作の有限例}
+    unit_test: {required: true, status: passed, version: text-flow-1, command: python tools/verify.py build wrap_browser, evidence: [evidence/flow/README.md]}
+    integration_test: {required: true, status: passed, version: text-flow-1, command: python tools/verify.py build wrap_browser, evidence: [tests/wrap_browser.py, evidence/flow/README.md, evidence/flow/wrap.png]}
+    benchmark: {required: false, status: not_required, reason: 文字と画像の再現試験}
+  history:
+  - {from: identified, to: specified, version: text-flow-1, reason: 合成資料の試験条件を設定}
+  - {from: specified, to: tested, version: text-flow-1, reason: 単体とChromiumの試験に合格}
+- id: CT-115
+  title: 縦書きでの段落と行頭記号の位置
+  target_version: text-flow-1
+  status: tested
+  targets: [IN-02, IN-03, RB-04]
+  fixtures: [T01]
+  resolution:
+    policy: implementation_trial
+    criterion: 縦書き4方向で本文と記号の列をそろえ、折り返した列の次から後続段落を開始する。
+  verification:
+    lean: {required: false, status: not_required, reason: 描画と入力操作の有限例}
+    unit_test: {required: true, status: passed, version: text-flow-1, command: cargo test --locked ct115, evidence: [evidence/flow/README.md]}
+    integration_test: {required: true, status: passed, version: text-flow-1, command: python tools/verify.py build vertical_browser, evidence: [tests/vertical_browser.py, evidence/flow/README.md, evidence/flow/vertical.png]}
+    benchmark: {required: false, status: not_required, reason: 文字と画像の再現試験}
+  history:
+  - {from: identified, to: specified, version: text-flow-1, reason: 合成資料の試験条件を設定}
+  - {from: specified, to: tested, version: text-flow-1, reason: 単体とChromiumの試験に合格}
+- id: CT-116
+  title: 画像の行頭記号の欠落
+  target_version: text-flow-1
+  status: tested
+  targets: [IN-01, IN-04, RB-05]
+  fixtures: [T03]
+  resolution:
+    policy: implementation_trial
+    criterion: 画像の色と指定サイズを再現し、同じ画像を共有する。外部参照を拒否し前画面を保つ。
+  verification:
+    lean: {required: false, status: not_required, reason: 描画と入力操作の有限例}
+    unit_test: {required: true, status: passed, version: text-flow-1, command: cargo test --locked ct116, evidence: [evidence/flow/README.md]}
+    integration_test: {required: true, status: passed, version: text-flow-1, command: python tools/verify.py build picture_bullet_browser, evidence: [tests/picture_bullet_browser.py, evidence/flow/README.md, evidence/flow/picture_bullet.png]}
+    benchmark: {required: false, status: not_required, reason: 文字と画像の再現試験}
+  history:
+  - {from: identified, to: specified, version: text-flow-1, reason: 合成資料の試験条件を設定}
+  - {from: specified, to: tested, version: text-flow-1, reason: 単体とChromiumの試験に合格}
+- id: CT-117
+  title: 和欧混在文の末尾の単語が次行に送られる
+  target_version: text-flow-2
+  status: tested
+  targets: [IN-02, IN-03, RB-04]
+  fixtures: [T01]
+  resolution:
+    policy: implementation_trial
+    criterion: 単語間の単一空白だけで収まる例を1行に収め、連続空白を複数書式に分けても行数と文字列を保つ。
+  verification:
+    lean: {required: false, status: not_required, reason: 描画と入力操作の有限例}
+    unit_test: {required: true, status: passed, version: text-flow-2, command: python tools/verify.py build wrap_browser, evidence: [evidence/flow2/README.md]}
+    integration_test: {required: true, status: passed, version: text-flow-2, command: python tools/verify.py build wrap_browser, evidence: [tests/wrap_browser.py, evidence/flow2/README.md, evidence/flow2/wrap.png]}
+    benchmark: {required: false, status: not_required, reason: 文字と画像の再現試験}
+  history:
+  - {from: identified, to: specified, version: text-flow-2, reason: 合成資料の試験条件を設定}
+  - {from: specified, to: tested, version: text-flow-2, reason: 単体とChromiumの試験に合格}
+- id: CT-118
+  title: 表セルと継承元の画像行頭記号の欠落
+  target_version: text-flow-2
+  status: tested
+  targets: [IN-01, IN-04, RB-05]
+  fixtures: [T03]
+  resolution:
+    policy: implementation_trial
+    criterion: 同じ関係IDでも画像の指定元を区別し、表セル、上書き、解除、外部参照の拒否を確認する。
+  verification:
+    lean: {required: false, status: not_required, reason: 描画と入力操作の有限例}
+    unit_test: {required: true, status: passed, version: text-flow-2, command: cargo test --locked ct118, evidence: [evidence/flow2/README.md]}
+    integration_test: {required: true, status: passed, version: text-flow-2, command: python tools/verify.py build picture_bullet_browser, evidence: [tests/picture_bullet_browser.py, evidence/flow2/README.md, evidence/flow2/inherited.png]}
+    benchmark: {required: false, status: not_required, reason: 文字と画像の再現試験}
+  history:
+  - {from: identified, to: specified, version: text-flow-2, reason: 合成資料の試験条件を設定}
+  - {from: specified, to: tested, version: text-flow-2, reason: 単体とChromiumの試験に合格}

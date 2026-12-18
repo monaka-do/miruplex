@@ -51,9 +51,9 @@ impl Style {
         scene: &mut Scene,
         cell: N,
         b: Box2,
-        i: usize,
-        j: usize,
+        (i, j): (usize, usize),
         rows: usize,
+        resources: (&Links, &mut Vec<String>),
     ) -> Result<()> {
         let header = self.first && i == 0;
         let footer = self.last && i + 1 == rows;
@@ -104,7 +104,13 @@ impl Style {
         if let Some(body) = child(cell, "txBody") {
             let begin = scene.items.len();
             let explicit = find(body, "solidFill").is_some();
-            scene.text(body, b, if self.kind == 0 { 16. } else { 24. }, &[])?;
+            scene.text_with_links(
+                body,
+                b,
+                if self.kind == 0 { 16. } else { 24. },
+                &[],
+                Some(resources),
+            )?;
             for item in &mut scene.items[begin..] {
                 if let Item::Label(_, _, _, ink, _, bold) = item {
                     if light && !explicit {
@@ -137,7 +143,13 @@ pub(super) fn borders(scene: &mut Scene, p: N, Box2(x, y, w, h): Box2) -> Result
 }
 
 impl Scene {
-    pub(super) fn table(&mut self, t: N, Box2(x, y, w, h): Box2) -> Result<()> {
+    pub(super) fn table(
+        &mut self,
+        t: N,
+        Box2(x, y, w, h): Box2,
+        refs: &Links,
+        media: &mut Vec<String>,
+    ) -> Result<()> {
         let widths = child(t, "tblGrid")
             .ok_or(BROKEN)?
             .children()
@@ -220,7 +232,7 @@ impl Scene {
                     w * widths[j..j + cols].iter().sum::<f64>() / total,
                     h * heights[i..i + rows].iter().sum::<f64>() / full,
                 );
-                style.draw(self, cell, b, i, j, heights.len())?;
+                style.draw(self, cell, b, (i, j), heights.len(), (refs, media))?;
                 if let Some(p) = child(cell, "tcPr") {
                     borders.push((p, b));
                 }

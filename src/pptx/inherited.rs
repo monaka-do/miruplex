@@ -143,6 +143,7 @@ mod tests {
             Link {
                 kind: "slideLayout".into(),
                 target: Some(path.into()),
+                page: None,
             },
         )])
     }

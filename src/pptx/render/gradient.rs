@@ -169,8 +169,8 @@ impl Scene {
             let mut approx = false;
             let (rgb, a) = self.stop_color(stop, reference, &mut approx)?;
             self.approximate |= approx;
-            // PowerPoint fades fully transparent endpoints toward transparent black.
-            let rgb = if a == 0. { [0.; 3] } else { rgb };
+            // CT-112. SVG interpolates stop RGB and opacity independently.
+            // Replacing a transparent endpoint with black darkens the entire ramp.
             points.push((pos, rgb.map(|x| (255. * x).round() as u8), a));
         }
         if points.is_empty() {
@@ -338,6 +338,26 @@ mod tests {
         assert!(svg.contains("#404040' stop-opacity='0.4'"));
         assert!(svg.find("#123456") < svg.find("#404040"));
     }
+    #[test]
+    fn ct112_transparent_stops_retain_rgb() {
+        let d = parse(concat!(
+            "<gradFill><gsLst>",
+            "<gs pos='0'><srgbClr val='7030A0'/></gs>",
+            "<gs pos='50000'><srgbClr val='7030A0'><alpha val='0'/></srgbClr></gs>",
+            "<gs pos='100000'><schemeClr val='accent1'><alpha val='0'/></schemeClr></gs>",
+            "</gsLst><lin ang='0'/></gradFill>"
+        ))
+        .unwrap();
+        let mut scene = Scene::default();
+        scene.colors.insert("accent1".into(), "#125699".into());
+        scene
+            .gradient(d.root_element(), None, Box2(0., 0., 100., 50.), 0.)
+            .unwrap();
+        let svg = scene.svg(100., 50.).unwrap();
+        assert!(svg.contains("offset='0.5' stop-color='#7030a0' stop-opacity='0'"));
+        assert!(svg.contains("offset='1' stop-color='#125699' stop-opacity='0'"));
+    }
+
     #[test]
     fn cap_stops() {
         let xml = format!(

@@ -116,6 +116,9 @@ with sync_playwright() as pw:
         y=116+(x-794)*186/344
         assert max(pixel(x,y+j)[0]-pixel(x,y+6)[0] for j in (-1,0,1))<8
     near(65,474,"763BD4")
+    # CT-112. The midpoint over the pale background and inherited shadow
+    # retains the purple hue. A black transparent stop produced #7D739E.
+    near(234,474,"9B81D3",12)
     assert max(abs(a-b) for a,b in zip(pixel(403,474),pixel(410,474)))<10
     assert pixel(430,474)[0]+120 < pixel(767,474)[0]
     assert abs(pixel(870,440)[1]-pixel(870,500)[1])<4

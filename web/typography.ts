@@ -42,6 +42,9 @@ function fonts(latin:string,ea:string,useEmoji:boolean){
 }
 type Style={
   box:number; line:number; columns:number; gap:number; reduction:number; width:number; height:number; align:number; vertical:number;
+  flowY?:number; flowOffset?:number;
+  marker?:string; markerColor?:string; markerOffset?:number; markerImage?:number; markerSize?:number;
+  justify?:number; step?:number; indent?:number;
   rtlColumns?:boolean; hanging?:boolean; diagram?:boolean; wrap:boolean; italic:boolean; u:number; strike:number; mark?:string;
   rise:number; spacing:number; caps:number; latin:string; ea:string;
   outline?:string; weight:number; opacity?:number; math?:unknown; block?:boolean;
@@ -69,6 +72,15 @@ function mathTree(a:unknown,depth=0):MathMLElement{
 }
 function attrs(el:Element,values:Record<string,string|number>){
   for(const [key,v] of Object.entries(values))el.setAttribute(key,String(v));
+}
+// Only an integer media index is accepted. publish() handles the marker
+// alongside normal images, including decoding, budgeting and URL cleanup.
+function pictureMarker(el:SVGTextElement,id:number,x:number,y:number,z:number,edge=z){
+  if(!Number.isInteger(id)||id<0||id>=512||!Number.isFinite(edge)||edge<=0||edge>24000)
+    throw Error("InvalidImage");
+  const image=document.createElementNS(svgNS,"image");
+  attrs(image,{"data-image":id,x,y:y-z*.36-edge/2,width:edge,height:edge});
+  el.before(image);
 }
 function face(el:SVGTextElement,s:Style,size:number){
   const t=el.style;
@@ -111,12 +123,130 @@ function decorate(el:SVGTextElement,s:Style,x:number,y:number,w:number,z:number)
   line(s.strike,y-z*.31);
 }
 type Run={el:SVGTextElement;s:Style;z:number;probe:SVGTextElement;math?:MathMLElement};
-type Part={fit?:number;run:Run;value:string;w:number;h:number};
-function renderLine(parts:Part[],origin:number,baseline:number,offset:number){
+type Part={fit?:number;tighten?:number;run:Run;value:string;w:number;h:number};
+// CT-114. A change in run formatting is not a word boundary. Remember
+// the last legal break as a run index and a UTF-16 offset, keeping the
+// measured prefix so a carried word is never measured twice.
+function wrapWords(runs:Run[], extent:number, across:number, graphemes:Intl.Segmenter,
+                   emit:(parts:Part[],wrapped:boolean)=>void){
+  const latin=/[\p{Script=Latin}0-9]/u;
+  const mixed=runs.some(r=>/[ぁ-ヿ一-龯]/.test(r.probe.textContent!)) &&
+              runs.some(r=>/[a-zA-Z]/.test(r.probe.textContent!));
+  // CT-117. Western spaces in mixed Japanese prose may absorb a small
+  // overrun before a whole word moves. Keep at least half the measured
+  // space and never tighten by more than an eighth of an em. Preserve
+  // intentional tracking and repeated spaces.
+  // Treat repeated spaces consistently even when split across style runs.
+  const adjustable=mixed && !runs.some(({probe},i)=>{
+    const value=probe.textContent!;
+    return value.includes("  ") || (value.startsWith(" ") && runs[i-1]?.probe.textContent?.endsWith(" "));
+  });
+  const spaceBudget=runs.map(({probe,z,s})=>{
+    if(!adjustable || s.spacing)return 0;
+    const index=probe.textContent!.indexOf(" ");
+    if(index<0)return 0;
+    return Math.min(z/8,probe.getSubStringLength(index,1)/2);
+  });
+  let startRun=0,start=0,width=0,slack=0;
+  let wordRun=-1,wordStart=0,beforeWord=0;
+  function line(endRun:number,end:number,wrapped:boolean){
+    const parts:Part[]=[];
+    let total=0;
+    for(let k=startRun;k<=endRun;k++){
+      const run=runs[k],text=run.probe.textContent!;
+      const lo=k===startRun?start:0, hi=k===endRun?end:text.length;
+      if(hi<=lo)continue;
+      const w=run.probe.getSubStringLength(lo,hi-lo);
+      total+=w;
+      const value=text.slice(lo,hi);
+      const tighten=spaceBudget[k];
+      parts.push({run,value,w,h:0,tighten});
+    }
+    // Spaces remain on the preceding row even when we carry a word.
+    // Only use this budget beyond the existing 7% fit tolerance.
+    const ratio=slack>0 ? Math.min(1,Math.max(0,(total-extent*1.07)/slack)) : 0;
+    for(const part of parts){
+      if(!part.tighten)continue;
+      part.tighten*=ratio;
+      if(part.tighten){
+        for(let j=0;j<part.value.length;j++)if(part.value[j]===" "){
+          part.w-=part.tighten;
+          total-=part.tighten;
+        }
+      }
+    }
+    // Keep the separator with the preceding word. It must not create
+    // a line of its own when the next word takes a full line.
+    const endsInSpace=parts.at(-1)?.value.endsWith(" ");
+    if((mixed || endsInSpace) && total>extent && total<=extent*1.07+.5){
+      for(const p of parts)p.w=p.fit=p.w*extent/total;
+    }
+    emit(parts,wrapped);
+    startRun=endRun;start=end;extent=across;
+  }
+  for(let i=0;i<runs.length;i++){
+    const {probe}=runs[i],text=probe.textContent!;
+    for(const {index,segment} of graphemes.segment(text)){
+      const length=probe.getSubStringLength(index,segment.length);
+      const next=text[index+segment.length]??runs[i+1]?.probe.textContent?.[0]??"";
+      if(latin.test(segment)){
+        if(wordRun<0){wordRun=i;wordStart=index;beforeWord=width;}
+      }else if(!(/^[.,'’]$/.test(segment)&&latin.test(next)))wordRun=-1;
+      // Allow a small font substitution tolerance for mixed-script text.
+      if(segment===" ")slack+=spaceBudget[i];
+      const limit=extent*(mixed?1.07:1)+.5+slack;
+      if(width>0 && width+length>limit && !/^[ 、。！？）」』]/.test(segment)){
+        const carry=wordRun>=0 && beforeWord>0 && width-beforeWord+length<=across;
+        line(carry?wordRun:i,carry?wordStart:index,true);
+        width=carry?width-beforeWord:0;
+        slack=0;
+        beforeWord=0;
+      }
+      width+=length;
+    }
+  }
+  line(runs.length-1,runs[runs.length-1].probe.textContent!.length,false);
+}
+// CT-115. Text and list markers share the same column and inline origin.
+function verticalPosition(s:Style,origin:number,offset:number,z:number,advance:number){
+  const up=s.vertical===3;
+  const edge=origin+(up?offset:s.width-offset);
+  const axis=edge+(up?z:s.vertical===2?-z:-z*.5);
+  return {x:axis,y:s.flowY!+(up?-advance:advance)};
+}
+function placeVertical(el:SVGTextElement,s:Style,x:number,y:number){
+  if(s.vertical===1||s.vertical===4){
+    el.style.writingMode="vertical-rl";
+    el.style.textOrientation=s.vertical===4?"upright":"mixed";
+    attrs(el,{x,y});
+  }else{
+    attrs(el,{x:0,y:0,transform:`translate(${x} ${y}) rotate(${s.vertical===3?-90:90})`});
+  }
+}
+function renderLine(parts:Part[],origin:number,baseline:number,offset:number,indent:number,wrapped:boolean,graphemes:Intl.Segmenter){
   const first=parts[0].run.s;
   const width=parts.reduce((n,p)=>n+p.w,0);
-  let x=origin+(first.width-width)*(first.block ? .5 : first.align);
-  for(const {run:{el,s,z,math},value,w,h,fit} of parts){
+  const available=(first.vertical?first.height:first.width)-indent;
+  // CT-111. Justification leaves the last row ragged; distribution fills it.
+  // Allocate extra spacing between characters, including style boundaries.
+  if(!first.vertical && (first.justify===2 || first.justify===1 && wrapped) && width<available &&
+      parts.every(p=>!p.run.math)){
+    const counts=parts.map(p=>{
+      let count=0;
+      for(const _ of graphemes.segment(p.value))count++;
+      return count;
+    });
+    const gaps=counts.reduce((n,k)=>n+k,0)-1;
+    if(gaps>0){
+      const gap=(available-width)/gaps;
+      parts.forEach((p,i)=>{
+        if(counts[i]>1)p.fit=p.w+(counts[i]-1)*gap;
+        p.w+=(counts[i]-(i===parts.length-1?1:0))*gap;
+      });
+    }
+  }
+  let x=origin+indent+(available-width)*(first.block ? .5 : first.align);
+  for(const {run:{el,s,z,math},value,w,h,fit,tighten} of parts){
     const y=baseline-s.rise*z;
     if(math){
       const box=document.createElementNS(svgNS,"foreignObject");
@@ -126,17 +256,12 @@ function renderLine(parts:Part[],origin:number,baseline:number,offset:number){
     }else{
       const out=el.cloneNode(false) as SVGTextElement;
       out.textContent=value;
-      if(fit)attrs(out,{textLength:fit,lengthAdjust:"spacingAndGlyphs"});
+      if(tighten)out.style.wordSpacing=-tighten+"px";
+      if(fit)attrs(out,{textLength:fit,lengthAdjust:s.justify&&!tighten?"spacing":"spacingAndGlyphs"});
       attrs(out,{x,y});
       if(s.vertical){
-        if(s.vertical===1||s.vertical===4){
-          out.style.writingMode="vertical-rl";
-          out.style.textOrientation=s.vertical===4?"upright":"mixed";
-          attrs(out,{x:origin+first.width-z*.5-offset,y:baseline-z});
-        }else{
-          const up=s.vertical===3;
-          attrs(out,{x:0,y:0,transform:"translate("+(origin+(up?z+offset:first.width-z-offset))+" "+(baseline-z+(up?s.height:0))+") rotate("+(up?-90:90)+")"});
-        }
+        const pos=verticalPosition(first,origin,offset,parts[0].run.z,x-origin);
+        placeVertical(out,s,pos.x,pos.y);
       }
       el.before(out);
       decorate(out,s,x,y,w,Number(out.getAttribute("font-size")));
@@ -166,6 +291,7 @@ export function layoutText(root:SVGSVGElement,reserve:(bytes:number)=>void){
     const z=Number(el.getAttribute("font-size"));
     face(el,s,z);
     const probe=el.cloneNode(true) as SVGTextElement;
+    if(s.vertical===1||s.vertical===4)placeVertical(probe,s,0,0);
     svg.append(probe);
     const run:Run={el,s,z,probe};
     if(s.math){
@@ -191,9 +317,10 @@ export function layoutText(root:SVGSVGElement,reserve:(bytes:number)=>void){
     for(const runs of lines.values()){
       const {el,s}=runs[0];
       const origin=Number(el.getAttribute("x")),base=Number(el.getAttribute("y"));
-      const step=Math.max(...runs.map(r=>r.z))*1.2*(1-s.reduction);
+      const step=Math.max(...runs.map(r=>r.s.step??r.z*1.2*(1-s.reduction)));
       const across=(s.width-(s.columns-1)*s.gap)/s.columns;
-      const extent=s.vertical?s.height:across;
+      let indent=s.indent??0;
+      let extent=(s.vertical?s.height:across)-indent;
       const multi=!s.vertical && s.columns>1;
       const ascent=Math.max(...runs.map(r=>r.z))*1.03;
       if(s.box!==prev){
@@ -207,17 +334,51 @@ export function layoutText(root:SVGSVGElement,reserve:(bytes:number)=>void){
         }
       };
       nextColumn();
-      let offset=0;
+      let offset=(s.flowOffset??0)+(s.vertical?extra:0);
+      let firstLine=true;
       if(!s.vertical)for(const r of runs)r.s.width=across;
       let parts:Part[]=[],width=0,mixedFit=false;
-      const flush=()=>{
+      const flush=(wrapped=false)=>{
         const visual=multi && s.rtlColumns ? s.columns-1-column : column;
         if(multi && s.wrap && parts.length===1 && parts[0].w>extent && parts[0].w<=extent*1.07 && mixedFit){
           parts[0].fit=extent;parts[0].w=extent;
         }
-        if(parts.length)renderLine(parts,origin+visual*(across+s.gap),base+extra,offset);
+        if(firstLine && (s.marker || s.markerImage!==undefined)){
+          reserve(cost+=2048);
+          const markerZ=runs[0].z;
+          const delta=s.markerOffset??0;
+          const pos=s.vertical?verticalPosition(s,origin,offset,markerZ,delta+(extent-width)*s.align):null;
+          const markerX=pos?pos.x-(s.vertical===2?0:s.vertical===3?markerZ:markerZ/2):origin+visual*(across+s.gap)+delta;
+          const markerY=pos?pos.y+(s.vertical===3?0:markerZ):base+extra;
+          if(s.markerImage!==undefined)pictureMarker(el,s.markerImage,markerX,markerY,markerZ,s.markerSize);
+          else if(s.marker){
+            const marker=document.createElementNS(svgNS,"text");
+            attrs(marker,{x:markerX,y:markerY,"font-size":markerZ,
+              fill:s.markerColor?color(s.markerColor):el.getAttribute("fill")??"#000000"});
+            if(pos)placeVertical(marker,s,pos.x,pos.y);
+            marker.textContent=s.marker;
+            marker.style.fontFamily=el.style.fontFamily;
+            el.before(marker);
+          }
+        }
+        firstLine=false;
+        if(parts.length)renderLine(parts,origin+visual*(across+s.gap),base+extra,offset,indent,wrapped,graphemes);
+        indent=0;
+        extent=s.vertical?s.height:across;
         parts=[];width=0;mixedFit=false;
       };
+      if(s.wrap && !multi && !s.vertical && !s.diagram && extent>0 && across>0 &&
+         runs.every(r=>!r.math) && runs.some(r=>/[\p{Script=Latin}0-9]/u.test(r.probe.textContent!)) &&
+         runs.reduce((sum,r)=>sum+r.probe.getComputedTextLength(),0)>extent+.5){
+        wrapWords(runs,extent,across,graphemes,(row,wrapped)=>{
+          if(wrapped)reserve(cost+=2048);
+          parts=row;
+          flush(wrapped);
+          if(wrapped)extra+=step;
+        });
+        for(const r of runs)r.el.remove();
+        continue;
+      }
       for(const run of runs){
         const {probe,math}=run;
         const size=math?.getBoundingClientRect();
@@ -231,7 +392,7 @@ export function layoutText(root:SVGSVGElement,reserve:(bytes:number)=>void){
           continue;
         }
         if(s.wrap&&extent>0&&(width+w>extent+.5||s.vertical)&&!math&&value.length>0){
-          let start=0,end=0,used=0;
+          let start=0,end=0,used=0,word=-1,beforeWord=0;
           // Small metric differences in fallback Latin fonts can push one
           // full-width character out of a narrow, mixed-script column.
           const mixed=multi && runs.length===1 && /[a-zA-Z]/.test(value) && /[ぁ-ヿ一-龯]/.test(value);
@@ -246,6 +407,9 @@ export function layoutText(root:SVGSVGElement,reserve:(bytes:number)=>void){
             // even when the probe kerns consecutive punctuation.
             const length=s.vertical===4 ? run.z : multi && /^[、。]$/.test(segment)
               ? Math.max(measured,run.z+run.s.spacing) : measured;
+            if(!multi&&!s.vertical&&/^[a-zA-Z0-9]/.test(segment)){
+              if(word<0){word=index;beforeWord=used;}
+            }else word=-1;
             const over=width+used+length>extent+.5;
             // In columns, limit punctuation overhang to a quarter em and
             // never consume more than half the gutter.
@@ -253,12 +417,18 @@ export function layoutText(root:SVGSVGElement,reserve:(bytes:number)=>void){
             const fit=mixed && over && used+length<=extent*1.07 && /[a-zA-Z]/.test(value.slice(start,index));
             if(fit)mixedFit=true;
             if(over && (used||width) && !hang && !fit){
-              append(index);
+              // Carry an unfinished Latin word, splitting only if the word
+              // itself is too wide for the next row.
+              const carry=word>=start && (beforeWord>0||width>0) && used-beforeWord+length<=across;
+              const next=carry?word:index;
+              const rest=carry?used-beforeWord:0;
+              if(carry)used=beforeWord;
+              append(next);
               reserve(cost+=2048);
-              flush();
-              if(s.vertical)offset+=step;
+              flush(true);
+              if(s.vertical){offset+=step;extra+=step;}
               else {extra+=step;nextColumn()}
-              start=index;used=0;
+              start=next;used=rest;beforeWord=0;
             }
             used+=length;end=index+segment.length;
           }
