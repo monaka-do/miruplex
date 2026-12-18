@@ -49,3 +49,5 @@ Linux Chromium 158、公開用の合成資料「北アルプスの朝」で、Wo
 `tools/demo.py` は配信ヘッダー、JS、CSS、WASM から共通の版を作って各参照 URL に付ける。HTML から Worker までの途中のモジュールにも付け、旧 Worker URL と新しい HTML の混在を防ぐ。管理台帳を共有する budget.js の URL は同一に保つ。元の dist/ と保護設定は変えない。
 
 `python tools/verify.py build demo` で再現できる。テストサーバーは版なしの Worker だけ COEP を省略する。旧 URL での失敗、新 URL での起動、アプリのメモリ計測と資料交替を検査する。独自ドメインでは公開後に HTML から参照をたどり、実際の Worker URL のヘッダーとブラウザでの表示を別途確認する。
+
+[CI 50229834515](https://github.com/monaka-do/miruplex/actions/runs/50229834515) の `tests/demo_browser.py` は合格。旧 URL の失敗と版付き URL の表示、デスクトップのメモリ実測、モバイルでの非対応表示を確認した。別の画像差分試験では 01-cover と 03-image の操作欄に各8画素、最大1階調の差があり、初回の CI 全体は失敗した（CT-103 参照）。

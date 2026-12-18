@@ -2492,7 +2492,7 @@ cases:
 - id: CT-107
   title: 分離を要求するHTMLとCOEPのない旧Worker応答が混在して起動に失敗する
   target_version: demo-cache-1
-  status: specified
+  status: tested
   targets: [LC-01, EC-05]
   fixtures: [T16]
   resolution:
@@ -2501,7 +2501,8 @@ cases:
   verification:
     lean: {required: false, status: not_required, reason: CDNとブラウザの応答に依存}
     unit_test: {required: true, status: passed, version: demo-cache-1, command: tests/demo_browser.py の check_asset_urls, evidence: [tests/demo_browser.py, demo/README.md]}
-    integration_test: {required: true, status: pending}
+    integration_test: {required: true, status: passed, version: demo-cache-1, command: python tests/demo_browser.py, evidence: [tests/demo_browser.py, demo/README.md]}
     benchmark: {required: false, status: not_required, reason: 起動可否と配信ヘッダーの試験}
   history:
   - {from: identified, to: specified, version: demo-cache-1, reason: 独自ドメインとPagesの応答比較とWorkerのCOEP単独除去で再現}
+  - {from: specified, to: tested, version: demo-cache-1, reason: CI 50229834515 のデモ試験で旧Workerの失敗と版付きWorkerの表示・メモリ計測を確認}
