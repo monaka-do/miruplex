@@ -1,4 +1,4 @@
-"""CT-113. Text, home button and picture links in the public viewer."""
+"""CT-113, CT-146. Text, home button and picture links in the public viewer."""
 from io import BytesIO
 import os
 from pathlib import Path
@@ -24,7 +24,10 @@ run.hyperlink.address = "https://untrusted.invalid/"
 run = box.text_frame.add_paragraph().add_run()
 run.text = "Internal link"
 rel = home.part.relate_to(picture.part, RT.SLIDE)
-xml.SubElement(run._r.get_or_add_rPr(), qn('a:hlinkClick'), {
+props = run._r.get_or_add_rPr()
+effects = xml.SubElement(props, qn("a:effectLst"))
+xml.SubElement(effects, qn("a:reflection"), stA="80000", endPos="100000", blurRad="0", sy="-100000")
+xml.SubElement(props, qn('a:hlinkClick'), {
     qn("r:id"): rel, "action": "ppaction://hlinksldjump"})
 text.shapes.add_textbox(Inches(1), Inches(1), Inches(6), Inches(1)).text = "Destination"
 image = BytesIO()
@@ -67,7 +70,33 @@ with sync_playwright() as pw:
     expect(internal).to_have_attribute("data-slide", "2")
     first.click()
     expect(host).to_have_attribute("data-page", "1")
-    internal.press("Enter")
+    # CT-146. Start from the previous link and use real keyboard traversal.
+    # A clone carrying data-slide would also receive a role and a tab stop.
+    mirror = host.locator("text[mask]")
+    expect(mirror).to_have_text("Internal link")
+    expect(mirror).to_have_attribute("aria-hidden", "true")
+    assert mirror.evaluate("""e=>{
+        e.focus();
+        return !e.matches('[data-slide],[tabindex],[role=link],:focus');
+    }""")
+    button = host.locator("g[data-slide]")
+    button.focus()
+    page.keyboard.press("Tab")
+    expect(internal).to_be_focused()
+    page.keyboard.press("Enter")
+    expect(host).to_have_attribute("data-page", "2")
+    host.locator("image").click()
+    expect(host).to_have_attribute("data-page", "1")
+    # Hit the reflected text at a point inside its painted geometry.
+    hit = mirror.evaluate("""e=>{
+        const b=e.getBoundingClientRect(), x=b.x+b.width/2, y=b.y+b.height/2;
+        const node=document.elementFromPoint(x,y);
+        return node && node!==e && !node.closest('[data-slide]') ? [x,y] : null;
+    }""")
+    assert hit is not None
+    page.mouse.click(*hit)
+    expect(host).to_have_attribute("data-page", "1")
+    internal.click()
     expect(host).to_have_attribute("data-page", "2")
     host.locator("image").click()
     expect(host).to_have_attribute("data-page", "1")

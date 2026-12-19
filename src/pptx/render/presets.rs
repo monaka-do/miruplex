@@ -1,27 +1,36 @@
 // Only the bundled definitions are interpreted. A slide can override declared
 // adjustments with signed integer constants, never supply its own formulas.
+use super::super::inherited::Parsed;
 use super::*;
+use flate2::{Decompress, FlushDecompress, Status};
 use std::collections::BTreeMap;
 
 // A small FIFO per slide. Only the built-in XML is shared. Guides depend on
 // the shape's dimensions and adjustments and must be evaluated on every draw.
 #[derive(Default)]
-pub(super) struct Definitions(Vec<roxmltree::Document<'static>>);
+pub(super) struct Definitions(Vec<(&'static [u8], Parsed)>);
 
 impl Definitions {
-    pub(super) fn root(&mut self, xml: &'static str) -> Result<N<'_>> {
-        if let Some(i) = self
-            .0
-            .iter()
-            .position(|doc| std::ptr::eq(doc.input_text(), xml))
-        {
-            return Ok(self.0[i].root_element());
+    pub(super) fn root(&mut self, encoded: &'static [u8]) -> Result<N<'_>> {
+        if let Some(i) = self.0.iter().position(|(k, _)| std::ptr::eq(*k, encoded)) {
+            return Ok(self.0[i].1.borrow_dependent().root_element());
         }
         if self.0.len() == 4 {
             self.0.remove(0);
         }
-        self.0.push(parse(xml)?);
-        Ok(self.0.last().unwrap().root_element())
+        // Only build-time constants reach this decoder. The same upper
+        // bound is checked when generating the lookup table.
+        let mut raw = Vec::with_capacity(16 * 1024);
+        let mut stream = Decompress::new(false);
+        let status = stream
+            .decompress_vec(encoded, &mut raw, FlushDecompress::Finish)
+            .map_err(|_| BROKEN)?;
+        if status != Status::StreamEnd || stream.total_in() != encoded.len() as u64 {
+            return Err(BROKEN);
+        }
+        let xml = String::from_utf8(raw).map_err(|_| BROKEN)?;
+        self.0.push((encoded, Parsed::try_new(xml, |s| parse(s))?));
+        Ok(self.0.last().unwrap().1.borrow_dependent().root_element())
     }
 }
 
@@ -61,6 +70,7 @@ fn formula(vars: &Guides, expr: &str) -> Result<f64> {
         "at2" => b.atan2(a).to_degrees() * DEG,
         "cos" => a * angle.cos(),
         "sin" => a * angle.sin(),
+        "tan" => a * angle.tan(),
         "cat2" => a * c.atan2(b).cos(),
         "sat2" => a * c.atan2(b).sin(),
         _ => return Err(BAD),
@@ -83,7 +93,18 @@ pub(super) fn guides<'a>(def: N<'a>, prop: N, w: f64, h: f64) -> Result<Guides<'
         ("hd3", h / 3.),
         ("wd4", w / 4.),
         ("hd4", h / 4.),
+        ("wd5", w / 5.),
+        ("hd5", h / 5.),
+        ("wd6", w / 6.),
+        ("hd6", h / 6.),
+        ("wd8", w / 8.),
+        ("hd8", h / 8.),
         ("wd12", w / 12.),
+        ("wd32", w / 32.),
+        ("ssd6", w.min(h) / 6.),
+        ("ssd8", w.min(h) / 8.),
+        ("ssd16", w.min(h) / 16.),
+        ("ssd32", w.min(h) / 32.),
         ("cd2", 180. * DEG),
         ("cd4", 90. * DEG),
         ("3cd4", 270. * DEG),
@@ -119,7 +140,7 @@ pub(super) fn guides<'a>(def: N<'a>, prop: N, w: f64, h: f64) -> Result<Guides<'
 }
 // DrawingML gives the polar angle of the radius, not the ellipse parameter.
 // Split full turns so SVG never drops an arc with coincident endpoints.
-fn arc(
+pub(super) fn arc(
     d: &mut String,
     current: &mut (f64, f64),
     rx: f64,
@@ -136,6 +157,7 @@ fn arc(
         let theta = (rx * s).atan2(ry * c);
         (rx * theta.cos() * scale.0, ry * theta.sin() * scale.1)
     };
+    let initial = *current;
     let (ox, oy) = offset(start);
     let center = (current.0 - ox, current.1 - oy);
     let steps = if sweep.abs() >= 360. * DEG { 2 } else { 1 };
@@ -143,8 +165,13 @@ fn arc(
     let large = (sweep.abs() / steps as f64 > 180. * DEG) as u8;
     let forward = (sweep > 0.) as u8;
     for i in 1..=steps {
-        let delta = offset(start + sweep * i as f64 / steps as f64);
-        *current = (center.0 + delta.0, center.1 + delta.1);
+        // Avoid accumulating floating-point drift at full-turn joins.
+        *current = if i == steps && sweep.abs() == 360. * DEG {
+            initial
+        } else {
+            let delta = offset(start + sweep * i as f64 / steps as f64);
+            (center.0 + delta.0, center.1 + delta.1)
+        };
         write!(
             d,
             "A{a:.4} {b:.4} 0 {large} {forward} {:.4} {:.4}",
@@ -205,7 +232,25 @@ pub(super) fn draw(
     let Box2(_, _, w, h) = b;
     let vars = guides(def, prop, w, h)?;
     {
-        scene.approximate = true;
+        // CT-137. Direct paths are drawn from the bundled definitions.
+        // Unsupported adjustment expressions use their preset defaults.
+        if child(prop, "prstGeom")
+            .and_then(|g| child(g, "avLst"))
+            .is_some_and(|a| {
+                a.children().filter(Node::is_element).any(|g| {
+                    attr(g, "fmla")
+                        .strip_prefix("val ")
+                        .and_then(|v| v.parse::<i32>().ok())
+                        .is_none()
+                        || !child(def, "avLst").is_some_and(|list| {
+                            list.children()
+                                .any(|d| d.has_tag_name("gd") && attr(d, "name") == attr(g, "name"))
+                        })
+                })
+            })
+        {
+            scene.note("fallbackAdjustment");
+        }
         for p in child(def, "pathLst")
             .ok_or(BAD)?
             .children()
@@ -244,6 +289,7 @@ pub(super) fn draw(
                 _ => None,
             };
             if let Some((color, alpha)) = tint.filter(|_| ink != "none") {
+                scene.note("tint");
                 scene.push(Item::Path(d.clone(), ink))?;
                 scene.push(Item::Pixels(d.clone(), color.into(), alpha))?;
                 if stroke != "none" {
@@ -256,8 +302,12 @@ pub(super) fn draw(
     }
     text_rect(def, &vars, b)
 }
-pub(super) fn text_rect(def: N, vars: &Guides, Box2(x, y, _, _): Box2) -> Result<Box2> {
-    let rect = child(def, "rect").ok_or(BAD)?;
+pub(super) fn text_rect(def: N, vars: &Guides, b: Box2) -> Result<Box2> {
+    let Box2(x, y, _, _) = b;
+    // CT-130. Chart markers and line presets omit DrawingML's optional text rectangle.
+    let Some(rect) = child(def, "rect") else {
+        return Ok(b);
+    };
     let v = |k| value(vars, attr(rect, k));
     let (l, t, r, bt) = (v("l")?, v("t")?, v("r")?, v("b")?);
     Ok(Box2(x + l, y + t, (r - l).max(0.), (bt - t).max(0.)))
@@ -266,6 +316,19 @@ pub(super) fn text_rect(def: N, vars: &Guides, Box2(x, y, _, _): Box2) -> Result
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn compressed_presets_match_all_source_definitions() {
+        let mut defs = Definitions::default();
+        for &name in preset_source::NAMES {
+            let node = defs.root(preset_data::definition(name).unwrap()).unwrap();
+            assert_eq!(
+                node.document().input_text(),
+                preset_source::definition(name).unwrap()
+            );
+        }
+        assert!(defs.root(&[0xff, 0xff]).is_err());
+    }
+
     #[test]
     fn preset_cache_shares_only_definitions() {
         let mut defs = Definitions::default();
@@ -285,7 +348,7 @@ mod tests {
             defs.root(preset_data::definition(name).unwrap()).unwrap();
         }
         assert_eq!(defs.0.len(), 4);
-        assert_eq!(defs.root(xml).unwrap().document().input_text(), xml);
+        assert_eq!(defs.root(xml).unwrap().tag_name().name(), "roundRect");
     }
 
     fn sample(name: &str, props: &str) -> (Scene, Box2) {
@@ -305,6 +368,68 @@ mod tests {
         .unwrap();
         (scene, b)
     }
+    // CT-130. Run each bundled definition through the evaluator irrespective
+    // of the faster paths used by native rectangles, ellipses and connectors.
+    #[test]
+    fn ct130_every_preset_draws_finite_paths() {
+        assert_eq!(preset_data::NAMES.len(), 187);
+        assert!(preset_data::definition("unknownShape").is_none());
+        let prop = parse("<spPr/>").unwrap();
+        let mut defs = Definitions::default();
+        for &name in preset_data::NAMES {
+            let def = defs.root(preset_data::definition(name).unwrap()).unwrap();
+            assert_eq!(def.tag_name().name(), name);
+            for (w, h) in [(200., 100.), (100., 200.), (100., 100.)] {
+                let mut scene = Scene::default();
+                let Box2(x, y, tw, th) = draw(
+                    &mut scene,
+                    def,
+                    prop.root_element(),
+                    Box2(0., 0., w, h),
+                    "#abcdef".into(),
+                    "#123456".into(),
+                    1.,
+                )
+                .unwrap_or_else(|e| panic!("{name} {w}×{h}: {e:?}"));
+                assert!([x, y, tw, th].iter().all(|v| v.is_finite()), "{name}");
+                let svg = scene.svg(w, h).unwrap();
+                let doc = parse(&svg).unwrap();
+                let paths: Vec<_> = doc.descendants().filter_map(|n| n.attribute("d")).collect();
+                assert!(!paths.is_empty(), "{name}");
+                for d in paths {
+                    assert!(
+                        d.starts_with('M')
+                            && d.bytes().all(|c| b"MLAZCQ0123456789. -".contains(&c)),
+                        "{name}"
+                    );
+                }
+            }
+        }
+    }
+    #[test]
+    fn ct130_math_not_equal_uses_tangent_and_frame_has_hole() {
+        // DrawingML angles are expressed in units of 1/60000 degree.
+        assert!((formula(&Guides::new(), "tan 3 2700000").unwrap() - 3.).abs() < 1e-12);
+        let (neq, _) = sample("mathNotEqual", "<spPr/>");
+        assert!(matches!(&neq.items[0],Item::Drawing(d,..) if d.matches('L').count()>=12));
+        let (frame, _) = sample("frame", "<spPr/>");
+        assert!(
+            matches!(&frame.items[0],Item::Drawing(d,..) if d.matches('M').count()==2 && d.matches('Z').count()==2)
+        );
+    }
+    #[test]
+    fn ct130_adjustments_change_wave_and_callout_bounds() {
+        let (wave, _) = sample("wave", "<spPr><prstGeom><avLst><gd name='adj1' fmla='val 20000'/><gd name='adj2' fmla='val -10000'/></avLst></prstGeom></spPr>");
+        assert!(
+            matches!(&wave.items[0], Item::Drawing(d,..) if d.starts_with("M 40.0000 20.0000C") && d.matches('C').count()==2)
+        );
+        let (_, text) = sample(
+            "rightArrowCallout",
+            "<spPr><prstGeom><avLst><gd name='adj4' fmla='val 70000'/></avLst></prstGeom></spPr>",
+        );
+        assert_eq!((text.0, text.1, text.2, text.3), (0., 0., 140., 100.));
+    }
+
     #[test]
     fn ct94_97_rounded_tail_and_down_arrow() {
         let (s,_)=sample("wedgeRoundRectCallout","<spPr><prstGeom><avLst><gd name='adj1' fmla='val 35000'/><gd name='adj2' fmla='val 72000'/></avLst></prstGeom></spPr>");

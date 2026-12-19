@@ -116,9 +116,15 @@ impl Scene {
         profile_scope!(text);
         let refs = resources.as_ref().map(|(links, _)| *links);
         let props = child(body, "bodyPr").unwrap_or(body);
-        let left = number(props, "lIns").unwrap_or(9.6);
-        let mut top = y + number(props, "tIns").unwrap_or(4.8);
         let shape = body.parent().unwrap_or(body);
+        let cell = child(shape, "tcPr");
+        let inset = |margin: &str, key: &str, default: f64| {
+            cell.and_then(|c| number(c, margin).ok())
+                .or_else(|| number(props, key).ok())
+                .unwrap_or(default)
+        };
+        let left = inset("marL", "lIns", 9.6);
+        let mut top = y + inset("marT", "tIns", 4.8);
         let cell_props = child(shape, "tcPr").unwrap_or(props);
         let vertical = match attr(cell_props, "vert") {
             "eaVert" => 1,
@@ -144,6 +150,13 @@ impl Scene {
             "textButton" => 11,
             _ => 0,
         };
+        let single_warp = bend > 0
+            && body
+                .descendants()
+                .filter(|n| n.has_tag_name("t"))
+                .take(2)
+                .count()
+                == 1;
         let layout = parents
             .first()
             .and_then(|root| placeholder_shape(shape, *root));
@@ -193,6 +206,10 @@ impl Scene {
                     },
                 )
             });
+        let columns = attr(props, "numCol")
+            .parse::<usize>()
+            .unwrap_or(1)
+            .clamp(1, 16);
         let begin = self.items.len();
         let mut counters = [("", 0u32); 9];
         // A single centered SmartArt label already has a fitted text frame.
@@ -239,13 +256,35 @@ impl Scene {
                 .flatten()
                 .find_map(|p| p.attribute("algn"))
                 .unwrap_or("");
-            let right = number(props, "rIns").unwrap_or(9.6);
+            let right = inset("marR", "rIns", 9.6);
             let scale = child(props, "normAutofit")
                 .and_then(|v| attr(v, "fontScale").parse::<u32>().ok())
                 .unwrap_or(100000)
                 .clamp(1000, 100000) as f64
                 / 100000.;
             let paragraph = |key: &str| levels.iter().flatten().find_map(|n| child(*n, key));
+            // CT-138. Column order and paragraph direction are independent.
+            let rtl = levels
+                .iter()
+                .flatten()
+                .find_map(|n| n.attribute("rtl"))
+                .is_some_and(|v| matches!(v, "1" | "true"));
+            let tabs = paragraph("tabLst")
+                .into_iter()
+                .flat_map(|list| list.children())
+                .filter(|n| n.has_tag_name("tab"))
+                .take(32)
+                .filter_map(|n| {
+                    Some((
+                        number(n, "pos").ok()?,
+                        match attr(n, "algn") {
+                            "ctr" => 0.5,
+                            "r" | "dec" => 1.,
+                            _ => 0.,
+                        },
+                    ))
+                })
+                .collect::<Vec<_>>();
             let margin = |key: &str| {
                 levels
                     .iter()
@@ -283,6 +322,21 @@ impl Scene {
                 bullet
                     .filter(|n| n.has_tag_name("buChar"))
                     .and_then(|n| attr(n, "char").chars().next())
+                    .map(|c| {
+                        // Wingdings encodes symbols at legacy ANSI and PUA slots.
+                        if paragraph("buFont")
+                            .is_some_and(|n| attr(n, "typeface").eq_ignore_ascii_case("Wingdings"))
+                        {
+                            match c {
+                                '§' | '\u{f0a7}' => '▪',
+                                'ü' | '\u{f0fc}' => '✓',
+                                'Ø' | '\u{f0d8}' => '➢',
+                                _ => c,
+                            }
+                        } else {
+                            c
+                        }
+                    })
                     .map(|c| c.to_string())
             };
             // CT-116. Relationship ids are scoped to the XML part. A bullet
@@ -343,23 +397,34 @@ impl Scene {
             if outer_spacing || index > 0 {
                 top += spacing("spcBef");
             }
-            for r in p.children().filter(|n| n.is_element()) {
-                if r.has_tag_name("br") {
+            // PowerPoint also accepts literal line feeds inside a:t. Split
+            // them before assigning the line id, preserving the run style.
+            let pieces = p.children().filter(|n| n.is_element()).flat_map(|r| {
+                let text = child(r, "t").and_then(|n| n.text());
+                text.unwrap_or("")
+                    .split('\n')
+                    .enumerate()
+                    .map(move |(i, t)| (r, text, i, t))
+            });
+            for (r, text, part, t) in pieces {
+                if text.is_some_and(|v| v.len() > 262144) || part > 20000 {
+                    return Err(LIMIT);
+                }
+                if r.has_tag_name("br") || part > 0 {
                     top += finish_line(&mut self.items[line..], height);
                     marker = None;
                     picture = None;
                     height = 0.;
                     line = self.items.len();
-                    continue;
+                    if part == 0 {
+                        continue;
+                    }
                 }
                 let equation = r.has_tag_name("m") || r.has_tag_name("oMath");
-                let t = if equation {
-                    ""
-                } else if let Some(t) = child(r, "t").and_then(|n| n.text()) {
-                    t
-                } else {
+                if text.is_none() && !equation {
                     continue;
-                };
+                }
+                let t = t.trim_end_matches('\r');
                 if t.is_empty() && !equation && picture.is_some() {
                     continue;
                 }
@@ -379,7 +444,7 @@ impl Scene {
                     .map(|n| n as f64 / 75.)
                     .unwrap_or(default)
                     * scale;
-                if !(0.1..=6000.).contains(&size) || t.len() > 262144 {
+                if !(0.1..=6000.).contains(&size) {
                     return Err(LIMIT);
                 }
                 // A fontRef without an explicit color only selects a typeface (CT-82).
@@ -418,8 +483,9 @@ impl Scene {
                         })
                         .unwrap_or_else(|| {
                             let default = self
-                                .colors
-                                .get("tx1")
+                                .cell_ink
+                                .as_ref()
+                                .or_else(|| self.colors.get("tx1"))
                                 .or_else(|| self.colors.get("dk1"))
                                 .map(String::as_str)
                                 .unwrap_or("#000000");
@@ -443,9 +509,41 @@ impl Scene {
                 }
                 if bend > 0 {
                     self.extra(self.items.len(), format!(" data-warp='{bend}'"));
-                    self.approximate = true;
+                    if single_warp {
+                        let bevel = child(props, "sp3d")
+                            .and_then(|sp| child(sp, "bevelT"))
+                            .map(|b| number(b, "w").unwrap_or(76200. / PX))
+                            .unwrap_or(0.)
+                            .clamp(0., 32.);
+                        self.extra(
+                            self.items.len(),
+                            format!(" data-warp-box='{x:.4},{y:.4},{w:.4},{h:.4},{bevel:.4}'"),
+                        );
+                    }
+                    self.note("warp");
                 }
                 let mut data = self.run_style(&styles);
+                // CT-145. Let the browser test the actual Japanese theme
+                // face before replacing a single-column fallback.
+                if vertical == 0
+                    && prop("lang")
+                        .split('-')
+                        .next()
+                        .is_some_and(|lang| lang.eq_ignore_ascii_case("ja"))
+                {
+                    if let Some(index) = ["+mn-ea", "+mj-ea"]
+                        .iter()
+                        .position(|name| data["ea"] == *name)
+                    {
+                        if let Some(font) = &self.japanese_fonts[index] {
+                            if columns > 1 {
+                                data["ea"] = json!(font);
+                            } else {
+                                data["themeEa"] = json!(font);
+                            }
+                        }
+                    }
+                }
                 if let Some(link) = click {
                     if prop("u").is_empty() {
                         data["u"] = json!(1);
@@ -483,12 +581,23 @@ impl Scene {
                         data["markerColor"] = json!(ink);
                     }
                 }
+                if rtl {
+                    data["rtl"] = json!(true);
+                }
+                if self.items.len() == line && !tabs.is_empty() {
+                    data["tabs"] = json!(tabs);
+                }
                 data["line"] = json!(line);
                 data["box"] = json!(begin);
-                // CT-124. The browser measures automatic line breaks after
-                // the explicit paragraph baselines have been anchored here.
-                if vertical == 0 && anchor_factor != 0. && self.items.len() == begin {
-                    data["wrapAnchor"] = json!(anchor_factor);
+                if anchor_factor != 0. && self.items.len() == begin {
+                    if vertical == 0 && columns == 1 {
+                        // CT-124. Only the horizontal single-column baseline
+                        // needs correction for additional wrapped lines.
+                        data["wrapAnchor"] = json!(anchor_factor);
+                    } else if vertical == 0 || columns == 1 {
+                        // CT-138. Align measured columns along the block axis.
+                        data["columnAnchor"] = json!(anchor_factor);
+                    }
                 }
                 let margins = if vertical == 0 { mar_l + mar_r } else { 0. };
                 data["width"] = json!((w - left - right - margins).max(0.));
@@ -512,7 +621,7 @@ impl Scene {
                 // CT-115. Paragraph margins follow the inline axis. In vert270
                 // that axis starts at the bottom and runs towards the top.
                 let top_inset = number(props, "tIns").unwrap_or(4.8);
-                let bottom_inset = number(props, "bIns").unwrap_or(4.8);
+                let bottom_inset = inset("marB", "bIns", 4.8);
                 let mut extent = h - top_inset - bottom_inset;
                 if vertical != 0 {
                     extent -= mar_l + mar_r;
@@ -524,10 +633,7 @@ impl Scene {
                     data["flowOffset"] = json!(top - y - top_inset);
                 }
                 data["height"] = json!(extent.max(0.));
-                data["columns"] = json!(attr(props, "numCol")
-                    .parse::<usize>()
-                    .unwrap_or(1)
-                    .clamp(1, 16));
+                data["columns"] = json!(columns);
                 if !attr(props, "numCol").is_empty() {
                     data["rtlColumns"] = json!(matches!(attr(props, "rtlCol"), "1" | "true"));
                     data["hanging"] = json!(levels
@@ -550,7 +656,7 @@ impl Scene {
                     }
                     data["math"] = math::convert(r, 0)?;
                     data["block"] = json!(child(r, "oMathPara").is_some());
-                    self.approximate = true;
+                    self.note("math");
                 }
                 let encoded = data
                     .to_string()
@@ -577,7 +683,12 @@ impl Scene {
                 top += spacing("spcAft");
             }
         }
-        let dy = (h - number(props, "bIns").unwrap_or(4.8) - (top - y)).max(0.) * anchor_factor;
+        // Horizontal columns need the tallest measured column, not
+        // the sum of explicit paragraph heights, to resolve the anchor.
+        if columns > 1 || vertical != 0 {
+            return Ok(());
+        }
+        let dy = (h - inset("marB", "bIns", 4.8) - (top - y)).max(0.) * anchor_factor;
         for item in &mut self.items[begin..] {
             if let Item::Label(_, a, ..) = item {
                 *a += dy

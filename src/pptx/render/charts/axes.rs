@@ -56,6 +56,17 @@ impl Scale {
             ..Self::default()
         })
     }
+    pub(super) fn percent_area(&mut self, axis: N) -> Result<()> {
+        self.add(0., false)?;
+        self.add(1., false)?;
+        if child(axis, "numFmt").is_none() {
+            self.percent = true;
+        }
+        if self.low == 0. && self.high == 1. {
+            self.major.get_or_insert(0.2);
+        }
+        Ok(())
+    }
     pub fn add(&mut self, v: f64, include_zero: bool) -> Result<()> {
         // Until clipping is supported, never draw a point outside its plot.
         if self.min.is_some_and(|a| v < a) || self.max.is_some_and(|b| v > b) {
@@ -82,7 +93,7 @@ impl Scale {
     }
     // Trial auto-scale for linear Office charts. Leave user bounds and
     // intervals untouched, and keep zero on a major gridline.
-    pub(super) fn auto_range(&mut self) {
+    pub(super) fn auto_range(&mut self, bubble: bool) {
         if !self.used
             || self.min.is_some()
             || self.max.is_some()
@@ -98,11 +109,19 @@ impl Scale {
             return;
         }
         let power = 10f64.powf((span / 6.).log10().floor());
+        // CT-135. Use fewer grid intervals for area-sized markers.
+        let max_intervals = if bubble {
+            4.
+        } else if lo < 0. && hi > 0. {
+            9.
+        } else {
+            7.
+        };
         for factor in [1., 2., 5., 10., 20.] {
             let unit = power * factor;
             let a = (lo / unit).floor();
             let b = (hi / unit).ceil();
-            if b - a <= if lo < 0. && hi > 0. { 9. } else { 7. } {
+            if b - a <= max_intervals {
                 self.low = a * unit;
                 self.high = b * unit;
                 self.major = Some(unit);
@@ -267,6 +286,7 @@ impl<'a> Axes<'a> {
             && self.defs.is_empty()
             && (chart.has_tag_name("doughnutChart")
                 || chart.has_tag_name("pieChart")
+                || chart.has_tag_name("ofPieChart")
                 || chart.has_tag_name("pie3DChart"))
         {
             return Ok(0);
@@ -365,7 +385,7 @@ mod tests {
         for value in [-5., 19.] {
             scale.add(value, true).unwrap();
         }
-        scale.auto_range();
+        scale.auto_range(false);
         assert_eq!(
             scale
                 .ticks()
@@ -382,9 +402,33 @@ mod tests {
             ..Scale::default()
         };
         fixed.add(5., false).unwrap();
-        fixed.auto_range();
+        fixed.auto_range(false);
         assert_eq!(fixed.ticks().unwrap().len(), 5);
         assert_eq!(fixed.fraction(5.), 0.5);
+    }
+    #[test]
+    fn ct135_bubble_auto_axes_and_fixed_interval() {
+        for (hi, expected) in [(6., "8"), (5., "6")] {
+            let mut axis = Scale::default();
+            axis.add(1., false).unwrap();
+            axis.add(hi, false).unwrap();
+            let mut scatter = axis;
+            axis.auto_range(true);
+            scatter.auto_range(false);
+            assert_eq!(axis.ticks().unwrap().last().unwrap().1, expected);
+            assert_eq!(axis.major, Some(2.));
+            assert_eq!(scatter.major, Some(1.));
+        }
+        let mut fixed = Scale {
+            min: Some(1.),
+            max: Some(6.),
+            major: Some(1.),
+            ..Scale::default()
+        };
+        fixed.add(4., false).unwrap();
+        fixed.auto_range(true);
+        assert_eq!(fixed.fraction(4.), 0.6);
+        assert_eq!(fixed.ticks().unwrap().len(), 6);
     }
     #[test]
     fn reversed_percent_axis_and_clip_guard() {

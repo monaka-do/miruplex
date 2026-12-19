@@ -17,10 +17,47 @@ impl Scene {
         let mid = x + w * geometry::adjustment(prop, "adj1", 0.5);
         let d = match geom {
             "bentConnector3" => format!("M{x} {y} L{mid} {y} L{mid} {v} L{u} {v}"),
-            "curvedConnector3" => format!("M{x} {y} C{mid} {y} {mid} {v} {u} {v}"),
+            // CT-141. DrawingML has two cubic segments meeting at a vertical tangent.
+            "curvedConnector3" => format!(
+                "M{x} {y} C{} {y} {mid} {} {mid} {} C{mid} {} {} {v} {u} {v}",
+                (x + mid) / 2.,
+                y + h / 4.,
+                y + h / 2.,
+                y + 3. * h / 4.,
+                (mid + u) / 2.
+            ),
             _ => format!("M{x} {y} L{u} {v}"),
         };
-        self.pen(d, &color, pen, ln)?;
+        // Each compound band is offset along the straight shaft's unit normal.
+        // Keep the original width for dash lengths, and draw arrowheads only once.
+        let bands: &[(f64, f64)] = match attr(ln, "cmpd") {
+            "dbl" => &[(-1. / 3., 1. / 3.), (1. / 3., 1. / 3.)],
+            "thickThin" => &[(-0.2, 0.6), (0.4, 0.2)],
+            "thinThick" => &[(-0.4, 0.2), (0.2, 0.6)],
+            "tri" => &[(-5. / 12., 1. / 6.), (0., 1. / 3.), (5. / 12., 1. / 6.)],
+            _ => &[],
+        };
+        let length = w.hypot(h);
+        if !bands.is_empty() && length > 0. && matches!(geom, "line" | "straightConnector1") {
+            let style = self.line_style(ln);
+            for &(offset, scale) in bands {
+                let normal = offset * pen / length;
+                let (a, b) = (x - h * normal, y + w * normal);
+                let path = format!("M{a} {b} L{} {}", a + w, b + h);
+                self.stroke_style(self.items.len(), pen, &style);
+                self.push(Item::Drawing(
+                    path,
+                    "none".into(),
+                    color.clone(),
+                    pen * scale,
+                ))?;
+            }
+        } else {
+            if !bands.is_empty() {
+                self.note("fallbackLine");
+            }
+            self.pen(d, &color, pen, ln)?;
+        }
         let angle = if geom.ends_with("Connector3") {
             0.
         } else {
@@ -61,16 +98,16 @@ impl Scene {
         }
         Ok(())
     }
-    pub(super) fn pen(&mut self, d: String, color: &str, width: f64, ln: N) -> Result<()> {
+    fn line_style(&mut self, ln: N) -> StrokeStyle {
         let opacity = child(ln, "solidFill")
             .and_then(|f| self.paint(f).ok())
             .map_or(1., |(_, a)| a);
-        self.stroke_style(
-            self.items.len(),
-            width,
-            dash_pattern(Some(ln), None),
-            opacity,
-        );
+        self.stroke_style_for(Some(ln), None, opacity)
+    }
+
+    pub(super) fn pen(&mut self, d: String, color: &str, width: f64, ln: N) -> Result<()> {
+        let style = self.line_style(ln);
+        self.stroke_style(self.items.len(), width, &style);
         self.push(Item::Drawing(d, "none".into(), color.into(), width))
     }
 
@@ -84,8 +121,8 @@ impl Scene {
         theme: Option<N>,
         opacity: f64,
     ) {
-        let pattern = dash_pattern(line, theme);
-        if pattern.is_empty() && opacity >= 1. {
+        let style = self.stroke_style_for(line, theme, opacity);
+        if style.pattern.is_empty() && style.cap.is_none() && opacity >= 1. {
             return;
         }
         for i in start..self.items.len() {
@@ -94,19 +131,57 @@ impl Scene {
                 Item::Drawing(_, _, stroke, pen) if stroke != "none" => *pen,
                 _ => continue,
             };
-            self.stroke_style(i, pen, pattern, opacity);
+            self.stroke_style(i, pen, &style);
         }
     }
 
-    fn stroke_style(&mut self, index: usize, width: f64, pattern: &[u8], opacity: f64) {
+    fn stroke_style_for(&mut self, line: Option<N>, theme: Option<N>, opacity: f64) -> StrokeStyle {
+        let cap = match [line, theme]
+            .into_iter()
+            .flatten()
+            .find_map(|n| n.attribute("cap"))
+        {
+            Some("rnd") => Some("round"),
+            Some("sq") => Some("square"),
+            _ => None,
+        };
+        let mut pattern = dash_pattern(line, theme).unwrap_or_else(|| {
+            self.note("fallbackLine");
+            Vec::new()
+        });
+        // Extended caps each cover half a stroke width. Preserve the period and
+        // represent a one-width dot as a zero-length segment with a round cap.
+        if cap.is_some() {
+            for pair in pattern.chunks_exact_mut(2) {
+                let extension = pair[0].min(1.);
+                pair[0] -= extension;
+                pair[1] += extension;
+            }
+        }
+        StrokeStyle {
+            opacity,
+            cap,
+            pattern,
+        }
+    }
+
+    fn stroke_style(&mut self, index: usize, width: f64, style: &StrokeStyle) {
+        let StrokeStyle {
+            opacity,
+            cap,
+            pattern,
+        } = style;
+        if let Some(cap) = cap {
+            self.extra(index, format!(" stroke-linecap='{cap}'"));
+        }
         // CT-125. The stroke is independent of the interior paint and any text.
-        if opacity < 1. {
+        if *opacity < 1. {
             self.extra(index, format!(" stroke-opacity='{opacity}'"));
         }
         if width > 0. && !pattern.is_empty() {
             let values = pattern
                 .iter()
-                .map(|v| (*v as f64 * width).to_string())
+                .map(|v| (*v * width).to_string())
                 .collect::<Vec<_>>()
                 .join(" ");
             self.extra(index, format!(" stroke-dasharray='{values}'"));
@@ -114,13 +189,36 @@ impl Scene {
     }
 }
 
-fn dash_pattern(line: Option<N>, theme: Option<N>) -> &'static [u8] {
+struct StrokeStyle {
+    opacity: f64,
+    cap: Option<&'static str>,
+    pattern: Vec<f64>,
+}
+
+fn dash_pattern(line: Option<N>, theme: Option<N>) -> Option<Vec<f64>> {
     // An explicit solid or custom pattern suppresses the theme's preset.
     let dash = [line, theme]
         .into_iter()
         .flatten()
         .find_map(|n| child(n, "prstDash").or_else(|| child(n, "custDash")));
-    match dash.map(|p| attr(p, "val")).unwrap_or("") {
+    if let Some(custom) = dash.filter(|n| n.has_tag_name("custDash")) {
+        // Match the viewer limit of eight numbers. Never truncate a cycle.
+        let mut pattern = Vec::new();
+        for ds in custom.children().filter(Node::is_element) {
+            if !ds.has_tag_name("ds") || pattern.len() >= 8 {
+                return None;
+            }
+            for key in ["d", "sp"] {
+                let v = gradient::fraction(attr(ds, key))?;
+                if !(0.0..=21475.0).contains(&v) {
+                    return None;
+                }
+                pattern.push(v);
+            }
+        }
+        return (pattern.iter().sum::<f64>() >= 0.01).then_some(pattern);
+    }
+    let preset: &[u8] = match dash.map(|p| attr(p, "val")).unwrap_or("") {
         "dash" => &[4, 3],
         "dot" => &[1, 3],
         "lgDash" => &[8, 3],
@@ -132,12 +230,74 @@ fn dash_pattern(line: Option<N>, theme: Option<N>) -> &'static [u8] {
         "sysDashDot" => &[3, 1, 1, 1],
         "sysDashDotDot" => &[3, 1, 1, 1, 1, 1],
         _ => &[],
-    }
+    };
+    Some(preset.iter().map(|v| f64::from(*v)).collect())
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn ct141_compound_line_tracks_normal_and_keeps_one_arrow() {
+        let doc = parse("<spPr><ln w='114300' cmpd='tri'><tailEnd type='triangle'/></ln></spPr>")
+            .unwrap();
+        let mut scene = Scene::default();
+        scene
+            .connector(
+                "line",
+                doc.root_element(),
+                Box2(12., 3., 0., 90.),
+                "#000000".into(),
+            )
+            .unwrap();
+        let svg = scene.svg(100., 100.).unwrap();
+        let doc = parse(&svg).unwrap();
+        let paths = doc
+            .descendants()
+            .filter_map(|n| Some((n.attribute("d")?, n.attribute("stroke-width")?)))
+            .collect::<Vec<_>>();
+        assert_eq!(
+            paths,
+            [
+                ("M17 3 L17 93", "2"),
+                ("M12 3 L12 93", "4"),
+                ("M7 3 L7 93", "2")
+            ]
+        );
+        assert_eq!(svg.matches("translate(12 93)").count(), 1);
+    }
+
+    #[test]
+    fn ct141_caps_preserve_custom_period_and_override_theme() {
+        let theme = parse("<ln cap='sq'><prstDash val='dot'/></ln>").unwrap();
+        let doc = parse("<ln cap='rnd'><custDash><ds d='300000' sp='100000'/><ds d='50%' sp='100000'/></custDash></ln>").unwrap();
+        let mut scene = Scene::default();
+        let style =
+            scene.stroke_style_for(Some(doc.root_element()), Some(theme.root_element()), 1.);
+        assert_eq!(style.cap, Some("round"));
+        assert_eq!(style.pattern, [2., 2., 0., 1.5]);
+        assert!(!scene.approximate);
+    }
+
+    #[test]
+    fn ct141_invalid_or_long_cycles_fall_back_without_unsafe_svg() {
+        for cycle in [
+            "<ds d='-1' sp='200000'/>".to_string(),
+            "<ds d='NaN%' sp='2'/>".to_string(),
+            "<ds d='0' sp='0'/>".to_string(),
+            "<ds d='100000' sp='100000'/>".repeat(5),
+        ] {
+            let xml = format!("<ln><custDash>{cycle}</custDash></ln>");
+            let doc = parse(&xml).unwrap();
+            let mut scene = Scene::default();
+            scene
+                .pen("M0 0 L100 0".into(), "#123456", 4., doc.root_element())
+                .unwrap();
+            assert!(scene.approximate);
+            assert!(!scene.svg(100., 100.).unwrap().contains("stroke-dasharray"));
+        }
+    }
 
     #[test]
     fn ct125_stroke_and_fill_have_independent_opacity() {

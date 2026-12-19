@@ -44,7 +44,7 @@ pub(crate) fn draw(scene: &mut Scene, root: N, Box2(x, y, w, h): Box2) -> Result
         .filter(|n| n.has_tag_name((NS, "series")) && !matches!(attr(*n, "hidden"), "1" | "true"));
     let s = series.next().ok_or(BROKEN)?;
 
-    scene.approximate = true;
+    scene.note("chart");
     let size = (h * 0.04).min(w * 0.04);
     if let Some(title) = find(root, "title") {
         let size = find(title, "rPr")

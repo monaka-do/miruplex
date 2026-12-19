@@ -8,6 +8,7 @@ function check(name:string, value:string) {
   switch (name) {
     case "stroke-dasharray": return /^(?:[0-9]+(?:[.][0-9]+)? ){1,7}[0-9]+(?:[.][0-9]+)?$/.test(value);
     case "fill-opacity": case "stroke-opacity": return /^(0(\.\d+)?|1)$/.test(value);
+    case "stroke-linecap": return ["round","square","butt"].includes(value);
     case "stroke-linejoin": return ["round","bevel","miter"].includes(value);
     case "text-anchor": return value==="middle";
     case "data-raster": return value==="true"||value==="false";
@@ -17,15 +18,29 @@ function check(name:string, value:string) {
     case "viewBox": return /^0 0 [0-9.]+ [0-9.]+$/.test(value);
     case "d": return /^[MLAZCQ0-9. -]+$/.test(value);
     case "transform": return /^(?:(?:rotate|translate|scale)\([0-9. -]+\) *)+$/.test(value);
+    case "data-front-light": return /^0\.\d{5}$/.test(value);
+    case "data-contour": return /^\d{1,2}\.\d{4},#[a-fA-F0-9]{6}$/.test(value)&&parseFloat(value)<=32;
     case "data-depth": {
       if (!/^-?\d{1,4}\.\d{4},-?\d{1,4}\.\d{4},\d{1,2}\.\d{4},[0-3],(-1|\d{1,8}),[01]\.\d{5},-?[01],-?[01]$/.test(value)) return false;
       const [dx,dy,bevel,,rgb,alpha,lx,ly]=value.split(",").map(Number);
       return Math.abs(dx)<=1280 && Math.abs(dy)<=1280 && bevel<=32 &&
         rgb<=0xffffff && alpha<=1 && (lx!==0||ly!==0);
     }
-    case "data-effect": return /^[1-5](,-?\d{1,8}(?:\.\d+)?){5}$/.test(value);
+    case "data-effect": {
+      if(value.length>512)return false;
+      const seen=new Set<number>();
+      return value.split(";").every(item=>{
+        if(!/^[1-5](,-?\d{1,10}(?:\.\d{1,5})?){5,9}$/.test(item))return false;
+        const [kind,b,x,y,rgb,a,...fade]=item.split(",").map(Number);
+        if(seen.has(kind)||b<0||b>64||Math.abs(x)>256||Math.abs(y)>256||
+          !Number.isInteger(rgb)||rgb<0||rgb>0xffffff||a<0||a>1)return false;
+        seen.add(kind);
+        return kind===5?fade.length===4&&fade.slice(0,3).every(t=>t>=0&&t<=1):!fade.length;
+      });
+    }
+    case "data-warp-box": return /^-?\d{1,10}\.\d{4},-?\d{1,10}\.\d{4},\d{1,10}\.\d{4},\d{1,10}\.\d{4},\d{1,2}\.\d{4}$/.test(value)&&Number(value.split(",")[4])<=32;
     case "data-warp": return /^(?:[1-9]|10|11)$/.test(value);
-    case "data-picture": return /^-?\d{1,6}(,-?\d{1,6}){11,17}$/.test(value);
+    case "data-picture": return /^-?\d{1,6}(,-?\d{1,6}){11,19}$/.test(value);
     case "data-image": return /^\d+$/.test(value);
     case "preserveAspectRatio": return value === "none";
     default: return false;
@@ -61,7 +76,7 @@ export function validateSvg(doc:XMLDocument) {
   const invalid=()=>{throw Error("InvalidSVG")};
   if (root.localName!=="svg" || doc.doctype) invalid();
   const ids=new Map<string,Element>();
-  const uses:[Element,string][]=[];
+  const uses:[Element,string,string][]=[];
   for (const el of doc.querySelectorAll("*")) {
     const tag=el.localName, parent=el.parentElement?.localName;
     if (el.namespaceURI!=="http://www.w3.org/2000/svg") invalid();
@@ -81,19 +96,20 @@ export function validateSvg(doc:XMLDocument) {
         (parent==="pattern" && tag!=="path")) invalid();
     for (const a of el.attributes) {
       if (a.name==="data-slide" && (tag==="g" || tag==="text") && /^[1-9]\d{0,4}$/.test(a.value)) continue;
-      if (a.name==="fill" && ["rect","ellipse","path","text"].includes(tag) &&
+      const paint = a.name==="fill" || (a.name==="stroke" && !el.closest("pattern"));
+      if (paint && ["rect","ellipse","path","text"].includes(tag) &&
           /^url\(#mpg[1-9]\d{0,4}(s[0-3])?\)$/.test(a.value)) {
-        uses.push([el,a.value.slice(5,-1)]);
+        uses.push([el,a.name,a.value.slice(5,-1)]);
       } else if (!check(a.name,a.value)) invalid();
     }
   }
   // Two simultaneous viewers can both receive mpg1. Scope every reference.
   if (ids.size || uses.length) {
     const prefix="mp-"+Array.from(crypto.getRandomValues(new Uint32Array(4))).join("-")+"-";
-    for (const [el,key] of uses) {
+    for (const [el,attribute,key] of uses) {
       const target=ids.get(key);
       if (!target || (el.closest("pattern") && target.localName!=="linearGradient")) invalid();
-      el.setAttribute("fill","url(#"+prefix+key+")");
+      el.setAttribute(attribute,"url(#"+prefix+key+")");
     }
     for (const [key,el] of ids) el.id=prefix+key;
   }
@@ -114,9 +130,15 @@ function pictureEffects(root:SVGSVGElement,resources:{width:number,height:number
   const defs=svgElement(root,"defs",{});
   for(const node of nodes){
     const values=node.getAttribute("data-picture")!.split(",").map(Number);
-    const [shape,l,t,r,b,sx,sy,bright,contrast,gray,threshold,clear,...duo]=values;
+    // CT-140. Preserve the old 12-field picture and 18-field duotone
+    // encodings. Extended clips and tiled images add two integer fields.
+    const [shape,l,t,r,b,sx,sy,bright,contrast,gray,threshold,clear]=values;
+    const extended=values.length===14||values.length===20;
+    const adj=extended?values[12]/100000:0, flip=extended?values[13]:0;
+    const duo=values.slice(extended?14:12);
     const asset=resources[Number(node.getAttribute("data-image"))];
-    if(!asset || ![12,18].includes(values.length) || values.some(v=>!Number.isInteger(v)||Math.abs(v)>100000) ||
+    if(!asset || (!extended && ![12,18].includes(values.length)) ||
+      shape<0 || shape>5 || (shape>=3 && !extended) || adj<0 || flip<0 || flip>3 || values.some(v=>!Number.isInteger(v)||Math.abs(v)>100000) ||
       l+r>99000 || t+b>99000 || duo.some(v=>v<0||v>255))throw Error("InvalidSVG");
     const [x,y,w,h]=["x","y","width","height"].map(k=>Number(node.getAttribute(k)));
     if(!w||!h)continue;
@@ -128,15 +150,38 @@ function pictureEffects(root:SVGSVGElement,resources:{width:number,height:number
       if(shape===1)svgElement(clip,"path",{transform:"translate("+x+" "+y+") scale("+w/100+" "+h/100+")",
         d:"M50 100 C38 86 0 62 0 30 C0 -5 36 -12 50 23 C64 -12 100 -5 100 30 C100 62 62 86 50 100Z"});
       else if(shape===2)svgElement(clip,"ellipse",{cx:x+w/2,cy:y+h/2,rx:w/2,ry:h/2});
-      else svgElement(clip,"rect",{x,y,width:w,height:h});
+      else if(shape===3){
+        // DrawingML star5 is an inscribed five-point star, with the
+        // bounding box of its tips stretched onto the picture frame.
+        const points=Array.from({length:10},(_,i)=>{
+          const angle=i*Math.PI/5, radius=i%2?Math.min(1,adj*2):1;
+          const px=x+w/2*(1+1.05146*radius*Math.sin(angle));
+          const py=y+h/2*1.10557*(1-radius*Math.cos(angle));
+          return px+","+py;
+        });
+        svgElement(clip,"polygon",{points:points.join(" ")});
+      }else if(shape===4){
+        const dx=Math.min(w/2,adj*Math.min(w,h));
+        svgElement(clip,"polygon",{points:[[x,y+h/2],[x+dx,y],[x+w-dx,y],
+          [x+w,y+h/2],[x+w-dx,y+h],[x+dx,y+h]].map(p=>p.join(",")).join(" ")});
+      }else svgElement(clip,"rect",{x,y,width:w,height:h,rx:shape===5?Math.min(w,h)*Math.min(.5,adj):0});
       group.setAttribute("clip-path","url(#"+id+")");
     }
     if(sx>0&&sy>0){
       const width=asset.width*sx/100000,height=asset.height*sy/100000;
       if(width<1||height<1||w*h/(width*height)>16384)throw Error("LimitExceeded");
-      const pat=svgElement(defs,"pattern",{id:id+"t",patternUnits:"userSpaceOnUse",x,y,width,height});
+      const cols=(flip&1)?2:1, rows=(flip&2)?2:1;
+      const pat=svgElement(defs,"pattern",{id:id+"t",patternUnits:"userSpaceOnUse",x,y,width:width*cols,height:height*rows});
       pat.append(node);
       for(const [k,v] of Object.entries({x:0,y:0,width,height}))node.setAttribute(k,String(v));
+      if(flip){
+        node.id=id+"i";
+        for(let i=0;i<cols;i++)for(let j=0;j<rows;j++){
+          if(!i&&!j)continue;
+          svgElement(pat,"use",{href:"#"+node.id,
+            transform:`translate(${2*width*i} ${2*height*j}) scale(${i?-1:1} ${j?-1:1})`});
+        }
+      }
       svgElement(group,"rect",{x,y,width:w,height:h,fill:"url(#"+id+"t)"});
     }else if(l||t||r||b){
       const width=w/(1-(l+r)/100000),height=h/(1-(t+b)/100000);
@@ -249,6 +294,75 @@ function extrude(face:SVGGraphicsElement, defs:Element, id:string, depth:number[
   wall(d,"url(#"+id+")");
 }
 
+// CT-139. Sample the envelope at grapheme centres. Keep glyphs as SVG
+// text, including the original outline, gradient and hyperlink.
+function envelope(el:SVGGraphicsElement,warp:number,size:number){
+  if(![1,4,5].includes(warp)||!el.dataset.warpBox||!el.textContent||
+     el.childElementCount||el.textContent.length>32||size<=0)return;
+  const [x,y,w,h]=el.dataset.warpBox.split(",").map(Number);
+  if(w<=0||h<=0)return;
+  const ctx=document.createElement("canvas").getContext("2d");
+  if(!ctx)return;
+  ctx.font=(el.getAttribute("font-weight")??"normal")+" "+size+"px "+(el.style.fontFamily||"sans-serif");
+  const chars=Array.from(new Intl.Segmenter(undefined,{granularity:"grapheme"}).segment(el.textContent),s=>s.segment);
+  const metrics=chars.map(c=>ctx.measureText(c));
+  const width=metrics.reduce((a,m)=>a+m.width,0);
+  const ascent=Math.max(...metrics.map(m=>m.actualBoundingBoxAscent));
+  const descent=Math.max(...metrics.map(m=>m.actualBoundingBoxDescent));
+  if(!width||ascent+descent<=0)return;
+  // A proportional fallback can compress a trailing Latin word into the
+  // first line. Use full Japanese cells to decide whether it fits.
+  const suffix=chars.findIndex(c=>/^[A-Za-z0-9]$/.test(c));
+  const tailWidth=suffix>0?metrics.slice(suffix).reduce((a,m)=>a+m.width,0):0;
+  const split=warp!==1 && el.dataset.wrapArt && suffix>0 &&
+    chars.slice(0,suffix).every(c=>/^[ぁ-ヿ一-鿿]$/.test(c)) &&
+    chars.slice(suffix).every(c=>/^[A-Za-z0-9]$/.test(c)) &&
+    tailWidth<=width/2 &&
+    suffix*size+tailWidth>w && h>=size*2
+    ? suffix : chars.length;
+  const lineWidth=metrics.slice(0,split).reduce((a,m)=>a+m.width,0);
+  if(!lineWidth)return;
+  const group=document.createElementNS(ns,"g");
+  for(const a of el.attributes){
+    if(!["x","y","textLength","lengthAdjust","text-anchor"].includes(a.name))group.setAttribute(a.name,a.value);
+  }
+  el.replaceWith(group);
+  // The ArchUp baseline is a half ellipse. Track its arc length so that
+  // narrow Latin letters advance less than full-width Japanese glyphs.
+  const rx=w/2,ry=h/2;
+  let angle=0,advance=0;
+  const step=(length:number)=>{
+    const speed=(a:number)=>Math.hypot(rx*Math.sin(a),ry*Math.cos(a));
+    angle+=length/speed(angle+length/(2*speed(angle)));
+  };
+  for(let i=0;i<chars.length;i++){
+    const half=metrics[i].width/2;
+    if(i===split)advance=0;
+    const t=(advance+half)/lineWidth;
+    let transform:string;
+    if(warp===1){
+      const fit=Math.min(1,Math.PI*Math.hypot(rx,ry)/Math.SQRT2/width);
+      step(half*fit);
+      const slope=Math.atan2(-ry*Math.cos(angle),rx*Math.sin(angle));
+      transform=`translate(${x+rx-rx*Math.cos(angle)} ${y+ry-ry*Math.sin(angle)}) rotate(${slope*180/Math.PI}) scale(${fit} 1)`;
+      step(half*fit);
+    }else{
+      // Wave1 uses one period with a 1/8-height amplitude. Inflate
+      // expands from half height at either end to full height centrally.
+      const wave=warp===4;
+      const mid=y+ry-(wave?h/8*Math.sin(t*2*Math.PI):0);
+      const height=h*(wave ? .75 : 1-2*(t-.5)**2);
+      const lines=split<chars.length?2:1;
+      const sy=height/(ascent+descent)/lines;
+      const center=mid+(lines===1?0:(i<split?-1:1)*height/4);
+      transform=`translate(${x+t*w} ${center+sy*(ascent-descent)/2}) scale(${w/lineWidth} ${sy})`;
+    }
+    svgElement(group,"text",{transform,x:-half,y:0}).textContent=chars[i];
+    advance+=half*2;
+  }
+  return group;
+}
+
 function drawingEffects(root:SVGSVGElement){
   const targets=root.querySelectorAll<SVGGraphicsElement>("[data-effect],[data-depth],[data-warp]");
   if(!targets.length)return;
@@ -256,29 +370,57 @@ function drawingEffects(root:SVGSVGElement){
   const defs=svgElement(root,"defs",{});
   const prefix="fx-"+crypto.getRandomValues(new Uint32Array(4)).join("-");
   let serial=0;
+  // CT-139. Chain primitives on a single filter so adding a glow or shadow
+  // cannot replace the bevel applied earlier to the same face.
+  const filters=new Map<SVGGraphicsElement,SVGElement>();
   function shadow(el:SVGGraphicsElement,kind:number,blur:number,x:number,y:number,color:string,opacity:number) {
-    const id=prefix+(serial++);
-    const filter=svgElement(defs,"filter",{id,x:"-60%",y:"-60%",width:"220%",height:"220%","color-interpolation-filters":"sRGB"});
+    let filter=filters.get(el);
+    if(!filter){
+      const id=prefix+(serial++);
+      filter=svgElement(defs,"filter",{id,x:"-60%",y:"-60%",width:"220%",height:"220%","color-interpolation-filters":"sRGB"});
+      filters.set(el,filter);
+      el.setAttribute("filter","url(#"+id+")");
+    }
+    const input=filter.lastElementChild?.getAttribute("result")??"SourceGraphic";
+    const result="layer"+filter.childElementCount;
     if(kind===2){
-      svgElement(filter,"feOffset",{in:"SourceAlpha",dx:x,dy:y});
-      svgElement(filter,"feGaussianBlur",{stdDeviation:blur/2,result:"soft"});
+      svgElement(filter,"feOffset",{in:"SourceAlpha",dx:-x,dy:-y});
+      svgElement(filter,"feGaussianBlur",{stdDeviation:blur/3,result:"soft"});
       svgElement(filter,"feComposite",{operator:"out",in:"SourceAlpha",result:"inside",in2:"soft"});
       svgElement(filter,"feFlood",{"flood-color":color,"flood-opacity":opacity});
       svgElement(filter,"feComposite",{operator:"in",in2:"inside"});
-      svgElement(filter,"feComposite",{operator:"over",in2:"SourceGraphic"});
-    }else if(kind===4){
-      svgElement(filter,"feGaussianBlur",{stdDeviation:blur/4});
+      svgElement(filter,"feComposite",{operator:"over",in2:input,result});
+    }else if(kind===3||kind===4){
+      // Spread glow outside the silhouette. Soft edge instead erodes alpha
+      // before blurring, then clips to the original coloured artwork.
+      svgElement(filter,"feMorphology",{in:"SourceAlpha",operator:kind===3?"dilate":"erode",radius:blur/2});
+      svgElement(filter,"feGaussianBlur",{stdDeviation:kind===4?blur/3:blur/5,result:"feather"});
+      if(kind===4)svgElement(filter,"feComposite",{operator:"in",in:input,in2:"feather",result});
+      else{
+        svgElement(filter,"feFlood",{"flood-color":color,"flood-opacity":opacity});
+        svgElement(filter,"feComposite",{operator:"in",in2:"feather",result:"halo"});
+        svgElement(filter,"feComposite",{operator:"over",in:input,in2:"halo",result});
+      }
     }else{
-      svgElement(filter,"feDropShadow",{dx:x,dy:y,stdDeviation:blur/(kind===3?3:2),"flood-color":color,"flood-opacity":opacity});
+      svgElement(filter,"feDropShadow",{in:input,dx:x,dy:y,stdDeviation:blur/2,"flood-color":color,"flood-opacity":opacity,result});
     }
-    el.setAttribute("filter","url(#"+id+")");
   }
-  for(const el of targets){
+  function bevelFace(face:SVGGraphicsElement,width:number,lx:number,ly:number){
+    // Opposite inset highlights and shadows follow the light rig.
+    shadow(face,2,width,width*lx/2,width*ly/2,"#ffffff",.52);
+    shadow(face,2,width,-width*lx/2,-width*ly/2,"#102040",.72);
+  }
+  for(let el of targets){
     const num=(key:string)=>Number(el.getAttribute(key));
     const text=el.localName==="text";
     const size=num("font-size");
     const warp=num("data-warp");
-    if(warp&&text&&el.textContent&&el.textContent.length<=128){
+    const art=warp&&text?envelope(el,warp,size):undefined;
+    if(art){
+      el=art;
+      const bevel=Number(el.dataset.warpBox!.split(",")[4]);
+      if(bevel)bevelFace(el,bevel,0,-1);
+    }else if(warp&&text&&el.textContent&&el.textContent.length<=128){
       const n=Array.from(el.textContent).length;
       const base=num("y"),ys:number[]=[],angles:number[]=[];
       const arc=(t:number)=>{
@@ -319,38 +461,69 @@ function drawingEffects(root:SVGSVGElement){
       const face=el.querySelector<SVGGraphicsElement>("rect,ellipse,path");
       if(!face)continue;
       if(material===3){face.setAttribute("fill","#dddddd");face.setAttribute("fill-opacity","0.45");face.setAttribute("stroke","#687788")}
-      if(material===1)face.style.filter="brightness(1.04) saturate(.94)";
-      extrude(face,defs,prefix+(serial++),depth);
-      if(bevel){
-        shadow(face,2,bevel*.6,-bevel*.24,-bevel*.38,"#102040",.85);
-        if(face.localName==="rect"){
-          const shine=face.cloneNode(false) as SVGGraphicsElement;
-          shine.removeAttribute("filter");
-          shine.setAttribute("fill","white");
-          const h=Number(face.getAttribute("height"));
-          shine.setAttribute("height",String(Math.min(h*.2,bevel*.56)));
-          shine.setAttribute("opacity",".42");
-          face.after(shine);
+      // A multi-face preset already describes the sides. Sweeping only
+      // its first path would create a spurious second wall under the base.
+      const compound=face.localName==="path"&&face.parentElement?.querySelector("path ~ path");
+      if(!compound){
+        extrude(face,defs,prefix+(serial++),depth);
+        if(el.dataset.contour&&face.localName!=="path"){
+          const [width,ink]=el.dataset.contour.split(",");
+          const rear=face.cloneNode(false) as SVGGraphicsElement;
+          rear.removeAttribute("data-effect");
+          rear.setAttribute("transform",`translate(${depth[0]} ${depth[1]})`);
+          rear.setAttribute("fill","none");
+          rear.setAttribute("stroke",ink);
+          rear.setAttribute("stroke-width",width);
+          face.before(rear);
+        }
+        if(bevel && material===1 && face.getAttribute("fill")!=="none"){
+          // A bevelled metal face reflects a broad highlight towards the key light.
+          const id=prefix+(serial++),u=depth[6]/2,v=depth[7]/2;
+          const shine=svgElement(defs,"linearGradient",{id,x1:.5+u,y1:.5+v,x2:.5-u,y2:.5-v});
+          for(const [offset,alpha] of [[0,.98],[.42,.88],[1,.12]])
+            svgElement(shine,"stop",{offset,"stop-color":"#ffffff","stop-opacity":alpha});
+          const sheen=face.cloneNode(false) as SVGGraphicsElement;
+          sheen.removeAttribute("data-effect");
+          sheen.setAttribute("fill","url(#"+id+")");
+          sheen.setAttribute("stroke","none");
+          face.after(sheen);
+          bevelFace(sheen,bevel,depth[6],depth[7]);
+        }else if(bevel)bevelFace(face,bevel,depth[6],depth[7]);
+      }
+      if(el.dataset.frontLight){
+        const add=255*Number(el.dataset.frontLight);
+        for(const surface of el.querySelectorAll("rect,ellipse,path")){
+          const fill=surface.getAttribute("fill");
+          if(!fill?.startsWith("#")||surface.hasAttribute("transform")||surface.hasAttribute("opacity"))continue;
+          const lit=fill.replace(/[a-f0-9]{2}/gi,v=>Math.min(255,Math.round(parseInt(v,16)+add)).toString(16).padStart(2,"0"));
+          surface.setAttribute("fill",lit);
         }
       }
+      if(material===1)el.style.filter="brightness(1.04) saturate(.94)";
     }
     if(!el.hasAttribute("data-effect"))continue;
-    const [kind,blur,x,y,rgb,opacity]=el.getAttribute("data-effect")!.split(",").map(Number);
-    if(blur<0||blur>64||Math.abs(x)>256||Math.abs(y)>256||rgb<0||rgb>16777215||opacity<0||opacity>1)throw Error("InvalidSVG");
-    if(kind===5){
-      const edge=text?parseFloat(el.getAttribute("y")!)+size*.15:el.localName==="ellipse"?num("cy")+num("ry"):num("y")+num("height");
-      const id=prefix+(serial++);
-      const gradient=svgElement(defs,"linearGradient",{id,x1:0,x2:0,y1:0,y2:1});
-      svgElement(gradient,"stop",{offset:0,"stop-color":"white","stop-opacity":0});
-      svgElement(gradient,"stop",{offset:.4,"stop-color":"white","stop-opacity":0});
-      svgElement(gradient,"stop",{offset:1,"stop-color":"white","stop-opacity":opacity});
-      const mask=svgElement(defs,"mask",{id:id+"m",maskContentUnits:"objectBoundingBox"});
-      svgElement(mask,"rect",{width:1,height:1,fill:"url(#"+id+")"});
-      const copy=el.cloneNode(true) as SVGGraphicsElement;
-      copy.setAttribute("transform","translate(0 "+(2*edge+y)+") scale(1 -1)");
-      copy.setAttribute("mask","url(#"+id+"m)");
-      el.before(copy);
-    }else shadow(el,kind,blur,x,y,"#"+rgb.toString(16).padStart(6,"0"),opacity);
+    for(const item of el.getAttribute("data-effect")!.split(";")){
+      const [kind,blur,x,y,rgb,opacity,start,end,endAlpha,bottom]=item.split(",").map(Number);
+      if(kind===5){
+        const edge=bottom||(text?parseFloat(el.getAttribute("y")!)+size*.15:el.localName==="ellipse"?num("cy")+num("ry"):num("y")+num("height"));
+        const id=prefix+(serial++);
+        const gradient=svgElement(defs,"linearGradient",{id,x1:0,x2:0,y1:0,y2:1});
+        const stop=(offset:number,alpha:number)=>svgElement(gradient,"stop",{offset,"stop-color":"white","stop-opacity":alpha});
+        stop(0,0);stop(1-end,0);stop(1-end,endAlpha);stop(1-start,opacity);
+        const mask=svgElement(defs,"mask",{id:id+"m",maskContentUnits:"objectBoundingBox"});
+        svgElement(mask,"rect",{width:1,height:1,fill:"url(#"+id+")"});
+        const copy=el.cloneNode(true) as SVGGraphicsElement;
+        copy.setAttribute("transform","translate("+x+" "+(2*edge+y)+") scale(1 -1)");
+        copy.setAttribute("mask","url(#"+id+"m)");
+        copy.setAttribute("aria-hidden","true");
+        copy.removeAttribute("data-effect");
+        copy.setAttribute("pointer-events","none");
+        copy.removeAttribute("data-slide");
+        for(const link of copy.querySelectorAll("[data-slide]"))link.removeAttribute("data-slide");
+        if(blur)copy.style.filter="blur("+blur/2+"px)";
+        el.before(copy);
+      }else shadow(el,kind,blur,x,y,"#"+rgb.toString(16).padStart(6,"0"),opacity);
+    }
   }
 }
 
@@ -424,7 +597,9 @@ export async function publish(host:HTMLElement, svg:string, images:ArrayBuffer[]
   // Estimate one DOM per SVG, including per-node overhead. Allow both trees.
   let nodes=0;
   for (let i=0;i<svg.length;i++) if (svg[i]==="<") nodes++;
-  const dom=sum(2*svg.length,512*nodes,4096,12288*(svg.match(/ data-(picture|effect|depth|warp)=/g)?.length??0));
+  const dom=sum(2*svg.length,512*nodes,4096,12288*(svg.match(/ data-(picture|effect|depth|warp)=/g)?.length??0),
+    32768*(svg.match(/ data-warp-box=/g)?.length??0),
+    12288*(svg.match(/ data-effect='[^']*;/g)?.length??0));
   const resources=images.map(imageInfo);
   const raw=images.reduce((n,img)=>sum(n,img.byteLength),0);
   let other=sum(work,dom,dom);

@@ -1,6 +1,53 @@
 use super::*;
 
+// CT-144. A table style selects its own text colors independently
+// of the slide's tx1 mapping. Resolve theme colors once per slide.
+#[derive(Default, Clone)]
+pub(super) struct TextColors {
+    body: Option<String>,
+    header: Option<String>,
+    footer: Option<String>,
+    side: Option<String>,
+}
+impl Scene {
+    pub(super) fn load_table_styles(&mut self, root: N) -> Result<()> {
+        for style in root.children().filter(|n| n.has_tag_name("tblStyle")) {
+            let id = attr(style, "styleId");
+            if id.len() > 128 || self.table_styles.len() >= 512 {
+                return Err(LIMIT);
+            }
+            let color = |section: &str| {
+                let tx = child(child(style, section)?, "tcTxStyle")?;
+                let node = tx.children().find(|n| {
+                    n.is_element()
+                        && matches!(
+                            n.tag_name().name(),
+                            "schemeClr" | "srgbClr" | "sysClr" | "prstClr"
+                        )
+                })?;
+                let (rgb, _) = self.single_color(node).ok()?;
+                let [r, g, b] = rgb.map(|v| (v * 255.).round() as u8);
+                Some(format!("#{r:02X}{g:02X}{b:02X}"))
+            };
+            let colors = TextColors {
+                body: color("wholeTbl"),
+                header: color("firstRow"),
+                footer: color("lastRow"),
+                side: color("firstCol"),
+            };
+            if self
+                .table_styles
+                .insert(id.to_ascii_uppercase(), colors)
+                .is_some()
+            {
+                return Err(BROKEN);
+            }
+        }
+        Ok(())
+    }
+}
 pub(super) struct Style {
+    text: TextColors,
     kind: u8,
     accent: String,
     first: bool,
@@ -21,12 +68,11 @@ impl Style {
     pub(super) fn parse(scene: &Scene, t: N) -> Self {
         let p = child(t, "tblPr").unwrap_or(t);
         let flag = |k| matches!(attr(p, k), "1" | "true");
-        let kind = match child(p, "tableStyleId")
+        let id = child(p, "tableStyleId")
             .and_then(|id| id.text())
             .unwrap_or("")
-            .to_ascii_uppercase()
-            .as_str()
-        {
+            .to_ascii_uppercase();
+        let kind = match id.as_str() {
             "{5C22544A-7EE6-4342-B048-85BDC9FD1C3A}" => 1,
             "{69012ECD-51FC-41F1-AA8D-1B2483CD663E}" => 2,
             "{125E5076-3810-47DD-B79F-674D7AD40C01}" => 3,
@@ -34,6 +80,7 @@ impl Style {
             _ => 0,
         };
         Self {
+            text: scene.table_styles.get(&id).cloned().unwrap_or_default(),
             kind,
             accent: scene
                 .colors
@@ -97,25 +144,43 @@ impl Style {
         let props = child(cell, "tcPr").unwrap_or(cell);
         let bg = if child(props, "noFill").is_some() {
             "none".to_string()
+        } else if let Some(g) = child(props, "gradFill") {
+            scene.gradient(g, None, b, 0.)?
         } else {
             scene.color(props, &fill)
         };
         scene.push(Item::Rect(b, bg, stroke, 0.))?;
         if let Some(body) = child(cell, "txBody") {
             let begin = scene.items.len();
-            let explicit = find(body, "solidFill").is_some();
-            scene.text_with_links(
+            let region = if header {
+                &self.text.header
+            } else if footer {
+                &self.text.footer
+            } else if side {
+                &self.text.side
+            } else {
+                &None
+            };
+            scene.cell_ink = region.as_ref().or(self.text.body.as_ref()).cloned().or({
+                if light {
+                    Some(white)
+                } else if self.kind != 0 {
+                    Some(black)
+                } else {
+                    None
+                }
+            });
+            let rendered = scene.text_with_links(
                 body,
                 b,
                 if self.kind == 0 { 16. } else { 24. },
                 &[],
                 Some(resources),
-            )?;
+            );
+            scene.cell_ink = None;
+            rendered?;
             for item in &mut scene.items[begin..] {
-                if let Item::Label(_, _, _, ink, _, bold) = item {
-                    if light && !explicit {
-                        *ink = white.clone()
-                    }
+                if let Item::Label(_, _, _, _, _, bold) = item {
                     *bold |= self.kind != 0 && (header || footer || side);
                 }
             }
@@ -186,6 +251,13 @@ impl Scene {
             return Err(LIMIT);
         }
         let style = table::Style::parse(self, t);
+        if style.kind == 0
+            && child(t, "tblPr")
+                .and_then(|v| child(v, "tableStyleId"))
+                .is_some()
+        {
+            self.note("fallbackTable");
+        }
         let mut borders = Vec::new();
         let mut covered = vec![vec![false; widths.len()]; rows.len()];
         let mut top = y;
@@ -244,5 +316,21 @@ impl Scene {
             table::borders(self, p, b)?
         }
         Ok(())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn ct144_distinguish_table_ink_and_font_reference() {
+        let doc=parse("<tblStyleLst><tblStyle styleId='ab'><wholeTbl><tcTxStyle><fontRef><srgbClr val='FF0000'/></fontRef><schemeClr val='dk1'/></tcTxStyle></wholeTbl></tblStyle></tblStyleLst>").unwrap();
+        let mut scene = Scene::default();
+        scene.colors.insert("tx1".into(), "#FFFFFF".into());
+        scene.colors.insert("dk1".into(), "#223344".into());
+        scene.load_table_styles(doc.root_element()).unwrap();
+        assert_eq!(scene.table_styles["AB"].body.as_deref(), Some("#223344"));
+        assert_eq!(scene.load_table_styles(doc.root_element()), Err(BROKEN));
     }
 }

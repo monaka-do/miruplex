@@ -8,7 +8,7 @@ pub(super) struct Paints {
     pub(super) nodes: usize,
 }
 
-fn fraction(s: &str) -> Option<f64> {
+pub(super) fn fraction(s: &str) -> Option<f64> {
     if let Some(v) = s.strip_suffix('%') {
         v.parse::<f64>()
             .ok()
@@ -162,7 +162,9 @@ impl Scene {
             let pos = fraction(attr(stop, "pos")).ok_or(BROKEN)?.clamp(0., 1.);
             let mut approx = false;
             let (rgb, a) = self.stop_color(stop, reference, &mut approx)?;
-            self.approximate |= approx;
+            if approx {
+                self.note("fallbackColor");
+            }
             // CT-112. SVG interpolates stop RGB and opacity independently.
             // Replacing a transparent endpoint with black darkens the entire ramp.
             points.push((pos, rgb.map(|x| (255. * x).round() as u8), a));
@@ -196,6 +198,9 @@ impl Scene {
         let mut stops = String::new();
         for (offset, [r, g, b], alpha) in &points {
             write!(stops,"<stop offset='{offset}' stop-color='#{r:02x}{g:02x}{b:02x}' stop-opacity='{alpha}'/>").map_err(|_|LIMIT)?;
+        }
+        if child(g, "path").is_some_and(|v| !matches!(attr(v, "path"), "circle" | "rect")) {
+            self.note("gradient");
         }
         let p = &mut self.paints;
         p.count += 1;
@@ -234,9 +239,6 @@ impl Scene {
                 }
                 write!(p.defs,"<pattern shape-rendering='crispEdges' id='{id}' width='1' height='1' patternContentUnits='objectBoundingBox'>{faces}</pattern>").map_err(|_|LIMIT)?;
             } else {
-                if attr(path, "path") != "circle" {
-                    self.approximate = true
-                }
                 let r = (w * x.max(1. - x)).hypot(h * y.max(1. - y));
                 let (x, y) = (b.0 + x * w, b.1 + y * h);
                 write!(
@@ -289,6 +291,13 @@ impl Scene {
             .unwrap_or("#ffffff".into());
         // Fixed tile geometry only. No paths or identifiers from the document.
         let (size,d)=match attr(p,"prst"){
+            // CT-140. DrawingML patterns repeat on a fixed pixel grid.
+            "wdUpDiag"=>(8,"M0 5 L5 0 8 0 0 8 Z M5 8 L8 5 8 8 Z"),
+            "pct5"=>(8,"M0 0 L1 0 1 1 0 1 Z M4 4 L5 4 5 5 4 5 Z"),
+            "dkHorz"=>(4,"M0 0 L4 0 4 2 0 2 Z"),
+            "trellis"=>(8,"M0 0 L8 0 8 8 0 8 Z M1 1 L1 3 3 3 3 1 Z M5 1 L5 3 7 3 7 1 Z M3 5 L3 7 5 7 5 5 Z M7 5 L7 7 8 7 8 5 Z M0 5 L0 7 1 7 1 5 Z"),
+            "divot"=>(8,"M0 0 L2 0 2 2 1 2 1 1 0 1 Z M4 4 L6 4 6 5 5 5 5 6 4 6 Z"),
+            "zigZag"=>(8,"M0 0 L4 4 8 0 8 2 4 6 0 2 Z"),
             "pct20"|"pct25"=>(4,"M0 0 L1 0 1 2 0 2 Z M2 2 L3 2 3 4 2 4 Z"),
             "pct50"=>(2,"M0 0 L1 0 1 1 0 1 Z M1 1 L2 1 2 2 1 2 Z"),
             "horz"=>(8,"M0 0 L8 0 8 1 0 1 Z"),
@@ -297,7 +306,7 @@ impl Scene {
             "dnDiag"=>(8,"M0 0 L1 0 8 7 8 8 7 8 0 1 Z"),
             "diagBrick"=>(16,"M0 0 L1 0 0 1 Z M0 7 L7 0 9 0 0 9 Z M0 15 L15 0 16 0 16 1 1 16 0 16 Z M7 16 L16 7 16 9 9 16 Z M0 8 L1 7 5 11 4 12 Z M8 0 L9 0 13 3 12 4 Z M4 4 L5 3 9 7 8 8 Z M12 12 L13 11 16 14 16 16 Z"),
             "smCheck"=>(4,"M0 0 L2 0 2 2 0 2 Z M2 2 L4 2 4 4 2 4 Z"),
-            _=>{self.approximate=true;return Ok(bg)}
+            _=>{self.note("fallbackPattern");return Ok(bg)}
         };
         let paint = &mut self.paints;
         paint.nodes += 3;
@@ -350,6 +359,27 @@ mod tests {
         let svg = scene.svg(100., 50.).unwrap();
         assert!(svg.contains("offset='0.5' stop-color='#7030a0' stop-opacity='0'"));
         assert!(svg.contains("offset='1' stop-color='#125699' stop-opacity='0'"));
+    }
+
+    #[test]
+    fn ct140_hatches_are_distinct_and_unknown_patterns_are_reported() {
+        let mut scene = Scene::default();
+        for (i, name) in ["wdUpDiag", "pct5", "dkHorz", "trellis", "divot", "zigZag"]
+            .iter()
+            .enumerate()
+        {
+            let xml = format!("<pattFill prst='{name}'/>");
+            let doc = parse(&xml).unwrap();
+            assert_eq!(
+                scene.hatch(doc.root_element()).unwrap(),
+                format!("url(#mpg{})", i + 1)
+            );
+        }
+        assert!(!scene.approximate);
+        let unknown = parse("<pattFill prst='unknown'/>").unwrap();
+        assert_eq!(scene.hatch(unknown.root_element()).unwrap(), "#ffffff");
+        assert!(scene.approximate);
+        assert_eq!(scene.paints.nodes, 18);
     }
 
     #[test]

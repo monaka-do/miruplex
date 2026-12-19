@@ -1,5 +1,5 @@
 import {MiB} from "./budget.js";
-import {engine, type Source} from "./engine.js";
+import {engine, quality, type Source} from "./engine.js";
 import {clear,publish} from "./view.js";
 const errors: Record<string,string> = {
   BudgetExceeded: "表示に必要なメモリ予算が不足しています。",
@@ -27,6 +27,9 @@ export function mount(root:ParentNode) {
   const host=get("slide");
   let source:Source={}, count=0, index=0, requestId=0, disposed=false;
 
+  // CT-133. When the next page fails, the old drawing remains visible.
+  // Preserve its omission report until a new page is actually published.
+  let report:ReturnType<typeof quality>|undefined;
   async function request(i:number) {
     if (disposed) return;
     const ticket=++requestId, doc=source;
@@ -63,12 +66,12 @@ export function mount(root:ParentNode) {
           link.setAttribute("aria-label",target+"枚目へ移動");
           link.setAttribute("tabindex","0");
         }
-        const warnings=[host.querySelector('image[data-raster="true"]')?"SVG画像は代替画像を表示":d.warning?"一部の要素を簡易表示":"",host.dataset.reduced?"画像を縮小表示":""];
-        get("status").textContent=warnings.filter(Boolean).join(" ・ ") || "プレビュー";
+        report=quality(d,!!host.querySelector('image[data-raster="true"]'),!!host.dataset.reduced);
+        get("status").textContent=report.status;
         get("status").classList.remove("error");
         get("detail").textContent=[d.path,"図形など "+d.elements+" 件　参照 "+d.relationships+" 件",
           "レイアウト　"+(d.layout??"なし"),"マスター　"+(d.master??"なし"),
-          "テーマ　"+(d.theme??"なし"),"累積展開量　"+d.expanded.toLocaleString("ja-JP")+" B"].join("\n");
+          "テーマ　"+(d.theme??"なし"),"累積展開量　"+d.expanded.toLocaleString("ja-JP")+" B",...report.lines].join("\n");
       });
     } catch(err) {
       if (!valid()) return;
@@ -78,9 +81,12 @@ export function mount(root:ParentNode) {
         return;
       }
       const shown=host.dataset.page;
-      get("status").textContent=(i+1)+"枚目の表示失敗"+(shown?" ・ "+shown+"枚目を表示中":"")+"　"+describe(reason);
+      const retain=shown && report && report.status!=="プレビュー" ? report : undefined;
+      get("status").textContent=(i+1)+"枚目の表示失敗"+(shown?" ・ "+shown+"枚目を表示中":"")+
+        (retain?" ・ "+retain.status:"")+"　"+describe(reason);
       get("status").classList.add("error");
-      get("detail").textContent=describe(reason);
+      get("detail").textContent=retain
+        ? [describe(reason),shown+"枚目の表示内容",...retain.lines].join("\n") : describe(reason);
     }
   }
   function open(selected:File) {
@@ -88,6 +94,7 @@ export function mount(root:ParentNode) {
     void engine.close(source);
     source={file:selected};
     count=0;
+    report=undefined;
     clear(host);
     get("deck").hidden=true;
     if (!selected.size || selected.size>64*MiB) {

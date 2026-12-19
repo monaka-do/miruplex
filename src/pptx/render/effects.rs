@@ -2,47 +2,83 @@ use super::*;
 
 impl Scene {
     pub(super) fn effect(&mut self, index: usize, props: N) -> Result<()> {
-        let Some(effect) = child(props, "effectLst").and_then(|e| e.first_element_child()) else {
+        let Some(list) = child(props, "effectLst") else {
             return Ok(());
         };
-        let kind = match effect.tag_name().name() {
-            "outerShdw" => 1,
-            "innerShdw" => 2,
-            "glow" => 3,
-            "softEdge" => 4,
-            "reflection" => 5,
-            _ => {
-                self.approximate = true;
-                return Ok(());
+        // CT-139. CT_EffectList allows each kind at most once. Never copy XML
+        // into the metadata, even when a malformed list contains duplicates.
+        let mut seen = [false; 6];
+        let mut effects = Vec::new();
+        for effect in list.children().filter(Node::is_element) {
+            let kind = match effect.tag_name().name() {
+                "outerShdw" => 1,
+                "innerShdw" => 2,
+                "glow" => 3,
+                "softEdge" => 4,
+                "reflection" => 5,
+                _ => {
+                    self.note("fallbackEffect");
+                    continue;
+                }
+            };
+            if seen[kind] {
+                self.note("fallbackEffect");
+                continue;
             }
-        };
-        let blur = number(
-            effect,
-            if kind == 3 || kind == 4 {
-                "rad"
-            } else {
-                "blurRad"
-            },
-        )
-        .unwrap_or(4.)
-        .clamp(0., 64.);
-        let distance = number(effect, "dist").unwrap_or(0.).clamp(0., 256.);
-        let angle = (attr(effect, "dir").parse::<i32>().unwrap_or(0) as f64 / 60000.).to_radians();
-        let (ink, opacity) = self.paint(effect).unwrap_or(("#000000".into(), 0.5));
-        let opacity = attr(effect, "stA")
-            .parse::<u32>()
-            .map(|a| (a.min(100000) as f64) / 100000.)
-            .unwrap_or(opacity);
-        let rgb = u32::from_str_radix(&ink[1..], 16).map_err(|_| BAD)?;
-        self.extra(
-            index,
-            format!(
-                " data-effect='{kind},{blur},{},{},{rgb},{opacity}'",
+            seen[kind] = true;
+            self.note(match kind {
+                1 => "shadow",
+                2 => "innerShadow",
+                3 => "glow",
+                4 => "softEdge",
+                _ => "reflection",
+            });
+            let blur = number(
+                effect,
+                if matches!(kind, 3 | 4) {
+                    "rad"
+                } else {
+                    "blurRad"
+                },
+            )
+            .unwrap_or(4.)
+            .clamp(0., 64.);
+            let distance = number(effect, "dist").unwrap_or(0.).clamp(0., 256.);
+            let angle =
+                (attr(effect, "dir").parse::<i32>().unwrap_or(0) as f64 / 60000.).to_radians();
+            let (ink, opacity) = self.paint(effect).unwrap_or(("#000000".into(), 0.5));
+            let ratio = |k, default| {
+                attr(effect, k)
+                    .parse::<u32>()
+                    .map(|a| a.min(100000) as f64 / 100000.)
+                    .unwrap_or(default)
+            };
+            let rgb = u32::from_str_radix(&ink[1..], 16).map_err(|_| BAD)?;
+            let opacity = if kind == 5 { ratio("stA", 1.) } else { opacity };
+            let mut item = format!(
+                "{kind},{blur:.5},{:.5},{:.5},{rgb},{opacity:.5}",
                 distance * angle.cos(),
                 distance * angle.sin()
-            ),
-        );
-        self.approximate = true;
+            );
+            if kind == 5 {
+                let edge = child(props, "xfrm")
+                    .and_then(|x| bounds(x).ok())
+                    .map(|b| b.1 + b.3)
+                    .unwrap_or(0.);
+                write!(
+                    item,
+                    ",{:.5},{:.5},{:.5},{edge:.4}",
+                    ratio("stPos", 0.),
+                    ratio("endPos", 1.),
+                    ratio("endA", 0.)
+                )
+                .unwrap();
+            }
+            effects.push(item);
+        }
+        if !effects.is_empty() {
+            self.extra(index, format!(" data-effect='{}'", effects.join(";")));
+        }
         Ok(())
     }
     pub(super) fn depth(&mut self, p: N, b: Box2) -> Result<bool> {
@@ -52,16 +88,27 @@ impl Scene {
         let camera = child(scene, "camera");
         let preset = camera.map(|c| attr(c, "prst")).unwrap_or("");
         let (transform, dx, dy) = match camera.and_then(|c| child(c, "rot")) {
-            Some(rot) if preset == "orthographicFront" => rotated(rot),
+            // Project the central plane of a perspective camera with an
+            // affine transform. The varying scale across its depth is approximate.
+            Some(rot) if matches!(preset, "orthographicFront" | "perspectiveFront") => rotated(rot),
             _ => projection(preset),
         };
         let (x, y) = (b.0 + b.2 / 2., b.1 + b.3 / 2.);
         let sp = child(p, "sp3d").unwrap_or(p);
         let extent = number(sp, "extrusionH").unwrap_or(0.).clamp(0., 128.);
         let bevel = child(sp, "bevelT")
-            .and_then(|n| number(n, "w").ok())
+            .map(|n| number(n, "w").unwrap_or(76200. / PX))
             .unwrap_or(0.)
             .clamp(0., 32.);
+        let contour = number(sp, "contourW").unwrap_or(0.).clamp(0., 32.);
+        if contour > 0. {
+            if let Some((ink, _)) = child(sp, "contourClr").and_then(|c| self.paint(c).ok()) {
+                self.extra(
+                    self.items.len(),
+                    format!(" data-contour='{contour:.4},{ink}'"),
+                );
+            }
+        }
         let material = match attr(sp, "prstMaterial") {
             "metal" => 1,
             "plastic" => 2,
@@ -83,6 +130,25 @@ impl Scene {
             Some("br") => (1, 1),
             _ => (0, -1),
         };
+        if preset == "perspectiveFront"
+            && child(scene, "lightRig").is_some_and(|r| attr(r, "rig") == "threePt")
+        {
+            // CT-139. Approximate the three-point rig on the projected front
+            // plane. Its normal in local coordinates is proportional to
+            // (-dx,-dy,1). A key light 45 degrees to the left of the rig
+            // gives a Blinn highlight, with a weaker diffuse fill.
+            let (x, y) = (lx as f64, ly as f64);
+            let len = x.hypot(y);
+            let norm = dx.hypot(dy).hypot(1.);
+            let diffuse = (-(dx * x + dy * y) / (len * norm)).clamp(0., 1.);
+            let specular = ((std::f64::consts::FRAC_1_SQRT_2
+                - (dx * (x + y) + dy * (y - x)) / (2. * len))
+                / norm)
+                .clamp(0., 1.)
+                .powi(16);
+            let light = 0.04 + 0.08 * diffuse + 0.32 * specular;
+            self.extra(self.items.len(), format!(" data-front-light='{light:.5}'"));
+        }
         self.extra(
             self.items.len(),
             format!(
@@ -95,7 +161,7 @@ impl Scene {
             "translate({x} {y}) {transform} translate({} {})",
             -x, -y
         )))?;
-        self.approximate = true;
+        self.note("depth");
         Ok(true)
     }
 }
@@ -116,6 +182,7 @@ fn projection(camera: &str) -> (String, f64, f64) {
         "obliqueBottom" => (flat, 0., 0.3),
         "obliqueRight" => (flat, 0.3, 0.),
         "obliqueLeft" => (flat, -0.3, 0.),
+        "isometricOffAxis1Right" => return camera_rotation(-20., 20., 0.),
         "isometricTopUp" => ("scale(1 0.57735027) rotate(-45)", -1., 1.),
         "isometricTopDown" => ("scale(1 0.57735027) rotate(45)", 1., 1.),
         "isometricBottomUp" => ("scale(1 0.57735027) rotate(-45)", 1., -1.),
@@ -136,9 +203,12 @@ fn projection(camera: &str) -> (String, f64, f64) {
 // keeps text and paths under the same allowlisted SVG transform.
 fn rotated(rot: N) -> (String, f64, f64) {
     let degrees = |key| (attr(rot, key).parse::<i32>().unwrap_or(0) % 21600000) as f64 / 60000.;
-    let (sl, cl) = degrees("lat").to_radians().sin_cos();
-    let (so, co) = degrees("lon").to_radians().sin_cos();
-    let roll = degrees("rev");
+    camera_rotation(degrees("lat"), degrees("lon"), degrees("rev"))
+}
+
+fn camera_rotation(lat: f64, lon: f64, roll: f64) -> (String, f64, f64) {
+    let (sl, cl) = lat.to_radians().sin_cos();
+    let (so, co) = lon.to_radians().sin_cos();
     let theta = (-so * cl).atan2(sl).to_degrees();
     let phi = so.atan2(sl * co).to_degrees() - roll;
     // At grazing angles the inverse becomes singular. Retain a narrow
@@ -167,6 +237,36 @@ mod tests {
             .unwrap());
         assert!(s.approximate);
         s.svg(100., 100.).unwrap()
+    }
+
+    #[test]
+    fn ct139_bounded_effect_list() {
+        let doc = parse(concat!(
+            "<spPr><effectLst><unknown/><glow rad='190500'><srgbClr val='FFC000'/></glow>",
+            "<glow rad='9525'/><reflection stA='45000' endPos='40000' endA='300'/>",
+            "</effectLst></spPr>"
+        ))
+        .unwrap();
+        let mut scene = Scene::default();
+        scene.effect(0, doc.root_element()).unwrap();
+        let attr = &scene.extras[&0];
+        assert_eq!(attr.matches("data-effect=").count(), 1);
+        assert_eq!(attr.matches(';').count(), 1);
+        assert!(attr.contains("3,20.00000,"));
+        assert!(attr.contains(";5,"));
+        assert!(attr.contains(",0.45000,0.00000,0.40000,0.00300,"));
+        let notes = scene.reasons();
+        for key in ["glow", "reflection", "fallbackEffect"] {
+            assert!(notes.get(key).is_some());
+        }
+    }
+
+    #[test]
+    fn ct139_off_axis_and_default_bevel() {
+        let svg = metadata("isometricOffAxis1Right", "<sp3d><bevelT/></sp3d>");
+        assert!(svg.contains(",8.0000,0,-1,"));
+        assert!(svg.contains("rotate("));
+        assert!(!metadata("orthographicFront", "<sp3d/>").contains(",8.0000,"));
     }
 
     #[test]

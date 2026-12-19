@@ -15,9 +15,13 @@ from threading import Thread
 ROOT = Path(__file__).resolve().parents[1]
 PY = sys.executable
 BROWSER = ("build_browser", "pptx_browser", "typography_browser", "screenshots", "charts_browser",
-           "phase4_browser", "image_batches", "solid_browser", "depth_browser", "paragraph_browser", "wrap_browser", "vertical_browser", "vertical_columns_browser", "picture_bullet_browser", "links_browser", "projection_browser", "metafile_browser", "map_browser", "gradient_browser", "template_browser", "outline_browser", "overflow_browser", "fidelity_browser", "presets_browser", "chart_columns_browser", "point_styles_browser", "budget_browser", "resources_browser")
+           "phase4_browser", "image_batches", "solid_browser", "depth_browser", "paragraph_browser", "wrap_browser", "vertical_browser", "vertical_columns_browser", "picture_bullet_browser", "links_browser", "projection_browser", "metafile_browser", "map_browser", "gradient_browser", "template_browser", "outline_browser", "overflow_browser", "fidelity_browser", "presets_browser", "chart_columns_browser", "point_styles_browser", "budget_browser", "resources_browser",
+           "challenge_browser", "diagnostics_browser", "quality_browser", "paint_browser", "plots_browser",
+           "transform_browser", "effects_browser", "strokes_browser", "paragraph_layout_browser")
 SUITES = {
     "spec": [[PY, "tools/"+name+".py"] for name in ("check", "check_tracking", "check_phase41")],
+    "investigation": [[PY, "tools/test_investigate.py"]],
+    "work": [[PY, "tools/test_work.py"]],
     "rust": [["cargo", "fmt", "--check"], ["cargo", "test", "--locked"]],
     "build": [["npm", "run", "build"]],
     "demo": [[PY, "tools/demo.py"], [PY, "tests/demo_browser.py"]],
@@ -63,7 +67,7 @@ def failure_excerpt(log):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("suites", nargs="*", metavar="SUITE",
-                        help="all (default), spec, rust, build, node, browser, visual, perf or a browser test name")
+                        help="all (default), spec, rust, build, node, investigation, work, browser, visual, perf or a browser test name")
     parser.add_argument("--perf-base", type=Path, help="comparison dist directory for perf")
     parser.add_argument("--perf-browser", action="store_true", help="include paired Chromium runs")
     args = parser.parse_args()

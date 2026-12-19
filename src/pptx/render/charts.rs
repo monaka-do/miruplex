@@ -226,6 +226,7 @@ struct Chart<'a> {
     solid: Option<solid::View>,
     layered: Option<N<'a>>,
     stacked: bool,
+    percent_area: bool,
     largest: f64,
     hole: Option<f64>,
     radar: bool,
@@ -245,7 +246,7 @@ struct Chart<'a> {
     scatter: bool,
     bars: usize,
 }
-struct Layout {
+struct Layout<'a> {
     bounds: Box2,
     area: Box2,
     size: f64,
@@ -253,10 +254,11 @@ struct Layout {
     heading_h: f64,
     bottom: bool,
     side_legend: bool,
+    outer_ticks: bool,
     side_w: f64,
     category_width: f64,
     inside: bool,
-    ink: &'static str,
+    ink: &'a str,
 }
 
 #[derive(Default)]
@@ -273,11 +275,33 @@ struct DataLabel {
     font: f64,
     space: f64,
 }
-pub(super) fn draw(scene: &mut Scene, root: N, bounds: Box2) -> Result<()> {
+#[derive(Debug, PartialEq, Eq)]
+pub(super) enum Outcome {
+    Drawn,
+    UnsupportedType,
+}
+pub(super) fn draw(scene: &mut Scene, root: N, bounds: Box2) -> Result<Outcome> {
     let mut chart = Chart::parse(scene, root)?;
-    let layout = chart.layout(bounds)?;
+    // CT-129. Verify all series and point caches before reporting a
+    // split pie. Drawing it as an ordinary pie would misrepresent data.
+    if child(chart.plot, "ofPieChart").is_some() {
+        return Ok(Outcome::UnsupportedType);
+    }
+    let defaults = child(root, "txPr").and_then(|n| find(n, "defRPr"));
+    let ink = scene
+        .colors
+        .get("tx1")
+        .map(String::as_str)
+        .unwrap_or("#334766");
+    let ink = defaults.map_or_else(|| ink.to_owned(), |p| scene.color(p, ink));
+    let font = defaults
+        .and_then(|p| attr(p, "sz").parse::<u32>().ok())
+        .filter(|sz| (100..=400000).contains(sz))
+        .map(|sz| f64::from(sz) / 75.);
+    let layout = chart.layout(bounds, &ink, font)?;
     chart.titles(scene, &layout)?;
-    chart.render(scene, &layout)
+    chart.render(scene, &layout)?;
+    Ok(Outcome::Drawn)
 }
 
 impl Chart<'_> {
@@ -285,7 +309,7 @@ impl Chart<'_> {
         profile_scope!(chart_draw);
         let Box2(x, y, w, h) = layout.bounds;
         if let Some(chart) = self.layered {
-            scene.approximate = true;
+            scene.note("chart");
             return self.solid.ok_or(BAD)?.layers(
                 scene,
                 chart,
@@ -300,7 +324,7 @@ impl Chart<'_> {
         }) {
             return Err(BAD);
         }
-        scene.approximate = true;
+        scene.note("chart");
         if self.axes.dual
             && !(self.sets.iter().any(|s| s.side == 0) && self.sets.iter().any(|s| s.side == 1))
         {

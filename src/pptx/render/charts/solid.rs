@@ -7,6 +7,8 @@ pub(super) struct Pie<'a> {
     pub colors: &'a [String],
     pub show: bool,
     pub percent: bool,
+    pub legend: bool,
+    pub ink: &'a str,
 }
 
 use std::f64::consts::{FRAC_PI_2, PI, TAU};
@@ -161,11 +163,14 @@ impl View {
             colors,
             show,
             percent,
+            legend,
+            ink,
         }: Pie<'_>,
         size: f64,
     ) -> Result<()> {
         let Box2(l, t, w, h) = plot;
         let sum: f64 = values.iter().sum();
+        let rows = legend || show || percent;
         if labels.len() != values.len()
             || colors.len() != values.len()
             || sum <= 0.
@@ -174,12 +179,12 @@ impl View {
             return Err(BAD);
         }
         let font = size.min(h / (values.len() as f64 * 1.8));
-        if font < 6. {
+        if rows && font < 6. {
             return Err(BAD);
         }
         let ratio = self.pitch.sin();
         let thick = (0.28 * self.depth).min(0.7) * self.pitch.cos();
-        let simple = !show && !percent && w > font * 4.;
+        let simple = !rows || (!show && !percent && w > font * 4.);
         let key_width = if simple {
             labels
                 .iter()
@@ -189,7 +194,11 @@ impl View {
         } else {
             w * 0.32
         };
-        let key = l + w - key_width - font;
+        let key = if rows {
+            l + w - key_width - font
+        } else {
+            l + w
+        };
         let center = if simple {
             (l + key) * 0.5
         } else {
@@ -210,32 +219,34 @@ impl View {
         let mut cumulative = 0.;
         for (i, &value) in values.iter().enumerate() {
             let color = &colors[i];
-            let part = pie_value(value, sum, show, percent);
-            let row = if simple {
-                labels[i].to_owned()
-            } else {
-                format!("{}   {}", labels[i], part)
-            };
-            let row_font = font.min(key_width / label_width(&row, 1.).max(1.));
-            if row_font < 5. {
-                return Err(BAD);
+            if rows {
+                let part = pie_value(value, sum, show, percent);
+                let row = if simple {
+                    labels[i].to_owned()
+                } else {
+                    format!("{}   {}", labels[i], part)
+                };
+                let row_font = font.min(key_width / label_width(&row, 1.).max(1.));
+                if row_font < 5. {
+                    return Err(BAD);
+                }
+                let key = if simple { key } else { l + w * 0.62 };
+                let y = t + h / 2. + (i as f64 - (values.len() - 1) as f64 / 2.) * font * 1.8;
+                scene.push(Item::Rect(
+                    Box2(key, y - font * 0.6, font * 0.55, font * 0.55),
+                    color.clone(),
+                    "none".into(),
+                    2.,
+                ))?;
+                scene.push(Item::Label(
+                    key + font * 0.8,
+                    y,
+                    row_font,
+                    ink.into(),
+                    row,
+                    true,
+                ))?;
             }
-            let key = if simple { key } else { l + w * 0.62 };
-            let y = t + h / 2. + (i as f64 - (values.len() - 1) as f64 / 2.) * font * 1.8;
-            scene.push(Item::Rect(
-                Box2(key, y - font * 0.6, font * 0.55, font * 0.55),
-                color.clone(),
-                "none".into(),
-                2.,
-            ))?;
-            scene.push(Item::Label(
-                key + font * 0.8,
-                y,
-                row_font,
-                "#142343".into(),
-                row,
-                true,
-            ))?;
             if value == 0. {
                 continue;
             }
@@ -394,8 +405,12 @@ impl PieCamera {
             )
         };
         surfaces.sort_by(|a, b| a.0.total_cmp(&b.0));
+        // CT-142. Adjacent, unexploded wedges share their radial walls.
+        // Projecting these internal faces on top of a neighbour leaves a seam.
+        let exploded = wedges.iter().any(|w| w.2 != 0.);
         for (_, color, top, bottom, steps) in surfaces {
-            for i in 0..top.len() {
+            let faces = if exploded { top.len() } else { steps };
+            for i in 0..faces {
                 let next = (i + 1) % top.len();
                 let a = place(top[i]);
                 let b = place(top[next]);
@@ -407,9 +422,10 @@ impl PieCamera {
                 let tint = if i >= steps {
                     -0.58
                 } else {
-                    -0.18 - 0.35 * (b.1 - a.1).abs() / (b.0 - a.0).hypot(b.1 - a.1).max(1e-9)
+                    // A continuous left-to-right light across the common rim.
+                    -0.43 - 0.21 * ((a.0 + b.0) / 2. - (x + w / 2.)) / scale
                 };
-                tile(scene, &[a, b, c, d], shade(color, tint)?)?;
+                tile(scene, &[a, b, c, d], shade(color, tint)?, 1.3)?;
             }
             let points = top.into_iter().map(place).collect::<Vec<_>>();
             face(scene, &points, color.into())?;
@@ -463,9 +479,9 @@ fn face(scene: &mut Scene, points: &[Point], color: String) -> Result<()> {
     scene.push(Item::Path(polygon(points)?, color))
 }
 // Close antialiasing seams between adjacent triangles and curved facets.
-fn tile(scene: &mut Scene, points: &[Point], color: String) -> Result<()> {
+fn tile(scene: &mut Scene, points: &[Point], color: String, pen: f64) -> Result<()> {
     scene.extra(scene.items.len(), " stroke-linejoin='round'".into());
-    scene.push(Item::Drawing(polygon(points)?, color.clone(), color, 0.55))
+    scene.push(Item::Drawing(polygon(points)?, color.clone(), color, pen))
 }
 fn polygon(points: &[Point]) -> Result<String> {
     let mut path = String::new();
@@ -740,7 +756,7 @@ impl View {
                                 .iter()
                                 .map(|&(u, v, z)| project(u, scale.fraction(v), z))
                                 .collect::<Vec<_>>();
-                            tile(scene, &points, palette[band].clone())?;
+                            tile(scene, &points, palette[band].clone(), 0.55)?;
                         }
                     }
                 }
@@ -808,6 +824,7 @@ impl View {
                                 scene,
                                 &[tip, a, b],
                                 shade(color, -0.13 - 0.24 * normal.cos())?,
+                                0.55,
                             )?;
                         }
                     } else {
@@ -977,6 +994,48 @@ mod tests {
         }
     }
     #[test]
+    fn ct142_radial_faces_only_on_exploded_wedges() {
+        let camera = PieCamera {
+            tilt: 0.5,
+            perspective: 0.2,
+            thickness: 0.24,
+            bounds: Box2(0., 0., 480., 220.),
+        };
+        for shift in [0., 0.1] {
+            let mut scene = Scene::default();
+            let start = PI / 4.;
+            camera
+                .draw(
+                    &mut scene,
+                    &[
+                        (start, start + PI, shift, "#335588"),
+                        (start + PI, start + TAU, shift, "#BB5500"),
+                    ],
+                )
+                .unwrap();
+            // A radial face spans from the centre to the rim. Outer
+            // facets cover only a short arc of the circumference.
+            let mut walls = 0;
+            let mut radial = 0;
+            for item in &scene.items {
+                if let Item::Drawing(d, ..) = item {
+                    walls += 1;
+                    let points = d
+                        .trim_start_matches('M')
+                        .split('L')
+                        .take(2)
+                        .map(|p| p.split_whitespace().next().unwrap().parse::<f64>().unwrap())
+                        .collect::<Vec<_>>();
+                    if (points[1] - points[0]).abs() > 50. {
+                        radial += 1;
+                    }
+                }
+            }
+            assert!(walls > 20);
+            assert_eq!(radial > 0, shift > 0.);
+        }
+    }
+    #[test]
     fn ct93_perspective_pie_keeps_category_labels() {
         let mut scene = Scene::default();
         let mut camera = view(0.);
@@ -993,6 +1052,8 @@ mod tests {
                     colors: &["#447799".into(), "#334466".into()],
                     show: false,
                     percent: false,
+                    legend: true,
+                    ink: "#142343",
                 },
                 14.,
             )
@@ -1033,6 +1094,8 @@ mod tests {
                     colors: &["#ff0000".into(), "#0000ff".into()],
                     show: true,
                     percent: true,
+                    legend: true,
+                    ink: "#142343",
                 },
                 18.,
             )
