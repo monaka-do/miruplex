@@ -1,3 +1,21 @@
+# Miruplex ｜ 縦書きの配置と折り返し vertical-1
+
+CT-127・128 は tested。共有4枚目の積み重ね文字と6枚目の1〜3段の列ごとの文字列がPDFと一致。字形・字間の差と5枚目の横書きの1行差は残る。[比較方法と制限](evidence/vertical/README.md)。承認・解決判定は未実施。
+
+---
+
+# Miruplex ｜ 段組みと図形の輪郭 details-1
+
+CT-122〜126 は tested。7枚の比較資料の2〜7枚目で画素差が減少。横書きの1行差、縦書きの段の境界、フォントの差が残る。[検証と残る差](evidence/details/README.md)。承認・解決判定は未実施。
+
+---
+
+# Miruplex ｜ テンプレートの背景・配色・タイトル template-1
+
+CT-119〜121 は tested。添付資料7枚の背景と文字の視認性を復旧。次はCT-122の高さ不足時の段組みを確認する。[比較条件と残る差](evidence/template/README.md)。承認・解決判定は未実施。
+
+---
+
 # Miruplex ｜ 和欧混在文と画像の継承 text-flow-2
 
 CT-117・118 は tested。共有11枚目の上段5枠の改行を照合し、別部品の同名画像IDを合成資料で検査した。CT-115・116 の実機照合には tools/office_bullets.py で生成した2枚の PowerPoint PDF が必要。[レビュー、試験条件と残る差](evidence/flow2/README.md)。承認・解決判定は未実施。

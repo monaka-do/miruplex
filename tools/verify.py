@@ -15,7 +15,7 @@ from threading import Thread
 ROOT = Path(__file__).resolve().parents[1]
 PY = sys.executable
 BROWSER = ("build_browser", "pptx_browser", "typography_browser", "screenshots", "charts_browser",
-           "phase4_browser", "image_batches", "solid_browser", "depth_browser", "paragraph_browser", "wrap_browser", "vertical_browser", "picture_bullet_browser", "links_browser", "projection_browser", "metafile_browser", "map_browser", "gradient_browser", "fidelity_browser", "presets_browser", "chart_columns_browser", "point_styles_browser", "budget_browser", "resources_browser")
+           "phase4_browser", "image_batches", "solid_browser", "depth_browser", "paragraph_browser", "wrap_browser", "vertical_browser", "vertical_columns_browser", "picture_bullet_browser", "links_browser", "projection_browser", "metafile_browser", "map_browser", "gradient_browser", "template_browser", "outline_browser", "overflow_browser", "fidelity_browser", "presets_browser", "chart_columns_browser", "point_styles_browser", "budget_browser", "resources_browser")
 SUITES = {
     "spec": [[PY, "tools/"+name+".py"] for name in ("check", "check_tracking", "check_phase41")],
     "rust": [["cargo", "fmt", "--check"], ["cargo", "test", "--locked"]],

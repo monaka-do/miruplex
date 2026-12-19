@@ -561,17 +561,18 @@ impl Renderer<'_> {
                 let theme_line = style_index("lnRef")
                     .and_then(|i| self.line_styles.get(i).copied())
                     .filter(|n| child(*n, "noFill").is_none());
-                let line = if ln.is_some_and(|l| child(l, "noFill").is_some()) {
-                    "none".into()
+                let (line, line_opacity) = if ln.is_some_and(|l| child(l, "noFill").is_some()) {
+                    ("none".into(), 1.)
                 } else {
-                    let inherited = theme_line
-                        .filter(|_| !depth_group)
-                        .and_then(|_| child(style, "lnRef"))
-                        .and_then(|r| self.scene.paint(r).ok())
-                        .map(|c| c.0)
-                        .unwrap_or_else(|| "none".into());
-                    ln.map(|l| self.scene.color(l, &inherited))
-                        .unwrap_or(inherited)
+                    ln.and_then(|l| child(l, "solidFill"))
+                        .and_then(|f| self.scene.paint(f).ok())
+                        .or_else(|| {
+                            theme_line
+                                .filter(|_| !depth_group)
+                                .and_then(|_| child(style, "lnRef"))
+                                .and_then(|r| self.scene.paint(r).ok())
+                        })
+                        .unwrap_or_else(|| ("none".into(), 1.))
                 };
                 let pen = ln
                     .and_then(|l| number(l, "w").ok())
@@ -670,6 +671,14 @@ impl Renderer<'_> {
                             .extra(start_shape + 1, format!(" stroke-width='{inset}'"));
                     }
                 }
+                // Connectors already decorate the shaft in Scene::pen.
+                if !matches!(
+                    geom,
+                    "line" | "straightConnector1" | "bentConnector3" | "curvedConnector3"
+                ) {
+                    self.scene
+                        .shape_outline(start_shape, pen, ln, theme_line, line_opacity);
+                }
                 for index in start_shape..self.scene.items.len() {
                     if !matches!(self.scene.items[index], Item::Group(_) | Item::End) {
                         // A zero-area SVG bounding box clips the entire filter output.
@@ -742,6 +751,70 @@ impl Renderer<'_> {
     }
 }
 
+// CT-120. Resolve all aliases against the original theme so swaps such
+// as accent1 <-> accent2 never feed back into subsequent lookups.
+fn map_colors(scene: &mut Scene, slide: N, parents: &[N]) {
+    let master = parents.iter().find_map(|n| child(*n, "clrMap"));
+    let mapping = std::iter::once(slide)
+        .chain(parents.iter().copied())
+        .find_map(|n| child(n, "clrMapOvr")?.first_element_child())
+        .filter(|n| n.has_tag_name("overrideClrMapping"))
+        .or(master);
+    let mut aliases = Vec::new();
+    for name in [
+        "bg1", "tx1", "bg2", "tx2", "accent1", "accent2", "accent3", "accent4", "accent5",
+        "accent6", "hlink", "folHlink",
+    ] {
+        let target = mapping
+            .and_then(|n| n.attribute(name))
+            .unwrap_or(match name {
+                "tx1" => "dk1",
+                "tx2" => "dk2",
+                "bg1" => "lt1",
+                "bg2" => "lt2",
+                _ => name,
+            });
+        if target != name {
+            if let Some(color) = scene.colors.get(target) {
+                aliases.push((name.to_string(), color.clone()));
+            }
+        }
+    }
+    scene.colors.extend(aliases);
+}
+
+// CT-119. DrawingML style matrix references are one-based. Background
+// fills start at 1001 and their embedded media belong to the theme.
+fn background_style<'a>(theme: N<'a>, reference: N) -> Option<N<'a>> {
+    let index = attr(reference, "idx").parse::<usize>().ok()?;
+    let (name, offset) = match index {
+        1..=999 => ("fillStyleLst", index - 1),
+        1001.. => ("bgFillStyleLst", index - 1001),
+        _ => return None,
+    };
+    find(theme, name)?
+        .children()
+        .filter(Node::is_element)
+        .nth(offset)
+}
+
+fn background_image(refs: &Links, img: N, media: &mut Vec<String>) -> Result<usize> {
+    let id = OFFICE.iter().find_map(|uri| img.attribute((*uri, "embed")));
+    if id.is_none() && OFFICE.iter().any(|uri| img.has_attribute((*uri, "link"))) {
+        return Err(PreviewError::ExternalResource);
+    }
+    let link = refs
+        .get(id.ok_or(BROKEN)?)
+        .filter(|l| l.kind == "image")
+        .ok_or(BROKEN)?;
+    media_id(
+        media,
+        link.target
+            .as_deref()
+            .ok_or(PreviewError::ExternalResource)?,
+    )
+}
+
 pub(super) fn slide(
     pkg: &mut Package,
     tree: N,
@@ -797,65 +870,55 @@ pub(super) fn slide(
         .flatten()
         .map(|d| d.root_element())
         .collect();
+    let slide = tree.document().root_element();
+    map_colors(&mut r.scene, slide, &parents);
+    let canvas = Box2(0., 0., w, h);
     let mut bg = "#ffffff".to_string();
     let mut background = None;
-    for (level, root) in std::iter::once(tree.document().root_element())
+    for (level, root) in std::iter::once(slide)
         .chain(parents.iter().copied())
         .enumerate()
     {
-        if let Some(reference) = find(root, "bgRef") {
-            if let Some(g) = docs[2]
-                .as_ref()
-                .and_then(|t| find(t.root_element(), "bgFillStyleLst"))
-                .and_then(|lst| {
-                    lst.children().filter(Node::is_element).nth(
-                        attr(reference, "idx")
-                            .parse::<usize>()
-                            .ok()?
-                            .checked_sub(1001)?,
-                    )
-                })
-                .filter(|n| n.has_tag_name("gradFill"))
+        let Some(spec) = child(root, "cSld").and_then(|n| child(n, "bg")) else {
+            continue;
+        };
+        if let Some(reference) = child(spec, "bgRef") {
+            if let Some(fill) = docs[2].and_then(|t| background_style(t.root_element(), reference))
             {
-                bg = r
-                    .scene
-                    .gradient(g, Some(reference), Box2(0., 0., w, h), 0.)?;
-                break;
+                match fill.tag_name().name() {
+                    "gradFill" => bg = r.scene.gradient(fill, Some(reference), canvas, 0.)?,
+                    "solidFill" => bg = r.scene.paint_ref(fill, Some(reference))?.0,
+                    "blipFill" => {
+                        let img = child(fill, "blip").ok_or(BROKEN)?;
+                        let source = links(r.pkg, parts.theme.as_deref().ok_or(BROKEN)?, false)?;
+                        background = Some((img, background_image(&source, img, r.media)?));
+                    }
+                    _ => r.scene.approximate = true,
+                }
             }
+            break;
         }
-        if let Some(p) = find(root, "bgPr") {
-            if let Some(img) = find(p, "blip") {
+        if let Some(p) = child(spec, "bgPr") {
+            if let Some(img) = child(p, "blipFill").and_then(|n| child(n, "blip")) {
                 let source = if level == 0 {
                     refs
                 } else {
                     parts.refs[level - 1].as_deref().ok_or(BROKEN)?
                 };
-                let path = rel(source, img, "embed", "image")?;
-                let opacity = find(img, "alphaModFix")
-                    .and_then(|a| attr(a, "amt").parse::<u32>().ok())
-                    .unwrap_or(100000)
-                    .min(100000) as f64
-                    / 100000.;
-                background = Some(Item::Image(
-                    Box2(0., 0., w, h),
-                    r.media.len(),
-                    opacity,
-                    false,
-                ));
-                r.media.push(path.into());
+                background = Some((img, background_image(source, img, r.media)?));
             }
             bg = if let Some(g) = child(p, "gradFill") {
-                r.scene.gradient(g, None, Box2(0., 0., w, h), 0.)?
+                r.scene.gradient(g, None, canvas, 0.)?
             } else {
                 r.scene.color(p, &bg)
             };
             break;
         }
     }
-    r.scene
-        .push(Item::Rect(Box2(0., 0., w, h), bg, "none".into(), 0.))?;
-    if let Some(image) = background {
-        r.scene.push(image)?;
+    r.scene.push(Item::Rect(canvas, bg, "none".into(), 0.))?;
+    if let Some((img, id)) = background {
+        r.scene
+            .picture(img.parent().ok_or(BROKEN)?, img, canvas, id, false)?;
     }
     for i in [1, 0] {
         if let Some(d) = docs[i] {
@@ -885,6 +948,44 @@ mod regression {
     const Y: &str = "<valAx><axId val='2'/><scaling/><axPos val='l'/><crossAx val='1'/></valAx>";
     const CAT: &str = "<catAx><axId val='1'/><crossAx val='2'/></catAx>";
     const X: &str = "<valAx><axId val='1'/><scaling/><axPos val='b'/><crossAx val='2'/></valAx>";
+
+    #[test]
+    fn ct120_map_colors_inheritance_and_swaps() {
+        let master=parse("<sldMaster><clrMap tx1='lt1' bg1='dk1' accent1='accent2' accent2='accent1'/></sldMaster>").unwrap();
+        let layout = parse(
+            "<sldLayout><clrMapOvr><overrideClrMapping tx1='accent1'/></clrMapOvr></sldLayout>",
+        )
+        .unwrap();
+        for (mapping, expected) in [
+            ("", "#112233"),
+            ("<overrideClrMapping tx1='dk1'/>", "#000000"),
+            ("<masterClrMapping/>", "#FFFFFF"),
+        ] {
+            let mut scene = Scene::default();
+            for (k, v) in [
+                ("lt1", "#FFFFFF"),
+                ("dk1", "#000000"),
+                ("accent1", "#112233"),
+                ("accent2", "#223344"),
+            ] {
+                scene.colors.insert(k.into(), v.into());
+            }
+            let xml = format!("<sld><clrMapOvr>{mapping}</clrMapOvr></sld>");
+            let slide = parse(&xml).unwrap();
+            map_colors(
+                &mut scene,
+                slide.root_element(),
+                &[layout.root_element(), master.root_element()],
+            );
+            let text = parse("<solidFill><schemeClr val='tx1'/></solidFill>").unwrap();
+            assert_eq!(scene.paint(text.root_element()).unwrap().0, expected);
+            if mapping == "<masterClrMapping/>" {
+                assert_eq!(scene.colors["accent1"], "#223344");
+                assert_eq!(scene.colors["accent2"], "#112233");
+                assert_eq!(scene.colors["bg1"], "#000000");
+            }
+        }
+    }
 
     #[test]
     fn ct39_missing_axes_are_not_invented() {

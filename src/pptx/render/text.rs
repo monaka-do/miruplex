@@ -152,6 +152,33 @@ impl Scene {
                 .or_else(|| layout.and_then(|sp| find(sp, "ph")?.attribute("type")))
                 .unwrap_or("obj")
         });
+        // CT-121. An empty bodyPr on a placeholder inherits its anchor.
+        // A layout may change the placeholder index relative to the master.
+        let anchor = cell_props
+            .attribute("anchor")
+            .or_else(|| props.attribute("anchor"))
+            .or_else(|| {
+                let inherited = |sp| child(child(sp, "txBody")?, "bodyPr")?.attribute("anchor");
+                layout.and_then(inherited).or_else(|| {
+                    let master = parents.iter().find(|n| n.has_tag_name("sldMaster"))?;
+                    let role = match kind? {
+                        "ctrTitle" => "title",
+                        "obj" | "subTitle" => "body",
+                        role => role,
+                    };
+                    let sp = master
+                        .descendants()
+                        .filter(|n| n.has_tag_name("sp"))
+                        .find(|sp| find(*sp, "ph").is_some_and(|ph| attr(ph, "type") == role))?;
+                    inherited(sp)
+                })
+            })
+            .unwrap_or("");
+        let anchor_factor = match anchor {
+            "ctr" => 0.5,
+            "b" => 1.,
+            _ => 0.,
+        };
         let master = parents
             .iter()
             .find(|n| n.has_tag_name("sldMaster"))
@@ -392,7 +419,8 @@ impl Scene {
                         .unwrap_or_else(|| {
                             let default = self
                                 .colors
-                                .get("dk1")
+                                .get("tx1")
+                                .or_else(|| self.colors.get("dk1"))
                                 .map(String::as_str)
                                 .unwrap_or("#000000");
                             child(shape, "style")
@@ -457,6 +485,11 @@ impl Scene {
                 }
                 data["line"] = json!(line);
                 data["box"] = json!(begin);
+                // CT-124. The browser measures automatic line breaks after
+                // the explicit paragraph baselines have been anchored here.
+                if vertical == 0 && anchor_factor != 0. && self.items.len() == begin {
+                    data["wrapAnchor"] = json!(anchor_factor);
+                }
                 let margins = if vertical == 0 { mar_l + mar_r } else { 0. };
                 data["width"] = json!((w - left - right - margins).max(0.));
                 if line == first_line && first_indent != 0. {
@@ -544,12 +577,7 @@ impl Scene {
                 top += spacing("spcAft");
             }
         }
-        let dy = (h - number(props, "bIns").unwrap_or(4.8) - (top - y)).max(0.)
-            * match attr(cell_props, "anchor") {
-                "ctr" => 0.5,
-                "b" => 1.,
-                _ => 0.,
-            };
+        let dy = (h - number(props, "bIns").unwrap_or(4.8) - (top - y)).max(0.) * anchor_factor;
         for item in &mut self.items[begin..] {
             if let Item::Label(_, a, ..) = item {
                 *a += dy
@@ -562,6 +590,68 @@ impl Scene {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn ct121_title_anchor_precedence() {
+        let master = parse(r#"<sldMaster><sp><ph type="title"/><txBody><bodyPr anchor="ctr"/></txBody></sp></sldMaster>"#).unwrap();
+        let baseline = |local: &str, parent: &str| {
+            let body_xml = format!(
+                r#"<sp><ph idx="9" type="ctrTitle"/><txBody><bodyPr {local}/><p><r><t>T</t></r></p></txBody></sp>"#
+            );
+            let body = parse(&body_xml).unwrap();
+            let layout_xml = format!(
+                r#"<sldLayout><sp><ph idx="9"/><txBody><bodyPr {parent}/></txBody></sp></sldLayout>"#
+            );
+            let layout = parse(&layout_xml).unwrap();
+            let mut scene = Scene::default();
+            scene
+                .text(
+                    find(body.root_element(), "txBody").unwrap(),
+                    Box2(0., 0., 200., 160.),
+                    20.,
+                    &[layout.root_element(), master.root_element()],
+                )
+                .unwrap();
+            match scene.items[0] {
+                Item::Label(_, y, ..) => y,
+                _ => panic!(),
+            }
+        };
+        let top = baseline(r#"anchor="t""#, r#"anchor="b""#);
+        let center = baseline("", "");
+        let bottom = baseline("", r#"anchor="b""#);
+        assert!(bottom > top + 100.);
+        assert!((center - (bottom + top) / 2.).abs() < 0.01);
+    }
+
+    #[test]
+    fn ct124_wrap_anchor_on_first_run_only() {
+        for (attr, factor) in [
+            (r#"anchor="ctr""#, Some(0.5)),
+            (r#"anchor="b""#, Some(1.)),
+            (r#"anchor="t""#, None),
+            (r#"vert="eaVert" anchor="ctr""#, None),
+        ] {
+            let xml = format!(
+                r#"<txBody><bodyPr {attr}/><p><r><t>ABCDE</t></r></p><p><r><t>Z</t></r></p></txBody>"#
+            );
+            let body = parse(&xml).unwrap();
+            let mut scene = Scene::default();
+            scene
+                .text(body.root_element(), Box2(0., 0., 60., 90.), 20., &[])
+                .unwrap();
+            let svg = scene.svg(60., 90.).unwrap();
+            let doc = parse(&svg).unwrap();
+            let factors: Vec<_> = doc
+                .descendants()
+                .filter_map(|n| n.attribute("data-run"))
+                .map(|v| {
+                    serde_json::from_str::<serde_json::Value>(v).unwrap()["wrapAnchor"].as_f64()
+                })
+                .collect();
+            assert_eq!(factors, [factor, None]);
+        }
+    }
 
     #[test]
     fn ct115_vertical_list_margins() {
