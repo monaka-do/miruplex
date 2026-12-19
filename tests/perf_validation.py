@@ -15,6 +15,7 @@ ORDER = "abbabaab"
 COLD, CYCLES = 5, 7
 # After re-opening the first page, Next starts with page two and wraps to page one.
 SEQUENCE = ("first",) * COLD + (MIXED[1:] + MIXED[:1]) * CYCLES
+SVG_STAGES = ("parse", "validate", "transfer", "fonts", "layout")
 BROWSER_TIMINGS = ("roundtrip", "json", "svg", "decode", "dom", "frame")
 
 
@@ -73,6 +74,7 @@ def validate_browser(blocks):
     version = blocks[0]["version"]
     if not isinstance(version, str) or not version:
         raise ValueError("Missing Chromium version")
+    modes = {}
     for i, (tag, block) in enumerate(zip(ORDER, blocks)):
         if block["tag"] != tag or block["version"] != version:
             raise ValueError(f"Unexpected Chromium arm or version at block {i}")
@@ -81,8 +83,31 @@ def validate_browser(blocks):
         for j, row in enumerate(block["rows"]):
             # CT-105: transit is a signed cross-clock diagnostic, not a duration.
             _timings(row, BROWSER_TIMINGS, f"browser/{i}/{j}")
+            stages = row.get("svgStages")
+            if not isinstance(stages, dict) or stages.keys() != set(SVG_STAGES):
+                raise ValueError(f"Missing or unexpected SVG stages at {i}/{j}")
+            _timings(stages, SVG_STAGES, f"browser/{i}/{j}/svgStages")
+            # phase41 rounds top-level times to four decimals, but retains
+            # the full precision of the nested durations.
+            if not isclose(sum(stages.values()), row["svg"], rel_tol=0, abs_tol=.000050001):
+                raise ValueError(f"Inconsistent SVG interval at {i}/{j}")
             if row["frame"] < row["dom"]:
                 raise ValueError(f"Invalid Chromium frame time at {i}/{j}")
+            # CT-153. Distinguish an unsupported measurement from a skipped
+            # read, and a skipped read from one below the clock resolution.
+            mode = row.get("viewportMode")
+            if mode not in ("legacy", "all", "images") or modes.setdefault(tag, mode) != mode:
+                raise ValueError(f"Invalid viewport mode at {i}/{j}")
+            if mode == "legacy":
+                if row.get("viewportCalls", -1) is not None or row.get("viewportMs", -1) is not None:
+                    raise ValueError(f"Unexpected legacy viewport timing at {i}/{j}")
+                continue
+            _timings(row, ("viewportMs",), f"browser/{i}/{j}")
+            calls = row.get("viewportCalls")
+            expected = int(mode == "all" or row["scene"] in ("gallery", "uhd"))
+            if type(calls) is not int or calls != expected or row["viewportMs"] > row["dom"] or (
+                    calls == 0 and row["viewportMs"] != 0):
+                raise ValueError(f"Invalid viewport measurement at {i}/{j}")
 
 
 def validate(wasm, blocks, *, require_browser=False):

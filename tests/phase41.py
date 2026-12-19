@@ -77,6 +77,11 @@ def fixture():
     return out.getvalue()
 
 
+def slide_module(root):
+    # Old distributions publish from main. Ignore stale dist files left by tsc.
+    return "presentation.js" if '"./presentation.js"' in (root/"main.js").read_text() else "main.js"
+
+
 def inject(root, name, edits):
     path=root/name
     s=path.read_text()
@@ -107,7 +112,7 @@ def server(path, instrument=None):
             ("send({ slide, images,", """const stats={copy, open, wasm:b-a, json:c-b, media:now()-c, replyBytes:len,
                 imageBytes:total, capacity:api.memory.buffer.byteLength,sent:performance.timeOrigin+now()};
                 copy=open=0;send({ stats, slide, images,""")])
-        inject(root,"main.js",[
+        inject(root,slide_module(root),[
             ("const d = data.slide;", """const d=data.slide; window.sample=data.stats;
               sample.transit=performance.timeOrigin+performance.now()-sample.sent;delete sample.sent;""")])
         inject(root,"view.js",[

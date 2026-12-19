@@ -1,0 +1,27 @@
+{
+  "CT-157": {
+    "previous": true,
+    "current": false,
+    "fresh": false
+  },
+  "CT-158": {
+    "previous": true,
+    "current": false,
+    "fresh": false
+  },
+  "CT-159": {
+    "previous": true,
+    "current": true,
+    "fresh": true
+  },
+  "CT-160": {
+    "previous": true,
+    "current": false,
+    "fresh": false
+  },
+  "CT-161": {
+    "previous": false,
+    "current": true,
+    "fresh": true
+  }
+}

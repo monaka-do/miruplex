@@ -1,69 +1,27 @@
 import {ledger, limits, MiB} from "./budget.js";
-import type {Command, DocumentInfo, Diagnostic, Reasons, RenderReply, RenderTarget, WorkerReply} from "./protocol.js";
+import type {Command, DocumentInfo, RenderReply, RenderTarget, WorkerReply} from "./protocol.js";
 
 // One engine per module instance. Documents retain a File handle, never an
 // extra byte copy. The worker stays warm until a different document needs it.
 export type Source = {file?: File, expanded?:number};
 
-// CT-133. These codes are selected by Rust. Never surface raw XML labels
-// or source paths as drawing names. The caller inserts plain text only.
-const kinds={shape:"図形",picture:"画像",connector:"コネクタ",group:"グループ",
-  chart:"グラフ",table:"表",diagram:"SmartArt",frame:"グラフィック",other:"その他"};
-const parts={slide:"スライド",layout:"レイアウト",master:"マスター",other:"関連パーツ"};
-export function omissions(items:Diagnostic[]=[]):string[]{
-  if(!items.length)return [];
-  const lines=["未対応のため省略した要素"];
-  for(const item of items){
-    if(!item){
-      lines.push("ほかにも省略した要素があります。");
-      break;
-    }
-    const {part,kind,id,group,origin}=item;
-    const position=origin ? (group?"グループ内の左上":"左上")+" ("+origin.join(", ")+") px" : "位置不明";
-    lines.push([parts[part],kinds[kind],"ID "+(id??"不明"),position].join("　"));
-  }
-  return lines;
+// Reply envelopes include payload and accounting fields. Match every scalar
+// in the requested address, including all coordinates of a future range.
+export function matchesRequest<T extends Record<string,string|number>>(
+    target:T, requestId:number, reply:T & {requestId:number}):boolean {
+  return reply.requestId===requestId &&
+    Object.keys(target).every(key=>Object.hasOwn(reply,key) && reply[key]===target[key]);
 }
 
-// CT-137. Keep the protocol independent of presentation strings. Each
-// code carries up to 16 part-scoped object IDs plus an overflow marker.
-const labels:Record<string,string>={
-  shadow:"外側の影",innerShadow:"内側の影",glow:"光彩",softEdge:"ぼかし",reflection:"反射",
-  depth:"3D投影・陰影",warp:"文字の変形",chart:"グラフの配置・描画",tint:"図形の濃淡",
-  tile:"画像の繰り返し",stroke:"非等倍の線幅",gradient:"グラデーション",math:"数式",
-  vector:"ベクター画像",metafile:"メタファイル",fallbackPicture:"代替画像",
-  fallbackPattern:"未対応の模様を背景色で表示",fallbackClip:"画像の切り抜き形状",
-  fallbackOle:"埋め込みオブジェクトの画像",fallbackBackground:"背景の塗り",
-  fallbackEffect:"未対応または重複した効果",fallbackAdjustment:"図形の調整値",
-  fallbackColor:"色の変換",fallbackLine:"線の書式",fallbackTable:"表のスタイル",
-  fallbackWarp:"未対応の文字変形",fallbackPath:"自由曲線の塗り"
-};
-
-export function quality(slide:{warning:boolean,diagnostics?:Diagnostic[],reasons?:Reasons},raster:boolean,reduced:boolean){
-  const lines=omissions(slide.diagnostics);
-  const missing=lines.length>0;
-  let partial=missing||raster;
-  for(const [code,locations] of Object.entries(slide.reasons??{})){
-    const fallback=code.startsWith("fallback");
-    partial ||= fallback;
-    const groups=new Map<string,string[]>();
-    for(const [part,id] of locations.slice(0,16)){
-      const name=parts[part]??parts.other;
-      if(!groups.has(name))groups.set(name,[]);
-      groups.get(name)!.push(String(id??"不明"));
-    }
-    const where=Array.from(groups,([part,ids])=>part+" ID "+ids.join(", ")).join(" / ");
-    const name=Object.hasOwn(labels,code)?labels[code]:"その他";
-    lines.push((fallback?"代替":"近似")+"　"+name+"　"+where+(locations.length>16?" ほか":""));
+function checkedTarget(info:DocumentInfo, selected:RenderTarget):RenderTarget {
+  if (info.kind==="presentation" && selected.kind==="slide") {
+    // Snapshot only the address. A later caller mutation must not affect
+    // response matching or override grant and request metadata.
+    const index=selected.index;
+    if (!Number.isSafeInteger(index) || index<0 || index>=info.count) throw Error("InvalidSlideIndex");
+    return {kind:"slide",index};
   }
-  const warnings=[
-    partial?"部分表示":slide.warning||reduced?"近似表示":"",
-    missing?"一部の要素を省略（解析情報を参照）":"",
-    raster?"SVG画像は代替画像を表示":"",
-    reduced?"画像を縮小表示":"",
-    !missing&&lines.length?"解析情報を参照":""
-  ];
-  return {status:warnings.filter(Boolean).join(" ・ ")||"プレビュー",lines};
+  throw Error("UnsupportedDocument");
 }
 
 class Slot {
@@ -152,14 +110,17 @@ class Slot {
     }
   }
   run(source:Source, current:()=>boolean, ready:(info?:DocumentInfo)=>void,
-      target:RenderTarget, requestId:number, publish:(reply:RenderReply,job:symbol)=>Promise<void>) {
+      select:(info:DocumentInfo)=>RenderTarget, requestId:number, publish:(reply:RenderReply,job:symbol)=>Promise<void>) {
     return this.enqueue(async()=>{
       if (!current()) return;
       try {
         await this.attach(source);
         if (!current()) return;
-        ready(this.active!.info);
-        if (!source.file) return;
+        const info=this.active!.info;
+        ready(info);
+        if (!source.file || !current()) return;
+        if (!info) throw Error("EngineStopped");
+        const target=checkedTarget(info,select(info));
         const {free,image}=ledger.snapshot();
         const grant=Math.min(limits.job,free);
         if (grant<MiB) throw Error("BudgetExceeded");
@@ -167,7 +128,7 @@ class Slot {
         try {
           source.expanded=512*MiB;
           const reply=await this.receive({...target,requestId,grant,imageFree:limits.image-image});
-          if (reply.kind!==target.kind || reply.requestId!==requestId || reply.index!==target.index) {
+          if (reply.kind!==target.kind || !matchesRequest(target,requestId,reply)) {
             this.failed=true;
             throw Error("EngineStopped");
           }

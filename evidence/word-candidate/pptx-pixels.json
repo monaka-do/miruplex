@@ -1,0 +1,86 @@
+{
+  "01-cover.png": {
+    "status": "pass"
+  },
+  "02-chart.png": {
+    "status": "pass"
+  },
+  "03-image.png": {
+    "status": "pass"
+  },
+  "04-failure.png": {
+    "status": "pass"
+  },
+  "05-combo.png": {
+    "status": "pass"
+  },
+  "06-scatter.png": {
+    "status": "pass"
+  },
+  "07-area.png": {
+    "status": "pass"
+  },
+  "08-dual.png": {
+    "status": "pass"
+  },
+  "09-labels.png": {
+    "status": "pass"
+  },
+  "10-diagram.png": {
+    "status": "pass"
+  },
+  "11-density.png": {
+    "status": "pass"
+  },
+  "13-columns.png": {
+    "status": "pass"
+  },
+  "14-pie.png": {
+    "status": "pass"
+  },
+  "15-bars.png": {
+    "status": "pass"
+  },
+  "15-budget.png": {
+    "status": "pass"
+  },
+  "16-4k.png": {
+    "status": "pass"
+  },
+  "16-stacked.png": {
+    "status": "pass"
+  },
+  "17-jpegs.png": {
+    "status": "pass"
+  },
+  "17-ring.png": {
+    "status": "pass"
+  },
+  "18-exploded.png": {
+    "status": "pass"
+  },
+  "chart-columns.png": {
+    "status": "pass"
+  },
+  "fidelity.png": {
+    "status": "pass"
+  },
+  "gradient-after.png": {
+    "status": "pass"
+  },
+  "metafile.png": {
+    "status": "pass"
+  },
+  "point-styles.png": {
+    "status": "pass"
+  },
+  "presets.png": {
+    "status": "pass"
+  },
+  "projection.png": {
+    "status": "pass"
+  },
+  "restore.png": {
+    "status": "pass"
+  }
+}

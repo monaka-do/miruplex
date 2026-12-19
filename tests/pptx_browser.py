@@ -48,6 +48,51 @@ with sync_playwright() as playwright:
     detail = page.locator("#detail")
     expect(out).to_contain_text("接続成功")
 
+    # IN-04. Reuse the parsed SVG only after validation. Cancellation and
+    # malformed replacements must leave the previous display and owner intact.
+    page.evaluate("""async () => {
+      const {publish,clear}=await import('/view.js');
+      const {ledger,MiB}=await import('/budget.js');
+      const host=document.createElement('div');
+      const initial=ledger.snapshot().owners;
+      const parse=DOMParser.prototype.parseFromString;
+      const ns='http://www.w3.org/2000/svg';
+      const svg=body=>`<svg xmlns="${ns}" viewBox="0 0 20 20">${body}</svg>`;
+      const valid=svg('<rect width="10" height="10"/>');
+      let root,child;
+      DOMParser.prototype.parseFromString=function(...args){
+        const doc=parse.apply(this,args);
+        root=doc.documentElement;
+        child=root.firstElementChild;
+        return doc;
+      };
+      async function show(xml,current=()=>true){
+        const job=ledger.reserve('job',MiB);
+        try { await publish(host,xml,[],0,current,job,0,()=>{throw Error("unexpected image")}); }
+        finally { ledger.release(job); }
+      }
+      try {
+        await show(valid);
+        const shown=host.firstElementChild;
+        if(shown!==root || shown.firstElementChild!==child || child.ownerDocument!==document ||
+           child.namespaceURI!==ns) throw Error("SVG was copied or lost its namespace");
+        for(const xml of [svg('<script/>'),svg('<g><image href="https://example.invalid/a"/></g>'),
+            svg('<g xmlns="urn:other"/>'),svg('<rect onload=""/>'),'<wrong>', '<!DOCTYPE svg>'+valid]){
+          try { await show(xml); throw Error("invalid SVG accepted"); }
+          catch(e){ if(e.message!=="InvalidSVG") throw e; }
+          if(root.ownerDocument===document || host.firstElementChild!==shown)
+            throw Error("invalid SVG transferred");
+        }
+        await show(valid,()=>false);
+        if(root.parentNode || host.firstElementChild!==shown || ledger.snapshot().owners!==initial+1)
+          throw Error("cancelled SVG published or retained");
+      } finally {
+        DOMParser.prototype.parseFromString=parse;
+        clear(host);
+      }
+      if(ledger.snapshot().owners!==initial) throw Error("SVG owner leaked");
+    }""")
+
     def select(data):
         page.locator("#file").set_input_files(
             {"name": "検査.pptx", "mimeType": "application/octet-stream", "buffer": data}

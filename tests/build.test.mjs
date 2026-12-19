@@ -13,6 +13,7 @@ test("WASM rejects oversized input before allocation and invalid slide access", 
   const bytes = await readFile(new URL("../dist/miruplex.wasm", import.meta.url));
   const { instance: { exports: api } } = await WebAssembly.instantiate(bytes);
   const start = api.memory.buffer.byteLength;
+  assert.equal(api.document_kind(), 0);
   assert.equal(api.input_buffer(64 * 1024 ** 2 + 1), 0);
   assert.equal(api.memory.buffer.byteLength, start);
   const length = api.inspect_slide(0);
@@ -41,7 +42,7 @@ test("Workerの失効応答を破棄し、別の要求への応答で展開予�
       commands.push(data.kind);
       if (data.kind === "open") {
         assert.equal(data.prior, 100);
-        this.onmessage({data:{kind:"open", capacity:MiB, info:{kind:"presentation", expanded:200}}});
+        this.onmessage({data:{kind:"open", capacity:MiB, info:{kind:"presentation", count:1,width:100,height:100, expanded:200}}});
       } else if (data.kind === "slide") {
         active = false;
         this.onmessage({data:{kind:"slide", index:data.index, capacity:MiB,
@@ -53,7 +54,7 @@ test("Workerの失効応答を破棄し、別の要求への応答で展開予�
     terminate() { commands.push("terminated"); }
   };
   const run = id => engine.run(source, () => active, info => assert.equal(info.kind,"presentation"),
-    {kind:"slide", index:0}, id, () => assert.fail("stale reply published"));
+    info => { assert.equal(info.kind,"presentation"); return {kind:"slide", index:0}; }, id, () => assert.fail("stale reply published"));
   await run(1);
   assert.equal(source.expanded, 300);
   active = true;

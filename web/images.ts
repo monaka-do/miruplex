@@ -1,12 +1,18 @@
+import type {Viewport} from "./viewport.js";
+export type {Viewport} from "./viewport.js";
 import {sum} from "./budget.js";
 
 const edges=[128,256,512,1024,2048,4096];
 type Input={width:number,height:number,bytes:number,need:number};
 type Dimensions={width:number,height:number};
-export type Viewport=Dimensions & {dpr:number};
 export type ImageDemand={
   bounds:Dimensions, scale:number, images:{source:number,edge:number}[]
 };
+
+// CT-152. Reading CSS dimensions can force layout. Fixed slides need them only for images.
+export function imageViewport(count:number,read:()=>Viewport) {
+  return count>0?read():undefined;
+}
 
 // Fit a drawing in a CSS box and plan its images in device pixels.
 export function imageScale(viewport:Viewport,bounds:Dimensions) {

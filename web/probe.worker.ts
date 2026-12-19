@@ -10,6 +10,7 @@ interface Engine extends WebAssembly.Exports {
   miruplex_probe(n: number): number;
   input_buffer(n: number): number;
   open_deck(): number;
+  document_kind(): number;
   resume_deck(prior:number):number;
   expanded_bytes():number;
   inspect_slide(index: number): number;
@@ -68,6 +69,7 @@ try {
       }
       grant=sum(data.grant);
       if (data.kind==="open" && data.file instanceof File) {
+        count = 0;
         const file = data.file;
         if (!file.size || file.size > 64 * 1024 ** 2) throw new Error("LimitExceeded");
         const ptr = api.input_buffer(file.size);
@@ -78,9 +80,19 @@ try {
           new Uint8Array(api.memory.buffer, ptr + offset, chunk.byteLength).set(new Uint8Array(chunk));
         }
         const deck = read(data.prior ? api.resume_deck(data.prior) : api.open_deck());
-        count = deck.count ?? 0;
-        const info = "error" in deck ? deck : {...deck, kind:"presentation"};
-        send({ kind:"open", info, capacity:capacity() });
+        if ("error" in deck) {
+          send({kind:"open", info:deck, capacity:capacity()});
+          return;
+        }
+        // Session::kind is authoritative even when the filename disagrees.
+        switch (api.document_kind()) {
+          case 1:
+            count = deck.count;
+            send({kind:"open", info:{...deck, kind:"presentation"}, capacity:capacity()});
+            break;
+          default:
+            send({kind:"open", info:{error:"UnsupportedDocument"}, capacity:capacity()});
+        }
       } else if (data.kind==="slide" && Number.isInteger(data.index) && data.index >= 0 && data.index < count) {
         const slide = read(api.inspect_slide(data.index));
         const images: ArrayBuffer[] = [];

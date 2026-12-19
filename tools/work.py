@@ -1,164 +1,171 @@
 """Local task dispatch for a trusted checkout. Only the coordinator writes state."""
 import argparse
-from contextlib import contextmanager
-import fcntl
 import hashlib
 import json
 from pathlib import Path
 import re
 import subprocess
 import sys
-from tempfile import NamedTemporaryFile, mkdtemp
-from uuid import uuid4
+from harness import core
+from harness.core import CheckFailed, cancel, digest, handoff, locked
 
 import yaml
+from cases import load_cases, select
+from check_tracking import load, taxonomy
+from harness.memory import needs_attention, validate_guidance
+from harness.metrics import metrics
+from plan_work import plan, task_id
+from regressions import record
+from check_policy import required_checks
 from verify import ROOT, SUITES, BROWSER
 
 
 SOURCE_DIRS = ("src", "web", "assets", "tests", "tools", "formal", "demo")
+LEDGER_FILES = ("tracking/cases.yaml", "tracking/categories.yaml", "tracking/review-hints.yaml")
 
 
-def catalog(root):
+def catalog(root, *, scope=None, category=None, blockers=False):
     tasks = {}
-    for task in yaml.safe_load((root/"tracking/work.yaml").read_text()):
+    ledger = None
+    filtered = scope is not None or category is not None or blockers
+    if filtered:
+        labels = taxonomy()
+        if scope is not None and scope not in labels["scopes"]:
+            raise ValueError("unknown scope")
+        if category is not None and category not in labels["categories"]:
+            raise ValueError("unknown category")
+    eligible = set()
+    for task in load(root/"tracking/work.yaml"):
         key = task["id"]
         if key in tasks or not re.fullmatch("[a-z][a-z0-9-]*", key):
             raise ValueError("duplicate or invalid task id")
-        if not task["checks"] or set(task["checks"]) - set(SUITES) - set(BROWSER):
+        rows = []
+        checks = task.setdefault("checks", [])
+        if not isinstance(checks, list) or not all(isinstance(v, str) for v in checks) or set(checks) - set(SUITES) - set(BROWSER):
             raise ValueError("unknown check")
-        if type(task["priority"]) is not int or task["priority"] < 0:
+        if "cases" in task:
+            ids = task["cases"]
+            if (not isinstance(ids, list) or not ids or not all(isinstance(i, str) for i in ids)
+                    or len(set(ids)) != len(ids)):
+                raise ValueError(f"{key}: expected a nonempty list of distinct case IDs")
+            if ledger is None:
+                ledger = {r["id"]: r for r in load_cases()}
+            for case in ids:
+                if case not in ledger:
+                    raise ValueError(f"{key}: unknown case {case}")
+            rows = [ledger[i] for i in ids]
+            task.setdefault("priority", min(int(r["priority"][1:]) for r in rows))
+            if filtered and select(rows, scope=scope, category=category, blockers=blockers):
+                eligible.add(key)
+        if type(task.get("priority")) is not int or task["priority"] < 0:
             raise ValueError("invalid priority")
-        if not task["files"] or not task["goal"] or not task["acceptance"]:
+        if not isinstance(task.get("files"), list) or not task["files"] or not task["goal"] or not task["acceptance"]:
             raise ValueError("incomplete task")
         for name in task["files"]:
             path = root/name
             if (path.resolve() != path or not path.is_relative_to(root)
                     or str(path.relative_to(root)) != name
-                    or Path(name).parts[0] not in SOURCE_DIRS):
+                    or (Path(name).parts[0] not in SOURCE_DIRS and name not in LEDGER_FILES)):
                 raise ValueError("invalid file path")
+        task["checks"] = list(dict.fromkeys(checks + required_checks(task["files"], rows)))
+        if not task["checks"]:
+            raise ValueError(f"{key}: missing checks")
         tasks[key] = task
-    return tasks
+    # Filter after validation so even hidden tasks cannot shadow a duplicate ID.
+    return {k: t for k, t in tasks.items() if not filtered or k in eligible}
 
 
-@contextmanager
-def locked(folder):
-    folder.mkdir(parents=True, exist_ok=True)
-    path = folder/"state.json"
-    with (folder/"lock").open("a") as lock:
-        fcntl.flock(lock, fcntl.LOCK_EX)
-        state = json.loads(path.read_text()) if path.exists() else {}
-        yield state
-        with NamedTemporaryFile("w", dir=folder, delete=False) as tmp:
-            json.dump(state, tmp, ensure_ascii=False, indent=2)
-        Path(tmp.name).replace(path)
-
-
-def fingerprint(root, task):
-    hashes = {}
-    for name in task["files"]:
-        file = root/name
-        hashes[name] = hashlib.sha256(file.read_bytes()).hexdigest() if file.exists() else None
-    return hashes
+def manifest(root):
+    """Guard shared build inputs and check definitions, including untracked files."""
+    files = {}
+    paths = [p for p in root.iterdir() if p.name == "build.rs" or p.suffix in (".json", ".toml", ".lock")]
+    paths.extend(root/name for name in LEDGER_FILES)
+    paths.append(root / "counterexamples.md")
+    for name in (*SOURCE_DIRS, "spec"):
+        paths.extend((root/name).rglob("*"))
+    for p in sorted(paths):
+        if p.is_symlink():
+            raise ValueError("unexpected symlink in build inputs")
+        if "__pycache__" in p.parts or not p.is_file():
+            continue
+        files[str(p.relative_to(root))] = hashlib.sha256(p.read_bytes()).hexdigest()
+    return files
 
 
 def inputs(root):
-    """Guard shared build inputs and check definitions, including untracked files."""
-    digest = hashlib.sha256()
-    paths = [p for p in root.iterdir() if p.name == "build.rs" or p.suffix in (".json", ".toml", ".lock")]
-    for name in SOURCE_DIRS:
-        paths.extend((root/name).rglob("*"))
-    for p in sorted(paths):
-        if "__pycache__" in p.parts or not p.is_file():
-            continue
-        if p.is_symlink():
-            raise ValueError("unexpected symlink in build inputs")
-        digest.update(str(p.relative_to(root)).encode() + b"\0")
-        digest.update(hashlib.sha256(p.read_bytes()).digest())
-    return digest.hexdigest()
-
-
-def cancel(state, key, note):
-    row = state[key]
-    if row["stage"] == "done" or not note.strip():
-        raise ValueError("only cancel unfinished work with a reason")
-    row["stage"] = "cancelled"
-    row["history"].append(dict(action="cancel", actor="coordinator", note=note))
-    state["archive/" + uuid4().hex] = state.pop(key)
-    return row
+    return digest(manifest(root))
 
 
 def assign(root, tasks, state, agents):
-    dev, reviewer = agents
-    if dev == reviewer or not all(re.fullmatch("[a-z][a-z0-9_-]*", a) for a in agents):
-        raise ValueError("two distinct agent names required")
-    active = [row for row in state.values() if row["stage"] not in ("done", "cancelled")]
-    if any({dev, reviewer} & {r["dev"], r["reviewer"]} for r in active):
-        raise ValueError("agent already assigned")
-    for task in sorted(tasks.values(), key=lambda t: t["priority"]):
-        if task["id"] in state or any(set(task["files"]) & set(r["task"]["files"]) for r in active):
+    path = root/"tracking/review-hints.yaml"
+    guidance = load(path) if path.is_file() else []
+    if path.is_file():
+        known = {row["id"] for row in load_cases()}
+        validate_guidance(guidance, known)
+    return core.assign(root, tasks, state, agents, manifest=manifest, guidance=guidance)
+
+
+def select_checks(root, row, changes):
+    checks = required_checks(changes, [])
+    if (root/"tests/regressions").is_dir() or row.get("findings"):
+        checks.append("regressions")
+    if row.get("findings"):
+        ledger = {r["id"]: r for r in load_cases()}
+        for case in row["findings"]:
+            if case not in ledger or ledger[case].get("regression_digest") != row["digests"][case]:
+                raise ValueError(f"{case}: missing or changed regression")
+    return checks
+
+
+def run_checks(root, checks):
+    return subprocess.run([sys.executable, "tools/verify.py", *checks],
+                          cwd=root, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+
+
+def advance(root, row, action, actor, note, *, cases=(), finding=False):
+    return core.advance(root, row, action, actor, note, cases=cases, finding=finding, manifest=manifest,
+                        select_checks=select_checks, run_checks=run_checks)
+
+
+def cycle(state, agents, filters):
+    """Resume one pair in its authorized scope, or take the next available investigation."""
+    rows = select(load_cases(), **filters)
+    ids = {r["id"] for r in rows}
+    for row in state.values():
+        if row["stage"] in ("done", "cancelled"):
             continue
-        base = root/"target/work"
-        base.mkdir(parents=True, exist_ok=True)
-        snapshot = Path(mkdtemp(dir=base, prefix=task["id"]+"-"))
-        for name in task["files"]:
-            if (root/name).is_file():
-                dst = snapshot/name
-                dst.parent.mkdir(parents=True, exist_ok=True)
-                dst.write_bytes((root/name).read_bytes())
-        row = dict(task=task, dev=dev, reviewer=reviewer, stage="develop",
-                   snapshot=str(snapshot.relative_to(root)),
-                   initial=fingerprint(snapshot, task), history=[])
-        state[task["id"]] = row
-        return row
-    raise ValueError("no unassigned task with available files")
-
-
-def advance(root, row, action, actor, note):
-    if not note.strip():
-        raise ValueError("record evidence or findings")
-    stage = row["stage"]
-    if action in ("submit", "recheck"):
-        allowed = ("review",) if action == "recheck" else ("develop", "revise")
-        if actor != row["dev"] or stage not in allowed:
-            raise ValueError("not the current developer")
-        task = row["task"]
-        version = fingerprint(root, task)
-        context = inputs(root)
-        if version == row["initial"] or (action == "submit" and version == row.get("submitted")):
-            raise ValueError("no revision in assigned files")
-        test = subprocess.run([sys.executable, "tools/verify.py", *task["checks"]],
-                              cwd=root, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
-        if test.returncode or version != fingerprint(root, task) or context != inputs(root):
-            raise ValueError("checks failed or files changed during checks: " + test.stdout[-500:])
-        row.update(stage="review", submitted=version, inputs=context, checks=test.stdout.strip()[-500:])
-    else:
-        if stage != "review" or actor != row["reviewer"]:
-            raise ValueError("not the current reviewer")
-        if action == "approve" and (row["submitted"] != fingerprint(root, row["task"])
-                                    or row["inputs"] != inputs(root)):
-            raise ValueError("inputs changed; recheck and review again")
-        row["stage"] = "done" if action == "approve" else "revise"
-    row["history"].append(dict(action=action, actor=actor, note=note))
-    return row
-
-
-def handoff(row):
-    stage = row["stage"]
-    if stage in ("done", "cancelled"):
-        return {"stage": stage, "task": row["task"]["id"], "next": "assign"}
-    review = stage == "review"
-    return dict(stage=stage, snapshot=row.get("snapshot"), agent=row["reviewer" if review else "dev"], task=row["task"],
-                instruction=("編集せず根拠・回帰・セキュリティを確認し、approve または changes と理由を返す。"
-                             if review else "担当範囲を調査・修正し、検証方法と残る差を返す。"),
-                last=row["history"][-1] if row["history"] else None,
-                checks=row.get("checks") if review else None)
+        if [row["dev"], row["reviewer"]] == agents:
+            if not row.get("automatic") or not ids.intersection(row["task"]["cases"]):
+                raise ValueError("pair already assigned outside these filters")
+            if not any(task_id(r) == row["task"]["id"] for r in rows):
+                return dict(next="escalate", reason="ledger changed; replan")
+            if row["stage"] == "review" and row["inputs"] != inputs(ROOT) and not needs_attention(row):
+                return dict(next="recheck", agent=row["dev"], task=row["task"], reason="inputs changed")
+            return handoff(row)
+    tasks = {t["id"]: t for t in plan(rows, state, catalog(ROOT))}
+    try:
+        row = assign(ROOT, tasks, state, agents)
+    except core.NoTask:
+        return dict(next="idle", reason="no available automatic investigation")
+    row["automatic"] = True
+    return handoff(row)
 
 
 def main():
     cli = argparse.ArgumentParser(description=__doc__)
     commands = cli.add_subparsers(dest="action", required=True)
     commands.add_parser("status")
-    commands.add_parser("assign").add_argument("agents", nargs=2)
+    commands.add_parser("metrics")
+    dispatch = commands.add_parser("assign", allow_abbrev=False)
+    dispatch.add_argument("agents", nargs=2)
+    dispatch.add_argument("--auto", action="store_true")
+    preview = commands.add_parser("plan")
+    resume = commands.add_parser("cycle", allow_abbrev=False)
+    resume.add_argument("agents", nargs=2)
+    for parser in (dispatch, preview, resume):
+        parser.add_argument("--scope", required=parser is resume, help="関連反例の対象形式")
+        parser.add_argument("--category", help="関連反例の主カテゴリ")
+        parser.add_argument("--blockers", action="store_true", help="公開阻害の指定がある反例に限定")
     stop = commands.add_parser("cancel")
     stop.add_argument("task")
     stop.add_argument("note")
@@ -167,11 +174,29 @@ def main():
         cmd.add_argument("task")
         cmd.add_argument("actor")
         cmd.add_argument("note")
+        if name == "changes":
+            cmd.add_argument("--finding", type=Path)
+            cmd.add_argument("--case", action="append", default=[])
     args = cli.parse_args()
-    tasks = catalog(ROOT) if args.action != "cancel" else {}
+    failed = None
     with locked(ROOT/"target/work") as state:
-        if args.action == "assign":
+        filters = dict(scope=args.scope, category=args.category, blockers=args.blockers) if args.action in ("assign", "plan", "cycle") else {}
+        tasks = catalog(ROOT, **filters) if args.action != "cancel" else {}
+        automatic = args.action == "plan" or getattr(args, "auto", False)
+        if automatic:
+            rows = select(load_cases(), **filters)
+            generated = plan(rows, state, catalog(ROOT))
+            tasks = {t["id"]: t for t in generated}
+        if args.action == "metrics":
+            result = metrics(state)
+        elif args.action == "cycle":
+            result = cycle(state, args.agents, filters)
+        elif args.action == "plan":
+            result = generated
+        elif args.action == "assign":
             result = assign(ROOT, tasks, state, args.agents)
+            if automatic:
+                result["automatic"] = True
         elif args.action == "cancel":
             if args.task not in state or args.task.startswith("archive/"):
                 raise ValueError("no such assignment")
@@ -179,14 +204,41 @@ def main():
         elif args.action == "status":
             result = dict(active_and_done=state, pending=[k for k in tasks if k not in state])
         else:
-            if args.task not in state or state[args.task]["task"] != tasks.get(args.task):
+            row = state.get(args.task)
+            if row and row.get("automatic"):
+                current = next((r for r in load_cases() if task_id(r) == args.task), None)
+                if not current or plan([current], {}, {}) != [row["task"]]:
+                    raise ValueError("automatic task changed; cancel and replan")
+                tasks[args.task] = row["task"]
+            if row is None or row["task"] != tasks.get(args.task):
                 raise ValueError("missing assignment or task definition changed")
-            result = advance(ROOT, state[args.task], args.action, args.actor, args.note)
-    print(json.dumps(result if args.action == "status" else handoff(result), ensure_ascii=False, indent=2))
+            try:
+                result = advance(ROOT, row, args.action, args.actor, args.note,
+                                 cases=getattr(args, "case", ()), finding=bool(getattr(args, "finding", None)))
+            except CheckFailed as exc:
+                failed = exc
+            if getattr(args, "finding", None):
+                data = load(args.finding.resolve())
+                if not isinstance(data, dict):
+                    raise ValueError("finding must be a mapping")
+                current = manifest(ROOT)
+                # A reviewer may supply one new failing test, never alter reviewed inputs.
+                new_test = data.get("test")
+                if (isinstance(new_test, str) and new_test.startswith("tests/regressions/")
+                        and new_test not in row["baseline"]):
+                    current.pop(new_test, None)
+                if row["inputs"] not in (digest(current), inputs(ROOT)):
+                    raise ValueError("inputs changed before finding; recheck")
+                record(data, row)
+                case = row["findings"][-1]
+                row.setdefault("digests", {})[case] = load_cases()[-1]["regression_digest"]
+    if failed:
+        raise failed
+    print(json.dumps(result if args.action in ("status", "plan", "metrics", "cycle") else handoff(result), ensure_ascii=False, indent=2))
 
 
 if __name__ == "__main__":
     try:
         main()
-    except (ValueError, OSError) as exc:
+    except (ValueError, OSError, yaml.YAMLError, subprocess.SubprocessError) as exc:
         sys.exit(str(exc))

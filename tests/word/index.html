@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; connect-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Miruplex ｜ Word プレビュー試作</title>
+<link rel="stylesheet" href="./word.css">
+<header><strong>Miruplex</strong> Word プレビュー試作<label>DOCXを選択<input type="file" accept=".docx" aria-describedby="help"></label></header>
+<main>
+<p id="help">8 MiBまでのDOCXをブラウザ内で処理します。ファイルは送信しません。<br>見出し・段落・表を画面幅に合わせて表示します。ページ割りは再現せず、画像や書式などを省略した場合は「部分表示」とお知らせします。</p>
+<output role="status">DOCXを選択してください。</output>
+<article hidden></article>
+</main>
+<script type="module" src="./word.js"></script>
+</html>

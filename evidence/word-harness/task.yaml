@@ -1,0 +1,6 @@
+- id: word-p0-trial
+  cases: [CT-156, CT-157, CT-158, CT-159, CT-160]
+  goal: Word試作で非表示文字を除外し挿入履歴・番号・横結合の意味を再現
+  files: [tests/word/reader.rs, tests/word/word.ts, tests/word/worker.ts]
+  checks: [word]
+  acceptance: preflight両幅の全項目、既存の正常・制限・通信試験、追加の境界試験に合格

@@ -1,0 +1,140 @@
+{
+  "harness-select": {
+    "history": [
+      {
+        "action": "submit",
+        "actor": "policy",
+        "note": "対象と反例の検証を合成。宣言外の変更でも検証を追加"
+      },
+      {
+        "action": "approve",
+        "actor": "root-a",
+        "note": "未申告のWord横結合の回帰が両幅で失敗し提出拒否を確認"
+      }
+    ],
+    "executed": [
+      "work",
+      "spec",
+      "word"
+    ],
+    "stage": "done"
+  },
+  "harness-contract": {
+    "history": [
+      {
+        "action": "submit",
+        "actor": "contract",
+        "note": "基準と両幅の実測14件の照合"
+      },
+      {
+        "action": "approve",
+        "actor": "root-b",
+        "note": "横結合の検査を省略した合格報告に対して両幅欠測を検出"
+      }
+    ],
+    "executed": [
+      "work",
+      "word",
+      "spec"
+    ],
+    "stage": "done"
+  },
+  "harness-plan": {
+    "history": [
+      {
+        "action": "submit",
+        "actor": "planner",
+        "note": "未完了59件から自動選定。手動定義、着手済みを除外"
+      },
+      {
+        "action": "approve",
+        "actor": "root-c",
+        "note": "59件の一意な候補からCT-156を選択。進行中の反例は再起票せず"
+      }
+    ],
+    "executed": [
+      "spec",
+      "work",
+      "regressions",
+      "word"
+    ],
+    "stage": "done"
+  },
+  "harness-find": {
+    "history": [
+      {
+        "action": "submit",
+        "actor": "finding",
+        "note": "新規反例を失敗再現と紐付け、再提出で合格を要求"
+      },
+      {
+        "action": "approve",
+        "actor": "root-d",
+        "note": "隔離キューで初回試験が見逃した文字欠落を登録し、試験改変を拒否し修正版の合格を確認"
+      }
+    ],
+    "executed": [
+      "spec",
+      "work",
+      "regressions",
+      "word"
+    ],
+    "stage": "done"
+  },
+  "harness-feedback": {
+    "history": [
+      {
+        "action": "submit",
+        "actor": "memory",
+        "note": "同一反例の指摘を引継ぎ。自動再開と失敗時停止を確認"
+      },
+      {
+        "action": "approve",
+        "actor": "root-e",
+        "note": "CT-156の差し戻し引継ぎと同一作業再開を確認。隔離環境で連続失敗時に停止"
+      }
+    ],
+    "executed": [
+      "spec",
+      "work"
+    ],
+    "stage": "done"
+  },
+  "harness-metrics": {
+    "history": [
+      {
+        "action": "submit",
+        "actor": "metrics",
+        "note": "旧履歴と計測対象を区別、隔離キューで3件の失敗を記録"
+      },
+      {
+        "action": "approve",
+        "actor": "root-f",
+        "note": "3回の意図的失敗を3/3で記録。未計測とゼロを区別"
+      }
+    ],
+    "executed": [
+      "spec",
+      "work"
+    ],
+    "stage": "done"
+  },
+  "auto-ct-156-05b6c205e7d8c69b": {
+    "history": [
+      {
+        "action": "submit",
+        "actor": "proving",
+        "note": "リンク内に非表示と表示の指定を交互に設定しWASMの結果を確認"
+      },
+      {
+        "action": "approve",
+        "actor": "root-final",
+        "note": "リンク内で非表示6値の扱いを確認。onだけを誤解釈させた隔離ビルドで試験が失敗することを確認"
+      }
+    ],
+    "executed": [
+      "word"
+    ],
+    "stage": "done"
+  }
+}

@@ -37,6 +37,14 @@ impl Session {
         Ok(info)
     }
 
+    // Stable ABI tags, independent of enum order and of open_deck's JSON.
+    pub(crate) fn kind(&self) -> u32 {
+        match &self.0 {
+            None => 0,
+            Some(Document::Presentation(_)) => 1,
+        }
+    }
+
     pub(crate) fn expanded_bytes(&self) -> u32 {
         match &self.0 {
             Some(Document::Presentation(deck)) => deck.expanded_bytes(),
@@ -68,5 +76,6 @@ mod tests {
         assert_eq!(session.render(RenderTarget::Slide(0)), Err(NoDocument));
         assert_eq!(session.resource(0), Err(NoDocument));
         assert_eq!(session.expanded_bytes(), 0);
+        assert_eq!(session.kind(), 0);
     }
 }

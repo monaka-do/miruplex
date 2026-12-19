@@ -1,0 +1,76 @@
+"""Exercise the built WASM directly, independently of HTML and Worker filtering."""
+import json
+import subprocess
+
+from check import NS, SITE, docx
+from preflight import alternate_docx, with_part
+
+
+def read(blob):
+    code = """
+    const fs = require('node:fs');
+    const wasm = new WebAssembly.Module(fs.readFileSync(process.argv[1]));
+    const api = new WebAssembly.Instance(wasm).exports;
+    const data = fs.readFileSync(0);
+    const ptr = api.allocate(data.length);
+    if (!ptr) throw Error('allocation');
+    new Uint8Array(api.memory.buffer, ptr, data.length).set(data);
+    const n = api.parse_docx();
+    process.stdout.write(Buffer.from(api.memory.buffer, api.output(), n));
+    """
+    return json.loads(subprocess.check_output(
+        ["node", "-e", code, SITE/"word.wasm"], input=blob, timeout=10))
+
+
+def text(result):
+    return "".join(run["text"] for p in result["blocks"] for run in p["runs"])
+
+
+def check():
+    run = '<w:r><w:rPr>{}</w:rPr><w:t>{}</w:t></w:r>'
+    hidden = run.format('<w:vanish/>', 'SECRET')
+    visible = run.format('<w:vanish w:val="off"/>', 'A')
+    result = read(docx(f'<w:p><w:ins>{hidden}{visible}</w:ins><w:del>{visible}</w:del></w:p>'))
+    assert text(result) == "A" and "SECRET" not in str(result)
+
+    # CT-156: visibility must be decided for each run inside a hyperlink.
+    flags = (("on", "SECRET1"), ("off", "A"), ("true", "SECRET2"),
+             ("false", "B"), ("1", "SECRET3"), ("0", "C"))
+    runs = "".join(run.format(f'<w:vanish w:val="{flag}"/>', value) for flag, value in flags)
+    result = read(docx(f'<w:p><w:hyperlink r:id="r2">{runs}</w:hyperlink></w:p>'))
+    assert text(result) == "ABC" and "SECRET" not in str(result)
+
+    styles = f"""<w:styles xmlns:w="{NS}">
+      <w:style w:type="character" w:styleId="Parent"><w:rPr><w:vanish/></w:rPr></w:style>
+      <w:style w:type="character" w:styleId="Child"><w:basedOn w:val="Parent"/></w:style></w:styles>"""
+    ref = '<w:rStyle w:val="Child"/>'
+    body = '<w:p>' + run.format(ref, 'SECRET') + run.format(ref+'<w:vanish w:val="0"/>', 'B') + '</w:p>'
+    result = read(with_part(body, 'styles', styles))
+    assert text(result) == 'B' and 'SECRET' not in str(result)
+    assert 'error' in read(with_part(body, 'styles', styles.replace('val="Parent"', 'val="Child"')))
+
+    numbering = f"""<w:numbering xmlns:w="{NS}">
+      <w:abstractNum w:abstractNumId="5"><w:lvl w:ilvl="0"><w:start w:val="8"/>
+      <w:numFmt w:val="decimal"/><w:lvlText w:val="%1."/></w:lvl></w:abstractNum>
+      <w:num w:numId="7"><w:abstractNumId w:val="5"/></w:num>
+      <w:num w:numId="9"><w:abstractNumId w:val="5"/></w:num></w:numbering>"""
+    body = ''.join(f'<w:p><w:pPr><w:numPr><w:numId w:val="{i}"/></w:numPr></w:pPr>{visible}</w:p>'
+                   for i in (7, 9, 7))
+    assert text(read(with_part(body, 'numbering', numbering))).replace(' ', '') == "8.A8.A9.A"
+    for span in (0, 65):
+        assert 'error' in read(docx(f'<w:tbl><w:tr><w:tc><w:tcPr><w:gridSpan w:val="{span}"/>'
+                                    '</w:tcPr><w:p/></w:tc></w:tr></w:tbl>'))
+
+    numbered_style = f"""<w:styles xmlns:w="{NS}"><w:style w:type="paragraph" w:styleId="List">
+      <w:pPr><w:numPr><w:numId w:val="7"/></w:numPr></w:pPr></w:style></w:styles>"""
+    p = f'<w:p><w:pPr><w:pStyle w:val="List"/></w:pPr>{visible}</w:p>'
+    assert 'error' in read(with_part(p, 'styles', numbered_style))
+
+    result = read(alternate_docx())
+    assert 'SECRET' not in str(result), 'CT-161 alternate formatting exposed hidden text'
+    assert 'error' in result
+    print('PASS Word WASM boundaries')
+
+
+if __name__ == "__main__":
+    check()

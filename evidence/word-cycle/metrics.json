@@ -1,0 +1,143 @@
+{
+  "assignments": 5,
+  "check_failure": {
+    "count": 0,
+    "total": 5,
+    "rate": 0.0
+  },
+  "resubmission": {
+    "count": 0,
+    "total": 5,
+    "rate": 0.0
+  },
+  "review_return": {
+    "count": 0,
+    "total": 5,
+    "rate": 0.0
+  },
+  "review_with_finding": {
+    "count": 0,
+    "total": 5,
+    "rate": 0.0
+  },
+  "true_miss_rate": null,
+  "legacy": {
+    "assignments": 0,
+    "review_return": {
+      "count": 0,
+      "total": 0,
+      "rate": null
+    },
+    "check_failure": null,
+    "review_with_finding": null
+  },
+  "completed": 5,
+  "history": {
+    "auto-ct-157-21f1e9e35d203383": {
+      "stage": "done",
+      "executed": [
+        "word"
+      ],
+      "changed": [
+        "tests/word/boundaries.py"
+      ],
+      "history": [
+        {
+          "action": "submit",
+          "actor": "stylesdev",
+          "note": "既定文字スタイルと明示参照を二段継承し、隣接文字の可視性を照合"
+        },
+        {
+          "action": "approve",
+          "actor": "root",
+          "note": "既定スタイル無視の変異を検出。可視文字との対照を確認"
+        }
+      ]
+    },
+    "auto-ct-158-550d5d4ad18b7388": {
+      "stage": "done",
+      "executed": [
+        "word"
+      ],
+      "changed": [
+        "tests/word/boundaries.py"
+      ],
+      "history": [
+        {
+          "action": "submit",
+          "actor": "revisionsdev",
+          "note": "リンク内変更履歴の順序と削除文字の除外を検査"
+        },
+        {
+          "action": "approve",
+          "actor": "root",
+          "note": "リンク内の挿入だけを消す変異を検出。削除内容が応答にもないことを確認"
+        }
+      ]
+    },
+    "auto-ct-159-b0ffd780821e0ea6": {
+      "stage": "done",
+      "executed": [
+        "word"
+      ],
+      "changed": [
+        "tests/word/boundaries.py"
+      ],
+      "history": [
+        {
+          "action": "submit",
+          "actor": "numbersdev",
+          "note": "同一定義の二つのリストで開始番号上書きと独立した連番を検証"
+        },
+        {
+          "action": "approve",
+          "actor": "root",
+          "note": "番号と各段落の対応を確認。上書き無視を検出した"
+        }
+      ]
+    },
+    "auto-ct-160-cec9376b0398f1bc": {
+      "stage": "done",
+      "executed": [
+        "word"
+      ],
+      "changed": [
+        "tests/word/boundaries.py"
+      ],
+      "history": [
+        {
+          "action": "submit",
+          "actor": "tablesdev",
+          "note": "横結合後の3列目の見出し・値と、列数が不足する行の拒否を照合"
+        },
+        {
+          "action": "approve",
+          "actor": "root",
+          "note": "金額と50円の列対応、グリッド照合無効化の検出を確認"
+        }
+      ]
+    },
+    "auto-ct-161-62d8fb3bf8c01ad7": {
+      "stage": "done",
+      "executed": [
+        "word"
+      ],
+      "changed": [
+        "tests/word/boundaries.py"
+      ],
+      "history": [
+        {
+          "action": "submit",
+          "actor": "altdev",
+          "note": "Fallbackの非表示スタイル参照と太字だけの対照例を照合"
+        },
+        {
+          "action": "approve",
+          "actor": "root",
+          "note": "代替書式内の文字スタイル参照を見落とした変異の検出と無害な太字の対照を確認"
+        }
+      ]
+    }
+  },
+  "related_hints": 4
+}

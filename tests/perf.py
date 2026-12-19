@@ -61,8 +61,70 @@ def fixtures(out):
     return mixed
 
 
+def instrument_viewport(root):
+    # CT-153. Time only the viewport supplied to this publication. Wrapping
+    # viewport() globally would also count asynchronous resize callbacks.
+    module = phase41.slide_module(root)
+    source = (root/module).read_text()
+    anchor = "delete sample.sent;"
+    if "function viewport()" not in (root/"main.js").read_text():
+        # The pre-viewport renderer measured width inline during image planning.
+        # It cannot provide a comparable duration. Reject an unknown call site.
+        if ("data.work);" not in source or
+                "host.clientWidth / viewport.width" not in (root/"view.js").read_text()):
+            raise ValueError("Unrecognized viewport instrumentation target")
+        phase41.inject(root, module, [(anchor, anchor + """
+            Object.assign(data.stats,{viewportMode:"legacy",viewportCalls:null,viewportMs:null});""")])
+        return
+    eager = "data.work, viewport());" in source
+    mode = "all" if eager else "images"
+    timer = """
+        const stats=data.stats;
+        stats.viewportMode="%s";
+        stats.viewportCalls=0;
+        stats.viewportMs=0;
+        const timedViewport=()=>{
+            const start=performance.now();
+            const box=viewport();
+            stats.viewportMs+=performance.now()-start;
+            stats.viewportCalls++;
+            return box;
+        };""" % mode
+    call = "data.work, viewport" + ("()" if eager else "") + ");"
+    phase41.inject(root, module, [
+        (anchor, anchor + timer),
+        (call, call.replace("viewport", "timedViewport")),
+    ])
+
+
+def instrument_svg(root):
+    # phase41 already brackets the entire SVG interval. Share its endpoints
+    # so the five adjacent stages cover that interval exactly, on one clock.
+    boundaries = [
+        ("validateSvg(doc);", "validateStart"),
+        ("const candidate = document.", "transferStart"),
+        ("await prepareFonts(candidate);", "fontsStart"),
+        ("layoutText(candidate,", "layoutStart"),
+    ]
+    edits = [(anchor, f"const {name}=performance.now();" + anchor)
+             for anchor, name in boundaries]
+    edits.append(("sample.svg=performance.now()-start;", """
+        const layoutEnd=performance.now();
+        sample.svg=layoutEnd-start;
+        sample.svgStages={
+            parse:validateStart-start,
+            validate:transferStart-validateStart,
+            transfer:fontsStart-transferStart,
+            fonts:layoutStart-fontsStart,
+            layout:layoutEnd-layoutStart
+        };"""))
+    phase41.inject(root, "view.js", edits)
+
+
 def instrument(root):
     phase51.instrument(root)
+    instrument_svg(root)
+    instrument_viewport(root)
     # CT-105. Worker and Window time origins can be rounded independently.
     # Keep the old signed estimate for diagnostics, but time the actual request
     # and reply on the same Window clock for the report.

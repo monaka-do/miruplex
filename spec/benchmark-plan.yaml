@@ -27,4 +27,5 @@ fixtures:
   T14: 文字装飾・数式・不正タグの合成資料 tests/typography_browser.py と手元の描画比較資料。比較資料は同梱しない。
   T15: tests/perf.py で生成。通常文字・画像12枚・文字150件・4K画像の4枚と、32系列折れ線・3D縦棒の2枚。
   T16: 公開デモの合成資料「北アルプスの朝」。版なしWorkerのCOEPを省いたテストサーバーで起動経路とメモリ計測を検証。
+  W01: Word試作専用の合成DOCX。tests/word/preflight.py の本文・非表示・変更履歴・番号・表。PPTX性能判定には含めない。
 case_registry: tracking/cases.yaml

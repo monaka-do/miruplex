@@ -1,0 +1,7 @@
+# 旧レビューの指摘を個別に確認し、対象ごとに分離。根拠は evidence/word-harness/README.md。
+- source: word-p0-trial
+  cases: [CT-161]
+  note: mc:AlternateContent の Fallback が文字を隠す場合、WASM 応答にも本文を残さない。直接指定とスタイル経由を確認する。
+- source: word-p0-trial
+  cases: [CT-159]
+  note: 適用スタイルから継承した numPr を無通知で落とさない。未対応時に本文の意味を変えないことを確認する。

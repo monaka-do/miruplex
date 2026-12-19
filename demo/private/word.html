@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Miruplex | Word 簡易表示</title>
+<link rel="icon" href="/miruplex-full.png">
+<link rel="stylesheet" href="/demo.css">
+<link rel="stylesheet" href="/private.css">
+<body>
+<!-- header -->
+<main class="wrap">
+<section class="hero reader">
+<div class="start">
+<p class="kicker">DOCX PREVIEW</p>
+<h1>文書を、<br>読みやすい幅で。</h1>
+<p class="intro" id="help">Word ファイルをこの端末で表示します。<br>選んだ資料は外部に送信しません。</p>
+<div id="drop">
+<label>DOCXを選択<input type="file" id="file" accept=".docx" aria-describedby="help limit scope"></label>
+<p>または、ここにドロップ</p>
+<small id="limit">.docx　最大 8 MiB</small>
+</div>
+<button class="sample" type="button" id="sample">サンプルを開く <span>↗</span></button>
+<p id="scope">検証用の簡易表示です。見出し・段落・表を画面幅に合わせます。ページ割りは再現せず、画像や書式などを省略した場合は「部分表示」とお知らせします。テスト用の資料をお使いください。</p>
+</div>
+<div class="panel">
+<div class="fileline"><span class="dot"></span><output role="status">DOCXを選択してください。</output></div>
+<article aria-label="文書の本文" hidden></article>
+</div>
+</section>
+</main>
+<script type="module" src="./word.js"></script>
+<script type="module" src="./sample.js"></script>
+</body></html>

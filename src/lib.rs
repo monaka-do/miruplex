@@ -60,6 +60,14 @@ pub extern "C" fn open_deck() -> usize {
     resume_deck(0)
 }
 
+// Query the installed reader without changing the open/resume JSON ABI.
+// 0 means no document, 1 a presentation. See the Worker protocol.
+#[allow(unsafe_code)]
+#[no_mangle]
+pub extern "C" fn document_kind() -> u32 {
+    STATE.with_borrow(|s| s.session.kind())
+}
+
 // Reopening the same document must not replenish its ZIP expansion allowance.
 #[allow(unsafe_code)]
 #[no_mangle]

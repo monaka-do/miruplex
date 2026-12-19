@@ -3,19 +3,76 @@ from pathlib import Path
 from collections import Counter
 import re,yaml
 ROOT=Path(__file__).resolve().parents[1]
+
+
+class LedgerLoader(yaml.SafeLoader):
+    """A repeated key must not silently overwrite a release decision."""
+
+    def construct_mapping(self, node, deep=False):
+        self.flatten_mapping(node)
+        keys = set()
+        for key_node, _ in node.value:
+            key = self.construct_object(key_node)
+            if not isinstance(key, str):
+                raise ValueError(f"expected string key at {key_node.start_mark}")
+            if key in keys:
+                raise ValueError(f"duplicate key {key!r} at {key_node.start_mark}")
+            keys.add(key)
+        return super().construct_mapping(node, deep=deep)
+
+
 def load(file):
-    return yaml.safe_load((ROOT/file).read_text(encoding="utf8"))
-def valid(cond,message):
-    if not cond: raise ValueError(message)
+    with (ROOT/file).open(encoding="utf8") as stream:
+        return yaml.load(stream, Loader=LedgerLoader)
+
+
+def valid(cond, message):
+    if not cond:
+        raise ValueError(message)
+
+
+def taxonomy():
+    labels = load("tracking/categories.yaml")
+    groups = {"scopes", "categories", "tags", "priorities"}
+    valid(isinstance(labels, dict) and labels.keys() == groups, "classification dictionaries")
+    for group, entries in labels.items():
+        valid(isinstance(entries, dict) and entries, f"empty or invalid {group}")
+        for key, label in entries.items():
+            if group != "priorities":
+                valid(re.fullmatch(r"[a-z][a-z0-9]*(?:[-_][a-z0-9]+)*", key), f"invalid {group} key {key}")
+            valid(isinstance(label, str) and label.strip(), f"missing {group} label for {key}")
+    valid(labels["scopes"].keys() == {"shared", "pptx", "word", "excel"}, "scopes")
+    valid(labels["priorities"].keys() == {"P0", "P1", "P2"}, "priorities")
+    valid(labels["categories"].keys().isdisjoint(labels["tags"]), "duplicate category/tag slug")
+    return labels
+
+
+def check_classification(row, labels):
+    name = row["id"]
+    for field, group in (("scope", "scopes"), ("category", "categories"), ("priority", "priorities")):
+        value = row.get(field)
+        valid(isinstance(value, str) and value in labels[group], f"{name} invalid {field}: {value!r}")
+    tags = row.get("tags")
+    valid(isinstance(tags, list), f"{name} missing or invalid tags")
+    for tag in tags:
+        valid(isinstance(tag, str) and (tag in labels["tags"] or tag in labels["categories"]),
+              f"{name} unknown tag: {tag!r}")
+    valid(row["category"] not in tags and len(tags) == len(set(tags)), f"{name} redundant tags")
+    valid(type(row.get("release_blocker")) is bool, f"{name} missing or invalid release_blocker")
+
+
 def check(data):
     ids=re.findall(r'^- (CT-\d+)　', (ROOT/'counterexamples.md').read_text(encoding='utf8'),re.M)
     valid(len(ids)>=32 and len(ids)==len(set(ids)), 'duplicate or missing CT')
     targets=load('spec/invariants.yaml')['properties']
     fixtures=load('spec/benchmark-plan.yaml')['fixtures']
+    labels=taxonomy()
     rows=data['cases']
     valid(sorted(ids)==sorted(r['id'] for r in rows),'traceability')
     for row in rows:
         name=row['id']
+        valid(isinstance(row.get("title"), str) and row["title"].strip(), name+" title")
+        check_classification(row, labels)
         version=row.get('target_version')
         valid(isinstance(version,str) and version.strip(),name+' version')
         valid(row['targets'] and set(row['targets'])<=targets.keys(),name+' targets')
@@ -46,8 +103,12 @@ def check(data):
             valid(row['resolution']['policy']=='agreed' and passed and all(not v['required'] or k in passed for k,v in checks.items()),name+' unresolved')
         if status=='proved':valid('lean' in passed,name+' proof')
         if status=='tested':valid({'unit_test','integration_test'}<=passed,name+' test')
-        if status=='accepted_risk':valid(all(row.get(k) for k in ('approval','residual_risk','scope','revisit')),name+' acceptance')
+        if status=='accepted_risk':valid(all(row.get(k) for k in ('approval','residual_risk','risk_scope','revisit')),name+' acceptance')
     return Counter(r['status'] for r in rows)
 if __name__=='__main__':
     data=load('tracking/cases.yaml')
+    from harness.memory import validate_guidance
+    validate_guidance(load('tracking/review-hints.yaml'), {r['id'] for r in data['cases']})
+    from word_contract import check_criteria
+    check_criteria(data['cases'])
     print('Traceability OK',dict(check(data)))

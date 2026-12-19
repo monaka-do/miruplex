@@ -1,0 +1,10 @@
+[
+  {
+    "id": "remove-internal-spaces",
+    "path": "src/label.py",
+    "before": "return value",
+    "after": "return value.replace(' ', '')",
+    "check": "unit",
+    "failure": "FAIL: test_keeps_internal_spaces"
+  }
+]

@@ -1,10 +1,11 @@
 """Deterministic controls for performance gates, independent of CPU speed."""
 from pathlib import Path
 from tempfile import TemporaryDirectory
+import subprocess
 import unittest
 from perf_controls import controls
 from perf_validation import CASES
-from perf_metrics import quantiles, regression, summarize, write_report
+from perf_metrics import browser_phases, quantiles, regression, summarize, write_report
 
 
 def samples():
@@ -20,14 +21,34 @@ def samples():
                 cases={name: case(spec) for name, spec in CASES.items()})
 
 
-def browser():
+def browser(base="images", current="images"):
+    def row(scene, mode):
+        calls = int(mode == "all" or scene in ("gallery", "uhd"))
+        return dict(scene=scene, dom=40, frame=60, roundtrip=2, json=1, svg=2, decode=1,
+                    svgStages=dict(parse=.5, validate=.5, transfer=.2, fonts=.1, layout=.7),
+                    viewportMode=mode, viewportCalls=None if mode == "legacy" else calls,
+                    viewportMs=None if mode == "legacy" else calls * .5)
+
     sequence = ["first"] * 5 + ["gallery", "dense", "uhd", "text"] * 7
     return [dict(tag=tag, version="test", rows=[
-        dict(scene=scene, dom=40, frame=60, roundtrip=2, json=1, svg=2, decode=1)
-        for scene in sequence]) for tag in "abbabaab"]
+        row(scene, base if tag == "a" else current) for scene in sequence]) for tag in "abbabaab"]
 
 
 class PerformanceTests(unittest.TestCase):
+    def test_image_stage_accounting(self):
+        from phase51 import validate
+        rows = [dict(scene=name, bitmap=0, canvas=0, png=0, svgDecode=0, decode=2,
+                     resizes=0, placements=count)
+                for name, count in zip(("first", "gallery", "dense", "uhd", "text"),
+                                       (0, 12, 0, 1, 0))]
+        rows[3].update(bitmap=1, canvas=.25, png=.25, svgDecode=.5, resizes=1)
+        validate(rows, 1, 1)
+        for bad in (dict(canvas=None), dict(bitmap=float("nan")), dict(png=-1),
+                    dict(placements=0), dict(resizes=0), dict(svgDecode=.6)):
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                validate([*rows[:3], rows[3] | bad, rows[4]], 1, 1)
+
+
     def test_spikes_and_floor(self):
         data = samples()
         for _, candidate in data["cases"]["mixed"]["rows"][:7]:
@@ -102,6 +123,42 @@ class PerformanceTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             summarize(samples(), blocks)
 
+    def test_browser_phases_partition_every_launch(self):
+        blocks = browser()
+        for block in blocks:
+            block["rows"][0].update(dom=30, frame=50)
+            dense = [r for r in block["rows"] if r["scene"] == "dense"]
+            for cycle, row in enumerate(dense, 1):
+                delay = 1000 if cycle == 1 and block["tag"] == "b" else 0
+                row.update(dom=40 + cycle + delay, frame=60 + cycle + delay)
+        report, failures = summarize(samples(), blocks)
+        # Cycle 1 appears in the diagnostics but remains outside every gate.
+        self.assertEqual(failures, [])
+        self.assertIn("| first | cold | 4 | 30.000 / 30.000 |", report)
+        self.assertIn("| first | reopen | 16 | 40.000 / 40.000 |", report)
+        self.assertIn("| dense | cycle 1 | 4 | 41.000 / 41.000 | 1041.000 / 1041.000 | "
+                      "61.000 / 61.000 | 1061.000 / 1061.000 |", report)
+        self.assertIn("| dense | cycle 2 | 4 | 42.000 / 42.000 |", report)
+        self.assertIn("| dense | cycle 3 | 4 | 43.000 / 43.000 |", report)
+        self.assertIn("| dense | cycles 4+ | 16 | 45.500 / 47.000 |", report)
+        phases = list(browser_phases(blocks))
+        for arm, tag in enumerate(("a", "b"), 2):
+            actual = [id(row) for phase in phases for row in phase[arm]]
+            expected = [id(row) for block in blocks if block["tag"] == tag for row in block["rows"]]
+            self.assertCountEqual(actual, expected)
+        self.assertNotIn("startup and later cycles", summarize(samples(), [])[0])
+
+    def test_second_cycle_spikes_still_reach_tail_gate(self):
+        blocks = browser()
+        for block in blocks:
+            if block["tag"] == "b":
+                dense = [r for r in block["rows"] if r["scene"] == "dense"]
+                dense[1].update(dom=540, frame=560)
+        report, failures = summarize(samples(), blocks)
+        self.assertEqual(failures, ["Tail/dense"])
+        self.assertIn("| dense | cycle 2 | 4 | 40.000 / 40.000 | 540.000 / 540.000 |", report)
+        self.assertIn("| DOM/dense | 40.000 / 40.000 | 40.000 / 540.000 |", report)
+
     def test_independent_browser_signals(self):
         for cold, tail, paint, expected in [
                 (200, 0, 0, "DOM/cold"), (0, 1500, 0, "Tail/first"),
@@ -149,6 +206,87 @@ class PerformanceTests(unittest.TestCase):
         data["builds"][0]["hash"] = "different"
         with self.assertRaises(ValueError):
             controls(data, blocks)
+
+    def test_ct153_viewport_report(self):
+        blocks = browser(base="all")
+        # A call can be faster than the clock resolution. Exclude the first
+        # screenshot cycle but retain the cold sample and all warm samples.
+        for block in blocks:
+            if block["tag"] == "a":
+                block["rows"][0]["viewportMs"] = 0
+            block["rows"][5]["viewportMs"] = 10
+        report, failures = summarize(samples(), blocks)
+        self.assertEqual(failures, [])
+        self.assertIn("| cold | 4/4 | 0.000 / 0.000 | 0/4 | 0.000 / 0.000 |", report)
+        self.assertIn("| first | 16/16 | 0.500 / 0.500 | 0/16 | 0.000 / 0.000 |", report)
+        self.assertIn("| dense | 24/24 | 0.500 / 0.500 | 0/24 | 0.000 / 0.000 |", report)
+        self.assertIn("| gallery | 24/24 | 0.500 / 0.500 | 24/24 | 0.500 / 0.500 |", report)
+        report, _ = summarize(samples(), browser(base="legacy"))
+        self.assertIn("| uhd | N/A | N/A | 24/24 | 0.500 / 0.500 |", report)
+
+    def test_ct153_instrumentation_ignores_resize(self):
+        from perf import instrument_viewport
+        with TemporaryDirectory() as folder:
+            root = Path(folder)
+            main = root/"main.js"
+            (root/"view.js").write_text("host.clientWidth / viewport.width")
+            for mode, arg, expected in (("all", ", viewport()", 1), ("images", ", viewport", 0),
+                                       ("legacy", "", None)):
+                main.write_text("""
+                    %s
+                    function publish(work, read) { if (work) read(); }
+                    function render(work) {
+                        const data = {stats:{},work}, sample=data.stats;
+                        delete sample.sent;
+                        publish(data.work%s);
+                        viewport(); // A resize callback must not charge this sample.
+                        return data.stats;
+                    }
+                """ % ("const viewport = ()=>{};" if mode == "legacy" else
+                       "function viewport() { return {width: 1280}; }", arg))
+                # Exercise the split presenter as well as old, inline releases.
+                if mode == "images":
+                    (root/"presentation.js").write_text(main.read_text())
+                    main.write_text('import "./presentation.js"; function viewport() {}')
+                instrument_viewport(root)
+                check = """
+                    const assert=require("node:assert/strict");
+                    const result=render(false);
+                    assert.equal(result.viewportMode, "%s");
+                    assert.equal(result.viewportCalls, %s);
+                    if (result.viewportMode === "images") {
+                        assert.equal(result.viewportMs, 0);
+                        assert.equal(render(true).viewportCalls, 1);
+                    }
+                """ % (mode, "null" if expected is None else expected)
+                rendered = root/"presentation.js" if mode == "images" else main
+                subprocess.run(["node", "-e", rendered.read_text()+check], check=True)
+
+    def test_ct153_different_viewport_modes_are_not_aa(self):
+        blocks = browser(base="all")
+        self.assertEqual(summarize(samples(), blocks)[1], [])
+        with self.assertRaisesRegex(ValueError, "identical viewport modes"):
+            controls(samples(), blocks)
+
+    def test_ct153_invalid_viewport_samples(self):
+        for damage in (
+                lambda b: b[0]["rows"][0].pop("viewportMode"),
+                lambda b: b[-1]["rows"][-1].pop("viewportCalls"),
+                lambda b: b[1]["rows"][5].pop("viewportMs"),
+                lambda b: b[1]["rows"][5].update(viewportCalls=False),
+                lambda b: b[1]["rows"][5].update(viewportCalls=0, viewportMs=0),
+                lambda b: b[1]["rows"][6].update(viewportCalls=1),
+                lambda b: b[1]["rows"][6].update(viewportMs=.1),
+                lambda b: b[0]["rows"][0].update(viewportMode="all", viewportCalls=1, viewportMs=0),
+                lambda b: b[0]["rows"][1].update(viewportMs=float("nan")),
+                lambda b: b[0]["rows"][1].update(viewportMs=-1),
+                lambda b: b[0]["rows"][1].update(viewportMs=41)):
+            blocks = browser()
+            damage(blocks)
+            for check in (summarize, controls):
+                with self.subTest(line=damage.__code__.co_firstlineno, check=check.__name__):
+                    with self.assertRaises(ValueError):
+                        check(samples(), blocks)
 
     def test_missing_measurements_fail_before_gating(self):
         for damage in (

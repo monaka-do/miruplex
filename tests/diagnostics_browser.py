@@ -51,7 +51,7 @@ with sync_playwright() as pw:
     page.route("**/*", local_only)
     page.goto(url)
     # Older workers may not have supplied a diagnostics field.
-    assert page.evaluate("async()=> (await import('/engine.js')).omissions(undefined)") == []
+    assert page.evaluate("async()=> (await import('/presentation.js')).omissions(undefined)") == []
     page.locator("#file").set_input_files(dict(name="report.pptx", buffer=source.getvalue(),
                                               mimeType="application/octet-stream"))
     status, detail = page.locator("#status"), page.locator("#detail")

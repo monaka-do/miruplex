@@ -2,6 +2,7 @@
 from math import ceil, isfinite
 from statistics import median
 
+from perf_stages import stage_report
 from perf_validation import BROWSER_TIMINGS, SCENES, validate, validate_browser
 
 
@@ -41,6 +42,39 @@ def _scene_pairs(blocks, scene):
 def _warm_samples(pairs, metric):
     # Skip the first open and the first cycle with screenshot collection.
     return [([metric(r) for r in a[1:]], [metric(r) for r in b[1:]]) for a, b in pairs]
+
+
+def browser_phases(blocks):
+    """Partition validated samples for diagnostics only. Restart at each browser launch."""
+    for scene in SCENES:
+        pairs = _scene_pairs(blocks, scene)
+        if scene == "first":
+            spans = (("cold", 0, 1), ("reopen", 1, None))
+        else:
+            spans = (("cycle 1", 0, 1), ("cycle 2", 1, 2),
+                     ("cycle 3", 2, 3), ("cycles 4+", 3, None))
+        for phase, start, end in spans:
+            base, current = ([r for rows in arm for r in rows[start:end]]
+                             for arm in zip(*pairs))
+            yield scene, phase, base, current
+
+
+def _phase_report(blocks):
+    lines = ["", "### Chromium · startup and later cycles (diagnostic only)", "",
+             "Median / p95 ms from request to DOM update and to the second animation callback. "
+             "Each group has at most 16 samples per build, so nearest-rank p95 is the maximum. "
+             "Cycle 1 includes screenshot collection after each timed scene. "
+             "The release gates still use cycles 2 onward and the original open samples.", "",
+             "| Scene | Phase | n per build | Base DOM | Current DOM | Base 2 rAF | Current 2 rAF |",
+             "|---|---|---:|---:|---:|---:|---:|"]
+    for scene, phase, base, current in browser_phases(blocks):
+        cells = []
+        for key in ("dom", "frame"):
+            for rows in (base, current):
+                mid, tail = quantiles([r[key] for r in rows])
+                cells.append(f"{mid:.3f} / {tail:.3f}")
+        lines.append(f"| {scene} | {phase} | {len(base)} | " + " | ".join(cells) + " |")
+    return lines
 
 
 def _medians(samples):
@@ -100,6 +134,14 @@ def write_report(out, wasm, blocks, *, require_browser=False):
     if failures:
         (out/"failures.txt").write_text("\n".join(failures.values()) + "\n", encoding="utf-8")
     return list(failures)
+
+
+def _viewport_summary(rows):
+    if rows[0]["viewportMode"] == "legacy":
+        return "N/A | N/A"
+    count = sum(row["viewportCalls"] for row in rows)
+    mid, tail = quantiles([row["viewportMs"] for row in rows])
+    return f"{count}/{len(rows)} | {mid:.3f} / {tail:.3f}"
 
 
 def _report(wasm, blocks):
@@ -181,6 +223,19 @@ def _report(wasm, blocks):
             rows = [row for block in blocks if block["tag"] == "b"
                     for row in [r for r in block["rows"] if r["scene"] == scene][1:]]
             cells = [f"{quantiles([r[key] for r in rows])[0]:.2f}" for key in BROWSER_TIMINGS]
+            lines.append(f"| {scene} | " + " | ".join(cells) + " |")
+        lines += _phase_report(blocks)
+        lines += stage_report(browser_phases(blocks), quantiles)
+        lines += ["", "### Chromium · synchronous viewport reads (diagnostic only)", "",
+                  "Calls per samples and median / p95 ms per publication, including skipped reads. "
+                  "N/A indicates a build with inline sizing. Resize callbacks are excluded.", "",
+                  "| Scene | Base calls | Base ms | Current calls | Current ms |",
+                  "|---|---:|---:|---:|---:|"]
+        for scene in ("cold", *SCENES):
+            cold = scene == "cold"
+            pairs = _scene_pairs(blocks, "first" if cold else scene)
+            cells = [_viewport_summary([r for rows in arm for r in (rows[:1] if cold else rows[1:])])
+                     for arm in zip(*pairs)]
             lines.append(f"| {scene} | " + " | ".join(cells) + " |")
     if failures:
         lines += ["", "### Failed gates", "", *("- " + detail for detail in failures.values())]

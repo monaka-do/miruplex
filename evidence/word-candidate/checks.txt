@@ -1,0 +1,30 @@
+test unit::ct_156_direct_hidden ... ok
+test unit::ct_158_final_revision ... ok
+test unit::ct_157_inherited_hidden ... ok
+test unit::ct_160_spanned_header ... ok
+test unit::ct_161_ambiguous_alternate_is_rejected ... ok
+test unit::ct_159_numbered_paragraphs ... ok
+test unit::ct_162_deleted_row ... ok
+test unit::ct_163_field_instruction ... ok
+test unit::response_limit_includes_json_quotes ... ok
+test result: ok. 19 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+PASS Word WASM boundaries
+PASS Word input / XML / extracted text / nodes / rows / columns
+PASS 156.0.8078.79 DOCX / HTML / limits / external resources / replacement
+PASS W1–W3 156.0.8078.79 semantics / isolation / replies / cancellation
+W4 390 passed
+W4 1100 passed
+W4 550 passed
+PASS W7 loopback / headers / denied / mixed generation / stop / restore 05893b1c560fcfb2f882199e543b241d8d1e46311ceb6db4512aac1bfbdf9742
+W6 synthetic self-test PASS samples=12 widths=2 real=0
+Word contract PASS cases=8 widths=2
+390-sample-first 30 51.80000000074506 74.10000000149012 75.29999999701977
+390-sample-repeat 30 39.94999999925494 47.899999998509884 48.79999999701977
+390-paragraphs-first 30 326.4000000022352 428.69999999552965 433.90000000596046
+390-paragraphs-repeat 30 279.7499999962747 386.79999999701977 469.29999999701977
+1100-sample-first 30 52.100000001490116 79.40000000596046 80.60000000149012
+1100-sample-repeat 30 42.900000002235174 67.20000000298023 84.19999999552965
+1100-paragraphs-first 30 315.80000000074506 363.29999999701977 450.6000000014901
+1100-paragraphs-repeat 30 270.25 336.1000000014901 371.30000000447035
+PASS W5 8 groups / 240 measurements
+PASS checks=30 browser=0 png=0 | target/verify/tmpni6j4u9b/checks.log

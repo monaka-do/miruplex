@@ -1,5 +1,5 @@
 import {layoutText,prepareFonts} from "./typography.js";
-import {drawingEdge,imageScale,planImages,prepare,type Viewport,type ImageDemand} from "./images.js";
+import {drawingEdge,imageScale,imageViewport,planImages,prepare,type Viewport,type ImageDemand} from "./images.js";
 import {ledger, sum} from "./budget.js";
 const tags = new Set("svg rect ellipse text image line path g".split(" "));
 const numbers = new Set("opacity x y x1 x2 y1 y2 width height cx cy rx ry stroke-width font-size font-weight".split(" "));
@@ -46,7 +46,7 @@ function check(name:string, value:string) {
     default: return false;
   }
 }
-// IN-04 / CT-72. Validate before importing any document nodes. Paints form
+// IN-04 / CT-72. Validate before adopting any document nodes. Paints form
 // a DAG: ordinary shape -> pattern -> linear gradient, or shape -> gradient.
 const gradients=new Set(["linearGradient","radialGradient"]);
 const paintAttributes:Record<string,string[]>={
@@ -96,9 +96,10 @@ export function validateSvg(doc:XMLDocument) {
         (parent==="pattern" && tag!=="path")) invalid();
     for (const a of el.attributes) {
       if (a.name==="data-slide" && (tag==="g" || tag==="text") && /^[1-9]\d{0,4}$/.test(a.value)) continue;
-      const paint = a.name==="fill" || (a.name==="stroke" && !el.closest("pattern"));
-      if (paint && ["rect","ellipse","path","text"].includes(tag) &&
+      if ((a.name==="fill" || a.name==="stroke") &&
           /^url\(#mpg[1-9]\d{0,4}(s[0-3])?\)$/.test(a.value)) {
+        if (!["rect","ellipse","path","text"].includes(tag) ||
+            (a.name==="stroke" && el.closest("pattern"))) invalid();
         uses.push([el,a.name,a.value.slice(5,-1)]);
       } else if (!check(a.name,a.value)) invalid();
     }
@@ -593,8 +594,10 @@ export function clear(host:HTMLElement) {
   delete host.dataset.page;
 }
 export async function publish(host:HTMLElement, svg:string, images:ArrayBuffer[], index:number,
-                              current:()=>boolean, job:symbol, work:number, viewport:Viewport):Promise<ImageDemand|undefined> {
-  // Estimate one DOM per SVG, including per-node overhead. Allow both trees.
+                              current:()=>boolean, job:symbol, work:number, readViewport:()=>Viewport):Promise<ImageDemand|undefined> {
+  // Still validate every placement below, including references with no resource.
+  const viewport=imageViewport(images.length,readViewport);
+  // Keep the existing conservative DOM allowance during preparation.
   let nodes=0;
   for (let i=0;i<svg.length;i++) if (svg[i]==="<") nodes++;
   const dom=sum(2*svg.length,512*nodes,4096,12288*(svg.match(/ data-(picture|effect|depth|warp)=/g)?.length??0),
@@ -606,7 +609,9 @@ export async function publish(host:HTMLElement, svg:string, images:ArrayBuffer[]
   ledger.charge(job,sum(other,raw),raw);
   const doc = new DOMParser().parseFromString(svg, "image/svg+xml");
   validateSvg(doc);
-  const candidate = document.importNode(doc.documentElement,true) as unknown as SVGSVGElement;
+  // Transfer the validated tree without cloning it. It stays detached until
+  // layout, image decoding and the final current-request check have passed.
+  const candidate = document.adoptNode(doc.documentElement) as unknown as SVGSVGElement;
   await prepareFonts(candidate);
   if (!current()) return;
   let layout=0;
@@ -623,7 +628,7 @@ export async function publish(host:HTMLElement, svg:string, images:ArrayBuffer[]
     }
     const {width,height}=candidate.viewBox.baseVal;
     const bounds={width,height};
-    const scale=imageScale(viewport,bounds);
+    const scale=viewport?imageScale(viewport,bounds):0;
     // Only numeric measurements survive a replan, never detached DOM or buffers.
     const demand=resources.map((r,i)=>({
       source:Math.max(r.width,r.height),edge:drawingEdge(placements[i])
@@ -682,7 +687,7 @@ export async function publish(host:HTMLElement, svg:string, images:ArrayBuffer[]
       revoke(previous.urls);
       ledger.release(previous.owner);
     }
-    return {bounds,scale,images:demand};
+    return viewport?{bounds,scale,images:demand}:undefined;
   } finally {
     if (displays.get(host)?.urls !== urls) revoke(urls);
   }

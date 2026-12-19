@@ -1,0 +1,19 @@
+{
+  "watch": ["src", "tests"],
+  "checks": {
+    "unit": ["{python}", "-B", "tests/run.py"]
+  },
+  "tasks": [
+    {
+      "id": "trim-label",
+      "cases": ["LABEL-1"],
+      "priority": 0,
+      "goal": "ラベルの前後の空白を取り除く",
+      "acceptance": "前後の空白を取り除き、内部の空白と文字順を維持する。回帰試験を追加する。",
+      "files": ["src/label.py", "tests/test_label.py"]
+    }
+  ],
+  "hints": [
+    {"source": "example-review", "cases": ["LABEL-1"], "note": "内部の連続した空白をまとめない。"}
+  ]
+}

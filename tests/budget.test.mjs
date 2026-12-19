@@ -75,7 +75,17 @@ test("CT-43 a rejected decode does not end the remaining leases",async()=>{
   await assert.rejects(result,/InvalidImage/);
 });
 
-import {imageScale,planImages,resolutionChanged} from "../dist/images.js";
+import {imageScale,imageViewport,planImages,resolutionChanged} from "../dist/images.js";
+
+test("CT-152 image planning reads the viewport once only for nonempty batches",()=>{
+  const box={width:800,height:600,dpr:2};
+  let reads=0;
+  const read=()=>{reads++;return box};
+  assert.equal(imageViewport(0,read),undefined);
+  assert.equal(reads,0);
+  assert.equal(imageViewport(12,read),box);
+  assert.equal(reads,1);
+});
 
 test("CT-151 viewport fit uses both dimensions, DPR and source-capped demand",()=>{
   const bounds={width:1600,height:900};
@@ -118,4 +128,98 @@ test("Fast encoding spends only spare workspace and keeps the original quality",
   assert.equal(fast.peak-slow.peak,12*fast.plans[0].encoded);
   assert.ok(!planImages([{...image,need:510}],64*1024**2).plans[0].sync);
   assert.ok(!planImages([{...image,need:640}],64*1024**2).plans[0].sync);
+});
+
+import {matchesRequest} from "../dist/engine.js";
+
+test("応答照合は同じ要求番号でも対象の全座標が一致する場合に限る",()=>{
+  // Synthetic addressing fixture only. No spreadsheet reader is registered.
+  const target={kind:"range",sheet:3,rowStart:5,rowEnd:17,colStart:1,colEnd:8};
+  const reply={...target,requestId:7,expanded:512};
+  assert.ok(matchesRequest(target,7,reply));
+  assert.ok(!matchesRequest(target,8,reply));
+  for (const key of Object.keys(target)) {
+    const { [key]:value, ...missing }=reply;
+    assert.ok(!matchesRequest(target,7,missing),key);
+    assert.ok(!matchesRequest(target,7,{...reply,[key]:value+1}),key);
+  }
+});
+
+test("形式の確定後に対象を選択し、不正な対象と別スライドの応答を拒否",async t=>{
+  const {engine}=await import("../dist/engine.js");
+  const {ledger,MiB}=await import("../dist/budget.js");
+  const before=ledger.snapshot().owners;
+  const source={file:{}};
+  const old=globalThis.Worker;
+  const events=[];
+  t.after(async()=>{
+    await engine.close(source);
+    if(old===undefined)delete globalThis.Worker;
+    else globalThis.Worker=old;
+  });
+  globalThis.Worker=class {
+    constructor(){queueMicrotask(()=>this.onmessage({data:{kind:"ready",result:42,capacity:MiB}}))}
+    postMessage(data){
+      events.push(data.kind);
+      if(data.kind==="open"){
+        this.onmessage({data:{kind:"open",capacity:MiB,
+          info:{kind:"presentation",expanded:12,count:2,width:40,height:30}}});
+      }else if(data.kind==="slide"){
+        this.onmessage({data:{kind:"slide",requestId:data.requestId,
+          index:1,expanded:0,capacity:MiB}});
+      }else this.onmessage({data:{kind:"stopped"}});
+    }
+    terminate(){events.push("terminated")}
+  };
+  const run=target=>engine.run(source,()=>true,()=>{},info=>{
+    events.push("select");
+    assert.equal(info.count,2);
+    return target;
+  },3,()=>assert.fail("wrong slide published"));
+  await assert.rejects(run({kind:"range",sheet:0}),/UnsupportedDocument/);
+  await assert.rejects(run({kind:"slide",index:2}),/InvalidSlideIndex/);
+  assert.equal(source.expanded,12);
+  await assert.rejects(run({kind:"slide",index:0}),/EngineStopped/);
+  assert.equal(source.expanded,512*MiB);
+  assert.deepEqual(events,["open","select","select","select","slide","terminated"]);
+  assert.equal(ledger.snapshot().owners,before);
+});
+
+import {wrapWords,tabFields,verticalPosition} from "../dist/linebreak.js";
+
+const fixedMetrics={
+  text:run=>run,
+  width:(_,start,length)=>length,
+  em:()=>8,
+  spacing:()=>0
+};
+const graphemes=new Intl.Segmenter("ja",{granularity:"grapheme"});
+
+test("CT-114 書式境界をまたぐ単語を再計測せず次行に送る",()=>{
+  const rows=[];
+  let queries=0;
+  wrapWords(["go ","W","ord"],5,5,graphemes,{
+    ...fixedMetrics,width:(_,start,length)=>{queries++;return length}
+  },(parts,wrapped)=>rows.push([parts.map(p=>p.value),wrapped]));
+  assert.deepEqual(rows,[[["go "],true],[["W","ord"],false]]);
+  assert.equal(queries,7+3); // One per grapheme and one per emitted fragment.
+});
+
+test("CT-117 和欧混植で行頭禁則を保ち、連続する空白は詰めない",()=>{
+  const rows=[];
+  wrapWords(["日 "," A。B"],3,3,graphemes,fixedMetrics,parts=>{
+    assert.ok(parts.every(p=>p.tighten===0));
+    rows.push(parts.map(p=>p.value).join(""));
+  });
+  assert.deepEqual(rows,["日  ","A。B"]);
+  rows.length=0;
+  wrapWords(["日AB。C"],3,3,graphemes,fixedMetrics,parts=>rows.push(parts[0].value));
+  assert.deepEqual(rows,["日AB。","C"]);
+});
+
+test("タブの右揃えに後続の書式を含め、縦書きの方向を反映する",()=>{
+  const fields=tabFields(["a\tbc","d"],[[10,1]],10,fixedMetrics);
+  assert.equal(fields[1].before,6);
+  assert.equal(tabFields(["a\tbc","d"],[[10,1]],9,fixedMetrics),undefined);
+  assert.deepEqual(verticalPosition({vertical:3,width:100,flowY:50},10,3,8,5),{x:21,y:45});
 });

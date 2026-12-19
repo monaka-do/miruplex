@@ -21,6 +21,10 @@ def controls(wasm, blocks):
     a, b = wasm["builds"][:2]
     if a["hash"] != b["hash"] or a["size"] != b["size"]:
         raise ValueError("Expected identical release WASM builds")
+    # Equal WASM hashes do not establish that the JS builds are identical.
+    # A different viewport strategy positively rules out an A/A comparison.
+    if len({block["rows"][0]["viewportMode"] for block in blocks}) != 1:
+        raise ValueError("Expected identical viewport modes for A/A controls")
     probes = {}
 
     def check(name, sample, browser, gates):

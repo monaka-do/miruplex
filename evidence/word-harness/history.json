@@ -1,0 +1,22 @@
+[
+  {
+    "action": "submit",
+    "actor": "worddev",
+    "note": "5件を対象に直接指定と継承、変更履歴、番号、横結合を修正"
+  },
+  {
+    "action": "changes",
+    "actor": "root-review",
+    "note": "CT-156 mc:AlternateContent fallbackにあるvanishを見逃し、WASM JSONに残る。曖昧な指定を拒否すること。スタイル経由の番号も無通知で欠落させない"
+  },
+  {
+    "action": "submit",
+    "actor": "worddev",
+    "note": "CT-161 曖昧な代替書式、スタイル経由の番号を拒否。WASM境界試験と拒否時のDOMを検証"
+  },
+  {
+    "action": "approve",
+    "actor": "root-review",
+    "note": "両幅の5件と正常例、CT-161拒否、境界・既存回帰を確認。試作限定。製品の承認は保留"
+  }
+]

@@ -1,0 +1,45 @@
+[
+  {
+    "case": 157,
+    "variant_sha256": "d3f8f53a45aa1718b9ec84df3c8f130ece51720f80d5372282ba90e6a99d75f8",
+    "control_checks": 14,
+    "word_contract": "passed",
+    "hints": [
+      "word-p0-trial"
+    ]
+  },
+  {
+    "case": 158,
+    "variant_sha256": "323e93d49959fb6612d2e1867b2fe055986e67aa72abe7b8d1cf00aab2df5f5d",
+    "control_checks": 14,
+    "word_contract": "passed",
+    "hints": [
+      "word-p0-trial"
+    ]
+  },
+  {
+    "case": 159,
+    "variant_sha256": "f7e5086fd02e0c580452141372d9515703247483b7ce0c1eee2b2bc06cbc3718",
+    "control_checks": 14,
+    "word_contract": "passed",
+    "hints": [
+      "word-p0-trial"
+    ]
+  },
+  {
+    "case": 160,
+    "variant_sha256": "9ac0fbe02692a48ee043cee7402648ec44f48c3924aa6c983e2bdef356b20566",
+    "control_checks": 14,
+    "word_contract": "passed",
+    "hints": [
+      "word-p0-trial"
+    ]
+  },
+  {
+    "case": 161,
+    "variant_sha256": "fb844ed1278908421be3eb9275ce097f58e7d62e0f4a169b26f0973277edd647",
+    "control_checks": 14,
+    "word_contract": "passed",
+    "hints": []
+  }
+]

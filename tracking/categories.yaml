@@ -1,0 +1,31 @@
+# 各反例の対象と主カテゴリは1つずつ指定する。
+scopes:
+  shared: 共通基盤・運用
+  pptx: PowerPoint
+  word: Word試作
+  excel: Excel
+categories:
+  scheduling: 要求制御・キャンセル
+  resources: キャッシュ・資源管理
+  performance: 性能・検証手法
+  media: 画像・メディア
+  typography: 文字・段落・箇条書き
+  drawing: 図形・線・塗り・効果
+  charts: グラフ・SmartArt
+  theme: テンプレート・テーマ
+  tables: 表・セル
+  visibility: 内容の可視性・変更履歴
+  interaction: 操作・部分表示・診断
+  deployment: 配信・公開環境
+# 主カテゴリ以外のカテゴリ名もタグとして使用できる。
+tags:
+  privacy: 情報保護
+  security: 安全性
+  hidden-text: 非表示文字
+  revisions: 変更履歴
+  numbering: 番号付きリスト
+  merged-cells: セル結合
+priorities:
+  P0: 最優先
+  P1: 優先
+  P2: 通常

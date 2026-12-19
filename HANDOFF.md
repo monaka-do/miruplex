@@ -1,3 +1,98 @@
+# 新しい Cloud ランタイムで作業を再開する
+
+**再開ブランチは `perf/viewport-p0`。** main は公開デモ用。今回の引き継ぎにはマージ・公開を含めない。
+次の作業は、本人限定の HTTP プレビューで PowerPoint と Word を試せるようにすること。
+旧環境では SSH のみ有効。環境の設定画面では HTTP プレビュー 3000 と「自分のみ」が保存済み。実際の接続先は新しい環境で取り直す。
+
+1. `monaka-do/miruplex` のルートで `git status -sb` を確認。新規のクリーンな main からは次の手順でブランチを復元する。既存の変更は上書きしない。
+
+   ```sh
+   git fetch origin refs/heads/perf/viewport-p0:refs/remotes/origin/perf/viewport-p0
+   git switch perf/viewport-p0
+   git rev-parse HEAD origin/perf/viewport-p0
+   ```
+
+   2つの SHA が一致することを確認する。既に別の作業が進んでいる場合は差分を調べる。
+
+2. Cloud のセットアップが用意したツールを有効にし、配布ファイルを再生成する。旧ランタイムの target、dist、依存パッケージ、実行プロセスは不要。セットアップがない場合は `.github/workflows/ci.yml` の preview ジョブに従って Rust、WASM ターゲット、Node、Python、Chromium とフォントを準備する。
+
+   ```sh
+   if test -f /workspace/.miruplex-tools/activate; then . /workspace/.miruplex-tools/activate; fi
+   npm ci
+   cargo fetch --locked
+   python tools/verify.py build demo word spec work
+   python tools/private_demo.py
+   python -m zipfile -t target/private-demo.pyz
+   ```
+
+3. Cloud ランタイムスキルのプレビュー手順で、現在の環境の `environment_status` に HTTP 3000 と本人用 URL があることを確認する。空きポートを確認し、URL のホスト名だけを `preview_host` に設定する。アプリに独自認証はないため認証済みの Cloud プレビューに限って次を実行する。
+
+   ```sh
+   : "${preview_host:?Set the verified portal hostname first}"
+   if test -f /run/codex/preview.py; then
+     /usr/bin/python3 -IS /run/codex/preview.py start 3000 /usr/bin/python3 target/private-demo.pyz --cloud-host "$preview_host"
+   else
+     /usr/bin/python3 target/private-demo.pyz --cloud-host "$preview_host"
+   fi
+   ```
+
+   ランチャーがないときは環境復帰時に起動し直す。HTTP ポート未設定時は `python target/private-demo.pyz` でループバックのみに限定する。
+   別シェルで `python tests/private_demo_browser.py` を実行し、Cloud 接続時は非ループバック IP の 3000 番にも正しい Host ヘッダーを付けて `/` と `/word/` の応答を確認する。利用者には実際に発行された URL を案内する。
+
+## 引き継ぐ結果と制約
+
+- [非公開デモ](evidence/private-demo/README.md) は合成資料で両形式の切り替えを確認済み。公開用 target/pages と分離。実資料、個別の環境設定、認証情報は持ち込まない。
+- [Word の判定票](evidence/word-candidate/README.md) と [PPTX 性能](evidence/word-candidate/pptx-performance.md) を参照。Word は実資料12件、実機・読み上げ、メモリ予算、配信・復旧と承認が未完了。`python tools/cases.py --check-release word` は公開阻害8件で終了コード1が想定される。
+- [ハーネスの運用](docs/agent-workflow.md) と [8件の履歴](evidence/word-candidate/history.json) を参照。手動キューは空。新しい環境の target/work に過去の実行状態は残らない。未解決の反例は tracking/cases.yaml に保持している。
+
+# Word 公開準備 P0・P1
+
+[検証と課題](evidence/word-candidate/README.md)。CT-156〜163はローカル合成試験に合格。実資料、対象端末と実配信の検証・承認が残るため公開は保留。
+
+# 新規プロダクト用の共通ハーネス
+
+[移植の検証結果](evidence/foundation/README.md) と [導入手順](tools/starter/README.md)。コアは tools/harness に分離。新規プロダクト用 ZIP は tools/export_harness.py で生成する。Miruplex の運用は tools/work.py を継続使用。複数反例の指摘は --case で対象を指定し、確認済みの旧指摘は tracking/review-hints.yaml に保存。旧履歴と承認状態を維持した。
+
+# Word 自動起票 CT-157〜161
+
+[実地評価](evidence/word-cycle/README.md)。Word 試作の追加回帰調査は5件承認、ローカルの次候補は0件。合成変異5件を全件検出。試作の出力コードは変更していない。製品単体試験と公開判断を保留し CT-156〜161 の公開阻害を維持した。旧履歴の代替書式の指摘は CT-161 に自動で渡らず、担当へ個別に伝えた。別環境で自動起票する際は tests/word/boundaries.py と台帳履歴を照合する。
+
+# ハーネス P0〜P2 と自動起票の実地検証
+
+[検証記録](evidence/harness/README.md) と [運用手順](docs/agent-workflow.md#自律運用の手順)。Word の追加回帰試験 CT-156 を自動起票から独立レビューまで完了。ローカルの次候補は CT-157。新しい環境では target/work の状態を引き継がないため、既存の試験・記録と照合して重複を避ける。製品の公開阻害6件は維持。Word は verify.py all にも加えた。手動キューは空、進行中の割り当てなし。
+
+# Word 反例のハーネス実地検証
+
+[試作の検証・差し戻し履歴](evidence/word-harness/README.md)。CT-156〜160 は合成資料の両幅で改善。レビューで追加した CT-161 は代替書式を含む対象入力の拒否を確認。6件とも製品への採否・単体試験・公開判断は保留。Word の提出には checks に word を指定。次は Word 保存資料で誤拒否と非表示の網羅性を確認する。以下は過去の記録。
+
+# 反例台帳の分類と作業キュー
+
+[移行時点の集計](evidence/ledger/dashboard.md)・[使い方](tracking/README.md)。最新の集計は `python tools/case_dashboard.py` で生成する。既存160件の全フィールドを保持し、12カテゴリに分類。初期優先度は公開阻害のWord CT-156〜160をP0、残るidentified・specifiedをP1、proved・testedをP2とした。必要な検証が残る58件には公開阻害5件を含む。公開判断は別途必要。
+
+P0の分類検証、P1の検索と公開阻害抽出、P2のキュー連携と集計をレビュー済み。ローカルで関連テスト22件、既存データとの照合、隔離キューでの競合検証を通過。CIのサマリー出力は設定済みでリモート未確認。
+
+# Word 試作の公開前点検
+
+[公開判定とロードマップ](tests/word/roadmap.md)、[事前検証](evidence/word-review/README.md)、[反例台帳](tracking/cases.yaml)。限定・一般とも保留。CT-156〜160 は identified でいずれも未解決、仕様採否・単体試験・製品検証は未完了。合成DOCXの両幅で非表示文字と意味の変化を再現した。次はP0で非表示の直接指定と継承を優先。Word保存資料、実機、候補版のCI・配信・復旧は未確認。試作への修正や公開は行っていない。
+
+# 画像と文字幅の診断、Word の隔離試作
+
+uhd-tail、dense-layout、word-html-spike の3件をレビュー。計測と試作は [再現手順と結果](evidence/next/README.md) を参照。PowerPoint の配布物は同一。Word の通常配布への統合は保留。
+
+# 文書形式・表示領域と描画処理の分離
+
+office-target、resize-demand、pptx-renderer、line-rules、image-stages をレビュー済み。[性能比較、79枚の回帰チェックとP2判断](evidence/office-boundary/README.md)。入力対応はPPTXのみ。新しい表示対象は形式判定と対象検証を追加し、画像需要とは独立して表示領域を監視する。スライドの計測挿入先は新ビルドでは presentation.js。P2のWASM移植は対象3関数が高密度試験で呼ばれず見送り。4K p95 の揺れと高密度での実際の配置処理が残課題。
+
+# 周回別の性能診断と SVG 取り込み　phase-p1
+
+cycle-timing、stage-timing、wasm-overlap、svg-cost をレビュー済み。[比較結果と再現手順](evidence/phase-p1/README.md)。CT-154 は tested、CT-155 は specified。既存判定は維持。SVG の取り込みは検証後にノードを移動する。待機実験は初回と文字ページが遅くなり製品への導入を見送った。共有資料79枚一致。高密度の p95 は比較ごとに増減し、XML 解析は短縮していない。次は2周目の遅延を追跡する。
+
+# 画像なしページの寸法取得と性能測定　viewport-p0
+
+skip-viewport、time-viewport はレビュー済み。CT-152、CT-153 は tested。[検証条件と測定結果](evidence/viewport-p0/README.md)。画像なしでは画像計画用の寸法を読まない。Word の改ページや Excel の可視セル範囲の計算には別途、必要な表示枠情報を渡す。T15 の計測は一時配信コピーで行い、同期取得だけを記録する。配布コードの関数名や呼出形を変えるときは tests/perf.py の挿入位置も確認する。
+
+共有資料79枚の表示結果は e1de377 と一致。性能判定は2回通過し、高密度ページの DOM 反映中央値は短縮した。p95 は2回とも増加した。[追加調査](evidence/viewport-p0/tail.md) では新旧両版で2周目の SVG 解析と V8 の WASM 最適化コンパイルが重なった。今回の変更による増加とは確定していない。既存判定を維持して周回別の内訳を追加することを推奨する。
+
 # Office形式の追加に向けた責務分離　office-p1
 
 [共有資料79枚の回帰、合成資料と検証記録](evidence/office-p1/README.md)。比較元は下記 office-p0。CT-150、CT-151 は tested。変更はローカルで検証し、Word と Excel の表示は未実装。

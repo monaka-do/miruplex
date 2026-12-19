@@ -18,13 +18,31 @@ BROWSER = ("build_browser", "pptx_browser", "typography_browser", "screenshots",
            "phase4_browser", "image_batches", "solid_browser", "depth_browser", "paragraph_browser", "wrap_browser", "vertical_browser", "vertical_columns_browser", "picture_bullet_browser", "links_browser", "projection_browser", "metafile_browser", "map_browser", "gradient_browser", "template_browser", "outline_browser", "overflow_browser", "fidelity_browser", "presets_browser", "chart_columns_browser", "point_styles_browser", "budget_browser", "resources_browser",
            "challenge_browser", "diagnostics_browser", "quality_browser", "paint_browser", "plots_browser",
            "transform_browser", "effects_browser", "strokes_browser", "paragraph_layout_browser")
+WORD_CRATE = ["--manifest-path", "target/word/Cargo.toml", "--locked", "--offline",
+              "--target-dir", "target/word/build", "--lib"]
 SUITES = {
-    "spec": [[PY, "tools/"+name+".py"] for name in ("check", "check_tracking", "check_phase41")],
+    "word": [
+        [PY, "tests/word/build.py"],
+        ["cargo", "test", *WORD_CRATE],
+        ["cargo", "clippy", *WORD_CRATE, "--tests", "--", "-D", "warnings"],
+        ["cargo", "clippy", *WORD_CRATE, "--target", "wasm32-unknown-unknown", "--release", "--", "-D", "warnings"],
+        [PY, "tests/word/boundaries.py"],
+        [PY, "tests/word/limits.py"],
+        [PY, "tests/word/check.py"],
+        [PY, "tests/word/acceptance.py"],
+        [PY, "tests/word/access.py"],
+        [PY, "tests/word/delivery.py"],
+        [PY, "tests/word/corpus.py", "--self-test"],
+        [PY, "tools/word_contract.py"],
+    ],
+    "word_timing": [[PY, "tests/word/test_timing.py"], [PY, "tests/word/timing.py"]],
+    "spec": [[PY, "tools/"+name+".py"] for name in ("check", "check_tracking", "test_tracking", "test_cases", "test_dashboard", "check_phase41")],
     "investigation": [[PY, "tools/test_investigate.py"]],
-    "work": [[PY, "tools/test_work.py"]],
+    "work": [[PY, "tools/test_"+name+".py"] for name in ("work", "check_policy", "word_contract", "plan_work", "review_finding", "regressions", "review_memory", "work_metrics", "foundation")],
     "rust": [["cargo", "fmt", "--check"], ["cargo", "test", "--locked"]],
     "build": [["npm", "run", "build"]],
     "demo": [[PY, "tools/demo.py"], [PY, "tests/demo_browser.py"]],
+    "regressions": [[PY, "tools/regressions.py"]],
     "node": [["npm", "test"], ["node","tests/phase52-cancel.mjs","dist"]],
 }
 
@@ -67,7 +85,7 @@ def failure_excerpt(log):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("suites", nargs="*", metavar="SUITE",
-                        help="all (default), spec, rust, build, node, investigation, work, browser, visual, perf or a browser test name")
+                        help="all (default), spec, rust, build, node, investigation, work, word, word_timing, browser, visual, perf or a browser test name")
     parser.add_argument("--perf-base", type=Path, help="comparison dist directory for perf")
     parser.add_argument("--perf-browser", action="store_true", help="include paired Chromium runs")
     args = parser.parse_args()
@@ -84,6 +102,15 @@ def main():
     if "all" in names:
         names.update(SUITES)
         names.add("browser")
+    if "word_timing" in names:
+        names.add("word")
+    if "word" in names:
+        names.add("regressions")
+    if "regressions" in names:
+        from check_tracking import load
+        if any(r.get("regression_test") and r["scope"] == "word"
+               for r in load("tracking/cases.yaml")["cases"]):
+            names.add("word")
     checks = [c for name, commands in SUITES.items() if name in names for c in commands]
     if "visual" in names:
         checks.append([PY, "tools/test_visual_diff.py"])
@@ -94,6 +121,7 @@ def main():
     log = run/"checks.log"
     if "perf" in names:
         checks.append([PY, "tests/test_perf.py"])
+        checks.append([PY, "tests/test_perf_stages.py"])
         checks.append([PY, "tests/perf.py", str(args.perf_base.resolve()), str(run/"perf")]
                       + (["--browser"] if args.perf_browser else []))
     env = os.environ.copy()

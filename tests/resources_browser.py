@@ -44,6 +44,37 @@ with sync_playwright() as pw:
     page=browser.new_page(viewport={"width":1280,"height":880})
     page.goto("http://127.0.0.1:4173/")
     expect(page.locator("output")).to_contain_text("接続成功")
+    # A visible range depends on the host width even with no image plan.
+    page.evaluate("""async()=>{
+      const {observeViewport}=await import('/viewport.js');
+      const host=document.body.appendChild(document.createElement('div'));
+      host.style.cssText="width:200px;height:100px";
+      host.id="range-host";
+      window.watch=observeViewport(host,()=>({
+        width:host.clientWidth,height:host.clientHeight,dpr:window.devicePixelRatio
+      }));
+      window.rangeHost=host;
+      watch.set(box=>host.dataset.columns=String(Math.ceil(box.width/100)));
+    }""")
+    range_host=page.locator("#range-host")
+    expect(range_host).to_have_attribute("data-columns","2")
+    page.evaluate("rangeHost.style.width='350px'")
+    expect(range_host).to_have_attribute("data-columns","4")
+    page.evaluate("""()=>{
+      watch.set(()=>rangeHost.dataset.columns="stale");
+      watch.set();
+      window.dispatchEvent(new Event('resize'));
+    }""")
+    page.wait_for_timeout(200)
+    expect(range_host).to_have_attribute("data-columns","4")
+    page.evaluate("""()=>{
+      watch.set(()=>rangeHost.dataset.columns="disposed");
+      watch.dispose();
+      window.dispatchEvent(new Event('resize'));
+    }""")
+    page.wait_for_timeout(200)
+    expect(range_host).to_have_attribute("data-columns","4")
+    page.evaluate("rangeHost.remove()")
     decks=[fixture(i) for i in range(1,4)]
     print("T05 fixture SHA256",hashlib.sha256(decks[0]["buffer"]).hexdigest())
     proc=psutil.Process()
@@ -109,13 +140,35 @@ with sync_playwright() as pw:
     assert before["owners"]==4 and before["image"]>2*stats["image"]
     assert before["peak"]<=256*1024**2 and before["image"]<=64*1024**2
     assert page.evaluate("document.querySelector('#slide').dataset.page")== "1"
-    page.evaluate("roots.forEach(r=>r.querySelector('#next').click())")
+    # CT-152. Observe the real CSS reads on one host during image -> text ->
+    # resize -> image. A pending timer from page 1 must not measure page 2.
+    page.evaluate("""()=>{
+      const host=document.querySelector('#slide');
+      const style=window.getComputedStyle;
+      const width=Object.getOwnPropertyDescriptor(Element.prototype,'clientWidth').get;
+      window.viewportReads={style:0,width:0};
+      window.getComputedStyle=function(el,...args){
+        if(el===host) viewportReads.style++;
+        return style.call(window,el,...args);
+      };
+      Object.defineProperty(host,'clientWidth',{configurable:true,get(){
+        viewportReads.width++;
+        return width.call(this);
+      }});
+      window.restoreViewport=()=>{window.getComputedStyle=style;delete host.clientWidth};
+      roots.forEach(r=>r.querySelector('#next').click());
+    }""")
     for i in range(3):
         expect(page.locator("#slide").nth(i)).to_have_attribute("data-page","2")
         expect(page.locator("#slide").nth(i)).to_contain_text(f"Document {i+1}")
     assert page.evaluate("snap().image===0")
+    page.evaluate("window.dispatchEvent(new Event('resize'))")
+    page.wait_for_timeout(250)  # Allow the 100 ms resize debounce to expire.
+    assert page.evaluate("viewportReads")==dict(style=0,width=0)
     page.evaluate("roots[0].querySelector('#prev').click()")
     expect(page.locator("#slide").first).to_have_attribute("data-page","1")
+    assert page.evaluate("viewportReads.style>0 && viewportReads.width>0")
+    page.evaluate("restoreViewport()")
     again=page.evaluate("document.querySelector('#detail').textContent")
     print("T09 three documents",before,"restored",again.splitlines()[-1])
     print("CT-44 first/reopened", first, expanded())

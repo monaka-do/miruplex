@@ -1,0 +1,5 @@
+4ee432484f781589b285b8357015069d9f2d3737a1481c6d75d9b79b0cf37107  target/word/site/index.html
+2c96af8bbe45bd05feb342ff45e8c2d23ff7ad3c31352bd646e70b558e942d7c  target/word/site/word.css
+daa81a17739646537fdb9eff408840729f8645ffe98644eed80bd2942414a63f  target/word/site/word.js
+8cca13575fd46102e5b8b738bd293590d49430c90e205add121827f1bf199b96  target/word/site/word.wasm
+f8b69cafd0563da54b0b3ebca4fc827fab26aa56ea2c9e74c52c08bb165c1043  target/word/site/worker.js

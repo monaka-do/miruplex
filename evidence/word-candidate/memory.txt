@@ -1,0 +1,2 @@
+156.0.8078.79 sample max renderer VmHWM KiB 64728 76580
+156.0.8078.79 paragraphs max renderer VmHWM KiB 64132 137652

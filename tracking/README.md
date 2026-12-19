@@ -18,4 +18,42 @@ counterexamples.md に再現条件、tracking/cases.yaml に各反例の判断�
 
 今回の有限例・ブラウザの個別実験・旧モデルの証明は製品版の合格として計上しない。Phase 0〜2の完了だけでは後続の実装試験や性能試験は完了しない。
 
-共通規則は counterexample-rules.md を参照。この案件では各行の target_version と、検証ごとの version を照合する。passed は evidence ファイルと command を必須とする。成果物の識別には可能な限りコミットやビルドIDを用いる。解決には resolution.decision に承認根拠、review に証跡確認の記録も必要。modeled は model と assumptions、proved は proof_scope と axiom_review、accepted_risk は approval、residual_risk、scope、revisit を記録する。履歴には切替前後・版・理由を残す。チェックは形式的な不足のみを検出する。
+共通規則は counterexample-rules.md を参照。この案件では各行の target_version と、検証ごとの version を照合する。passed は evidence ファイルと command を必須とする。成果物の識別には可能な限りコミットやビルドIDを用いる。解決には resolution.decision に承認根拠、review に証跡確認の記録も必要。modeled は model と assumptions、proved は proof_scope と axiom_review、accepted_risk は approval、residual_risk、risk_scope、revisit を記録する。履歴には切替前後・版・理由を残す。チェックは形式的な不足のみを検出する。
+
+## 反例の分類
+
+正本は [cases.yaml](cases.yaml)、語彙は [categories.yaml](categories.yaml)。反例IDと counterexamples.md の順序は変更しない。反例を追加する際は以下の5項目を明記し、`python tools/verify.py spec` で確認する。
+
+|項目|記入方法|
+|---|---|
+|scope|主な適用範囲を shared・pptx・word・excel から1つ選ぶ。shared は共通処理・運用。リスク受容の承認範囲は別の risk_scope で表す。|
+|category|主な失敗箇所を1つ選ぶ。集計はこの値で1件ずつ数える。|
+|tags|関連カテゴリと補助タグを列挙する。主カテゴリの重複を避け、該当なしなら空配列を使う。|
+|priority|次に検討する順序を P0、P1、P2 で指定する。状態やテスト合否とは独立に見直す。|
+|release_blocker|対象範囲で明示的に公開を止める項目を true とする。false は指定なしであり、公開の承認や解決を意味しない。|
+
+初回移行では Word の公開前点検で発見した CT-156〜160 を P0 かつ公開阻害に指定した。残りの identified・specified は P1、proved・tested は P2 と仮置きした。これらは優先度の初期値。状態変更で自動的に変わらない。CT-49 のように特定の実験で失敗した例は、現行製品の阻害と区別し verification を参照する。解決時に阻害指定と影響範囲をレビューする。
+
+### 検索と公開阻害の確認
+
+リポジトリ直下で実行する。辞書と台帳に不備がある場合は、先に台帳を修正する。通常の検索では指定条件をすべて満たすものだけを返す。主カテゴリと関連タグを分けて検索できる。
+
+```sh
+python tools/cases.py --summary
+python tools/cases.py --scope pptx --category charts --summary
+python tools/cases.py --scope word --priority P0 --blockers
+python tools/cases.py --tag hidden-text
+python tools/cases.py --verification unit_test=passed --verification integration_test=pending
+python tools/cases.py --search 非表示 --json
+python tools/cases.py --check-release word
+```
+
+`--blockers` は通常の検索用。形式別に公開阻害を点検するときは、`--check-release word` のように指定する。こちらは shared の指定分も含み、検索条件で対象を減らせない。終了コードは0が阻害指定なし、1が阻害指定あり、2が入力・検証エラー。0件でも未対応形式や未検証の候補を公開してよいという意味にはならない。[Word 公開条件](../tests/word/roadmap.md)も別途確認する。通常のPowerPointのCIでは、Word試作の公開阻害が残っていることを理由に失敗させない。
+
+### 進捗と作業キュー
+
+`python tools/case_dashboard.py` は最新の台帳を検証して進捗を Markdown で標準出力する。GitHub Actions の Miruplex CI では `--ci` で集計をジョブのサマリーに出力し、デモ配布物には含めない。検証別の件数は同じ反例が複数行に現れるため、反例の総数とは区別する。
+
+[作業の割り当て手順](../docs/agent-workflow.md#反例に基づく割り当て) に従い、tracking/work.yaml で関連IDを指定する。反例と作業は多対多。ファイルが違っても同じ反例の作業は同時に割り当てない。
+
+未完了の必須検証と公開阻害から自動で調査候補を生成するには `python tools/work.py plan` を使う。[自律運用の手順](../docs/agent-workflow.md#自律運用の手順) に沿い、対象を絞って cycle で着手・再開する。作業完了と反例の解決は別に記録する。構造化したレビュー指摘から登録した反例は regression_test と regression_digest を保持する。試験や判定基準を改訂する際は独立レビューと再検証が必要。

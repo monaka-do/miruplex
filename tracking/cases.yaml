@@ -2,6 +2,11 @@ version: '0.8'
 tracking_policy: agreed
 cases:
 - id: CT-01
+  scope: shared
+  category: scheduling
+  tags: []
+  priority: P1
+  release_blocker: false
   title: アクティブ文書の先読みが他文書の明示表示を遅延させる。
   status: identified
   targets:
@@ -31,6 +36,11 @@ cases:
       evidence: []
   target_version: '0.8'
 - id: CT-02
+  scope: shared
+  category: scheduling
+  tags: [resources]
+  priority: P2
+  release_blocker: false
   title: 古い先読みジョブ完了後に不要なSVGが保持され、予算を超過する。
   status: proved
   model: formal/Traces.lean
@@ -71,6 +81,11 @@ cases:
   - {from: specified, to: modeled, version: '0.8', reason: Phase 1 の抽象モデルと実行例を検査。全検証は未完了}
   - {from: modeled, to: proved, version: '0.8', reason: Phase 2 で proof_scope 内のみに限定してLean検査と公理確認を実施}
 - id: CT-03
+  scope: shared
+  category: resources
+  tags: []
+  priority: P1
+  release_blocker: false
   title: SVGキャッシュ枚数だけでは画像・DOM等の実メモリを制約できない。
   status: identified
   targets:
@@ -101,6 +116,11 @@ cases:
       evidence: []
   target_version: '0.8'
 - id: CT-04
+  scope: shared
+  category: resources
+  tags: [media]
+  priority: P2
+  release_blocker: false
   title: 共有画像のBlob URLを早期失効させると別スライドが壊れる。
   status: proved
   model: formal/Resources.lean
@@ -147,6 +167,11 @@ cases:
   - {from: specified, to: modeled, version: '0.8', reason: Phase 1 の抽象モデルと実行例を検査。全検証は未完了}
   - {from: modeled, to: proved, version: '0.8', reason: Phase 2 で proof_scope 内のみに限定してLean検査と公理確認を実施}
 - id: CT-05
+  scope: shared
+  category: scheduling
+  tags: []
+  priority: P2
+  release_blocker: false
   title: 優先度制御により非アクティブジョブが飢餓する可能性。
   status: proved
   model: formal/Traces.lean
@@ -185,6 +210,11 @@ cases:
   - {from: specified, to: modeled, version: '0.8', reason: Phase 1 の抽象モデルと実行例を検査。全検証は未完了}
   - {from: modeled, to: proved, version: '0.8', reason: Phase 2 で proof_scope 内のみに限定してLean検査と公理確認を実施}
 - id: CT-06
+  scope: shared
+  category: scheduling
+  tags: []
+  priority: P2
+  release_blocker: false
   tla_probe:
     scope: 取消後の遅延成功だけを検査。同一スライド再要求は対象外。IgnoreCancelでNoStale違反
     model: formal/tla/Preview.tla
@@ -240,6 +270,11 @@ cases:
   - {from: specified, to: modeled, version: '0.8', reason: Phase 1 の抽象モデルと実行例を検査。全検証は未完了}
   - {from: modeled, to: proved, version: '0.8', reason: Phase 2 で proof_scope 内のみに限定してLean検査と公理確認を実施}
 - id: CT-07
+  scope: shared
+  category: scheduling
+  tags: []
+  priority: P1
+  release_blocker: false
   title: 同一Documentの複数Viewerは単一の現在位置や容量計算と衝突する。
   status: specified
   targets:
@@ -269,6 +304,11 @@ cases:
       reason: 本項目は機能の成否で判定し性能閾値を使わない
   target_version: '0.8'
 - id: CT-08
+  scope: shared
+  category: scheduling
+  tags: [resources]
+  priority: P2
+  release_blocker: false
   title: 複数PPTXの解析を別実行すると1ジョブ制限でもメモリが膨らむ。
   status: proved
   model: formal/Traces.lean
@@ -308,6 +348,11 @@ cases:
   - {from: specified, to: modeled, version: '0.8', reason: Phase 1 の抽象モデルと実行例を検査。全検証は未完了}
   - {from: modeled, to: proved, version: '0.8', reason: Phase 2 で proof_scope 内のみに限定してLean検査と公理確認を実施}
 - id: CT-09
+  scope: pptx
+  category: typography
+  tags: []
+  priority: P1
+  release_blocker: false
   title: SVG形式として有効でもテキストレイアウトが環境依存でずれる。
   status: identified
   targets:
@@ -338,6 +383,11 @@ cases:
       evidence: []
   target_version: '0.8'
 - id: CT-10
+  scope: shared
+  category: resources
+  tags: []
+  priority: P2
+  release_blocker: false
   title: キャッシュからの退避とViewer表示中リソースの寿命が混同される。
   status: proved
   model: formal/Traces.lean
@@ -377,6 +427,11 @@ cases:
   - {from: specified, to: modeled, version: '0.8', reason: Phase 1 の抽象モデルと実行例を検査。全検証は未完了}
   - {from: modeled, to: proved, version: '0.8', reason: Phase 2 で proof_scope 内のみに限定してLean検査と公理確認を実施}
 - id: CT-11
+  scope: shared
+  category: resources
+  tags: []
+  priority: P2
+  release_blocker: false
   title: 20中8+8+4に10を追加。4を消してから拒否しない
   status: proved
   model: formal/Cache.lean
@@ -416,6 +471,11 @@ cases:
   - {from: specified, to: modeled, version: '0.8', reason: Phase 1 の抽象モデルと実行例を検査。全検証は未完了}
   - {from: modeled, to: proved, version: '0.8', reason: Phase 2 で proof_scope 内のみに限定してLean検査と公理確認を実施}
 - id: CT-12
+  scope: shared
+  category: resources
+  tags: []
+  priority: P1
+  release_blocker: false
   title: 5枚各4に近傍の19を入れると5枚退避。仕様上許容だが性能評価
   status: identified
   targets:
@@ -445,6 +505,11 @@ cases:
       evidence: []
   target_version: '0.8'
 - id: CT-13
+  scope: shared
+  category: resources
+  tags: []
+  priority: P2
+  release_blocker: false
   title: 未表示49と51が1枠を奪い合う。再投入回数を測る
   status: proved
   model: formal/Traces.lean
@@ -483,6 +548,11 @@ cases:
   - {from: specified, to: modeled, version: '0.8', reason: Phase 1 の抽象モデルと実行例を検査。全検証は未完了}
   - {from: modeled, to: proved, version: '0.8', reason: Phase 2 で proof_scope 内のみに限定してLean検査と公理確認を実施}
 - id: CT-14
+  scope: shared
+  category: resources
+  tags: []
+  priority: P2
+  release_blocker: false
   title: 単体で上限超過なら他を消さず不採用
   status: proved
   model: formal/Traces.lean
@@ -522,6 +592,11 @@ cases:
   - {from: specified, to: modeled, version: '0.8', reason: Phase 1 の抽象モデルと実行例を検査。全検証は未完了}
   - {from: modeled, to: proved, version: '0.8', reason: Phase 2 で proof_scope 内のみに限定してLean検査と公理確認を実施}
 - id: CT-15
+  scope: shared
+  category: scheduling
+  tags: []
+  priority: P2
+  release_blocker: false
   title: 50→80後に51が完了。旧位置で判定しない
   status: proved
   model: formal/Cache.lean
@@ -561,6 +636,11 @@ cases:
   - {from: specified, to: modeled, version: '0.8', reason: Phase 1 の抽象モデルと実行例を検査。全検証は未完了}
   - {from: modeled, to: proved, version: '0.8', reason: Phase 2 で proof_scope 内のみに限定してLean検査と公理確認を実施}
 - id: CT-16
+  scope: shared
+  category: resources
+  tags: []
+  priority: P1
+  release_blocker: false
   title: 縮退版を通常版として再利用しない
   status: specified
   targets:
@@ -590,6 +670,11 @@ cases:
       reason: 本項目は機能の成否で判定し性能閾値を使わない
   target_version: '0.8'
 - id: CT-17
+  scope: pptx
+  category: media
+  tags: [resources, interaction]
+  priority: P2
+  release_blocker: false
   title: 全面画像を省略して空白を成功にしない
   status: proved
   model: formal/Traces.lean
@@ -629,6 +714,11 @@ cases:
   - {from: specified, to: modeled, version: '0.8', reason: Phase 1 の抽象モデルと実行例を検査。全検証は未完了}
   - {from: modeled, to: proved, version: '0.8', reason: Phase 2 で proof_scope 内のみに限定してLean検査と公理確認を実施}
 - id: CT-18
+  scope: shared
+  category: resources
+  tags: [media]
+  priority: P1
+  release_blocker: false
   title: 縮小後1でも途中100なら空き20では安全に開始できない
   status: identified
   targets:
@@ -657,6 +747,11 @@ cases:
       evidence: []
   target_version: '0.8'
 - id: CT-19
+  scope: shared
+  category: performance
+  tags: []
+  priority: P1
+  release_blocker: false
   title: UTF-8変換とDOM構築でヒットが遅い
   status: identified
   targets:
@@ -687,6 +782,11 @@ cases:
       evidence: []
   target_version: '0.8'
 - id: CT-20
+  scope: shared
+  category: resources
+  tags: [performance, media]
+  priority: P1
+  release_blocker: false
   title: 縮小中のピーク超過
   status: identified
   targets:
@@ -715,6 +815,11 @@ cases:
       evidence: []
   target_version: '0.8'
 - id: CT-21
+  scope: shared
+  category: performance
+  tags: [resources, media]
+  priority: P1
+  release_blocker: false
   title: 先読み後に画像待ち
   status: identified
   targets:
@@ -745,6 +850,11 @@ cases:
       evidence: []
   target_version: '0.8'
 - id: CT-22
+  scope: shared
+  category: performance
+  tags: []
+  priority: P1
+  release_blocker: false
   title: 細かい分割の処理コスト
   status: identified
   targets:
@@ -774,6 +884,11 @@ cases:
       evidence: []
   target_version: '0.8'
 - id: CT-23
+  scope: shared
+  category: resources
+  tags: [media]
+  priority: P1
+  release_blocker: false
   title: 段階的解像度の余分な容量
   status: identified
   targets:
@@ -803,6 +918,11 @@ cases:
       evidence: []
   target_version: '0.8'
 - id: CT-24
+  scope: shared
+  category: resources
+  tags: [performance, typography]
+  priority: P2
+  release_blocker: false
   title: 文字計測キャッシュの無制限増大
   status: proved
   model: formal/Resources.lean
@@ -849,6 +969,11 @@ cases:
   - {from: specified, to: modeled, version: '0.8', reason: Phase 1 の抽象モデルと実行例を検査。全検証は未完了}
   - {from: modeled, to: proved, version: '0.8', reason: Phase 2 で proof_scope 内のみに限定してLean検査と公理確認を実施}
 - id: CT-25
+  scope: shared
+  category: resources
+  tags: []
+  priority: P2
+  release_blocker: false
   run14_probe:
     command: python tools/verify.py node budget_browser resources_browser
     scope: 単一実行での予算拒否、画像縮小、共有参照の寿命、3文書の交替を確認
@@ -911,6 +1036,11 @@ cases:
   - {from: modeled, to: proved, version: '0.8', reason: Phase 2 で proof_scope 内のみに限定してLean検査と公理確認を実施}
   - {from: proved, to: tested, version: '0.8', reason: run13の検証用WASMで共存拒否と旧表示維持を確認。性能試験は未実施}
 - id: CT-26
+  scope: shared
+  category: resources
+  tags: []
+  priority: P2
+  release_blocker: false
   title: 100枚の文書で1を表示→50へ移動→1を退避→100へ移動→1を先読み。1の最終表示順は維持する。
   status: proved
   model: formal/Traces.lean
@@ -950,6 +1080,11 @@ cases:
   - {from: specified, to: modeled, version: '0.8', reason: Phase 1 の抽象モデルと実行例を検査。全検証は未完了}
   - {from: modeled, to: proved, version: '0.8', reason: Phase 2 で proof_scope 内のみに限定してLean検査と公理確認を実施}
 - id: CT-27
+  scope: shared
+  category: resources
+  tags: []
+  priority: P2
+  release_blocker: false
   title: 全体メモリ回収でXを退避後、候補Yを不採用。採用開始時点の索引を保持する。Xは復元しない。
   status: proved
   model: formal/Cache.lean
@@ -989,6 +1124,11 @@ cases:
   - {from: specified, to: modeled, version: '0.8', reason: Phase 1 の抽象モデルと実行例を検査。全検証は未完了}
   - {from: modeled, to: proved, version: '0.8', reason: Phase 2 で proof_scope 内のみに限定してLean検査と公理確認を実施}
 - id: CT-28
+  scope: shared
+  category: resources
+  tags: []
+  priority: P2
+  release_blocker: false
   run14_probe:
     command: python tools/verify.py node budget_browser resources_browser
     scope: 単一実行での予算拒否、画像縮小、共有参照の寿命、3文書の交替を確認
@@ -1044,6 +1184,11 @@ cases:
   - {from: modeled, to: proved, version: '0.8', reason: Phase 2 で proof_scope 内のみに限定してLean検査と公理確認を実施}
   - {from: proved, to: tested, version: '0.8', reason: run14で再リンクとT09に合格。全環境性能評価は後続}
 - id: CT-29
+  scope: pptx
+  category: media
+  tags: [interaction]
+  priority: P2
+  release_blocker: false
   phase41_probe:
     scope: 12枚のうち第2組のJPEGが壊れているとき、旧表示保持とURL全解放を確認
     evidence: evidence/phase41/checks.txt
@@ -1091,6 +1236,11 @@ cases:
   - {from: specified, to: modeled, version: '0.8', reason: Phase 1 の抽象モデルと実行例を検査。全検証は未完了}
   - {from: modeled, to: proved, version: '0.8', reason: Phase 2 で proof_scope 内のみに限定してLean検査と公理確認を実施}
 - id: CT-30
+  scope: pptx
+  category: media
+  tags: [resources]
+  priority: P2
+  release_blocker: false
   title: 先読みSVGがreadyでも表示直前の必須画像取得が失敗。キャッシュヒットだけで表示履歴を更新してはいけない。
   status: proved
   model: formal/Traces.lean
@@ -1138,6 +1288,11 @@ cases:
   - {from: specified, to: modeled, version: '0.8', reason: Phase 1 の抽象モデルと実行例を検査。全検証は未完了}
   - {from: modeled, to: proved, version: '0.8', reason: Phase 2 で proof_scope 内のみに限定してLean検査と公理確認を実施}
 - id: CT-31
+  scope: shared
+  category: scheduling
+  tags: []
+  priority: P2
+  release_blocker: false
   title: 先読みから明示表示への昇格で予約量が最新要求の照合に混入
   status: proved
   model: formal/Traces.lean
@@ -1166,6 +1321,11 @@ cases:
   - {from: specified, to: modeled, version: '0.8', reason: Phase 1 の抽象モデルと実行例を検査。全検証は未完了}
   - {from: modeled, to: proved, version: '0.8', reason: Phase 2 で proof_scope 内のみに限定してLean検査と公理確認を実施}
 - id: CT-32
+  scope: shared
+  category: scheduling
+  tags: []
+  priority: P2
+  release_blocker: false
   title: 先読み昇格の完了が別文書の準備枠を上書きする
   status: proved
   targets: [TRACE-01, LEASE-01, SWAP-01, JOB-03, MEM-INV-001]
@@ -1194,6 +1354,11 @@ cases:
   - {from: specified, to: modeled, version: '0.8', reason: 旧遷移と修正後を同一の7操作で比較}
   - {from: modeled, to: proved, version: '0.8', reason: Phase 2 で proof_scope 内のみに限定してLean検査と公理確認を実施}
 - id: CT-33
+  scope: shared
+  category: resources
+  tags: []
+  priority: P2
+  release_blocker: false
   title: WASM拡張完了の所有者交替と重複精算
   status: proved
   model: formal/Protocol.lean
@@ -1224,6 +1389,11 @@ cases:
   - {from: specified, to: modeled, version: '0.8', reason: 通知入力と制御状態を統合}
   - {from: modeled, to: proved, version: '0.8', reason: proof_scopeの定理と公理を検査。製品は未検証}
 - id: CT-34
+  scope: shared
+  category: scheduling
+  tags: [typography]
+  priority: P2
+  release_blocker: false
   title: 準備中の描画に影響するフォント更新後の旧完了
   status: proved
   model: formal/Protocol.lean
@@ -1254,6 +1424,11 @@ cases:
   - {from: specified, to: modeled, version: '0.8', reason: 通知入力と制御状態を統合}
   - {from: modeled, to: proved, version: '0.8', reason: proof_scopeの定理と公理を検査。製品は未検証}
 - id: CT-35
+  scope: shared
+  category: scheduling
+  tags: [resources]
+  priority: P2
+  release_blocker: false
   title: Worker解放確認が実行終了より先着すると交替が停止する
   status: proved
   model: formal/Protocol.lean
@@ -1282,6 +1457,11 @@ cases:
   - {from: specified, to: modeled, version: '0.8', reason: 通知入力と制御状態を統合}
   - {from: modeled, to: proved, version: '0.8', reason: proof_scopeの定理と公理を検査。製品は未検証}
 - id: CT-36
+  scope: pptx
+  category: charts
+  tags: []
+  priority: P2
+  release_blocker: false
   title: 棒1系列と折れ線1系列の共通軸で棒が左へずれる
   status: tested
   target_version: '0.8-run07'
@@ -1298,6 +1478,11 @@ cases:
   history:
   - {from: identified, to: tested, version: '0.8-run07', reason: fbe14c7で再現。Rust単体とChromiumで回帰確認。正式な解決判定は保留}
 - id: CT-37
+  scope: pptx
+  category: charts
+  tags: []
+  priority: P2
+  release_blocker: false
   title: 散布図で系列ごとの点数が6と4のとき表示に失敗する
   status: tested
   target_version: '0.8-run07'
@@ -1314,6 +1499,11 @@ cases:
   history:
   - {from: identified, to: tested, version: '0.8-run07', reason: fbe14c7で再現。Rust単体とChromiumで回帰確認。正式な解決判定は保留}
 - id: CT-38
+  scope: pptx
+  category: typography
+  tags: []
+  priority: P2
+  release_blocker: false
   title: 段落にサイズと色、文字に太字のみを指定するとサイズと色が既定値に戻る
   status: tested
   target_version: '0.8-run07'
@@ -1330,6 +1520,11 @@ cases:
   history:
   - {from: identified, to: tested, version: '0.8-run07', reason: fbe14c7で再現。Rust単体とChromiumで回帰確認。正式な解決判定は保留}
 - id: CT-39
+  scope: pptx
+  category: charts
+  tags: []
+  priority: P2
+  release_blocker: false
   title: 軸定義と参照の同時欠落を正常な面グラフとして公開
   status: tested
   target_version: '0.8-run08'
@@ -1346,6 +1541,11 @@ cases:
   history:
   - {from: identified, to: tested, version: '0.8-run08', reason: fc7af78で再現し、RustとChromiumで回帰確認。Leanは未実施}
 - id: CT-40
+  scope: pptx
+  category: charts
+  tags: []
+  priority: P2
+  release_blocker: false
   title: 縦棒グラフにタイトル、軸名、値ラベルを設定しても図だけが表示される
   status: tested
   target_version: '0.8-run09'
@@ -1362,6 +1562,11 @@ cases:
   history:
   - {from: identified, to: tested, version: '0.8-run09', reason: 955a3e6で再現し、RustとChromiumで回帰確認。Leanは未実施}
 - id: CT-41
+  scope: pptx
+  category: charts
+  tags: [interaction]
+  priority: P2
+  release_blocker: false
   title: SmartArtの展開図が空でも他の本文だけで公開される
   status: tested
   target_version: '0.8-run09'
@@ -1378,6 +1583,11 @@ cases:
   history:
   - {from: identified, to: tested, version: '0.8-run09', reason: 955a3e6で再現し、RustとChromiumで回帰確認。Leanは未実施}
 - id: CT-42
+  scope: pptx
+  category: charts
+  tags: []
+  priority: P2
+  release_blocker: false
   title: 円グラフの実数と割合を両方指定すると実数が消える
   status: tested
   target_version: '0.8-run11'
@@ -1394,6 +1604,11 @@ cases:
   history:
   - {from: identified, to: tested, version: '0.8-run11', reason: 3D円の初期実装で再現。Rust共通処理とChromiumで回帰確認。Lean未実施}
 - id: CT-43
+  scope: shared
+  category: resources
+  tags: [scheduling, media]
+  priority: P2
+  release_blocker: false
   run14_probe:
     command: python tools/verify.py node budget_browser resources_browser
     scope: 単一実行での予算拒否、画像縮小、共有参照の寿命、3文書の交替を確認
@@ -1422,6 +1637,11 @@ cases:
   history:
   - {from: identified, to: tested, version: '0.8-run13', reason: 58c5ae9で早期失効を確認。単体とChromiumで全件終了後の精算を確認。Lean未実施}
 - id: CT-44
+  scope: shared
+  category: resources
+  tags: []
+  priority: P2
+  release_blocker: false
   title: Worker交替で同じ文書の累積展開量が初期化される
   status: tested
   target_version: '0.8-run14'
@@ -1439,6 +1659,11 @@ cases:
   history:
   - {from: identified, to: tested, version: '0.8-run14', reason: T09の試作で再現。Rust境界値と実ブラウザの3文書で回帰確認。Lean未実施}
 - id: CT-45
+  scope: pptx
+  category: performance
+  tags: [resources, media]
+  priority: P2
+  release_blocker: false
   title: 小型JPEGの直接表示で管理量の差以上に反復時のブラウザRSSが増える
   status: tested
   target_version: '0.8-run15'
@@ -1456,6 +1681,11 @@ cases:
   - {from: identified, to: specified, version: '0.8-run15', reason: 直接表示の試作は不採用。メモリと速度を同時に比較して判断する}
   - {from: specified, to: tested, version: '0.8-run15', reason: 縮小と圧縮PNGを維持する経路を試験。Chromiumの有限比較で画面一致、RSSの増加なし。長時間・他端末は未確認}
 - id: CT-46
+  scope: shared
+  category: scheduling
+  tags: [resources, performance, media]
+  priority: P2
+  release_blocker: false
   title: 取消済みの縮小画像をPNG化するため次の表示が待たされる
   status: tested
   target_version: '21e7118'
@@ -1473,6 +1703,11 @@ cases:
   - {from: identified, to: specified, version: '0.8-run16', reason: 模擬復号で旧版の変換1回を再現。新版0回、実ブラウザは未確認}
   - {from: specified, to: tested, version: '21e7118', reason: Chromiumで縮小中の取消を実行。PNG化なし、Bitmap解放、旧画面公開なし、残存URLなしを確認}
 - id: CT-47
+  scope: pptx
+  category: media
+  tags: [performance]
+  priority: P1
+  release_blocker: false
   title: 縮小JPEG復号で細線のコントラストが変わる
   status: identified
   target_version: '0.8-run17'
@@ -1489,6 +1724,11 @@ cases:
   history:
   - {from: identified, to: identified, version: '0.8-run17', reason: experiments/phase53/bench.py で再現。evidence/phase53/results.txt は試作の反例で製品合格証跡ではない}
 - id: CT-48
+  scope: pptx
+  category: performance
+  tags: [media]
+  priority: P1
+  release_blocker: false
   title: 縮小後の隣接差による判定が縞の消失を見逃す
   status: identified
   target_version: '0.8-run17'
@@ -1505,6 +1745,11 @@ cases:
   history:
   - {from: identified, to: identified, version: '0.8-run17', reason: experiments/phase53/bench.py で再現。evidence/phase53/results.txt は試作の反例で製品合格証跡ではない}
 - id: CT-49
+  scope: pptx
+  category: media
+  tags: [performance]
+  priority: P1
+  release_blocker: false
   title: Bitmap直接表示で同じ復号方式のPNG経路と画素が一致しない
   status: identified
   target_version: '70921f5'
@@ -1521,6 +1766,11 @@ cases:
   history:
   - {from: identified, to: identified, version: '70921f5', reason: 全6条件の測定が完了したが3復号方式すべてで画素差を確認。CSS拡縮からSVGでの配置に変更して再検査する}
 - id: CT-50
+  scope: pptx
+  category: typography
+  tags: []
+  priority: P2
+  release_blocker: false
   title: 混在書式での測定幅と表示幅の差
   target_version: 'alpha-restore-1'
   status: tested
@@ -1538,6 +1788,11 @@ cases:
   - {from: identified, to: specified, version: 'alpha-restore-1', reason: 合成資料と手元の比較資料で確認}
   - {from: specified, to: tested, version: 'alpha-restore-1', reason: RustとChromiumで合成例を確認。他環境は未検証}
 - id: CT-51
+  scope: pptx
+  category: typography
+  tags: []
+  priority: P2
+  release_blocker: false
   title: 数式の消失と数式用フォント欠落
   target_version: 'alpha-restore-1'
   status: tested
@@ -1555,6 +1810,11 @@ cases:
   - {from: identified, to: specified, version: 'alpha-restore-1', reason: 合成資料と手元の比較資料で確認}
   - {from: specified, to: tested, version: 'alpha-restore-1', reason: RustとChromiumで合成例を確認。他環境は未検証}
 - id: CT-52
+  scope: pptx
+  category: drawing
+  tags: [interaction]
+  priority: P1
+  release_blocker: false
   title: 対応可能な輪郭による全体失敗
   target_version: 'alpha-restore-1'
   status: specified
@@ -1572,6 +1832,11 @@ cases:
   - {from: identified, to: specified, version: 'alpha-restore-1', reason: 合成資料と手元の比較資料で確認}
 
 - id: CT-53
+  scope: pptx
+  category: media
+  tags: [interaction]
+  priority: P1
+  release_blocker: false
   title: 原図とラスタ代替の相違
   target_version: 'alpha-restore-1'
   status: specified
@@ -1589,6 +1854,11 @@ cases:
   - {from: identified, to: specified, version: 'alpha-restore-1', reason: 合成資料と手元の比較資料で確認}
 
 - id: CT-54
+  scope: shared
+  category: deployment
+  tags: []
+  priority: P1
+  release_blocker: false
   title: 配信先の相違により旧版が残る
   target_version: 'alpha-pages-2'
   status: specified
@@ -1605,6 +1875,11 @@ cases:
   history:
   - {from: identified, to: specified, version: 'alpha-pages-2', reason: run18配信後に独自ドメインとpages.devの差異を確認}
 - id: CT-55
+  scope: shared
+  category: deployment
+  tags: []
+  priority: P1
+  release_blocker: false
   title: 独自ドメインの403により公開後の検証が失敗
   target_version: 'alpha-pages-4'
   status: specified
@@ -1622,6 +1897,11 @@ cases:
   - {from: identified, to: specified, version: 'alpha-pages-3', reason: run20で外部環境とCIからの応答が異なる}
   - {from: specified, to: specified, version: 'alpha-pages-4', reason: 'GitHub Actions run 50028521016 と Cloudflare Ray a6b5245b0a779181 で Bot Fight モードを確認。保護維持と検証経路の分離を採用'}
 - id: CT-56
+  scope: pptx
+  category: drawing
+  tags: []
+  priority: P2
+  release_blocker: false
   title: パスの座標系省略
   target_version: resave-1
   status: tested
@@ -1639,6 +1919,11 @@ cases:
   - {from: identified, to: specified, version: resave-1, reason: PowerPoint再保存で再現}
   - {from: specified, to: tested, version: resave-1, reason: Rustとブラウザで確認}
 - id: CT-57
+  scope: pptx
+  category: media
+  tags: []
+  priority: P2
+  release_blocker: false
   title: 代替PNG参照のないSVG
   target_version: resave-1
   status: tested
@@ -1656,6 +1941,11 @@ cases:
   - {from: identified, to: specified, version: resave-1, reason: PowerPoint再保存で再現}
   - {from: specified, to: tested, version: resave-1, reason: Rustとブラウザで確認}
 - id: CT-58
+  scope: pptx
+  category: charts
+  tags: [drawing]
+  priority: P2
+  release_blocker: false
   title: SmartArtの接続線が消える
   target_version: resave-1
   status: tested
@@ -1673,6 +1963,11 @@ cases:
   - {from: identified, to: specified, version: resave-1, reason: PowerPoint再保存で再現}
   - {from: specified, to: tested, version: resave-1, reason: Rustとブラウザで確認}
 - id: CT-59
+  scope: pptx
+  category: charts
+  tags: [typography]
+  priority: P1
+  release_blocker: false
   title: SmartArtの短いラベルが分割される
   target_version: resave-1
   status: specified
@@ -1689,6 +1984,11 @@ cases:
   history:
   - {from: identified, to: specified, version: resave-1, reason: PowerPoint再保存で再現}
 - id: CT-60
+  scope: pptx
+  category: media
+  tags: [interaction]
+  priority: P2
+  release_blocker: false
   title: インクとズームの静止画
   target_version: compat-1
   status: tested
@@ -1706,6 +2006,11 @@ cases:
   - {from: identified, to: specified, version: compat-1, reason: 保存版で再現}
   - {from: specified, to: tested, version: compat-1, reason: Rustとブラウザ試験で確認}
 - id: CT-61
+  scope: pptx
+  category: theme
+  tags: []
+  priority: P2
+  release_blocker: false
   title: マスターのフッター種別
   target_version: compat-1
   status: tested
@@ -1723,6 +2028,11 @@ cases:
   - {from: identified, to: specified, version: compat-1, reason: 保存版で再現}
   - {from: specified, to: tested, version: compat-1, reason: Rustとブラウザ試験で確認}
 - id: CT-62
+  scope: pptx
+  category: charts
+  tags: []
+  priority: P2
+  release_blocker: false
   title: 混在グラフの欠落
   target_version: compat-1
   status: tested
@@ -1740,6 +2050,11 @@ cases:
   - {from: identified, to: specified, version: compat-1, reason: 保存版で再現}
   - {from: specified, to: tested, version: compat-1, reason: Rustとブラウザ試験で確認}
 - id: CT-63
+  scope: pptx
+  category: charts
+  tags: []
+  priority: P2
+  release_blocker: false
   title: ChartExの代替図形
   target_version: compat-1
   status: tested
@@ -1757,6 +2072,11 @@ cases:
   - {from: identified, to: specified, version: compat-1, reason: 保存版で再現}
   - {from: specified, to: tested, version: compat-1, reason: Rustとブラウザ試験で確認}
 - id: CT-64
+  scope: pptx
+  category: media
+  tags: []
+  priority: P2
+  release_blocker: false
   title: WMF名のEMF
   target_version: metafile-1
   status: tested
@@ -1774,6 +2094,11 @@ cases:
   - {from: identified, to: specified, version: metafile-1, reason: 静止画の入力と制限を定義}
   - {from: specified, to: tested, version: metafile-1, reason: 単体・ブラウザ検証を実施}
 - id: CT-65
+  scope: pptx
+  category: media
+  tags: []
+  priority: P2
+  release_blocker: false
   title: EMFの申告数と終端の差
   target_version: metafile-1
   status: tested
@@ -1791,6 +2116,11 @@ cases:
   - {from: identified, to: specified, version: metafile-1, reason: 静止画の入力と制限を定義}
   - {from: specified, to: tested, version: metafile-1, reason: 単体・ブラウザ検証を実施}
 - id: CT-66
+  scope: pptx
+  category: media
+  tags: [resources]
+  priority: P2
+  release_blocker: false
   title: 描画レコードの上限超過
   target_version: metafile-1
   status: tested
@@ -1808,6 +2138,11 @@ cases:
   - {from: identified, to: specified, version: metafile-1, reason: 静止画の入力と制限を定義}
   - {from: specified, to: tested, version: metafile-1, reason: 単体・ブラウザ検証を実施}
 - id: CT-67
+  scope: pptx
+  category: charts
+  tags: [drawing]
+  priority: P2
+  release_blocker: false
   title: 3D棒の奥行き軸
   target_version: charts-2
   status: tested
@@ -1825,6 +2160,11 @@ cases:
   - {from: identified, to: specified, version: charts-2, reason: 再保存資料で再現}
   - {from: specified, to: tested, version: charts-2, reason: 実装試験と資料比較}
 - id: CT-68
+  scope: pptx
+  category: charts
+  tags: [drawing]
+  priority: P2
+  release_blocker: false
   title: 奥行き系列と分離円
   target_version: charts-2
   status: tested
@@ -1842,6 +2182,11 @@ cases:
   - {from: identified, to: specified, version: charts-2, reason: 再保存資料で再現}
   - {from: specified, to: tested, version: charts-2, reason: 実装試験と資料比較}
 - id: CT-69
+  scope: pptx
+  category: charts
+  tags: []
+  priority: P2
+  release_blocker: false
   title: 埋め込み地図と累積線
   target_version: charts-2
   status: tested
@@ -1859,6 +2204,11 @@ cases:
   - {from: identified, to: specified, version: charts-2, reason: 再保存資料で再現}
   - {from: specified, to: tested, version: charts-2, reason: 実装試験と資料比較}
 - id: CT-70
+  scope: pptx
+  category: drawing
+  tags: []
+  priority: P2
+  release_blocker: false
   title: 図形のグラデーションが単色化・透明化
   target_version: gradients-1
   status: tested
@@ -1876,6 +2226,11 @@ cases:
   - {from: identified, to: specified, version: gradients-1, reason: 合成資料と許可条件を定義}
   - {from: specified, to: tested, version: gradients-1, reason: 単体検査とChromium表示を確認}
 - id: CT-71
+  scope: pptx
+  category: drawing
+  tags: []
+  priority: P2
+  release_blocker: false
   title: 背景のグラデーションが消失
   target_version: gradients-1
   status: tested
@@ -1893,6 +2248,11 @@ cases:
   - {from: identified, to: specified, version: gradients-1, reason: 合成資料と許可条件を定義}
   - {from: specified, to: tested, version: gradients-1, reason: 単体検査とChromium表示を確認}
 - id: CT-72
+  scope: pptx
+  category: drawing
+  tags: []
+  priority: P2
+  release_blocker: false
   title: 内部グラデーション参照が検証で拒否される
   target_version: gradients-1
   status: tested
@@ -1910,6 +2270,11 @@ cases:
   - {from: identified, to: specified, version: gradients-1, reason: 合成資料と許可条件を定義}
   - {from: specified, to: tested, version: gradients-1, reason: 単体検査とChromium表示を確認}
 - id: CT-73
+  scope: pptx
+  category: drawing
+  tags: []
+  priority: P2
+  release_blocker: false
   title: 放射状の円が縦横比で伸びる
   target_version: fidelity-1
   status: tested
@@ -1927,6 +2292,11 @@ cases:
   - {from: identified, to: specified, version: fidelity-1, reason: 比較資料で再現し試行基準を定義}
   - {from: specified, to: tested, version: fidelity-1, reason: 実装試験と添付資料の照合}
 - id: CT-74
+  scope: pptx
+  category: drawing
+  tags: []
+  priority: P2
+  release_blocker: false
   title: 透明な終点に向かう中間色が明るい
   target_version: layout-1
   status: tested
@@ -1946,6 +2316,11 @@ cases:
   - {from: tested, to: specified, version: layout-1, reason: 同じ透過近似で帯を除く差が20.73となり再開。旧証跡は evidence/compat/fidelity.md}
   - {from: specified, to: tested, version: layout-1, reason: CT-112の端点色の修正後は1.06で基準内}
 - id: CT-75
+  scope: pptx
+  category: drawing
+  tags: [theme]
+  priority: P2
+  release_blocker: false
   title: 空の単色指定にテーマ色が入る
   target_version: fidelity-1
   status: tested
@@ -1963,6 +2338,11 @@ cases:
   - {from: identified, to: specified, version: fidelity-1, reason: 比較資料で再現し試行基準を定義}
   - {from: specified, to: tested, version: fidelity-1, reason: 実装試験と添付資料の照合}
 - id: CT-76
+  scope: pptx
+  category: drawing
+  tags: []
+  priority: P2
+  release_blocker: false
   title: 単色の透過指定が失われる
   target_version: fidelity-1
   status: tested
@@ -1980,6 +2360,11 @@ cases:
   - {from: identified, to: specified, version: fidelity-1, reason: 比較資料で再現し試行基準を定義}
   - {from: specified, to: tested, version: fidelity-1, reason: 実装試験と添付資料の照合}
 - id: CT-77
+  scope: pptx
+  category: drawing
+  tags: []
+  priority: P2
+  release_blocker: false
   title: 模様の代わりに同じグラデーションが描かれる
   target_version: fidelity-1
   status: tested
@@ -1997,6 +2382,11 @@ cases:
   - {from: identified, to: specified, version: fidelity-1, reason: 比較資料で再現し試行基準を定義}
   - {from: specified, to: tested, version: fidelity-1, reason: 実装試験と添付資料の照合}
 - id: CT-78
+  scope: pptx
+  category: drawing
+  tags: []
+  priority: P2
+  release_blocker: false
   title: 背景の2色の中間色が異なる
   target_version: fidelity-1
   status: tested
@@ -2014,6 +2404,11 @@ cases:
   - {from: identified, to: specified, version: fidelity-1, reason: 比較資料で再現し試行基準を定義}
   - {from: specified, to: tested, version: fidelity-1, reason: 実装試験と添付資料の照合}
 - id: CT-79
+  scope: pptx
+  category: charts
+  tags: []
+  priority: P2
+  release_blocker: false
   title: 近似線・式・決定係数が消える
   target_version: fidelity-1
   status: tested
@@ -2031,6 +2426,11 @@ cases:
   - {from: identified, to: specified, version: fidelity-1, reason: 比較資料で再現し試行基準を定義}
   - {from: specified, to: tested, version: fidelity-1, reason: 実装試験と添付資料の照合}
 - id: CT-80
+  scope: pptx
+  category: charts
+  tags: []
+  priority: P2
+  release_blocker: false
   title: 棒グラフから誤差棒が消える
   target_version: fidelity-1
   status: tested
@@ -2048,6 +2448,11 @@ cases:
   - {from: identified, to: specified, version: fidelity-1, reason: 比較資料で再現し試行基準を定義}
   - {from: specified, to: tested, version: fidelity-1, reason: 実装試験と添付資料の照合}
 - id: CT-81
+  scope: pptx
+  category: drawing
+  tags: [theme]
+  priority: P2
+  release_blocker: false
   title: テーマの線色を持つコネクタの経路が消える
   target_version: fidelity-1
   status: tested
@@ -2065,6 +2470,11 @@ cases:
   - {from: identified, to: specified, version: fidelity-1, reason: 比較資料で再現し試行基準を定義}
   - {from: specified, to: tested, version: fidelity-1, reason: 実装試験と添付資料の照合}
 - id: CT-82
+  scope: pptx
+  category: drawing
+  tags: [theme]
+  priority: P2
+  release_blocker: false
   title: 図の色のないfontRefでページ全体が失敗する
   target_version: fidelity-1
   status: tested
@@ -2082,6 +2492,11 @@ cases:
   - {from: identified, to: specified, version: fidelity-1, reason: 比較資料で再現し試行基準を定義}
   - {from: specified, to: tested, version: fidelity-1, reason: 実装試験と添付資料の照合}
 - id: CT-83
+  scope: pptx
+  category: drawing
+  tags: []
+  priority: P2
+  release_blocker: false
   title: 固定パスの円形矢印が全周になりドーナツの穴も縮む
   target_version: presets-1
   status: tested
@@ -2099,6 +2514,11 @@ cases:
   - {from: identified, to: specified, version: presets-1, reason: 比較資料で再現し試行基準を定義}
   - {from: specified, to: tested, version: presets-1, reason: 実装試験と添付資料の照合}
 - id: CT-84
+  scope: pptx
+  category: drawing
+  tags: []
+  priority: P2
+  release_blocker: false
   title: 立方体や円柱の面に白い抜けができる
   target_version: presets-1
   status: tested
@@ -2116,6 +2536,11 @@ cases:
   - {from: identified, to: specified, version: presets-1, reason: 比較資料で再現し試行基準を定義}
   - {from: specified, to: tested, version: presets-1, reason: 実装試験と添付資料の照合}
 - id: CT-85
+  scope: pptx
+  category: typography
+  tags: []
+  priority: P2
+  release_blocker: false
   title: 三角形の文字が左に寄る
   target_version: presets-1
   status: tested
@@ -2133,6 +2558,11 @@ cases:
   - {from: identified, to: specified, version: presets-1, reason: 比較資料で再現し試行基準を定義}
   - {from: specified, to: tested, version: presets-1, reason: 実装試験と添付資料の照合}
 - id: CT-86
+  scope: pptx
+  category: drawing
+  tags: []
+  priority: P2
+  release_blocker: false
   title: 外側の影で水平線が消える
   target_version: presets-1
   status: tested
@@ -2150,6 +2580,11 @@ cases:
   - {from: identified, to: specified, version: presets-1, reason: 比較資料で再現し試行基準を定義}
   - {from: specified, to: tested, version: presets-1, reason: 実装試験と添付資料の照合}
 - id: CT-87
+  scope: pptx
+  category: charts
+  tags: []
+  priority: P2
+  release_blocker: false
   title: 自動目盛りでゼロや負値の位置が分かりにくい
   target_version: charts-1
   status: tested
@@ -2167,6 +2602,11 @@ cases:
   - {from: identified, to: specified, version: charts-1, reason: 比較資料で再現し試行基準を定義}
   - {from: specified, to: tested, version: charts-1, reason: 実装試験と添付資料の照合}
 - id: CT-88
+  scope: pptx
+  category: charts
+  tags: []
+  priority: P2
+  release_blocker: false
   title: テーマの系列色と積み上げ面の両端が異なる
   target_version: charts-1
   status: tested
@@ -2184,6 +2624,11 @@ cases:
   - {from: identified, to: specified, version: charts-1, reason: 比較資料で再現し試行基準を定義}
   - {from: specified, to: tested, version: charts-1, reason: 実装試験と添付資料の照合}
 - id: CT-89
+  scope: pptx
+  category: charts
+  tags: []
+  priority: P2
+  release_blocker: false
   title: 階層グラフの帯分割で面積比と系列色が変わる
   target_version: charts-1
   status: tested
@@ -2201,6 +2646,11 @@ cases:
   - {from: identified, to: specified, version: charts-1, reason: 比較資料で再現し試行基準を定義}
   - {from: specified, to: tested, version: charts-1, reason: 実装試験と添付資料の照合}
 - id: CT-90
+  scope: pptx
+  category: typography
+  tags: []
+  priority: P2
+  release_blocker: false
   title: 段組みの改行がずれ後続段落が左段に戻る
   target_version: charts-1
   status: tested
@@ -2218,6 +2668,11 @@ cases:
   - {from: identified, to: specified, version: charts-1, reason: 比較資料で再現し試行基準を定義}
   - {from: specified, to: tested, version: charts-1, reason: 実装試験と添付資料の照合}
 - id: CT-91
+  scope: pptx
+  category: charts
+  tags: [drawing]
+  priority: P2
+  release_blocker: false
   title: 奥行き方向の縦棒で手前と奥の正面が平行になる
   target_version: projection-1
   status: tested
@@ -2235,6 +2690,11 @@ cases:
   - {from: identified, to: specified, version: projection-1, reason: 比較資料で再現し試行基準を定義}
   - {from: specified, to: tested, version: projection-1, reason: 実装試験と添付資料の照合}
 - id: CT-92
+  scope: pptx
+  category: charts
+  tags: []
+  priority: P2
+  release_blocker: false
   title: サーフェスの色境界が格子に固定される
   target_version: projection-1
   status: tested
@@ -2252,6 +2712,11 @@ cases:
   - {from: identified, to: specified, version: projection-1, reason: 比較資料で再現し試行基準を定義}
   - {from: specified, to: tested, version: projection-1, reason: 実装試験と添付資料の照合}
 - id: CT-93
+  scope: pptx
+  category: charts
+  tags: [drawing]
+  priority: P2
+  release_blocker: false
   title: 分割円の奥行きと凡例が表示指定と異なる
   target_version: projection-1
   status: tested
@@ -2269,6 +2734,11 @@ cases:
   - {from: identified, to: specified, version: projection-1, reason: 比較資料で再現し試行基準を定義}
   - {from: specified, to: tested, version: projection-1, reason: 実装試験と添付資料の照合}
 - id: CT-94
+  scope: pptx
+  category: drawing
+  tags: []
+  priority: P2
+  release_blocker: false
   title: 1枚目の角丸吹き出し
   target_version: point-styles-1
   status: tested
@@ -2286,6 +2756,11 @@ cases:
   - {from: identified, to: specified, version: point-styles-1, reason: 9de7994で再現し表示条件を定義}
   - {from: specified, to: tested, version: point-styles-1, reason: 単体・合成資料と原本の照合}
 - id: CT-95
+  scope: pptx
+  category: charts
+  tags: []
+  priority: P2
+  release_blocker: false
   title: 4枚目の横棒グラフの項目逆順
   target_version: point-styles-1
   status: tested
@@ -2303,6 +2778,11 @@ cases:
   - {from: identified, to: specified, version: point-styles-1, reason: 9de7994で再現し表示条件を定義}
   - {from: specified, to: tested, version: point-styles-1, reason: 単体・合成資料と原本の照合}
 - id: CT-96
+  scope: pptx
+  category: charts
+  tags: []
+  priority: P2
+  release_blocker: false
   title: 4枚目の横棒グラフの明示的下限
   target_version: point-styles-1
   status: tested
@@ -2320,6 +2800,11 @@ cases:
   - {from: identified, to: specified, version: point-styles-1, reason: 9de7994で再現し表示条件を定義}
   - {from: specified, to: tested, version: point-styles-1, reason: 単体・合成資料と原本の照合}
 - id: CT-97
+  scope: pptx
+  category: drawing
+  tags: []
+  priority: P2
+  release_blocker: false
   title: 5枚目の下向き矢印
   target_version: point-styles-1
   status: tested
@@ -2337,6 +2822,11 @@ cases:
   - {from: identified, to: specified, version: point-styles-1, reason: 9de7994で再現し表示条件を定義}
   - {from: specified, to: tested, version: point-styles-1, reason: 単体・合成資料と原本の照合}
 - id: CT-98
+  scope: pptx
+  category: charts
+  tags: []
+  priority: P2
+  release_blocker: false
   title: 6枚目の折れ線の個別データラベル
   target_version: point-styles-1
   status: tested
@@ -2354,6 +2844,11 @@ cases:
   - {from: identified, to: specified, version: point-styles-1, reason: 9de7994で再現し表示条件を定義}
   - {from: specified, to: tested, version: point-styles-1, reason: 単体・合成資料と原本の照合}
 - id: CT-99
+  scope: pptx
+  category: charts
+  tags: []
+  priority: P2
+  release_blocker: false
   title: 3枚目の縦棒の個別配色
   target_version: point-styles-1
   status: tested
@@ -2371,6 +2866,11 @@ cases:
   - {from: identified, to: specified, version: point-styles-1, reason: 9de7994で再現し表示条件を定義}
   - {from: specified, to: tested, version: point-styles-1, reason: 単体・合成資料と原本の照合}
 - id: CT-100
+  scope: pptx
+  category: charts
+  tags: []
+  priority: P2
+  release_blocker: false
   title: 3枚目の値ラベルの桁区切り
   target_version: point-styles-1
   status: tested
@@ -2388,6 +2888,11 @@ cases:
   - {from: identified, to: specified, version: point-styles-1, reason: 9de7994で再現し表示条件を定義}
   - {from: specified, to: tested, version: point-styles-1, reason: 単体・合成資料と原本の照合}
 - id: CT-101
+  scope: pptx
+  category: charts
+  tags: []
+  priority: P2
+  release_blocker: false
   title: 3枚目の縦棒の軸と凡例
   target_version: point-styles-1
   status: tested
@@ -2405,6 +2910,11 @@ cases:
   - {from: identified, to: specified, version: point-styles-1, reason: 9de7994で再現し表示条件を定義}
   - {from: specified, to: tested, version: point-styles-1, reason: 単体・合成資料と原本の照合}
 - id: CT-102
+  scope: shared
+  category: performance
+  tags: []
+  priority: P2
+  release_blocker: false
   title: 撮影のみでは描画の変化を自動検知できない
   target_version: visual-1
   status: tested
@@ -2422,6 +2932,11 @@ cases:
   - {from: identified, to: specified, version: visual-1, reason: 合成資料を用いて基準PNGと比較する}
   - {from: specified, to: tested, version: visual-1, reason: 同一画像と差分入りの両方で判定を確認}
 - id: CT-103
+  scope: shared
+  category: performance
+  tags: []
+  priority: P1
+  release_blocker: false
   title: ブラウザ試験の操作欄の描画差で誤検出
   target_version: visual-2
   status: specified
@@ -2441,6 +2956,11 @@ cases:
   - {from: specified, to: specified, version: visual-2, reason: run 50059244718の8枚で再発。撮影時にタイルを再描画し2フレーム待機する。全画素基準は維持}
   - {from: specified, to: specified, version: visual-2, reason: run 50060170006 でロゴ等にも差が増えたため撮影設定の変更を撤回。基準と比較条件は維持}
 - id: CT-104
+  scope: shared
+  category: performance
+  tags: []
+  priority: P2
+  release_blocker: false
   title: 性能劣化の頻度を各回の閾値超過で判定すると継続した遅延を見落とす
   target_version: perf-1
   status: tested
@@ -2458,6 +2978,11 @@ cases:
   - {from: identified, to: specified, version: perf-1, reason: 判定閾値を各対に同時適用すると3D縦棒が18対のみとなり見落とした}
   - {from: specified, to: tested, version: perf-1, reason: 通常版2組と遅延版でWASM判定を検証。閾値は試行値}
 - id: CT-105
+  scope: shared
+  category: performance
+  tags: []
+  priority: P2
+  release_blocker: false
   title: Workerと画面で別の時計を引き算した値が負になり集計に失敗する
   target_version: perf-2
   status: tested
@@ -2475,6 +3000,11 @@ cases:
   - {from: identified, to: specified, version: perf-2, reason: run 50058411100 で再現。計測は一時コピー内の同一時計に統一}
   - {from: specified, to: tested, version: perf-2, reason: run 50059244718 の性能ジョブで全264件の往復時間と集計結果を検証}
 - id: CT-106
+  scope: shared
+  category: scheduling
+  tags: [performance, deployment]
+  priority: P2
+  release_blocker: false
   title: ページ切替後に旧計測の完了が新しい値や操作状態に反映されるおそれ
   target_version: demo-memory-1
   status: tested
@@ -2492,6 +3022,11 @@ cases:
   - {from: identified, to: specified, version: demo-memory-1, reason: 非同期計測の遅延を想定し表示要求の世代で無効化}
   - {from: specified, to: tested, version: demo-memory-1, reason: CI 50208724496 で遅延応答と実際の Chromium 計測を確認。実機は未確認}
 - id: CT-107
+  scope: shared
+  category: deployment
+  tags: [interaction]
+  priority: P2
+  release_blocker: false
   title: 分離を要求するHTMLとCOEPのない旧Worker応答が混在して起動に失敗する
   target_version: demo-cache-1
   status: tested
@@ -2509,6 +3044,11 @@ cases:
   - {from: identified, to: specified, version: demo-cache-1, reason: 独自ドメインとPagesの応答比較とWorkerのCOEP単独除去で再現}
   - {from: specified, to: tested, version: demo-cache-1, reason: CI 50229834515 のデモ試験で旧Workerの失敗と版付きWorkerの表示・メモリ計測を確認}
 - id: CT-108
+  scope: pptx
+  category: drawing
+  tags: []
+  priority: P2
+  release_blocker: false
   title: 材質で押し出し方向が変わり側面色も失う
   target_version: shape-depth-1
   status: tested
@@ -2526,6 +3066,11 @@ cases:
   - {from: identified, to: specified, version: shape-depth-1, reason: 材質とカメラを同じ識別子に格納し側面に固定色を使用}
   - {from: specified, to: tested, version: shape-depth-1, reason: Rustと合成資料によるChromium試験に合格。PowerPoint実機との比較は未実施}
 - id: CT-109
+  scope: pptx
+  category: drawing
+  tags: []
+  priority: P2
+  release_blocker: false
   title: 等角投影の段差と正面投影の余分な側面
   target_version: shape-depth-1
   status: tested
@@ -2543,6 +3088,11 @@ cases:
   - {from: identified, to: specified, version: shape-depth-1, reason: 合成図形の離れた複製と正面の不要な押し出しを確認}
   - {from: specified, to: tested, version: shape-depth-1, reason: Rustと合成資料によるChromium試験に合格。PowerPoint実機との比較は未実施}
 - id: CT-110
+  scope: pptx
+  category: drawing
+  tags: []
+  priority: P2
+  release_blocker: false
   title: 正面直交カメラの明示回転を無視
   target_version: shape-depth-1
   status: tested
@@ -2560,6 +3110,11 @@ cases:
   - {from: identified, to: specified, version: shape-depth-1, reason: 回転を変えた8個の矩形が同じ方向で表示される}
   - {from: specified, to: tested, version: shape-depth-1, reason: Rustと合成資料によるChromium試験に合格。PowerPoint実機との比較は未実施}
 - id: CT-111
+  scope: pptx
+  category: typography
+  tags: []
+  priority: P2
+  release_blocker: false
   title: 段落の配置と箇条書き
   target_version: layout-1
   status: tested
@@ -2577,6 +3132,11 @@ cases:
   - {from: identified, to: specified, version: layout-1, reason: 共有資料とPowerPoint出力の照合から合成資料の試験条件を設定}
   - {from: specified, to: tested, version: layout-1, reason: RustとChromiumの試験に合格}
 - id: CT-112
+  scope: pptx
+  category: drawing
+  tags: []
+  priority: P2
+  release_blocker: false
   title: 透過端点の色と不透明度の二重減衰
   target_version: layout-1
   status: tested
@@ -2594,6 +3154,11 @@ cases:
   - {from: identified, to: specified, version: layout-1, reason: 共有資料とPowerPoint出力の照合から合成資料の試験条件を設定}
   - {from: specified, to: tested, version: layout-1, reason: RustとChromiumの試験に合格}
 - id: CT-113
+  scope: pptx
+  category: interaction
+  tags: []
+  priority: P2
+  release_blocker: false
   title: リンク書式と資料内の移動
   target_version: layout-1
   status: tested
@@ -2611,6 +3176,11 @@ cases:
   - {from: identified, to: specified, version: layout-1, reason: 共有資料とPowerPoint出力の照合から合成資料の試験条件を設定}
   - {from: specified, to: tested, version: layout-1, reason: RustとChromiumの試験に合格}
 - id: CT-114
+  scope: pptx
+  category: typography
+  tags: []
+  priority: P2
+  release_blocker: false
   title: 書式をまたぐ英数字の折り返し
   target_version: text-flow-1
   status: tested
@@ -2628,6 +3198,11 @@ cases:
   - {from: identified, to: specified, version: text-flow-1, reason: 合成資料の試験条件を設定}
   - {from: specified, to: tested, version: text-flow-1, reason: 単体とChromiumの試験に合格}
 - id: CT-115
+  scope: pptx
+  category: typography
+  tags: []
+  priority: P2
+  release_blocker: false
   title: 縦書きでの段落と行頭記号の位置
   target_version: text-flow-1
   status: tested
@@ -2645,6 +3220,11 @@ cases:
   - {from: identified, to: specified, version: text-flow-1, reason: 合成資料の試験条件を設定}
   - {from: specified, to: tested, version: text-flow-1, reason: 単体とChromiumの試験に合格}
 - id: CT-116
+  scope: pptx
+  category: typography
+  tags: [media]
+  priority: P2
+  release_blocker: false
   title: 画像の行頭記号の欠落
   target_version: text-flow-1
   status: tested
@@ -2662,6 +3242,11 @@ cases:
   - {from: identified, to: specified, version: text-flow-1, reason: 合成資料の試験条件を設定}
   - {from: specified, to: tested, version: text-flow-1, reason: 単体とChromiumの試験に合格}
 - id: CT-117
+  scope: pptx
+  category: typography
+  tags: []
+  priority: P2
+  release_blocker: false
   title: 和欧混在文の末尾の単語が次行に送られる
   target_version: text-flow-2
   status: tested
@@ -2679,6 +3264,11 @@ cases:
   - {from: identified, to: specified, version: text-flow-2, reason: 合成資料の試験条件を設定}
   - {from: specified, to: tested, version: text-flow-2, reason: 単体とChromiumの試験に合格}
 - id: CT-118
+  scope: pptx
+  category: typography
+  tags: [media, theme, tables]
+  priority: P2
+  release_blocker: false
   title: 表セルと継承元の画像行頭記号の欠落
   target_version: text-flow-2
   status: tested
@@ -2696,6 +3286,11 @@ cases:
   - {from: identified, to: specified, version: text-flow-2, reason: 合成資料の試験条件を設定}
   - {from: specified, to: tested, version: text-flow-2, reason: 単体とChromiumの試験に合格}
 - id: CT-119
+  scope: pptx
+  category: theme
+  tags: [media, drawing]
+  priority: P2
+  release_blocker: false
   title: テーマの画像背景が白地になる
   target_version: template-1
   status: tested
@@ -2713,6 +3308,11 @@ cases:
   - {from: identified, to: specified, version: template-1, reason: 合成資料の試験条件を設定}
   - {from: specified, to: tested, version: template-1, reason: 単体とChromiumの試験に合格}
 - id: CT-120
+  scope: pptx
+  category: theme
+  tags: [typography]
+  priority: P2
+  release_blocker: false
   title: 暗いテーマで文字色が反転しない
   target_version: template-1
   status: tested
@@ -2730,6 +3330,11 @@ cases:
   - {from: identified, to: specified, version: template-1, reason: 合成資料の試験条件を設定}
   - {from: specified, to: tested, version: template-1, reason: 単体とChromiumの試験に合格}
 - id: CT-121
+  scope: pptx
+  category: theme
+  tags: [typography]
+  priority: P2
+  release_blocker: false
   title: タイトルの縦位置が継承されない
   target_version: template-1
   status: tested
@@ -2747,6 +3352,11 @@ cases:
   - {from: identified, to: specified, version: template-1, reason: 合成資料の試験条件を設定}
   - {from: specified, to: tested, version: template-1, reason: 単体とChromiumの試験に合格}
 - id: CT-122
+  scope: pptx
+  category: typography
+  tags: []
+  priority: P2
+  release_blocker: false
   title: 高さの足りない2段組みの本文が右段に偏る
   target_version: details-1
   status: tested
@@ -2764,6 +3374,11 @@ cases:
   - {from: identified, to: specified, version: details-1, reason: 合成資料の試験条件を設定}
   - {from: specified, to: tested, version: details-1, reason: 単体とChromiumの試験に合格}
 - id: CT-123
+  scope: pptx
+  category: drawing
+  tags: []
+  priority: P2
+  release_blocker: false
   title: 図形に指定した破線が実線になる
   target_version: details-1
   status: tested
@@ -2781,6 +3396,11 @@ cases:
   - {from: identified, to: specified, version: details-1, reason: 合成資料の試験条件を設定}
   - {from: specified, to: tested, version: details-1, reason: 単体とChromiumの試験に合格}
 - id: CT-124
+  scope: pptx
+  category: typography
+  tags: []
+  priority: P2
+  release_blocker: false
   title: 自動改行で縮小図形のラベルが下にずれる
   target_version: details-1
   status: tested
@@ -2798,6 +3418,11 @@ cases:
   - {from: identified, to: specified, version: details-1, reason: 合成資料の試験条件を設定}
   - {from: specified, to: tested, version: details-1, reason: 単体とChromiumの試験に合格}
 - id: CT-125
+  scope: pptx
+  category: drawing
+  tags: []
+  priority: P2
+  release_blocker: false
   title: 枠線の透明度が無視される
   target_version: details-1
   status: tested
@@ -2815,6 +3440,11 @@ cases:
   - {from: identified, to: specified, version: details-1, reason: 合成資料の試験条件を設定}
   - {from: specified, to: tested, version: details-1, reason: 単体とChromiumの試験に合格}
 - id: CT-126
+  scope: pptx
+  category: typography
+  tags: []
+  priority: P2
+  release_blocker: false
   title: 縦書きで段数を指定しても1段になる
   target_version: details-1
   status: tested
@@ -2832,6 +3462,11 @@ cases:
   - {from: identified, to: specified, version: details-1, reason: 合成資料の試験条件を設定}
   - {from: specified, to: tested, version: details-1, reason: 単体とChromiumの試験に合格}
 - id: CT-127
+  scope: pptx
+  category: typography
+  tags: []
+  priority: P2
+  release_blocker: false
   title: 積み重ね文字の開始位置と折り返し
   target_version: vertical-1
   status: tested
@@ -2849,6 +3484,11 @@ cases:
   - {from: identified, to: specified, version: vertical-1, reason: 合成資料の試験条件を設定}
   - {from: specified, to: tested, version: vertical-1, reason: 単体とChromiumの試験に合格}
 - id: CT-128
+  scope: pptx
+  category: typography
+  tags: []
+  priority: P2
+  release_blocker: false
   title: 縦書きの句読点と段の切り替わり
   target_version: vertical-1
   status: tested
@@ -2866,6 +3506,11 @@ cases:
   - {from: identified, to: specified, version: vertical-1, reason: 合成資料の試験条件を設定}
   - {from: specified, to: tested, version: vertical-1, reason: 単体とChromiumの試験に合格}
 - id: CT-129
+  scope: pptx
+  category: interaction
+  tags: []
+  priority: P2
+  release_blocker: false
   title: 未対応要素で全体が失敗
   target_version: challenge-1
   status: tested
@@ -2883,6 +3528,11 @@ cases:
   - {from: identified, to: specified, version: challenge-1, reason: 合成資料と個別の判定条件を設定}
   - {from: specified, to: tested, version: challenge-1, reason: Rust単体とChromiumで動作を確認}
 - id: CT-130
+  scope: pptx
+  category: drawing
+  tags: []
+  priority: P2
+  release_blocker: false
   title: 標準図形の定義不足
   target_version: challenge-1
   status: tested
@@ -2900,6 +3550,11 @@ cases:
   - {from: identified, to: specified, version: challenge-1, reason: 合成資料と個別の判定条件を設定}
   - {from: specified, to: tested, version: challenge-1, reason: Rust単体とChromiumで動作を確認}
 - id: CT-131
+  scope: pptx
+  category: drawing
+  tags: []
+  priority: P2
+  release_blocker: false
   title: 自由曲線の360度の円弧
   target_version: challenge-1
   status: tested
@@ -2917,6 +3572,11 @@ cases:
   - {from: identified, to: specified, version: challenge-1, reason: 合成資料と個別の判定条件を設定}
   - {from: specified, to: tested, version: challenge-1, reason: Rust単体とChromiumで動作を確認}
 - id: CT-132
+  scope: pptx
+  category: charts
+  tags: []
+  priority: P2
+  release_blocker: false
   title: 100%積み上げ面グラフ
   target_version: challenge-1
   status: tested
@@ -2934,6 +3594,11 @@ cases:
   - {from: identified, to: specified, version: challenge-1, reason: 合成資料と個別の判定条件を設定}
   - {from: specified, to: tested, version: challenge-1, reason: Rust単体とChromiumで動作を確認}
 - id: CT-133
+  scope: pptx
+  category: interaction
+  tags: []
+  priority: P2
+  release_blocker: false
   title: 省略箇所の診断と表示遷移
   target_version: challenge-1
   status: tested
@@ -2951,6 +3616,11 @@ cases:
   - {from: identified, to: specified, version: challenge-1, reason: 合成資料と個別の判定条件を設定}
   - {from: specified, to: tested, version: challenge-1, reason: Rust単体とChromiumで動作を確認}
 - id: CT-134
+  scope: pptx
+  category: drawing
+  tags: []
+  priority: P2
+  release_blocker: false
   title: 自由曲線のパス別の明暗
   target_version: challenge-1
   status: tested
@@ -2968,6 +3638,11 @@ cases:
   - {from: identified, to: specified, version: challenge-1, reason: 合成資料と個別の判定条件を設定}
   - {from: specified, to: tested, version: challenge-1, reason: Rust単体とChromiumで動作を確認}
 - id: CT-135
+  scope: pptx
+  category: charts
+  tags: [typography]
+  priority: P2
+  release_blocker: false
   title: グラフの文字と凡例
   target_version: challenge-1
   status: tested
@@ -2985,6 +3660,11 @@ cases:
   - {from: identified, to: specified, version: challenge-1, reason: 合成資料と個別の判定条件を設定}
   - {from: specified, to: tested, version: challenge-1, reason: Rust単体とChromiumで動作を確認}
 - id: CT-136
+  scope: pptx
+  category: charts
+  tags: []
+  priority: P2
+  release_blocker: false
   title: 塗りつぶしレーダー
   target_version: challenge-1
   status: tested
@@ -3002,6 +3682,11 @@ cases:
   - {from: identified, to: specified, version: challenge-1, reason: 合成資料と個別の判定条件を設定}
   - {from: specified, to: tested, version: challenge-1, reason: Rust単体とChromiumで動作を確認}
 - id: CT-137
+  scope: pptx
+  category: interaction
+  tags: []
+  priority: P2
+  release_blocker: false
   title: 表示品質の理由が分からない
   target_version: quality-1
   status: tested
@@ -3019,6 +3704,11 @@ cases:
   - {from: identified, to: specified, version: quality-1, reason: 合成資料と個別の判定条件を設定}
   - {from: specified, to: tested, version: quality-1, reason: Rust単体とChromiumで動作を確認}
 - id: CT-138
+  scope: pptx
+  category: typography
+  tags: []
+  priority: P2
+  release_blocker: false
   title: 段組みの配置とタブ位置がずれる
   target_version: quality-1
   status: tested
@@ -3036,6 +3726,11 @@ cases:
   - {from: identified, to: specified, version: quality-1, reason: 合成資料と個別の判定条件を設定}
   - {from: specified, to: tested, version: quality-1, reason: Rust単体とChromiumで動作を確認}
 - id: CT-139
+  scope: pptx
+  category: drawing
+  tags: [typography]
+  priority: P2
+  release_blocker: false
   title: 複数の効果が競合し文字変形と立体感が失われる
   target_version: quality-1
   status: tested
@@ -3053,6 +3748,11 @@ cases:
   - {from: identified, to: specified, version: quality-1, reason: 合成資料と個別の判定条件を設定}
   - {from: specified, to: tested, version: quality-1, reason: Rust単体とChromiumで動作を確認}
 - id: CT-140
+  scope: pptx
+  category: media
+  tags: [drawing]
+  priority: P2
+  release_blocker: false
   title: 画像の切り抜きと模様が失われる
   target_version: quality-1
   status: tested
@@ -3070,6 +3770,11 @@ cases:
   - {from: identified, to: specified, version: quality-1, reason: 合成資料と個別の判定条件を設定}
   - {from: specified, to: tested, version: quality-1, reason: Rust単体とChromiumで動作を確認}
 - id: CT-141
+  scope: pptx
+  category: drawing
+  tags: []
+  priority: P2
+  release_blocker: false
   title: 複合線と破線の周期が異なる
   target_version: quality-1
   status: tested
@@ -3087,6 +3792,11 @@ cases:
   - {from: identified, to: specified, version: quality-1, reason: 合成資料と個別の判定条件を設定}
   - {from: specified, to: tested, version: quality-1, reason: Rust単体とChromiumで動作を確認}
 - id: CT-142
+  scope: pptx
+  category: charts
+  tags: [drawing]
+  priority: P2
+  release_blocker: false
   title: 円グラフの側面とプロット領域がずれる
   target_version: quality-1
   status: tested
@@ -3104,6 +3814,11 @@ cases:
   - {from: identified, to: specified, version: quality-1, reason: 合成資料と個別の判定条件を設定}
   - {from: specified, to: tested, version: quality-1, reason: Rust単体とChromiumで動作を確認}
 - id: CT-143
+  scope: pptx
+  category: drawing
+  tags: []
+  priority: P2
+  release_blocker: false
   title: グループ内で文字や図形の向きが崩れる
   target_version: quality-1
   status: tested
@@ -3121,6 +3836,11 @@ cases:
   - {from: identified, to: specified, version: quality-1, reason: 合成資料と個別の判定条件を設定}
   - {from: specified, to: tested, version: quality-1, reason: Rust単体とChromiumで動作を確認}
 - id: CT-144
+  scope: pptx
+  category: tables
+  tags: [typography, theme]
+  priority: P2
+  release_blocker: false
   title: 表の本文に見出しと同じ色が付く
   target_version: quality-1
   status: tested
@@ -3138,6 +3858,11 @@ cases:
   - {from: identified, to: specified, version: quality-1, reason: 合成資料と個別の判定条件を設定}
   - {from: specified, to: tested, version: quality-1, reason: Rust単体とChromiumで動作を確認}
 - id: CT-145
+  scope: pptx
+  category: typography
+  tags: []
+  priority: P2
+  release_blocker: false
   title: 日本語ラベルの末尾一文字が孤立する
   target_version: queue-1
   status: tested
@@ -3155,6 +3880,11 @@ cases:
   - {from: identified, to: specified, version: queue-1, reason: 判定条件を合成資料で具体化}
   - {from: specified, to: tested, version: queue-1, reason: 製品単体試験とChromiumによる個別の統合試験を確認}
 - id: CT-146
+  scope: pptx
+  category: interaction
+  tags: [drawing]
+  priority: P2
+  release_blocker: false
   title: 反射側まで内部リンクとして操作されるリスク
   target_version: queue-1
   status: tested
@@ -3172,6 +3902,11 @@ cases:
   - {from: identified, to: specified, version: queue-1, reason: 判定条件を合成資料で具体化}
   - {from: specified, to: tested, version: queue-1, reason: 製品単体試験とChromiumによる個別の統合試験を確認}
 - id: CT-147
+  scope: pptx
+  category: charts
+  tags: [typography]
+  priority: P2
+  release_blocker: false
   title: 幅広の英字を含む側面凡例が目盛りに重なる
   target_version: queue-1
   status: tested
@@ -3189,6 +3924,11 @@ cases:
   - {from: identified, to: specified, version: queue-1, reason: 判定条件を合成資料で具体化}
   - {from: specified, to: tested, version: queue-1, reason: 製品単体試験とChromiumによる個別の統合試験を確認}
 - id: CT-148
+  scope: pptx
+  category: visibility
+  tags: [theme]
+  priority: P2
+  release_blocker: false
   title: 非表示のグループや継承装飾が描画される
   target_version: office-p0
   status: tested
@@ -3206,6 +3946,11 @@ cases:
   - {from: identified, to: specified, version: office-p0, reason: グループ再帰と継承元の描画前に判定}
   - {from: specified, to: tested, version: office-p0, reason: Rustと合成3枚のChromium試験で確認}
 - id: CT-149
+  scope: shared
+  category: performance
+  tags: []
+  priority: P2
+  release_blocker: false
   title: 性能比較の必須ケース欠落と不正な時間を見逃す
   target_version: office-p0
   status: tested
@@ -3223,6 +3968,11 @@ cases:
   - {from: identified, to: specified, version: office-p0, reason: T15の入力要件を判定と対照実験で共有}
   - {from: specified, to: tested, version: office-p0, reason: 異常入力の単体試験とChromiumを含む新旧版比較に合格}
 - id: CT-150
+  scope: pptx
+  category: drawing
+  tags: []
+  priority: P2
+  release_blocker: false
   title: コネクタのテーマ線の欠落と丸い線端の突出
   target_version: office-p1
   status: tested
@@ -3240,6 +3990,11 @@ cases:
   - {from: identified, to: specified, version: office-p1, reason: 線の各属性を直接指定と参照順で解決}
   - {from: specified, to: tested, version: office-p1, reason: Rustと合成資料および共有資料で検査}
 - id: CT-151
+  scope: pptx
+  category: media
+  tags: [performance]
+  priority: P2
+  release_blocker: false
   title: 表示枠の変更時に画像解像度が更新されない
   target_version: office-p1
   status: tested
@@ -3256,3 +4011,357 @@ cases:
   history:
   - {from: identified, to: specified, version: office-p1, reason: 表示枠の寸法をUIから画像計画に渡す}
   - {from: specified, to: tested, version: office-p1, reason: NodeとChromiumで画像寸法と解放を確認}
+- id: CT-152
+  scope: pptx
+  category: performance
+  tags: [media]
+  priority: P2
+  release_blocker: false
+  title: 画像がない場合にも画像用の寸法を取得する
+  target_version: viewport-p0
+  status: tested
+  targets: [PERF-01, RB-05]
+  fixtures: [T05, T15]
+  resolution:
+    policy: implementation_trial
+    criterion: 画像なしで表示とリサイズ時の画像用寸法取得を省き、画像ありの再計画と表示結果を維持する。
+  verification:
+    lean: {required: false, status: not_required, reason: ブラウザの同期レイアウトを観測}
+    unit_test: {required: true, status: passed, version: viewport-p0, command: python tools/verify.py build node, evidence: [tests/budget.test.mjs, evidence/viewport-p0/README.md]}
+    integration_test: {required: true, status: passed, version: viewport-p0, command: python tools/verify.py build resources_browser demo, evidence: [tests/resources_browser.py, evidence/viewport-p0/README.md]}
+    benchmark: {required: true, status: passed, version: viewport-p0, command: python tools/verify.py perf --perf-base target/viewport-p0/dist --perf-browser, evidence: [evidence/viewport-p0/perf.md, evidence/viewport-p0/README.md]}
+  history:
+  - {from: identified, to: specified, version: viewport-p0, reason: 画像計画に必要な場合だけUIの寸法取得を呼び出す}
+  - {from: specified, to: tested, version: viewport-p0, reason: 画像あり・なしの切替と再評価、79枚の画素一致を確認}
+- id: CT-153
+  scope: pptx
+  category: performance
+  tags: []
+  priority: P2
+  release_blocker: false
+  title: 表示枠の同期取得が性能測定の内訳から漏れる
+  target_version: viewport-p0
+  status: tested
+  targets: [PERF-01]
+  fixtures: [T15]
+  resolution:
+    policy: implementation_trial
+    criterion: 取得時間と回数を新旧両版で検証し、省略と未計測を区別して報告する。
+  verification:
+    lean: {required: false, status: not_required, reason: 実測値の収集と検証}
+    unit_test: {required: true, status: passed, version: viewport-p0, command: python tests/test_perf.py, evidence: [tests/test_perf.py, evidence/viewport-p0/README.md]}
+    integration_test: {required: true, status: passed, version: viewport-p0, command: python tools/verify.py perf --perf-base target/viewport-p0/dist --perf-browser, evidence: [tests/perf.py, evidence/viewport-p0/README.md]}
+    benchmark: {required: true, status: passed, version: viewport-p0, command: python tools/verify.py perf --perf-base target/viewport-p0/dist --perf-browser, evidence: [evidence/viewport-p0/perf.md, evidence/viewport-p0/README.md]}
+  history:
+  - {from: identified, to: specified, version: viewport-p0, reason: 性能試験の一時コピーで同期取得を計時する}
+  - {from: specified, to: tested, version: viewport-p0, reason: 新旧の取得回数と時間、欠測や異種対照を検査}
+- id: CT-154
+  scope: pptx
+  category: performance
+  tags: []
+  priority: P2
+  release_blocker: false
+  title: 起動直後と後続周回の遅延やSVG内訳の区別がない
+  target_version: phase-p1
+  status: tested
+  targets: [PERF-01]
+  fixtures: [T15]
+  resolution:
+    policy: implementation_trial
+    criterion: 判定標本と閾値を維持し、全標本を起動・周回別に一度ずつ集計し、SVGの各区間と総時間の整合を検査する。
+  verification:
+    lean: {required: false, status: not_required, reason: ブラウザ実測と診断表示}
+    unit_test: {required: true, status: passed, version: phase-p1, command: python tests/test_perf.py && python tests/test_perf_stages.py, evidence: [tests/test_perf.py, tests/test_perf_stages.py, evidence/phase-p1/README.md]}
+    integration_test: {required: true, status: passed, version: phase-p1, command: python tools/verify.py perf --perf-base target/phase-p1/dist --perf-browser, evidence: [tests/perf.py, tests/perf_validation.py, evidence/phase-p1/viewport-base.md]}
+    benchmark: {required: true, status: passed, version: phase-p1, command: python tools/verify.py perf --perf-base target/viewport-p0/dist --perf-browser, evidence: [evidence/phase-p1/main-base.md, evidence/phase-p1/README.md]}
+  history:
+  - {from: identified, to: specified, version: phase-p1, reason: 周回とSVG内訳を回帰の判定と分ける}
+  - {from: specified, to: tested, version: phase-p1, reason: 新旧標本と人工遅延に対する判定の一致を確認}
+- id: CT-155
+  scope: pptx
+  category: performance
+  tags: []
+  priority: P1
+  release_blocker: false
+  title: 画像なしの描画を一律に待つと初回と後続の文字ページで遅延が生じる
+  target_version: phase-p1
+  status: specified
+  targets: [PERF-01]
+  fixtures: [T15]
+  resolution:
+    policy: implementation_trial
+    criterion: 競合時間だけでなく要求から表示までを確認し、一律待機による遅延を製品に導入しない。
+  verification:
+    lean: {required: false, status: not_required, reason: 実ブラウザの競合観測}
+    unit_test: {required: false, status: not_required, reason: 製品に採用しない待機仮説の評価}
+    integration_test: {required: true, status: passed, version: phase-p1, command: python tests/wasm_overlap.py target/phase-p1/dist target/phase-p1/overlap-fixed, evidence: [tests/wasm_overlap.py, evidence/phase-p1/README.md]}
+    benchmark: {required: true, status: passed, version: phase-p1, command: python tests/wasm_overlap.py target/phase-p1/dist target/phase-p1/overlap-fixed, evidence: [evidence/phase-p1/README.md]}
+  history:
+  - {from: identified, to: specified, version: phase-p1, reason: 通常設定の8回の起動で比較し一律4ms待機を不採用とした}
+- id: CT-156
+  scope: word
+  category: visibility
+  tags: [interaction, privacy, security, hidden-text]
+  priority: P0
+  release_blocker: true
+  title: Word試作で直接指定の非表示文字が本文に残る
+  target_version: word-candidate-8cca1357-daa81a17
+  status: identified
+  targets: [EC-02]
+  fixtures: [W01]
+  resolution:
+    policy: proposed
+    criterion: 非表示指定が有効なランを本文・コピー・読み上げ対象から除外する。非対応として明示拒否する案は別判定とし、汎用の部分表示通知だけでは不可。
+  verification:
+    lean: {required: false, status: not_required, reason: Word本文とHTML出力の対応を試験で確認}
+    unit_test:
+      required: true
+      status: passed
+      version: word-candidate-8cca1357-daa81a17
+      command: python tools/verify.py word
+      evidence: [evidence/word-candidate/README.md, evidence/word-candidate/checks.txt]
+    integration_test:
+      required: true
+      status: passed
+      version: word-candidate-8cca1357-daa81a17
+      command: python tools/verify.py word
+      evidence: [evidence/word-candidate/README.md, evidence/word-candidate/checks.txt]
+    benchmark: {required: false, status: not_required, reason: 表示内容の判定で時間差を条件としない}
+  history:
+  - {from: identified, to: identified, version: word-spike-4b9e93c1-d198e60d, reason: W01/hidden の2画面幅で再現し未解決として登録}
+  - {from: identified, to: identified, version: word-spike-a2d08cdf-cbef4e08, reason: 合成DOCXで試作の統合試験に合格。仕様採否と製品検証は保留。旧結果はevidence/word-harness/README.md参照}
+  - {from: identified, to: identified, version: word-candidate-8cca1357-daa81a17, reason: 合成例でRust単体と両幅の統合試験に合格。仕様承認・実資料・公開経路は未確認}
+- id: CT-157
+  scope: word
+  category: visibility
+  tags: [theme, interaction, privacy, security, hidden-text]
+  priority: P0
+  release_blocker: true
+  title: Word試作で文字スタイル経由の非表示文字が本文に残る
+  target_version: word-candidate-8cca1357-daa81a17
+  status: identified
+  targets: [EC-02]
+  fixtures: [W01]
+  resolution:
+    policy: proposed
+    criterion: 継承した非表示指定を解決して本文・コピー・読み上げ対象から除外する。非対応として明示拒否する案は別判定とし、汎用の部分表示通知だけでは不可。
+  verification:
+    lean: {required: false, status: not_required, reason: Word本文とHTML出力の対応を試験で確認}
+    unit_test:
+      required: true
+      status: passed
+      version: word-candidate-8cca1357-daa81a17
+      command: python tools/verify.py word
+      evidence: [evidence/word-candidate/README.md, evidence/word-candidate/checks.txt]
+    integration_test:
+      required: true
+      status: passed
+      version: word-candidate-8cca1357-daa81a17
+      command: python tools/verify.py word
+      evidence: [evidence/word-candidate/README.md, evidence/word-candidate/checks.txt]
+    benchmark: {required: false, status: not_required, reason: 表示内容の判定で時間差を条件としない}
+  history:
+  - {from: identified, to: identified, version: word-spike-4b9e93c1-d198e60d, reason: W01/styled の2画面幅で再現し未解決として登録}
+  - {from: identified, to: identified, version: word-spike-a2d08cdf-cbef4e08, reason: 合成DOCXで試作の統合試験に合格。仕様採否と製品検証は保留。旧結果はevidence/word-harness/README.md参照}
+  - {from: identified, to: identified, version: word-spike-a2d08cdf-cbef4e08, reason: 二段継承の既定文字スタイルの試作WASM回帰試験と変異検出を確認。製品単体試験は保留。evidence/word-cycle/README.md参照}
+  - {from: identified, to: identified, version: word-candidate-8cca1357-daa81a17, reason: 合成例でRust単体と両幅の統合試験に合格。仕様承認・実資料・公開経路は未確認}
+- id: CT-158
+  scope: word
+  category: visibility
+  tags: [interaction, revisions]
+  priority: P0
+  release_blocker: true
+  title: Word試作で変更履歴の挿入文字が欠落する
+  target_version: word-candidate-8cca1357-daa81a17
+  status: identified
+  targets: [EC-02]
+  fixtures: [W01]
+  resolution:
+    policy: proposed
+    criterion: 最終版として期限明日を表示し、削除済みの昨日を含めない。非対応として明示拒否する案は別判定とし、汎用の部分表示通知だけでは不可。
+  verification:
+    lean: {required: false, status: not_required, reason: Word本文とHTML出力の対応を試験で確認}
+    unit_test:
+      required: true
+      status: passed
+      version: word-candidate-8cca1357-daa81a17
+      command: python tools/verify.py word
+      evidence: [evidence/word-candidate/README.md, evidence/word-candidate/checks.txt]
+    integration_test:
+      required: true
+      status: passed
+      version: word-candidate-8cca1357-daa81a17
+      command: python tools/verify.py word
+      evidence: [evidence/word-candidate/README.md, evidence/word-candidate/checks.txt]
+    benchmark: {required: false, status: not_required, reason: 表示内容の判定で時間差を条件としない}
+  history:
+  - {from: identified, to: identified, version: word-spike-4b9e93c1-d198e60d, reason: W01/revision の2画面幅で再現し未解決として登録}
+  - {from: identified, to: identified, version: word-spike-a2d08cdf-cbef4e08, reason: 合成DOCXで試作の統合試験に合格。仕様採否と製品検証は保留。旧結果はevidence/word-harness/README.md参照}
+  - {from: identified, to: identified, version: word-spike-a2d08cdf-cbef4e08, reason: リンク内の挿入・削除履歴の試作WASM回帰試験と変異検出を確認。製品単体試験は保留。evidence/word-cycle/README.md参照}
+  - {from: identified, to: identified, version: word-candidate-8cca1357-daa81a17, reason: 合成例でRust単体と両幅の統合試験に合格。仕様承認・実資料・公開経路は未確認}
+- id: CT-159
+  scope: word
+  category: typography
+  tags: [interaction, numbering]
+  priority: P0
+  release_blocker: true
+  title: Word試作で番号定義が失われる
+  target_version: word-candidate-8cca1357-daa81a17
+  status: identified
+  targets: [EC-02]
+  fixtures: [W01]
+  resolution:
+    policy: proposed
+    criterion: 3と4の番号と項目の対応を保持する。非対応として明示拒否する案は別判定とし、汎用の部分表示通知だけでは不可。
+  verification:
+    lean: {required: false, status: not_required, reason: Word本文とHTML出力の対応を試験で確認}
+    unit_test:
+      required: true
+      status: passed
+      version: word-candidate-8cca1357-daa81a17
+      command: python tools/verify.py word
+      evidence: [evidence/word-candidate/README.md, evidence/word-candidate/checks.txt]
+    integration_test:
+      required: true
+      status: passed
+      version: word-candidate-8cca1357-daa81a17
+      command: python tools/verify.py word
+      evidence: [evidence/word-candidate/README.md, evidence/word-candidate/checks.txt]
+    benchmark: {required: false, status: not_required, reason: 表示内容の判定で時間差を条件としない}
+  history:
+  - {from: identified, to: identified, version: word-spike-4b9e93c1-d198e60d, reason: W01/numbering の2画面幅で再現し未解決として登録}
+  - {from: identified, to: identified, version: word-spike-a2d08cdf-cbef4e08, reason: 合成DOCXで試作の統合試験に合格。仕様採否と製品検証は保留。旧結果はevidence/word-harness/README.md参照}
+  - {from: identified, to: identified, version: word-spike-a2d08cdf-cbef4e08, reason: 独立したリストの開始番号上書きの試作WASM回帰試験と変異検出を確認。製品単体試験は保留。evidence/word-cycle/README.md参照}
+  - {from: identified, to: identified, version: word-candidate-8cca1357-daa81a17, reason: 合成例でRust単体と両幅の統合試験に合格。仕様承認・実資料・公開経路は未確認}
+- id: CT-160
+  scope: word
+  category: tables
+  tags: [interaction, merged-cells]
+  priority: P0
+  release_blocker: true
+  title: Word試作で結合セル後の列対応が崩れる
+  target_version: word-candidate-8cca1357-daa81a17
+  status: identified
+  targets: [EC-02]
+  fixtures: [W01]
+  resolution:
+    policy: proposed
+    criterion: 金額見出しを50円と同じ3列目に配置する。非対応として明示拒否する案は別判定とし、汎用の部分表示通知だけでは不可。
+  verification:
+    lean: {required: false, status: not_required, reason: Word本文とHTML出力の対応を試験で確認}
+    unit_test:
+      required: true
+      status: passed
+      version: word-candidate-8cca1357-daa81a17
+      command: python tools/verify.py word
+      evidence: [evidence/word-candidate/README.md, evidence/word-candidate/checks.txt]
+    integration_test:
+      required: true
+      status: passed
+      version: word-candidate-8cca1357-daa81a17
+      command: python tools/verify.py word
+      evidence: [evidence/word-candidate/README.md, evidence/word-candidate/checks.txt]
+    benchmark: {required: false, status: not_required, reason: 表示内容の判定で時間差を条件としない}
+  history:
+  - {from: identified, to: identified, version: word-spike-4b9e93c1-d198e60d, reason: W01/merge の2画面幅で再現し未解決として登録}
+  - {from: identified, to: identified, version: word-spike-a2d08cdf-cbef4e08, reason: 合成DOCXで試作の統合試験に合格。仕様採否と製品検証は保留。旧結果はevidence/word-harness/README.md参照}
+  - {from: identified, to: identified, version: word-spike-a2d08cdf-cbef4e08, reason: 横結合と列不足の拒否の試作WASM回帰試験と変異検出を確認。製品単体試験は保留。evidence/word-cycle/README.md参照}
+  - {from: identified, to: identified, version: word-candidate-8cca1357-daa81a17, reason: 合成例でRust単体と両幅の統合試験に合格。仕様承認・実資料・公開経路は未確認}
+- id: CT-161
+  scope: word
+  category: visibility
+  tags: [privacy, security, hidden-text]
+  priority: P0
+  release_blocker: true
+  title: Word試作で代替書式の非表示指定を見落とす
+  target_version: word-candidate-8cca1357-daa81a17
+  status: identified
+  targets: [EC-02]
+  fixtures: [W01]
+  resolution:
+    policy: proposed
+    criterion: 未対応の選択肢に続く代替書式の非表示文字をWASMの応答・本文・選択・読み上げ対象に含めない。書式を判別できない場合は表示を拒否する案を検証する。
+  verification:
+    lean: {required: false, status: not_required, reason: Wordの入力から表示までの処理を試験で確認}
+    unit_test:
+      required: true
+      status: passed
+      version: word-candidate-8cca1357-daa81a17
+      command: python tools/verify.py word
+      evidence: [evidence/word-candidate/README.md, evidence/word-candidate/checks.txt]
+    integration_test:
+      required: true
+      status: passed
+      version: word-candidate-8cca1357-daa81a17
+      command: python tools/verify.py word
+      evidence: [evidence/word-candidate/README.md, evidence/word-candidate/checks.txt]
+    benchmark: {required: false, status: not_required, reason: 非表示の判定で時間差を条件としない}
+  history:
+  - {from: identified, to: identified, version: word-spike-8a982c4c-cbef4e08, reason: 初回提出のWASMで代替書式を読み飛ばし非表示文字を返した}
+  - {from: identified, to: identified, version: word-spike-a2d08cdf-cbef4e08, reason: 合成DOCXで試作の統合試験に合格。仕様採否と製品検証は保留。旧結果はevidence/word-harness/README.md参照}
+  - {from: identified, to: identified, version: word-spike-a2d08cdf-cbef4e08, reason: 代替書式からの文字スタイル参照の試作WASM回帰試験と変異検出を確認。製品単体試験は保留。evidence/word-cycle/README.md参照}
+  - {from: identified, to: identified, version: word-candidate-8cca1357-daa81a17, reason: 合成例でRust単体と両幅の統合試験に合格。仕様承認・実資料・公開経路は未確認}
+- id: CT-162
+  scope: word
+  category: visibility
+  tags: [privacy, security]
+  priority: P0
+  release_blocker: true
+  title: Wordで削除済みの表行が本文に残る
+  target_version: word-candidate-8cca1357-daa81a17
+  status: identified
+  targets: [EC-02]
+  fixtures: [W01]
+  resolution:
+    policy: proposed
+    criterion: 削除行の文字をWASM応答、本文、選択、読み上げ対象に含めない。
+  verification:
+    lean: {required: false, status: not_required, reason: Wordの表示経路を試験で検査}
+    unit_test:
+      required: true
+      status: passed
+      version: word-candidate-8cca1357-daa81a17
+      command: python tools/verify.py word
+      evidence: [evidence/word-candidate/README.md, evidence/word-candidate/checks.txt]
+    integration_test:
+      required: true
+      status: passed
+      version: word-candidate-8cca1357-daa81a17
+      command: python tools/verify.py word
+      evidence: [evidence/word-candidate/README.md, evidence/word-candidate/checks.txt]
+    benchmark: {required: false, status: not_required, reason: 内容の露出を判定}
+  history:
+  - {from: identified, to: identified, version: word-spike-a2d08cdf-cbef4e08, reason: W01/deletedRow のWASM応答で再現}
+  - {from: identified, to: identified, version: word-candidate-8cca1357-daa81a17, reason: 合成例でRust単体と両幅の統合試験に合格。仕様承認・実資料・公開経路は未確認}
+- id: CT-163
+  scope: word
+  category: visibility
+  tags: [privacy, security]
+  priority: P0
+  release_blocker: true
+  title: Wordで複合フィールド命令区間の文字が本文に残る
+  target_version: word-candidate-8cca1357-daa81a17
+  status: identified
+  targets: [EC-02]
+  fixtures: [W01]
+  resolution:
+    policy: proposed
+    criterion: 複合フィールドの命令区間の文字をWASM応答、本文、選択、読み上げ対象に含めない。
+  verification:
+    lean: {required: false, status: not_required, reason: Wordの表示経路を試験で検査}
+    unit_test:
+      required: true
+      status: passed
+      version: word-candidate-8cca1357-daa81a17
+      command: python tools/verify.py word
+      evidence: [evidence/word-candidate/README.md, evidence/word-candidate/checks.txt]
+    integration_test:
+      required: true
+      status: passed
+      version: word-candidate-8cca1357-daa81a17
+      command: python tools/verify.py word
+      evidence: [evidence/word-candidate/README.md, evidence/word-candidate/checks.txt]
+    benchmark: {required: false, status: not_required, reason: 内容の露出を判定}
+  history:
+  - {from: identified, to: identified, version: word-spike-a2d08cdf-cbef4e08, reason: W01/fieldCode のWASM応答で再現}
+  - {from: identified, to: identified, version: word-candidate-8cca1357-daa81a17, reason: 合成例でRust単体と両幅の統合試験に合格。仕様承認・実資料・公開経路は未確認}
