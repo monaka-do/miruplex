@@ -14,7 +14,7 @@ from pptx.util import Inches
 
 import phase41
 import phase51
-from perf_metrics import summarize
+from perf_metrics import write_report
 
 
 def charts():
@@ -108,8 +108,7 @@ def main():
                     out], check=True)
     wasm = json.loads((out/"wasm.json").read_text())
     blocks = chromium(args.baseline, current, deck, out) if args.browser else []
-    report, failures = summarize(wasm, blocks)
-    (out/"summary.md").write_text(report)
+    failures = write_report(out, wasm, blocks)
     if failures:
         raise SystemExit("Performance regression: " + ", ".join(failures))
 
