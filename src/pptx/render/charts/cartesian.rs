@@ -106,6 +106,14 @@ impl Chart<'_> {
                 u = l + pw * self.axes.x.fraction(xs[i]);
             }
             if j == 0 && !self.scatter {
+                if layout.outer_ticks {
+                    scene.push(Item::Drawing(
+                        format!("M{u} {zero} L{u} {}", zero + layout.size / 3.),
+                        "none".into(),
+                        layout.ink.into(),
+                        1.,
+                    ))?;
+                }
                 foreground
                     .category_labels
                     .push(self.category_label(layout, i, slot_index, u, scale, zero));
@@ -215,6 +223,9 @@ impl Chart<'_> {
                     }
                 }
                 ChartKind::Area => {
+                    if self.percent_area {
+                        label_center_y = Some((zero + z) / 2.);
+                    }
                     write!(area, " L {u} {z}").map_err(|_| LIMIT)?;
                 }
                 ChartKind::Pie => return Err(BAD),
@@ -252,7 +263,10 @@ impl Chart<'_> {
                         }
                     }
                     let r = if let Some(sizes) = &series.bubble_sizes {
-                        ph.min(pw) * 0.125 * (sizes[i] / self.largest).sqrt()
+                        // Include the horizontal axis label strip in the trial
+                        // diameter reference. Area stays proportional to size.
+                        let height = ph + layout.size * 1.45;
+                        height.min(pw) * 0.125 * (sizes[i] / self.largest).sqrt()
                     } else if layout.compact {
                         layout.size * 0.31
                     } else {
@@ -278,9 +292,15 @@ impl Chart<'_> {
                 } else {
                     z - font * 0.42
                 };
-                let value = custom
-                    .and_then(|p| p.text.clone())
-                    .unwrap_or_else(|| label_number(v, series.labels.code, scale.percent));
+                let value = custom.and_then(|p| p.text.clone()).unwrap_or_else(|| {
+                    let code = series.labels.code;
+                    let percent = if self.percent_area {
+                        code.ends_with('%')
+                    } else {
+                        scale.percent
+                    };
+                    label_number(v, code, percent)
+                });
                 let space = if custom.is_some() || self.horizontal {
                     pw
                 } else {

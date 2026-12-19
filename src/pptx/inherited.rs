@@ -1,4 +1,4 @@
-//! Only immutable layout, master and theme parts are shared across slides.
+//! Only immutable layout, master, theme and table style parts are shared across slides.
 //! Each Deck owns its own slots. Never cache a rendered scene or slide media.
 use super::{links, parse, related, Links, Package, Result};
 use roxmltree::Document;
@@ -83,9 +83,11 @@ pub(super) struct Cache {
     layout: Slot<Parsed>,
     master: Slot<Parsed>,
     theme: Slot<Parsed>,
+    tables: Slot<Parsed>,
 }
 
 pub(super) struct Parts {
+    pub tables: Option<Rc<Parsed>>,
     pub layout: Option<String>,
     pub master: Option<String>,
     pub theme: Option<String>,
@@ -94,6 +96,13 @@ pub(super) struct Parts {
 }
 
 impl Cache {
+    pub(super) fn tables(
+        &mut self,
+        pkg: &mut Package,
+        path: Option<&str>,
+    ) -> Result<Option<Rc<Parsed>>> {
+        self.tables.document(pkg, path)
+    }
     pub(super) fn load(&mut self, pkg: &mut Package, refs: &Links) -> Result<Parts> {
         let layout = related(pkg, refs, "slideLayout")?;
         let layout_refs = self.layout_refs.relations(pkg, layout.as_deref())?;
@@ -112,6 +121,7 @@ impl Cache {
             self.theme.document(pkg, theme.as_deref())?,
         ];
         Ok(Parts {
+            tables: None,
             layout,
             master,
             theme,
@@ -176,10 +186,10 @@ mod tests {
                 .find(|n| n.has_tag_name("spTree"))
                 .unwrap();
             let mut media = Vec::new();
-            let (svg, _) = crate::pptx::render::slide(
+            let svg = crate::pptx::render::slide(
                 &mut pkg, tree, &refs, &parts, 952500, 476250, &mut media,
             )?;
-            Ok::<_, crate::error::PreviewError>((svg, media))
+            Ok::<_, crate::error::PreviewError>((svg.svg, media))
         };
         let (svg, media) = render(&rel("image", "bg.png"), "").unwrap();
         assert_eq!(media, ["bg.png"]);

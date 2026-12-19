@@ -73,6 +73,48 @@ with sync_playwright() as pw:
         ["語one ", 0], [" ", 0], ["two ", 0], ["xyz", 24]]
     assert layout(["語one two tests"]) == [["語one two ", 0], ["tests", 24]]
     assert layout(["ABone two test"]) == [["ABone two ", 0], ["test", 24]]
+    # CT-145. The final Japanese stop can use a half-cell only if the
+    # column permits hanging and there is space in the gutter. A colour
+    # boundary before the stop must not affect the line break.
+    def columns(parts, hanging=True, gap=24, extent=44, ea="MS PGothic"):
+        return page.evaluate("""async ({parts,hanging,gap,extent,ea})=>{
+          const {layoutText}=await import('/typography.js');
+          const ns='http://www.w3.org/2000/svg', root=document.createElementNS(ns,'svg');
+          for(const value of parts){
+            const t=document.createElementNS(ns,'text');
+            t.textContent=value;
+            t.setAttribute('font-size','20');
+            t.setAttribute('y','24');
+            t.setAttribute('fill',root.children.length?'#AC423B':'#106B92');
+            t.setAttribute('data-run',JSON.stringify({line:0,box:0,width:extent*2+gap,height:240,
+              latin:'Liberation Mono',ea,rise:0,spacing:0,align:0,gap,columns:2,
+              reduction:0,wrap:true,hanging}));
+            root.append(t);
+          }
+          layoutText(root,()=>{});
+          document.body.append(root);
+          const lines=new Map();
+          for(const t of root.children){
+            const y=+t.getAttribute('y');
+            const end=+t.getAttribute('x')+t.getComputedTextLength();
+            if(end>extent+gap/2+.5)throw Error("text entered adjacent column");
+            lines.set(y,(lines.get(y)||"")+t.textContent);
+          }
+          root.remove();
+          return [...lines.values()];
+        }""", dict(parts=parts, hanging=hanging, gap=gap, extent=extent, ea=ea))
+
+    for parts in [["春秋。"], ["春秋", "。"]]:
+        assert columns(parts) == ["春秋。"]
+        assert columns(parts, hanging=False) == ["春秋", "。"]
+        assert columns(parts, gap=4) == ["春秋", "。"]
+        # A full-width stop in a 20px font may hang by 5px but not 8px.
+        assert columns(parts, extent=52, ea="ＭＳ ゴシック") == ["春秋", "。"]
+        assert columns(parts, extent=56, ea="ＭＳ ゴシック") == ["春秋。"]
+    address = "https://demo.invalid/map/list"
+    lines = columns(["地図 " + address + " 案内"], extent=144)
+    assert lines[0] == "地図 " and "".join(lines[1:]) == address + " 案内", lines
+    assert columns(["地図 ABC"], extent=144) == ["地図 ABC"]
     page.locator("#file").set_input_files(dict(name="wrap.pptx",
         mimeType="application/octet-stream", buffer=data.getvalue()))
     svg = page.locator("#slide svg")

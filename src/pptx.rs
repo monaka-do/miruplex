@@ -106,6 +106,7 @@ fn related(pkg: &Package, links: &Links, kind: &str) -> Result<Option<String>> {
 
 pub struct Deck {
     inherited: inherited::Cache,
+    table_path: Result<Option<String>>,
     pkg: Package,
     paths: Vec<String>,
     media: Vec<String>,
@@ -218,7 +219,10 @@ impl Deck {
         if paths.is_empty() {
             return Err(PreviewError::EmptyPresentation);
         }
+        // A missing table style part must not prevent opening unrelated slides.
+        let table_path = related(&pkg, &rels, "tableStyles");
         Ok(Self {
+            table_path,
             pkg,
             paths,
             media: Vec::new(),
@@ -305,8 +309,19 @@ impl Deck {
                 }
             }
         }
-        let parts = self.inherited.load(&mut self.pkg, &refs)?;
-        let (svg, warning) = render::slide(
+        let mut parts = self.inherited.load(&mut self.pkg, &refs)?;
+        if tree.descendants().any(|n| n.has_tag_name("tbl")) {
+            parts.tables = self.inherited.tables(
+                &mut self.pkg,
+                self.table_path.as_ref().map_err(|e| *e)?.as_deref(),
+            )?;
+        }
+        let render::Rendered {
+            svg,
+            warning,
+            diagnostics,
+            reasons,
+        } = render::slide(
             &mut self.pkg,
             tree,
             &refs,
@@ -316,7 +331,7 @@ impl Deck {
             &mut self.media,
         )?;
         Ok(
-            json!({"svg":svg,"warning":warning,"media":self.media.len(),"index":index,"path":path,"layout":parts.layout,"master":parts.master,"theme":parts.theme,"elements":elements,
+            json!({"svg":svg,"warning":warning,"diagnostics":diagnostics,"reasons":reasons,"media":self.media.len(),"index":index,"path":path,"layout":parts.layout,"master":parts.master,"theme":parts.theme,"elements":elements,
             "relationships":refs.len(),"expanded":self.pkg.read_bytes}),
         )
     }

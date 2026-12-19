@@ -2865,3 +2865,326 @@ cases:
   history:
   - {from: identified, to: specified, version: vertical-1, reason: 合成資料の試験条件を設定}
   - {from: specified, to: tested, version: vertical-1, reason: 単体とChromiumの試験に合格}
+- id: CT-129
+  title: 未対応要素で全体が失敗
+  target_version: challenge-1
+  status: tested
+  targets: [IN-02, IN-03, RB-04]
+  fixtures: [T01]
+  resolution:
+    policy: implementation_trial
+    criterion: 描画済み要素を保持し、破損・処理上限エラーと全要素省略は失敗を維持する。
+  verification:
+    lean: {required: false, status: not_required, reason: 実装の描画と画面遷移の有限例}
+    unit_test: {required: true, status: passed, version: challenge-1, command: python tools/verify.py rust, evidence: [evidence/challenge/README.md]}
+    integration_test: {required: true, status: passed, version: challenge-1, command: python tools/verify.py build diagnostics_browser, evidence: [tests/diagnostics_browser.py, evidence/challenge/diagnostics.png, evidence/challenge/README.md]}
+    benchmark: {required: false, status: not_required, reason: 再現性と診断表示の試験}
+  history:
+  - {from: identified, to: specified, version: challenge-1, reason: 合成資料と個別の判定条件を設定}
+  - {from: specified, to: tested, version: challenge-1, reason: Rust単体とChromiumで動作を確認}
+- id: CT-130
+  title: 標準図形の定義不足
+  target_version: challenge-1
+  status: tested
+  targets: [IN-02, IN-03, RB-04]
+  fixtures: [T01]
+  resolution:
+    policy: implementation_trial
+    criterion: 187種の基本寸法と代表10種のブラウザ描画を確認する。
+  verification:
+    lean: {required: false, status: not_required, reason: 実装の描画と画面遷移の有限例}
+    unit_test: {required: true, status: passed, version: challenge-1, command: python tools/verify.py rust, evidence: [evidence/challenge/README.md]}
+    integration_test: {required: true, status: passed, version: challenge-1, command: python tools/verify.py build challenge_browser, evidence: [tests/challenge_browser.py, evidence/challenge/drawing.png, evidence/challenge/README.md]}
+    benchmark: {required: false, status: not_required, reason: 再現性と診断表示の試験}
+  history:
+  - {from: identified, to: specified, version: challenge-1, reason: 合成資料と個別の判定条件を設定}
+  - {from: specified, to: tested, version: challenge-1, reason: Rust単体とChromiumで動作を確認}
+- id: CT-131
+  title: 自由曲線の360度の円弧
+  target_version: challenge-1
+  status: tested
+  targets: [IN-02, IN-03, RB-04]
+  fixtures: [T01]
+  resolution:
+    policy: implementation_trial
+    criterion: 正負の一周をそれぞれ二つの半円で描画する。
+  verification:
+    lean: {required: false, status: not_required, reason: 実装の描画と画面遷移の有限例}
+    unit_test: {required: true, status: passed, version: challenge-1, command: python tools/verify.py rust, evidence: [evidence/challenge/README.md]}
+    integration_test: {required: true, status: passed, version: challenge-1, command: python tools/verify.py build challenge_browser, evidence: [tests/challenge_browser.py, evidence/challenge/drawing.png, evidence/challenge/README.md]}
+    benchmark: {required: false, status: not_required, reason: 再現性と診断表示の試験}
+  history:
+  - {from: identified, to: specified, version: challenge-1, reason: 合成資料と個別の判定条件を設定}
+  - {from: specified, to: tested, version: challenge-1, reason: Rust単体とChromiumで動作を確認}
+- id: CT-132
+  title: 100%積み上げ面グラフ
+  target_version: challenge-1
+  status: tested
+  targets: [IN-02, IN-03, RB-04]
+  fixtures: [T01]
+  resolution:
+    policy: implementation_trial
+    criterion: カテゴリ別の割合と隣接する系列境界の一致を検査する。
+  verification:
+    lean: {required: false, status: not_required, reason: 実装の描画と画面遷移の有限例}
+    unit_test: {required: true, status: passed, version: challenge-1, command: python tools/verify.py rust, evidence: [evidence/challenge/README.md]}
+    integration_test: {required: true, status: passed, version: challenge-1, command: python tools/verify.py build challenge_browser, evidence: [tests/challenge_browser.py, evidence/challenge/drawing.png, evidence/challenge/README.md]}
+    benchmark: {required: false, status: not_required, reason: 再現性と診断表示の試験}
+  history:
+  - {from: identified, to: specified, version: challenge-1, reason: 合成資料と個別の判定条件を設定}
+  - {from: specified, to: tested, version: challenge-1, reason: Rust単体とChromiumで動作を確認}
+- id: CT-133
+  title: 省略箇所の診断と表示遷移
+  target_version: challenge-1
+  status: tested
+  targets: [IN-02, IN-03, RB-04]
+  fixtures: [T01]
+  resolution:
+    policy: implementation_trial
+    criterion: IDと位置を最大16件表示し、失敗後も表示中の省略情報を保つ。
+  verification:
+    lean: {required: false, status: not_required, reason: 実装の描画と画面遷移の有限例}
+    unit_test: {required: true, status: passed, version: challenge-1, command: python tools/verify.py rust, evidence: [evidence/challenge/README.md]}
+    integration_test: {required: true, status: passed, version: challenge-1, command: python tools/verify.py build diagnostics_browser, evidence: [tests/diagnostics_browser.py, evidence/challenge/diagnostics.png, evidence/challenge/README.md]}
+    benchmark: {required: false, status: not_required, reason: 再現性と診断表示の試験}
+  history:
+  - {from: identified, to: specified, version: challenge-1, reason: 合成資料と個別の判定条件を設定}
+  - {from: specified, to: tested, version: challenge-1, reason: Rust単体とChromiumで動作を確認}
+- id: CT-134
+  title: 自由曲線のパス別の明暗
+  target_version: challenge-1
+  status: tested
+  targets: [IN-02, IN-03, RB-04]
+  fixtures: [T01]
+  resolution:
+    policy: implementation_trial
+    criterion: 単色塗りの明暗と無塗りを区別する。
+  verification:
+    lean: {required: false, status: not_required, reason: 実装の描画と画面遷移の有限例}
+    unit_test: {required: true, status: passed, version: challenge-1, command: python tools/verify.py rust, evidence: [evidence/challenge/README.md]}
+    integration_test: {required: true, status: passed, version: challenge-1, command: python tools/verify.py build challenge_browser, evidence: [tests/challenge_browser.py, evidence/challenge/radar.png, evidence/challenge/README.md]}
+    benchmark: {required: false, status: not_required, reason: 再現性と診断表示の試験}
+  history:
+  - {from: identified, to: specified, version: challenge-1, reason: 合成資料と個別の判定条件を設定}
+  - {from: specified, to: tested, version: challenge-1, reason: Rust単体とChromiumで動作を確認}
+- id: CT-135
+  title: グラフの文字と凡例
+  target_version: challenge-1
+  status: tested
+  targets: [IN-02, IN-03, RB-04]
+  fixtures: [T01]
+  resolution:
+    policy: implementation_trial
+    criterion: 暗色テーマの自動タイトル色と明示タイトル、凡例のない図を検査する。
+  verification:
+    lean: {required: false, status: not_required, reason: 実装の描画と画面遷移の有限例}
+    unit_test: {required: true, status: passed, version: challenge-1, command: python tools/verify.py rust, evidence: [evidence/challenge/README.md]}
+    integration_test: {required: true, status: passed, version: challenge-1, command: python tools/verify.py build challenge_browser, evidence: [tests/challenge_browser.py, evidence/challenge/radar.png, evidence/challenge/README.md]}
+    benchmark: {required: false, status: not_required, reason: 再現性と診断表示の試験}
+  history:
+  - {from: identified, to: specified, version: challenge-1, reason: 合成資料と個別の判定条件を設定}
+  - {from: specified, to: tested, version: challenge-1, reason: Rust単体とChromiumで動作を確認}
+- id: CT-136
+  title: 塗りつぶしレーダー
+  target_version: challenge-1
+  status: tested
+  targets: [IN-02, IN-03, RB-04]
+  fixtures: [T01]
+  resolution:
+    policy: implementation_trial
+    criterion: 系列別の色と閉じた領域、目盛を確認する。
+  verification:
+    lean: {required: false, status: not_required, reason: 実装の描画と画面遷移の有限例}
+    unit_test: {required: true, status: passed, version: challenge-1, command: python tools/verify.py rust, evidence: [evidence/challenge/README.md]}
+    integration_test: {required: true, status: passed, version: challenge-1, command: python tools/verify.py build challenge_browser, evidence: [tests/challenge_browser.py, evidence/challenge/radar.png, evidence/challenge/README.md]}
+    benchmark: {required: false, status: not_required, reason: 再現性と診断表示の試験}
+  history:
+  - {from: identified, to: specified, version: challenge-1, reason: 合成資料と個別の判定条件を設定}
+  - {from: specified, to: tested, version: challenge-1, reason: Rust単体とChromiumで動作を確認}
+- id: CT-137
+  title: 表示品質の理由が分からない
+  target_version: quality-1
+  status: tested
+  targets: [IN-02, IN-03, RB-04]
+  fixtures: [T01]
+  resolution:
+    policy: implementation_trial
+    criterion: 近似と代替を分け、理由別16件の上限とページ移動時の初期化を確認する。
+  verification:
+    lean: {required: false, status: not_required, reason: 実装の描画と画面遷移の有限例}
+    unit_test: {required: true, status: passed, version: quality-1, command: python tools/verify.py rust, evidence: [evidence/quality/README.md]}
+    integration_test: {required: true, status: passed, version: quality-1, command: python tools/verify.py build quality_browser, evidence: [tests/quality_browser.py, evidence/quality/quality.png, evidence/quality/README.md]}
+    benchmark: {required: false, status: not_required, reason: 再現性と診断表示の試験}
+  history:
+  - {from: identified, to: specified, version: quality-1, reason: 合成資料と個別の判定条件を設定}
+  - {from: specified, to: tested, version: quality-1, reason: Rust単体とChromiumで動作を確認}
+- id: CT-138
+  title: 段組みの配置とタブ位置がずれる
+  target_version: quality-1
+  status: tested
+  targets: [IN-02, IN-03, RB-04]
+  fixtures: [T01]
+  resolution:
+    policy: implementation_trial
+    criterion: 段の高さ、タブ、右から左の段落、縦書きの配置を確認する。
+  verification:
+    lean: {required: false, status: not_required, reason: 実装の描画と画面遷移の有限例}
+    unit_test: {required: true, status: passed, version: quality-1, command: python tools/verify.py rust, evidence: [evidence/quality/README.md]}
+    integration_test: {required: true, status: passed, version: quality-1, command: python tools/verify.py build paragraph_layout_browser, evidence: [tests/paragraph_layout_browser.py, evidence/quality/paragraph-layout.png, evidence/quality/README.md]}
+    benchmark: {required: false, status: not_required, reason: 再現性と診断表示の試験}
+  history:
+  - {from: identified, to: specified, version: quality-1, reason: 合成資料と個別の判定条件を設定}
+  - {from: specified, to: tested, version: quality-1, reason: Rust単体とChromiumで動作を確認}
+- id: CT-139
+  title: 複数の効果が競合し文字変形と立体感が失われる
+  target_version: quality-1
+  status: tested
+  targets: [IN-02, IN-03, RB-04]
+  fixtures: [T01]
+  resolution:
+    policy: implementation_trial
+    criterion: 光彩と影、反射、面取り、金属のハイライト、3種類の文字変形を確認する。
+  verification:
+    lean: {required: false, status: not_required, reason: 実装の描画と画面遷移の有限例}
+    unit_test: {required: true, status: passed, version: quality-1, command: python tools/verify.py rust, evidence: [evidence/quality/README.md]}
+    integration_test: {required: true, status: passed, version: quality-1, command: python tools/verify.py build effects_browser, evidence: [tests/effects_browser.py, evidence/quality/effects.png, evidence/quality/README.md]}
+    benchmark: {required: false, status: not_required, reason: 再現性と診断表示の試験}
+  history:
+  - {from: identified, to: specified, version: quality-1, reason: 合成資料と個別の判定条件を設定}
+  - {from: specified, to: tested, version: quality-1, reason: Rust単体とChromiumで動作を確認}
+- id: CT-140
+  title: 画像の切り抜きと模様が失われる
+  target_version: quality-1
+  status: tested
+  targets: [IN-02, IN-03, RB-04]
+  fixtures: [T01]
+  resolution:
+    policy: implementation_trial
+    criterion: 星形と六角形の画像、タイル反転、6種の模様、グラデーション線を検査する。
+  verification:
+    lean: {required: false, status: not_required, reason: 実装の描画と画面遷移の有限例}
+    unit_test: {required: true, status: passed, version: quality-1, command: python tools/verify.py rust, evidence: [evidence/quality/README.md]}
+    integration_test: {required: true, status: passed, version: quality-1, command: python tools/verify.py build paint_browser, evidence: [tests/paint_browser.py, evidence/quality/paint.png, evidence/quality/README.md]}
+    benchmark: {required: false, status: not_required, reason: 再現性と診断表示の試験}
+  history:
+  - {from: identified, to: specified, version: quality-1, reason: 合成資料と個別の判定条件を設定}
+  - {from: specified, to: tested, version: quality-1, reason: Rust単体とChromiumで動作を確認}
+- id: CT-141
+  title: 複合線と破線の周期が異なる
+  target_version: quality-1
+  status: tested
+  targets: [IN-02, IN-03, RB-04]
+  fixtures: [T01]
+  resolution:
+    policy: implementation_trial
+    criterion: 直線の帯の位置、線端、独自の破線、曲線の接線を検査する。
+  verification:
+    lean: {required: false, status: not_required, reason: 実装の描画と画面遷移の有限例}
+    unit_test: {required: true, status: passed, version: quality-1, command: python tools/verify.py rust, evidence: [evidence/quality/README.md]}
+    integration_test: {required: true, status: passed, version: quality-1, command: python tools/verify.py build strokes_browser, evidence: [tests/strokes_browser.py, evidence/quality/strokes.png, evidence/quality/README.md]}
+    benchmark: {required: false, status: not_required, reason: 再現性と診断表示の試験}
+  history:
+  - {from: identified, to: specified, version: quality-1, reason: 合成資料と個別の判定条件を設定}
+  - {from: specified, to: tested, version: quality-1, reason: Rust単体とChromiumで動作を確認}
+- id: CT-142
+  title: 円グラフの側面とプロット領域がずれる
+  target_version: quality-1
+  status: tested
+  targets: [IN-02, IN-03, RB-04]
+  fixtures: [T01]
+  resolution:
+    policy: implementation_trial
+    criterion: 立体円、レーダー、バブル、積み上げ面の位置と量を検査する。
+  verification:
+    lean: {required: false, status: not_required, reason: 実装の描画と画面遷移の有限例}
+    unit_test: {required: true, status: passed, version: quality-1, command: python tools/verify.py rust, evidence: [evidence/quality/README.md]}
+    integration_test: {required: true, status: passed, version: quality-1, command: python tools/verify.py build plots_browser, evidence: [tests/plots_browser.py, evidence/quality/plots.png, evidence/quality/README.md]}
+    benchmark: {required: false, status: not_required, reason: 再現性と診断表示の試験}
+  history:
+  - {from: identified, to: specified, version: quality-1, reason: 合成資料と個別の判定条件を設定}
+  - {from: specified, to: tested, version: quality-1, reason: Rust単体とChromiumで動作を確認}
+- id: CT-143
+  title: グループ内で文字や図形の向きが崩れる
+  target_version: quality-1
+  status: tested
+  targets: [IN-02, IN-03, RB-04]
+  fixtures: [T01]
+  resolution:
+    policy: implementation_trial
+    criterion: 反転時の文字の向き、本文回転、正立、楕円の縦横比を確認する。
+  verification:
+    lean: {required: false, status: not_required, reason: 実装の描画と画面遷移の有限例}
+    unit_test: {required: true, status: passed, version: quality-1, command: python tools/verify.py rust, evidence: [evidence/quality/README.md]}
+    integration_test: {required: true, status: passed, version: quality-1, command: python tools/verify.py build transform_browser, evidence: [tests/transform_browser.py, evidence/quality/transform.png, evidence/quality/README.md]}
+    benchmark: {required: false, status: not_required, reason: 再現性と診断表示の試験}
+  history:
+  - {from: identified, to: specified, version: quality-1, reason: 合成資料と個別の判定条件を設定}
+  - {from: specified, to: tested, version: quality-1, reason: Rust単体とChromiumで動作を確認}
+- id: CT-144
+  title: 表の本文に見出しと同じ色が付く
+  target_version: quality-1
+  status: tested
+  targets: [IN-02, IN-03, RB-04]
+  fixtures: [T01]
+  resolution:
+    policy: implementation_trial
+    criterion: 表スタイルと個別の文字色の優先順位、セル余白とグラデーションを検査する。
+  verification:
+    lean: {required: false, status: not_required, reason: 実装の描画と画面遷移の有限例}
+    unit_test: {required: true, status: passed, version: quality-1, command: python tools/verify.py rust, evidence: [evidence/quality/README.md]}
+    integration_test: {required: true, status: passed, version: quality-1, command: python tools/verify.py build quality_browser, evidence: [tests/quality_browser.py, evidence/quality/table.png, evidence/quality/README.md]}
+    benchmark: {required: false, status: not_required, reason: 再現性と診断表示の試験}
+  history:
+  - {from: identified, to: specified, version: quality-1, reason: 合成資料と個別の判定条件を設定}
+  - {from: specified, to: tested, version: quality-1, reason: Rust単体とChromiumで動作を確認}
+- id: CT-145
+  title: 日本語ラベルの末尾一文字が孤立する
+  target_version: queue-1
+  status: tested
+  targets: [IN-02, IN-03, RB-04]
+  fixtures: [T01]
+  resolution:
+    policy: implementation_trial
+    criterion: テーマの日本語書体を計測して枠内の行数と位置を確認し、段組みと縦書きの回帰を検査する。
+  verification:
+    lean: {required: false, status: not_required, reason: 画面上の描画と操作の有限例}
+    unit_test: {required: true, status: passed, version: queue-1, command: python tools/verify.py rust, evidence: [evidence/queue/README.md]}
+    integration_test: {required: true, status: passed, version: queue-1, command: python tools/verify.py build paragraph_layout_browser wrap_browser vertical_columns_browser, evidence: [tests/paragraph_layout_browser.py, tests/wrap_browser.py, tests/vertical_columns_browser.py, evidence/queue/japanese-wrap.png, evidence/queue/README.md]}
+    benchmark: {required: false, status: not_required, reason: 描画と操作の回帰検査}
+  history:
+  - {from: identified, to: specified, version: queue-1, reason: 判定条件を合成資料で具体化}
+  - {from: specified, to: tested, version: queue-1, reason: 製品単体試験とChromiumによる個別の統合試験を確認}
+- id: CT-146
+  title: 反射側まで内部リンクとして操作されるリスク
+  target_version: queue-1
+  status: tested
+  targets: [IN-02, IN-03, RB-04]
+  fixtures: [T01]
+  resolution:
+    policy: implementation_trial
+    criterion: 反射をフォーカスとヒット判定から除外し、本体のクリック・Tab・Enterとページ移動を確認する。
+  verification:
+    lean: {required: false, status: not_required, reason: 画面上の描画と操作の有限例}
+    unit_test: {required: true, status: passed, version: queue-1, command: python tools/verify.py rust, evidence: [evidence/queue/README.md]}
+    integration_test: {required: true, status: passed, version: queue-1, command: python tools/verify.py build effects_browser links_browser, evidence: [tests/effects_browser.py, tests/links_browser.py, evidence/queue/links.png, evidence/queue/README.md]}
+    benchmark: {required: false, status: not_required, reason: 描画と操作の回帰検査}
+  history:
+  - {from: identified, to: specified, version: queue-1, reason: 判定条件を合成資料で具体化}
+  - {from: specified, to: tested, version: queue-1, reason: 製品単体試験とChromiumによる個別の統合試験を確認}
+- id: CT-147
+  title: 幅広の英字を含む側面凡例が目盛りに重なる
+  target_version: queue-1
+  status: tested
+  targets: [IN-02, IN-03, RB-04]
+  fixtures: [T01]
+  resolution:
+    policy: implementation_trial
+    criterion: 左右の凡例の位置と軸との非交差を検査し、棒の値と系列順と色を維持する。
+  verification:
+    lean: {required: false, status: not_required, reason: 画面上の描画と操作の有限例}
+    unit_test: {required: true, status: passed, version: queue-1, command: python tools/verify.py rust, evidence: [evidence/queue/README.md]}
+    integration_test: {required: true, status: passed, version: queue-1, command: python tools/verify.py build plots_browser charts_browser, evidence: [tests/plots_browser.py, tests/charts_browser.py, evidence/queue/legend.png, evidence/queue/README.md]}
+    benchmark: {required: false, status: not_required, reason: 描画と操作の回帰検査}
+  history:
+  - {from: identified, to: specified, version: queue-1, reason: 判定条件を合成資料で具体化}
+  - {from: specified, to: tested, version: queue-1, reason: 製品単体試験とChromiumによる個別の統合試験を確認}

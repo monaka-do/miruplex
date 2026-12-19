@@ -589,7 +589,7 @@ impl Scene {
         {
             return Err(LIMIT);
         }
-        self.approximate = true;
+        self.note("metafile");
         self.push(Item::Group(format!(
             "translate({x} {y}) scale({} {})",
             w / bounds.0 as f64,

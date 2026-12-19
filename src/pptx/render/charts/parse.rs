@@ -122,6 +122,7 @@ impl<'a> Chart<'a> {
         let mut solid = None;
         let mut layered = None;
         let mut stacked = false;
+        let mut percent_area = false;
         let mut stack = Vec::new();
         let mut largest = 0_f64;
         let mut hole = None;
@@ -187,7 +188,13 @@ impl<'a> Chart<'a> {
                 }
                 "radarChart" if groups == 1 => {
                     radar = true;
-                    ChartKind::Line
+                    // CT-136. A filled radar takes its paint from the series
+                    // shape rather than the series line.
+                    if child(chart, "radarStyle").is_some_and(|s| attr(s, "val") == "filled") {
+                        ChartKind::Area
+                    } else {
+                        ChartKind::Line
+                    }
                 }
                 "stockChart" if groups == 1 => {
                     stock = true;
@@ -198,6 +205,16 @@ impl<'a> Chart<'a> {
                 "lineChart" => ChartKind::Line,
                 "areaChart" => ChartKind::Area,
                 "pieChart" => ChartKind::Pie,
+                "ofPieChart" if groups == 1 => {
+                    if !matches!(
+                        attr(child(chart, "ofPieType").ok_or(BROKEN)?, "val"),
+                        "pie" | "bar"
+                    ) || chart.children().filter(|n| n.has_tag_name("ser")).count() != 1
+                    {
+                        return Err(BROKEN);
+                    }
+                    ChartKind::Pie
+                }
                 "scatterChart" => ChartKind::Scatter,
                 _ => return Err(BAD),
             };
@@ -208,6 +225,12 @@ impl<'a> Chart<'a> {
                         && (solid.is_none() || layered.is_some()) =>
                 {
                     stacked = true
+                }
+                Some("percentStacked")
+                    if groups == 1 && chart.has_tag_name("areaChart") && !axes.dual =>
+                {
+                    stacked = true;
+                    percent_area = true;
                 }
                 Some("stacked" | "percentStacked") => return Err(BAD),
                 _ => {}
@@ -265,8 +288,10 @@ impl<'a> Chart<'a> {
                 } else {
                     None
                 };
-                for &v in &ys {
-                    axes.y[side].add(v, !stock)?;
+                if !percent_area {
+                    for &v in &ys {
+                        axes.y[side].add(v, !stock)?;
+                    }
                 }
                 let extras = s
                     .children()
@@ -295,6 +320,11 @@ impl<'a> Chart<'a> {
                     .and_then(|t| find(t, "v"))
                     .and_then(|n| n.text())
                     .unwrap_or("");
+                // Apply the caption limit before copying a series name into
+                // either a legend or an automatically generated heading.
+                if title.len() > 2048 {
+                    return Err(LIMIT);
+                }
                 let paint = child(s, "spPr").and_then(|sp| {
                     if kind == ChartKind::Line {
                         child(sp, "ln")
@@ -365,13 +395,47 @@ impl<'a> Chart<'a> {
         if sets.is_empty() {
             return Err(BROKEN);
         }
-        let analytical = sets.iter().any(|s| s.overlay.active());
-        let flat = !radar && solid.is_none() && sets[0].kind != ChartKind::Pie;
-        if flat && !analytical {
-            for scale in &mut axes.y {
-                scale.auto_range();
+        if percent_area {
+            // CT-132. Scale the upper and lower edges by the same category
+            // total. Keep the original amounts for showVal data labels.
+            if stack.iter().any(|p| p[0] <= 0.) {
+                return Err(BAD);
             }
-            axes.x.auto_range();
+            for series in &mut sets {
+                let values = series.stack.as_mut().ok_or(BROKEN)?;
+                if values.amounts.iter().any(|&v| v < 0.) {
+                    return Err(BAD);
+                }
+                for (i, &[sum, _]) in stack.iter().enumerate() {
+                    values.bases[i] /= sum;
+                    series.values[i] /= sum;
+                }
+            }
+            axes.y[0].percent_area(child(plot, "valAx").ok_or(BROKEN)?)?;
+        }
+        // CT-135. Only synthesize headings for the chart families verified
+        // with automatic titles. Other charts can carry a legend-only name.
+        let heading = heading.or_else(|| {
+            (sets.len() == 1
+                && (sets[0].bubble_sizes.is_some() || child(plot, "pie3DChart").is_some())
+                && !sets[0].title.is_empty()
+                && child(chart_root, "autoTitleDeleted")
+                    .is_some_and(|n| matches!(attr(n, "val"), "0" | "false")))
+            .then(|| sets[0].title.to_owned())
+        });
+        let analytical = sets.iter().any(|s| s.overlay.active());
+        if radar && sets[0].kind == ChartKind::Area {
+            // Use coarse rings on the short radial axis. Respect explicit
+            // bounds and intervals as in the existing solid charts.
+            axes.y[sets[0].side].solid_range(true);
+        }
+        let flat = !radar && solid.is_none() && sets[0].kind != ChartKind::Pie;
+        if flat && !analytical && !percent_area {
+            let bubble = groups == 1 && sets[0].bubble_sizes.is_some();
+            for scale in &mut axes.y {
+                scale.auto_range(bubble);
+            }
+            axes.x.auto_range(bubble);
         }
         if analytical {
             for scale in &mut axes.y {
@@ -408,6 +472,7 @@ impl<'a> Chart<'a> {
             solid,
             layered,
             stacked,
+            percent_area,
             largest,
             hole,
             radar,
@@ -427,5 +492,82 @@ impl<'a> Chart<'a> {
             scatter,
             bars,
         })
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const AREA: &str = r#"<chart><plotArea><areaChart><grouping val="percentStacked"/>
+      <ser><val><ptCount val="3"/><pt idx="0"><v>3</v></pt><pt idx="1"><v>5</v></pt><pt idx="2"><v>0</v></pt></val></ser>
+      <ser><val><ptCount val="3"/><pt idx="0"><v>2</v></pt><pt idx="1"><v>3</v></pt><pt idx="2"><v>4</v></pt></val></ser>
+      <dLbls><showVal val="1"/></dLbls><axId val="1"/><axId val="2"/></areaChart>
+      <catAx><axId val="1"/></catAx>
+      <valAx><axId val="2"/><scaling/><axPos val="l"/><numFmt formatCode="0%"/><crossBetween val="midCat"/></valAx>
+      </plotArea></chart>"#;
+
+    #[test]
+    fn ct132_normalize_each_category_keep_raw_labels() {
+        let xml = parse(AREA).unwrap();
+        let mut scene = Scene::default();
+        let chart = Chart::parse(&scene, xml.root_element()).unwrap();
+        assert_eq!(chart.sets[0].values, [0.6, 0.625, 0.]);
+        assert_eq!(
+            chart.sets[1].stack.as_ref().unwrap().bases,
+            chart.sets[0].values
+        );
+        assert_eq!(chart.sets[1].values, [1., 1., 1.]);
+        assert_eq!(
+            chart.axes.y[0]
+                .ticks()
+                .unwrap()
+                .iter()
+                .map(|t| t.1.as_str())
+                .collect::<Vec<_>>(),
+            ["0%", "20%", "40%", "60%", "80%", "100%"]
+        );
+        draw(&mut scene, xml.root_element(), Box2(0., 0., 640., 360.)).unwrap();
+        assert_eq!(
+            scene
+                .items
+                .iter()
+                .filter(|it| matches!(it, Item::Path(..)))
+                .count(),
+            2
+        );
+        assert!(scene
+            .items
+            .iter()
+            .any(|it| matches!(it, Item::Label(_, _, _, _, text, _) if text == "5")));
+        assert!(!scene
+            .items
+            .iter()
+            .any(|it| matches!(it, Item::Label(_, _, _, _, text, _) if text == "500%")));
+    }
+
+    #[test]
+    fn ct132_unsupported_inputs_and_clipped_ranges() {
+        for (from, to, error) in [
+            ("<v>4</v>", "<v>0</v>", BAD),
+            ("<v>2</v>", "<v>-1</v>", BAD),
+            (r#"<pt idx="2"><v>4</v></pt>"#, "", BROKEN),
+            ("<scaling/>", r#"<scaling><min val="0.1"/></scaling>"#, BAD),
+            ("<scaling/>", r#"<scaling><max val="0.8"/></scaling>"#, BAD),
+            ("areaChart", "barChart", BAD),
+            ("showVal", "showPercent", BAD),
+        ] {
+            let input = AREA.replace(from, to);
+            let xml = parse(&input).unwrap();
+            assert_eq!(
+                draw(
+                    &mut Scene::default(),
+                    xml.root_element(),
+                    Box2(0., 0., 640., 360.)
+                ),
+                Err(error),
+                "{from} -> {to}"
+            );
+        }
     }
 }

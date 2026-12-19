@@ -9,11 +9,33 @@ fn slot(title: &str, size: f64) -> f64 {
     label_width(title, size) + size * 1.6
 }
 
+// CT-147. Static SVG legend text is not measured in the browser. Reserve
+// extra space for bold capitals and wide Latin glyphs in a side legend.
+fn side_label_width(text: &str) -> f64 {
+    text.chars()
+        .map(|c| match c {
+            'W' | 'M' | 'w' | 'm' | '@' | '%' => 1.,
+            'A'..='Z' => 0.75,
+            'a'..='z' | '0'..='9' => 0.64,
+            _ if c.is_ascii() => 0.57,
+            _ => 1.,
+        })
+        .sum()
+}
+
 impl Chart<'_> {
     pub(super) fn titles(&mut self, scene: &mut Scene, layout: &Layout) -> Result<()> {
         let Box2(x, y, w, h) = layout.bounds;
         let Box2(l, t, pw, ph) = layout.area;
         if let Some(text) = self.heading.take() {
+            let padded =
+                layout.outer_ticks || self.pie && self.solid.is_some() && self.legend.is_none();
+            let ink = self
+                .plot
+                .parent_element()
+                .and_then(|c| child(c, "title"))
+                .and_then(|title| find(title, "rPr").or_else(|| find(title, "defRPr")))
+                .map(|p| scene.color(p, layout.ink));
             centered(
                 scene,
                 text,
@@ -21,17 +43,21 @@ impl Chart<'_> {
                 y + layout.size
                     * if layout.compact || self.solid_key {
                         2.3
+                    } else if padded {
+                        1.75
                     } else {
                         1.15
                     },
                 layout.size
                     * if layout.compact || self.solid_key {
                         1.63
+                    } else if padded {
+                        1.3
                     } else {
                         1.16
                     },
                 w,
-                if self.solid_key { "#101010" } else { "#162d52" },
+                ink.as_deref().unwrap_or(layout.ink),
             )?;
         }
         for axis in self
@@ -50,7 +76,7 @@ impl Chart<'_> {
                         y + h - layout.size * if layout.bottom { 1.8 } else { 0.2 },
                         layout.size * 0.85,
                         pw,
-                        "#334766",
+                        layout.ink,
                     )?,
                     "l" | "r" => {
                         let cx = if pos == "l" {
@@ -60,7 +86,7 @@ impl Chart<'_> {
                         };
                         let cy = t + ph / 2.;
                         scene.push(Item::Group(format!("rotate(-90 {cx} {cy})")))?;
-                        centered(scene, text, cx, cy, layout.size * 0.85, ph, "#334766")?;
+                        centered(scene, text, cx, cy, layout.size * 0.85, ph, layout.ink)?;
                         scene.push(Item::End)?;
                     }
                     _ => return Err(BAD),
@@ -71,6 +97,29 @@ impl Chart<'_> {
             return Err(BAD);
         }
         Ok(())
+    }
+    // CT-142. This layout handles explicit, outward ticks on the primary
+    // left and bottom axes. Keep other axis arrangements on their own path.
+    pub(super) fn outer_ticks(&self) -> bool {
+        if self.groups != 1
+            || self.axes.dual
+            || self.axes.y[0].fraction(0.) != 0.
+            || (self.scatter && self.axes.x.fraction(0.) != 0.)
+            || !(self.percent_area || self.sets[0].bubble_sizes.is_some())
+        {
+            return false;
+        }
+        ["l", "b"].iter().all(|pos| {
+            self.plot.children().any(|axis| {
+                matches!(axis.tag_name().name(), "catAx" | "valAx")
+                    && child(axis, "axPos").is_some_and(|n| attr(n, "val") == *pos)
+                    && child(axis, "majorTickMark").is_some_and(|n| attr(n, "val") == "out")
+                    && !enabled(axis, "delete")
+                    && child(axis, "spPr")
+                        .and_then(|p| child(p, "ln"))
+                        .is_none_or(|l| child(l, "noFill").is_none())
+            })
+        })
     }
     pub(super) fn draw_axes(&self, scene: &mut Scene, layout: &Layout) -> Result<()> {
         let Box2(l, t, pw, ph) = layout.area;
@@ -113,7 +162,24 @@ impl Chart<'_> {
                     } else {
                         layout.ink
                     };
-                    if side == 0 {
+                    let tick = layout.size / 3.;
+                    if layout.outer_ticks {
+                        let axis = if self.scatter {
+                            l + self.axes.x.fraction(0.) * pw
+                        } else {
+                            l
+                        };
+                        scene.push(Item::Drawing(
+                            format!(
+                                "M{axis} {t} L{axis} {} M{l} {zero} L{} {zero}",
+                                t + ph,
+                                l + pw
+                            ),
+                            "none".into(),
+                            layout.ink.into(),
+                            1.,
+                        ))?;
+                    } else if side == 0 {
                         scene.push(Item::Line(l, zero, l + pw, zero, "#b1c3dd".into()))?;
                     }
                     if scale.hidden {
@@ -121,7 +187,21 @@ impl Chart<'_> {
                     }
                     for (fraction, label) in scale.ticks()? {
                         let line_y = t + ph * (1. - fraction);
-                        if side == 0 && (line_y - zero).abs() > 1. {
+                        if layout.outer_ticks {
+                            let grid = (line_y - zero).abs() > 1.
+                                && self.plot.children().any(|a| {
+                                    a.has_tag_name("valAx")
+                                        && child(a, "axPos").is_some_and(|p| attr(p, "val") == "l")
+                                        && child(a, "majorGridlines").is_some()
+                                });
+                            let end = if grid { l + pw } else { l };
+                            scene.push(Item::Drawing(
+                                format!("M{} {line_y} L{end} {line_y}", l - tick),
+                                "none".into(),
+                                layout.ink.into(),
+                                1.,
+                            ))?;
+                        } else if side == 0 && (line_y - zero).abs() > 1. {
                             if self.analytical {
                                 scene.push(Item::Drawing(
                                     format!("M{l} {line_y} L{} {line_y}", l + pw),
@@ -141,8 +221,14 @@ impl Chart<'_> {
                         }
                         let font = layout.size.min(layout.size * 4.3 / label.len() as f64);
                         let tx = if side == 0 {
-                            l - if layout.compact {
-                                label_width(&label, font) + layout.size * 0.65
+                            l - if layout.compact || layout.outer_ticks {
+                                // The percent sign occupies more than a digit.
+                                let extra = if layout.outer_ticks && label.ends_with('%') {
+                                    font * 0.4
+                                } else {
+                                    0.
+                                };
+                                label_width(&label, font) + extra + layout.size * 0.65
                             } else {
                                 layout.size * 3.
                             }
@@ -163,6 +249,16 @@ impl Chart<'_> {
         }
         if self.scatter {
             for (fraction, label) in self.axes.x.ticks()? {
+                if layout.outer_ticks {
+                    let u = l + pw * fraction;
+                    let zero = t + ph * (1. - self.axes.y[0].fraction(0.));
+                    scene.push(Item::Drawing(
+                        format!("M{u} {zero} L{u} {}", zero + layout.size / 3.),
+                        "none".into(),
+                        layout.ink.into(),
+                        1.,
+                    ))?;
+                }
                 scene.push(Item::Label(
                     l + pw * fraction - layout.size * 0.28 * label.len() as f64,
                     t + ph + layout.size * 1.45,
@@ -210,13 +306,25 @@ impl Chart<'_> {
             legend.offset += width;
             (left, y + h - layout.size * 1.12, width * legend.scale)
         } else if layout.side_legend {
+            let j = if self.percent_area {
+                self.sets.len() - 1 - j
+            } else {
+                j
+            };
             (
                 if self.legend_pos == "l" {
                     x
                 } else {
                     x + w - layout.side_w
                 },
-                t + layout.size * 1.6 * (j + 1) as f64,
+                t + (layout.area.3
+                    + if layout.outer_ticks {
+                        layout.size * 1.2
+                    } else {
+                        0.
+                    })
+                    * 0.5
+                    + layout.size * (0.35 + 1.6 * (j as f64 - (self.sets.len() - 1) as f64 * 0.5)),
                 layout.side_w,
             )
         } else {
@@ -277,11 +385,26 @@ impl Chart<'_> {
             } else {
                 0.
             };
-            let font = layout.size.min((kw - mark) / label_width(&key, 1.).max(1.));
-            if font < 3. || ky > y + h {
+            let mut font = layout.size.min((kw - mark) / label_width(&key, 1.).max(1.));
+            if font < 3. || ky > y + h || ky < y {
                 return Err(BAD);
             }
-            if mark > 0. {
+            if layout.side_legend {
+                // Preserve short labels. Fit only overflowing keys and leave
+                // a gutter without moving the axes or resizing the plot.
+                let width = side_label_width(&key);
+                if font * width > kw - mark {
+                    font = ((kw - mark - layout.size * 0.3) / width).max(3.);
+                }
+            }
+            if mark > 0. && (layout.outer_ticks || series.bubble_sizes.is_some()) {
+                let key = Box2(kx + font * 0.2, ky - font * 0.65, font * 0.56, font * 0.56);
+                scene.push(if series.bubble_sizes.is_some() {
+                    Item::Oval(key, c.into(), "none".into())
+                } else {
+                    Item::Rect(key, c.into(), "none".into(), 0.)
+                })?;
+            } else if mark > 0. {
                 scene.push(Item::Rect(
                     Box2(kx, ky - font * 0.77, font * 0.77, font * 0.77),
                     c.into(),
@@ -311,11 +434,60 @@ impl Chart<'_> {
                 kx + mark,
                 ky,
                 font,
-                if layout.compact { layout.ink } else { c }.into(),
+                layout.ink.into(),
                 key,
-                !layout.compact,
+                !layout.compact && !layout.outer_ticks,
             ))?;
         }
         Ok(())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn ct135_theme_auto_title_and_no_implicit_pie_legend() {
+        for (attrs, expected) in [
+            (r#"<autoTitleDeleted val="0"/>"#, Some(("売上", "#FFFFFF"))),
+            (r#"<autoTitleDeleted val="1"/>"#, None),
+            (
+                r#"<title><tx><rich><p><r><rPr><solidFill><srgbClr val="FF0000"/></solidFill></rPr><t>明示</t></r></p></rich></tx></title><autoTitleDeleted val="0"/>"#,
+                Some(("明示", "#FF0000")),
+            ),
+        ] {
+            let raw = format!(
+                r#"<chartSpace><chart>{attrs}<plotArea>
+                <pie3DChart><ser><tx><v>売上</v></tx>
+                <cat><ptCount val="2"/><pt idx="0"><v>A</v></pt><pt idx="1"><v>B</v></pt></cat>
+                <val><ptCount val="2"/><pt idx="0"><v>2</v></pt><pt idx="1"><v>3</v></pt></val>
+                </ser></pie3DChart></plotArea></chart>
+                <txPr><p><pPr><defRPr sz="1800"/></pPr></p></txPr></chartSpace>"#
+            );
+            let long = raw.replace("売上", &"A".repeat(2049));
+            let oversized = parse(&long).unwrap();
+            assert!(matches!(
+                Chart::parse(&Scene::default(), oversized.root_element()),
+                Err(LIMIT)
+            ));
+            let xml = parse(&raw).unwrap();
+            let mut scene = Scene::default();
+            scene.colors.insert("tx1".into(), "#FFFFFF".into());
+            draw(&mut scene, xml.root_element(), Box2(0., 0., 600., 270.)).unwrap();
+            let text: Vec<_> = scene
+                .items
+                .iter()
+                .filter_map(|i| match i {
+                    Item::Label(_, _, size, color, value, _) => {
+                        assert!(*size > 24.);
+                        Some((value.as_str(), color.as_str()))
+                    }
+                    _ => None,
+                })
+                .collect();
+            assert_eq!(text, expected.as_slice());
+            assert!(scene.items.iter().any(|i| matches!(i, Item::Path(..))));
+        }
     }
 }

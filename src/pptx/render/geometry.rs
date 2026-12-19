@@ -27,60 +27,91 @@ fn num(n: N, key: &str) -> Result<f64> {
     }
     Ok(v as f64)
 }
+#[cfg(test)]
 fn custom(path: N) -> Result<String> {
+    scaled_custom(path, (1., 1.))
+}
+
+fn scaled_custom(path: N, scale: (f64, f64)) -> Result<String> {
     let mut d = String::new();
-    let (mut x, mut y) = (0., 0.);
-    for cmd in path.children().filter(|v| v.is_element()) {
-        let (op, count) = match cmd.tag_name().name() {
-            "moveTo" => ('M', 1),
-            "lnTo" => ('L', 1),
-            "cubicBezTo" => ('C', 3),
-            "quadBezTo" => ('Q', 2),
+    let mut current = (0., 0.);
+    let mut subpath = current;
+    for cmd in path.children().filter(Node::is_element) {
+        let name = cmd.tag_name().name();
+        if d.is_empty() && name != "moveTo" {
+            return Err(BROKEN);
+        }
+        match name {
             "close" => {
                 d.push_str(" Z");
-                continue;
+                current = subpath;
             }
             "arcTo" => {
                 let (rx, ry) = (num(cmd, "wR")?, num(cmd, "hR")?);
-                let a = (num(cmd, "stAng")? / 60000.).to_radians();
-                let sweep = num(cmd, "swAng")? / 60000.;
-                if rx <= 0. || ry <= 0. || sweep.abs() >= 360. {
+                let start = num(cmd, "stAng")?;
+                let sweep = num(cmd, "swAng")?;
+                if rx <= 0. || ry <= 0. || sweep.abs() > 21_600_000. {
                     return Err(BAD);
                 }
-                let b = a + sweep.to_radians();
-                x += rx * (b.cos() - a.cos());
-                y += ry * (b.sin() - a.sin());
-                write!(
-                    d,
-                    " A {rx} {ry} 0 {} {} {x:.5} {y:.5}",
-                    u8::from(sweep.abs() > 180.),
-                    u8::from(sweep > 0.)
-                )
-                .unwrap();
-                continue;
+                presets::arc(&mut d, &mut current, rx, ry, start, sweep, scale);
             }
-            _ => return Err(BAD),
-        };
-        d.push(op);
-        let mut points = cmd.children().filter(|v| v.has_tag_name("pt"));
-        for _ in 0..count {
-            let p = points.next().ok_or(BROKEN)?;
-            x = num(p, "x")?;
-            y = num(p, "y")?;
-            write!(d, " {x} {y}").unwrap();
-        }
-        if points.next().is_some() {
-            return Err(BROKEN);
+            _ => {
+                let (op, count) = match name {
+                    "moveTo" => ('M', 1),
+                    "lnTo" => ('L', 1),
+                    "cubicBezTo" => ('C', 3),
+                    "quadBezTo" => ('Q', 2),
+                    _ => return Err(BAD),
+                };
+                d.push(op);
+                let mut points = cmd.children().filter(|v| v.has_tag_name("pt"));
+                for _ in 0..count {
+                    let p = points.next().ok_or(BROKEN)?;
+                    current = (num(p, "x")? * scale.0, num(p, "y")? * scale.1);
+                    write!(d, " {} {}", current.0, current.1).unwrap();
+                }
+                if points.next().is_some() {
+                    return Err(BROKEN);
+                }
+                if op == 'M' {
+                    subpath = current;
+                }
+            }
         }
         if d.len() > 262144 {
             return Err(LIMIT);
         }
     }
-    if !d.starts_with('M') {
+    if d.is_empty() {
         return Err(BROKEN);
     }
     Ok(d)
 }
+// CT-134. Tint the solid paint itself, keeping shape opacity and effects on
+// the same drawing. A translucent overlay would also tint the background.
+fn path_fill(fill: &str, mode: &str) -> String {
+    let (target, percent): (u32, u32) = match mode {
+        "none" => return "none".into(),
+        "lighten" => (255, 40),
+        "lightenLess" => (255, 20),
+        "darken" => (0, 40),
+        "darkenLess" => (0, 20),
+        _ => return fill.into(),
+    };
+    // Keep noFill and non-solid paints intact.
+    let Some(rgb) = fill
+        .strip_prefix('#')
+        .and_then(|v| u32::from_str_radix(v, 16).ok())
+    else {
+        return fill.into();
+    };
+    let channel = |shift: u32| {
+        let value = (rgb >> shift) & 255;
+        (value * (100 - percent) + target * percent + 50) / 100
+    };
+    format!("#{:02X}{:02X}{:02X}", channel(16), channel(8), channel(0))
+}
+
 // Without a path viewport DrawingML coordinates are already EMUs.
 fn extent(path: N, key: &str, pixels: f64) -> Result<f64> {
     if path.has_attribute(key) {
@@ -98,7 +129,6 @@ impl Scene {
         fill: String,
         line: String,
     ) -> Result<()> {
-        self.approximate = true;
         let mut emit = |d: String, pw: f64, ph: f64, ink: String, stroke: String| -> Result<()> {
             if pw <= 0. || ph <= 0. {
                 return Err(BROKEN);
@@ -115,6 +145,9 @@ impl Scene {
                 .unwrap_or(1.)
                 .max(0.);
             let scale = ((w / pw) * (h / ph)).sqrt();
+            if stroke != "none" && pen > 0. && (w / pw - h / ph).abs() > 1e-6 {
+                self.note("stroke");
+            }
             let pen = if scale > 0. { pen / scale } else { 0. };
             self.push(Item::Drawing(d, ink, stroke, pen))?;
             self.push(Item::End)
@@ -124,16 +157,21 @@ impl Scene {
             let mut count = 0;
             for p in paths.children().filter(|n| n.has_tag_name("path")) {
                 count += 1;
-                emit(
-                    custom(p)?,
-                    extent(p, "w", w)?,
-                    extent(p, "h", h)?,
-                    if attr(p, "fill") == "none" {
-                        "none".into()
+                let (pw, ph) = (extent(p, "w", w)?, extent(p, "h", h)?);
+                // CT-141. Scale points and ellipse radii in slide space before
+                // stroking. Scaling the pen distorts round caps and dash periods.
+                let (sx, sy, vw, vh) =
+                    if pw > 0. && ph > 0. && w > 0. && h > 0. && (w / pw - h / ph).abs() > 1e-6 {
+                        (w / pw, h / ph, w, h)
                     } else {
-                        fill.clone()
-                    },
-                    if attr(p, "stroke") == "0" {
+                        (1., 1., pw, ph)
+                    };
+                emit(
+                    scaled_custom(p, (sx, sy))?,
+                    vw,
+                    vh,
+                    path_fill(&fill, attr(p, "fill")),
+                    if matches!(attr(p, "stroke"), "0" | "false") {
                         "none".into()
                     } else {
                         line.clone()
@@ -160,6 +198,79 @@ impl Scene {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn ct134_custom_path_fill_modes() {
+        // The reference PDF's triangle is #747DA7 over #18276C.
+        let xml = "<spPr><custGeom><pathLst>
+            <path fill='lighten' stroke='0'><moveTo><pt x='100' y='300'/></moveTo>
+            <lnTo><pt x='900' y='300'/></lnTo><lnTo><pt x='500' y='500'/></lnTo><close/></path>
+            <path fill='none'><moveTo><pt x='0' y='0'/></moveTo><lnTo><pt x='1' y='1'/></lnTo></path>
+            </pathLst></custGeom></spPr>";
+        let doc = parse(xml).unwrap();
+        let mut scene = Scene::default();
+        scene
+            .shape_path(
+                doc.root_element(),
+                "",
+                Box2(0., 0., 1., 1.),
+                "#18276C".into(),
+                "#FFC000".into(),
+            )
+            .unwrap();
+        assert!(
+            matches!(&scene.items[1], Item::Drawing(_, fill, line, _) if fill == "#747DA7" && line == "none")
+        );
+        assert!(
+            matches!(&scene.items[4], Item::Drawing(_, fill, line, _) if fill == "none" && line == "#FFC000")
+        );
+        assert_eq!(path_fill("none", "lighten"), "none");
+        assert_eq!(path_fill("url(#mpg0)", "lighten"), "url(#mpg0)");
+        assert_eq!(path_fill("#000000", "lightenLess"), "#333333");
+        assert_eq!(path_fill("#FFFFFF", "darken"), "#999999");
+        assert_eq!(path_fill("#FFFFFF", "darkenLess"), "#CCCCCC");
+    }
+
+    #[test]
+    fn ct141_nonuniform_path_preserves_arc_angles() {
+        let doc = parse("<path><moveTo><pt x='10' y='0'/></moveTo><arcTo wR='10' hR='10' stAng='0' swAng='5400000'/></path>").unwrap();
+        assert_eq!(
+            scaled_custom(doc.root_element(), (2., 3.)).unwrap(),
+            "M 20 0A20.0000 30.0000 0 0 1 0.0000 30.0000"
+        );
+    }
+
+    #[test]
+    fn ct131_freeform_arcs() {
+        let draw = |rx: i64, sweep: i64| {
+            let xml = format!(
+                "<path><moveTo><pt x='20' y='5'/></moveTo><arcTo wR='{rx}' hR='5' stAng='0' swAng='{sweep}'/></path>"
+            );
+            custom(parse(&xml).unwrap().root_element())
+        };
+        for (sign, flag) in [(1, 1), (-1, 0)] {
+            let path = draw(10, sign * 21_600_000).unwrap();
+            let arc = format!("A10.0000 5.0000 0 0 {flag}");
+            assert_eq!(
+                path,
+                format!("M 20 5{arc} 0.0000 5.0000{arc} 20.0000 5.0000")
+            );
+            assert_eq!(draw(10, sign * 21_600_001), Err(BAD));
+        }
+        // A 45-degree ray intersects this ellipse at equal x/y offsets.
+        assert!(draw(10, 2_700_000).unwrap().ends_with("14.4721 9.4721"));
+        assert_eq!(draw(10, 0).unwrap(), "M 20 5");
+        assert_eq!(draw(0, 21_600_000), Err(BAD));
+        assert_eq!(draw(-1, 21_600_000), Err(BAD));
+        assert_eq!(draw(10, i64::MIN), Err(LIMIT));
+    }
+
+    #[test]
+    fn ct131_arc_path_budget() {
+        let arcs = "<arcTo wR='10' hR='5' stAng='0' swAng='21600000'/>".repeat(4000);
+        let xml = format!("<path><moveTo><pt x='20' y='5'/></moveTo>{arcs}</path>");
+        assert_eq!(custom(parse(&xml).unwrap().root_element()), Err(LIMIT));
+    }
+
     #[test]
     fn ct56_optional_viewport() {
         for (attrs, ok) in [

@@ -5,6 +5,7 @@ const tokens=new Set(["mo","mi","mn","mtext"]);
 const groups=new Set("mrow mfrac mroot msqrt munder mover munderover msub msup msubsup mmultiscripts mprescripts mtable mtr mtd".split(" "));
 const families:Record<string,string>={
   "游ゴシック":"Yu Gothic","游明朝":"Yu Mincho","メイリオ":"Meiryo",
+  "ＭＳ Ｐゴシック":"MS PGothic","ＭＳ Ｐ明朝":"MS PMincho",
   "ＭＳ ゴシック":"MS Gothic","ＭＳ 明朝":"MS Mincho",
 };
 // Fixed assets only. Font names inside PPTX can never become URLs.
@@ -42,9 +43,10 @@ function fonts(latin:string,ea:string,useEmoji:boolean){
 }
 type Style={
   box:number; line:number; columns:number; gap:number; reduction:number; width:number; height:number; align:number; vertical:number;
-  wrapAnchor?:number; flowY?:number; flowOffset?:number;
+  wrapAnchor?:number; columnAnchor?:number; flowY?:number; flowOffset?:number;
   marker?:string; markerColor?:string; markerOffset?:number; markerImage?:number; markerSize?:number;
   justify?:number; step?:number; indent?:number;
+  themeEa?:string; rtl?:boolean; tabs?:[number,number][];
   rtlColumns?:boolean; hanging?:boolean; diagram?:boolean; wrap:boolean; italic:boolean; u:number; strike:number; mark?:string;
   rise:number; spacing:number; caps:number; latin:string; ea:string;
   outline?:string; weight:number; opacity?:number; math?:unknown; block?:boolean;
@@ -82,12 +84,24 @@ function pictureMarker(el:SVGTextElement,id:number,x:number,y:number,z:number,ed
   attrs(image,{"data-image":id,x,y:y-z*.36-edge/2,width:edge,height:edge});
   el.before(image);
 }
+function proportionalJapanese(name:string){
+  return /^MS P(Gothic|Mincho)$/i.test(families[name]??name);
+}
 function face(el:SVGTextElement,s:Style,size:number){
   const t=el.style;
   t.whiteSpace="pre";
   t.textRendering="geometricPrecision";
   t.fontFamily=fonts(s.latin,s.ea,pictograph.test(el.textContent!));
   if(s.italic)t.fontStyle="italic";
+  // CT-138. The SVG text origin is the physical left edge, even for RTL.
+  if(s.rtl && !s.vertical){
+    t.direction="rtl";
+    t.unicodeBidi="isolate";
+    t.textAnchor="end";
+  }
+  // Request the fallback font's own proportional Japanese metrics.
+  if(!s.vertical && !s.spacing && proportionalJapanese(s.ea))
+    t.fontFeatureSettings="'palt'";
   if(s.caps===1)el.textContent=el.textContent!.toUpperCase();
   if(s.caps===2)t.fontVariant="small-caps";
   // CT-127. Upright WordArt uses a separate cell per glyph. The observed
@@ -127,7 +141,7 @@ function decorate(el:SVGTextElement,s:Style,x:number,y:number,w:number,z:number)
   line(s.strike,y-z*.31);
 }
 type Run={el:SVGTextElement;s:Style;z:number;probe:SVGTextElement;math?:MathMLElement};
-type Part={fit?:number;tighten?:number;run:Run;value:string;w:number;h:number};
+type Part={before?:number;fit?:number;tighten?:number;run:Run;value:string;w:number;h:number};
 // CT-114. A change in run formatting is not a word boundary. Remember
 // the last legal break as a run index and a UTF-16 offset, keeping the
 // measured prefix so a carried word is never measured twice.
@@ -231,9 +245,36 @@ function placeVertical(el:SVGTextElement,s:Style,x:number,y:number){
     attrs(el,{x:0,y:0,transform:`translate(${x} ${y}) rotate(${s.vertical===3?-90:90})`});
   }
 }
+// Measure fields across style boundaries, resolving each stop against
+// the width of the entire following field before paragraph alignment.
+function tabFields(runs:Run[],stops:[number,number][],extent:number){
+  const fields:Part[][]=[[]];
+  for(const run of runs){
+    let offset=0;
+    for(const value of run.probe.textContent!.split("\t",65)){
+      if(offset)fields.push([]);
+      if(fields.length>64)return;
+      if(value)fields.at(-1)!.push({run,value,w:run.probe.getSubStringLength(offset,value.length),h:0});
+      offset+=value.length+1;
+    }
+  }
+  let x=0,gap=0;
+  for(const [i,field] of fields.entries()){
+    const width=field.reduce((sum,p)=>sum+p.w,0);
+    if(i){
+      const stop=stops.find(([pos])=>pos>x);
+      const start=stop?stop[0]-stop[1]*width:(Math.floor(x/96)+1)*96;
+      gap+=Math.max(0,start-x);
+      x=Math.max(x,start);
+    }
+    if(field.length){field[0].before=gap;gap=0;}
+    x+=width;
+  }
+  if(x<=extent+.5)return fields.flat();
+}
 function renderLine(parts:Part[],origin:number,baseline:number,offset:number,indent:number,wrapped:boolean,graphemes:Intl.Segmenter,advance=0){
   const first=parts[0].run.s;
-  const width=parts.reduce((n,p)=>n+p.w,0);
+  const width=parts.reduce((n,p)=>n+p.w+(p.before??0),0);
   const available=(first.vertical?first.height:first.width)-indent;
   // CT-111. Justification leaves the last row ragged; distribution fills it.
   // Allocate extra spacing between characters, including style boundaries.
@@ -253,8 +294,12 @@ function renderLine(parts:Part[],origin:number,baseline:number,offset:number,ind
       });
     }
   }
-  let x=origin+indent+(available-width)*(first.block ? .5 : first.align);
-  for(const {run:{el,s,z,math},value,w,h,fit,tighten} of parts){
+  // Retain source order in the DOM, placing each styled run from the
+  // paragraph's leading edge. Chromium orders characters inside each run.
+  const rtl=first.rtl && !first.vertical;
+  let x=origin+indent+(available-width)*(first.block ? .5 : first.align)+(rtl?width:0);
+  for(const {run:{el,s,z,math},value,w,h,fit,tighten,before} of parts){
+    x+=rtl?-w-(before??0):before??0;
     const y=baseline-s.rise*z;
     if(math){
       const box=document.createElementNS(svgNS,"foreignObject");
@@ -264,6 +309,11 @@ function renderLine(parts:Part[],origin:number,baseline:number,offset:number,ind
     }else{
       const out=el.cloneNode(false) as SVGTextElement;
       out.textContent=value;
+      // A wrapped fragment cannot occupy the entire WordArt box.
+      if(out.hasAttribute("data-warp-box")){
+        if(value!==el.textContent)out.removeAttribute("data-warp-box");
+        else if(s.wrap)out.dataset.wrapArt="1";
+      }
       if(tighten)out.style.wordSpacing=-tighten+"px";
       if(fit)attrs(out,{textLength:fit,lengthAdjust:s.justify&&!tighten?"spacing":"spacingAndGlyphs"});
       attrs(out,{x,y});
@@ -274,7 +324,7 @@ function renderLine(parts:Part[],origin:number,baseline:number,offset:number,ind
       el.before(out);
       decorate(out,s,x,y,w,Number(out.getAttribute("font-size")));
     }
-    x+=w;
+    if(!rtl)x+=w;
   }
 }
 // CT-122. Keep the frame height and normal column order when text fits.
@@ -284,31 +334,73 @@ type ColumnRow={
   baseline:number; ascent:number; step:number;
   draw:(column:number,baseline:number)=>void;
 };
-function flowColumns(rows:ColumnRow[],columns:number,height:number,vertical:boolean){
+function flowColumns(rows:ColumnRow[],columns:number,height:number,vertical:boolean,anchor:number){
+  const frame=height;
+  let tallest=0;
   const top=rows[0].baseline-rows[0].ascent;
   function place(limit:number,draw=false){
     let col=0,shift=0;
+    if(!draw)tallest=0;
     for(let i=0;i<rows.length;i++){
       const r=rows[i];
-      // A vertical line uses its full width without a baseline descender.
-      if(i && r.baseline+shift-top>limit+(vertical?0:r.step*.2)){
+      // Center and bottom anchoring depend on complete line boxes.
+      // Top-aligned text keeps the existing baseline tolerance.
+      const end=vertical?0:anchor?r.step-r.ascent:-r.step*.2;
+      if(i && r.baseline+shift-top+end>limit){
         if(++col>=columns)return false;
         shift=top+r.ascent-r.baseline;
       }
-      if(draw)r.draw(col,r.baseline+shift);
+      if(draw)r.draw(col,r.baseline+shift+anchor*Math.max(0,frame-tallest));
+      else tallest=Math.max(tallest,r.baseline+shift-top+r.step-r.ascent);
     }
     return true;
   }
   if(!place(height)){
     let lower=height;
-    for(const r of rows)height=Math.max(height,r.baseline-top);
+    for(const r of rows)height=Math.max(height,r.baseline-top+Math.max(0,r.step-r.ascent));
     for(let i=0;i<40 && height-lower>.001;i++){
       const mid=(lower+height)/2;
       if(place(mid))height=mid;
       else lower=mid;
     }
+    if(anchor)place(height);
   }
   place(height,true);
+}
+
+// CT-145. An unresolved Japanese theme font can push the final glyph
+// of a short label onto a row by itself. Measure whole labels, including
+// style boundaries, and only switch faces when the text fits unscaled.
+// Batch reads and writes so each candidate does not force a new layout.
+function fitJapaneseLabels(lines:Map<number,Run[]>){
+  const candidates:{runs:Run[],extent:number}[]=[];
+  const width=(runs:Run[])=>runs.reduce((sum,r)=>sum+r.probe.getComputedTextLength(),0);
+  for(const runs of lines.values()){
+    const s=runs[0].s;
+    if(!s.wrap || s.vertical || s.columns!==1 || s.tabs || s.diagram ||
+       !runs.every(r=>r.s.themeEa && proportionalJapanese(r.s.themeEa) && !r.s.spacing && !r.math))continue;
+    const extent=s.width-(s.indent??0);
+    const last=runs[runs.length-1].probe,text=last.textContent!;
+    const tail=text.match(/[ぁ-ヿ\p{Script=Han}]$/u)?.[0];
+    if(!tail || extent<=0)continue;
+    const excess=width(runs)-extent;
+    if(excess>.5 && excess<=last.getSubStringLength(text.length-tail.length,tail.length)+.5)
+      candidates.push({runs,extent});
+  }
+  for(const {runs} of candidates){
+    for(const {probe,s} of runs){
+      probe.style.fontFamily=fonts(s.latin,s.themeEa!,pictograph.test(probe.textContent!));
+      probe.style.fontFeatureSettings="'palt'";
+    }
+  }
+  const fits=candidates.map(({runs,extent})=>width(runs)<=extent);
+  candidates.forEach(({runs},i)=>{
+    for(const {probe,el} of runs){
+      const [target,source]=fits[i]?[el,probe]:[probe,el];
+      target.style.fontFamily=source.style.fontFamily;
+      target.style.fontFeatureSettings=source.style.fontFeatureSettings;
+    }
+  });
 }
 
 // Measure a single inert batch. The candidate and its images stay detached until commit.
@@ -363,15 +455,16 @@ export function layoutText(root:SVGSVGElement,reserve:(bytes:number)=>void){
   }
   document.body.append(box);
   try{
+    fitJapaneseLabels(lines);
     let prev=-1,extra=0,columns=1,height=0,anchor=0,vertical=false;
     const pending:ColumnRow[]=[];
     const finish=()=>{
       if(!pending.length)return;
       // CT-124. All rows in a centered or bottom-aligned frame move
       // together by the additional height of automatic line breaks.
-      if(anchor){
+      if(anchor && columns===1 && !vertical){
         for(const row of pending)row.draw(0,row.baseline-extra*anchor);
-      }else flowColumns(pending,columns,height,vertical);
+      }else flowColumns(pending,columns,height,vertical,anchor);
       pending.length=0;
     };
     const graphemes=new Intl.Segmenter("ja",{granularity:"grapheme"});
@@ -389,8 +482,8 @@ export function layoutText(root:SVGSVGElement,reserve:(bytes:number)=>void){
       const ascent=Math.max(...runs.map(r=>r.z))*1.03;
       if(s.box!==prev){
         finish();
-        extra=0;prev=s.box;columns=s.columns;vertical=bands;height=bands?s.width:s.height;
-        anchor=multi?0:s.wrapAnchor??0;
+        extra=0;prev=s.box;columns=s.columns;vertical=!!s.vertical;height=vertical?s.width:s.height;
+        anchor=(vertical || multi ? s.columnAnchor : s.wrapAnchor)??0;
       }
       let offset=(s.flowOffset??0)+(s.vertical?extra:0);
       let firstLine=true;
@@ -403,7 +496,7 @@ export function layoutText(root:SVGSVGElement,reserve:(bytes:number)=>void){
       const draw=(parts:Part[],indent:number,firstLine:boolean,wrapped:boolean,column:number,baseline:number)=>{
         const visual=s.rtlColumns ? s.columns-1-column : column;
         const advance=bands?visual*(across+s.gap):0;
-        const lineOffset=bands?baseline-ascent:offset;
+        const lineOffset=vertical && (bands||anchor)?baseline-ascent:offset;
         if(firstLine && (s.marker || s.markerImage!==undefined)){
           reserve(cost+=2048);
           const markerZ=runs[0].z;
@@ -433,13 +526,22 @@ export function layoutText(root:SVGSVGElement,reserve:(bytes:number)=>void){
         }
         if(multi || bands || anchor){
           const row=parts, inset=indent, first=firstLine;
-          pending.push({baseline:bands?offset+ascent:base+extra,ascent,step,draw:(col,y)=>draw(row,inset,first,wrapped,col,y)});
+          pending.push({baseline:vertical?offset+ascent:base+extra,ascent,step,draw:(col,y)=>draw(row,inset,first,wrapped,col,y)});
         }else draw(parts,indent,firstLine,wrapped,0,base+extra);
         firstLine=false;
         indent=0;
         extent=across;
         parts=[];width=0;mixedFit=false;stopPadding=0;fullStop=false;
       };
+      if(!s.vertical && s.tabs && runs.some(r=>r.probe.textContent!.includes("\t")) && runs.every(r=>!r.math)){
+        const fields=tabFields(runs,s.tabs,extent);
+        if(fields?.length){
+          reserve(cost+=2048*Math.max(0,fields.length-runs.length));
+          parts=fields;
+          flush();
+          continue;
+        }
+      }
       if(s.wrap && !multi && !s.vertical && !s.diagram && extent>0 && across>0 &&
          runs.every(r=>!r.math) && runs.some(r=>/[\p{Script=Latin}0-9]/u.test(r.probe.textContent!)) &&
          runs.reduce((sum,r)=>sum+r.probe.getComputedTextLength(),0)>extent+.5){
@@ -483,20 +585,37 @@ export function layoutText(root:SVGSVGElement,reserve:(bytes:number)=>void){
               ? Math.max(measured,run.z+run.s.spacing) : measured;
             if(!multi&&!s.vertical&&/^[a-zA-Z0-9]/.test(segment)){
               if(word<0){word=index;beforeWord=used;}
+            }else if(mixed && /^[!-~]$/.test(segment)){
+              // Keep the blank before a URL as a break opportunity. Once
+              // on its own line, split a long address at measured glyphs.
+              if(word<0 && value[index-1]===" " && /^https?:\/\//i.test(value.slice(index,index+8))){
+                word=index;beforeWord=used;
+              }
             }else word=-1;
             const punctuation=verticalCjk && /^[、。]$/.test(segment);
             const fullCell=punctuation && measured>=run.z*.95;
+            const url=mixed && word>=0;
             const over=width+used+length+stopPadding>extent+(proportional?0:.5);
-            // In columns, limit punctuation overhang to a quarter em and
-            // never consume more than half the gutter.
-            const hang=(!multi && !bands || (s.hanging && width+used+length<=extent+Math.min(run.z/4,s.gap/2))) && /^[、。！？）」』]/.test(segment);
+            // CT-145. Only a visibly condensed final stop can reclaim
+            // its unused cell space. Full-width stops keep the ordinary
+            // quarter-em hanging limit. Leave at least half the gutter free.
+            const terminalHang=over && multi && s.hanging && !s.align && !run.s.spacing &&
+              measured<=run.z*.75 && run===runs.at(-1) &&
+              index+segment.length===value.length && /^[、。]$/.test(segment) &&
+              width+used+measured<=extent+Math.min(run.z/2,s.gap/2);
+            const hang=terminalHang || (!multi && !bands ||
+              (s.hanging && width+used+length<=extent+Math.min(run.z/4,s.gap/2))) && /^[、。！？）」』]/.test(segment);
             // Only reclaim whitespace from a full cell once. A final stop
             // can also tighten with its row instead of standing alone.
             const finalStop=punctuation && run===runs[runs.length-1] && index+segment.length===value.length;
             const compact=allowCompact && width+used+length<=extent+run.z/2 &&
               (fullStop || fullCell || finalStop);
-            const fit=over && width+used+length<=extent*1.07 &&
-              (compact || (mixed && /[a-zA-Z]/.test(value.slice(start,index))));
+            // A proportional kana fallback may miss the intended edge by
+            // a fraction of a glyph. Limit fitting to 2% and a tenth of an em.
+            const kanaFit=!s.vertical && probe.style.fontFeatureSettings.includes("palt") &&
+              width+used+length<=extent+Math.min(extent*.02,run.z*.1);
+            const fit=over && !url && !terminalHang && width+used+length<=extent*1.07 &&
+              (compact || kanaFit || (mixed && /[a-zA-Z]/.test(value.slice(start,index))));
             if(fit)mixedFit=true;
             // Keep a single trailing separator with its preceding upright
             // word so the new column starts at the first visible glyph.

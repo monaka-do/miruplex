@@ -122,7 +122,7 @@ impl Scene {
         if self.items.len() == start {
             return Err(BAD);
         }
-        self.approximate = true;
+        self.note("vector");
         self.push(Item::End)
     }
 }

@@ -22,7 +22,7 @@ impl Chart<'_> {
         if let Some(view) = self.solid {
             view.pie(
                 scene,
-                if self.solid_key {
+                if self.solid_key || self.legend.is_none() && !*show && !*pct {
                     Box2(x, y + layout.heading_h, w, h - layout.heading_h)
                 } else {
                     Box2(l, t, pw, ph)
@@ -33,6 +33,8 @@ impl Chart<'_> {
                     colors: &self.point_colors,
                     show: *show,
                     percent: *pct,
+                    legend: self.legend.is_some(),
+                    ink: layout.ink,
                 },
                 layout.size,
             )?;
@@ -151,8 +153,162 @@ impl Chart<'_> {
         }
         Ok(())
     }
+    // CT-136. Put the grid rings behind the fills and the spokes and tick
+    // labels in front. Later series cover earlier ones in document order.
+    fn filled_radar(&self, scene: &mut Scene, layout: &Layout) -> Result<()> {
+        let chart = child(self.plot, "radarChart").ok_or(BROKEN)?;
+        let scale = self.axes.y[self.sets[0].side];
+        let ticks = scale.ticks()?;
+        let Box2(l, t, w, h) = if self.legend.is_none() && layout.heading_h == 0. {
+            layout.bounds
+        } else {
+            layout.area
+        };
+        let size = layout.size.min(w.min(h) / 10.).max(3.);
+        let rad = (w.min(h) * 0.5 - 2. * size).max(0.);
+        let (cx, cy) = (l + w * 0.5, t + h * 0.5);
+        let coord = |i: usize, f: f64| {
+            let angle = std::f64::consts::TAU * i as f64 / self.count as f64;
+            let x = if self.axes.reverse_categories {
+                -angle.sin()
+            } else {
+                angle.sin()
+            };
+            (cx + rad * f * x, cy - rad * f * angle.cos())
+        };
+        let polygon = |points: &[f64]| {
+            let mut d = String::new();
+            for (i, &f) in points.iter().enumerate() {
+                let (x, y) = coord(i, f);
+                let op = if i == 0 { 'M' } else { 'L' };
+                write!(d, "{op}{x:.4} {y:.4}").unwrap();
+            }
+            d.push('Z');
+            d
+        };
+        if child(self.plot, "valAx")
+            .and_then(|a| child(a, "majorGridlines"))
+            .is_some()
+        {
+            for &(f, _) in &ticks {
+                if f > 0. {
+                    scene.push(Item::Drawing(
+                        polygon(&vec![f; self.count]),
+                        "none".into(),
+                        layout.ink.into(),
+                        1.,
+                    ))?;
+                }
+            }
+        }
+        // CT-142. Chart style 18 (118 in Chart 2010) casts a soft shadow
+        // under each series. An explicit effect list takes precedence.
+        let shadow = self
+            .plot
+            .parent_element()
+            .and_then(|p| p.parent_element())
+            .and_then(|root| find(root, "style"))
+            .is_some_and(|s| matches!(attr(s, "val"), "18" | "118"));
+        let sources = chart.children().filter(|s| s.has_tag_name("ser"));
+        for (series, source) in self.sets.iter().zip(sources) {
+            let props = child(source, "spPr");
+            let pts: Vec<_> = series.values.iter().map(|v| scale.fraction(*v)).collect();
+            let d = polygon(&pts);
+            if props.is_none_or(|n| child(n, "noFill").is_none()) {
+                let opacity = props
+                    .and_then(|n| child(n, "solidFill"))
+                    .and_then(|n| scene.paint(n).ok())
+                    .map_or(1., |(_, a)| a);
+                if let Some(p) = props.filter(|n| child(*n, "effectLst").is_some()) {
+                    scene.effect(scene.items.len(), p)?;
+                    scene.extra(scene.items.len(), format!(" opacity='{opacity}'"));
+                    scene.push(Item::Path(d.clone(), series.color.clone()))?;
+                } else if shadow {
+                    scene.extra(
+                        scene.items.len(),
+                        format!(" opacity='{opacity}' data-effect='1,4,0,3,0,0.35'"),
+                    );
+                    scene.push(Item::Path(d.clone(), series.color.clone()))?;
+                } else {
+                    scene.push(Item::Pixels(d.clone(), series.color.clone(), opacity))?;
+                }
+            }
+            if let Some(line) = props
+                .and_then(|n| child(n, "ln"))
+                .filter(|l| child(*l, "noFill").is_none())
+            {
+                scene.pen(
+                    d,
+                    &scene.color(line, &series.color),
+                    number(line, "w").unwrap_or(1.).clamp(0., 168.),
+                    line,
+                )?;
+            }
+        }
+        let axis = child(self.plot, "catAx");
+        for i in 0..self.count {
+            let (x, y) = coord(i, 1.);
+            if axis.and_then(|a| child(a, "majorGridlines")).is_some() {
+                scene.push(Item::Drawing(
+                    format!("M{cx:.4} {cy:.4} L{x:.4} {y:.4}"),
+                    "none".into(),
+                    layout.ink.into(),
+                    1.,
+                ))?;
+            }
+            if !axis.is_some_and(|a| enabled(a, "delete")) {
+                let label = self
+                    .labels
+                    .get(i)
+                    .map(|s| (*s).to_owned())
+                    .unwrap_or_else(|| (i + 1).to_string());
+                let font = size
+                    .min((w * 0.5 - rad - size * 0.2) / label_width(&label, 1.).max(1.))
+                    .max(3.);
+                let width = label_width(&label, font);
+                let (x, y) = if (x - cx).abs() < 0.001 {
+                    (x - width * 0.5, y + if y < cy { -font } else { font })
+                } else if x < cx {
+                    (x - font * 0.2 - width, y)
+                } else {
+                    (x + font * 0.2, y)
+                };
+                scene.push(Item::Label(
+                    x,
+                    y + font * 0.3,
+                    font,
+                    layout.ink.into(),
+                    label,
+                    false,
+                ))?;
+            }
+        }
+        if !scale.hidden {
+            for (fraction, label) in ticks {
+                let (x, y) = coord(0, fraction);
+                scene.push(Item::Label(
+                    x - size - label_width(&label, size),
+                    y + size * 0.35,
+                    size,
+                    layout.ink.into(),
+                    label,
+                    false,
+                ))?;
+            }
+        }
+        Ok(())
+    }
+
     pub(super) fn draw_radar(&self, scene: &mut Scene, layout: &Layout, j: usize) -> Result<()> {
         let series = &self.sets[j];
+        if series.kind == ChartKind::Area {
+            // The filled chart has shared gridlines above and below the series.
+            return if j == 0 {
+                self.filled_radar(scene, layout)
+            } else {
+                Ok(())
+            };
+        }
         let ys = &series.values;
         let c = series.color.as_str();
         let scale = self.axes.y[series.side];
@@ -221,4 +377,72 @@ pub(super) fn sector(cx: f64, cy: f64, r: f64, hole: f64, a: f64, b: f64) -> Str
         pt(q, mid),
         pt(q, a)
     )
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const RADAR: &str = r#"<chart><plotArea><radarChart><radarStyle val="filled"/>
+        <ser><spPr><solidFill><srgbClr val="135790"><alpha val="40000"/></srgbClr></solidFill>
+        <ln><solidFill><srgbClr val="999999"/></solidFill></ln></spPr>
+        <val><ptCount val="3"/><pt idx="0"><v>3</v></pt><pt idx="1"><v>5</v></pt><pt idx="2"><v>2</v></pt></val></ser>
+        <ser><spPr><solidFill><srgbClr val="ABCDEF"/></solidFill></spPr>
+        <val><ptCount val="3"/><pt idx="0"><v>4</v></pt><pt idx="1"><v>2</v></pt><pt idx="2"><v>3</v></pt></val></ser>
+        <axId val="1"/><axId val="2"/></radarChart>
+        <catAx><axId val="1"/><majorGridlines/></catAx>
+        <valAx><axId val="2"/><scaling/><axPos val="l"/><majorGridlines/></valAx>
+        </plotArea></chart>"#;
+
+    fn render(xml: &str) -> Scene {
+        let doc = parse(xml).unwrap();
+        let mut scene = Scene::default();
+        draw(&mut scene, doc.root_element(), Box2(0., 0., 600., 300.)).unwrap();
+        scene
+    }
+
+    #[test]
+    fn ct136_filled_radar_uses_series_paint_and_grid_order() {
+        let scene = render(RADAR);
+        let polygons: Vec<_> = scene
+            .items
+            .iter()
+            .enumerate()
+            .filter_map(|(i, item)| match item {
+                Item::Pixels(d, paint, a) => Some((i, d.as_str(), paint.as_str(), *a)),
+                _ => None,
+            })
+            .collect();
+        assert_eq!(polygons.len(), 2);
+        assert_eq!((polygons[0].2, polygons[0].3), ("#135790", 0.4));
+        assert_eq!((polygons[1].2, polygons[1].3), ("#ABCDEF", 1.));
+        assert!(polygons
+            .iter()
+            .all(|(_, d, _, _)| d.ends_with('Z') && d.matches('L').count() == 2));
+        assert!(scene.items[..polygons[0].0]
+            .iter()
+            .any(|it| matches!(it,Item::Drawing(d,..) if d.ends_with('Z'))));
+        assert!(scene.items[polygons[1].0 + 1..]
+            .iter()
+            .any(|it| matches!(it,Item::Label(_,_,_,_,s,_) if s=="6")));
+        assert!(!scene.items.iter().any(|it| matches!(it, Item::Oval(..))));
+    }
+
+    #[test]
+    fn ct136_marker_radar_stays_unfilled() {
+        let scene = render(&RADAR.replace("filled", "marker"));
+        assert!(!scene.items.iter().any(|it| matches!(it, Item::Pixels(..))));
+        assert_eq!(
+            scene
+                .items
+                .iter()
+                .filter(|it| matches!(it, Item::Oval(..)))
+                .count(),
+            6
+        );
+        assert!(scene
+            .items
+            .iter()
+            .any(|it| matches!(it,Item::Line(_,_,_,_,ink) if ink=="#999999")));
+    }
 }

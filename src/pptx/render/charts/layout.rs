@@ -1,7 +1,12 @@
 use super::*;
 
 impl Chart<'_> {
-    pub(super) fn layout(&self, bounds: Box2) -> Result<Layout> {
+    pub(super) fn layout<'a>(
+        &self,
+        bounds: Box2,
+        ink: &'a str,
+        font: Option<f64>,
+    ) -> Result<Layout<'a>> {
         profile_scope!(chart_layout);
         let Box2(x, y, w, h) = bounds;
         let mut size = (w / 34.).min(h / 12.).clamp(3., 18.);
@@ -26,8 +31,23 @@ impl Chart<'_> {
         if compact {
             size = (w / 18.).min(h / 13.).min(11. * 96. / 72.);
         }
+        // Keep the shared tick and title spacing used by the dual-axis layout.
+        if !self.axes.dual && !compact && !self.solid_key && (self.flat || self.pie || self.radar) {
+            if let Some(requested) = font {
+                size = requested.min(w / 22.).min(h / 12.).clamp(3., 24.);
+            }
+        }
+        let outer_ticks = self.outer_ticks() && !compact;
         let heading_h = if self.heading.is_some() && self.solid_key {
             size * 3.9
+        } else if self.heading.is_some()
+            && self.pie
+            && self.solid.is_some()
+            && self.legend.is_none()
+        {
+            size * 2.65
+        } else if self.heading.is_some() && outer_ticks {
+            size * 2.05
         } else if self.heading.is_some() {
             size * 1.85
         } else {
@@ -36,11 +56,41 @@ impl Chart<'_> {
         let bottom = !self.pie && self.legend.is_some() && self.legend_pos == "b";
         let side_legend =
             !self.pie && self.legend.is_some() && matches!(self.legend_pos, "l" | "r" | "tr");
-        let side_w = if side_legend { w * 0.25 } else { 0. };
+        let side_w = if side_legend && (self.axes.dual || !self.flat) {
+            w * 0.25
+        } else if side_legend {
+            self.sets
+                .iter()
+                .map(|s| label_width(s.title, size) + size * 1.6)
+                .fold(0., f64::max)
+                .min(w * 0.25)
+        } else {
+            0.
+        };
         let top_key = (self.legend.is_some() || self.axes.dual) && !bottom && !side_legend;
-        let l = x + size * 3. + if self.legend_pos == "l" { side_w } else { 0. };
+        // CT-142. A percentage scale needs room for the full "100%" tick,
+        // whereas a short numeric scale can use a narrower gutter.
+        let left = if outer_ticks {
+            self.axes.y[0]
+                .ticks()?
+                .iter()
+                .map(|(_, label)| label_width(label, size))
+                .fold(0., f64::max)
+                .min(w * 0.32)
+                + size * 1.25
+        } else {
+            size * 3.
+        };
+        let right = if self.axes.dual {
+            size * 4.
+        } else if outer_ticks {
+            size * if self.percent_area { 1.45 } else { 1.15 }
+        } else {
+            size
+        };
+        let l = x + left + if self.legend_pos == "l" { side_w } else { 0. };
         let t = y + heading_h + size * if top_key { 2. } else { 1. };
-        let pw = w - side_w - size * if self.axes.dual { 7. } else { 4. };
+        let pw = w - side_w - left - right;
         let inset = if self.solid.is_some() && !self.pie {
             w.min(h) * 0.075
         } else {
@@ -83,6 +133,8 @@ impl Chart<'_> {
                     4.
                 } else if bottom {
                     5.
+                } else if outer_ticks {
+                    3.25
                 } else {
                     3.
                 })
@@ -142,7 +194,7 @@ impl Chart<'_> {
         } else {
             (l, t, pw, ph)
         };
-        let ink = if compact { "#262626" } else { "#334766" };
+
         Ok(Layout {
             bounds,
             area: Box2(l, t, pw, ph),
@@ -151,6 +203,7 @@ impl Chart<'_> {
             heading_h,
             bottom,
             side_legend,
+            outer_ticks,
             side_w,
             category_width,
             inside,

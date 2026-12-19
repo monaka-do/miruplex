@@ -2,17 +2,20 @@ use super::*;
 use roxmltree::Node;
 use std::fmt::Write;
 mod charts;
+mod diagnostics;
 mod effects;
 mod geometry;
 mod gradient;
 mod lines;
 mod math;
 mod metafile;
+mod partial;
 mod preset_data;
 mod presets;
 mod svg;
 mod table;
 mod text;
+mod transform;
 mod typography;
 mod vector;
 
@@ -107,6 +110,11 @@ struct Scene {
     paints: gradient::Paints,
     colors: BTreeMap<String, String>,
     approximate: bool,
+    japanese_fonts: [Option<String>; 2],
+    quality: diagnostics::Quality,
+    table_styles: BTreeMap<String, table::TextColors>,
+    cell_ink: Option<String>,
+    diagnostics: Vec<Value>,
     extras: BTreeMap<usize, String>,
     runs: BTreeMap<usize, String>,
     run_bytes: usize,
@@ -123,11 +131,19 @@ impl Scene {
         let geom = child(prop, "prstGeom")
             .map(|v| attr(v, "prst"))
             .unwrap_or("");
-        let shape = match geom {
-            "heart" => 1,
-            "ellipse" => 2,
-            _ => 0,
+        // CT-140. Only numeric clip codes and bounded adjustments cross
+        // the SVG boundary. Never embed geometry supplied by the document.
+        let (shape, default_adj) = match geom {
+            "heart" => (1, 0.),
+            "ellipse" => (2, 0.),
+            "star5" => (3, 0.19098),
+            "hexagon" => (4, 0.25),
+            "roundRect" => (5, 1. / 6.),
+            _ => (0, 0.),
         };
+        if (shape == 0 && !matches!(geom, "" | "rect")) || child(prop, "custGeom").is_some() {
+            self.note("fallbackClip");
+        }
         let percent = |n: Option<N>, k, default| {
             n.and_then(|v| attr(v, k).parse::<i32>().ok())
                 .unwrap_or(default)
@@ -135,6 +151,40 @@ impl Scene {
         };
         let crop = child(fill, "srcRect");
         let tile = child(fill, "tile");
+        if tile.is_some_and(|t| {
+            !matches!(attr(t, "algn"), "" | "tl")
+                || !matches!(attr(t, "flip"), "" | "none" | "x" | "y" | "xy")
+                || ["tx", "ty"]
+                    .iter()
+                    .any(|key| !matches!(attr(t, key), "" | "0"))
+                || crop.is_some()
+        }) {
+            self.note("tile");
+        }
+        // Stretching into an oversized fillRect is equivalent to cropping
+        // the selected source region again, in units of the expanded frame.
+        let mut edges = ["l", "t", "r", "b"].map(|k| percent(crop, k, 0));
+        if let Some(dest) = child(fill, "stretch").and_then(|n| child(n, "fillRect")) {
+            for (a, b) in [(0, 2), (1, 3)] {
+                let keys = ["l", "t", "r", "b"];
+                let start = percent(Some(dest), keys[a], 0);
+                let end = percent(Some(dest), keys[b], 0);
+                if start > 0 || end > 0 {
+                    self.note("fallbackClip");
+                } else if start < 0 || end < 0 {
+                    let scale =
+                        (100000 - edges[a] - edges[b]) as f64 / (100000 - start - end) as f64;
+                    let left = edges[a] - (scale * start as f64).round() as i32;
+                    let right = edges[b] - (scale * end as f64).round() as i32;
+                    if left + right <= 99000 {
+                        edges[a] = left;
+                        edges[b] = right;
+                    } else {
+                        self.note("fallbackClip");
+                    }
+                }
+            }
+        }
         let lum = child(img, "lum");
         let mut tint = Vec::new();
         if let Some(d) = child(img, "duotone") {
@@ -151,10 +201,10 @@ impl Scene {
             });
         let mut flags = vec![
             shape,
-            percent(crop, "l", 0),
-            percent(crop, "t", 0),
-            percent(crop, "r", 0),
-            percent(crop, "b", 0),
+            edges[0],
+            edges[1],
+            edges[2],
+            edges[3],
             percent(tile, "sx", if tile.is_some() { 100000 } else { 0 }),
             percent(tile, "sy", if tile.is_some() { 100000 } else { 0 }),
             percent(lum, "bright", 0),
@@ -163,6 +213,16 @@ impl Scene {
             percent(child(img, "biLevel"), "thresh", -1),
             i32::from(clear),
         ];
+        if shape >= 3 || tile.is_some() {
+            let adj = geometry::adjustment(prop, "adj", default_adj);
+            let flip = match tile.map(|t| attr(t, "flip")) {
+                Some("x") => 1,
+                Some("y") => 2,
+                Some("xy") => 3,
+                _ => 0,
+            };
+            flags.extend([(adj * 100000.).round() as i32, flip]);
+        }
         if tint.len() == 6 {
             flags.extend(tint)
         }
@@ -311,6 +371,7 @@ impl Renderer<'_> {
         parents: &[N],
         background: bool,
         depth: u8,
+        space: transform::Space,
     ) -> Result<()> {
         profile_scope!(shape_tree);
         if depth > 16 {
@@ -318,6 +379,7 @@ impl Renderer<'_> {
         }
         for n in root.children().filter(|n| n.is_element()) {
             let tag = n.tag_name().name();
+            self.scene.locate(n);
             if root.has_tag_name("oleObj") && tag == "embed" {
                 continue;
             }
@@ -329,32 +391,14 @@ impl Renderer<'_> {
             }
             if tag == "grpSp" || tag == "spTree" {
                 let props = child(n, "grpSpPr").and_then(|p| child(p, "xfrm"));
-                if let Some(t) = props {
-                    let Box2(x, y, w, h) = bounds(t)?;
-                    let o = child(t, "chOff").ok_or(BROKEN)?;
-                    let e = child(t, "chExt").ok_or(BROKEN)?;
-                    let (cw, ch) = (number(e, "cx")?, number(e, "cy")?);
-                    if cw <= 0. || ch <= 0. {
-                        return Err(BROKEN);
-                    }
-                    let rot = attr(t, "rot").parse::<i32>().unwrap_or(0) as f64 / 60000.;
-                    let flip = |k| {
-                        if matches!(attr(t, k), "1" | "true") {
-                            -1.
-                        } else {
-                            1.
-                        }
-                    };
-                    let (cx, cy) = (x + w / 2., y + h / 2.);
-                    self.scene.push(Item::Group(format!(
-                        "rotate({rot} {cx} {cy}) translate({cx} {cy}) scale({} {}) translate({} {}) translate({x} {y}) scale({} {}) translate({} {})",flip("flipH"),flip("flipV"),-cx,-cy,
-                        w / cw,
-                        h / ch,
-                        -number(o, "x")?,
-                        -number(o, "y")?
-                    )))?;
-                }
-                self.tree(n, refs, parents, background, depth + 1)?;
+                let nested = if let Some(t) = props {
+                    let (nested, orientation) = space.nested(t)?;
+                    self.scene.push(orientation)?;
+                    nested
+                } else {
+                    space
+                };
+                self.tree(n, refs, parents, background, depth + 1, nested)?;
                 if props.is_some() {
                     self.scene.push(Item::End)?
                 }
@@ -362,8 +406,8 @@ impl Renderer<'_> {
             }
             if tag == "AlternateContent" {
                 if let Some(picture) = preview_picture(n) {
-                    self.scene.approximate = true;
-                    self.tree(picture, refs, parents, background, depth + 1)?;
+                    self.scene.note("fallbackPicture");
+                    self.tree(picture, refs, parents, background, depth + 1, space)?;
                     continue;
                 }
                 let choice = n
@@ -374,7 +418,7 @@ impl Renderer<'_> {
                                 || find(*v, "chart").is_some_and(charts::extended::is_chart))
                     })
                     .ok_or(BAD)?;
-                self.tree(choice, refs, parents, background, depth + 1)?;
+                self.tree(choice, refs, parents, background, depth + 1, space)?;
                 continue;
             }
             if !matches!(tag, "sp" | "pic" | "graphicFrame" | "cxnSp") {
@@ -386,6 +430,7 @@ impl Renderer<'_> {
             {
                 continue;
             }
+            let mark = partial::Mark::new(self);
             let jump = n
                 .children()
                 .find_map(|v| child(v, "cNvPr"))
@@ -400,7 +445,7 @@ impl Renderer<'_> {
             let transform = child(prop, "xfrm")
                 .or_else(|| placeholder(n, parents))
                 .ok_or(BAD)?;
-            let b @ Box2(x, y, w, h) = bounds(transform)?;
+            let b @ Box2(x, y, w, h) = space.bounds(transform)?;
             let rot = attr(transform, "rot").parse::<i32>().unwrap_or(0) as f64 / 60000.;
             if rot != 0. {
                 self.scene.push(Item::Group(format!(
@@ -409,6 +454,9 @@ impl Renderer<'_> {
                     y + h / 2.
                 )))?
             }
+            // Project the entire face (including text), but reflect only the
+            // shape outline. These groups must close in reverse order.
+            let depth_group = self.scene.depth(prop, b)?;
             let flip = |key| {
                 if matches!(attr(transform, key), "1" | "true") {
                     -1
@@ -425,7 +473,6 @@ impl Renderer<'_> {
                 )))?;
             }
             let mut shape_text = b;
-            let depth_group = self.scene.depth(prop, b)?;
             if tag == "pic" || child(prop, "blipFill").is_some() {
                 let img = find(n, "blip").ok_or(BROKEN)?;
                 let vector = find(img, "svgBlip");
@@ -438,7 +485,7 @@ impl Renderer<'_> {
                 } else {
                     if vector.is_some() {
                         // Prefer the packaged raster representation over active document SVG.
-                        self.scene.approximate = true;
+                        self.scene.note("fallbackPicture");
                     }
                     let path = rel(refs, img, "embed", "image")?;
                     if path.rsplit_once('.').is_some_and(|(_, ext)| {
@@ -469,8 +516,8 @@ impl Renderer<'_> {
                     if child(ole, "embed").is_none() || child(ole, "pic").is_none() {
                         return Err(BAD);
                     }
-                    self.scene.approximate = true;
-                    self.tree(ole, refs, parents, background, depth + 1)?;
+                    self.scene.note("fallbackOle");
+                    self.tree(ole, refs, parents, background, depth + 1, space)?;
                 } else if let Some(t) = find(n, "tbl") {
                     self.scene.table(t, b, refs, self.media)?
                 } else if let Some(c) = find(n, "chart") {
@@ -484,8 +531,11 @@ impl Renderer<'_> {
                     let doc = parse(&xml)?;
                     if extended {
                         charts::extended::draw(&mut self.scene, doc.root_element(), b)?;
-                    } else {
-                        charts::draw(&mut self.scene, doc.root_element(), b)?;
+                    } else if charts::draw(&mut self.scene, doc.root_element(), b)?
+                        == charts::Outcome::UnsupportedType
+                    {
+                        mark.omit(self, n)?;
+                        continue;
                     }
                 } else if let Some(ids) = find(n, "relIds") {
                     let data = rel(refs, ids, "dm", "diagramData")?;
@@ -509,7 +559,7 @@ impl Renderer<'_> {
                     self.scene
                         .push(Item::Group(format!("translate({x} {y})")))?;
                     let start = self.scene.items.len();
-                    self.tree(tree, &r, &[], false, depth + 1)?;
+                    self.tree(tree, &r, &[], false, depth + 1, space.local())?;
                     if !self.scene.items[start..].iter().any(|i| match i {
                         Item::Group(_) | Item::End => false,
                         Item::Rect(_, fill, stroke, _) | Item::Oval(_, fill, stroke) => {
@@ -563,6 +613,12 @@ impl Renderer<'_> {
                     .filter(|n| child(*n, "noFill").is_none());
                 let (line, line_opacity) = if ln.is_some_and(|l| child(l, "noFill").is_some()) {
                     ("none".into(), 1.)
+                } else if let Some(g) = ln
+                    .and_then(|l| child(l, "gradFill"))
+                    .filter(|_| w > 0. && h > 0.)
+                {
+                    // CT-140. Stop opacity is already part of the paint.
+                    (self.scene.gradient(g, child(style, "lnRef"), b, rot)?, 1.)
                 } else {
                     ln.and_then(|l| child(l, "solidFill"))
                         .and_then(|f| self.scene.paint(f).ok())
@@ -623,7 +679,15 @@ impl Renderer<'_> {
                                 pen,
                             )?;
                         } else {
-                            self.scene.shape_path(prop, geom, b, fill, line)?
+                            match self.scene.shape_path(prop, geom, b, fill, line) {
+                                // Only an unrecognized preset may be omitted.
+                                // Invalid paths, coordinates and limits stay fatal.
+                                Err(BAD) if partial::unknown_preset(prop, geom) => {
+                                    mark.omit(self, n)?;
+                                    continue;
+                                }
+                                result => result?,
+                            }
                         }
                     }
                 }
@@ -711,20 +775,15 @@ impl Renderer<'_> {
                 self.scene.push(Item::End)?;
             }
             if let Some(body) = child(n, "txBody") {
-                let text_box = child(n, "txXfrm")
-                    .map(bounds)
+                let tx = child(n, "txXfrm");
+                let text_box = tx
+                    .map(|t| space.bounds(t))
                     .transpose()?
                     .unwrap_or(shape_text);
-                let text_rotation = child(n, "txXfrm")
-                    .and_then(|t| attr(t, "rot").parse::<i32>().ok())
-                    .unwrap_or(0) as f64
-                    / 60000.;
-                if text_rotation != 0. {
-                    self.scene.push(Item::Group(format!(
-                        "rotate({text_rotation} {} {})",
-                        x + w / 2.,
-                        y + h / 2.
-                    )))?;
+                let correction = space.text_transform(rot, b, tx, child(body, "bodyPr"));
+                let transformed = correction.is_some();
+                if let Some(item) = correction {
+                    self.scene.push(item)?;
                 }
                 self.scene.text_with_links(
                     body,
@@ -733,7 +792,7 @@ impl Renderer<'_> {
                     parents,
                     Some((refs, self.media)),
                 )?;
-                if text_rotation != 0. {
+                if transformed {
                     self.scene.push(Item::End)?;
                 }
             }
@@ -815,6 +874,12 @@ fn background_image(refs: &Links, img: N, media: &mut Vec<String>) -> Result<usi
     )
 }
 
+pub(super) struct Rendered {
+    pub svg: String,
+    pub warning: bool,
+    pub diagnostics: Vec<Value>,
+    pub reasons: Value,
+}
 pub(super) fn slide(
     pkg: &mut Package,
     tree: N,
@@ -823,7 +888,7 @@ pub(super) fn slide(
     width: u32,
     height: u32,
     media: &mut Vec<String>,
-) -> Result<(String, bool)> {
+) -> Result<Rendered> {
     let w = width as f64 / PX;
     let h = height as f64 / PX;
     let docs = parts
@@ -843,6 +908,15 @@ pub(super) fn slide(
         },
     };
     if let Some(theme) = &docs[2] {
+        // CT-138. The Japanese font is a script-specific theme override.
+        if let Some(scheme) = find(theme.root_element(), "fontScheme") {
+            r.scene.japanese_fonts = ["minorFont", "majorFont"].map(|tag| {
+                child(scheme, tag)?
+                    .children()
+                    .find(|n| n.has_tag_name("font") && attr(*n, "script") == "Jpan")
+                    .map(|n| attr(n, "typeface").chars().take(80).collect())
+            });
+        }
         for (key, target) in [
             ("lnStyleLst", &mut r.line_styles),
             ("effectStyleLst", &mut r.effect_styles),
@@ -872,6 +946,10 @@ pub(super) fn slide(
         .collect();
     let slide = tree.document().root_element();
     map_colors(&mut r.scene, slide, &parents);
+    if let Some(styles) = &parts.tables {
+        r.scene
+            .load_table_styles(styles.borrow_dependent().root_element())?;
+    }
     let canvas = Box2(0., 0., w, h);
     let mut bg = "#ffffff".to_string();
     let mut background = None;
@@ -893,7 +971,7 @@ pub(super) fn slide(
                         let source = links(r.pkg, parts.theme.as_deref().ok_or(BROKEN)?, false)?;
                         background = Some((img, background_image(&source, img, r.media)?));
                     }
-                    _ => r.scene.approximate = true,
+                    _ => r.scene.note("fallbackBackground"),
                 }
             }
             break;
@@ -924,13 +1002,22 @@ pub(super) fn slide(
         if let Some(d) = docs[i] {
             if let Some(t) = find(d.root_element(), "spTree") {
                 let links = parts.refs[i].as_deref().ok_or(BROKEN)?;
-                r.tree(t, links, &[], true, 0)?;
+                r.tree(t, links, &[], true, 0, transform::Space::ROOT)?;
             }
         }
     }
-    r.tree(tree, refs, &parents, false, 0)?;
+    let start = r.scene.items.len();
+    r.tree(tree, refs, &parents, false, 0, transform::Space::ROOT)?;
+    partial::check_content(&r.scene, start)?;
     let warn = r.scene.approximate;
-    Ok((r.scene.svg(w, h)?, warn))
+    let diagnostics = std::mem::take(&mut r.scene.diagnostics);
+    let reasons = r.scene.reasons();
+    Ok(Rendered {
+        svg: r.scene.svg(w, h)?,
+        warning: warn,
+        diagnostics,
+        reasons,
+    })
 }
 
 #[cfg(test)]
@@ -1206,7 +1293,7 @@ mod fidelity {
         let doc = parse("<spPr><ln><tailEnd type='triangle'/></ln></spPr>").unwrap();
         for (kind, fragment) in [
             ("bentConnector3", "L50 0 L50 40"),
-            ("curvedConnector3", "C50 0 50 40"),
+            ("curvedConnector3", "C25 0 50 10 50 20 C50 30 75 40 100 40"),
         ] {
             let mut scene = Scene::default();
             scene
