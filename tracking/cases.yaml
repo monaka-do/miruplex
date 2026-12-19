@@ -2695,3 +2695,173 @@ cases:
   history:
   - {from: identified, to: specified, version: text-flow-2, reason: 合成資料の試験条件を設定}
   - {from: specified, to: tested, version: text-flow-2, reason: 単体とChromiumの試験に合格}
+- id: CT-119
+  title: テーマの画像背景が白地になる
+  target_version: template-1
+  status: tested
+  targets: [IN-01, IN-04, RB-05]
+  fixtures: [T03]
+  resolution:
+    policy: implementation_trial
+    criterion: マスターの背景画像をテーマの関係表から復元し、外部画像は拒否する。
+  verification:
+    lean: {required: false, status: not_required, reason: 描画と入力操作の有限例}
+    unit_test: {required: true, status: passed, version: template-1, command: cargo test --locked ct119, evidence: [evidence/template/README.md]}
+    integration_test: {required: true, status: passed, version: template-1, command: python tools/verify.py build template_browser, evidence: [tests/template_browser.py, evidence/template/README.md, evidence/template/theme-1.png, evidence/template/theme-2.png]}
+    benchmark: {required: false, status: not_required, reason: 文字と画像の再現試験}
+  history:
+  - {from: identified, to: specified, version: template-1, reason: 合成資料の試験条件を設定}
+  - {from: specified, to: tested, version: template-1, reason: 単体とChromiumの試験に合格}
+- id: CT-120
+  title: 暗いテーマで文字色が反転しない
+  target_version: template-1
+  status: tested
+  targets: [IN-02, IN-03, RB-04]
+  fixtures: [T01]
+  resolution:
+    policy: implementation_trial
+    criterion: マスターで反転した配色とスライドの明示指定を区別する。
+  verification:
+    lean: {required: false, status: not_required, reason: 描画と入力操作の有限例}
+    unit_test: {required: true, status: passed, version: template-1, command: cargo test --locked ct120, evidence: [evidence/template/README.md]}
+    integration_test: {required: true, status: passed, version: template-1, command: python tools/verify.py build template_browser, evidence: [tests/template_browser.py, evidence/template/README.md, evidence/template/theme-1.png, evidence/template/theme-2.png]}
+    benchmark: {required: false, status: not_required, reason: 文字と画像の再現試験}
+  history:
+  - {from: identified, to: specified, version: template-1, reason: 合成資料の試験条件を設定}
+  - {from: specified, to: tested, version: template-1, reason: 単体とChromiumの試験に合格}
+- id: CT-121
+  title: タイトルの縦位置が継承されない
+  target_version: template-1
+  status: tested
+  targets: [IN-02, IN-03, RB-04]
+  fixtures: [T01]
+  resolution:
+    policy: implementation_trial
+    criterion: スライド、レイアウト、マスターの順にタイトルの上下配置を決める。
+  verification:
+    lean: {required: false, status: not_required, reason: 描画と入力操作の有限例}
+    unit_test: {required: true, status: passed, version: template-1, command: cargo test --locked ct121, evidence: [evidence/template/README.md]}
+    integration_test: {required: true, status: passed, version: template-1, command: python tools/verify.py build template_browser, evidence: [tests/template_browser.py, evidence/template/README.md, evidence/template/theme-1.png, evidence/template/theme-2.png]}
+    benchmark: {required: false, status: not_required, reason: 文字と画像の再現試験}
+  history:
+  - {from: identified, to: specified, version: template-1, reason: 合成資料の試験条件を設定}
+  - {from: specified, to: tested, version: template-1, reason: 単体とChromiumの試験に合格}
+- id: CT-122
+  title: 高さの足りない2段組みの本文が右段に偏る
+  target_version: details-1
+  status: tested
+  targets: [IN-03, EC-02]
+  fixtures: [T01]
+  resolution:
+    policy: implementation_trial
+    criterion: 枠からあふれる9行を5行と4行に分け、通常の段組みと右始まりも維持する。
+  verification:
+    lean: {required: false, status: not_required, reason: 描画と入力操作の有限例}
+    unit_test: {required: true, status: passed, version: details-1, command: python tools/verify.py build overflow_browser, evidence: [evidence/details/README.md]}
+    integration_test: {required: true, status: passed, version: details-1, command: python tools/verify.py build overflow_browser, evidence: [tests/overflow_browser.py, evidence/details/README.md, evidence/details/overflow.png]}
+    benchmark: {required: false, status: not_required, reason: 文字と画像の再現試験}
+  history:
+  - {from: identified, to: specified, version: details-1, reason: 合成資料の試験条件を設定}
+  - {from: specified, to: tested, version: details-1, reason: 単体とChromiumの試験に合格}
+- id: CT-123
+  title: 図形に指定した破線が実線になる
+  target_version: details-1
+  status: tested
+  targets: [IN-03, IN-04]
+  fixtures: [T03]
+  resolution:
+    policy: implementation_trial
+    criterion: 線幅に比例させた破線を矩形、角丸、楕円で描画する。
+  verification:
+    lean: {required: false, status: not_required, reason: 描画と入力操作の有限例}
+    unit_test: {required: true, status: passed, version: details-1, command: cargo test --locked ct123, evidence: [evidence/details/README.md]}
+    integration_test: {required: true, status: passed, version: details-1, command: python tools/verify.py build outline_browser, evidence: [tests/outline_browser.py, evidence/details/README.md, evidence/details/outline.png]}
+    benchmark: {required: false, status: not_required, reason: 文字と画像の再現試験}
+  history:
+  - {from: identified, to: specified, version: details-1, reason: 合成資料の試験条件を設定}
+  - {from: specified, to: tested, version: details-1, reason: 単体とChromiumの試験に合格}
+- id: CT-124
+  title: 自動改行で縮小図形のラベルが下にずれる
+  target_version: details-1
+  status: tested
+  targets: [IN-02, IN-03, RB-04]
+  fixtures: [T01]
+  resolution:
+    policy: implementation_trial
+    criterion: 折り返した行全体を上下中央に置き、回転の向きを保つ。
+  verification:
+    lean: {required: false, status: not_required, reason: 描画と入力操作の有限例}
+    unit_test: {required: true, status: passed, version: details-1, command: cargo test --locked ct124, evidence: [evidence/details/README.md]}
+    integration_test: {required: true, status: passed, version: details-1, command: python tools/verify.py build outline_browser, evidence: [tests/outline_browser.py, evidence/details/README.md, evidence/details/outline.png]}
+    benchmark: {required: false, status: not_required, reason: 文字と画像の再現試験}
+  history:
+  - {from: identified, to: specified, version: details-1, reason: 合成資料の試験条件を設定}
+  - {from: specified, to: tested, version: details-1, reason: 単体とChromiumの試験に合格}
+- id: CT-125
+  title: 枠線の透明度が無視される
+  target_version: details-1
+  status: tested
+  targets: [IN-03, IN-04]
+  fixtures: [T03]
+  resolution:
+    policy: implementation_trial
+    criterion: 不透明度40%の線と塗りを独立に適用する。
+  verification:
+    lean: {required: false, status: not_required, reason: 描画と入力操作の有限例}
+    unit_test: {required: true, status: passed, version: details-1, command: cargo test --locked ct125, evidence: [evidence/details/README.md]}
+    integration_test: {required: true, status: passed, version: details-1, command: python tools/verify.py build outline_browser, evidence: [tests/outline_browser.py, evidence/details/README.md, evidence/details/outline.png]}
+    benchmark: {required: false, status: not_required, reason: 文字と画像の再現試験}
+  history:
+  - {from: identified, to: specified, version: details-1, reason: 合成資料の試験条件を設定}
+  - {from: specified, to: tested, version: details-1, reason: 単体とChromiumの試験に合格}
+- id: CT-126
+  title: 縦書きで段数を指定しても1段になる
+  target_version: details-1
+  status: tested
+  targets: [IN-02, IN-03, RB-04]
+  fixtures: [T01]
+  resolution:
+    policy: implementation_trial
+    criterion: 1〜3段で文字の順序と段間を維持して次段の右端へ送る。
+  verification:
+    lean: {required: false, status: not_required, reason: 描画と入力操作の有限例}
+    unit_test: {required: true, status: passed, version: details-1, command: python tools/verify.py build vertical_browser, evidence: [evidence/details/README.md]}
+    integration_test: {required: true, status: passed, version: details-1, command: python tools/verify.py build vertical_browser, evidence: [tests/vertical_browser.py, evidence/details/README.md, evidence/details/bands.png]}
+    benchmark: {required: false, status: not_required, reason: 文字と画像の再現試験}
+  history:
+  - {from: identified, to: specified, version: details-1, reason: 合成資料の試験条件を設定}
+  - {from: specified, to: tested, version: details-1, reason: 単体とChromiumの試験に合格}
+- id: CT-127
+  title: 積み重ね文字の開始位置と折り返し
+  target_version: vertical-1
+  status: tested
+  targets: [IN-02, IN-03, RB-04]
+  fixtures: [T01]
+  resolution:
+    policy: implementation_trial
+    criterion: 左から行を増やし、複数サイズで6文字と1文字に分けて英数字や記号の位置も維持する。
+  verification:
+    lean: {required: false, status: not_required, reason: 描画と入力操作の有限例}
+    unit_test: {required: true, status: passed, version: vertical-1, command: python tools/verify.py build vertical_browser, evidence: [evidence/vertical/README.md]}
+    integration_test: {required: true, status: passed, version: vertical-1, command: python tools/verify.py build vertical_browser, evidence: [tests/vertical_browser.py, evidence/vertical/README.md, evidence/vertical/vertical.png]}
+    benchmark: {required: false, status: not_required, reason: 文字と画像の再現試験}
+  history:
+  - {from: identified, to: specified, version: vertical-1, reason: 合成資料の試験条件を設定}
+  - {from: specified, to: tested, version: vertical-1, reason: 単体とChromiumの試験に合格}
+- id: CT-128
+  title: 縦書きの句読点と段の切り替わり
+  target_version: vertical-1
+  status: tested
+  targets: [IN-02, IN-03, RB-04]
+  fixtures: [T01]
+  resolution:
+    policy: implementation_trial
+    criterion: 句点のみ色を変えても改行位置を維持し、仮名と句読点の送りを明示字間と区別する。
+  verification:
+    lean: {required: false, status: not_required, reason: 描画と入力操作の有限例}
+    unit_test: {required: true, status: passed, version: vertical-1, command: python tools/verify.py build vertical_columns_browser, evidence: [evidence/vertical/README.md]}
+    integration_test: {required: true, status: passed, version: vertical-1, command: python tools/verify.py build vertical_columns_browser, evidence: [tests/vertical_columns_browser.py, evidence/vertical/README.md, evidence/vertical/punctuation.png]}
+    benchmark: {required: false, status: not_required, reason: 文字と画像の再現試験}
+  history:
+  - {from: identified, to: specified, version: vertical-1, reason: 合成資料の試験条件を設定}
+  - {from: specified, to: tested, version: vertical-1, reason: 単体とChromiumの試験に合格}

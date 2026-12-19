@@ -7,7 +7,7 @@ function check(name:string, value:string) {
   if (numbers.has(name)) return /^-?\d+(\.\d+)?$/.test(value) && Number.isFinite(Number(value));
   switch (name) {
     case "stroke-dasharray": return /^(?:[0-9]+(?:[.][0-9]+)? ){1,7}[0-9]+(?:[.][0-9]+)?$/.test(value);
-    case "fill-opacity": return /^(0(\.\d+)?|1)$/.test(value);
+    case "fill-opacity": case "stroke-opacity": return /^(0(\.\d+)?|1)$/.test(value);
     case "stroke-linejoin": return ["round","bevel","miter"].includes(value);
     case "text-anchor": return value==="middle";
     case "data-raster": return value==="true"||value==="false";

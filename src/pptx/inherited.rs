@@ -149,6 +149,62 @@ mod tests {
     }
 
     #[test]
+    fn ct119_theme_image_scope_and_explicit_background() {
+        let rel = |kind: &str, target: &str| {
+            format!("<Relationships xmlns='{REL}'><Relationship Id='r1' Type='{}/{kind}' Target='{target}'/></Relationships>",OFFICE[0])
+        };
+        let theme = format!("<theme xmlns:r='{}'><bgFillStyleLst><solidFill><schemeClr val='phClr'/></solidFill><blipFill><blip r:embed='r1'><alphaModFix amt='60000'/></blip></blipFill></bgFillStyleLst></theme>", OFFICE[0]);
+        let render = |image: &str, override_bg: &str| {
+            let mut pkg = package(&[
+                ("layout.xml", "<sldLayout/>"),
+                (
+                    "master.xml",
+                    "<sldMaster><cSld><bg><bgRef idx='1002'/></bg></cSld></sldMaster>",
+                ),
+                ("theme.xml", &theme),
+                ("_rels/layout.xml.rels", &rel("slideMaster", "master.xml")),
+                ("_rels/master.xml.rels", &rel("theme", "theme.xml")),
+                ("_rels/theme.xml.rels", image),
+                ("bg.png", ""),
+            ]);
+            let refs = slide("layout.xml");
+            let parts = Cache::default().load(&mut pkg, &refs)?;
+            let xml = format!("<sld><cSld>{override_bg}<spTree/></cSld></sld>");
+            let doc = parse(&xml)?;
+            let tree = doc
+                .descendants()
+                .find(|n| n.has_tag_name("spTree"))
+                .unwrap();
+            let mut media = Vec::new();
+            let (svg, _) = crate::pptx::render::slide(
+                &mut pkg, tree, &refs, &parts, 952500, 476250, &mut media,
+            )?;
+            Ok::<_, crate::error::PreviewError>((svg, media))
+        };
+        let (svg, media) = render(&rel("image", "bg.png"), "").unwrap();
+        assert_eq!(media, ["bg.png"]);
+        assert!(svg.contains("opacity='0.6'") && svg.contains("data-image='0'"));
+        let external = rel("image", "https://invalid.example/bg.png")
+            .replace("Target=", "TargetMode='External' Target=");
+        assert_eq!(
+            render(&external, ""),
+            Err(crate::error::PreviewError::ExternalResource)
+        );
+        let (svg, media) = render(
+            &external,
+            "<bg><bgPr><solidFill><srgbClr val='452189'/></solidFill></bgPr></bg>",
+        )
+        .unwrap();
+        assert!(svg.contains("#452189") && media.is_empty());
+        let (svg, media) = render(
+            &external,
+            "<bg><bgRef idx='1001'><srgbClr val='135790'/></bgRef></bg>",
+        )
+        .unwrap();
+        assert!(svg.contains("#135790") && media.is_empty());
+    }
+
+    #[test]
     fn reuse_only_matching_parts_and_clear_missing_ancestors() {
         let rel = |kind: &str, target: &str| {
             format!(

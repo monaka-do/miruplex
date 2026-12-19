@@ -94,16 +94,7 @@ impl Scene {
                     _ => None,
                 },
                 "sysClr" => hex(attr(color, "lastClr")),
-                "schemeClr" => self
-                    .colors
-                    .get(match key {
-                        "tx1" => "dk1",
-                        "tx2" => "dk2",
-                        "bg1" => "lt1",
-                        "bg2" => "lt2",
-                        _ => key,
-                    })
-                    .cloned(),
+                "schemeClr" => self.colors.get(key).cloned(),
                 _ => None,
             };
             let Some(value) = value else {
@@ -140,11 +131,14 @@ impl Scene {
     }
 
     pub(super) fn paint(&self, n: N) -> Result<(String, f64)> {
+        self.paint_ref(n, None)
+    }
+    pub(super) fn paint_ref(&self, n: N, reference: Option<N>) -> Result<(String, f64)> {
         if n.first_element_child().is_none() && n.has_tag_name("solidFill") {
             return Ok(("#000000".into(), 1.));
         }
         let mut approx = false;
-        let (rgb, alpha) = self.stop_color(n, None, &mut approx)?;
+        let (rgb, alpha) = self.stop_color(n, reference, &mut approx)?;
         if approx && child(n, "schemeClr").is_some_and(|v| attr(v, "val") == "phClr") {
             return Err(BAD);
         }
