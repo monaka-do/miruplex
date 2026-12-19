@@ -10,7 +10,7 @@ from pptx import Presentation
 from pptx.dml.color import RGBColor
 from pptx.opc.constants import RELATIONSHIP_TYPE as RT
 from pptx.oxml.ns import qn
-from pptx.util import Pt
+from pptx.util import Inches, Pt
 
 
 def fixture(external=False):
@@ -59,6 +59,42 @@ def fixture(external=False):
     return dict(name="theme.pptx", mimeType="application/octet-stream", buffer=data.getvalue())
 
 
+def visibility_fixture():
+    deck = Presentation()
+    layout, custom = deck.slide_layouts[6], deck.slide_layouts[5]
+    custom.element.set("showMasterSp", "false")
+
+    def label(shapes, name, top):
+        box = shapes.add_textbox(Inches(1), Inches(top), Inches(5), Inches(.5))
+        box.text = name
+        return box.element
+
+    first = deck.slides.add_slide(layout)
+    # Move plain text boxes into the inherited parts. They have no local media.
+    for owner, name, top in [(deck.slide_master, "MASTER", 1),
+                             (layout, "LAYOUT", 2), (custom, "CUSTOM", 2)]:
+        node = label(first.shapes, name, top)
+        node.find(".//"+qn("p:cNvPr")).set("id", "100")
+        owner.element.find(".//"+qn("p:spTree")).append(node)
+
+    outer = first.shapes.add_group_shape()
+    inner = outer.shapes.add_group_shape()
+    label(inner.shapes, "SECRET", 3)
+    inner.element.find("./"+qn("p:nvGrpSpPr")+"/"+qn("p:cNvPr")).set("hidden", "1")
+    label(outer.shapes, "SIBLING", 4)
+    single = label(first.shapes, "PRIVATE", 5)
+    single.find(".//"+qn("p:cNvPr")).set("hidden", "true")
+    first.element.set("show", "0")  # Hidden slideshow pages remain navigable.
+    second = deck.slides.add_slide(layout)
+    second.element.set("showMasterSp", "0")
+    label(second.shapes, "LOCAL", 3)
+    third = deck.slides.add_slide(custom)
+    third.shapes.title.text = "TITLE"  # Geometry must still come from the layout.
+    data = BytesIO()
+    deck.save(data)
+    return dict(name="visibility.pptx", mimeType="application/octet-stream", buffer=data.getvalue())
+
+
 out = Path(__file__).resolve().parents[1]/"target/template"
 out.mkdir(parents=True, exist_ok=True)
 with sync_playwright() as pw:
@@ -93,5 +129,12 @@ with sync_playwright() as pw:
             page.locator("#next").click()
     page.locator("#file").set_input_files(fixture(True))
     expect(page.locator("#status")).to_contain_text("ExternalResource")
+    page.locator("#file").set_input_files(visibility_fixture())
+    for i, expected in enumerate([{"MASTER", "LAYOUT", "SIBLING"}, {"LOCAL"}, {"CUSTOM", "TITLE"}], 1):
+        expect(host).to_have_attribute("data-page", str(i))
+        assert set(svg.locator("text").all_text_contents()) == expected
+        svg.screenshot(path=out/f"visibility-{i}.png")
+        if i < 3:
+            page.locator("#next").click()
     assert not outside
     browser.close()

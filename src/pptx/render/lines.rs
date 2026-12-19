@@ -6,13 +6,17 @@ impl Scene {
         geom: &str,
         prop: N,
         Box2(x, y, w, h): Box2,
-        color: String,
+        line: Line,
+        (color, opacity): (String, f64),
     ) -> Result<()> {
-        let ln = child(prop, "ln").unwrap_or(prop);
-        if child(ln, "noFill").is_some() {
+        if color == "none" {
             return Ok(());
         }
-        let pen = number(ln, "w").unwrap_or(2.).clamp(0.1, 168.);
+        let pen = line
+            .width_emu()
+            .map_or(2., |w| w as f64 / PX)
+            .clamp(0.1, 168.);
+        let style = self.stroke_style_for(line, opacity);
         let (u, v) = (x + w, y + h);
         let mid = x + w * geometry::adjustment(prop, "adj1", 0.5);
         let d = match geom {
@@ -26,11 +30,27 @@ impl Scene {
                 y + 3. * h / 4.,
                 (mid + u) / 2.
             ),
+            // CT-150. A round or square cap extends beyond the endpoint.
+            // Inset the solid shaft under pointed tips without moving the tips
+            // themselves or shifting the phase of a dashed/compound line.
+            _ if style.pattern.is_empty() && style.cap.is_some() && w.hypot(h) > pen * 3. => {
+                let inset = |key| {
+                    let kind = line.element(key).and_then(|n| n.attribute("type"));
+                    let widths = match kind {
+                        Some("triangle" | "stealth") => 1.5,
+                        Some("arrow") => 0.5,
+                        _ => 0.,
+                    };
+                    widths * pen / w.hypot(h)
+                };
+                let (a, b) = (inset("headEnd"), inset("tailEnd"));
+                format!("M{} {} L{} {}", x + w * a, y + h * a, u - w * b, v - h * b)
+            }
             _ => format!("M{x} {y} L{u} {v}"),
         };
         // Each compound band is offset along the straight shaft's unit normal.
         // Keep the original width for dash lengths, and draw arrowheads only once.
-        let bands: &[(f64, f64)] = match attr(ln, "cmpd") {
+        let bands: &[(f64, f64)] = match line.attribute("cmpd").unwrap_or("") {
             "dbl" => &[(-1. / 3., 1. / 3.), (1. / 3., 1. / 3.)],
             "thickThin" => &[(-0.2, 0.6), (0.4, 0.2)],
             "thinThick" => &[(-0.4, 0.2), (0.2, 0.6)],
@@ -39,7 +59,6 @@ impl Scene {
         };
         let length = w.hypot(h);
         if !bands.is_empty() && length > 0. && matches!(geom, "line" | "straightConnector1") {
-            let style = self.line_style(ln);
             for &(offset, scale) in bands {
                 let normal = offset * pen / length;
                 let (a, b) = (x - h * normal, y + w * normal);
@@ -56,7 +75,8 @@ impl Scene {
             if !bands.is_empty() {
                 self.note("fallbackLine");
             }
-            self.pen(d, &color, pen, ln)?;
+            self.stroke_style(self.items.len(), pen, &style);
+            self.push(Item::Drawing(d, "none".into(), color.clone(), pen))?;
         }
         let angle = if geom.ends_with("Connector3") {
             0.
@@ -64,7 +84,7 @@ impl Scene {
             h.atan2(w).to_degrees()
         };
         for (k, a, b, rot) in [("headEnd", x, y, angle + 180.), ("tailEnd", u, v, angle)] {
-            let Some(end) = child(ln, k) else { continue };
+            let Some(end) = line.element(k) else { continue };
             let sz = |k| {
                 pen * match attr(end, k) {
                     "sm" => 2.,
@@ -93,6 +113,14 @@ impl Scene {
                 _ => continue,
             };
             self.push(Item::Group(format!("translate({a} {b}) rotate({rot})")))?;
+            if opacity < 1. {
+                let paint = if matches!(tip, Item::Drawing(..)) {
+                    "stroke"
+                } else {
+                    "fill"
+                };
+                self.extra(self.items.len(), format!(" {paint}-opacity='{opacity}'"));
+            }
             self.push(tip)?;
             self.push(Item::End)?;
         }
@@ -102,7 +130,7 @@ impl Scene {
         let opacity = child(ln, "solidFill")
             .and_then(|f| self.paint(f).ok())
             .map_or(1., |(_, a)| a);
-        self.stroke_style_for(Some(ln), None, opacity)
+        self.stroke_style_for(Line::new(Some(ln), None), opacity)
     }
 
     pub(super) fn pen(&mut self, d: String, color: &str, width: f64, ln: N) -> Result<()> {
@@ -113,15 +141,8 @@ impl Scene {
 
     // CT-123. Apply the preset to each stroked path, not to the surrounding
     // transform group or text. Custom paths use local viewport units.
-    pub(super) fn shape_outline(
-        &mut self,
-        start: usize,
-        width: f64,
-        line: Option<N>,
-        theme: Option<N>,
-        opacity: f64,
-    ) {
-        let style = self.stroke_style_for(line, theme, opacity);
+    pub(super) fn shape_outline(&mut self, start: usize, width: f64, line: Line, opacity: f64) {
+        let style = self.stroke_style_for(line, opacity);
         if style.pattern.is_empty() && style.cap.is_none() && opacity >= 1. {
             return;
         }
@@ -135,17 +156,13 @@ impl Scene {
         }
     }
 
-    fn stroke_style_for(&mut self, line: Option<N>, theme: Option<N>, opacity: f64) -> StrokeStyle {
-        let cap = match [line, theme]
-            .into_iter()
-            .flatten()
-            .find_map(|n| n.attribute("cap"))
-        {
+    fn stroke_style_for(&mut self, line: Line, opacity: f64) -> StrokeStyle {
+        let cap = match line.attribute("cap") {
             Some("rnd") => Some("round"),
             Some("sq") => Some("square"),
             _ => None,
         };
-        let mut pattern = dash_pattern(line, theme).unwrap_or_else(|| {
+        let mut pattern = line.pattern().unwrap_or_else(|| {
             self.note("fallbackLine");
             Vec::new()
         });
@@ -195,48 +212,27 @@ struct StrokeStyle {
     pattern: Vec<f64>,
 }
 
-fn dash_pattern(line: Option<N>, theme: Option<N>) -> Option<Vec<f64>> {
-    // An explicit solid or custom pattern suppresses the theme's preset.
-    let dash = [line, theme]
-        .into_iter()
-        .flatten()
-        .find_map(|n| child(n, "prstDash").or_else(|| child(n, "custDash")));
-    if let Some(custom) = dash.filter(|n| n.has_tag_name("custDash")) {
-        // Match the viewer limit of eight numbers. Never truncate a cycle.
-        let mut pattern = Vec::new();
-        for ds in custom.children().filter(Node::is_element) {
-            if !ds.has_tag_name("ds") || pattern.len() >= 8 {
-                return None;
-            }
-            for key in ["d", "sp"] {
-                let v = gradient::fraction(attr(ds, key))?;
-                if !(0.0..=21475.0).contains(&v) {
-                    return None;
-                }
-                pattern.push(v);
-            }
-        }
-        return (pattern.iter().sum::<f64>() >= 0.01).then_some(pattern);
-    }
-    let preset: &[u8] = match dash.map(|p| attr(p, "val")).unwrap_or("") {
-        "dash" => &[4, 3],
-        "dot" => &[1, 3],
-        "lgDash" => &[8, 3],
-        "dashDot" => &[4, 3, 1, 3],
-        "lgDashDot" => &[8, 3, 1, 3],
-        "lgDashDotDot" => &[8, 3, 1, 3, 1, 3],
-        "sysDash" => &[3, 1],
-        "sysDot" => &[1, 1],
-        "sysDashDot" => &[3, 1, 1, 1],
-        "sysDashDotDot" => &[3, 1, 1, 1, 1, 1],
-        _ => &[],
-    };
-    Some(preset.iter().map(|v| f64::from(*v)).collect())
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn ct150_round_shaft_stays_under_arrow_tips() {
+        let doc = parse("<spPr><ln w='38100' cap='rnd'><headEnd type='triangle'/><tailEnd type='stealth'/></ln></spPr>").unwrap();
+        let mut scene = Scene::default();
+        scene
+            .connector(
+                "line",
+                doc.root_element(),
+                Box2(2., 4., 100., 0.),
+                Line::new(child(doc.root_element(), "ln"), None),
+                ("#112233".into(), 1.),
+            )
+            .unwrap();
+        let svg = scene.svg(110., 20.).unwrap();
+        assert!(svg.contains("M8 4 L96 4"));
+        assert!(svg.contains("translate(2 4)") && svg.contains("translate(102 4)"));
+    }
 
     #[test]
     fn ct141_compound_line_tracks_normal_and_keeps_one_arrow() {
@@ -248,7 +244,8 @@ mod tests {
                 "line",
                 doc.root_element(),
                 Box2(12., 3., 0., 90.),
-                "#000000".into(),
+                Line::new(child(doc.root_element(), "ln"), None),
+                ("#000000".into(), 1.),
             )
             .unwrap();
         let svg = scene.svg(100., 100.).unwrap();
@@ -273,8 +270,10 @@ mod tests {
         let theme = parse("<ln cap='sq'><prstDash val='dot'/></ln>").unwrap();
         let doc = parse("<ln cap='rnd'><custDash><ds d='300000' sp='100000'/><ds d='50%' sp='100000'/></custDash></ln>").unwrap();
         let mut scene = Scene::default();
-        let style =
-            scene.stroke_style_for(Some(doc.root_element()), Some(theme.root_element()), 1.);
+        let style = scene.stroke_style_for(
+            Line::new(Some(doc.root_element()), Some(theme.root_element())),
+            1.,
+        );
         assert_eq!(style.cap, Some("round"));
         assert_eq!(style.pattern, [2., 2., 0., 1.5]);
         assert!(!scene.approximate);
@@ -314,7 +313,7 @@ mod tests {
             ))
             .unwrap();
         scene.extra(0, " fill-opacity='0.2'".into());
-        scene.shape_outline(0, 1., Some(ln), None, alpha);
+        scene.shape_outline(0, 1., Line::new(Some(ln), None), alpha);
         let svg = scene.svg(100., 50.).unwrap();
         let doc = parse(&svg).unwrap();
         let rect = find(doc.root_element(), "rect").unwrap();
@@ -338,11 +337,11 @@ mod tests {
             .push(Item::Drawing("M1 2 L3 4".into(), none(), black(), 0.5))
             .unwrap();
         scene.push(Item::Rect(b, black(), none(), 0.)).unwrap();
-        scene.shape_outline(0, 2., None, theme, 1.);
+        scene.shape_outline(0, 2., Line::new(None, theme), 1.);
         scene.push(Item::Oval(b, none(), black())).unwrap();
-        scene.shape_outline(3, 2., Some(solid.root_element()), theme, 1.);
+        scene.shape_outline(3, 2., Line::new(Some(solid.root_element()), theme), 1.);
         scene.push(Item::Oval(b, none(), black())).unwrap();
-        scene.shape_outline(4, 2., Some(dot.root_element()), theme, 1.);
+        scene.shape_outline(4, 2., Line::new(Some(dot.root_element()), theme), 1.);
         let svg = scene.svg(100., 50.).unwrap();
         let parsed = parse(&svg).unwrap();
         let patterns: Vec<_> = parsed

@@ -63,7 +63,7 @@ python tools/verify.py spec investigation
 
 担当が離脱した場合や定義の変更が必要な場合は、編集停止を確かめてから `python tools/work.py cancel TASK '理由と引き継ぎ事項'` で履歴を保存し、再割り当てする。コード変更は取り消されない。TASK は課題の id に置き換える。
 
-状態は Git 管理外の target/work/state.json に保存する。試験中は同じ作業ツリーでのキュー更新が直列化される。完了はローカルの検査とレビューに限る。共通入力の検査は src、web、assets、tests、tools と直下の build.rs、JSON、TOML、lock ファイルを対象とし、依存パッケージや端末の入れ替えは別途確認する。親は完了した作業を一覧から外し、継続に必要な記録を HANDOFF.md に残す。反例台帳・CI・公開の手順は独立している。
+状態は Git 管理外の target/work/state.json に保存する。試験中は同じ作業ツリーでのキュー更新が直列化される。完了はローカルの検査とレビューに限る。共通入力の検査は src、web、assets、tests、tools、formal、demo と直下の build.rs、JSON、TOML、lock ファイルを対象とし、依存パッケージや端末の入れ替えは別途確認する。親は完了した作業を一覧から外し、継続に必要な記録を HANDOFF.md に残す。反例台帳・CI・公開の手順は独立している。
 
 ### 撮影環境を確認する
 

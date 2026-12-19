@@ -16,12 +16,18 @@ structure Entry where
 abbrev Index := List Entry
 abbrev History := Nat → Nat → Nat
 
+-- Higher scores keep entries longer within one document.
+abbrev Retention := (doc size position candidate : Nat) → Nat
+
+def slideRetention : Retention := fun _ n i j => n - distance n i j
+
 structure Context where
   size : Nat → Nat
   position : Nat → Nat
   active : Nat → Bool
   rank : Nat → Nat
   history : History
+  retention : Retention
 
 -- rank is an external, injective tie-breaker between same-activity documents.
 def orderKey (c : Context) (e : Entry) : List Nat :=
@@ -29,7 +35,7 @@ def orderKey (c : Context) (e : Entry) : List Nat :=
   let i := e.key.slide
   let n := c.size doc
   [if c.active doc then 1 else 0, c.rank doc,
-   n - distance n (c.position doc) i, c.history doc i, e.seq]
+   c.retention doc n (c.position doc) i, c.history doc i, e.seq]
 
 def earlier (c : Context) (a b : Entry) : Bool :=
   decide (orderKey c a < orderKey c b)
@@ -87,6 +93,14 @@ theorem inactiveFirst (c : Context) (a b : Entry)
     (h : c.active a.key.doc = false) (g : c.active b.key.doc = true) :
     earlier c a b = true := by simp [earlier,orderKey,h,g]; exact List.Lex.rel (by decide)
 
+theorem lowerRetentionFirst (c : Context) (a b : Entry)
+    (same : a.key.doc = b.key.doc)
+    (lt : c.retention b.key.doc (c.size b.key.doc) (c.position b.key.doc) a.key.slide <
+          c.retention b.key.doc (c.size b.key.doc) (c.position b.key.doc) b.key.slide) :
+    earlier c a b = true := by
+  simp only [earlier, orderKey, decide_eq_true_eq, same]
+  exact List.Lex.cons (List.Lex.cons (List.Lex.rel lt))
+
 structure PlanState where
   attempted : List Key := []
 
@@ -100,9 +114,14 @@ def key (i : Nat) : Key := ⟨0,i,0⟩
 def ent (i b s : Nat) : Entry := ⟨key i,b,s⟩
 def ctx (i : Nat) : Context :=
   ⟨fun _ => 100, fun _ => i, fun _ => true, id,
-   fun _ j => if j == 49 then 1 else if j == 51 then 2 else if j == 47 then 3 else 0⟩
+   fun _ j => if j == 49 then 1 else if j == 51 then 2 else if j == 47 then 3 else 0, slideRetention⟩
 def cap : Limits := ⟨20,10,fun _ _ => true⟩
 def xs := [ent 49 8 1,ent 51 8 2,ent 47 4 3]
+-- Pagination without wraparound changes admission at the end of the document.
+def linear : Context :=
+  {ctx 0 with retention := fun _ n i j => n - ((i-j)+(j-i))}
+#guard (plan (ctx 0) cap [ent 99 20 1] (key 2) 5 true).isNone
+#guard plan linear cap [ent 99 20 1] (key 2) 5 true == some [ent 2 5 2]
 def ct11 := plan (ctx 50) cap xs (key 52) 10 true
 #guard victims (ctx 50) xs (tentative xs (key 52) 10) == [ent 47 4 3]
 #guard ct11 == none && commit xs ct11 == xs
@@ -124,4 +143,5 @@ end Cases
 #print axioms newest
 #print axioms rejected
 #print axioms inactiveFirst
+#print axioms lowerRetentionFirst
 end Miruplex

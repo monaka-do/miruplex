@@ -46,6 +46,37 @@ with sync_playwright() as pw:
     page.goto("http://127.0.0.1:4173/")
     requests = []
     page.on("request", lambda r: requests.append((r.method, r.url)))
+    # A cell or document paragraph can measure plain runs without a slide or data-run.
+    batch = page.evaluate("""async () => {
+      const {measureTextBatch,textWidth,substringWidth,fonts}=await import('/measurement.js');
+      const cell=document.createElementNS("http://www.w3.org/2000/svg","text");
+      cell.textContent="1234";
+      cell.style.fontFamily=fonts("Arial","",false);
+      const charges=[];
+      let probe,width,part,limit,denied;
+      const options={
+        extraBytes:()=>16,
+        prepare:()=>({column:1}),
+        layout:([run],charge)=>{
+          probe=run.probe;
+          width=textWidth(probe);
+          part=substringWidth(probe,0,2);
+          charge(2);
+        }
+      };
+      measureTextBatch([cell],cost=>charges.push(cost),options);
+      const clean=!probe.isConnected;
+      try {
+        measureTextBatch([cell],cost=>{if(cost>3088)throw Error("BudgetExceeded")},options);
+      } catch(e){denied=e.message}
+      try {
+        measureTextBatch(Array(20001).fill(cell),()=>{throw Error("reserved")},options);
+      } catch(e){limit=e.message}
+      return {charges,clean:clean&&!probe.isConnected&&!cell.isConnected,
+              measured:width>part&&part>0,limit,denied};
+    }""")
+    assert batch == dict(charges=[3088,7184], clean=True, measured=True,
+                         limit="LimitExceeded", denied="BudgetExceeded"), batch
     page.locator("#file").set_input_files(dict(name="style.pptx", mimeType="application/octet-stream", buffer=data.getvalue()))
     root = page.locator("#slide")
     expect(root).to_have_attribute("data-page", "1")

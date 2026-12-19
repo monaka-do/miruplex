@@ -5,7 +5,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from work import ROOT, advance, assign, cancel, catalog, handoff, locked
+from work import ROOT, advance, assign, cancel, catalog, handoff, inputs, locked
 
 
 class WorkTest(unittest.TestCase):
@@ -37,6 +37,18 @@ class WorkTest(unittest.TestCase):
         board.write_text("- id: broken\n  checks: [does-not-exist]\n")
         with self.assertRaisesRegex(ValueError, "unknown check"):
             catalog(self.root)
+
+    def test_formal_and_demo_are_review_inputs(self):
+        (self.root/"tracking").mkdir()
+        for name in ["formal/Navigation.lean", "demo/demo.css"]:
+            (self.root/"tracking/work.yaml").write_text(
+                f"- id: scope\n  goal: check\n  priority: 1\n  acceptance: review\n"
+                f"  checks: [spec]\n  files: [{name}]\n")
+            self.assertEqual(catalog(self.root)["scope"]["files"], [name])
+            before = inputs(self.root)
+            (self.root/name).parent.mkdir()
+            (self.root/name).write_text("changed")
+            self.assertNotEqual(inputs(self.root), before)
 
     def test_conflicts(self):
         self.assertEqual(self.job["task"]["id"], "first")

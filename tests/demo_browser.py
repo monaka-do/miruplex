@@ -1,5 +1,9 @@
 """Exercise the public bundle with the same CSP as Pages, without private files."""
 from functools import partial
+from io import BytesIO
+from PIL import Image, ImageDraw
+from pptx import Presentation
+from pptx.util import Pt
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 import os
 import re
@@ -95,6 +99,58 @@ def check_measurement_states(page):
     expect(result).to_have_text("5.00 MiB")
 
 
+def check_viewport(page):
+    # CT-151. The demo fits 720 CSS pixels in the hero and over 1024 expanded.
+    deck = Presentation()
+    deck.slide_width, deck.slide_height = Pt(960), Pt(540)
+    slide = deck.slides.add_slide(deck.slide_layouts[6])
+    image = Image.new("RGB", (2048, 1152), "#102B4A")
+    draw = ImageDraw.Draw(image)
+    for n in range(1, 17):
+        draw.rectangle((120*n-48, 1024-52*n, 120*n+48, 1024), fill="#60C9C0")
+    png, data = BytesIO(), BytesIO()
+    image.save(png, "PNG")
+    slide.shapes.add_picture(png, 0, 0, deck.slide_width, deck.slide_height)
+    deck.slides.add_slide(deck.slide_layouts[6])
+    deck.save(data)
+    page.evaluate("""() => {
+        window.revoked = [];
+        const revoke = URL.revokeObjectURL.bind(URL);
+        URL.revokeObjectURL = url => { revoked.push(url); revoke(url); };
+        document.querySelector('#panel').requestFullscreen = async () => { throw Error(); };
+    }""")
+    page.locator("#file").set_input_files(dict(
+        name="viewport.pptx", mimeType="application/octet-stream", buffer=data.getvalue()))
+    host = page.locator("#slide")
+    picture = host.locator("image")
+
+    def check_image(width, old=None):
+        if old:
+            expect(picture).not_to_have_attribute("href", old)
+            assert page.evaluate("url => revoked.includes(url)", old)
+        expect(host).to_have_attribute("data-page", "1")
+        actual = picture.evaluate("""async node => {
+            const image = new Image();
+            image.src = node.getAttribute('href');
+            await image.decode();
+            return image.naturalWidth;
+        }""")
+        assert actual == width, (actual, width)
+        return picture.get_attribute("href")
+
+    normal = check_image(1024)
+    page.locator("#full").click()
+    expanded = check_image(2048, normal)
+    page.screenshot(path=out/"viewport-expanded.png")
+    page.keyboard.press("Escape")
+    restored = check_image(1024, expanded)
+    page.locator("#full").click()
+    page.locator("#next").click()
+    expect(host).to_have_attribute("data-page", "2")
+    assert page.evaluate("url => revoked.includes(url)", restored)
+    expect(picture).to_have_count(0)
+
+
 with ThreadingHTTPServer(("127.0.0.1", 0), partial(Handler, directory=str(site))) as server, sync_playwright() as pw:
     Thread(target=server.serve_forever, daemon=True).start()
     url = f"http://127.0.0.1:{server.server_port}/"
@@ -162,6 +218,7 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(Handler, directory=str(site))
             requests.clear()
             check_measurement_states(page)
             assert all(m=="GET" and u.startswith(url) for m,u in requests),requests
+            check_viewport(page)
         assert not errors,errors
         page.close()
     browser.close()

@@ -1,4 +1,5 @@
 use super::*;
+use crate::drawing::Line;
 use roxmltree::Node;
 use std::fmt::Write;
 mod charts;
@@ -23,6 +24,7 @@ mod text;
 mod transform;
 mod typography;
 mod vector;
+mod visibility;
 
 type N<'a> = Node<'a, 'a>;
 use crate::error::PreviewError::UnsupportedDrawing as BAD;
@@ -384,16 +386,16 @@ impl Renderer<'_> {
         }
         for n in root.children().filter(|n| n.is_element()) {
             let tag = n.tag_name().name();
-            self.scene.locate(n);
             if root.has_tag_name("oleObj") && tag == "embed" {
                 continue;
             }
             if matches!(tag, "nvGrpSpPr" | "grpSpPr" | "extLst") {
                 continue;
             }
-            if background && find(n, "ph").is_some() {
+            if !visibility::visible(n, background) {
                 continue;
             }
+            self.scene.locate(n);
             if tag == "grpSp" || tag == "spTree" {
                 let props = child(n, "grpSpPr").and_then(|p| child(p, "xfrm"));
                 let nested = if let Some(t) = props {
@@ -428,12 +430,6 @@ impl Renderer<'_> {
             }
             if !matches!(tag, "sp" | "pic" | "graphicFrame" | "cxnSp") {
                 return Err(BAD);
-            }
-            if n.children()
-                .find_map(|v| child(v, "cNvPr"))
-                .is_some_and(|v| matches!(attr(v, "hidden"), "1" | "true"))
-            {
-                continue;
             }
             let mark = partial::Mark::new(self);
             let jump = n
@@ -613,33 +609,6 @@ impl Renderer<'_> {
                         .checked_sub(1)
                 };
                 let ln = child(prop, "ln");
-                let theme_line = style_index("lnRef")
-                    .and_then(|i| self.line_styles.get(i).copied())
-                    .filter(|n| child(*n, "noFill").is_none());
-                let (line, line_opacity) = if ln.is_some_and(|l| child(l, "noFill").is_some()) {
-                    ("none".into(), 1.)
-                } else if let Some(g) = ln
-                    .and_then(|l| child(l, "gradFill"))
-                    .filter(|_| w > 0. && h > 0.)
-                {
-                    // CT-140. Stop opacity is already part of the paint.
-                    (self.scene.gradient(g, child(style, "lnRef"), b, rot)?, 1.)
-                } else {
-                    ln.and_then(|l| child(l, "solidFill"))
-                        .and_then(|f| self.scene.paint(f).ok())
-                        .or_else(|| {
-                            theme_line
-                                .filter(|_| !depth_group)
-                                .and_then(|_| child(style, "lnRef"))
-                                .and_then(|r| self.scene.paint(r).ok())
-                        })
-                        .unwrap_or_else(|| ("none".into(), 1.))
-                };
-                let pen = ln
-                    .and_then(|l| number(l, "w").ok())
-                    .or_else(|| theme_line.and_then(|l| number(l, "w").ok()))
-                    .unwrap_or(1.)
-                    .clamp(0., 168.);
                 let geom = child(prop, "prstGeom")
                     .map(|g| attr(g, "prst"))
                     .unwrap_or("rect");
@@ -648,19 +617,46 @@ impl Renderer<'_> {
                 } else {
                     geom
                 };
+                let connector = matches!(
+                    geom,
+                    "line" | "straightConnector1" | "bentConnector3" | "curvedConnector3"
+                );
+                let reference = child(style, "lnRef");
+                let outline = Line::resolve(ln, reference, &self.line_styles);
+                let paint = if depth_group && !connector {
+                    Line::new(ln, None).fill()
+                } else {
+                    outline.fill()
+                };
+                let (line, line_opacity) = match paint {
+                    Some(f) if f.has_tag_name("noFill") => ("none".into(), 1.),
+                    // CT-140. Stop opacity is already part of the paint.
+                    Some(g) if g.has_tag_name("gradFill") && w > 0. && h > 0. => {
+                        (self.scene.gradient(g, reference, b, rot)?, 1.)
+                    }
+                    _ => paint
+                        .filter(|n| n.has_tag_name("solidFill"))
+                        .and_then(|f| self.scene.paint_ref(f, reference).ok())
+                        .or_else(|| {
+                            reference
+                                .filter(|_| connector || (!depth_group && outline.has_theme()))
+                                .and_then(|r| self.scene.paint(r).ok())
+                        })
+                        .unwrap_or_else(|| (if connector { "#223344" } else { "none" }.into(), 1.)),
+                };
+                let pen = outline
+                    .width_emu()
+                    .map_or(1., |v| v as f64 / PX)
+                    .clamp(0., 168.);
+                let inner_outline =
+                    (geom == "rect" && outline.attribute("cmpd") == Some("dbl") && line != "none")
+                        .then(|| line.clone());
                 let preset = preset_data::definition(geom);
                 match geom {
                     "ellipse" => self.scene.push(Item::Oval(b, fill, line))?,
-                    "line" | "straightConnector1" | "bentConnector3" | "curvedConnector3" => {
-                        let ink = if line == "none" {
-                            child(style, "lnRef")
-                                .and_then(|r| self.scene.paint(r).ok())
-                                .map(|c| c.0)
-                                .unwrap_or_else(|| "#223344".into())
-                        } else {
-                            line
-                        };
-                        self.scene.connector(geom, prop, b, ink)?
+                    _ if connector => {
+                        self.scene
+                            .connector(geom, prop, b, outline, (line, line_opacity))?
                     }
                     "rect" | "roundRect" => self.scene.push(Item::Rect(
                         b,
@@ -703,7 +699,7 @@ impl Renderer<'_> {
                 }
                 if matches!(geom, "ellipse" | "roundRect" | "rect")
                     && pen != 1.
-                    && ln.is_none_or(|l| attr(l, "cmpd") != "dbl")
+                    && inner_outline.is_none()
                 {
                     self.scene
                         .extra(start_shape, format!(" stroke-width='{pen}'"));
@@ -720,33 +716,29 @@ impl Renderer<'_> {
                         self.scene
                             .extra(start_shape, format!(" stroke-linejoin='{join}'"));
                     }
-                    if geom == "rect" && attr(ln, "cmpd") == "dbl" {
-                        let inset = number(ln, "w").unwrap_or(3.).min(w.min(h) / 2.) / 3.;
-                        let color = self.scene.color(ln, "#000000");
-                        self.scene
-                            .extra(start_shape, format!(" stroke-width='{inset}'"));
-                        self.scene.push(Item::Rect(
-                            Box2(
-                                x + 2. * inset,
-                                y + 2. * inset,
-                                (w - 4. * inset).max(0.),
-                                (h - 4. * inset).max(0.),
-                            ),
-                            "none".into(),
-                            color,
-                            0.,
-                        ))?;
-                        self.scene
-                            .extra(start_shape + 1, format!(" stroke-width='{inset}'"));
-                    }
                 }
-                // Connectors already decorate the shaft in Scene::pen.
-                if !matches!(
-                    geom,
-                    "line" | "straightConnector1" | "bentConnector3" | "curvedConnector3"
-                ) {
+                if let Some(color) = inner_outline {
+                    let inset = pen.min(w.min(h) / 2.) / 3.;
                     self.scene
-                        .shape_outline(start_shape, pen, ln, theme_line, line_opacity);
+                        .extra(start_shape, format!(" stroke-width='{inset}'"));
+                    self.scene.push(Item::Rect(
+                        Box2(
+                            x + 2. * inset,
+                            y + 2. * inset,
+                            (w - 4. * inset).max(0.),
+                            (h - 4. * inset).max(0.),
+                        ),
+                        "none".into(),
+                        color,
+                        0.,
+                    ))?;
+                    self.scene
+                        .extra(start_shape + 1, format!(" stroke-width='{inset}'"));
+                }
+                // Connectors decorate only their shaft, preserving solid tips.
+                if !connector {
+                    self.scene
+                        .shape_outline(start_shape, pen, outline, line_opacity);
                 }
                 for index in start_shape..self.scene.items.len() {
                     if !matches!(self.scene.items[index], Item::Group(_) | Item::End) {
@@ -768,7 +760,7 @@ impl Renderer<'_> {
                         break;
                     }
                 }
-                if opacity < 1. {
+                if !connector && opacity < 1. {
                     for i in start_shape..self.scene.items.len() {
                         if !matches!(self.scene.items[i], Item::Group(_) | Item::End) {
                             self.scene.extra(i, format!(" fill-opacity='{opacity}'"));
@@ -1003,7 +995,13 @@ pub(super) fn slide(
         r.scene
             .picture(img.parent().ok_or(BROKEN)?, img, canvas, id, false)?;
     }
-    for i in [1, 0] {
+    let show_layout = visibility::show_parent_shapes(slide);
+    let show_master = show_layout
+        && docs[0].is_some_and(|layout| visibility::show_parent_shapes(layout.root_element()));
+    for (i, visible) in [(1, show_master), (0, show_layout)] {
+        if !visible {
+            continue;
+        }
         if let Some(d) = docs[i] {
             if let Some(t) = find(d.root_element(), "spTree") {
                 let links = parts.refs[i].as_deref().ok_or(BROKEN)?;
@@ -1306,7 +1304,8 @@ mod fidelity {
                     kind,
                     doc.root_element(),
                     Box2(0., 0., 100., 40.),
-                    "#112233".into(),
+                    Line::new(child(doc.root_element(), "ln"), None),
+                    ("#112233".into(), 1.),
                 )
                 .unwrap();
             let svg = scene.svg(100., 40.).unwrap();

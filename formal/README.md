@@ -1,3 +1,12 @@
+# Office 形式間で共有できる制御モデル
+
+- [Navigation.lean](Navigation.lean) の `nearbyBy` は、候補列と任意の位置間コストを受け取る。`nearbyByMembership` は原点を除いた半径内の候補との一致、`nearbyByUnique` は入力に重複がなければ出力にも重複がないことを証明する。位置の有効性と候補の列挙は呼び出し側が担う。Word の直線的なページ順と Excel の二次元座標を想定した有限例を置いた。
+- PPTX の `nearby` は有効なスライド番号に限り、循環距離 `distance` を用いる。前後移動の逆関係と候補数の上限 `min(2r,N−1)` はこの構造に依存する。格子上では半径 1 でも上下左右の 4 候補があり得る。
+- [Cache.lean](Cache.lean) の `Context.retention` は文書、位置数、現在位置、候補から保持優先度を返す。`lowerRetentionFirst` は同一文書では値の小さい項目を履歴や挿入順より先に退避対象とすることを証明する。`inactiveFirst`、[Admission.lean](Admission.lean) の退避順、受入時の最短接頭辞、予算とキー一意性の証明も任意の方針で成立する。PPTX は `slideRetention` を明示して従来の順序を保つ。100 枚の先頭で末尾を残すか入れ替えるかが、循環順と直線順で変わる例を検査する。
+- 現行の制御モデルでは `Key.slide` は 0 始まりの連番で、1 文書に表示位置は 1 つ。再改ページ時の世代更新、シートとセル範囲からキーへの対応、複数領域の同時表示は別途モデル化が必要となる。[TLA+](tla/README.md) の予約・取消・参照返却・表示切替の有限検査は同じ状態遷移の範囲で共有できる。Word や Excel の組版・描画や実装との一致を保証するものではない。
+
+Lean の全モジュールと公理監査はルートで `python3 tools/check_formal.py` を実行する。
+
 現行の検査は [Phase 2.1〜2.3](Phase23.md)、基礎定理は [Phase 2](Phase2.md) を参照。以下は Phase 1 時点の記録。
 
 # Miruplex v0.8 制御モデル ｜ Phase 1

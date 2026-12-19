@@ -15,6 +15,9 @@ import yaml
 from verify import ROOT, SUITES, BROWSER
 
 
+SOURCE_DIRS = ("src", "web", "assets", "tests", "tools", "formal", "demo")
+
+
 def catalog(root):
     tasks = {}
     for task in yaml.safe_load((root/"tracking/work.yaml").read_text()):
@@ -31,7 +34,7 @@ def catalog(root):
             path = root/name
             if (path.resolve() != path or not path.is_relative_to(root)
                     or str(path.relative_to(root)) != name
-                    or Path(name).parts[0] not in ("tools", "src", "tests", "web", "assets")):
+                    or Path(name).parts[0] not in SOURCE_DIRS):
                 raise ValueError("invalid file path")
         tasks[key] = task
     return tasks
@@ -62,7 +65,7 @@ def inputs(root):
     """Guard shared build inputs and check definitions, including untracked files."""
     digest = hashlib.sha256()
     paths = [p for p in root.iterdir() if p.name == "build.rs" or p.suffix in (".json", ".toml", ".lock")]
-    for name in ("src", "web", "assets", "tests", "tools"):
+    for name in SOURCE_DIRS:
         paths.extend((root/name).rglob("*"))
     for p in sorted(paths):
         if "__pycache__" in p.parts or not p.is_file():

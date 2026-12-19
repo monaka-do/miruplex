@@ -298,7 +298,7 @@ jobs:
           version=$(sed -nE 's/.*demo\.js\?v=([0-9a-f]{16})".*/\1/p' site/index.html)
           [[ "$version" =~ ^[0-9a-f]{16}$ ]]
           for attempt in {1..12}; do
-            for file in index.html demo.js main.js engine.js probe.worker.js miruplex.wasm view.js typography.js; do
+            for file in index.html demo.js main.js engine.js probe.worker.js miruplex.wasm view.js typography.js measurement.js; do
               path="$file?v=$version"
               if [[ "$file" == index.html ]]; then path=""; fi
               code=$(curl -sS --max-time 10 -D headers -w '%{http_code}' "https://$host/$path" -o current) || code=000

@@ -1,6 +1,27 @@
 import Std
 namespace Miruplex
 
+-- The caller chooses the candidate domain and its geometry.
+def nearbyBy {α : Type} [DecidableEq α] (candidates : List α)
+    (cost : α → α → Nat) (origin : α) (radius : Nat) : List α :=
+  candidates.filter fun j => decide (j ≠ origin ∧ cost origin j ≤ radius)
+
+theorem nearbyByMembership {α : Type} [DecidableEq α] (xs : List α)
+    (cost : α → α → Nat) (i j : α) (r : Nat) :
+    j ∈ nearbyBy xs cost i r ↔ j ∈ xs ∧ j ≠ i ∧ cost i j ≤ r := by
+  simp [nearbyBy]
+
+theorem nearbyByUnique {α : Type} [DecidableEq α] (xs : List α)
+    (cost : α → α → Nat) (i : α) (r : Nat) (h : xs.Nodup) :
+    (nearbyBy xs cost i r).Nodup := h.filter _
+
+#print axioms nearbyByMembership
+#print axioms nearbyByUnique
+#guard nearbyBy (List.range 4) (fun i j => (i-j)+(j-i)) 0 1 == [1]
+#guard nearbyBy [(0,0),(0,1),(1,0),(1,1)] (fun (x,y) (a,b) =>
+  (x-a)+(a-x)+(y-b)+(b-y)) (0,0) 1 == [(0,1),(1,0)]
+
+-- PPTX uses a dense, cyclic range of slide numbers.
 def forward (n i : Nat) : Option Nat :=
   if i < n then some (if i+1 = n then 0 else i+1) else none
 
@@ -12,9 +33,7 @@ def distance (n i j : Nat) :=
   min d (n-d)
 
 def nearby (n i radius : Nat) : List Nat :=
-  if i < n then (List.range n).filter fun j =>
-    j != i && distance n i j <= radius
-  else []
+  if i < n then nearbyBy (List.range n) (distance n) i radius else []
 
 theorem inverse (n i : Nat) (h : i < n) :
     (forward n i).bind (back n) = some i ∧
@@ -37,14 +56,15 @@ theorem symmetric (n i j : Nat) : distance n i j = distance n j i := by
 theorem membership (n i j r : Nat) :
     j ∈ nearby n i r ↔ i < n ∧ j < n ∧ j ≠ i ∧ distance n i j ≤ r := by
   unfold nearby
-  split <;> simp_all [and_assoc] <;> omega
+  split <;> simp_all [nearbyByMembership, and_assoc] <;> omega
 
 theorem unique (n i r : Nat) : (nearby n i r).Nodup := by
   unfold nearby
   split
-  · exact List.nodup_range.filter _
+  · exact nearbyByUnique _ _ _ _ List.nodup_range
   · simp
 
+#guard nearby 4 0 1 == [1,3]
 #guard nearby 1 0 2 == []
 #guard nearby 2 0 2 == [1]
 #guard nearby 4 0 2 == [1,2,3]

@@ -20,3 +20,45 @@ test("WASM rejects oversized input before allocation and invalid slide access", 
   assert.equal(error.error, "NoDocument");
   assert.throws(() => api.memory.grow(4096), RangeError);
 });
+
+test("Workerの失効応答を破棄し、別の要求への応答で展開予算を戻さない", async t => {
+  const {engine} = await import("../dist/engine.js");
+  const {ledger, MiB} = await import("../dist/budget.js");
+  const before = ledger.snapshot().owners;
+  const source = {file: {}, expanded: 100};
+  let active = true;
+  const commands = [];
+  const priorWorker = globalThis.Worker;
+  t.after(() => {
+    if (priorWorker === undefined) delete globalThis.Worker;
+    else globalThis.Worker = priorWorker;
+  });
+  globalThis.Worker = class {
+    constructor() {
+      queueMicrotask(() => this.onmessage({data:{kind:"ready", result:42, capacity:MiB}}));
+    }
+    postMessage(data) {
+      commands.push(data.kind);
+      if (data.kind === "open") {
+        assert.equal(data.prior, 100);
+        this.onmessage({data:{kind:"open", capacity:MiB, info:{kind:"presentation", expanded:200}}});
+      } else if (data.kind === "slide") {
+        active = false;
+        this.onmessage({data:{kind:"slide", index:data.index, capacity:MiB,
+          requestId:1, expanded:data.requestId === 1 ? 300 : 0}});
+      } else {
+        this.onmessage({data:{kind:"stopped"}});
+      }
+    }
+    terminate() { commands.push("terminated"); }
+  };
+  const run = id => engine.run(source, () => active, info => assert.equal(info.kind,"presentation"),
+    {kind:"slide", index:0}, id, () => assert.fail("stale reply published"));
+  await run(1);
+  assert.equal(source.expanded, 300);
+  active = true;
+  await assert.rejects(run(2), /EngineStopped/);
+  assert.equal(source.expanded, 512*MiB);
+  assert.deepEqual(commands, ["open", "slide", "slide", "terminated"]);
+  assert.equal(ledger.snapshot().owners, before);
+});

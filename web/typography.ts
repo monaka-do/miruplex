@@ -1,45 +1,12 @@
+import {fontName,fonts,hasMathFont,loadFonts,mathSize,measureTextBatch,pictograph,substringWidth,textWidth} from "./measurement.js";
+
 // Only plain text and a fixed MathML vocabulary reach the live DOM.
 const svgNS="http://www.w3.org/2000/svg";
 const mathNS="http://www.w3.org/1998/Math/MathML";
 const tokens=new Set(["mo","mi","mn","mtext"]);
 const groups=new Set("mrow mfrac mroot msqrt munder mover munderover msub msup msubsup mmultiscripts mprescripts mtable mtr mtd".split(" "));
-const families:Record<string,string>={
-  "游ゴシック":"Yu Gothic","游明朝":"Yu Mincho","メイリオ":"Meiryo",
-  "ＭＳ Ｐゴシック":"MS PGothic","ＭＳ Ｐ明朝":"MS PMincho",
-  "ＭＳ ゴシック":"MS Gothic","ＭＳ 明朝":"MS Mincho",
-};
-// Fixed assets only. Font names inside PPTX can never become URLs.
-const pendingFonts=new Map<string,Promise<void>>();
-function ensureFont(name:string,source:string){
-  let ready=pendingFonts.get(name);
-  if(!ready){
-    const face=new FontFace(name,source,name==="Miruplex Emoji"?{unicodeRange:"U+1F000-1FAFF,U+2600-27BF,U+FE0F,U+200D,U+E0020-E007F"}:{});
-    ready=face.load().then(font=>{document.fonts.add(font)}).catch(()=>{pendingFonts.delete(name)});
-    pendingFonts.set(name,ready);
-  }
-  return ready;
-}
-const pictograph=/[\p{Emoji_Presentation}\uFE0F\u200D]/u;
-export async function prepareFonts(root:SVGSVGElement){
-  const pending=[];
-  if(root.querySelector('text[data-run*="\\"math\\""]')){
-    pending.push(ensureFont("Miruplex Math",'local("Cambria Math"),local("STIX Two Math"),url("'+new URL("./stix-two-math.woff2",import.meta.url)+'")'));
-  }
-  if(pictograph.test(root.textContent??"")){
-    pending.push(ensureFont("Miruplex Emoji",'local("Apple Color Emoji"),local("Segoe UI Emoji"),local("Noto Color Emoji"),url("'+new URL("./noto-emoji.woff2",import.meta.url)+'")'));
-  }
-  await Promise.all(pending);
-}
-const emoji='"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji","Miruplex Emoji"';
-function fonts(latin:string,ea:string,useEmoji:boolean){
-  const names=[latin,ea].filter(n=>typeof n==="string" && /^[\p{L}\p{N} ._-]{1,80}$/u.test(n));
-  const faces=names.map(n=>'"'+(Object.hasOwn(families,n)?families[n]:n)+'"');
-  const serif=/Mincho|明朝|Times|Cambria/i.test(names.join(" "));
-  const mono=/Courier|Consolas/.test(latin);
-  const fallback=mono?'"Liberation Mono",monospace':serif?
-    '"Liberation Serif","Yu Mincho","Noto Serif CJK JP",serif':
-    'Calibri,Carlito,Arial,"Yu Gothic",Meiryo,"Hiragino Sans","Noto Sans CJK JP",sans-serif';
-  return [...faces,...(useEmoji?[emoji]:[]),fallback].join(",");
+export function prepareFonts(root:SVGSVGElement){
+  return loadFonts(!!root.querySelector('text[data-run*="\\"math\\""]'),pictograph.test(root.textContent??""));
 }
 type Style={
   box:number; line:number; columns:number; gap:number; reduction:number; width:number; height:number; align:number; vertical:number;
@@ -60,7 +27,7 @@ function mathTree(a:unknown,depth=0):MathMLElement{
   const [tag,value]=a;
   if(tokens.has(tag)&&typeof value==="string"){
     const node=document.createElementNS(mathNS,tag);
-    if(tag==="mi"&&!pendingFonts.has("Miruplex Math")){
+    if(tag==="mi"&&!hasMathFont()){
       node.setAttribute("mathvariant","normal");
       node.style.fontStyle="italic";
     }
@@ -85,7 +52,7 @@ function pictureMarker(el:SVGTextElement,id:number,x:number,y:number,z:number,ed
   el.before(image);
 }
 function proportionalJapanese(name:string){
-  return /^MS P(Gothic|Mincho)$/i.test(families[name]??name);
+  return /^MS P(Gothic|Mincho)$/i.test(fontName(name));
 }
 function face(el:SVGTextElement,s:Style,size:number){
   const t=el.style;
@@ -163,7 +130,7 @@ function wrapWords(runs:Run[], extent:number, across:number, graphemes:Intl.Segm
     if(!adjustable || s.spacing)return 0;
     const index=probe.textContent!.indexOf(" ");
     if(index<0)return 0;
-    return Math.min(z/8,probe.getSubStringLength(index,1)/2);
+    return Math.min(z/8,substringWidth(probe,index,1)/2);
   });
   let startRun=0,start=0,width=0,slack=0;
   let wordRun=-1,wordStart=0,beforeWord=0;
@@ -174,7 +141,7 @@ function wrapWords(runs:Run[], extent:number, across:number, graphemes:Intl.Segm
       const run=runs[k],text=run.probe.textContent!;
       const lo=k===startRun?start:0, hi=k===endRun?end:text.length;
       if(hi<=lo)continue;
-      const w=run.probe.getSubStringLength(lo,hi-lo);
+      const w=substringWidth(run.probe,lo,hi-lo);
       total+=w;
       const value=text.slice(lo,hi);
       const tighten=spaceBudget[k];
@@ -205,7 +172,7 @@ function wrapWords(runs:Run[], extent:number, across:number, graphemes:Intl.Segm
   for(let i=0;i<runs.length;i++){
     const {probe}=runs[i],text=probe.textContent!;
     for(const {index,segment} of graphemes.segment(text)){
-      const length=probe.getSubStringLength(index,segment.length);
+      const length=substringWidth(probe,index,segment.length);
       const next=text[index+segment.length]??runs[i+1]?.probe.textContent?.[0]??"";
       if(latin.test(segment)){
         if(wordRun<0){wordRun=i;wordStart=index;beforeWord=width;}
@@ -254,7 +221,7 @@ function tabFields(runs:Run[],stops:[number,number][],extent:number){
     for(const value of run.probe.textContent!.split("\t",65)){
       if(offset)fields.push([]);
       if(fields.length>64)return;
-      if(value)fields.at(-1)!.push({run,value,w:run.probe.getSubStringLength(offset,value.length),h:0});
+      if(value)fields.at(-1)!.push({run,value,w:substringWidth(run.probe,offset,value.length),h:0});
       offset+=value.length+1;
     }
   }
@@ -374,7 +341,7 @@ function flowColumns(rows:ColumnRow[],columns:number,height:number,vertical:bool
 // Batch reads and writes so each candidate does not force a new layout.
 function fitJapaneseLabels(lines:Map<number,Run[]>){
   const candidates:{runs:Run[],extent:number}[]=[];
-  const width=(runs:Run[])=>runs.reduce((sum,r)=>sum+r.probe.getComputedTextLength(),0);
+  const width=(runs:Run[])=>runs.reduce((sum,r)=>sum+textWidth(r.probe),0);
   for(const runs of lines.values()){
     const s=runs[0].s;
     if(!s.wrap || s.vertical || s.columns!==1 || s.tabs || s.diagram ||
@@ -384,7 +351,7 @@ function fitJapaneseLabels(lines:Map<number,Run[]>){
     const tail=text.match(/[ぁ-ヿ\p{Script=Han}]$/u)?.[0];
     if(!tail || extent<=0)continue;
     const excess=width(runs)-extent;
-    if(excess>.5 && excess<=last.getSubStringLength(text.length-tail.length,tail.length)+.5)
+    if(excess>.5 && excess<=substringWidth(last,text.length-tail.length,tail.length)+.5)
       candidates.push({runs,extent});
   }
   for(const {runs} of candidates){
@@ -406,55 +373,55 @@ function fitJapaneseLabels(lines:Map<number,Run[]>){
 // Measure a single inert batch. The candidate and its images stay detached until commit.
 export function layoutText(root:SVGSVGElement,reserve:(bytes:number)=>void){
   const nodes=root.querySelectorAll<SVGTextElement>("text[data-run]");
-  if(!nodes.length)return;
-  if(nodes.length>20000)throw Error("LimitExceeded");
-  let cost=0;
-  for(const el of nodes){
-    const raw=el.getAttribute("data-run")!;
-    cost+=3072+raw.length*4+(raw.includes('"math":')?raw.split("[").length*1024:0);
-  }
-  reserve(cost);
-  const box=document.createElement("div");
-  Object.assign(box.style,{position:"fixed",visibility:"hidden",pointerEvents:"none",left:"0",top:"0",contain:"strict",width:"1px",height:"1px"});
-  const svg=document.createElementNS(svgNS,"svg");
-  box.append(svg);
   const lines=new Map<number,Run[]>();
-  for(const el of nodes){
-    const s=JSON.parse(el.getAttribute("data-run")!) as Style;
-    el.removeAttribute("data-run");
-    const z=Number(el.getAttribute("font-size"));
-    face(el,s,z);
-    const probe=el.cloneNode(true) as SVGTextElement;
-    if(s.vertical===1||s.vertical===4)placeVertical(probe,s,0,0);
-    svg.append(probe);
-    const run:Run={el,s,z,probe};
-    if(s.math){
-      const m=document.createElementNS(mathNS,"math");
-      m.setAttribute("display",s.block?"block":"inline");
-      m.style.display="inline math";
-      if(s.block)m.style.setProperty("math-style","normal");
-      m.style.whiteSpace="nowrap";
-      m.style.fontSize=z+"px";
-      m.style.fontFamily='"Miruplex Math","Cambria Math","STIX Two Math","Latin Modern Math",math,serif';
-      m.style.color=el.getAttribute("fill")!;
-      m.append(mathTree(s.math));
-      box.append(m);
-      run.math=m;
-    }
-    if(!lines.has(s.line))lines.set(s.line,[]);
-    lines.get(s.line)!.push(run);
-  }
-  // CT-128. A change of colour may put punctuation in its own run.
-  // Choose vertical kana metrics for the whole line before measuring it.
-  for(const runs of lines.values()){
-    const s=runs[0].s;
-    if(s.vertical!==1 || !s.wrap || !runs.some(r=>/[ぁ-ヿ]/.test(r.probe.textContent!)))continue;
-    for(const {el,probe,s} of runs){
-      if(!s.spacing)el.style.fontFeatureSettings=probe.style.fontFeatureSettings="'vpal'";
-    }
-  }
-  document.body.append(box);
-  try{
+  measureTextBatch<Omit<Run,"probe">>(nodes,reserve,{
+    extraBytes(el){
+      const raw=el.getAttribute("data-run")!;
+      return raw.length*4+(raw.includes('"math":')?raw.split("[").length*1024:0);
+    },
+    prepare(el){
+      const s=JSON.parse(el.getAttribute("data-run")!) as Style;
+      el.removeAttribute("data-run");
+      const z=Number(el.getAttribute("font-size"));
+      face(el,s,z);
+      const run:Omit<Run,"probe">={el,s,z};
+      if(s.math){
+        const m=document.createElementNS(mathNS,"math");
+        m.setAttribute("display",s.block?"block":"inline");
+        m.style.display="inline math";
+        if(s.block)m.style.setProperty("math-style","normal");
+        m.style.whiteSpace="nowrap";
+        m.style.fontSize=z+"px";
+        m.style.fontFamily='"Miruplex Math","Cambria Math","STIX Two Math","Latin Modern Math",math,serif';
+        m.style.color=el.getAttribute("fill")!;
+        m.append(mathTree(s.math));
+        run.math=m;
+      }
+      return run;
+    },
+    beforeMeasure(batch){
+      for(const run of batch){
+        const {s,probe}=run;
+        if(s.vertical===1||s.vertical===4)placeVertical(probe,s,0,0);
+        if(!lines.has(s.line))lines.set(s.line,[]);
+        lines.get(s.line)!.push(run);
+      }
+      // CT-128. A change of colour may put punctuation in its own run.
+      // Choose vertical kana metrics for the whole line before measuring it.
+      for(const runs of lines.values()){
+        const s=runs[0].s;
+        if(s.vertical!==1 || !s.wrap || !runs.some(r=>/[ぁ-ヿ]/.test(r.probe.textContent!)))continue;
+        for(const {el,probe,s} of runs){
+          if(!s.spacing)el.style.fontFeatureSettings=probe.style.fontFeatureSettings="'vpal'";
+        }
+      }
+    },
+    layout(_,chargeFragments){layoutLines(lines,chargeFragments)}
+  });
+  for(const node of nodes)node.remove();
+}
+
+function layoutLines(lines:Map<number,Run[]>,chargeFragments:(count:number)=>void){
     fitJapaneseLabels(lines);
     let prev=-1,extra=0,columns=1,height=0,anchor=0,vertical=false;
     const pending:ColumnRow[]=[];
@@ -498,7 +465,7 @@ export function layoutText(root:SVGSVGElement,reserve:(bytes:number)=>void){
         const advance=bands?visual*(across+s.gap):0;
         const lineOffset=vertical && (bands||anchor)?baseline-ascent:offset;
         if(firstLine && (s.marker || s.markerImage!==undefined)){
-          reserve(cost+=2048);
+          chargeFragments(1);
           const markerZ=runs[0].z;
           const delta=s.markerOffset??0;
           const pos=s.vertical?verticalPosition(s,origin,lineOffset,markerZ,advance+delta+(across-indent-parts.reduce((sum,p)=>sum+p.w,0))*s.align):null;
@@ -536,7 +503,7 @@ export function layoutText(root:SVGSVGElement,reserve:(bytes:number)=>void){
       if(!s.vertical && s.tabs && runs.some(r=>r.probe.textContent!.includes("\t")) && runs.every(r=>!r.math)){
         const fields=tabFields(runs,s.tabs,extent);
         if(fields?.length){
-          reserve(cost+=2048*Math.max(0,fields.length-runs.length));
+          chargeFragments(Math.max(0,fields.length-runs.length));
           parts=fields;
           flush();
           continue;
@@ -544,9 +511,9 @@ export function layoutText(root:SVGSVGElement,reserve:(bytes:number)=>void){
       }
       if(s.wrap && !multi && !s.vertical && !s.diagram && extent>0 && across>0 &&
          runs.every(r=>!r.math) && runs.some(r=>/[\p{Script=Latin}0-9]/u.test(r.probe.textContent!)) &&
-         runs.reduce((sum,r)=>sum+r.probe.getComputedTextLength(),0)>extent+.5){
+         runs.reduce((sum,r)=>sum+textWidth(r.probe),0)>extent+.5){
         wrapWords(runs,extent,across,graphemes,(row,wrapped)=>{
-          if(wrapped)reserve(cost+=2048);
+          if(wrapped)chargeFragments(1);
           parts=row;
           flush(wrapped);
           if(wrapped)extra+=step;
@@ -555,8 +522,8 @@ export function layoutText(root:SVGSVGElement,reserve:(bytes:number)=>void){
       }
       for(const run of runs){
         const {probe,math}=run;
-        const size=math?.getBoundingClientRect();
-        const w=size?.width??probe.getComputedTextLength();
+        const size=math?mathSize(math):undefined;
+        const w=size?.width??textWidth(probe);
         const value=probe.textContent!;
         if(!Number.isFinite(w)||size&&(!w||!size.height))throw Error("UnsupportedDrawing");
         // Keep a short cached SmartArt label together across font substitutions.
@@ -578,7 +545,7 @@ export function layoutText(root:SVGSVGElement,reserve:(bytes:number)=>void){
             parts.push({run,value:slice,w:used,h:0});
           };
           for(const {index,segment} of graphemes.segment(value)){
-            const measured=probe.getSubStringLength(index,segment.length);
+            const measured=substringWidth(probe,index,segment.length);
             // A CJK stop at the start of a wrapped row retains a full cell
             // even when the probe kerns consecutive punctuation.
             const length=multi && /^[、。]$/.test(segment)
@@ -628,7 +595,7 @@ export function layoutText(root:SVGSVGElement,reserve:(bytes:number)=>void){
               const rest=carry?used-beforeWord:0;
               if(carry)used=beforeWord;
               append(next);
-              reserve(cost+=2048);
+              chargeFragments(1);
               flush(true);
               if(s.vertical){offset+=step;extra+=step;}
               else extra+=step;
@@ -648,6 +615,4 @@ export function layoutText(root:SVGSVGElement,reserve:(bytes:number)=>void){
       flush();
     }
     finish();
-    for(const node of nodes)node.remove();
-  }finally{box.remove()}
 }

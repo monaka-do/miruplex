@@ -19,7 +19,7 @@ fonts.add("presets-LICENSE.txt")
 for name in fonts:
     copyfile(ROOT / "dist" / name, OUT / name)
 for name in ("budget.js", "engine.js", "images.js", "main.js", "probe.worker.js",
-             "view.js", "typography.js", "miruplex.wasm"):
+             "view.js", "typography.js", "measurement.js", "miruplex.wasm"):
     copyfile(ROOT / "dist" / name, OUT / name)
 with Image.open(ROOT / "dist/miruplex-full.png") as logo:
     logo.thumbnail((480, 160), Image.Resampling.LANCZOS)
@@ -94,7 +94,7 @@ label(58,481,"デモ用の架空のデータです",14,"B1D7ED")
 label(821,481,"03   /   03",14,"FFFFFF")
 deck.save(OUT / "alps.pptx")
 expected = fonts | {"index.html","demo.css","demo.js","_headers","_redirects","budget.js",
-            "engine.js","images.js","main.js","probe.worker.js","view.js","typography.js",
+            "engine.js","images.js","main.js","probe.worker.js","view.js","typography.js","measurement.js",
             "miruplex.wasm","miruplex-full.png","alps.pptx"}
 if {f.name for f in OUT.iterdir()} != expected or any(
     f.is_symlink() or not f.is_file() for f in OUT.iterdir()

@@ -75,7 +75,24 @@ test("CT-43 a rejected decode does not end the remaining leases",async()=>{
   await assert.rejects(result,/InvalidImage/);
 });
 
-import {planImages} from "../dist/images.js";
+import {imageScale,planImages,resolutionChanged} from "../dist/images.js";
+
+test("CT-151 viewport fit uses both dimensions, DPR and source-capped demand",()=>{
+  const bounds={width:1600,height:900};
+  const normal={width:720,height:576,dpr:1};
+  const expanded={width:1440,height:795,dpr:1};
+  const scale=imageScale(normal,bounds);
+  assert.equal(scale,720/1600);
+  assert.equal(imageScale(expanded,bounds),795/900);
+  const previous={bounds,scale,images:[{source:2048,edge:1600}]};
+  assert.equal(resolutionChanged(previous,{...normal,width:1024}),false);
+  assert.equal(resolutionChanged(previous,{...normal,dpr:2}),true);
+  assert.equal(resolutionChanged(previous,expanded),true);
+  assert.equal(resolutionChanged({...previous,scale:imageScale(expanded,bounds)},normal),true);
+  assert.equal(resolutionChanged({...previous,images:[{source:800,edge:1600}]},expanded),false);
+  assert.equal(resolutionChanged({...previous,images:[]},expanded),false);
+  assert.throws(()=>planImages([{width:32,height:32,bytes:32,need:Infinity}],65536),/InvalidSVG/);
+});
 
 test("Image stages preserve aspect ratio, cap at source, fall back and reject unsafe peaks",()=>{
   const image={width:3840,height:2160,need:800,bytes:1000};
