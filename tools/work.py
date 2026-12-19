@@ -61,7 +61,7 @@ def fingerprint(root, task):
 def inputs(root):
     """Guard shared build inputs and check definitions, including untracked files."""
     digest = hashlib.sha256()
-    paths = [p for p in root.iterdir() if p.suffix in (".json", ".toml", ".lock")]
+    paths = [p for p in root.iterdir() if p.name == "build.rs" or p.suffix in (".json", ".toml", ".lock")]
     for name in ("src", "web", "assets", "tests", "tools"):
         paths.extend((root/name).rglob("*"))
     for p in sorted(paths):

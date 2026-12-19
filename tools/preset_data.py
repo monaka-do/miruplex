@@ -33,7 +33,7 @@ pub(super) fn definition(name: &str) -> Option<&'static str> {
     print("""        _ => return None,
     })
 }""",file=out)
-    print("\n#[cfg(test)]\n#[rustfmt::skip]\npub(super) const NAMES: &[&str] = &[", file=out)
+    print("\n#[rustfmt::skip]\npub(super) const NAMES: &[&str] = &[", file=out)
     for name in names:
         print(f'    "{name}",', file=out)
     print("];", file=out)

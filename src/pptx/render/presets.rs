@@ -1,27 +1,36 @@
 // Only the bundled definitions are interpreted. A slide can override declared
 // adjustments with signed integer constants, never supply its own formulas.
+use super::super::inherited::Parsed;
 use super::*;
+use flate2::{Decompress, FlushDecompress, Status};
 use std::collections::BTreeMap;
 
 // A small FIFO per slide. Only the built-in XML is shared. Guides depend on
 // the shape's dimensions and adjustments and must be evaluated on every draw.
 #[derive(Default)]
-pub(super) struct Definitions(Vec<roxmltree::Document<'static>>);
+pub(super) struct Definitions(Vec<(&'static [u8], Parsed)>);
 
 impl Definitions {
-    pub(super) fn root(&mut self, xml: &'static str) -> Result<N<'_>> {
-        if let Some(i) = self
-            .0
-            .iter()
-            .position(|doc| std::ptr::eq(doc.input_text(), xml))
-        {
-            return Ok(self.0[i].root_element());
+    pub(super) fn root(&mut self, encoded: &'static [u8]) -> Result<N<'_>> {
+        if let Some(i) = self.0.iter().position(|(k, _)| std::ptr::eq(*k, encoded)) {
+            return Ok(self.0[i].1.borrow_dependent().root_element());
         }
         if self.0.len() == 4 {
             self.0.remove(0);
         }
-        self.0.push(parse(xml)?);
-        Ok(self.0.last().unwrap().root_element())
+        // Only build-time constants reach this decoder. The same upper
+        // bound is checked when generating the lookup table.
+        let mut raw = Vec::with_capacity(16 * 1024);
+        let mut stream = Decompress::new(false);
+        let status = stream
+            .decompress_vec(encoded, &mut raw, FlushDecompress::Finish)
+            .map_err(|_| BROKEN)?;
+        if status != Status::StreamEnd || stream.total_in() != encoded.len() as u64 {
+            return Err(BROKEN);
+        }
+        let xml = String::from_utf8(raw).map_err(|_| BROKEN)?;
+        self.0.push((encoded, Parsed::try_new(xml, |s| parse(s))?));
+        Ok(self.0.last().unwrap().1.borrow_dependent().root_element())
     }
 }
 
@@ -308,6 +317,19 @@ pub(super) fn text_rect(def: N, vars: &Guides, b: Box2) -> Result<Box2> {
 mod tests {
     use super::*;
     #[test]
+    fn compressed_presets_match_all_source_definitions() {
+        let mut defs = Definitions::default();
+        for &name in preset_source::NAMES {
+            let node = defs.root(preset_data::definition(name).unwrap()).unwrap();
+            assert_eq!(
+                node.document().input_text(),
+                preset_source::definition(name).unwrap()
+            );
+        }
+        assert!(defs.root(&[0xff, 0xff]).is_err());
+    }
+
+    #[test]
     fn preset_cache_shares_only_definitions() {
         let mut defs = Definitions::default();
         let xml = preset_data::definition("roundRect").unwrap();
@@ -326,7 +348,7 @@ mod tests {
             defs.root(preset_data::definition(name).unwrap()).unwrap();
         }
         assert_eq!(defs.0.len(), 4);
-        assert_eq!(defs.root(xml).unwrap().document().input_text(), xml);
+        assert_eq!(defs.root(xml).unwrap().tag_name().name(), "roundRect");
     }
 
     fn sample(name: &str, props: &str) -> (Scene, Box2) {

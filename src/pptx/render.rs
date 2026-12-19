@@ -10,7 +10,12 @@ mod lines;
 mod math;
 mod metafile;
 mod partial;
-mod preset_data;
+#[cfg(test)]
+#[path = "render/preset_data.rs"]
+mod preset_source;
+mod preset_data {
+    include!(concat!(env!("OUT_DIR"), "/presets.rs"));
+}
 mod presets;
 mod svg;
 mod table;
@@ -668,10 +673,10 @@ impl Renderer<'_> {
                         },
                     ))?,
                     _ => {
-                        if let Some(xml) = preset {
+                        if let Some(encoded) = preset {
                             shape_text = presets::draw(
                                 &mut self.scene,
-                                self.presets.root(xml)?,
+                                self.presets.root(encoded)?,
                                 prop,
                                 b,
                                 fill,

@@ -13499,7 +13499,6 @@ pub(super) fn definition(name: &str) -> Option<&'static str> {
     })
 }
 
-#[cfg(test)]
 #[rustfmt::skip]
 pub(super) const NAMES: &[&str] = &[
     "accentBorderCallout1",
