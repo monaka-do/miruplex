@@ -9,26 +9,47 @@ def quantiles(values):
     return median(values), sorted(values)[ceil(.95 * len(values)) - 1]
 
 
-def regression(pairs, *, ratio, floor):
+def _timing_failure(pairs, *, ratio, floor):
     """CT-104: test magnitude on medians and consistency on paired direction."""
     a, b = zip(*pairs)
     left, right = quantiles(a)[0], quantiles(b)[0]
 
-    return (right > left * ratio and right - left > floor
-            and sum(y > x for x, y in pairs) >= ceil(.75 * len(pairs)))
+    slower = sum(y > x for x, y in pairs)
+    required = ceil(.75 * len(pairs))
+    if right > left * ratio and right - left > floor and slower >= required:
+        return (f"gate medians {left:.6f} → {right:.6f} ms, slower {slower}/{len(pairs)} pairs "
+                f"(limits >{ratio - 1:.0%} and >{floor:.2f} ms and >={required}/{len(pairs)})")
+    return None
+
+
+def regression(pairs, *, ratio, floor):
+    return _timing_failure(pairs, ratio=ratio, floor=floor) is not None
 
 
 def summarize(wasm, blocks):
-    failures = []
+    report, failures = _report(wasm, blocks)
+    return report, list(failures)
+
+
+def write_report(out, wasm, blocks):
+    report, failures = _report(wasm, blocks)
+    (out/"summary.md").write_text(report, encoding="utf-8")
+    if failures:
+        (out/"failures.txt").write_text("\n".join(failures.values()) + "\n", encoding="utf-8")
+    return list(failures)
+
+
+def _report(wasm, blocks):
+    failures = {}
     lines = ["## Miruplex performance", "", "Release timings in ms · median / p95", "",
              "| Case | Base | Current | Median change | Gate |",
              "|---|---:|---:|---:|---|"]
 
     def timing(name, pairs, ratio, floor, samples=None):
         (a, ap), (b, bp) = map(quantiles, zip(*(samples or pairs)))
-        failed = regression(pairs, ratio=ratio, floor=floor)
+        failed = _timing_failure(pairs, ratio=ratio, floor=floor)
         if failed:
-            failures.append(name)
+            failures[name] = f"{name} {failed}"
         delta = f"{(b / a - 1):+.1%}" if a else "–"
         lines.append(f"| {name} | {a:.3f} / {ap:.3f} | {b:.3f} / {bp:.3f} | {delta} | "
                      f"{'FAIL' if failed else 'pass'} |")
@@ -45,16 +66,19 @@ def summarize(wasm, blocks):
                 continue
             timing(f"{name}/{key}", pairs, 1.20, .30)
         a, b = [max(item["capacity"] for item in group) for group in zip(*rows)]
-        if b > a * 1.20 and b - a > 256 * 1024:
-            failures.append(name + "/capacity")
+        ratio, floor = 1.20, 256 * 1024
+        if b > a * ratio and b - a > floor:
+            key = name + "/capacity"
+            failures[key] = f"{key} {a} → {b} bytes (limits >{ratio - 1:.0%} and >{floor} bytes)"
         resources.append(f"- {name} WASM capacity {a:,} → {b:,} bytes")
         for stage, count in case["stages"][0]["calls"].items():
             if count:
                 mid, tail = quantiles([s["ms"][stage] for s in case["stages"]])
                 stages.append(f"| {name}/{stage} | {count} | {mid:.3f} | {tail:.3f} |")
     a, b = [build["size"] for build in wasm["builds"][:2]]
-    if b > a * 1.10:
-        failures.append("wasm/size")
+    ratio = 1.10
+    if b > a * ratio:
+        failures["wasm/size"] = f"wasm/size {a} → {b} bytes (limit >{ratio - 1:.0%})"
     resources.append(f"- WASM file {a:,} → {b:,} bytes")
 
     if blocks:
@@ -89,5 +113,7 @@ def summarize(wasm, blocks):
             metrics = ["roundtrip", "json", "svg", "decode", "dom", "frame"]
             cells = [f"{quantiles([r[key] for r in rows])[0]:.2f}" for key in metrics]
             lines.append(f"| {scene} | " + " | ".join(cells) + " |")
+    if failures:
+        lines += ["", "### Failed gates", "", *("- " + detail for detail in failures.values())]
     lines += ["", "**FAIL** " + ", ".join(failures) if failures else "**PASS**", ""]
     return "\n".join(lines), failures

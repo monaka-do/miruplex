@@ -1,6 +1,8 @@
 """Deterministic controls for performance gates, independent of CPU speed."""
+from pathlib import Path
+from tempfile import TemporaryDirectory
 import unittest
-from perf_metrics import quantiles, regression, summarize
+from perf_metrics import quantiles, regression, summarize, write_report
 
 
 def samples():
@@ -36,6 +38,26 @@ class PerformanceTests(unittest.TestCase):
         self.assertIn("FAIL", report)
         self.assertEqual(failures, ["fixture/total", "fixture/capacity", "wasm/size"])
 
+        with TemporaryDirectory() as folder:
+            out = Path(folder)
+            self.assertEqual(write_report(out, data, []), failures)
+            self.assertEqual((out/"summary.md").read_text(encoding="utf-8"), report)
+            details = (out/"failures.txt").read_text(encoding="utf-8").splitlines()
+            self.assertEqual(len(details), 3)
+            for detail in details:
+                self.assertIn("- " + detail, report)
+                self.assertNotIn("::", detail)
+            self.assertIn("fixture/total gate medians 5.000000 → 8.000000 ms", details[0])
+            self.assertIn("slower 24/32 pairs (limits >20% and >0.30 ms and >=24/32)", details[0])
+            self.assertIn("fixture/capacity 1048576 → 2097152 bytes", details[1])
+            self.assertIn("wasm/size 100 → 120 bytes (limit >10%)", details[2])
+
+    def test_pass_has_no_failure_file(self):
+        with TemporaryDirectory() as folder:
+            out = Path(folder)
+            self.assertEqual(write_report(out, samples(), []), [])
+            self.assertFalse((out/"failures.txt").exists())
+
     def test_browser_order_and_warmup(self):
         blocks = []
         for tag in "abbabaab":
@@ -46,7 +68,16 @@ class PerformanceTests(unittest.TestCase):
                     rows.append(dict(scene=scene, dom=70 if slow else 10, json=1,
                                      transit=-.1001, roundtrip=3, svg=1, decode=1, frame=90))
             blocks.append(dict(tag=tag, rows=rows))
-        self.assertEqual(summarize(samples(), blocks)[1], ["DOM/gallery"])
+        # The displayed pooled median is 10 but the four block medians
+        # are 40, 40, 40 and 10. The gate uses their median, 40.
+        for i, block in enumerate(b for b in blocks if b["tag"] == "b"):
+            gallery = [r for r in block["rows"] if r["scene"] == "gallery"][1:]
+            for r in gallery[:3 if i < 3 else 6]:
+                r["dom"] = 10
+        report, failures = summarize(samples(), blocks)
+        self.assertEqual(failures, ["DOM/gallery"])
+        self.assertIn("DOM/gallery gate medians 10.000000 → 40.000000 ms", report)
+        self.assertIn("slower 3/4 pairs (limits >35% and >4.00 ms and >=3/4)", report)
         with self.assertRaises(ValueError):
             summarize(samples(), blocks[:-1])
         # CT-105: a signed cross-clock delta is not a duration. Actual negative
