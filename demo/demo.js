@@ -54,8 +54,10 @@ function begin(){
   el("notice").textContent="";
 }
 new MutationObserver(()=>{
-  if(!slide.dataset.page || !start) return;
-  el("elapsed").textContent=(performance.now()-start).toFixed(1)+" ms";
+  if(!slide.dataset.page) return;
+  // A viewport-only publication also changes the retained image budget.
+  if(!start) resetMeasurement();
+  el("elapsed").textContent=start?(performance.now()-start).toFixed(1)+" ms":"—";
   const {used,wasm,image}=ledger.snapshot();
   el("memory").textContent=mib(used);
   el("wasm").textContent=mib(wasm);

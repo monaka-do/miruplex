@@ -1,5 +1,6 @@
 import {MiB} from "./budget.js";
 import {engine, quality, type Source} from "./engine.js";
+import {resolutionChanged,type ImageDemand,type Viewport} from "./images.js";
 import {clear,publish} from "./view.js";
 const errors: Record<string,string> = {
   BudgetExceeded: "表示に必要なメモリ予算が不足しています。",
@@ -27,11 +28,34 @@ export function mount(root:ParentNode) {
   const host=get("slide");
   let source:Source={}, count=0, index=0, requestId=0, disposed=false;
 
+  // CT-151. The containing UI supplies its CSS constraints. The current
+  // drawing's actual height may reflect a different page aspect ratio.
+  function viewport():Viewport {
+    const limit=getComputedStyle(host).maxHeight;
+    return {width:host.clientWidth,height:limit.endsWith("px")?parseFloat(limit):Infinity,
+      dpr:window.devicePixelRatio};
+  }
+  let demand:ImageDemand|undefined;
+  let resizeTimer:number|undefined;
+  function resized() {
+    window.clearTimeout(resizeTimer);
+    resizeTimer=window.setTimeout(()=>{
+      if (!demand || disposed) return;
+      const box=viewport();
+      if (box.width>0 && box.height>0 && resolutionChanged(demand,box)) void request(index);
+    },100);
+  }
+  const observer=new ResizeObserver(resized);
+  observer.observe(host);
+  window.addEventListener("resize",resized);
+
   // CT-133. When the next page fails, the old drawing remains visible.
   // Preserve its omission report until a new page is actually published.
   let report:ReturnType<typeof quality>|undefined;
   async function request(i:number) {
     if (disposed) return;
+    // A pending or failed navigation must not refresh the retained old page.
+    demand=undefined;
     const ticket=++requestId, doc=source;
     const valid=()=>!disposed && ticket===requestId && source===doc;
     index=i;
@@ -41,6 +65,7 @@ export function mount(root:ParentNode) {
     try {
       await engine.run(doc,valid,deck=>{
         if (!deck) { output.textContent="接続成功　41 → 42"; return; }
+        if (deck.kind!=="presentation") throw Error("UnsupportedDocument");
         count=deck.count;
         output.textContent=doc.file!.name;
         get("size").textContent=deck.width+" × "+deck.height+" EMU";
@@ -48,16 +73,19 @@ export function mount(root:ParentNode) {
         page.max=String(count);
         for (const id of ["prev","next"]) (get(id) as HTMLButtonElement).disabled=count<2;
         get("deck").hidden=false;
-      },i,ticket,async(data,job)=>{
+      },{kind:"slide",index:i},ticket,async(data,job)=>{
         const d = data.slide;
-        if (d.error) throw Error(d.error);
+        if ("error" in d) throw Error(d.error);
         try {
-          await publish(host,d.svg,data.images,i,valid,job,data.work);
+          const planned=await publish(host,d.svg,data.images,i,valid,job,data.work,viewport());
+          if (!valid()) return;
+          demand=planned;
+          // The box may have changed during asynchronous image decoding.
+          if (demand?.images.length) resized();
         } catch (err) {
           if (err instanceof Error && err.message in errors) throw err;
           throw Error("InvalidImage");
         }
-        if (!valid()) return;
         for (const link of host.querySelectorAll<SVGElement>("[data-slide]")) {
           const target=Number(link.dataset.slide);
           if (target>count) continue;
@@ -94,6 +122,7 @@ export function mount(root:ParentNode) {
     void engine.close(source);
     source={file:selected};
     count=0;
+    demand=undefined;
     report=undefined;
     clear(host);
     get("deck").hidden=true;
@@ -133,6 +162,10 @@ export function mount(root:ParentNode) {
   void request(0);
   return {open,dispose(){
     disposed=true;
+    observer.disconnect();
+    window.removeEventListener("resize",resized);
+    window.clearTimeout(resizeTimer);
+    demand=undefined;
     host.removeEventListener("click",jump);
     host.removeEventListener("keydown",jump);
     file.onchange=page.onchange=get("prev").onclick=get("next").onclick=null;

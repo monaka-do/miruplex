@@ -1,19 +1,15 @@
 import {ledger, limits, MiB} from "./budget.js";
+import type {Command, DocumentInfo, Diagnostic, Reasons, RenderReply, RenderTarget, WorkerReply} from "./protocol.js";
 
 // One engine per module instance. Documents retain a File handle, never an
 // extra byte copy. The worker stays warm until a different document needs it.
 export type Source = {file?: File, expanded?:number};
-type Deck = {expanded:number, count:number, width:number, height:number, error?:string};
+
 // CT-133. These codes are selected by Rust. Never surface raw XML labels
 // or source paths as drawing names. The caller inserts plain text only.
 const kinds={shape:"図形",picture:"画像",connector:"コネクタ",group:"グループ",
   chart:"グラフ",table:"表",diagram:"SmartArt",frame:"グラフィック",other:"その他"};
 const parts={slide:"スライド",layout:"レイアウト",master:"マスター",other:"関連パーツ"};
-type Diagnostic={
-  part:keyof typeof parts, kind:keyof typeof kinds, id:number|null,
-  group:boolean, origin:[number,number]|null
-} | null;
-
 export function omissions(items:Diagnostic[]=[]):string[]{
   if(!items.length)return [];
   const lines=["未対応のため省略した要素"];
@@ -42,7 +38,7 @@ const labels:Record<string,string>={
   fallbackColor:"色の変換",fallbackLine:"線の書式",fallbackTable:"表のスタイル",
   fallbackWarp:"未対応の文字変形",fallbackPath:"自由曲線の塗り"
 };
-type Reasons=Record<string,[keyof typeof parts,number|null][]>;
+
 export function quality(slide:{warning:boolean,diagnostics?:Diagnostic[],reasons?:Reasons},raster:boolean,reduced:boolean){
   const lines=omissions(slide.diagnostics);
   const missing=lines.length>0;
@@ -70,16 +66,9 @@ export function quality(slide:{warning:boolean,diagnostics?:Diagnostic[],reasons
   return {status:warnings.filter(Boolean).join(" ・ ")||"プレビュー",lines};
 }
 
-type Reply = {
-  expanded:number, result?:number, capacity:number, error?:string, stopped?:boolean, deck?:Deck,
-  requestId:number, index:number, images:ArrayBuffer[], work:number,
-  slide:{error?:string, svg:string, warning:boolean, reasons?:Reasons, diagnostics?:Diagnostic[], path:string, elements:number,
-    relationships:number, layout?:string, master?:string, theme?:string, expanded:number}
-};
-
 class Slot {
   private tail=Promise.resolve();
-  private active?:{source:Source, worker:Worker, owner:symbol, deck?:Deck};
+  private active?:{source:Source, worker:Worker, owner:symbol, info?:DocumentInfo};
   private failed=false;
 
   private enqueue<T>(fn:()=>Promise<T>):Promise<T> {
@@ -87,10 +76,10 @@ class Slot {
     this.tail=result.then(()=>{},()=>{});
     return result;
   }
-  private async receive(payload?:object):Promise<Reply> {
+  private async receive(payload?:Command) {
     const {worker,owner}=this.active!;
     if (this.failed) throw Error("EngineStopped");
-    const reply=await new Promise<Reply>((resolve,reject)=>{
+    const reply=await new Promise<WorkerReply>((resolve,reject)=>{
       worker.onmessage=({data})=>resolve(data);
       worker.onerror=worker.onmessageerror=()=>{
         this.failed=true;
@@ -98,15 +87,21 @@ class Slot {
       };
       if (payload) worker.postMessage(payload);
     });
-    if (reply.error) throw Error(reply.error);
-    if (!reply.stopped) ledger.charge(owner,reply.capacity);
+    if (reply.kind==="error") throw Error(reply.error);
+    const expected=payload?.kind==="stop" ? "stopped" : payload?.kind ?? "ready";
+    if (reply.kind!==expected) {
+      // No further handshake is safe if this isn't the expected Worker.
+      this.failed=true;
+      throw Error("EngineStopped");
+    }
+    if (reply.kind!=="stopped") ledger.charge(owner,reply.capacity);
     return reply;
   }
   private async stop() {
     const old=this.active;
     if (!old) return;
     try {
-      if (!this.failed) await this.receive({stop:true});
+      if (!this.failed) await this.receive({kind:"stop"});
     } catch {
       // A failed worker cannot acknowledge. Terminate before releasing its owner.
     } finally {
@@ -134,7 +129,8 @@ class Slot {
       throw err;
     }
     try {
-      if ((await this.receive()).result!==42) throw Error("EngineStopped");
+      const ready=await this.receive();
+      if (ready.kind!=="ready" || ready.result!==42) throw Error("EngineStopped");
     } catch (err) {
       this.failed=true;
       throw err;
@@ -147,21 +143,22 @@ class Slot {
         const prior=source.expanded;
         // If the worker dies before reporting the consumed bytes, fail closed.
         source.expanded=512*MiB;
-        const {deck}=await this.receive({file:source.file,grant,prior});
-        if (!deck || deck.error) throw Error(deck?.error ?? "EngineStopped");
-        source.expanded=deck.expanded;
-        this.active.deck=deck;
+        const opened=await this.receive({kind:"open",file:source.file,grant,prior});
+        if (opened.kind!=="open") throw Error("EngineStopped");
+        if ("error" in opened.info) throw Error(opened.info.error);
+        source.expanded=opened.info.expanded;
+        this.active.info=opened.info;
       } finally { ledger.release(job); }
     }
   }
-  run(source:Source, current:()=>boolean, ready:(deck?:Deck)=>void,
-      index:number, requestId:number, publish:(reply:Reply,job:symbol)=>Promise<void>) {
+  run(source:Source, current:()=>boolean, ready:(info?:DocumentInfo)=>void,
+      target:RenderTarget, requestId:number, publish:(reply:RenderReply,job:symbol)=>Promise<void>) {
     return this.enqueue(async()=>{
       if (!current()) return;
       try {
         await this.attach(source);
         if (!current()) return;
-        ready(this.active!.deck);
+        ready(this.active!.info);
         if (!source.file) return;
         const {free,image}=ledger.snapshot();
         const grant=Math.min(limits.job,free);
@@ -169,13 +166,16 @@ class Slot {
         const job=ledger.reserve("job",grant);
         try {
           source.expanded=512*MiB;
-          const reply=await this.receive({index,requestId,grant,imageFree:limits.image-image});
+          const reply=await this.receive({...target,requestId,grant,imageFree:limits.image-image});
+          if (reply.kind!==target.kind || reply.requestId!==requestId || reply.index!==target.index) {
+            this.failed=true;
+            throw Error("EngineStopped");
+          }
           source.expanded=reply.expanded;
-          if (reply.requestId!==requestId || reply.index!==index) throw Error("EngineStopped");
           if (current()) await publish(reply,job);
         } finally { ledger.release(job); }
       } catch (err) {
-        if (this.active?.source===source && (!this.active.deck || this.failed ||
+        if (this.active?.source===source && (!this.active.info || this.failed ||
             (err instanceof Error && err.message==="EngineStopped"))) await this.stop();
         throw err;
       }

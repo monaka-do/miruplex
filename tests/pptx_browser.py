@@ -111,7 +111,16 @@ with sync_playwright() as playwright:
         page.locator("#next").click()
         expect(detail).to_contain_text(s2)
     print("OK missing image/chart: slide failure isolated")
+    # File name and internal path alone do not authorize the PPTX reader.
+    types = "[Content_Types].xml"
+    for mime in (b"wordprocessingml.document", b"spreadsheetml.sheet"):
+        other = parts[types].replace(b"presentationml.presentation.main+xml", mime + b".main+xml")
+        assert other != parts[types]
+        select(pack({**parts, types: other}))
+        expect(out).to_contain_text("UnsupportedDocument")
+        expect(page.locator("#deck")).to_be_hidden()
     for data, code in [
+        (pack({**parts, p: b'<document xmlns="http://schemas.openxmlformats.org/wordprocessingml/2006/main"/>'}), "BrokenRequiredPart"),
         (b"not zip", "InvalidPackage"),
         (pack({**parts, "../outside": b""}), "InvalidPackage"),
         (pack({**parts, p: parts[p].replace(b"".join(ids), b"")}), "EmptyPresentation"),

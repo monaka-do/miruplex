@@ -20,8 +20,8 @@ main{width:min(92%,1060px);margin:22px auto}
 #empty h1{color:#142343}
 body:has(#deck:not([hidden])) #empty{display:none}
 .meta{justify-content:space-between;color:#566888;font-size:14px;margin:14px 0;flex-wrap:wrap}
-#slide{background:white;box-shadow:0 6px 22px #162c5412;overflow:hidden;border-radius:5px}
-#slide svg{display:block;width:100%;height:auto;max-height:calc(100svh - 255px);font-family:Arial,"Noto Sans CJK JP",sans-serif;white-space:pre}
+#slide{max-height:calc(100svh - 255px);background:white;box-shadow:0 6px 22px #162c5412;overflow:hidden;border-radius:5px}
+#slide svg{display:block;width:100%;height:auto;max-height:inherit;font-family:Arial,"Noto Sans CJK JP",sans-serif;white-space:pre}
 #slide:empty{aspect-ratio:16/9}
 #status{color:#2452bd}#status.error{color:#b12c21}
 nav{justify-content:center;margin:21px auto}

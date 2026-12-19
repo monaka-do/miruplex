@@ -15,6 +15,7 @@ from pptx.util import Inches
 import phase41
 import phase51
 from perf_metrics import write_report
+from perf_validation import CASES, COLD, CYCLES, ORDER
 
 
 def charts():
@@ -55,12 +56,7 @@ def fixtures(out):
     mixed = phase41.fixture()
     (out/"mixed.pptx").write_bytes(mixed)
     (out/"charts.pptx").write_bytes(charts())
-    required = ["zip_read", "xml_parse", "shape_tree", "svg_write", "json_encode"]
-    cases = [
-        dict(name="mixed", slides=phase41.scenes, maxXmlParses=17, required=required + ["text"]),
-        dict(name="charts", slides=["line32", "columns3d"], maxXmlParses=15,
-             required=required + ["chart_parse", "chart_layout", "chart_draw"]),
-    ]
+    cases = [dict(name=name, **spec) for name, spec in CASES.items()]
     (out/"cases.json").write_text(json.dumps(cases))
     return mixed
 
@@ -70,9 +66,11 @@ def instrument(root):
     # CT-105. Worker and Window time origins can be rounded independently.
     # Keep the old signed estimate for diagnostics, but time the actual request
     # and reply on the same Window clock for the report.
+    # Retain comparability with releases using the original slide-index protocol.
+    start = "const reply = await this.receive({ "
+    request = start + ("...target," if start + "...target," in (root/"engine.js").read_text() else "index,")
     phase41.inject(root, "engine.js", [
-        ("const reply = await this.receive({ index,",
-         "const requestStart = performance.now(); const reply = await this.receive({ index,"),
+        (request, "const requestStart = performance.now(); " + request),
         ("source.expanded = reply.expanded;",
          "reply.stats.roundtrip = performance.now() - requestStart; source.expanded = reply.expanded;")
     ])
@@ -81,9 +79,9 @@ def instrument(root):
 def chromium(base, current, deck, out):
     blocks = []
     with phase41.sync_playwright() as pw:
-        for tag in "abbabaab":
+        for tag in ORDER:
             folder = base if tag == "a" else current
-            block = phase41.run(pw, folder, deck, cycles=7, cold=5, shots=None,
+            block = phase41.run(pw, folder, deck, cycles=CYCLES, cold=COLD, shots=None,
                                 instrument=instrument)
             blocks.append(dict(tag=tag, **block))
             (out/"browser.json").write_text(json.dumps(blocks))
@@ -108,7 +106,7 @@ def main():
                     out], check=True)
     wasm = json.loads((out/"wasm.json").read_text())
     blocks = chromium(args.baseline, current, deck, out) if args.browser else []
-    failures = write_report(out, wasm, blocks)
+    failures = write_report(out, wasm, blocks, require_browser=args.browser)
     if failures:
         raise SystemExit("Performance regression: " + ", ".join(failures))
 

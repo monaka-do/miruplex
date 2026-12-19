@@ -3188,3 +3188,71 @@ cases:
   history:
   - {from: identified, to: specified, version: queue-1, reason: 判定条件を合成資料で具体化}
   - {from: specified, to: tested, version: queue-1, reason: 製品単体試験とChromiumによる個別の統合試験を確認}
+- id: CT-148
+  title: 非表示のグループや継承装飾が描画される
+  target_version: office-p0
+  status: tested
+  targets: [IN-02, IN-05]
+  fixtures: [T03]
+  resolution:
+    policy: implementation_trial
+    criterion: 入れ子の非表示グループの子と非表示指定の装飾を出力せず、可視の兄弟とタイトルの配置継承を保つ。
+  verification:
+    lean: {required: false, status: not_required, reason: PresentationML描画の有限例}
+    unit_test: {required: true, status: passed, version: office-p0, command: python tools/verify.py rust, evidence: [src/pptx/render/visibility.rs, evidence/office-p0/README.md]}
+    integration_test: {required: true, status: passed, version: office-p0, command: python tools/verify.py build template_browser, evidence: [tests/template_browser.py, evidence/office-p0/README.md, evidence/office-p0/visibility-1.png]}
+    benchmark: {required: false, status: not_required, reason: 図形の表示対象を検証}
+  history:
+  - {from: identified, to: specified, version: office-p0, reason: グループ再帰と継承元の描画前に判定}
+  - {from: specified, to: tested, version: office-p0, reason: Rustと合成3枚のChromium試験で確認}
+- id: CT-149
+  title: 性能比較の必須ケース欠落と不正な時間を見逃す
+  target_version: office-p0
+  status: tested
+  targets: [PERF-01]
+  fixtures: [T15]
+  resolution:
+    policy: implementation_trial
+    criterion: 通常と対照で両版の項目・試行数・計測値を検証し、欠落や不正値では判定を出さない。
+  verification:
+    lean: {required: false, status: not_required, reason: 測定値の入力検証}
+    unit_test: {required: true, status: passed, version: office-p0, command: python tests/test_perf.py, evidence: [tests/test_perf.py, evidence/office-p0/README.md]}
+    integration_test: {required: true, status: passed, version: office-p0, command: python tools/verify.py perf --perf-base target/office0/orig/dist --perf-browser, evidence: [tests/perf_validation.py, evidence/office-p0/README.md]}
+    benchmark: {required: false, status: not_required, reason: 測定の完全性が対象}
+  history:
+  - {from: identified, to: specified, version: office-p0, reason: T15の入力要件を判定と対照実験で共有}
+  - {from: specified, to: tested, version: office-p0, reason: 異常入力の単体試験とChromiumを含む新旧版比較に合格}
+- id: CT-150
+  title: コネクタのテーマ線の欠落と丸い線端の突出
+  target_version: office-p1
+  status: tested
+  targets: [IN-02, IN-03, RB-04]
+  fixtures: [T03]
+  resolution:
+    policy: implementation_trial
+    criterion: 図形とコネクタに同じテーマ線を適用し、直接指定を優先して直線の矢印位置を維持する。
+  verification:
+    lean: {required: false, status: not_required, reason: 図形の描画試験}
+    unit_test: {required: true, status: passed, version: office-p1, command: python tools/verify.py rust, evidence: [src/drawing.rs, src/pptx/render/lines.rs, evidence/office-p1/README.md]}
+    integration_test: {required: true, status: passed, version: office-p1, command: python tools/verify.py build strokes_browser, evidence: [tests/strokes_browser.py, evidence/office-p1/README.md, evidence/office-p1/theme-lines.png]}
+    benchmark: {required: false, status: not_required, reason: 線の継承と描画を検証}
+  history:
+  - {from: identified, to: specified, version: office-p1, reason: 線の各属性を直接指定と参照順で解決}
+  - {from: specified, to: tested, version: office-p1, reason: Rustと合成資料および共有資料で検査}
+- id: CT-151
+  title: 表示枠の変更時に画像解像度が更新されない
+  target_version: office-p1
+  status: tested
+  targets: [RB-05, LC-01, LC-02]
+  fixtures: [T05, T07]
+  resolution:
+    policy: implementation_trial
+    criterion: 表示枠とDPRで解像度段階の変更を検出し、再描画後に旧画像のURLを解放する。
+  verification:
+    lean: {required: false, status: not_required, reason: 実ブラウザの寸法と画像の検査}
+    unit_test: {required: true, status: passed, version: office-p1, command: python tools/verify.py build node, evidence: [tests/budget.test.mjs, evidence/office-p1/README.md]}
+    integration_test: {required: true, status: passed, version: office-p1, command: python tools/verify.py build demo, evidence: [tests/demo_browser.py, evidence/office-p1/README.md, evidence/demo/viewport-expanded.png]}
+    benchmark: {required: false, status: not_required, reason: 再計画とURLの寿命を検証}
+  history:
+  - {from: identified, to: specified, version: office-p1, reason: 表示枠の寸法をUIから画像計画に渡す}
+  - {from: specified, to: tested, version: office-p1, reason: NodeとChromiumで画像寸法と解放を確認}

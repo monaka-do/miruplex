@@ -1,4 +1,8 @@
 import {checkModule, MiB, sum} from "./budget.js";
+import type {Command, WorkerReply} from "./protocol.js";
+
+// DOM and dedicated workers expose different postMessage overloads.
+const send = globalThis.postMessage as unknown as (v:WorkerReply, transfer?:ArrayBuffer[]) => void;
 
 declare class FileReaderSync { readAsArrayBuffer(blob: Blob): ArrayBuffer; }
 interface Engine extends WebAssembly.Exports {
@@ -55,15 +59,15 @@ try {
     return JSON.parse(decoder.decode(new Uint8Array(api.memory.buffer, api.output_buffer(), length)));
   }
   let count = 0;
-  self.onmessage = ({ data }) => {
+  self.onmessage = ({ data }:MessageEvent<Command>) => {
     try {
-      if (data.stop) {
-        postMessage({stopped:true});
+      if (data.kind==="stop") {
+        send({kind:"stopped"});
         self.onmessage=null;
         return;
       }
       grant=sum(data.grant);
-      if (data.file instanceof File) {
+      if (data.kind==="open" && data.file instanceof File) {
         const file = data.file;
         if (!file.size || file.size > 64 * 1024 ** 2) throw new Error("LimitExceeded");
         const ptr = api.input_buffer(file.size);
@@ -75,8 +79,9 @@ try {
         }
         const deck = read(data.prior ? api.resume_deck(data.prior) : api.open_deck());
         count = deck.count ?? 0;
-        postMessage({ deck, capacity:capacity() });
-      } else if (Number.isInteger(data.index) && data.index >= 0 && data.index < count) {
+        const info = "error" in deck ? deck : {...deck, kind:"presentation"};
+        send({ kind:"open", info, capacity:capacity() });
+      } else if (data.kind==="slide" && Number.isInteger(data.index) && data.index >= 0 && data.index < count) {
         const slide = read(api.inspect_slide(data.index));
         const images: ArrayBuffer[] = [];
         let total = 0;
@@ -95,16 +100,15 @@ try {
           if (sum(offset,length)>capacity()) throw Error("EngineStopped");
           images.push(api.memory.buffer.slice(offset, offset + length) as ArrayBuffer);
         }
-        const send = globalThis.postMessage as unknown as (v:unknown, transfer:ArrayBuffer[]) => void;
-        send({slide, images, expanded:api.expanded_bytes(), capacity:capacity(), work, index:data.index, requestId:data.requestId}, images);
+        send({slide, images, kind:"slide", expanded:api.expanded_bytes(), capacity:capacity(), work, index:data.index, requestId:data.requestId}, images);
       } else {
-        postMessage({ error: "InvalidSlideIndex" });
+        send({ kind:"error", error: "InvalidSlideIndex" });
       }
     } catch (error) {
-      postMessage({ error: error instanceof WebAssembly.RuntimeError ? "EngineStopped" : String(error) });
+      send({ kind:"error", error: error instanceof WebAssembly.RuntimeError ? "EngineStopped" : String(error) });
     }
   };
-  postMessage({ result: api.miruplex_probe(41), capacity:capacity() });
+  send({ kind:"ready", result: api.miruplex_probe(41), capacity:capacity() });
 } catch (error) {
-  postMessage({ error: String(error) });
+  send({ kind:"error", error: String(error) });
 }

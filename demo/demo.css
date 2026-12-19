@@ -30,8 +30,8 @@ label:focus-within,button:focus-visible{outline:3px solid #00b997;outline-offset
 output{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
 #full,nav button{display:grid;place-items:center;border-radius:9px;width:38px;height:38px;color:#263b64}
 button svg,label svg{width:21px;height:21px;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;fill:none}
-#slide{background:#f0f4fa;overflow:hidden}
-#slide svg{display:block;width:100%;max-height:60svh;height:auto;font-family:Arial,"Noto Sans CJK JP",sans-serif}
+#slide{max-height:60svh;background:#f0f4fa;overflow:hidden}
+#slide svg{display:block;width:100%;max-height:inherit;height:auto;font-family:Arial,"Noto Sans CJK JP",sans-serif}
 #slide:empty{aspect-ratio:16/9}
 nav{justify-content:center;gap:22px;padding:14px;border-bottom:1px solid #e4eaf3}
 nav button{border:1px solid var(--border);font-size:21px}
@@ -62,7 +62,8 @@ details p{font-size:14px;color:#445574;max-width:860px;margin-top:12px}
 footer{padding:28px 0}
 .panel:fullscreen,.panel.expanded{border-radius:0;overflow:auto}
 .panel.expanded{position:fixed;inset:0;z-index:1}
-.panel:is(:fullscreen,.expanded) #slide svg{height:calc(100dvh - 165px);max-height:none}
+.panel:is(:fullscreen,.expanded) #slide{--expanded-height:calc(100dvh - 165px);max-height:var(--expanded-height)}
+.panel:is(:fullscreen,.expanded) #slide svg{height:var(--expanded-height)}
 .panel:is(:fullscreen,.expanded) .metrics{display:none}
 @media(max-width:540px){
 .app-memory{margin:0 10px 6px;padding:8px 12px;display:grid;grid-template-columns:1fr auto;gap:0 8px}

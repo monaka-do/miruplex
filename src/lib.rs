@@ -10,15 +10,18 @@ macro_rules! profile_scope {
     ($name:ident) => {};
 }
 
+mod drawing;
+mod opc;
 mod package;
 mod pptx;
+mod session;
 use serde_json::{json, Value};
 use std::cell::RefCell;
 
 #[derive(Default)]
 struct State {
     input: Vec<u8>,
-    deck: Option<pptx::Deck>,
+    session: session::Session,
     output: Vec<u8>,
 }
 thread_local! {static STATE:RefCell<State>=RefCell::new(State::default());}
@@ -61,29 +64,18 @@ pub extern "C" fn open_deck() -> usize {
 #[allow(unsafe_code)]
 #[no_mangle]
 pub extern "C" fn expanded_bytes() -> u32 {
-    STATE.with_borrow(|s| s.deck.as_ref().map_or(0, pptx::Deck::expanded_bytes))
+    STATE.with_borrow(|s| s.session.expanded_bytes())
 }
 
 #[allow(unsafe_code)]
 #[no_mangle]
 pub extern "C" fn resume_deck(prior: u32) -> usize {
-    reply(|s| {
-        s.deck = None;
-        let deck = pptx::Deck::open(std::mem::take(&mut s.input), prior)?;
-        let info = deck.info();
-        s.deck = Some(deck);
-        Ok(info)
-    })
+    reply(|s| s.session.open(std::mem::take(&mut s.input), prior))
 }
 #[allow(unsafe_code)]
 #[no_mangle]
 pub extern "C" fn inspect_slide(index: usize) -> usize {
-    reply(|s| {
-        s.deck
-            .as_mut()
-            .ok_or(error::PreviewError::NoDocument)?
-            .inspect(index)
-    })
+    reply(|s| s.session.render(session::RenderTarget::Slide(index)))
 }
 #[allow(unsafe_code)]
 #[no_mangle]
@@ -96,11 +88,7 @@ pub extern "C" fn output_buffer() -> *const u8 {
 #[no_mangle]
 pub extern "C" fn image_bytes(id: usize) -> usize {
     STATE.with_borrow_mut(|s| {
-        s.output = s
-            .deck
-            .as_mut()
-            .and_then(|d| d.resource(id).ok())
-            .unwrap_or_default();
+        s.output = s.session.resource(id).unwrap_or_default();
         s.output.len()
     })
 }

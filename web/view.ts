@@ -1,5 +1,5 @@
 import {layoutText,prepareFonts} from "./typography.js";
-import {planImages,prepare,requiredEdge} from "./images.js";
+import {drawingEdge,imageScale,planImages,prepare,type Viewport,type ImageDemand} from "./images.js";
 import {ledger, sum} from "./budget.js";
 const tags = new Set("svg rect ellipse text image line path g".split(" "));
 const numbers = new Set("opacity x y x1 x2 y1 y2 width height cx cy rx ry stroke-width font-size font-weight".split(" "));
@@ -593,7 +593,7 @@ export function clear(host:HTMLElement) {
   delete host.dataset.page;
 }
 export async function publish(host:HTMLElement, svg:string, images:ArrayBuffer[], index:number,
-                              current:()=>boolean, job:symbol, work:number) {
+                              current:()=>boolean, job:symbol, work:number, viewport:Viewport):Promise<ImageDemand|undefined> {
   // Estimate one DOM per SVG, including per-node overhead. Allow both trees.
   let nodes=0;
   for (let i=0;i<svg.length;i++) if (svg[i]==="<") nodes++;
@@ -621,11 +621,15 @@ export async function publish(host:HTMLElement, svg:string, images:ArrayBuffer[]
       if (id===null || !placements[+id]) throw Error("InvalidImage");
       placements[+id].push(node as SVGImageElement & {decode():Promise<void>});
     }
-    const viewport=candidate.viewBox.baseVal;
-    const scale=Math.min(host.clientWidth/viewport.width,
-        Math.max(1,innerHeight-255)/viewport.height)*devicePixelRatio;
+    const {width,height}=candidate.viewBox.baseVal;
+    const bounds={width,height};
+    const scale=imageScale(viewport,bounds);
+    // Only numeric measurements survive a replan, never detached DOM or buffers.
+    const demand=resources.map((r,i)=>({
+      source:Math.max(r.width,r.height),edge:drawingEdge(placements[i])
+    }));
     const inputs=resources.map((r,i)=>({...r,bytes:images[i].byteLength,
-        need:requiredEdge(placements[i],scale)}));
+        need:demand[i].edge*scale}));
     const {plans,peak,reduced}=planImages(inputs,ledger.imageRoom(job,other));
     ledger.charge(job,sum(other,peak),peak);
     let retainedImages=0;
@@ -678,6 +682,7 @@ export async function publish(host:HTMLElement, svg:string, images:ArrayBuffer[]
       revoke(previous.urls);
       ledger.release(previous.owner);
     }
+    return {bounds,scale,images:demand};
   } finally {
     if (displays.get(host)?.urls !== urls) revoke(urls);
   }

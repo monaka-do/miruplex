@@ -8,16 +8,7 @@ pub(super) struct Paints {
     pub(super) nodes: usize,
 }
 
-pub(super) fn fraction(s: &str) -> Option<f64> {
-    if let Some(v) = s.strip_suffix('%') {
-        v.parse::<f64>()
-            .ok()
-            .filter(|v| v.is_finite())
-            .map(|v| v / 100.)
-    } else {
-        s.parse::<i32>().ok().map(|v| v as f64 / 100000.)
-    }
-}
+pub(super) use crate::drawing::fraction;
 
 fn adjust(rgb: [f64; 3], op: &str, v: f64) -> [f64; 3] {
     let hi = rgb.into_iter().fold(0., f64::max);

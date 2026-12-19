@@ -3,15 +3,21 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
 from perf_controls import controls
+from perf_validation import CASES
 from perf_metrics import quantiles, regression, summarize, write_report
 
 
 def samples():
-    def row(ms):
-        return dict(ms={"total": ms}, capacity=2**20)
-    return dict(builds=[dict(size=100), dict(size=100)], cases={
-        "fixture": dict(rows=[[row(5), row(5)] for _ in range(32)],
-                        stages=[dict(calls={"xml": 1}, ms={"xml": .2}) for _ in range(16)])})
+    def case(spec):
+        def row():
+            ms = dict.fromkeys(["copy", "open", "json_decode", "media", *spec["slides"]], 0)
+            ms["copy"] = 5
+            return dict(ms=dict(ms, total=5), capacity=2**20)
+        def stage():
+            return dict(calls=dict.fromkeys(spec["required"], 1), ms=dict.fromkeys(spec["required"], .2))
+        return dict(rows=[[row(), row()] for _ in range(32)], stages=[stage() for _ in range(16)])
+    return dict(builds=[dict(size=100, hash="same") for _ in range(3)],
+                cases={name: case(spec) for name, spec in CASES.items()})
 
 
 def browser():
@@ -24,8 +30,8 @@ def browser():
 class PerformanceTests(unittest.TestCase):
     def test_spikes_and_floor(self):
         data = samples()
-        for _, candidate in data["cases"]["fixture"]["rows"][:7]:
-            candidate["ms"]["total"] = 100
+        for _, candidate in data["cases"]["mixed"]["rows"][:7]:
+            candidate["ms"].update(total=100, copy=100)
         self.assertEqual(summarize(data, [])[1], [])
         self.assertFalse(regression([(.1, .3)] * 32, ratio=1.2, floor=.30))
         self.assertFalse(regression([(10, 11)] * 32, ratio=1.2, floor=.30))
@@ -37,14 +43,17 @@ class PerformanceTests(unittest.TestCase):
 
     def test_sustained_delay_and_growth(self):
         data = samples()
-        case = data["cases"]["fixture"]
+        case = data["cases"]["mixed"]
         for _, candidate in case["rows"][:24]:
-            candidate["ms"]["total"] += 3
+            # Spread the 3 ms loss so no individual stage crosses its own gate.
+            candidate["ms"].update(copy=6, total=8)
+            for key in ("open", "json_decode", "media", "text", "gallery", "dense", "uhd"):
+                candidate["ms"][key] = 2 / 7
             candidate["capacity"] *= 2
         data["builds"][1]["size"] = 120
         report, failures = summarize(data, [])
         self.assertIn("FAIL", report)
-        self.assertEqual(failures, ["fixture/total", "fixture/capacity", "wasm/size"])
+        self.assertEqual(failures, ["mixed/total", "mixed/capacity", "wasm/size"])
 
         with TemporaryDirectory() as folder:
             out = Path(folder)
@@ -55,9 +64,9 @@ class PerformanceTests(unittest.TestCase):
             for detail in details:
                 self.assertIn("- " + detail, report)
                 self.assertNotIn("::", detail)
-            self.assertIn("fixture/total gate medians 5.000000 → 8.000000 ms", details[0])
+            self.assertIn("mixed/total gate medians 5.000000 → 8.000000 ms", details[0])
             self.assertIn("slower 24/32 pairs (limits >20% and >0.30 ms and >=24/32)", details[0])
-            self.assertIn("fixture/capacity 1048576 → 2097152 bytes", details[1])
+            self.assertIn("mixed/capacity 1048576 → 2097152 bytes", details[1])
             self.assertIn("wasm/size 100 → 120 bytes (limit >10%)", details[2])
 
     def test_pass_has_no_failure_file(self):
@@ -67,15 +76,14 @@ class PerformanceTests(unittest.TestCase):
             self.assertFalse((out/"failures.txt").exists())
 
     def test_browser_order_and_warmup(self):
-        blocks = []
-        for tag in "abbabaab":
-            rows = []
-            for scene in ("first", "text", "gallery", "dense", "uhd"):
-                for i in range(5 if scene == "first" else 7):
-                    slow = tag == "b" and (not i or scene == "gallery")
-                    rows.append(dict(scene=scene, dom=70 if slow else 10, json=1,
-                                     transit=-.1001, roundtrip=3, svg=1, decode=1, frame=90))
-            blocks.append(dict(tag=tag, rows=rows))
+        blocks = browser()
+        for block in blocks:
+            seen = set()
+            for row in block["rows"]:
+                scene = row["scene"]
+                slow = block["tag"] == "b" and (scene not in seen or scene == "gallery")
+                row.update(dom=70 if slow else 10, transit=-.1001, frame=90)
+                seen.add(scene)
         # The displayed pooled median is 10 but the four block medians
         # are 40, 40, 40 and 10. The gate uses their median, 40.
         for i, block in enumerate(b for b in blocks if b["tag"] == "b"):
@@ -130,15 +138,6 @@ class PerformanceTests(unittest.TestCase):
 
     def test_controls_on_identical_builds(self):
         data = samples()
-        for build in data["builds"]:
-            build["hash"] = "same"
-        for scene in ["mixed", "charts"]:
-            case = samples()["cases"]["fixture"]
-            for pair in case["rows"]:
-                for row in pair:
-                    row["ms"].update(dict.fromkeys(
-                        "copy open json_decode media gallery dense uhd text line32 columns3d".split(), 1))
-            data["cases"][scene] = case
         blocks = browser()
         result = controls(data, blocks)
         self.assertEqual(result["aa_failures"], [])
@@ -151,13 +150,49 @@ class PerformanceTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             controls(data, blocks)
 
+    def test_missing_measurements_fail_before_gating(self):
+        for damage in (
+                lambda w, b: w["cases"].pop("charts"),
+                lambda w, b: [r["ms"].pop("copy") for pair in w["cases"]["mixed"]["rows"] for r in pair],
+                lambda w, b: w["cases"]["mixed"]["rows"][-1][1]["ms"].pop("open"),
+                lambda w, b: w["cases"]["charts"]["rows"][0][0]["ms"].update(total=0),
+                lambda w, b: w["cases"]["charts"]["rows"][0][0].update(capacity=False),
+                lambda w, b: w["cases"]["charts"]["rows"][-1][1]["ms"].update(media=float("nan")),
+                lambda w, b: w["cases"]["mixed"]["stages"][-1]["calls"].update(text=0),
+                lambda w, b: w["cases"]["charts"]["stages"][1]["ms"].update(chart_parse=-1),
+                lambda w, b: w["builds"][0].update(size=0),
+                lambda w, b: b[0]["rows"][1].update(roundtrip=-1),
+                lambda w, b: b[1]["rows"][0].update(decode=float("inf")),
+                lambda w, b: b[-1]["rows"][-1].pop("svg"),
+                lambda w, b: b[2].update(version="other"),
+                lambda w, b: b[3]["rows"].reverse(),
+                lambda w, b: b[4]["rows"].pop()):
+            data, blocks = samples(), browser()
+            damage(data, blocks)
+            with self.subTest(line=damage.__code__.co_firstlineno):
+                for check in (summarize, controls):
+                    with self.assertRaises(ValueError):
+                        check(data, blocks)
+
+    def test_browser_required_and_release_builds(self):
+        data = samples()
+        with TemporaryDirectory() as folder:
+            out = Path(folder)
+            with self.assertRaises(ValueError):
+                write_report(out, data, [], require_browser=True)
+            self.assertFalse((out/"summary.md").exists())
+        with self.assertRaises(ValueError):
+            controls(data, [])
+        data["builds"][0]["hash"] = "base"
+        self.assertEqual(summarize(data, browser())[1], [])
+
     def test_bad_samples(self):
         self.assertEqual(quantiles(range(1, 21)), (10.5, 19))
         for values in [[], [-1], [float("nan")], [float("inf")]]:
             with self.assertRaises(ValueError):
                 quantiles(values)
         data = samples()
-        data["cases"]["fixture"]["rows"].pop()
+        data["cases"]["mixed"]["rows"].pop()
         with self.assertRaises(ValueError):
             summarize(data, [])
 

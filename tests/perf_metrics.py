@@ -2,6 +2,8 @@
 from math import ceil, isfinite
 from statistics import median
 
+from perf_validation import BROWSER_TIMINGS, SCENES, validate, validate_browser
+
 
 def quantiles(values):
     if not values or not all(isfinite(v) and v >= 0 for v in values):
@@ -28,19 +30,10 @@ def regression(pairs, *, ratio, floor):
 
 # Trial values use the 60 Hz frame interval from spec/benchmark-plan.yaml.
 FRAME_MS = 16.7
-SCENES = ("first", "text", "gallery", "dense", "uhd")
 
 
 def _scene_pairs(blocks, scene):
-    if "".join(block["tag"] for block in blocks) != "abbabaab":
-        raise ValueError("Incomplete browser benchmark")
     samples = [[row for row in block["rows"] if row["scene"] == scene] for block in blocks]
-    for rows in samples:
-        if len(rows) != (5 if scene == "first" else 7):
-            raise ValueError("Incomplete Chromium scene")
-        # Validate both builds before a median can hide a bad observation.
-        quantiles([r["dom"] for r in rows])
-        quantiles([r["frame"] - r["dom"] for r in rows])
     # Adjacent AB, BA, BA, AB. Normalize each pair to (base, current).
     return [(samples[i], samples[j]) for i, j in ((0, 1), (3, 2), (5, 4), (6, 7))]
 
@@ -56,6 +49,7 @@ def _medians(samples):
 
 def browser_pairs(blocks, scene):
     """Matched DOM block medians for the release gate and its controls."""
+    validate_browser(blocks)
     return _medians(_warm_samples(_scene_pairs(blocks, scene), lambda r: r["dom"]))
 
 
@@ -93,12 +87,14 @@ def _repeated_failure(pairs, *, floor, ratio=1., pooled=None):
             f"({relative}>{floor:.2f} ms, {scope}>=3/{len(pairs)} pairs)")
 
 
-def summarize(wasm, blocks):
+def summarize(wasm, blocks, *, require_browser=False):
+    validate(wasm, blocks, require_browser=require_browser)
     report, failures = _report(wasm, blocks)
     return report, list(failures)
 
 
-def write_report(out, wasm, blocks):
+def write_report(out, wasm, blocks, *, require_browser=False):
+    validate(wasm, blocks, require_browser=require_browser)
     report, failures = _report(wasm, blocks)
     (out/"summary.md").write_text(report, encoding="utf-8")
     if failures:
@@ -124,8 +120,6 @@ def _report(wasm, blocks):
     stages = []
     for name, case in wasm["cases"].items():
         rows = case["rows"]
-        if len(rows) != 32 or len(case["stages"]) != 16:
-            raise ValueError("Incomplete WASM benchmark")
         for key in rows[0][0]["ms"]:
             pairs = [(a["ms"][key], b["ms"][key]) for a, b in rows]
             if key == "media" and name == "charts":
@@ -186,8 +180,7 @@ def _report(wasm, blocks):
         for scene in SCENES:
             rows = [row for block in blocks if block["tag"] == "b"
                     for row in [r for r in block["rows"] if r["scene"] == scene][1:]]
-            metrics = ["roundtrip", "json", "svg", "decode", "dom", "frame"]
-            cells = [f"{quantiles([r[key] for r in rows])[0]:.2f}" for key in metrics]
+            cells = [f"{quantiles([r[key] for r in rows])[0]:.2f}" for key in BROWSER_TIMINGS]
             lines.append(f"| {scene} | " + " | ".join(cells) + " |")
     if failures:
         lines += ["", "### Failed gates", "", *("- " + detail for detail in failures.values())]

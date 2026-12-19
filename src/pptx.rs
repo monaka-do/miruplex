@@ -1,21 +1,18 @@
 mod inherited;
 mod render;
 use crate::error::PreviewError;
-use crate::package::{parse, resolve, Package, Result, BROKEN, LIMIT};
+#[cfg(test)]
+use crate::opc::REL;
+use crate::opc::{self, Relationship, OFFICE};
+use crate::package::{parse, Package, Result, BROKEN, LIMIT};
 use serde_json::{json, Value};
 use std::collections::{BTreeMap, BTreeSet};
 
-const REL: &str = "http://schemas.openxmlformats.org/package/2006/relationships";
-const TYPES: &str = "http://schemas.openxmlformats.org/package/2006/content-types";
-const OFFICE: [&str; 2] = [
-    "http://schemas.openxmlformats.org/officeDocument/2006/relationships",
-    "http://purl.oclc.org/ooxml/officeDocument/relationships",
-];
 const P: [&str; 2] = [
     "http://schemas.openxmlformats.org/presentationml/2006/main",
     "http://purl.oclc.org/ooxml/presentationml/main",
 ];
-const MAIN: &str =
+pub(crate) const MAIN: &str =
     "application/vnd.openxmlformats-officedocument.presentationml.presentation.main+xml";
 const SLIDE: &str = "application/vnd.openxmlformats-officedocument.presentationml.slide+xml";
 
@@ -25,67 +22,18 @@ struct Link {
     page: Option<usize>,
 }
 type Links = BTreeMap<String, Link>;
+impl From<Relationship> for Link {
+    fn from(rel: Relationship) -> Self {
+        Self {
+            kind: rel.kind,
+            target: rel.target,
+            page: None,
+        }
+    }
+}
+
 fn links(pkg: &mut Package, source: &str, optional: bool) -> Result<Links> {
-    let name = if source.is_empty() {
-        "_rels/.rels".to_owned()
-    } else if let Some((dir, leaf)) = source.rsplit_once('/') {
-        format!("{dir}/_rels/{leaf}.rels")
-    } else {
-        format!("_rels/{source}.rels")
-    };
-    let mut result = Links::new();
-    if optional && !pkg.names.contains(&name) {
-        return Ok(result);
-    }
-    let xml = pkg.xml(&name)?;
-    let doc = parse(&xml)?;
-    let root = doc.root_element();
-    if !root.has_tag_name((REL, "Relationships")) {
-        return Err(BROKEN);
-    }
-    for n in root.children().filter(|n| n.is_element()) {
-        if !n.has_tag_name((REL, "Relationship")) {
-            return Err(BROKEN);
-        }
-        let id = n.attribute("Id").ok_or(BROKEN)?;
-        let ty = n.attribute("Type").ok_or(BROKEN)?;
-        let raw = n.attribute("Target").ok_or(BROKEN)?;
-        if id.len() > 1024 || raw.len() > 4096 || result.len() >= 32768 {
-            return Err(LIMIT);
-        }
-        let kind = if ty == "http://schemas.microsoft.com/office/2007/relationships/diagramDrawing"
-        {
-            "diagramDrawing".to_owned()
-        } else if ty == "http://schemas.microsoft.com/office/2014/relationships/chartEx" {
-            "chartEx".to_owned()
-        } else {
-            ty.rsplit_once('/')
-                .filter(|(base, _)| OFFICE.contains(base))
-                .map(|(_, k)| k)
-                .unwrap_or("")
-                .to_owned()
-        };
-        let target = match n.attribute("TargetMode") {
-            Some("External") => None,
-            None | Some("Internal") => Some(resolve(source, raw)?),
-            _ => return Err(BROKEN),
-        };
-        if id.is_empty()
-            || result
-                .insert(
-                    id.to_owned(),
-                    Link {
-                        kind,
-                        target,
-                        page: None,
-                    },
-                )
-                .is_some()
-        {
-            return Err(BROKEN);
-        }
-    }
-    Ok(result)
+    opc::relationships(pkg, source, optional)
 }
 
 fn related(pkg: &Package, links: &Links, kind: &str) -> Result<Option<String>> {
@@ -117,51 +65,8 @@ impl Deck {
     pub fn expanded_bytes(&self) -> u32 {
         self.pkg.read_bytes.try_into().unwrap_or(u32::MAX)
     }
-    pub fn open(bytes: Vec<u8>, prior: u32) -> Result<Self> {
-        let mut pkg = Package::resume(bytes, prior)?;
-        let roots = links(&mut pkg, "", false)?;
-        let mut mains = roots.values().filter(|r| r.kind == "officeDocument");
-        let main = mains
-            .next()
-            .and_then(|r| r.target.as_deref())
-            .ok_or(BROKEN)?;
-        if mains.next().is_some() {
-            return Err(BROKEN);
-        }
-        let ct = pkg.xml("[Content_Types].xml")?;
-        let types = parse(&ct)?;
-        let root = types.root_element();
-        if !root.has_tag_name((TYPES, "Types")) {
-            return Err(BROKEN);
-        }
-        let mut overrides = BTreeMap::new();
-        let mut defaults = BTreeMap::new();
-        for n in root.children().filter(|n| n.is_element()) {
-            let t = n.attribute("ContentType").ok_or(BROKEN)?;
-            if n.has_tag_name((TYPES, "Override")) {
-                let path = n
-                    .attribute("PartName")
-                    .and_then(|k| k.strip_prefix('/'))
-                    .ok_or(BROKEN)?;
-                if overrides.insert(path, t).is_some() {
-                    return Err(BROKEN);
-                }
-            } else if n.has_tag_name((TYPES, "Default")) {
-                let ext = n.attribute("Extension").ok_or(BROKEN)?;
-                if defaults.insert(ext, t).is_some() {
-                    return Err(BROKEN);
-                }
-            }
-        }
-        let content = |name: &str| {
-            overrides
-                .get(name)
-                .or_else(|| defaults.get(name.rsplit_once('.')?.1))
-                .copied()
-        };
-        if content(main) != Some(MAIN) {
-            return Err(PreviewError::UnsupportedDocument);
-        }
+    pub fn open(mut pkg: Package, office: opc::OfficeDocument) -> Result<Self> {
+        let main = office.main.as_str();
         let rels = links(&mut pkg, main, false)?;
         let xml = pkg.xml(main)?;
         let doc = parse(&xml)?;
@@ -210,7 +115,7 @@ impl Deck {
             if !ids.insert(id)
                 || !targets.insert(part)
                 || !pkg.names.contains(part)
-                || content(part) != Some(SLIDE)
+                || office.content_type(part) != Some(SLIDE)
             {
                 return Err(BROKEN);
             }

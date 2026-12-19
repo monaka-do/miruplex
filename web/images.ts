@@ -2,6 +2,30 @@ import {sum} from "./budget.js";
 
 const edges=[128,256,512,1024,2048,4096];
 type Input={width:number,height:number,bytes:number,need:number};
+type Dimensions={width:number,height:number};
+export type Viewport=Dimensions & {dpr:number};
+export type ImageDemand={
+  bounds:Dimensions, scale:number, images:{source:number,edge:number}[]
+};
+
+// Fit a drawing in a CSS box and plan its images in device pixels.
+export function imageScale(viewport:Viewport,bounds:Dimensions) {
+  return Math.min(viewport.width/bounds.width,viewport.height/bounds.height)*viewport.dpr;
+}
+
+function stage(source:number,need:number) {
+  if (!Number.isFinite(need)) throw Error("InvalidSVG");
+  const idx=edges.findIndex(n=>n>=Math.min(source,need));
+  return idx<0 ? edges.length : idx;
+}
+
+export function resolutionChanged(previous:ImageDemand,viewport:Viewport) {
+  const scale=imageScale(viewport,previous.bounds);
+  // Compare requested tiers, independent of transient budget reductions.
+  return previous.images.some(({source,edge})=>
+    stage(source,edge*scale)!==stage(source,edge*previous.scale));
+}
+
 function size(input:Input,stage:number) {
   const {width,height,bytes}=input;
   const source=Math.max(width,height);
@@ -17,11 +41,7 @@ function size(input:Input,stage:number) {
 }
 
 export function planImages(inputs:Input[],room:number) {
-  const stages=inputs.map(i=>{
-    const need=Math.min(Math.max(i.width,i.height),i.need);
-    const idx=edges.findIndex(n=>n>=need);
-    return idx<0 ? edges.length : idx;
-  });
+  const stages=inputs.map(i=>stage(Math.max(i.width,i.height),i.need));
   const raw=inputs.reduce((n,i)=>sum(n,i.bytes),0);
   let reduced=false;
   // Sequential conversion. Each pass lowers the quality tier at most once.
@@ -58,8 +78,8 @@ export function planImages(inputs:Input[],room:number) {
   }
 }
 
-export function requiredEdge(nodes:SVGImageElement[],scale:number) {
-  let edge=1;
+export function drawingEdge(nodes:SVGImageElement[]) {
+  let edge=0;
   for (const node of nodes) {
     let matrix=new DOMMatrix();
     for (let el:Element|null=node;el;el=el.parentElement) {
@@ -69,11 +89,11 @@ export function requiredEdge(nodes:SVGImageElement[],scale:number) {
           matrix.preMultiplySelf(list.getItem(i).matrix);
       }
     }
-    edge=Math.max(edge,Number(node.getAttribute("width"))*Math.hypot(matrix.a,matrix.b)*scale,
-      Number(node.getAttribute("height"))*Math.hypot(matrix.c,matrix.d)*scale);
+    edge=Math.max(edge,Number(node.getAttribute("width"))*Math.hypot(matrix.a,matrix.b),
+      Number(node.getAttribute("height"))*Math.hypot(matrix.c,matrix.d));
   }
   if (!Number.isFinite(edge)) throw Error("InvalidSVG");
-  return Math.ceil(edge);
+  return edge;
 }
 
 // This intermediate URL never enters the SVG, the DOM or the resource cache.

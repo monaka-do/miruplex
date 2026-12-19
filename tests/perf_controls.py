@@ -9,27 +9,7 @@ import json
 from pathlib import Path
 from statistics import median
 
-from perf_metrics import FRAME_MS, browser_pairs, quantiles, regression, summarize
-
-
-def validate(wasm, blocks):
-    a, b = wasm["builds"][:2]
-    if not a["hash"] or a["hash"] != b["hash"] or a["size"] != b["size"]:
-        raise ValueError("Expected identical release WASM builds")
-    scenes = ["gallery", "dense", "uhd", "text"]
-    for name, slides in (("mixed", scenes), ("charts", ["line32", "columns3d"])):
-        required = {"copy", "open", "json_decode", "media", "total", *slides}
-        for pair in wasm["cases"][name]["rows"]:
-            for item in pair:
-                if not required <= item["ms"].keys():
-                    raise ValueError("Incomplete WASM timings")
-    if len(blocks) != 8 or len({block["version"] for block in blocks}) != 1:
-        raise ValueError("Expected eight blocks from one Chromium version")
-    for block in blocks:
-        if [r["scene"] for r in block["rows"]] != ["first"] * 5 + scenes * 7:
-            raise ValueError("Incomplete Chromium sequence")
-        for key in ("dom", "frame", "roundtrip", "json", "svg", "decode"):
-            quantiles([r[key] for r in block["rows"]])
+from perf_metrics import FRAME_MS, browser_pairs, regression, summarize
 
 
 def legacy_dense(pairs):
@@ -37,8 +17,10 @@ def legacy_dense(pairs):
 
 
 def controls(wasm, blocks):
-    validate(wasm, blocks)
-    _, baseline = summarize(wasm, blocks)
+    _, baseline = summarize(wasm, blocks, require_browser=True)
+    a, b = wasm["builds"][:2]
+    if a["hash"] != b["hash"] or a["size"] != b["size"]:
+        raise ValueError("Expected identical release WASM builds")
     probes = {}
 
     def check(name, sample, browser, gates):
