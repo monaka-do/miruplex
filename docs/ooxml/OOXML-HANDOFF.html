@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="ja" xml:lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Miruplex | OOXML 引き継ぎ資料</title>
+  <style>
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      background-color: #1a1a1a;
+      border: none;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+  </style>
+  <style>
+  *{box-sizing:border-box}html{background:#edf4f6;scroll-padding:18px}body{margin:auto;max-width:1050px;padding:4vw 5vw;background:white;color:#1c3347;font:16px/1.88 "Noto Sans CJK JP",sans-serif;overflow-wrap:anywhere}h1{background:#112f49;color:white;font-size:1.8em;padding:1.2em;border-bottom:7px solid #10a497}h2{color:#0c716e;margin-top:2em;border-bottom:2px solid #aed7d3}h3{font-size:1.12em;margin-top:1.7em}a{color:#006f78}nav{padding:12px;background:#eaf5f4}nav>ul{columns:2}nav li{break-inside:avoid}table{border-collapse:collapse;width:100%;font-size:0.9em}th,td{padding:10px;text-align:left;border:1px solid #cfdde6}th{background:#18374f;color:white}tbody tr:nth-child(even),code,pre{background:#f2f6fa}code{font-size:.93em;color:#18416c;white-space:pre-wrap}pre{padding:14px}li{margin-bottom:6px}tr,pre{break-inside:avoid}h2,h3{break-after:avoid}@media(max-width:700px){nav>ul{columns:1}body{font-size:14px}th,td{padding:5px}}@media print{body{font-size:10pt;padding:0}nav{display:none}}
+  </style>
+</head>
+<body>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#miruplex-引き継ぎ資料isoiec-29500-と-xsd-の読み方"
+id="toc-miruplex-引き継ぎ資料isoiec-29500-と-xsd-の読み方">Miruplex
+引き継ぎ資料｜ISO/IEC 29500 と XSD の読み方</a>
+<ul>
+<li><a href="#資料の範囲と版"
+id="toc-資料の範囲と版">資料の範囲と版</a></li>
+<li><a href="#規格の全体像" id="toc-規格の全体像">規格の全体像</a></li>
+<li><a href="#ファイルを開いてからの構造解釈"
+id="toc-ファイルを開いてからの構造解釈">ファイルを開いてからの構造解釈</a></li>
+<li><a href="#xsd-を読む手順" id="toc-xsd-を読む手順">XSD
+を読む手順</a></li>
+<li><a href="#word" id="toc-word">Word</a></li>
+<li><a href="#pptx" id="toc-pptx">PPTX</a></li>
+<li><a href="#excel-と共有部品" id="toc-excel-と共有部品">Excel
+と共有部品</a></li>
+<li><a href="#附属書aとスキーマの早見表"
+id="toc-附属書aとスキーマの早見表">附属書Aとスキーマの早見表</a></li>
+<li><a href="#次のチャットへの引き継ぎ"
+id="toc-次のチャットへの引き継ぎ">次のチャットへの引き継ぎ</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1 id="miruplex-引き継ぎ資料isoiec-29500-と-xsd-の読み方">Miruplex
+引き継ぎ資料｜ISO/IEC 29500 と XSD の読み方</h1>
+<p><strong>用途</strong>　Word・PowerPoint
+の閲覧エンジンを再設計する際に、構造を決める規則と表示を決める規則を調べるための要約。Excel
+と共通部品も概観する。会話履歴がなくても、このファイルから調査を再開できる。</p>
+<p><strong>最初に押さえること</strong>　OOXML
+文書は、参照関係で結ばれた複数の部品から成る。XSD は各 XML
+部品の文法を定める。画面に現れる内容を得るには、互換性分岐を選び、部品間の参照を解決し、書式・配置の意味を本文の規則に沿って決める。たとえば「入力欄の中に段落がある」と「段落の中に入力欄がある」では、同じ要素名でも許される子が異なる。</p>
+<h2 id="資料の範囲と版">資料の範囲と版</h2>
+<table>
+<thead>
+<tr class="header">
+<th>資料</th>
+<th>確認したもの</th>
+<th>扱い</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>ISO/IEC 29500-1:2026</td>
+<td>第5版、英語、全3,154 PDFページ。以下の節番号は原則この版</td>
+<td>主要箇所の要約。全条項の翻訳・適合性評価は含まない</td>
+</tr>
+<tr class="even">
+<td>ISO/IEC 29500-2、-3、-4</td>
+<td>Part 1 から見た役割と関連事項</td>
+<td>各分冊の原本は今回未精査</td>
+</tr>
+<tr class="odd">
+<td>ISO 第5版の規定 XSD</td>
+<td>附属書A、表A.1の対応表と配布先</td>
+<td>配布先で HTTP 403。ファイル本体と版差は未確認</td>
+</tr>
+<tr class="even">
+<td>ECMA-376 第5版 XSD</td>
+<td>保存済みの Strict 21ファイル、Transitional 26ファイル</td>
+<td>以下の型・属性の具体例に使用。ISO 2026年版との一致は未保証</td>
+</tr>
+</tbody>
+</table>
+<p>第6章は電子付属資料にも規定があると明示している。とくに属性の既定値や許される子要素には、スキーマを見なければ決められないものがある。<strong>同じ「第5版」という表示だけで
+ISO と ECMA を同一視しない。</strong></p>
+<h2 id="規格の全体像">規格の全体像</h2>
+<table>
+<thead>
+<tr class="header">
+<th>分冊</th>
+<th>主題</th>
+<th>読み手が判断すること</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Part 1</td>
+<td>基本事項とマークアップ言語。Strict の基準</td>
+<td>どの部品に何を格納し、要素・属性をどう解釈するか</td>
+</tr>
+<tr class="even">
+<td>Part 2</td>
+<td>Open Packaging Conventions（OPC）</td>
+<td>部品の名前、内容型、関連付け、パッケージへの格納</td>
+</tr>
+<tr class="odd">
+<td>Part 3</td>
+<td>Markup Compatibility and Extensibility（MCE）</td>
+<td>未知の拡張、無視可能な名前空間、代替表現の選択</td>
+</tr>
+<tr class="even">
+<td>Part 4</td>
+<td>Transitional Migration Features</td>
+<td>旧形式からの移行に必要な追加・変更。VML などの扱い</td>
+</tr>
+</tbody>
+</table>
+<p>Part 1 第2章が参照する版は Part 2:2021 と Part 3:2015。Strict と
+Transitional
+は文書の適合区分で、ファイル拡張子からは区別できない。名前空間の違いに加え、構造や値の規則にも注意する。</p>
+<h3 id="part-1-を引く順序">Part 1 を引く順序</h3>
+<ul>
+<li><strong>第1～7章</strong>　用語、外部データ、適合性。第7.1節は文書、第7.2節はアプリの適合性を扱う。Strict
+文書には OPC 適合、本文の制約、MCE 処理後の対象部品の Strict XSD
+妥当性が必要。読み手は少なくとも一つの適合区分の適合文書を拒否せず、処理する情報を規定の意味どおり扱う。機能別の対応率だけでは適合を判定できない。</li>
+<li><strong>第8～10章</strong>　全体構造、パッケージ、拡張の解釈。<strong>第11～16章</strong>で各形式の部品、内容型、参照先、必須・任意の関係を調べる。</li>
+<li><strong>第17～23章</strong>　個々の要素と型。Word、Excel、PowerPoint、描画の枠組み、描画部品、共有言語、カスタム
+XML スキーマ参照の順。</li>
+<li><strong>附属書</strong>　A は規定の XSD、B は参考の RELAX NG。C の
+Word ページ罫線と D の表計算用定義済みスタイルは規定。E
+の図形・文字形状例と F の双方向文字は参考資料。</li>
+</ul>
+<h2
+id="ファイルを開いてからの構造解釈">ファイルを開いてからの構造解釈</h2>
+<h3
+id="部品と参照をたどる第82節第9章">部品と参照をたどる（第8.2節・第9章）</h3>
+<ol type="1">
+<li>典型的な ZIP 内の <code>[Content_Types].xml</code>
+から拡張子単位の既定型と部品単位の指定を読む。部品ごとの指定が優先される。</li>
+<li>パッケージの <code>_rels/.rels</code>
+にある主文書への関連付けを探す。よくあるパスを固定せず、関連の種類と対象部品の内容型を照合する。</li>
+<li>例として <code>ppt/presentation.xml</code> の参照は
+<code>ppt/_rels/presentation.xml.rels</code> を引く。そこでの
+<code>slides/slide2.xml</code>
+は所有部品を基準に解決する。別スライドの同じ <code>rId1</code>
+は別の参照になり得る。</li>
+<li>XML
+部品と画像などのバイナリを区別する。外部参照と内部参照も区別する。外部資源を自動取得しないのは
+Miruplex の安全方針。</li>
+</ol>
+<h3 id="拡張と代替表現第102103節">拡張と代替表現（第10.2～10.3節）</h3>
+<p>妥当性検証では規定の拡張処理を経た部品が対象になる。表示では対応する名前空間に応じて
+<code>mc:AlternateContent</code> 内の <code>mc:Choice</code>
+を順に調べ、<code>Requires</code>
+の条件を全て満たす最初の枝を選ぶ。該当しない場合は存在すれば
+<code>mc:Fallback</code>
+を使う。両方の図を描くと二重表示になる。未知の要素を一律に読み飛ばすと、無視できない拡張や、子だけを処理すべき場合を取り違える。</p>
+<h2 id="xsd-を読む手順">XSD を読む手順</h2>
+<p><strong>要素の所属を確定する。</strong>
+接頭辞の綴りは任意なので、名前空間 URI
+とローカル名で識別する。既定名前空間は接頭辞のない属性には適用されない。要素の宣言を親の型から探し、同名のローカル宣言を混ぜない。</p>
+<table>
+<thead>
+<tr class="header">
+<th>XSD の構文</th>
+<th>読み取る内容</th>
+<th>実装時の注意</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>element</code>、<code>type</code>、<code>ref</code></td>
+<td>要素の宣言、型、他の宣言への参照</td>
+<td>インポート先や匿名型も追う</td>
+</tr>
+<tr class="even">
+<td><code>complexType</code>、<code>simpleType</code></td>
+<td>子・属性のモデル、値の集合</td>
+<td>列挙、範囲、パターン、リスト、共用型を確認</td>
+</tr>
+<tr class="odd">
+<td><code>sequence</code>、<code>choice</code>、<code>all</code></td>
+<td>指定順、選択肢、順不同</td>
+<td>子の許可リストだけでは順序違反や排他性を判定できない</td>
+</tr>
+<tr class="even">
+<td><code>minOccurs</code>、<code>maxOccurs</code></td>
+<td>出現回数。省略時は双方1</td>
+<td>グループにも回数がある。<code>unbounded</code>
+は実行時の資源上限と別に扱う</td>
+</tr>
+<tr class="odd">
+<td><code>attribute</code>、<code>use</code>、<code>default</code>、<code>fixed</code></td>
+<td>属性の必須・任意・禁止、既定値、固定値</td>
+<td>明示値と省略を区別。書式の継承規則も本文で確認</td>
+</tr>
+<tr class="even">
+<td><code>group</code>、<code>attributeGroup</code>、<code>extension</code>、<code>restriction</code></td>
+<td>共通定義、型の派生と制限</td>
+<td>展開時は再帰参照を考慮。XML
+型の派生と文書スタイルの継承は別の処理</td>
+</tr>
+<tr class="odd">
+<td><code>any</code>、<code>anyAttribute</code></td>
+<td>拡張を許す範囲</td>
+<td>名前空間と <code>processContents</code>
+を確認。描画可能という意味はない</td>
+</tr>
+</tbody>
+</table>
+<h3
+id="一つの宣言からどこまで分かるか">一つの宣言からどこまで分かるか</h3>
+<p>ECMA Strict の <code>pml.xsd</code> では
+<code>CT_SlideIdListEntry</code> に <code>id</code> と <code>r:id</code>
+が両方必要。<code>ST_SlideId</code> の値域は 256 以上 2,147,483,648
+未満。たとえば <code>&lt;p:sldId id="256" r:id="rId7"/&gt;</code>
+の前者はスライド識別子、後者は参照キー。型検査を通っても、参照先が存在し、スライドとして読めるかは別に検査する。以下の例では名前空間宣言を省略している。</p>
+<h2 id="word">Word</h2>
+<h3 id="規格上の構成と読み方">規格上の構成と読み方</h3>
+<p>節番号は ISO/IEC 29500-1:2026 に従う。型名は ECMA-376 第5版の Strict
+用 <code>wml.xsd</code> で照合した。両資料は版が異なる。以下の
+<code>w:</code> は WordprocessingML の名前空間を表す。</p>
+<p><strong>文書を構成する部品（§11.2、§11.3、§17.2）</strong></p>
+<p>パッケージの <code>officeDocument</code>
+関係から主文書部品（§11.3.10）を特定する。主文書の
+<code>w:document</code>（<code>CT_Document</code>）内の
+<code>w:body</code>（<code>CT_Body</code>）に本文を置く。スタイル定義（§11.3.12、<code>CT_Styles</code>）と番号定義（§11.3.11、<code>CT_Numbering</code>）は別部品で、主文書からの関係をたどる。ヘッダー・フッター、脚注・文末脚注、コメントにも独立した部品がある。本文だけを走査すると、それらの文字や配置を復元できない。</p>
+<p><strong>段落と文字（§17.3、§17.6）</strong></p>
+<p>段落
+<code>w:p</code>（<code>CT_P</code>）の中で、共通の文字書式を持つまとまりが
+<code>w:r</code>（<code>CT_R</code>）、文字列が
+<code>w:t</code>（<code>CT_Text</code>）。<code>w:pPr</code>
+は段落の配置や間隔、<code>w:rPr</code>
+は文字書式などを指定する。段落のプロパティ内にある <code>w:rPr</code>
+は段落記号に作用する。空白保持には
+<code>xml:space</code>、改行・改ページ・段区切りの区別には
+<code>w:br/@w:type</code>
+が関わる。節の設定は途中の節では末尾段落のプロパティ、最終節では本文末の
+<code>w:sectPr</code> に置く（§17.6.17–18）。</p>
+<p><strong>書式と番号（§17.7.2–3、§17.7.4.3、§17.9）</strong></p>
+<p>書式は文書既定、表、番号、段落、文字、直接指定の順に適用する。太字や非表示などの反転属性では直接指定が優先する。直接指定がなければ、同じ種類のスタイル内では適用先から
+<code>w:basedOn</code>
+を親へたどり最初の明示値を採る。文書既定が真なら真、それ以外は表・段落・文字の各有効値のうち真が奇数個なら真になる。</p>
+<p>番号付けは <code>w:numPr</code>（<code>CT_NumPr</code>）の
+<code>w:numId/@w:val</code> から番号インスタンス、さらに
+<code>w:abstractNumId</code> から抽象定義を参照する。直接指定の階層は
+<code>w:ilvl</code> で選ぶ。段落スタイル内の指定ではその
+<code>w:ilvl</code> を使わず、抽象定義の各階層と <code>w:pStyle</code>
+との対応で選ぶ（§17.3.1.19、§17.9.23）。</p>
+<p><strong>表と構造化文書タグ（§17.4、§17.5.2.29–38）</strong></p>
+<p>表 <code>w:tbl</code>（<code>CT_Tbl</code>）の行は
+<code>w:tr</code>（<code>CT_Row</code>）、セルは
+<code>w:tc</code>（<code>CT_Tc</code>）。<code>w:tblGrid</code>
+の列に対し <code>w:gridSpan/@w:val</code> が占有列数を指定する。縦結合
+<code>w:vMerge</code> は開始と継続を区別し、同じ範囲の列を占める。</p>
+<p><code>w:sdt</code> は位置によって
+<code>CT_SdtBlock</code>、<code>CT_SdtRow</code>、<code>CT_SdtCell</code>、<code>CT_SdtRun</code>
+のいずれかになる。制御設定の <code>w:sdtPr</code> と保存内容の
+<code>w:sdtContent</code>
+を区別する。次の例は行内でセルを包む場合の抜粋。表の列数を求める際、このセルも2列分を占める。</p>
+<pre class="xml"><code>&lt;w:tr&gt;
+  &lt;w:sdt&gt;&lt;w:sdtContent&gt;
+    &lt;w:tc&gt;
+      &lt;w:tcPr&gt;&lt;w:gridSpan w:val=&quot;2&quot;/&gt;&lt;/w:tcPr&gt;
+      &lt;w:p&gt;&lt;w:r&gt;&lt;w:t&gt;会場&lt;/w:t&gt;&lt;/w:r&gt;&lt;/w:p&gt;
+    &lt;/w:tc&gt;
+  &lt;/w:sdtContent&gt;&lt;/w:sdt&gt;
+&lt;/w:tr&gt;</code></pre>
+<h3 id="実装上の提案">実装上の提案</h3>
+<p>親の型と子の位置を組にして解釈する。書式の継承、変更履歴（§17.13）、フィールドの命令と保存結果（§17.16）を解決してから表示用の文字列を作る。XSD
+による構造検査と、非表示文字の除外・表の列位置などの意味を確かめる試験を分ける。</p>
+<h2 id="pptx">PPTX</h2>
+<h3 id="規格上の構造と表示の意味">規格上の構造と表示の意味</h3>
+<p>節番号は ISO/IEC 29500-1:2026 に従う。型名は ECMA-376 第5版の
+XSD（pml、dml-main、dml-chart、dml-diagram）で照合した。以下の p は
+PresentationML、a は DrawingML 本体、c はグラフ、dgm はダイアグラム、r
+は文書内のパーツ間参照を表す。接頭辞の綴りは任意で、Strict と
+Transitional では名前空間 URI が異なる。</p>
+<p><strong>スライド順と参照</strong>（§13.3.6、§13.3.8–10、§19.2.1.26、33–34、39）</p>
+<p>プレゼンテーション本体の p:presentation（CT_Presentation）は
+p:sldIdLst にスライドを順に列挙する。各 p:sldId（CT_SlideIdListEntry）の
+id はスライド識別子、r:id は本体を起点とする関係の識別子。例えば先頭の
+<code>&lt;p:sldId id="300" r:id="rId7"/&gt;</code> が関係定義を通して
+slides/slide3.xml を指せば、そのパーツが先頭になる。p:sldSz の cx、cy
+は共通の幅と高さを EMU で表す。1 インチは 914,400 EMU。</p>
+<p><strong>図形ツリーと継承</strong>（§19.3.1.7、36、38–39、42、45、52）</p>
+<p>p:sld（CT_Slide）から関係をたどると、レイアウト（CT_SlideLayout）、さらにマスター（CT_SlideMaster）に至る。各層が
+p:cSld 内に
+p:spTree（CT_GroupShape）を持ち、同じツリーでは後の図形ほど前面に重なる。p:ph（CT_Placeholder）の
+type は用途、idx
+はレイアウト変更時などの照合に使う。文字書式にはマスターの p:txStyles
+にあるタイトル・本文・その他の区分や段落レベルが関わる。配色は p:clrMap
+と下位層の p:clrMapOvr でテーマ色への対応を決める。showMasterSp
+はマスター図形の表示を制御する。</p>
+<p><strong>形状・文字・座標</strong>（§19.3.1.22–23、51、§20.1.7.1–2、5–6、§20.1.9.8、18、§21.1）</p>
+<p>p:sp の p:spPr に定義済み形状 a:prstGeom または自由形状
+a:custGeom、塗りや線を指定できる。p:txBody（a:CT_TextBody）は段落 a:p
+の中にラン a:r と文字列 a:t を持てる。グループ p:grpSp
+は再帰的に図形を含む。a:CT_GroupTransform2D では子座標の原点 chOff
+と範囲 chExt を親座標の off と ext に写す。回転・反転がなく、横方向の
+chOff が 10、chExt が 100、off が 50、ext が 200 なら、子の x=30 は親の
+x=90 に移る。</p>
+<p><strong>表・グラフ・ダイアグラム</strong>（§19.3.1.21、§21.1.3.13–16、§21.2.2.26–29、120、145、§21.4.2.22）</p>
+<p>p:graphicFrame 内の a:graphicData は uri で内容の種類を示す。表
+a:tbl（CT_Table）は列定義と行からなり、セルの gridSpan・rowSpan
+が結合範囲、hMerge・vMerge が結合の継続を示す。フレーム内の
+c:chart（CT_RelId）は別パーツを参照する。参照先の c:chartSpace 内の
+c:chart（CT_Chart）は c:plotArea
+にグラフ種別ごとの系列を持ち、数値参照には保存時の値を c:numCache
+に保持できる。dgm:relIds（CT_RelIds）はデータ・配置・スタイル・配色の各パーツへの関係を束ねる。</p>
+<h3 id="実装への提案">実装への提案</h3>
+<p>パーツの参照解決、親要素と名前空間に応じた型判定、継承値の決定、座標変換、描画を分ける。同名の
+c:chart
+で参照と実体を区別できるか、入れ子のグループで変換が重複しないかを個別に試験する。</p>
+<h2 id="excel-と共有部品">Excel と共有部品</h2>
+<h3 id="表計算第12章第18章">表計算（第12章、第18章）</h3>
+<p>ブックのシート一覧から関連付けをたどって各シートへ進む。ワークシートの
+<code>sheetData</code> → <code>row</code> → <code>c</code>
+がセルの中心になる（§18.3.1.80、73、4）。省略セルがあるため、番地があるときは並び順だけで列を割り当てない。</p>
+<p>ECMA Strict の <code>sml.xsd</code> の <code>CT_Cell</code>
+は任意の子を
+<code>f</code>、<code>v</code>、<code>is</code>、<code>extLst</code>
+の順で定義する。<code>t</code> の既定値は数値の
+<code>n</code>、スタイル索引 <code>s</code> の既定値は0。たとえば
+<code>&lt;c r="B2" t="s"&gt;&lt;v&gt;3&lt;/v&gt;&lt;/c&gt;</code>
+は共有文字列テーブルの0始まりの索引3を指す（§18.4.9）。<code>f</code>
+は数式、<code>v</code>
+は値で、数式に付いた保存結果は再計算の結果と常に一致する保証がない（§18.3.1.40、96）。数値の日付表示には表示書式とブックの日付基準が必要になる。</p>
+<h3 id="部品横断の規則">部品横断の規則</h3>
+<p>第14章の DrawingML
+はスライド以外にも登場する。画像本体の参照、画像の切り取り、配置先の座標とアンカーは別々に調べる。第15章および第22章には数式、文書プロパティ、参照や単純型がある。数式の分数は分子・分母の構造を持つため、文字列の連結では配置を復元できない。第23章のカスタム
+XML スキーマ参照は OOXML 本体を規定する附属書Aのスキーマと区別する。</p>
+<h2 id="附属書aとスキーマの早見表">附属書Aとスキーマの早見表</h2>
+<p>ISO 第5版の表A.1（規格本文 p.3015）の区分で整理。手元の ECMA Strict
+に同名の21ファイルがある。ファイル名の一致は内容の一致を保証しない。</p>
+<table>
+<thead>
+<tr class="header">
+<th>節</th>
+<th>XSD ファイル名</th>
+<th>調べる対象</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>17、18、19</td>
+<td><code>wml.xsd</code>、<code>sml.xsd</code>、<code>pml.xsd</code></td>
+<td>文書、表計算、プレゼンテーション</td>
+</tr>
+<tr class="even">
+<td>20.1、21.1</td>
+<td><code>dml-main.xsd</code></td>
+<td>図形、文字、表、色、座標変換</td>
+</tr>
+<tr class="odd">
+<td>20.2、20.3</td>
+<td><code>dml-picture.xsd</code>、<code>dml-lockedCanvas.xsd</code></td>
+<td>画像、ロックされた描画領域</td>
+</tr>
+<tr class="even">
+<td>20.4、20.5</td>
+<td><code>dml-wordprocessingDrawing.xsd</code>、<code>dml-spreadsheetDrawing.xsd</code></td>
+<td>文書・シートへの配置</td>
+</tr>
+<tr class="odd">
+<td>21.2、21.3、21.4</td>
+<td><code>dml-chart.xsd</code>、<code>dml-chartDrawing.xsd</code>、<code>dml-diagram.xsd</code></td>
+<td>グラフ、グラフ内の描画、図解</td>
+</tr>
+<tr class="even">
+<td>22.1、22.2、22.3</td>
+<td><code>shared-math.xsd</code>、<code>shared-documentPropertiesExtended.xsd</code>、<code>shared-documentPropertiesCustom.xsd</code></td>
+<td>数式、拡張・カスタムプロパティ</td>
+</tr>
+<tr class="odd">
+<td>22.4、22.5</td>
+<td><code>shared-documentPropertiesVariantTypes.xsd</code>、<code>shared-customXmlDataProperties.xsd</code></td>
+<td>値の型、カスタム XML データ属性</td>
+</tr>
+<tr class="even">
+<td>22.6、22.7</td>
+<td><code>shared-bibliography.xsd</code>、<code>shared-additionalCharacteristics.xsd</code></td>
+<td>文献、追加特性</td>
+</tr>
+<tr class="odd">
+<td>22.8、22.9、23</td>
+<td><code>shared-relationshipReference.xsd</code>、<code>shared-commonSimpleTypes.xsd</code>、<code>shared-customXmlSchemaProperties.xsd</code></td>
+<td>関連付け参照、共通単純型、スキーマ参照</td>
+</tr>
+</tbody>
+</table>
+<p>手元の Transitional
+には同名群に加え、<code>vml-main.xsd</code>、<code>vml-officeDrawing.xsd</code>、<code>vml-presentationDrawing.xsd</code>、<code>vml-spreadsheetDrawing.xsd</code>、<code>vml-wordprocessingDrawing.xsd</code>
+がある。例として Word の名前空間は Strict では
+<code>http://purl.oclc.org/ooxml/wordprocessingml/main</code>、Transitional
+では
+<code>http://schemas.openxmlformats.org/wordprocessingml/2006/main</code>。</p>
+<h2 id="次のチャットへの引き継ぎ">次のチャットへの引き継ぎ</h2>
+<p><strong>前提</strong>　Miruplex
+の閲覧機能を再設計するか検討中。全面刷新は未決定。比較対象は
+<code>fix/word-template-controls</code> の
+<code>19489ebce232850e54042b0da81888b4daabd703</code>。以下は開発上の記録・提案であり、規格の要求ではない。</p>
+<ul>
+<li>ZIP・XML の資源制限は <code>src/package.rs</code>、部品の参照解決は
+<code>src/opc.rs</code> にある。Word は
+<code>tests/word/reader.rs</code> の独立した試作。PPTX は
+<code>src/pptx.rs</code> と <code>src/pptx/render.rs</code>
+を確認する。</li>
+<li>Word
+の合成試験では本文直下で段落を二重の入力欄に包むと本文が欠落した。段落内のランを包む場合は16段で取得でき、17段で上限に達した。いずれも当該実装の挙動。PPTX
+は二重グループの既存試験に合格したが、未選択の互換分岐や異なる名前空間から誤って図形を拾わないかは別途確認が必要。</li>
+<li>従来の構造網羅率は ECMA
+の要素名等に対する静的な参考値。親子孫は隣接する2組から推定した候補。2026年版本文の適合率は未算出。</li>
+<li>再開時は、まず正式な XSD
+の入手と差分確認を行う。次に「版・部品・親の型・名前空間
+URI・要素名・属性・節・期待結果・実装箇所・試験」を一つの規則として記録する。Word
+の入力欄4配置と PPTX
+の表・グラフを最初の比較対象にする案がある。コード変更・デプロイは今回の範囲外。</li>
+</ul>
+<h3 id="出典と再入手">出典と再入手</h3>
+<ol type="1">
+<li>利用者提供の <code>ISO_IEC_29500-1_2026(en).pdf</code>。ISO/IEC
+29500-1:2026, Fundamentals and markup language reference。元ファイルの
+MD5 は
+<code>7649811b85ab2643628e08f97ac97ab6</code>（同一ファイル確認用）。原本は利用者の
+Google Drive にあり、要約には同梱していない。</li>
+<li><a href="https://standards.iso.org/iso-iec/29500/-1/ed-5/en/">Part 1
+第5版附属書Aの公式配布先</a>。規定の XSD
+と参考ドキュメントを取り違えない。</li>
+<li><a
+href="https://github.com/QtExcel/ecma-376-5th/tree/6c1a7f9cac8d3ca0a1713dcfbcb59de2a82bb3aa/ECMA-376">ECMA-376
+第5版の参照ミラー</a>。コミット
+<code>6c1a7f9cac8d3ca0a1713dcfbcb59de2a82bb3aa</code> の
+<code>OfficeOpenXML-XMLSchema-Strict</code> と
+<code>OfficeOpenXML-XMLSchema-Transitional</code> を使用。現環境では
+<code>/workspace/scratch/ecma/ECMA-376/</code> 配下。</li>
+<li>この文書の作業ツリー内の場所は
+<code>docs/OOXML-HANDOFF.md</code>。同じ作業環境では
+<code>/workspace/</code> 直下の
+<code>Miruplex-architecture-review.md</code>、<code>ISO29500-2026-index.xlsx</code>、<code>Miruplex-OOXML-structure.xlsx</code>
+も参照可能。新しい環境へ移るときは本資料を持ち出すこと。節索引は機械抽出であり、最終判断は原典で行う。</li>
+</ol>
+</body>
+</html>
