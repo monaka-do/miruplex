@@ -7,8 +7,9 @@ import argparse
 from copy import deepcopy
 import json
 from pathlib import Path
+from statistics import median
 
-from perf_metrics import quantiles, summarize
+from perf_metrics import FRAME_MS, browser_pairs, quantiles, regression, summarize
 
 
 def validate(wasm, blocks):
@@ -31,6 +32,10 @@ def validate(wasm, blocks):
             quantiles([r[key] for r in block["rows"]])
 
 
+def legacy_dense(pairs):
+    return regression(pairs, ratio=1.35, floor=4.)
+
+
 def controls(wasm, blocks):
     validate(wasm, blocks)
     _, baseline = summarize(wasm, blocks)
@@ -38,7 +43,7 @@ def controls(wasm, blocks):
 
     def check(name, sample, browser, gates):
         _, failures = summarize(sample, browser)
-        new = sorted(set(failures) - set(baseline))
+        new = sorted(gates.intersection(failures).difference(baseline))
         status = "detected" if new else "missed"
         if not new and gates.intersection(baseline):
             status = "inconclusive"
@@ -50,20 +55,32 @@ def controls(wasm, blocks):
         candidate["ms"]["total"] += 5
     check("copy+5ms", sample, blocks, {"mixed/copy", "mixed/total"})
 
-    for name, scene, delay, count, frame_only in (
-        ("dense+10ms", "dense", 10, 6, False),
-        ("first+1500ms@1/4", "first", 1500, 1, False),
-        ("dense-frame+100ms", "dense", 100, 6, True),
+    for name, gate, scene, delay, start, stop, frame_only in (
+        ("dense+10ms", "DOM/dense", "dense", 10, 1, 7, False),
+        ("first+1500ms@1/4", "Tail/first", "first", 1500, 1, 2, False),
+        ("dense-frame+100ms", "Paint/dense", "dense", 100, 1, 7, True),
+        ("cold+200ms", "DOM/cold", "first", 200, 0, 1, False),
     ):
         browser = deepcopy(blocks)
         for block in browser:
             if block["tag"] == "b":
                 rows = [r for r in block["rows"] if r["scene"] == scene]
-                for row in rows[1:1 + count]:  # Exclude warm-up as in summarize.
+                for row in rows[start:stop]:
                     if not frame_only:
                         row["dom"] += delay
                     row["frame"] += delay
-        check(name, wasm, browser, {"DOM/" + scene})
+        check(name, wasm, browser, {gate})
+        if gate == "DOM/dense":
+            pairs = browser_pairs(browser, scene)
+            left, right = zip(*pairs)
+            legacy = "detected" if legacy_dense(pairs) else "missed"
+            if legacy_dense(browser_pairs(blocks, scene)):
+                legacy = "inconclusive"
+            deltas = [y - x for x, y in pairs]
+            probes[name].update(base_ms=median(left), injected_ms=median(right),
+                                over_half=sum(d > FRAME_MS / 2 for d in deltas), min_delta_ms=min(deltas), median_delta_ms=median(deltas),
+                                slower=sum(d > 0 for d in deltas), pairs=len(pairs),
+                                legacy=legacy)
     return {"aa_failures": baseline, "probes": probes}
 
 
@@ -74,8 +91,14 @@ def main():
     result = controls(json.loads((folder / "wasm.json").read_text()),
                       json.loads((folder / "browser.json").read_text()))
     (folder / "controls.json").write_text(json.dumps(result, indent=2) + "\n")
-    print("A/A=" + (",".join(result["aa_failures"]) or "pass"),
-          *(f"{name}={probe['status']}" for name, probe in result["probes"].items()))
+    fields = ["A/A=" + (",".join(result["aa_failures"]) or "pass")]
+    for name, probe in result["probes"].items():
+        detected = ",".join(probe["new_failures"])
+        fields.append(f"{name}={probe['status']}" + (f"({detected})" if detected else ""))
+    dense = result["probes"]["dense+10ms"]
+    print(*fields, f"denseMs={dense['base_ms']:.3f}->{dense['injected_ms']:.3f}",
+          f"deltaMs(min,median)={dense['min_delta_ms']:.3f},{dense['median_delta_ms']:.3f}",
+          f"overHalf={dense['over_half']}/4", f"slower={dense['slower']}/{dense['pairs']}", f"legacyDense={dense['legacy']}")
 
 
 if __name__ == "__main__":
