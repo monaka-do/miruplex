@@ -1,0 +1,137 @@
+{
+  "baseline": "e599fc9 + working copy",
+  "changed": [
+    "docs/OOXML-PREVIEW.md",
+    "docs/WORD-READINESS.md",
+    "src/ooxml/numbering.rs",
+    "src/ooxml/preview.rs",
+    "src/ooxml/visibility.rs",
+    "src/ooxml/word.rs",
+    "tests/ooxml/readiness.py",
+    "tests/ooxml/word_gate.py",
+    "web/ooxml/app.js",
+    "web/ooxml/view.css"
+  ],
+  "executed": [
+    "excel",
+    "design",
+    "word",
+    "word_timing",
+    "spec",
+    "investigation",
+    "work",
+    "rust",
+    "build",
+    "preview",
+    "demo",
+    "regressions",
+    "node",
+    "build_browser",
+    "pptx_browser",
+    "typography_browser",
+    "screenshots",
+    "charts_browser",
+    "phase4_browser",
+    "image_batches",
+    "solid_browser",
+    "depth_browser",
+    "paragraph_browser",
+    "wrap_browser",
+    "vertical_browser",
+    "vertical_columns_browser",
+    "picture_bullet_browser",
+    "links_browser",
+    "projection_browser",
+    "metafile_browser",
+    "map_browser",
+    "gradient_browser",
+    "template_browser",
+    "outline_browser",
+    "overflow_browser",
+    "fidelity_browser",
+    "presets_browser",
+    "chart_columns_browser",
+    "point_styles_browser",
+    "budget_browser",
+    "resources_browser",
+    "challenge_browser",
+    "diagnostics_browser",
+    "quality_browser",
+    "paint_browser",
+    "plots_browser",
+    "transform_browser",
+    "effects_browser",
+    "strokes_browser",
+    "paragraph_layout_browser"
+  ],
+  "checks": "PASS checks=47 browser=38 png=41",
+  "reviews": [
+    {
+      "id": "style",
+      "dev": "word_fix",
+      "reviewer": "chart_coverage",
+      "files": [
+        "src/ooxml/visibility.rs"
+      ],
+      "review": "段階1で未定義スタイルと可視性。追加で親capsオン・子オフ。段階2で階層と強調。",
+      "status": "approve"
+    },
+    {
+      "id": "lists",
+      "dev": "word_coverage",
+      "reviewer": "pptx_coverage",
+      "files": [
+        "src/ooxml/numbering.rs"
+      ],
+      "review": "初回差戻し。開始値と形式の省略を規格の既定に訂正後に再承認。",
+      "status": "approve"
+    },
+    {
+      "id": "story",
+      "dev": "drawing_coverage",
+      "reviewer": "cloudflare_research",
+      "files": [
+        "src/ooxml/word.rs"
+      ],
+      "review": "初回差戻し。MCE分岐を部品間で混在させないよう拒否条件と両区分の対照を追加後に再承認。段階2でUTF-8位置を確認。",
+      "status": "approve"
+    },
+    {
+      "id": "ui",
+      "dev": "root",
+      "reviewer": "chart_coverage",
+      "files": [
+        "src/ooxml/preview.rs",
+        "web/ooxml/app.js",
+        "web/ooxml/view.css"
+      ],
+      "review": "省略位置と消去、UTF-16境界と範囲検証を確認。",
+      "status": "approve"
+    },
+    {
+      "id": "tests",
+      "dev": "root",
+      "reviewer": "harness_review",
+      "files": [
+        "tests/ooxml/readiness.py",
+        "tools/verify.py",
+        "tests/ooxml/word_gate.py"
+      ],
+      "review": "試料、期待値、上限、統合検査を確認。補助検査はローカルでの確認に限る。",
+      "status": "approve"
+    },
+    {
+      "id": "decision",
+      "dev": "root",
+      "reviewer": "harness_review",
+      "files": [
+        "docs/OOXML-PREVIEW.md",
+        "docs/WORD-READINESS.md"
+      ],
+      "review": "最終版の入力10ファイル、WASM、50区分85工程、試料と計測値、添付集計を照合。内部検証版に限り承認。",
+      "status": "approve"
+    }
+  ],
+  "stage": "done",
+  "release": "hold"
+}

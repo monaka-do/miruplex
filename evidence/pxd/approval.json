@@ -1,0 +1,1 @@
+{"stage":"done","task":"rebuild-pxd-one","next":"assign","untrusted_proposals":[{"id":"64e5a22d02c140c7b327dc47061de973","task":"rebuild-pxd-one","status":"candidate","category":"テスト","idea":"formatqa提案。画面試験の失敗時にID・差分層・未実施数を別に保存","assessment":{"expected":64,"actual":null,"delta":null,"retrospective":false,"critical":null,"recommendation":"追加調査"}}],"open_proposals":10}

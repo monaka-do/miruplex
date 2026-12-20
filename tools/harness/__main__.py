@@ -7,7 +7,7 @@ import re
 import subprocess
 import sys
 
-from . import core
+from . import core, output, proposals
 from .memory import needs_attention, validate_guidance
 from .metrics import metrics
 from .probes import evaluate
@@ -33,6 +33,19 @@ def local(name):
             and "__pycache__" not in path.parts and name != "harness.json")
 
 
+def validate_subtasks(task):
+    parts = task["subtasks"]
+    if not isinstance(parts, list) or not parts:
+        raise ValueError("expected nonempty subtasks")
+    for part in parts:
+        if (not isinstance(part, dict) or set(part) != {"id", "dev", "reviewer", "files"}
+                or not strings([part["id"], part["dev"], part["reviewer"]])
+                or any(part[k] != part[k].strip() for k in ("id", "dev", "reviewer"))
+                or part["dev"] == part["reviewer"]):
+            raise ValueError("invalid subtask")
+        proposals.scope_files(task, part["id"])
+
+
 class Project:
     def __init__(self, root):
         self.root = root
@@ -56,7 +69,7 @@ class Project:
         if not isinstance(data["tasks"], list):
             raise ValueError("expected a task list")
         for item in data["tasks"]:
-            if not isinstance(item, dict) or set(item) != {"id", "files", "cases", "priority", "goal", "acceptance"}:
+            if not isinstance(item, dict) or set(item) - {"subtasks"} != {"id", "files", "cases", "priority", "goal", "acceptance"}:
                 raise ValueError("invalid task fields")
             key = item["id"]
             if (not strings([key, item["goal"], item["acceptance"]])
@@ -68,6 +81,8 @@ class Project:
             for name in item["files"]:
                 if not local(name) or not any(Path(name).is_relative_to(w) for w in self.watch):
                     raise ValueError(f"{key}: unwatched task file")
+            if "subtasks" in item:
+                validate_subtasks(item)
             self.tasks[key] = dict(item, checks=list(self.commands))
         validate_guidance(self.guidance, {c for t in self.tasks.values() for c in t["cases"]})
 
@@ -101,6 +116,8 @@ class Project:
 
     def dispatch(self, args, state):
         action = args.action
+        if action == "status":
+            return dict(active_and_done=state, pending=[k for k in self.tasks if k not in state])
         if action == "metrics":
             return metrics(state)
         if action == "plan":
@@ -141,7 +158,9 @@ class Project:
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="action", required=True)
-    for name in ("plan", "metrics", "verify", "probe"):
+    output.options(parser, sub)
+    proposals.commands(sub, sub.add_parser("plan"))
+    for name in ("metrics", "verify", "probe"):
         sub.add_parser(name)
     sub.add_parser("cycle").add_argument("agents", nargs=2)
     for action in ("submit", "approve", "recheck", "changes", "cancel"):
@@ -149,6 +168,7 @@ def main():
         cmd.add_argument("task")
         if action != "cancel":
             cmd.add_argument("actor")
+            proposals.option(cmd)
         cmd.add_argument("note")
         if action == "changes":
             cmd.add_argument("--case", action="append", default=[])
@@ -159,7 +179,7 @@ def main():
         if spec.is_symlink():
             raise ValueError("probe definition must be local")
         report = evaluate(project, json.loads(spec.read_text(encoding="utf-8"), object_pairs_hook=unique))
-        print(json.dumps(report, ensure_ascii=False, indent=2))
+        print(output.dumps(report, pretty=args.pretty))
         return int(report["detected"] != report["total"])
     if args.action == "verify":
         result = project.run(project.root, list(project.commands))
@@ -167,13 +187,24 @@ def main():
         return result.returncode
     error = None
     with core.locked(project.root/"target/work") as state:
+        path = project.root/"harness-proposals.json"
+        if any(Path(w).parts[0] == path.name for w in project.watch):
+            raise ValueError("proposal ledger cannot be a watched input")
+        board = proposals.Board(path)
+        board.capture(args, state)
         try:
-            result = project.dispatch(args, state)
+            result = (board.dispatch(args) if args.action in proposals.ACTIONS
+                      else project.dispatch(args, state))
+            result = board.present(args, result)
         except core.CheckFailed as exc:
             error = exc
+        if board.added and args.action != "propose":
+            board.save()
     if error:
         raise error
-    print(json.dumps(result, ensure_ascii=False, indent=2))
+    if args.action == "status":
+        result = output.status(result, brief=args.brief, task=args.task)
+    print(output.dumps(result, pretty=args.pretty))
 
 
 if __name__ == "__main__":

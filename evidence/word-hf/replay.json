@@ -1,0 +1,67 @@
+{
+  "browser": "156.0.8078.79",
+  "viewport": [
+    1024,
+    700
+  ],
+  "assets": {
+    "index.html": "1c90a5d9f1fad3034f68a181dbf5ac54ac79c1dacbb727e5365f5b23d24a71e9",
+    "worker.js": "34c923db7f26b152fae13efe144b5965520f745437c437d43bd73376584d188d",
+    "engine.wasm": "977aec288b5310d05795a3adeb071f1f55441c3426cb1a6ca0613ebfe2427702",
+    "view.css": "c2bcd07b8b57ce863bbda47d3d611ea5d4c3d13b5a5a599d277768d130b975b5",
+    "_headers": "73eb20ebf74b77acdfc0f2236c34420ae70e4beca4a57c20d870419d7ebb7f96",
+    "app.js": "55e59711b18466c57581e05c132fb938da62a9e5a4f8f7abe1368fb2e12191fd"
+  },
+  "cases": {
+    "plain.docx": {
+      "input_sha256": "fa01793c2e96c90db57eee2d23250c83fe14d6f7ae4a9fd100f582673a69ff94",
+      "body": true,
+      "ink": []
+    },
+    "header.docx": {
+      "input_sha256": "ec1be6f5d791a2376a0fd69011f3cf63eb73b6b6218f0b31363540f3fd08ad7f",
+      "body": true,
+      "ink": [
+        1975
+      ]
+    },
+    "footer.docx": {
+      "input_sha256": "4f6131e28a1cb140831d1d9bff2f826934877bf1127f12bfe3bb5558f0350c87",
+      "body": true,
+      "ink": [
+        1975
+      ]
+    },
+    "both.docx": {
+      "input_sha256": "d2893d3499375afb35ce9e038b3c87e16fecbdf18a404c3916b3550b6c608365",
+      "body": true,
+      "ink": [
+        1975,
+        1975
+      ]
+    },
+    "header-text.docx": {
+      "input_sha256": "16b4d60df8ba2802806d0628fa5abe39970f81ad2367fe8386d94daa67582218",
+      "body": true,
+      "ink": []
+    },
+    "footer-text.docx": {
+      "input_sha256": "d70a54a0b13d30a33cdacb4902874261db13f9e73caa4197dbdc7b4343e72bb1",
+      "body": true,
+      "ink": []
+    }
+  },
+  "mutations": [
+    {
+      "strict": false,
+      "offset": 0,
+      "detected": true
+    },
+    {
+      "strict": true,
+      "offset": 0,
+      "detected": true
+    }
+  ],
+  "unexpected": []
+}

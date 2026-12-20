@@ -1,0 +1,142 @@
+{
+  "task": {
+    "id": "rebuild-rc-package",
+    "priority": 1,
+    "goal": "R2 厳密読込のための安全なZIPとOPC・関連部品・構造の照合を新エンジンに実装し、早期群と初版群を分けて測る",
+    "files": [
+      "src/rebuild/src/structure.rs",
+      "src/rebuild/examples/wasm.rs",
+      "tests/rebuild/limits.py",
+      "tests/rebuild/limits.mjs",
+      "src/rebuild/src/package.rs",
+      "src/rebuild/src/package/archive.rs",
+      "src/rebuild/src/package/relationships.rs",
+      "src/rebuild/src/package/document.rs",
+      "src/rebuild/src/bridge.rs",
+      "src/rebuild/examples/load.rs",
+      "src/rebuild/tests/expanded.rs",
+      "tests/rebuild/load.py",
+      "tools/rebuild/check_candidate.py",
+      "docs/rebuild/release/package.md"
+    ],
+    "checks": [
+      "spec",
+      "work",
+      "design",
+      "build",
+      "rust",
+      "preview",
+      "word",
+      "excel",
+      "pptx_browser",
+      "rebuild",
+      "node"
+    ],
+    "acceptance": "早期3と語彙対照6を全件厳密読込。必須部品の構造・出所と参照・原文保持を照合。境界と拒否後復帰、外部・曖昧・破損・未対応、既存の安全条件と3形式の対照を維持。初版10件の最初の停止理由を測定し、実資料・製品配信に接続しない"
+  },
+  "dev": "root",
+  "reviewer": "rc2review",
+  "stage": "done",
+  "snapshot": "target/work/rebuild-rc-package-gwdbfd74",
+  "initial": {
+    "src/rebuild/src/structure.rs": "57d78fea7f498932f787064071e4b43438a29ccb23e814d10191c3a1ea8f011a",
+    "src/rebuild/examples/wasm.rs": "6a7417ac0991225c6e0250ae281f8fc9dc297becf01c905bd2f3d9f4b03dc901",
+    "tests/rebuild/limits.py": null,
+    "tests/rebuild/limits.mjs": null,
+    "src/rebuild/src/package.rs": "6a9d23f39f86bdd45bcfd4b6767f3307ee178088e1f774a720a454860bed50fd",
+    "src/rebuild/src/package/archive.rs": null,
+    "src/rebuild/src/package/relationships.rs": null,
+    "src/rebuild/src/package/document.rs": null,
+    "src/rebuild/src/bridge.rs": "13a6ca3da45f46aec9755bbf3561ae43c7e7492115ee43bc5c6fbff51916c9a3",
+    "src/rebuild/examples/load.rs": null,
+    "src/rebuild/tests/expanded.rs": null,
+    "tests/rebuild/load.py": null,
+    "tools/rebuild/check_candidate.py": "abc0c2617b0a076796b911780ae6e2a166b232d057151bdb807a94482b8e9c22",
+    "docs/rebuild/release/package.md": null
+  },
+  "history": [
+    {
+      "action": "check_failed",
+      "actor": "root",
+      "suites": [
+        "spec",
+        "work",
+        "design",
+        "build",
+        "rust",
+        "preview",
+        "word",
+        "excel",
+        "pptx_browser",
+        "rebuild",
+        "node"
+      ],
+      "reason": "failed"
+    },
+    {
+      "action": "submit",
+      "actor": "root",
+      "note": "ZIP・OPCと参照、全必須構造、保持を照合。先行審査の座標・図形ID・JPEG等を修正。厳密9件・MCE6件・選択2件と拒否83件、WASM境界と復帰を自動検査。初版は未対応を分母に保持。"
+    },
+    {
+      "action": "approve",
+      "actor": "rc2review",
+      "note": "早期・語彙9件の厳密成功と拒否83件、出所・保持と回復、全45検査が一致。初版10件の未対応は継続。R3へ"
+    }
+  ],
+  "telemetry": 1,
+  "hints": [
+    {
+      "source": "rebuild-rc-checks",
+      "match": "file",
+      "untrusted_note": "旧出力なしの環境でtarget/rc0未作成、ビルド前WASM読込みの2点を修正。空ディレクトリ対照を追加。"
+    }
+  ],
+  "submitted": {
+    "src/rebuild/src/structure.rs": "178b5776447576014745d1688c2adfeacf46e46dd728d8a1a12dbdd204e8e4a3",
+    "src/rebuild/examples/wasm.rs": "762e909ed46e9a2db06ee1026c104815b9b6341a2bcab8f597063caac4a840e2",
+    "tests/rebuild/limits.py": "8e41ad355a3df5ef3afa29f2aec313c507193dacdb7b6c9868316fff5bc0b385",
+    "tests/rebuild/limits.mjs": "eeb2ba852ae1b180db0a8e4bccb9738abce72de2ff39f04ab8f24f82128fbafd",
+    "src/rebuild/src/package.rs": "fb07adde824efbd7b80b36c7dd933c6537dc00ae7a9b1ca25508c4098255fc62",
+    "src/rebuild/src/package/archive.rs": "a92bad4996899505a4dd9676fdab423d375a528508a0e93fb1e14ecb3eb7673d",
+    "src/rebuild/src/package/relationships.rs": "e4d131ea87792bbfa2546811e6dfad558b9806303cdbda6b2bca5e605a35c872",
+    "src/rebuild/src/package/document.rs": "8128b6bdf496c0f8fe89829e3c2653fcab51742a44eab4e627db462cf031f33d",
+    "src/rebuild/src/bridge.rs": "8fbb2e278ee4455cde920d54c26403abb37cb550e9ad7602c7f3aa036d5a4196",
+    "src/rebuild/examples/load.rs": "60c0d881d8734f8d34d51609a9983685cc27ead5a8989e958792c91f1ee92f0a",
+    "src/rebuild/tests/expanded.rs": "f3a355b4be9911e9ac0a4904e07567e029bcb1009c5eb55b9582fa24a58bc0e1",
+    "tests/rebuild/load.py": "f51b15aa08f7bdfa07ca1ca7735f45b0e7bfd01371c4fdc7e093aec4943a08fe",
+    "tools/rebuild/check_candidate.py": "e3df6962da0e7f66a7300a8475c8c08f6582439e9abe90d505dd87ebb559918d",
+    "docs/rebuild/release/package.md": "2f4ba43c76631161b8c0f31ddea90e87454af10c3f5be919fc6ad6d89069ff6d"
+  },
+  "inputs": "8daf52f467a688a95ebd1899cdf8bdae13ac7b9f72e70c427d0f17f974356c21",
+  "changed": [
+    "docs/rebuild/release/package.md",
+    "src/rebuild/examples/load.rs",
+    "src/rebuild/examples/wasm.rs",
+    "src/rebuild/src/bridge.rs",
+    "src/rebuild/src/package.rs",
+    "src/rebuild/src/package/archive.rs",
+    "src/rebuild/src/package/document.rs",
+    "src/rebuild/src/package/relationships.rs",
+    "src/rebuild/src/structure.rs",
+    "src/rebuild/tests/expanded.rs",
+    "tests/rebuild/limits.mjs",
+    "tests/rebuild/limits.py",
+    "tests/rebuild/load.py",
+    "tools/rebuild/check_candidate.py"
+  ],
+  "executed": [
+    "spec",
+    "work",
+    "design",
+    "build",
+    "rust",
+    "preview",
+    "word",
+    "excel",
+    "pptx_browser",
+    "rebuild",
+    "node"
+  ],
+  "checks": "OOXML audit evidence 95 / 183 passed CT-176 CT-177 CT-178\nPASS checks=45 browser=2 png=13 | target/verify/tmpxy2pmapl/checks.log"
+}

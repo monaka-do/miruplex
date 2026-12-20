@@ -1,0 +1,658 @@
+{
+  "stage": "done",
+  "dev": "root",
+  "reviewer": "harness_review",
+  "history": [
+    {
+      "action": "submit",
+      "actor": "root",
+      "note": "4分担を個別審査。b88b69a1の画像照合、8d8f8738の非表示4条件、d57efe38の境界、60568007の色変換拒否を適用。孤児スタイルの露出再現後に修正し再承認。全8ファイルと追加14試験は evidence/next-engine/reviews.json。"
+    },
+    {
+      "action": "approve",
+      "actor": "harness_review",
+      "note": "4分担の独立審査と適用根拠を確認。対象拡大前から8ファイル照合、実行1回39工程合格。旧22点維持、新規4点とPNG13枚一致。Wordの非表示露出8件解消、PPTX 8条件は解析2回から1回。"
+    }
+  ],
+  "executed": [
+    "work",
+    "spec",
+    "design",
+    "rust",
+    "build",
+    "excel",
+    "word",
+    "pptx_browser"
+  ],
+  "checks": "PASS checks=37 browser=2 png=13 | target/verify/tmpfbfzahtn/checks.log",
+  "changed": [
+    "src/ooxml/parts.rs",
+    "src/ooxml/values.rs",
+    "src/ooxml/visibility.rs",
+    "src/opc.rs"
+  ],
+  "inputs": "d3848201214d4a600dd878afa454a7e97fea2b70d53b475990818e7289c90b56",
+  "submitted": {
+    "src/opc.rs": "7554528d6353f5f203c4c41746fbe01b9c90444d746811cd835a6d6ce01b883b",
+    "src/ooxml/parts.rs": "6e7ce1eb6c959a7453271f84cdd33625f4ecadf269e86115d0a18deec92110c1",
+    "src/ooxml/word.rs": "f749f81656f9d177f353439160a87905f664b0596486d902e7b43d2a600ab6fd",
+    "src/ooxml/visibility.rs": "c74480677f12ab015c99adde996e89254b432e02433dea71467dfb2911f8476b",
+    "src/ooxml/values.rs": "aebde79baf1dc7ad0308bcbc25b6f019f0c8c8dd312150fec374e49703174cf0",
+    "src/ooxml/mce.rs": "c38cc869c39bec0a47505fec02d5e31ad1c491bb31b160c31eefb7e4f29fce4e",
+    "src/ooxml/scene.rs": "c9d64ae8dee1e543566debcf9796ccf6fdf4d0ddf9b29bb4cacf749fd3144c4c",
+    "tools/second_browser.py": "a27f170cdb41658be1d1e5e52a41236338de40e2a26cb3cbd18046c32f824902"
+  },
+  "proposals": [
+    {
+      "id": "eeebb42a08ea4f4f86bcaceb5a113013",
+      "created": "2026-12-19T23:51:50+00:00",
+      "status": "implemented",
+      "peer": "harness_review",
+      "category": "安全性",
+      "files": [
+        "src/ooxml/word.rs",
+        "src/ooxml/visibility.rs",
+        "src/ooxml/excel.rs",
+        "src/ooxml/values.rs",
+        "src/ooxml/slides.rs",
+        "src/ooxml/scene.rs",
+        "tools/second_browser.py"
+      ],
+      "cases": [],
+      "history": [
+        {
+          "actor": "coordinator",
+          "decision": "deferred",
+          "reason": "styles省略の受け入れを広げる時に再検討",
+          "at": "2026-12-19T23:52:16+00:00"
+        },
+        {
+          "actor": "coordinator",
+          "decision": "candidate",
+          "reason": "engine-next で対象範囲を試作・検証",
+          "at": "2026-12-20T00:24:57+00:00"
+        },
+        {
+          "actor": "coordinator",
+          "decision": "implemented",
+          "reason": "engine-next で実装・独立承認済み。evidence/next-engine/word-case.json",
+          "at": "2026-12-20T00:34:35+00:00"
+        }
+      ],
+      "task": "joint-trial",
+      "author": "root",
+      "idea": "原案 word_fix｜Document::optional_part で任意部品の不在と依存破損を区別する",
+      "basis": "W01ではstylesなしも正常。壊れたスタイルを未指定とすると既定の非表示を見落とす",
+      "check": "関係なし・無関係のみ・正常・壊れた参照・外部・重複を両区分で照合",
+      "scores": {
+        "expected": {
+          "version": 1,
+          "actor": "coordinator",
+          "at": "2026-12-19T23:52:15+00:00",
+          "retrospective": false,
+          "ratings": {
+            "impact": 4,
+            "evidence": 4,
+            "reach": 3,
+            "efficiency": 3,
+            "safety": 4,
+            "testability": 5
+          },
+          "total": 76,
+          "critical": null,
+          "reason": "不在時の拒否を緩和できる。共通部の変更と破損時の検証が必要",
+          "source": "src/ooxml/visibility.rs",
+          "cost_basis": "estimate"
+        },
+        "actual": {
+          "version": 1,
+          "actor": "coordinator",
+          "at": "2026-12-20T00:34:35+00:00",
+          "retrospective": false,
+          "ratings": {
+            "impact": 5,
+            "evidence": 5,
+            "reach": 4,
+            "efficiency": 4,
+            "safety": 4,
+            "testability": 5
+          },
+          "total": 92,
+          "critical": "security",
+          "reason": "任意関係の不在と破損を区別。大小違いによる非表示の露出を再現後に修正。未使用宣言も拒否する制限あり。",
+          "source": "evidence/next-engine/word-case.json",
+          "cost_basis": "estimate"
+        }
+      }
+    },
+    {
+      "id": "bd44933bee5d4a319679bb303bf89870",
+      "created": "2026-12-19T23:52:16+00:00",
+      "status": "implemented",
+      "peer": "harness_review",
+      "category": "性能",
+      "files": [
+        "src/ooxml/word.rs",
+        "src/ooxml/visibility.rs",
+        "src/ooxml/excel.rs",
+        "src/ooxml/values.rs",
+        "src/ooxml/slides.rs",
+        "src/ooxml/scene.rs",
+        "tools/second_browser.py"
+      ],
+      "cases": [],
+      "history": [
+        {
+          "actor": "coordinator",
+          "decision": "deferred",
+          "reason": "実測で処理負荷が確認できた時に再検討",
+          "at": "2026-12-19T23:52:16+00:00"
+        },
+        {
+          "actor": "coordinator",
+          "decision": "candidate",
+          "reason": "engine-next で対象範囲を試作・検証",
+          "at": "2026-12-20T00:24:57+00:00"
+        },
+        {
+          "actor": "coordinator",
+          "decision": "implemented",
+          "reason": "engine-next で実装・独立承認済み。evidence/next-engine/parse-count.json",
+          "at": "2026-12-20T00:34:35+00:00"
+        }
+      ],
+      "task": "joint-trial",
+      "author": "root",
+      "idea": "原案 pptx_coverage｜共通walkに既存の検査済みXML木を渡す",
+      "basis": "MCE選択の際にスライドを再解析する",
+      "check": "大きさ別にパース回数・ピークメモリ・描画指示の一致を比較",
+      "scores": {
+        "expected": {
+          "version": 1,
+          "actor": "coordinator",
+          "at": "2026-12-19T23:52:16+00:00",
+          "retrospective": false,
+          "ratings": {
+            "impact": 2,
+            "evidence": 3,
+            "reach": 3,
+            "efficiency": 2,
+            "safety": 3,
+            "testability": 5
+          },
+          "total": 55,
+          "critical": null,
+          "reason": "二重パースの箇所は明確。速度とメモリへの影響が未計測",
+          "source": "src/ooxml/scene.rs",
+          "cost_basis": "estimate"
+        },
+        "actual": {
+          "version": 1,
+          "actor": "coordinator",
+          "at": "2026-12-20T00:34:35+00:00",
+          "retrospective": false,
+          "ratings": {
+            "impact": 4,
+            "evidence": 5,
+            "reach": 3,
+            "efficiency": 3,
+            "safety": 4,
+            "testability": 4
+          },
+          "total": 78,
+          "critical": null,
+          "reason": "8条件でスライド解析2回から1回。イベント・位置が一致し、別の解析箇所で検算。速度とピークメモリは未測定。",
+          "source": "evidence/next-engine/parse-count.json",
+          "cost_basis": "estimate"
+        }
+      }
+    },
+    {
+      "id": "ff23bfadfe2e42af92dcd92afe8fbbc9",
+      "created": "2026-12-19T23:52:16+00:00",
+      "status": "implemented",
+      "peer": "harness_review",
+      "category": "テスト",
+      "files": [
+        "src/ooxml/word.rs",
+        "src/ooxml/visibility.rs",
+        "src/ooxml/excel.rs",
+        "src/ooxml/values.rs",
+        "src/ooxml/slides.rs",
+        "src/ooxml/scene.rs",
+        "tools/second_browser.py"
+      ],
+      "cases": [],
+      "history": [
+        {
+          "actor": "coordinator",
+          "decision": "deferred",
+          "reason": "次のExcel読み取りの拡張時に再検討",
+          "at": "2026-12-19T23:52:17+00:00"
+        },
+        {
+          "actor": "coordinator",
+          "decision": "candidate",
+          "reason": "engine-next で対象範囲を試作・検証",
+          "at": "2026-12-20T00:24:57+00:00"
+        },
+        {
+          "actor": "coordinator",
+          "decision": "implemented",
+          "reason": "engine-next で実装・独立承認済み。evidence/next-engine/comparison.json",
+          "at": "2026-12-20T00:34:35+00:00"
+        }
+      ],
+      "task": "joint-trial",
+      "author": "root",
+      "idea": "原案 cloudflare_research｜対象外の遠隔セルだけに不正な共有文字列索引を置いて範囲を変更する",
+      "basis": "正しい遠隔値では全件デコードへの退行を検出できない",
+      "check": "B4:E6 は成功、XFD1048576 と全値取得は Broken となることを両区分で確認",
+      "scores": {
+        "expected": {
+          "version": 1,
+          "actor": "coordinator",
+          "at": "2026-12-19T23:52:17+00:00",
+          "retrospective": false,
+          "ratings": {
+            "impact": 3,
+            "evidence": 4,
+            "reach": 2,
+            "efficiency": 5,
+            "safety": 5,
+            "testability": 5
+          },
+          "total": 75,
+          "critical": null,
+          "reason": "範囲内外の境界を低コストで検証できる。波及はExcelに限定",
+          "source": "src/ooxml/values.rs",
+          "cost_basis": "estimate"
+        },
+        "actual": {
+          "version": 1,
+          "actor": "coordinator",
+          "at": "2026-12-20T00:34:35+00:00",
+          "retrospective": false,
+          "ratings": {
+            "impact": 4,
+            "evidence": 5,
+            "reach": 2,
+            "efficiency": 5,
+            "safety": 5,
+            "testability": 5
+          },
+          "total": 85,
+          "critical": null,
+          "reason": "StrictとTransitionalで遠隔の共有索引が範囲選択と全取得で正しく異なることを確認。",
+          "source": "evidence/next-engine/comparison.json",
+          "cost_basis": "estimate"
+        }
+      }
+    },
+    {
+      "id": "289f08f825624ab98831ddb5afc51a4d",
+      "created": "2026-12-19T23:52:17+00:00",
+      "status": "implemented",
+      "peer": "harness_review",
+      "category": "テスト",
+      "files": [
+        "src/ooxml/word.rs",
+        "src/ooxml/visibility.rs",
+        "src/ooxml/excel.rs",
+        "src/ooxml/values.rs",
+        "src/ooxml/slides.rs",
+        "src/ooxml/scene.rs",
+        "tools/second_browser.py"
+      ],
+      "cases": [],
+      "history": [
+        {
+          "actor": "coordinator",
+          "decision": "deferred",
+          "reason": "次のWord可視性拡張時に再検討",
+          "at": "2026-12-19T23:52:17+00:00"
+        },
+        {
+          "actor": "coordinator",
+          "decision": "candidate",
+          "reason": "engine-next で対象範囲を試作・検証",
+          "at": "2026-12-20T00:24:58+00:00"
+        },
+        {
+          "actor": "coordinator",
+          "decision": "implemented",
+          "reason": "engine-next で実装・独立承認済み。evidence/next-engine/comparison.json",
+          "at": "2026-12-20T00:34:36+00:00"
+        }
+      ],
+      "task": "joint-trial",
+      "author": "root",
+      "idea": "原案 word_coverage｜結合セル内に段落スタイルで隠した文字と次段落の可視文字を追加",
+      "basis": "現状は文字スタイル中心で段落間の状態漏れを検出しにくい",
+      "check": "両区分で次段落の文字だけが残ることを照合",
+      "scores": {
+        "expected": {
+          "version": 1,
+          "actor": "coordinator",
+          "at": "2026-12-19T23:52:17+00:00",
+          "retrospective": false,
+          "ratings": {
+            "impact": 4,
+            "evidence": 3,
+            "reach": 2,
+            "efficiency": 5,
+            "safety": 5,
+            "testability": 5
+          },
+          "total": 77,
+          "critical": null,
+          "reason": "可視性の境界確認に有益。現時点で漏れは未観測",
+          "source": "src/ooxml/visibility.rs",
+          "cost_basis": "estimate"
+        },
+        "actual": {
+          "version": 1,
+          "actor": "coordinator",
+          "at": "2026-12-20T00:34:36+00:00",
+          "retrospective": false,
+          "ratings": {
+            "impact": 4,
+            "evidence": 5,
+            "reach": 2,
+            "efficiency": 5,
+            "safety": 5,
+            "testability": 5
+          },
+          "total": 85,
+          "critical": null,
+          "reason": "両区分で結合セル先頭段落だけを隠し次段落で再表示。命令・非表示の非露出も維持。",
+          "source": "evidence/next-engine/comparison.json",
+          "cost_basis": "estimate"
+        }
+      }
+    },
+    {
+      "id": "138dd2e012ea42ac9d40603f5f56c191",
+      "created": "2026-12-20T00:28:58+00:00",
+      "status": "implemented",
+      "peer": "harness_review",
+      "category": "テスト",
+      "files": [
+        "src/opc.rs",
+        "src/ooxml/parts.rs",
+        "src/ooxml/word.rs",
+        "src/ooxml/visibility.rs",
+        "src/ooxml/values.rs",
+        "src/ooxml/mce.rs",
+        "src/ooxml/scene.rs",
+        "tools/second_browser.py"
+      ],
+      "cases": [],
+      "history": [
+        {
+          "actor": "coordinator",
+          "decision": "candidate",
+          "reason": "提案元がすでに試験を作成したため期待値は検証実績評価前の参考値",
+          "at": "2026-12-20T00:28:59+00:00"
+        },
+        {
+          "actor": "coordinator",
+          "decision": "implemented",
+          "reason": "engine-next で実装・独立承認済み。evidence/next-engine/parse-count.json",
+          "at": "2026-12-20T00:34:36+00:00"
+        }
+      ],
+      "task": "engine-next",
+      "author": "root",
+      "idea": "原案 pptx_coverage｜MCE解析で入力サイズ・分岐別の解析回数を回帰条件に残す",
+      "basis": "描画一致だけでは再解析を検出できない",
+      "check": "両区分・大小・分岐の8条件で照合",
+      "scores": {
+        "expected": {
+          "version": 1,
+          "actor": "coordinator",
+          "at": "2026-12-20T00:28:59+00:00",
+          "retrospective": false,
+          "ratings": {
+            "impact": 3,
+            "evidence": 4,
+            "reach": 3,
+            "efficiency": 4,
+            "safety": 5,
+            "testability": 5
+          },
+          "total": 75,
+          "critical": null,
+          "reason": "通過条件を確認。追加経路の観測は別途必要",
+          "source": "engine-next 独立レビュー",
+          "cost_basis": "estimate"
+        },
+        "actual": {
+          "version": 1,
+          "actor": "coordinator",
+          "at": "2026-12-20T00:34:36+00:00",
+          "retrospective": false,
+          "ratings": {
+            "impact": 4,
+            "evidence": 5,
+            "reach": 3,
+            "efficiency": 4,
+            "safety": 5,
+            "testability": 5
+          },
+          "total": 85,
+          "critical": null,
+          "reason": "大小・分岐・区分の8条件。追加の一時コピー計測で直接parse挿入も検出。常設は検査済みXML入口の計数のみ。",
+          "source": "evidence/next-engine/parse-count.json",
+          "cost_basis": "estimate"
+        }
+      }
+    },
+    {
+      "id": "3515b4f559164ee4854476303b700a0b",
+      "created": "2026-12-20T00:28:59+00:00",
+      "status": "deferred",
+      "peer": "harness_review",
+      "category": "テスト",
+      "files": [
+        "src/opc.rs",
+        "src/ooxml/parts.rs",
+        "src/ooxml/word.rs",
+        "src/ooxml/visibility.rs",
+        "src/ooxml/values.rs",
+        "src/ooxml/mce.rs",
+        "src/ooxml/scene.rs",
+        "tools/second_browser.py"
+      ],
+      "cases": [],
+      "history": [
+        {
+          "actor": "coordinator",
+          "decision": "deferred",
+          "reason": "本体の恒常的フック導入は計測範囲の再検討後。今回は一時コピーで追加検証する",
+          "at": "2026-12-20T00:28:59+00:00"
+        }
+      ],
+      "task": "engine-next",
+      "author": "root",
+      "idea": "原案 chart_coverage｜解析回数の観測をpackage::parse自体に置く",
+      "basis": "現状は直接parse追加を検知できない可能性",
+      "check": "余分な直接解析を1回挿入して確認",
+      "scores": {
+        "expected": {
+          "version": 1,
+          "actor": "coordinator",
+          "at": "2026-12-20T00:28:59+00:00",
+          "retrospective": false,
+          "ratings": {
+            "impact": 4,
+            "evidence": 4,
+            "reach": 3,
+            "efficiency": 4,
+            "safety": 4,
+            "testability": 5
+          },
+          "total": 79,
+          "critical": null,
+          "reason": "別経路での計数漏れの確認に有用",
+          "source": "engine-next 独立レビュー",
+          "cost_basis": "estimate"
+        }
+      }
+    },
+    {
+      "id": "23b0c45247e54d3f9026f6ed0d4ee34d",
+      "created": "2026-12-20T00:29:00+00:00",
+      "status": "implemented",
+      "peer": "harness_review",
+      "category": "テスト",
+      "files": [
+        "src/opc.rs",
+        "src/ooxml/parts.rs",
+        "src/ooxml/word.rs",
+        "src/ooxml/visibility.rs",
+        "src/ooxml/values.rs",
+        "src/ooxml/mce.rs",
+        "src/ooxml/scene.rs",
+        "tools/second_browser.py"
+      ],
+      "cases": [],
+      "history": [
+        {
+          "actor": "coordinator",
+          "decision": "candidate",
+          "reason": "Excelの同じ試作範囲で対照試験を追加する",
+          "at": "2026-12-20T00:29:00+00:00"
+        },
+        {
+          "actor": "coordinator",
+          "decision": "implemented",
+          "reason": "engine-next で実装・独立承認済み。evidence/next-engine/comparison.json",
+          "at": "2026-12-20T00:34:36+00:00"
+        }
+      ],
+      "task": "engine-next",
+      "author": "root",
+      "idea": "原案 cloudflare_research｜不正な共有表の末尾でD2とA2を対照する",
+      "basis": "所有文字列数だけでは表の不要な読み取りを検出できない",
+      "check": "D2は0を返しA2は構造エラーとなることを両区分で比較",
+      "scores": {
+        "expected": {
+          "version": 1,
+          "actor": "coordinator",
+          "at": "2026-12-20T00:29:00+00:00",
+          "retrospective": false,
+          "ratings": {
+            "impact": 3,
+            "evidence": 4,
+            "reach": 3,
+            "efficiency": 5,
+            "safety": 5,
+            "testability": 5
+          },
+          "total": 78,
+          "critical": null,
+          "reason": "不要な参照と未選択構造の扱いを区別できる",
+          "source": "engine-next 独立レビュー",
+          "cost_basis": "estimate"
+        },
+        "actual": {
+          "version": 1,
+          "actor": "coordinator",
+          "at": "2026-12-20T00:34:37+00:00",
+          "retrospective": false,
+          "ratings": {
+            "impact": 4,
+            "evidence": 5,
+            "reach": 2,
+            "efficiency": 5,
+            "safety": 5,
+            "testability": 5
+          },
+          "total": 85,
+          "critical": null,
+          "reason": "末尾破損時、共有文字列が不要なD2はシートのみ展開し0。必要なA2は追加展開しBroken。",
+          "source": "evidence/next-engine/comparison.json",
+          "cost_basis": "estimate"
+        }
+      }
+    },
+    {
+      "id": "cd6fc334b5b64d2fa9e5a1aa609658ce",
+      "created": "2026-12-20T00:30:25+00:00",
+      "status": "implemented",
+      "peer": "harness_review",
+      "category": "テスト",
+      "files": [
+        "src/opc.rs",
+        "src/ooxml/parts.rs",
+        "src/ooxml/word.rs",
+        "src/ooxml/visibility.rs",
+        "src/ooxml/values.rs",
+        "src/ooxml/mce.rs",
+        "src/ooxml/scene.rs",
+        "tools/second_browser.py"
+      ],
+      "cases": [],
+      "history": [
+        {
+          "actor": "coordinator",
+          "decision": "candidate",
+          "reason": "Wordの同じ回帰試験で追加",
+          "at": "2026-12-20T00:30:25+00:00"
+        },
+        {
+          "actor": "coordinator",
+          "decision": "implemented",
+          "reason": "engine-next で実装・独立承認済み。evidence/next-engine/comparison.json",
+          "at": "2026-12-20T00:34:37+00:00"
+        }
+      ],
+      "task": "engine-next",
+      "author": "root",
+      "idea": "原案 harness_review｜WordでOverride宣言だけを残した孤児を両APIで確認",
+      "basis": "現状はOPC単体のみ",
+      "check": "実体と参照を除去し両区分のflowとvisible_textで拒否を確認",
+      "scores": {
+        "expected": {
+          "version": 1,
+          "actor": "coordinator",
+          "at": "2026-12-20T00:30:25+00:00",
+          "retrospective": false,
+          "ratings": {
+            "impact": 4,
+            "evidence": 4,
+            "reach": 3,
+            "efficiency": 5,
+            "safety": 5,
+            "testability": 5
+          },
+          "total": 84,
+          "critical": null,
+          "reason": "孤児の判定と公開経路を直結する確認",
+          "source": "engine-next 独立レビュー",
+          "cost_basis": "estimate"
+        },
+        "actual": {
+          "version": 1,
+          "actor": "coordinator",
+          "at": "2026-12-20T00:34:37+00:00",
+          "retrospective": false,
+          "ratings": {
+            "impact": 4,
+            "evidence": 5,
+            "reach": 2,
+            "efficiency": 5,
+            "safety": 5,
+            "testability": 5
+          },
+          "total": 85,
+          "critical": null,
+          "reason": "宣言だけで実体と関係のないWordを両区分・両APIで拒否。",
+          "source": "evidence/next-engine/comparison.json",
+          "cost_basis": "estimate"
+        }
+      }
+    }
+  ]
+}

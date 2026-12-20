@@ -1,0 +1,4 @@
+generated-ok
+typed API: Strict + Transitional, all 4 roles OK
+libxml2 2.13.8 groups {'ok': 22, 'invalid': 6} extra expected {'invalid': 197, 'ok': 161} oracle ok vs spec invalid {'empty-exponent-0': 2, 'empty-exponent-1': 2, 'empty-exponent-2': 2}
+CLI matched {'fixture-parts': 40, 'extra-invalid': 187, 'extra-ok': 155} excluded {'Document/space/ok': 2, 'Document/invalid-space/invalid': 2, 'Document/paragraph-properties/ok': 2, 'Worksheet/formula/ok': 2, 'Worksheet/reversed-formula/invalid': 2} unexpected 0

@@ -64,6 +64,24 @@ class FindingTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "duplicate"):
             finding.register(self.root, self.data | {"title": "別名"})
 
+    def test_retired_numbers_and_titles_are_reserved(self):
+        doc = ledger.load(self.path)
+        doc = {"retired": {"CT-33": {"title": "旧試作", "reason": "不採用"}}, **doc}
+        with self.assertRaisesRegex(ValueError, "last for append"):
+            ledger.check(dict(reversed(doc.items())))
+        self.path.write_text(yaml.safe_dump(doc, allow_unicode=True, sort_keys=False))
+        with self.assertRaisesRegex(ValueError, "reopen CT-33"):
+            finding.register(self.root, self.data | {"title": "旧試作"})
+        self.assertEqual(finding.register(self.root, self.data), "CT-34")
+        updated = ledger.load(self.path)
+        ledger.check(updated)
+        self.assertEqual(updated["retired"], doc["retired"])
+        for bad in ({}, {"CT-01": doc["retired"]["CT-33"]},
+                    {"CT-33": {"title": "旧試作", "reason": ""}},
+                    {"CT-33": {"title": "旧試作", "reason": "不採用", "release_blocker": True}}):
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                ledger.check(updated | {"retired": bad})
+
     def test_refuse(self):
         before = self.before()
         for changes in ({"title": "既存1"}, {"reproduce": "a\n- CT-34　injected"},

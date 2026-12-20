@@ -1,0 +1,1596 @@
+--- a/src/ooxml/preview.rs
++++ b/src/ooxml/preview.rs
+@@ -68,6 +68,15 @@
+     let mut offset = 0;
+     for (i, text) in paragraphs.iter().enumerate() {
+         let style = styles.next().ok_or(Error::Broken)?;
++        if let Some(p) = style.paragraph {
++            if in_table {
++                return Err(Error::Broken);
++            }
++            *remaining = remaining.checked_sub(1).ok_or(Error::Limit)?;
++            value["paragraph"] = json!({
++                "align":p.align, "before":p.before, "after":p.after, "line":p.line, "first":p.first
++            });
++        }
+         if let Some(level) = style.outline {
+             if !in_table && !text.trim().is_empty() {
+                 value["outline"] = json!(level);
+@@ -411,6 +420,26 @@
+             zip.write_all(data.as_bytes()).unwrap();
+         }
+         zip.finish().unwrap().into_inner()
++    }
++
++    #[test]
++    fn refresh_word_projection_units_and_reset() {
++        use super::super::Conformance::{Strict, Transitional};
++        let body = "<p><pPr><spacing w:before='0' w:after='240' w:line='276'/><ind w:firstLine='360'/><jc w:val='both'/></pPr>
++            <r><rPr><vanish/></rPr><br w:type='page'/><t>SECRET</t></r><r><t>記事</t></r></p>
++            <p><pPr><jc w:val='center'/></pPr><r><t>見出し</t></r></p><p/>";
++        for class in [Strict, Transitional] {
++            let result = read(word_document_for(class, body), 1, 0, 0).unwrap();
++            assert_eq!(
++                result["blocks"],
++                json!([
++                    {"text":"記事","paragraph":{"align":"justify","after":240,"before":0,"line":276,"first":360}},
++                    {"text":"見出し","paragraph":{"align":"center","after":null,"before":null,"line":null,"first":null}},
++                    {"text":""}
++                ])
++            );
++            assert!(result.get("pages").is_none());
++        }
+     }
+ 
+     #[test]
+--- a/src/ooxml/scene/paint.rs
++++ b/src/ooxml/scene/paint.rs
+@@ -14,26 +14,50 @@
+ }
+ 
+ // §21.1.2.3.10 and §20.1.4.1.17. One style for the entire label.
+-pub(super) fn ink(shape: N, p: &str, a: &str) -> Result<Option<Value>> {
+-    let body = child(shape, p, "txBody")?;
+-    let anchor = child(body, a, "bodyPr")?.attribute("anchor").unwrap_or("t");
+-    let mut bold = None;
++pub(super) fn ink(shape: N, body: N, p: &str, a: &str) -> Result<Option<Value>> {
++    let props = child(body, a, "bodyPr")?;
++    let anchor = props.attribute("anchor").unwrap_or("t");
++    // §21.1.2.1.1. Support nonnegative integer EMUs, not unit-bearing measures.
++    let left = props
++        .attribute("lIns")
++        .map(|v| {
++            v.trim_matches([' ', '\t', '\n', '\r'])
++                .parse::<i32>()
++                .map_err(|_| Error::Unsupported)
++        })
++        .transpose()?;
++    if left.is_some_and(|n| n < 0) {
++        return Err(Error::Unsupported);
++    }
++    let mut uniform = None;
+     let mut align = None;
++    let mut mixed_alignment = false;
+     for paragraph in body.children().filter(|v| v.has_tag_name((a, "p"))) {
+         let alignment = child(paragraph, a, "pPr")
+             .ok()
+             .and_then(|v| v.attribute("algn"))
+             .unwrap_or("l");
+         if align.replace(alignment).is_some_and(|old| old != alignment) {
+-            return Ok(None);
++            mixed_alignment = true;
+         }
+         for run in paragraph.children().filter(|v| v.has_tag_name((a, "r"))) {
+-            let value = child(run, a, "rPr")
+-                .ok()
+-                .map(|v| flag(v, "b"))
+-                .transpose()?
+-                .unwrap_or(false);
+-            if bold.replace(value).is_some_and(|old| old != value) {
++            let props = child(run, a, "rPr").ok();
++            let bold = props.map(|v| flag(v, "b")).transpose()?.unwrap_or(false);
++            // §20.1.10.68. Preserve hundredths of a point and distinguish
++            // omitted sizes from explicit sizes across all runs.
++            let size = props
++                .and_then(|v| v.attribute("sz"))
++                .map(|v| {
++                    v.trim_matches([' ', '\t', '\n', '\r'])
++                        .parse::<i32>()
++                        .map_err(|_| Error::Broken)
++                })
++                .transpose()?;
++            if size.is_some_and(|n| !(100..=400000).contains(&n)) {
++                return Err(Error::Broken);
++            }
++            let style = (bold, size);
++            if uniform.replace(style).is_some_and(|old| old != style) {
+                 return Err(Error::Unsupported);
+             }
+         }
+@@ -42,13 +66,16 @@
+         .ok()
+         .and_then(|s| child(s, a, "fontRef").ok())
+         .and_then(|n| rgb(n, a));
+-    let bold = bold.unwrap_or(false);
+-    if color.is_none() && !bold {
++    let (bold, size) = uniform.unwrap_or((false, None));
++    if mixed_alignment || (color.is_none() && !bold) {
+         return Ok(None);
+     }
+-    Ok(Some(
+-        json!({"color":color,"bold":bold,"anchor":anchor,"align":align}),
+-    ))
++    let mut ink = json!({"color":color,"bold":bold,"anchor":anchor,"align":align});
++    if size.is_some() || left.is_some() {
++        ink["size"] = json!(size);
++        ink["left"] = json!(left);
++    }
++    Ok(Some(ink))
+ }
+ 
+ pub(super) fn simple_picture(n: N, p: &str, a: &str, r: &str) -> bool {
+--- a/src/ooxml/scene.rs
++++ b/src/ooxml/scene.rs
+@@ -237,19 +237,29 @@
+ const LABEL_BYTES: usize = 64 * 1024;
+ const SLIDE_TEXT_BYTES: usize = 256 * 1024;
+ 
+-fn label(shape: N, p: &str, a: &str, budget: &mut usize) -> Result<String> {
++fn label(
++    shape: N,
++    p: &str,
++    a: &str,
++    budget: &mut usize,
++) -> Result<(String, Option<serde_json::Value>)> {
+     let mut bodies = shape
+         .children()
+         .filter(|n| n.is_element() && n.tag_name().name() == "txBody");
+     let Some(body) = bodies.next() else {
+-        return Ok(String::new());
++        return Ok((String::new(), None));
+     };
+     if bodies.next().is_some() || !body.has_tag_name((p, "txBody")) {
+         return Err(Error::Broken);
+     }
+     let mut text = String::new();
++    let mut lines = 1;
+     let mut append = |s: &str| -> Result<()> {
+         if s.len() > LABEL_BYTES - text.len() {
++            return Err(Error::Limit);
++        }
++        lines += s.bytes().filter(|&b| b == b'\n').count();
++        if lines > 256 {
+             return Err(Error::Limit);
+         }
+         *budget = budget.checked_sub(s.len()).ok_or(Error::Limit)?;
+@@ -288,6 +298,9 @@
+         for x in n.attributes() {
+             match (tag, x.namespace(), x.name(), x.value()) {
+                 ("rPr", None, "b", "0" | "1" | "true" | "false")
++                // Numeric values are checked in ink, even for empty labels.
++                | ("rPr", None, "sz", _)
++                | ("bodyPr", None, "lIns", _)
+                 | ("pPr", None, "algn", "ctr" | "l" | "r")
+                 | ("bodyPr", None, "rtlCol", "0" | "false")
+                 | ("bodyPr", None, "anchor", "ctr" | "t" | "b")
+@@ -310,6 +323,8 @@
+                 paragraphs += 1;
+             }
+             ("p", "pPr") if n.prev_sibling_element().is_none() => {}
++            // §21.1.2.2.1. Break formatting is not part of the uniform style.
++            ("p", "br") if n.first_element_child().is_none() => append("\n")?,
+             ("p", "r") => {
+                 child(n, a, "t")?;
+             }
+@@ -327,7 +342,8 @@
+     if !text.is_empty() && shape.descendants().any(|n| n.has_tag_name((p, "ph"))) {
+         return Err(Error::Unsupported);
+     }
+-    Ok(text)
++    let ink = paint::ink(shape, body, p, a)?;
++    Ok((text, ink))
+ }
+ 
+ // A root coordinate mapping must be the identity before slide bounds can
+@@ -484,12 +500,8 @@
+                     if value.len() != 6 || !value.bytes().all(|x| x.is_ascii_hexdigit()) {
+                         return Err(Error::Broken);
+                     }
+-                    let text = label(n, p, a, &mut self.label_budget)?;
+-                    let ink = if text.is_empty() {
+-                        None
+-                    } else {
+-                        paint::ink(n, p, a)?
+-                    };
++                    let (text, ink) = label(n, p, a, &mut self.label_budget)?;
++                    let ink = if text.is_empty() { None } else { ink };
+                     self.items.push(SceneItem::Rect(Rectangle {
+                         matrix,
+                         points,
+@@ -1443,6 +1455,118 @@
+         })
+     }
+ 
++    fn refresh_label(class: Conformance, attrs: &str, runs: &str) -> Result<Rectangle> {
++        let body = format!(
++            "<style><a:fontRef idx='minor'><a:srgbClr val='1F3255'/></a:fontRef></style>\
++             <txBody><a:bodyPr {attrs}/><a:p>{runs}</a:p></txBody>"
++        );
++        match Document::open(labelled(class, &body))?
++            .ordered_scene(0)?
++            .pop()
++        {
++            Some(SceneItem::Rect(r)) => Ok(r),
++            _ => panic!("expected the final rectangle"),
++        }
++    }
++
++    #[test]
++    fn refresh_slides_line_breaks() {
++        for class in BOTH {
++            let run = "<a:r><a:t>港</a:t></a:r>";
++            let text = format!("{run}<a:br/><a:br/>{run}</a:p><a:p>{run}<a:br/>");
++            let r = refresh_label(class, "", &text).unwrap();
++            assert_eq!(r.text, "港\n\n港\n港\n");
++            let lines = |n| format!("{run}{}", "<a:br/>".repeat(n));
++            assert_eq!(
++                refresh_label(class, "", &lines(255)).unwrap().text.len(),
++                3 + 255
++            );
++            assert!(matches!(
++                refresh_label(class, "", &lines(256)),
++                Err(Error::Limit)
++            ));
++        }
++    }
++
++    #[test]
++    fn refresh_slides_uniform_font_size() {
++        for class in BOTH {
++            for size in [100, 1200, 1800, 400000] {
++                let run = format!("<a:r><a:rPr sz='{size}'/><a:t>港</a:t></a:r>");
++                let r = refresh_label(class, "", &run.repeat(2)).unwrap();
++                assert_eq!(r.text, "港港");
++                let ink = r.ink.unwrap();
++                assert_eq!(ink["size"], size);
++                assert_eq!(ink.get("left"), Some(&serde_json::Value::Null));
++            }
++        }
++    }
++
++    #[test]
++    fn refresh_slides_left_inset() {
++        for class in BOTH {
++            for left in [0, 91440, i32::MAX] {
++                let attrs = format!("lIns='{left}'");
++                let r = refresh_label(class, &attrs, "<a:r><a:t>港</a:t></a:r>").unwrap();
++                let ink = r.ink.unwrap();
++                assert_eq!(ink["left"], left);
++                assert_eq!(ink.get("size"), Some(&serde_json::Value::Null));
++            }
++        }
++    }
++
++    #[test]
++    fn refresh_slides_combined() {
++        for class in BOTH {
++            let run = "<a:r><a:rPr b='1' sz='1200'/><a:t>港</a:t></a:r>";
++            let runs = format!("<a:pPr algn='ctr'/>{run}<a:br/>{run}");
++            let r = refresh_label(class, "anchor='b' lIns='0'", &runs).unwrap();
++            assert_eq!(r.text, "港\n港");
++            assert_eq!(
++                r.ink.unwrap(),
++                serde_json::json!({"bold":true,"align":"ctr","anchor":"b","color":"1F3255",
++                    "size":1200,"left":0})
++            );
++        }
++    }
++
++    #[test]
++    fn refresh_slides_reject_unsafe_or_mixed() {
++        for class in BOTH {
++            let run = "<a:r><a:rPr sz='1200'/><a:t>港</a:t></a:r>";
++            for left in ["-1", "2147483648", "1.5", "abc", "&#160;10"] {
++                assert!(refresh_label(class, &format!("lIns='{left}'"), run).is_err());
++            }
++            for size in [
++                "0",
++                "99",
++                "400001",
++                "1800.5",
++                "NaN",
++                "4294968496",
++                "1200&#160;",
++            ] {
++                assert!(refresh_label(class, "", &run.replace("1200", size)).is_err());
++            }
++            for extra in [
++                "<a:r><a:t>SECRET</a:t></a:r>",
++                "<a:r><a:rPr sz='1800'/><a:t>SECRET</a:t></a:r>",
++                "</a:p><a:p><a:pPr algn='r'/><a:r><a:rPr sz='99'/><a:t>SECRET</a:t></a:r>",
++                "<a:r><a:rPr sz='1200'><a:noFill/></a:rPr><a:t>SECRET</a:t></a:r>",
++                "<a:r><a:rPr sz='1200'/><a:br/><a:t>SECRET</a:t></a:r>",
++                "<a:br hidden='1'/>",
++                "<a:br><a:rPr b='1'/></a:br>",
++                "<a:br><a:t>SECRET</a:t></a:br>",
++                "<br/>",
++            ] {
++                assert!(
++                    refresh_label(class, "", &format!("{run}{extra}")).is_err(),
++                    "{extra}"
++                );
++            }
++        }
++    }
++
+     #[test]
+     fn office_slide_bold_visibility_and_color() {
+         for class in BOTH {
+--- a/src/ooxml/values/paint.rs
++++ b/src/ooxml/values/paint.rs
+@@ -8,6 +8,7 @@
+     color: Option<u32>,
+     points: Option<u16>, // tenths of a point
+     bold: bool,
++    italic: bool,
+ }
+ 
+ #[derive(Default, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+@@ -24,6 +25,7 @@
+     direction: Option<&'static str>,
+     horizontal: Option<&'static str>,
+     vertical: Option<&'static str>,
++    wrap: Option<bool>,
+ }
+ 
+ fn rgb(n: Node<'_, '_>, tag: &str) -> Result<Option<u32>> {
+@@ -97,6 +99,10 @@
+             Ok(Font {
+                 color: rgb(n, "color")?,
+                 points: points.map(|p| (10. * p).round().clamp(60., 720.) as u16),
++                italic: one(n, "i")?
++                    .map(|i| flag(i.attribute("val"), true))
++                    .transpose()?
++                    .unwrap_or(false),
+                 bold: one(n, "b")?
+                     .map(|b| flag(b.attribute("val"), true))
+                     .transpose()?
+@@ -190,7 +196,14 @@
+             ..parent.unwrap_or_default()
+         };
+         let align = one(xf, "alignment")?;
++        // Keep omission distinct from an explicit disable. A disabled group
++        // inherits the parent as a whole, even with a local alignment element.
++        let wrap = align
++            .and_then(|a| a.attribute("wrapText"))
++            .map(|raw| flag(Some(raw), false))
++            .transpose()?;
+         if flag(xf.attribute("applyAlignment"), align.is_some())? {
++            cell.wrap = wrap;
+             cell.direction = match align.and_then(|a| a.attribute("readingOrder")) {
+                 None => None,
+                 Some("0") => Some("auto"),
+@@ -292,7 +305,14 @@
+     }
+ 
+     pub(super) fn layout(self, cells: &[VisibleCell]) -> Option<Value> {
+-        if !self.custom && self.cells.is_empty() {
++        // A plain sheet normally needs no layout. Booleans still need the
++        // General alignment rule (§18.18.40) even on an unstyled sheet.
++        if !self.custom
++            && self.cells.is_empty()
++            && !cells
++                .iter()
++                .any(|c| matches!(c.value.as_ref().map(|v| &v.saved), Some(Saved::Boolean(_))))
++        {
+             return None;
+         }
+         let mut palette = BTreeMap::new();
+@@ -303,13 +323,14 @@
+             if paint.horizontal.is_none() {
+                 paint.horizontal = Some(match cell.value.as_ref().map(|v| &v.saved) {
+                     Some(Saved::Number(_)) => "right",
+-                    Some(Saved::Error(_)) => "center",
++                    Some(Saved::Boolean(_) | Saved::Error(_)) => "center",
+                     _ => "left",
+                 });
+             }
+             let id=palette.entry(paint).or_insert_with(||{
+                 let id=styles.len();
+                 styles.push(json!({"fg":paint.font.color,"bg":paint.fill,"bold":paint.font.bold,
++                    "italic":paint.font.italic,"wrap":paint.wrap,
+                     "size":paint.font.points,"edges":paint.border.edges,"logical":paint.border.logical,"dir":paint.direction,"align":paint.horizontal,"valign":paint.vertical.unwrap_or("bottom")}));
+                 id
+             });
+--- a/src/ooxml/values.rs
++++ b/src/ooxml/values.rs
+@@ -16,6 +16,7 @@
+     Blank,
+     Uncalculated,
+     Number(f64),
++    Boolean(bool),
+     Inline(Rc<str>),
+     FormulaString(Rc<str>),
+     Shared(usize),
+@@ -443,6 +444,15 @@
+         ("str", Some(v), None) if formula.is_some() => {
+             let value = Rc::<str>::from(v);
+             (Saved::FormulaString(value.clone()), value)
++        }
++        // §18.18.11 and §18.3.1.96. Only accept the 0/1 cached forms.
++        // showZeros controls numeric zero, not the Boolean FALSE.
++        ("b", Some(v @ ("0" | "1")), None) => {
++            let b = v == "1";
++            (
++                Saved::Boolean(b),
++                Rc::from(if b { "TRUE" } else { "FALSE" }),
++            )
+         }
+         ("e", Some(v), None) if !v.is_empty() => {
+             // §18.17.3, Table 38. A malformed error must not turn into arbitrary text.
+@@ -1066,6 +1076,117 @@
+         }
+     }
+ 
++    fn refresh_book(class: Conformance, styles: &str, cells: &str) -> Document {
++        let ns = Format::Excel.namespace(class);
++        edited(class, false, "", None, "", |path, xml| {
++            match path {
++            "xl/s.xml" => format!("<styleSheet xmlns='{ns}'>{styles}</styleSheet>"),
++            "xl/worksheets/sheet2.xml" => format!(
++                "<worksheet xmlns='{ns}'><sheetViews><sheetView workbookViewId='0' showZeros='0'/></sheetViews>
++                 <sheetData><row r='1'>{cells}</row></sheetData></worksheet>"
++            ),
++            _ => xml,
++        }
++        })
++    }
++
++    #[test]
++    fn refresh_excel_boolean_only_and_cached() {
++        for class in BOTH {
++            let mut doc = refresh_book(
++                class,
++                "<cellXfs><xf/></cellXfs>",
++                "<c r='A1' t='b'><v>0</v></c><c r='B1' t='b'><f>SECRET()</f><v>1</v></c>",
++            );
++            let (cells, layout) = preview_grid(&mut doc, 0, "A1:B1").unwrap();
++            assert_eq!(cells.len(), 2);
++            let layout = layout.unwrap();
++            for (i, expected) in ["FALSE", "TRUE"].iter().enumerate() {
++                let v = cells[i].value.as_ref().unwrap();
++                assert_eq!(v.display.as_ref(), *expected);
++                assert_eq!(v.saved, Saved::Boolean(i == 1));
++                let id = layout["refs"][i].as_u64().unwrap() as usize;
++                assert_eq!(layout["styles"][id]["align"], "center");
++            }
++            assert!(!layout.to_string().contains("SECRET"));
++        }
++    }
++
++    #[test]
++    fn refresh_excel_boolean_explicit_alignment_and_zero() {
++        for class in BOTH {
++            let mut doc = refresh_book(
++                class,
++                "<cellXfs><xf/><xf applyAlignment='1'><alignment horizontal='left'/></xf></cellXfs>",
++                "<c r='A1' s='1' t='b'><f>SECRET()</f><v>0</v></c><c r='B1'><v>0</v></c>",
++            );
++            let (cells, layout) = preview_grid(&mut doc, 0, "A1:B1").unwrap();
++            assert_eq!(cells[0].value.as_ref().unwrap().display.as_ref(), "FALSE");
++            assert_eq!(cells[1].value.as_ref().unwrap().display.as_ref(), "");
++            assert_eq!(layout.unwrap()["styles"][0]["align"], "left");
++        }
++    }
++
++    #[test]
++    fn refresh_excel_reject_malformed_boolean() {
++        for class in BOTH {
++            for content in [
++                "<v>2</v>",
++                "<v>01</v>",
++                "<v>0.0</v>",
++                "<v>SECRET</v>",
++                "<v/>",
++                "<f>A1</f>",
++                "<v>1</v><v>0</v>",
++                "<v>1</v><is><t>1</t></is>",
++            ] {
++                let extra = format!("<c r='F5' t='b'>{content}</c>");
++                assert!(
++                    preview_grid(&mut sample(class, false, &extra), 0, "F5").is_err(),
++                    "{content}"
++                );
++            }
++        }
++    }
++
++    #[test]
++    fn refresh_excel_italic_wrap_inheritance_and_reset() {
++        for class in BOTH {
++            let mut doc = refresh_book(
++                class,
++                "<fonts><font/><font><i/></font><font><i val='false'/></font></fonts>
++                 <cellStyleXfs><xf fontId='1'><alignment wrapText='true'/></xf></cellStyleXfs>
++                 <cellXfs><xf/>
++                    <xf xfId='0' fontId='2' applyFont='0' applyAlignment='0'><alignment wrapText='0'/></xf>
++                    <xf xfId='0' fontId='2' applyFont='1' applyAlignment='1'><alignment wrapText='0'/></xf>
++                 </cellXfs>",
++                "<c r='A1' s='1'><v>1</v></c><c r='B1' s='2'><v>1</v></c><c r='C1'><v>1</v></c>",
++            );
++            let (_, layout) = preview_grid(&mut doc, 0, "A1:C1").unwrap();
++            let layout = layout.unwrap();
++            for (i, wrap) in [Some(true), Some(false), None].into_iter().enumerate() {
++                let id = layout["refs"][i].as_u64().unwrap() as usize;
++                let style = &layout["styles"][id];
++                assert_eq!(style["italic"], i == 0);
++                assert_eq!(style.get("wrap"), Some(&serde_json::json!(wrap)));
++            }
++        }
++    }
++
++    #[test]
++    fn refresh_excel_reject_invalid_style_flags() {
++        for class in BOTH {
++            for styles in [
++                "<fonts><font><i val='yes'/></font></fonts><cellXfs><xf/></cellXfs>",
++                "<cellXfs><xf><alignment wrapText='9'/></xf></cellXfs>",
++                "<cellXfs><xf applyAlignment='0'><alignment wrapText='9'/></xf></cellXfs>",
++            ] {
++                let mut doc = refresh_book(class, styles, "<c r='A1'><v>3</v></c>");
++                assert!(preview_grid(&mut doc, 0, "A1").is_err(), "{styles}");
++            }
++        }
++    }
++
+     #[test]
+     fn office_excel_formula_strings_are_literal_cached_values() {
+         for class in BOTH {
+@@ -1142,7 +1263,7 @@
+             assert_eq!(layout["refs"], json!([0, 1]));
+             assert_eq!(
+                 layout["styles"][0],
+-                json!({"fg":0x123456,"bg":0xabcdef,"size":140,"bold":true,"edges":[null,0x876543,null,0x654321],"logical":class==Conformance::Strict,"dir":null,"align":"right","valign":"middle"})
++                json!({"fg":0x123456,"bg":0xabcdef,"size":140,"bold":true,"italic":false,"wrap":null,"edges":[null,0x876543,null,0x654321],"logical":class==Conformance::Strict,"dir":null,"align":"right","valign":"middle"})
+             );
+             assert_eq!(layout["styles"][1]["align"], "left");
+             assert!(!layout.to_string().contains("SECRET"));
+@@ -1214,7 +1335,7 @@
+                 assert_eq!(&*all["H5"].display, "#DIV/0!");
+                 assert_eq!(&*all["I5"].display, "17");
+             }
+-            for (ty, raw) in [("b", "1"), ("d", "2025-01-01"), ("e", "0")] {
++            for (ty, raw) in [("b", "2"), ("d", "2025-01-01"), ("e", "0")] {
+                 let extra = format!("<c r='F5' t='{ty}'><f>A1</f><v>{raw}</v></c>");
+                 assert_eq!(
+                     values(&mut sample(class, false, &extra), 0),
+@@ -1354,6 +1475,7 @@
+                     Saved::FormulaString(s) => ("formula-string", json!(&**s)),
+                     Saved::Blank => ("blank", json!(null)),
+                     Saved::Error(s) => ("error", json!(&**s)),
++                    Saved::Boolean(b) => ("boolean", json!(b)),
+                     Saved::Number(n) => ("number", json!(n)),
+                     Saved::Uncalculated => ("uncalculated", json!(null)),
+                 };
+--- a/src/ooxml/word/paint.rs
++++ b/src/ooxml/word/paint.rs
+@@ -1,12 +1,76 @@
+ //! Bounded visual hints, applied only to text already accepted by Visibility.
+ //! Theme-dependent properties use their stored fallback and remain partial.
+-use super::super::{Attr, Error, Result};
++use super::super::{Attr, Conformance, Error, Format, Result};
+ 
+ fn get<'a>(attrs: &[Attr<'a>], ns: &str, key: &str) -> Option<&'a str> {
+     attrs
+         .iter()
+         .find(|a| a.name.uri == ns && a.name.local == key)
+         .map(|a| a.value)
++}
++
++/// Direct body pPr only (§17.3.1.12, .13, .33). Values stay in document units.
++/// The bounds are preview limits, not limits imposed by the schema.
++#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
++pub(in crate::ooxml) struct Paragraph {
++    pub(in crate::ooxml) align: Option<&'static str>,
++    pub(in crate::ooxml) before: Option<u16>,
++    pub(in crate::ooxml) after: Option<u16>,
++    pub(in crate::ooxml) line: Option<u16>,
++    pub(in crate::ooxml) first: Option<u16>,
++}
++
++fn bounded(raw: &str, low: u16, high: u16) -> Result<u16> {
++    if raw.is_empty() || !raw.bytes().all(|b| b.is_ascii_digit()) {
++        return Err(Error::Unsupported);
++    }
++    raw.parse()
++        .ok()
++        .filter(|x| (low..=high).contains(x))
++        .ok_or(Error::Limit)
++}
++
++impl Paragraph {
++    pub(super) fn read(&mut self, class: Conformance, local: &str, attrs: &[Attr]) -> Result<()> {
++        let ns = Format::Word.namespace(class);
++        if attrs.is_empty() || attrs.iter().any(|a| a.name.uri != ns) {
++            return Err(Error::Unsupported);
++        }
++        match local {
++            "jc" if self.align.is_none() && attrs.len() == 1 => {
++                self.align = Some(match get(attrs, ns, "val") {
++                    Some("start") => "start",
++                    Some("end") => "end",
++                    Some("center") => "center",
++                    Some("both") => "justify",
++                    Some("left") if class == Conformance::Transitional => "left",
++                    Some("right") if class == Conformance::Transitional => "right",
++                    _ => return Err(Error::Unsupported),
++                });
++            }
++            "ind" if self.first.is_none() && attrs.len() == 1 => {
++                self.first = Some(bounded(
++                    get(attrs, ns, "firstLine").ok_or(Error::Unsupported)?,
++                    0,
++                    1440,
++                )?);
++            }
++            "spacing" if self.before.is_none() && self.after.is_none() && self.line.is_none() => {
++                // Only automatic line spacing uses 240ths of a line.
++                for a in attrs {
++                    match a.name.local {
++                        "before" => self.before = Some(bounded(a.value, 0, 1440)?),
++                        "after" => self.after = Some(bounded(a.value, 0, 1440)?),
++                        "line" => self.line = Some(bounded(a.value, 240, 720)?),
++                        "lineRule" if a.value == "auto" && get(attrs, ns, "line").is_some() => {}
++                        _ => return Err(Error::Unsupported),
++                    }
++                }
++            }
++            _ => return Err(Error::Unsupported),
++        }
++        Ok(())
++    }
+ }
+ 
+ fn rgb(value: &str) -> Result<u32> {
+--- a/src/ooxml/word/stories.rs
++++ b/src/ooxml/word/stories.rs
+@@ -65,6 +65,20 @@
+     pub(super) fn page(&mut self, at: usize) -> Result<()> {
+         self.advance()?;
+         self.current.breaks.push(at);
++        Ok(())
++    }
++    /// §17.3.1.23. Do not insert a blank page at the beginning of a section.
++    pub(super) fn before_paragraph(&mut self, at: usize) -> Result<()> {
++        let start = self
++            .current
++            .breaks
++            .last()
++            .copied()
++            .or_else(|| self.sections.last().map(|s| s.1))
++            .unwrap_or(0);
++        if at > start {
++            self.page(at)?;
++        }
+         Ok(())
+     }
+     pub(super) fn section(&mut self, at: usize) -> Result<()> {
+--- a/src/ooxml/word.rs
++++ b/src/ooxml/word.rs
+@@ -126,6 +126,7 @@
+ #[derive(Debug, Default, PartialEq, Eq)]
+ pub(super) struct ParagraphStyle {
+     pub(super) outline: Option<u8>,
++    pub(super) paragraph: Option<paint::Paragraph>,
+     // Only the first paragraph of the table carries table-level hints.
+     pub(super) table: Option<paint::TablePaint>,
+     pub(super) colors: Vec<(usize, usize, paint::Paint)>,
+@@ -388,6 +389,7 @@
+     let mut plan = stories::Plan::default();
+     let mut pictures = Vec::new();
+     let mut split = false;
++    let mut seen_break_before = false;
+     let mut end_section = false;
+     let mut omissions = Omissions::default();
+     let mut picture = Picture::default();
+@@ -593,6 +595,11 @@
+                             visibility.start(InlineTag::Run, ns, "br", &[])?,
+                             InlineTag::Break
+                         ) {
++                            // Applying the same indent or spacing to both halves would
++                            // treat the continuation as a second full paragraph.
++                            if style.paragraph.is_some() {
++                                return Err(Error::Unsupported);
++                            }
+                             style.outline = visibility.outline()?;
+                             blocks.push(self::Block::Paragraph(std::mem::take(&mut text)));
+                             styles.push(std::mem::take(&mut style));
+@@ -600,6 +607,31 @@
+                             split = true;
+                         }
+                         Part(InlineTag::Leaf)
++                    }
++                    (Some(Part(InlineTag::PPr)), "pageBreakBefore")
++                        if root.is_none() && !table.active && body_ppr =>
++                    {
++                        if seen_break_before
++                            || attrs
++                                .iter()
++                                .any(|a| a.name.uri != ns || a.name.local != "val")
++                        {
++                            return Err(Error::Broken);
++                        }
++                        seen_break_before = true;
++                        if stories::flag(class, val())? {
++                            plan.before_paragraph(blocks.len())?;
++                        }
++                        Leaf
++                    }
++                    (Some(Part(InlineTag::PPr)), "jc" | "spacing" | "ind")
++                        if root.is_none() && !table.active && body_ppr =>
++                    {
++                        style
++                            .paragraph
++                            .get_or_insert_with(Default::default)
++                            .read(class, name.local, &attrs)?;
++                        Leaf
+                     }
+                     (Some(Part(InlineTag::PPr)), "jc" | "spacing" | "ind") if root.is_some() => {
+                         omissions.note(blocks.len() + 1, "format")?;
+@@ -903,6 +935,7 @@
+                     "p" => {
+                         blocks.push(self::Block::Paragraph(std::mem::take(&mut text)));
+                         split = false;
++                        seen_break_before = false;
+                         if end_section {
+                             plan.section(blocks.len())?;
+                             end_section = false;
+@@ -982,6 +1015,179 @@
+ 
+     fn read(class: Conformance, body: &str) -> Result<Vec<Block>> {
+         flow(&mut document(class, body)?)
++    }
++
++    fn refresh_body(props: &str) -> String {
++        format!("<p><pPr>{props}</pPr><r><rPr><vanish/></rPr><t>SECRET</t></r><r><t>一</t></r></p><p><r><t>二</t></r></p>")
++    }
++
++    #[test]
++    fn refresh_word_body_paragraph_properties_preserve_visible_content() {
++        for c in [Strict, Transitional] {
++            let expected = vec![Block::Paragraph("一".into()), Block::Paragraph("二".into())];
++            for p in [
++                "",
++                "<jc w:val='center'/>",
++                "<jc w:val='start'/>",
++                "<jc w:val='both'/>",
++                "<spacing w:before='240' w:after='0'/>",
++                "<spacing w:line='276'/>",
++                "<ind w:firstLine='360'/>",
++                "<spacing w:before='0' w:after='1440' w:line='240'/><ind w:firstLine='0'/>",
++                "<spacing w:before='1440' w:line='720' w:lineRule='auto'/><ind w:firstLine='1440'/><jc w:val='end'/>",
++            ] {
++                assert_eq!(read(c, &refresh_body(p)).unwrap(), expected);
++            }
++            for value in ["left", "right"] {
++                let doc = refresh_body(&format!("<jc w:val='{value}'/>"));
++                assert_eq!(read(c, &doc).is_ok(), c == Transitional);
++            }
++        }
++    }
++
++    #[test]
++    fn refresh_word_invalid_or_out_of_scope_layout() {
++        for c in [Strict, Transitional] {
++            for invalid in [
++                "<jc/>",
++                "<jc val='end'/>",
++                "<jc w:val='center' w:unknown='x'/>",
++                "<jc w:val='center'/><jc w:val='end'/>",
++                "<jc w:val='distribute'/>",
++                "<spacing w:before='-1'/>",
++                "<spacing w:after='1441'/>",
++                "<spacing w:before='12pt'/>",
++                "<spacing w:before='1' w:beforeLines='3'/>",
++                "<spacing w:afterAutospacing='1'/>",
++                "<spacing w:after='1'/><spacing w:before='1'/>",
++                "<spacing w:line='276' w:lineRule='exact'/>",
++                "<spacing w:line='276' w:lineRule='atLeast'/>",
++                "<spacing w:line='239'/>",
++                "<spacing w:line='721'/>",
++                "<ind w:firstLine='1441'/>",
++                "<ind w:firstLine='999999999999999999999'/>",
++                "<ind w:firstLine='10' w:hanging='1'/>",
++                "<ind w:firstLine='10'/><ind w:firstLine='10'/>",
++                "<pageBreakBefore/><pageBreakBefore/>",
++                "<pageBreakBefore val='1'/>",
++                "<pageBreakBefore w:val='yes'/>",
++                "<jc w:val='start'><vanish/></jc>",
++            ] {
++                assert!(read(c, &refresh_body(invalid)).is_err(), "{invalid}");
++            }
++            for p in [
++                "<pageBreakBefore/>",
++                "<jc w:val='center'/>",
++                "<spacing w:before='20'/>",
++                "<ind w:firstLine='12'/>",
++            ] {
++                let cell = refresh_body(p);
++                assert!(read(
++                    c,
++                    &format!("<tbl><tblGrid><gridCol/></tblGrid><tr><tc>{cell}</tc></tr></tbl>")
++                )
++                .is_err());
++            }
++            let split = refresh_body("<jc w:val='center'/>")
++                .replace("一</t>", "一</t><br w:type='page'/><t>B</t>");
++            assert!(read(c, &split).is_err());
++        }
++    }
++
++    #[test]
++    fn refresh_word_break_before_boundaries() {
++        let a = "<p><r><t>A</t></r></p>";
++        let b = "<p><pPr><pageBreakBefore/></pPr><r><t>B</t></r></p>";
++        for c in [Strict, Transitional] {
++            let starts = |xml: &str| -> Result<Vec<usize>> {
++                Ok(page_flow(&mut document(c, xml)?)?
++                    .pages
++                    .iter()
++                    .map(|p| p.0)
++                    .collect())
++            };
++            assert!(starts(b).unwrap().is_empty());
++            assert_eq!(starts(&format!("{a}{b}")).unwrap(), [0, 1]);
++            let section = "<p><pPr><sectPr/></pPr><r><t>A</t></r></p>";
++            assert_eq!(starts(&format!("{section}{b}")).unwrap(), [0, 1]);
++            let split = b.replace("B</t>", "B</t><br w:type='page'/><t>C</t>");
++            assert_eq!(starts(&format!("{a}{split}")).unwrap(), [0, 1, 2]);
++            for (flag, enabled) in [
++                ("false", false),
++                ("0", false),
++                ("true", true),
++                ("1", true),
++                ("off", false),
++                ("on", true),
++            ] {
++                let xml = b.replace(
++                    "pageBreakBefore",
++                    &format!("pageBreakBefore w:val='{flag}'"),
++                );
++                let result = starts(&format!("{a}{xml}"));
++                if c == Strict && matches!(flag, "on" | "off") {
++                    assert!(result.is_err());
++                } else if enabled {
++                    assert_eq!(result.unwrap(), [0, 1]);
++                } else {
++                    assert!(result.unwrap().is_empty());
++                }
++            }
++            assert_eq!(
++                starts(&b.repeat(128)).unwrap(),
++                (0..128).collect::<Vec<_>>()
++            );
++            assert_eq!(starts(&b.repeat(129)), Err(Error::Limit));
++        }
++    }
++
++    #[test]
++    fn refresh_word_break_before_selects_first_even_and_default_headers() {
++        for c in [Strict, Transitional] {
++            let ns = Format::Word.namespace(c);
++            let rel = c.relationships();
++            let mut zip = ZipWriter::new(Cursor::new(Vec::new()));
++            let mut add = |name: &str, xml: String| {
++                zip.start_file(name, FileOptions::default()).unwrap();
++                zip.write_all(xml.as_bytes()).unwrap();
++            };
++            let mut types=format!("<Types xmlns='http://schemas.openxmlformats.org/package/2006/content-types'><Default Extension='rels' ContentType='application/vnd.openxmlformats-package.relationships+xml'/><Override PartName='/main.xml' ContentType='{}'/><Override PartName='/settings.xml' ContentType='application/vnd.openxmlformats-officedocument.wordprocessingml.settings+xml'/>",Format::Word.mime());
++            let mut links=format!("<Relationships xmlns='{}'><Relationship Id='s' Type='{rel}/settings' Target='settings.xml'/>",crate::opc::REL);
++            let mut refs = String::new();
++            for kind in ["first", "even", "default"] {
++                types.push_str(&format!(
++                    "<Override PartName='/{kind}.xml' ContentType='{HEADER}'/>"
++                ));
++                links.push_str(&format!(
++                    "<Relationship Id='{kind}' Type='{rel}/header' Target='{kind}.xml'/>"
++                ));
++                refs.push_str(&format!("<headerReference w:type='{kind}' r:id='{kind}'/>"));
++                add(
++                    &format!("{kind}.xml"),
++                    format!("<hdr xmlns='{ns}'><p><r><t>{kind}</t></r></p></hdr>"),
++                );
++            }
++            add("[Content_Types].xml", format!("{types}</Types>"));
++            add("_rels/.rels",format!("<Relationships xmlns='{}'><Relationship Id='r' Type='{rel}/officeDocument' Target='main.xml'/></Relationships>",crate::opc::REL));
++            add("_rels/main.xml.rels", format!("{links}</Relationships>"));
++            add(
++                "settings.xml",
++                format!("<settings xmlns='{ns}'><evenAndOddHeaders/></settings>"),
++            );
++            let paragraphs = "<p><pPr><pageBreakBefore/></pPr><r><t>B</t></r></p>".repeat(3);
++            add("main.xml",format!("<document xmlns='{ns}' xmlns:w='{ns}' xmlns:r='{rel}'><body>{paragraphs}<sectPr>{refs}<titlePg/></sectPr></body></document>"));
++            let mut doc = Document::open(zip.finish().unwrap().into_inner()).unwrap();
++            let layout = page_flow(&mut doc).unwrap();
++            assert_eq!(layout.pages.len(), 3);
++            for (i, expected) in ["first", "even", "default"].iter().enumerate() {
++                let (at, ids) = layout.pages[i];
++                assert_eq!(at, i);
++                assert_eq!(
++                    layout.stories[ids[0].unwrap()].1 .0,
++                    [Block::Paragraph((*expected).into())]
++                );
++            }
++        }
+     }
+ 
+     #[test]
+@@ -1328,6 +1534,7 @@
+                     vec![(1, "field")],
+                     vec![ParagraphStyle {
+                         pictures: vec![],
++                        paragraph: None,
+                         table: None,
+                         colors: vec![],
+                         outline: None,
+@@ -1362,6 +1569,7 @@
+                 [
+                     ParagraphStyle {
+                         pictures: vec![],
++                        paragraph: None,
+                         table: None,
+                         colors: vec![],
+                         outline: Some(2),
+@@ -1369,6 +1577,7 @@
+                     },
+                     ParagraphStyle {
+                         pictures: vec![],
++                        paragraph: None,
+                         table: None,
+                         colors: vec![],
+                         outline: Some(8),
+@@ -1377,6 +1586,7 @@
+                     ParagraphStyle::default(),
+                     ParagraphStyle {
+                         pictures: vec![],
++                        paragraph: None,
+                         table: None,
+                         colors: vec![],
+                         outline: None,
+--- a/tests/ooxml/candidate.py
++++ b/tests/ooxml/candidate.py
+@@ -111,6 +111,16 @@
+     assert timing.evaluate(gate["groups"])==gate["summary"]
+     assert len(gate["cases"])==22 and all(r["passed"] for r in gate["cases"])
+     assert sum(v["matched"] for v in gate["visibility"].values())==486
++    # Validate the real build at both widths, including the three frozen
++    # office-file regressions and the Strict / Transitional formatting pairs.
++    for name, report, count in (("office", "office-fix/after", 26), ("refresh", "iso-refresh/green", 62)):
++        subprocess.run([sys.executable, str(HERE / (name + ".py"))], cwd=ROOT, check=True, timeout=420)
++        result = load(RELEASE.parent / report / "result.json")
++        assert result["assets"] == assets["common"]
++        if name == "office":
++            assert [(r["width"], len(r["results"])) for r in result["runs"]] == [(390, count), (1100, count)]
++        else:
++            assert {k: len(v) for k, v in result["runs"].items()} == {"390": count, "1100": count}
+     for name in ("prepub","meaning","isolation","interaction","delivery","blockers"):
+         args = [sys.executable,str(HERE/(name+".py"))]
+         if name=="blockers":
+--- a/web/ooxml/app.js
++++ b/web/ooxml/app.js
+@@ -187,6 +187,23 @@
+   segment(text.length, 0);
+ }
+ 
++// A direct, horizontal paragraph format outside tables. Adjacent margins
++// collapse to their maximum in the document flow. No CSS arrives from XML.
++function paragraphFormat(node, format) {
++  fields(format, "align", "before", "after", "line", "first");
++  const {align, before, after, line, first} = format;
++  requireValid([null,"left","right","start","end","center","justify"].includes(align));
++  for (const n of [before,after,first]) {
++    requireValid(n === null || (Number.isInteger(n) && n >= 0 && n <= 1440));
++  }
++  requireValid(line === null || (Number.isInteger(line) && line >= 240 && line <= 720));
++  if (align !== null) node.style.textAlign = align;
++  if (before !== null) node.style.marginTop = before / 20 + "pt";
++  if (after !== null) node.style.marginBottom = after / 20 + "pt";
++  if (first !== null) node.style.textIndent = first / 20 + "pt";
++  if (line !== null) node.style.lineHeight = String(line / 240);
++}
++
+ function wordBlocks(blocks, root, budget) {
+   const extras = item => [
+     ...(Object.hasOwn(item, "marks") ? ["marks"] : []),
+@@ -198,7 +215,8 @@
+   for (const block of blocks) {
+     if (Object.hasOwn(block, "text")) {
+       const outlined = Object.hasOwn(block, "outline");
+-      fields(block, "text", ...(outlined ? ["outline"] : []), ...extras(block));
++      const formatted = Object.hasOwn(block, "paragraph");
++      fields(block, "text", ...(outlined ? ["outline"] : []), ...(formatted ? ["paragraph"] : []), ...extras(block));
+       const paragraph = element("p");
+       if (outlined) {
+         requireValid(Number.isInteger(block.outline) && block.outline >= 0 && block.outline <= 8);
+@@ -206,6 +224,7 @@
+         paragraph.setAttribute("role", "heading");
+         paragraph.setAttribute("aria-level", String(block.outline + 1));
+       }
++      if (formatted) paragraphFormat(paragraph, block.paragraph);
+       wordText(paragraph, block, budget);
+       root.append(paragraph);
+       continue;
+@@ -368,7 +387,8 @@
+     list(layout.widths, right-left, right-left).forEach(n => bounded(n, 8, 1024));
+     list(layout.heights, bottom-top, bottom-top).forEach(n => bounded(n, 4, 550));
+     for (const s of list(layout.styles, cells.length)) {
+-      fields(s, "fg", "bg", "size", "bold", "edges", "align", "valign", "logical", "dir");
++      fields(s, "fg", "bg", "size", "bold", "edges", "align", "valign", "logical", "dir", "italic", "wrap");
++      requireValid(typeof s.italic === "boolean" && (s.wrap === null || typeof s.wrap === "boolean"));
+       requireValid(typeof s.logical === "boolean" && [null,"ltr","rtl","auto"].includes(s.dir));
+       requireValid(typeof s.bold === "boolean" && ["left","center","right"].includes(s.align) &&
+         ["top","middle","bottom"].includes(s.valign));
+@@ -388,6 +408,17 @@
+     if (s.fg !== null) css.color = color(s.fg);
+     if (s.size !== null) css.fontSize = (s.size / 10) + "pt";
+     css.fontWeight = s.bold ? "700" : "400";
++    if (s.italic) css.fontStyle = "italic";
++    if (s.wrap === true) css.whiteSpace = "break-spaces";
++    if (s.wrap === false) {
++      // Retain explicit line breaks. Keep long values readable without painting
++      // them over a neighbouring cell, including in fixed-width merged ranges.
++      const value = element("div");
++      value.style.whiteSpace = "pre";
++      value.style.overflowX = "auto";
++      value.append(...cell.childNodes);
++      cell.append(value);
++    }
+     css.textAlign = s.align;
+     css.verticalAlign = s.valign;
+     if (s.dir) cell.dir = s.dir;
+@@ -480,6 +511,13 @@
+     requireValid(typeof color === "string" && /^[0-9a-f]{6}$/i.test(color));
+     return "#" + color;
+   };
++  let measure;
++  function fitsLabel(lines, size, available, bold) {
++    measure ??= element("canvas").getContext("2d");
++    if (!measure) return false;
++    measure.font = (bold ? "700 " : "400 ") + '100px system-ui, "Noto Sans CJK JP", sans-serif';
++    return lines.every(line => measure.measureText(line).width * size <= available * 100 + .01);
++  }
+   function caption(g, kind, value, x, y, size, anchor="middle", color="#192f40", bold=false) {
+     const node = svg("text", {class:kind, x, y, fill:color, "text-anchor":anchor,
+       "font-size":size, "font-weight":bold ? "700" : "400", "dominant-baseline":"central"});
+@@ -553,29 +591,34 @@
+         root.append(element("p", "図形 " + shapes + "　" + item.text));
+         continue;
+       }
+-      fields(item.ink,"align","anchor","color","bold");
+-      const {align,anchor,color,bold} = item.ink;
++      const explicit = Object.hasOwn(item.ink,"size");
++      fields(item.ink,"align","anchor","color","bold",...(explicit ? ["size","left"] : []));
++      const {align,anchor,color,bold,size:points=null,left=null} = item.ink;
+       requireValid(["l","ctr","r"].includes(align) && ["t","ctr","b"].includes(anchor) && typeof bold==="boolean");
+-      // An inherited or unresolved font color may be unreadable on this fill.
+-      // Preserve the label and emphasis in the ordinary text listing instead.
+-      if (color === null) {
+-        requireValid(bold);
++      requireValid(points === null || (Number.isInteger(points) && points >= 100 && points <= 400000));
++      requireValid(left === null || (Number.isInteger(left) && left >= 0 && left <= 2147483647));
++      requireValid(!explicit || points !== null || left !== null);
++      const lines = item.text.split("\n");
++      requireValid(lines.length<=256);
++      const ink = color === null ? null : rgb(color);
++      // Insets are measured in EMU inside the shape's local coordinate space.
++      const start = (left ?? 91440) / 9525, space = w - start - 9.6;
++      const xx = align==="ctr"?start+space/2:align==="l"?start:w-9.6;
++      const units = Math.max(1,...lines.map(v=>Array.from(v).reduce((n,ch)=>n+(ch.charCodeAt(0) < 128 ? .58 : 1),0)));
++      const fs = points === null ? Math.min(24,space/units,h/(lines.length*1.2)) : points/75;
++      const block = fs*1.2*lines.length;
++      // Do not silently scale an explicit size or lose the text beyond the box.
++      if (ink === null || space <= 0 || fs < 100/75 || (explicit &&
++          (block + 9.6 > h + .001 || !fitsLabel(lines, fs, space, bold)))) {
+         const row = element("p","図形 " + shapes + "　");
+-        row.append(element("strong",item.text));
++        row.append(element(bold ? "strong" : "span",item.text));
+         root.append(row);
+         continue;
+       }
+-      const lines = item.text.split("\n");
+-      requireValid(lines.length<=256);
+-      const padding = Math.min(9.6,w/10);
+-      const units = Math.max(1,...lines.map(v=>Array.from(v).reduce((n,ch)=>n+(ch.charCodeAt(0) < 128 ? .58 : 1),0)));
+-      const fs = Math.min(24,(w-padding*2)/units,h/(lines.length*1.2));
+-      const xx = align==="ctr"?w/2:align==="l"?padding:w-padding;
+-      const block = fs*1.2*lines.length;
+       const inset = Math.min(4.8,(h-block)/2);
+       const top = anchor==="ctr"?(h-block)/2:anchor==="t"?inset:h-block-inset;
+       lines.forEach((v,i)=>caption(g,"slide-label",v,xx,top+(i+.5)*fs*1.2,fs,
+-        align==="ctr"?"middle":align==="l"?"start":"end",rgb(color),bold));
++        align==="ctr"?"middle":align==="l"?"start":"end",ink,bold));
+       drawing.append(g);
+     } else if (item.type === "chart") {
+       const plotted = Object.hasOwn(item,"plot");
+--- /dev/null
++++ b/tools/ooxml/coverage.py
+@@ -0,0 +1,177 @@
++"""Measure explicit XSD paths in fixed synthetic inputs. This is not a conformance score."""
++import argparse
++import csv
++import hashlib
++import io
++import json
++from functools import lru_cache
++from pathlib import Path
++import sys
++from zipfile import ZipFile
++
++from lxml import etree as ET
++
++ROOT = Path(__file__).resolve().parents[2]
++sys.path.insert(0, str(ROOT / "tests/ooxml"))
++from office import body_image, chart, directional, documents
++
++MODULES = dict(w="wml", x="sml", p="pml", a="dml-main", c="dml-chart",
++               wp="dml-wordprocessingDrawing", pic="dml-picture", xdr="dml-spreadsheetDrawing")
++XML = "http://www.w3.org/XML/1998/namespace"
++XSD = "http://www.w3.org/2001/XMLSchema"
++KINDS = ("elements", "attrs", "edges", "triples")
++
++
++def extract(folder):
++    """Resolve ref, type, extension and groups. Keep the child's actual type for triples."""
++    roots, fingerprints = {}, {}
++    for path in sorted(folder.glob("*.xsd")):
++        node = ET.parse(str(path), ET.XMLParser(no_network=True, resolve_entities=False)).getroot()
++        uri = node.get("targetNamespace")
++        if not uri or uri in roots:
++            raise ValueError(path)
++        roots[uri] = node
++        fingerprints[path.stem] = hashlib.sha256(path.read_bytes()).hexdigest()
++    by_uri = {root.get("targetNamespace"): key for key, name in MODULES.items()
++              for root in [roots_by_file(roots, name)]}
++    labels = {uri: Path(root.base).stem for uri, root in roots.items()}
++    labels.update(by_uri)
++    labels[XML] = "xml"
++    index = {(ET.QName(child).localname, (uri, child.get("name"))): child
++             for uri, root in roots.items() for child in root if child.get("name")}
++
++    def ref(n, value):
++        prefix, _, name = value.rpartition(":")
++        return (XML if prefix == "xml" else n.nsmap[prefix or None]), name
++
++    def label(key):
++        uri, name = key
++        return f"{labels[uri]}:{name}" if uri else name
++
++    def elem(n):
++        if n.get("ref"):
++            n = index["element", ref(n, n.get("ref"))]
++        schema = n.getroottree().getroot()
++        uri = schema.get("targetNamespace")
++        if n.getparent() != schema and n.get("form", schema.get("elementFormDefault")) != "qualified":
++            uri = None
++        ct = n.find(f"{{{XSD}}}complexType")
++        if n.get("type"):
++            key = ref(n, n.get("type"))
++            ct = index.get(("complexType", key))
++            if ct is None and key[0] != XSD and ("simpleType", key) not in index:
++                raise ValueError(key)
++        return label((uri, n.get("name"))), ct
++
++    @lru_cache(None)
++    def expand(ct):
++        children, attrs = set(), set()
++
++        def walk(node):
++            for k in node:
++                if not isinstance(k.tag, str) or k.get("maxOccurs") == "0":
++                    continue
++                tag = ET.QName(k).localname
++                if tag == "element":
++                    children.add(elem(k))
++                elif tag == "attribute" and k.get("use") != "prohibited":
++                    schema = k.getroottree().getroot()
++                    qualified = k.get("form", schema.get("attributeFormDefault")) == "qualified"
++                    attrs.add(label(ref(k, k.get("ref")) if k.get("ref") else
++                                    (schema.get("targetNamespace") if qualified else None, k.get("name"))))
++                elif tag in ("group", "attributeGroup") and k.get("ref"):
++                    walk(index[tag, ref(k, k.get("ref"))])
++                elif tag == "extension":
++                    base = ref(k, k.get("base"))
++                    if base[0] != XSD and ("simpleType", base) not in index:
++                        ch, at = expand(index["complexType", base])
++                        children.update(ch)
++                        attrs.update(at)
++                    walk(k)
++                elif tag in ("complexContent", "simpleContent", "choice", "sequence", "all",
++                             "group", "attributeGroup", "restriction"):
++                    walk(k)
++                elif tag not in ("any", "anyAttribute", "annotation", "attribute"):
++                    raise ValueError(tag)
++        if ct is not None:
++            walk(ct)
++        return children, attrs
++
++    universe = set()
++    for uri in by_uri:
++        for el in roots[uri].iter(f"{{{XSD}}}element"):
++            if not el.get("name") or el.get("maxOccurs") == "0":
++                continue
++            name, typ = elem(el)
++            universe.add(("elements", name))
++            children, attrs = expand(typ)
++            universe.update(("attrs", name, attr) for attr in attrs)
++            for child, ctype in children:
++                universe.add(("edges", name, child))
++                universe.update(("triples", name, child, g) for g, _ in expand(ctype)[0])
++    return universe, labels, fingerprints
++
++
++def roots_by_file(roots, stem):
++    return next(root for root in roots.values() if Path(root.base).stem == stem)
++
++
++def observe(inputs, labels):
++    result = set()
++
++    def name(q):
++        uri, local = ET.QName(q).namespace, ET.QName(q).localname
++        return f"{labels.get(uri, '?')}:{local}" if uri else local
++
++    for blob in inputs:
++        with ZipFile(io.BytesIO(blob)) as doc:
++            for part in doc.namelist():
++                if not part.endswith(".xml"):
++                    continue
++                root = ET.fromstring(doc.read(part), ET.XMLParser(no_network=True, resolve_entities=False,
++                                                                    remove_comments=True, remove_pis=True))
++                for n in root.iter():
++                    tag = name(n.tag)
++                    result.add(("elements", tag))
++                    result.update(("attrs", tag, name(attr)) for attr in n.attrib)
++                    for child in n:
++                        ct = name(child.tag)
++                        result.add(("edges", tag, ct))
++                        result.update(("triples", tag, ct, name(g.tag)) for g in child)
++    return result
++
++
++def run(schemas, out):
++    out.mkdir(exist_ok=True, parents=True)
++    docs = documents()
++    report = {}
++    with (out / "paths.tsv").open("w", encoding="utf-8", newline="") as stream:
++        writer = csv.writer(stream, delimiter="\t")
++        writer.writerow(["edition", "module", "kind", "path", "in_input"])
++        for ed in ("Strict", "Transitional"):
++            strict = ed == "Strict"
++            universe, labels, files = extract(schemas / ("OfficeOpenXML-XMLSchema-" + ed))
++            inputs = [] if strict else list(docs.values())
++            inputs.extend(body_image(strict, m) for m in ("alone", "same-id", "hidden"))
++            inputs.append(directional(strict))
++            inputs.extend(chart(docs["sample.pptx"], strict, m) for m in ("visible", "no-key", "no-ticks"))
++            observed = observe(inputs, labels)
++            counts = {m: {k: [0, 0] for k in KINDS} for m in MODULES}
++            for path in sorted(universe):
++                module = path[1].split(":")[0]
++                present = int(path in observed)
++                pair = counts[module][path[0]]
++                pair[0] += present
++                pair[1] += 1
++                writer.writerow([ed, module, path[0], "/".join(path[1:]), present])
++            report[ed] = dict(files=files, inputs=len(inputs), counts=counts)
++            print(ed, len(files), len(universe), len(observed & universe))
++    (out / "structure.json").write_text(json.dumps(report, indent=2) + "\n")
++
++
++if __name__ == "__main__":
++    cli = argparse.ArgumentParser(description=__doc__)
++    cli.add_argument("schemas", type=Path)
++    cli.add_argument("out", type=Path)
++    args = cli.parse_args()
++    run(args.schemas, args.out)
+--- /dev/null
++++ b/tests/ooxml/refresh.py
+@@ -0,0 +1,271 @@
++"""Paired, small Strict / Transitional probes for the common browser renderer."""
++from functools import partial
++from io import BytesIO
++from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
++from hashlib import sha256
++from http.server import ThreadingHTTPServer
++import json
++import os
++from pathlib import Path
++import sys
++from threading import Thread
++
++from playwright.sync_api import sync_playwright
++
++from fixtures import REL, package, slides
++from office import assets, mutate
++from prepub import merged
++from preview import ASSETS, COOKIE, Handler, SITE
++from word_gate import AUDIT
++
++OUT = Path(__file__).resolve().parents[2] / "target/iso-refresh"
++
++
++def stable(blob):
++    # Mutated fixtures carry the current ZIP time. Fix it before hashing or loading.
++    out = BytesIO()
++    with ZipFile(BytesIO(blob)) as doc, ZipFile(out, "w") as dst:
++        for name in doc.namelist():
++            dst.writestr(ZipInfo(name), doc.read(name), compress_type=ZIP_DEFLATED)
++    return out.getvalue()
++
++
++def word(strict, case):
++    ns = ("http://purl.oclc.org/ooxml/wordprocessingml/main" if strict else
++          "http://schemas.openxmlformats.org/wordprocessingml/2006/main")
++    rel = "http://purl.oclc.org/ooxml/officeDocument/relationships" if strict else REL
++    settings = {
++        "base": "",
++        "align": '<w:jc w:val="center"/>',
++        "gap": '<w:spacing w:before="240"/>',
++        "line": '<w:spacing w:line="276" w:lineRule="auto"/>',
++        "indent": '<w:ind w:firstLine="360"/>',
++        "break": '<w:pageBreakBefore/>',
++        "off": '<w:pageBreakBefore w:val="0"/>',
++        "unsafe": '<w:ind w:firstLine="99999999999"/>',
++        "all": '<w:spacing w:before="240" w:line="276"/><w:ind w:firstLine="360"/><w:jc w:val="start"/>',
++    }
++    settings["reverse"] = settings["gap"]
++    settings.update({a: f'<w:jc w:val="{a}"/>' for a in ("start", "end", "both")})
++    prev = '<w:pPr><w:spacing w:after="180"/></w:pPr>' if case == "all" else ""
++    if case == "reverse":
++        prev = '<w:pPr><w:spacing w:after="360"/></w:pPr>'
++    xml = (f'<w:document xmlns:w="{ns}"><w:body><w:p>{prev}<w:r><w:t>週次報告</w:t></w:r></w:p>'
++           f'<w:p><w:pPr>{settings[case]}</w:pPr><w:r><w:t>第一倉庫</w:t></w:r>'
++           '<w:r><w:rPr><w:vanish/></w:rPr><w:t>PRIVATE_SENTINEL</w:t></w:r></w:p>'
++           '<w:p><w:r><w:t>出庫済み</w:t></w:r></w:p></w:body></w:document>')
++    if case == "indent":
++        xml = xml.replace("第一倉庫", "第一倉庫</w:t><w:br/><w:t>第一倉庫")
++    main = "word/document.xml"
++    return package(main, {main: ("wordprocessingml.document.main", xml)}, {}, namespace=rel)
++
++
++def sheet(strict, case):
++    ss = '<cellXfs count="1"><xf numFmtId="0"/></cellXfs>'
++    data = '<c r="A1"><v>72523</v></c>'
++    if case in ("boolean", "invalid"):
++        raw = "2" if case == "invalid" else "0"
++        cells = (f'<c r="A1" t="b"><v>{raw}</v></c>'
++                 '<c r="B1" t="b"><f>IF(1,1,"CODE_SENTINEL")</f><v>1</v></c>')
++        style = ss
++    else:
++        cells = ('<c r="A1" t="inlineStr"><is><t>第一倉庫から第二倉庫へ振替出庫</t></is></c>'
++                 '<c r="B1" t="inlineStr"><is><t>済</t></is></c>')
++        if case.startswith("manual"):
++            cells = cells.replace("<t>第一倉庫から第二倉庫へ振替出庫", '<t xml:space="preserve"> 港\n町 ')
++        flag = int(case in ("wrap", "manual-on"))
++        italic = "<i/>" if case == "italic" else '<i val="0"/>'
++        style = (f'<fonts count="1"><font>{italic}</font></fonts>'
++                 f'<cellXfs count="1"><xf numFmtId="0" fontId="0" applyFont="1" applyAlignment="1">'
++                 f'<alignment wrapText="{flag}"/></xf></cellXfs>')
++    return mutate(merged(strict, "plain"), {
++        "xl/styles.xml": [(ss, style)],
++        "xl/s.xml": [(data, cells), ('<mergeCells><mergeCell ref="A1:C2"/></mergeCells>', ""),
++                     ("<sheetData>", '<cols><col min="1" max="2" width="10" customWidth="1"/></cols><sheetData>'
++                      if case not in ("boolean", "invalid") else "<sheetData>")]})
++
++
++def presentation(strict, case):
++    size = {"multi": 750, "small": 1200, "large": 1800, "break": 1200, "overflow": 4000, "invalid": 99}.get(case)
++    padding = {"multi": 0, "zero": 0, "default": 91440, "wide": 2000000, "thin": 632459}.get(case)
++    props = "" if size is None else f'<a:rPr sz="{size}"/>'
++    text = "倉庫別予算" if case == "overflow" else "港"
++    content = f'<a:pPr algn="l"/><a:r>{props}<a:t>{text}</a:t></a:r>'
++    if case == "break":
++        content += f'<a:br/><a:r>{props}<a:t>町</a:t></a:r>'
++    if case == "multi":
++        content = content.replace('algn="l"', 'algn="ctr"')
++        content += (f'<a:br/><a:br/><a:r>{props}<a:t>町</a:t></a:r>'
++                    f'</a:p><a:p><a:pPr algn="ctr"/><a:r>{props}<a:t>店</a:t></a:r>')
++    left = "" if padding is None else f' lIns="{padding}"'
++    style = '<style><a:fontRef idx="minor"><a:srgbClr val="112233"/></a:fontRef></style>'
++    return mutate(slides(strict=strict, caption=content), {"ppt/slide.xml": [
++        ("<txBody><a:bodyPr/>", f'{style}<txBody><a:bodyPr{left}/>')]})
++
++
++CASES = [
++    ("docx", word, "base align start end both gap reverse line indent break off unsafe all"),
++    ("xlsx", sheet, "boolean invalid italic plain wrap manual-off manual-on"),
++    ("pptx", presentation, "base small large break zero default multi wide overflow invalid"),
++]
++
++
++def measure(root, ext, key):
++    if ext == "docx":
++        p = root.locator("p")
++        middle = "第一倉庫\n第一倉庫" if key == "indent" else "第一倉庫"
++        assert p.all_text_contents() == ["週次報告", middle, "出庫済み"]
++        return p.nth(1).evaluate("""e=>{
++            const c=getComputedStyle(e);
++            const r=document.createRange();
++            r.selectNodeContents(e);
++            const rects=Array.from(r.getClientRects()).filter(x=>x.width>0);
++            return {delta:rects[0].x-rects.at(-1).x, align:c.textAlign, gap:e.previousElementSibling ?
++                e.getBoundingClientRect().top-e.previousElementSibling.getBoundingClientRect().bottom : null,
++                line:parseFloat(c.lineHeight)/parseFloat(c.fontSize), indent:parseFloat(c.textIndent),
++                pages:document.querySelectorAll('.word-page').length};
++        }""")
++    if ext == "xlsx":
++        return root.locator("tbody tr").first.locator("td").evaluate_all("""cells=>cells.slice(0,2).map(e=>{
++            const c=getComputedStyle(e), r=document.createRange();
++            // A Range around a scroll container also reports the container box.
++            const node=document.createTreeWalker(e,NodeFilter.SHOW_TEXT).nextNode();
++            r.selectNodeContents(node);
++            const box=node.parentElement;
++            return {text:e.textContent, align:c.textAlign, italic:c.fontStyle,
++                scrollable:getComputedStyle(box).overflowX==="auto" && box.scrollWidth>box.clientWidth,
++                lines:new Set(Array.from(r.getClientRects(),x=>x.y)).size,
++                noOverflow:box.scrollWidth<=box.clientWidth+1, fits:e.scrollWidth<=e.clientWidth+1};
++        })""")
++    return dict(labels=root.locator("text.slide-label").evaluate_all("""nodes=>nodes.map(e=>[
++        e.textContent,+e.getAttribute('font-size'),+e.getAttribute('x'),+e.getAttribute('y')])"""),
++                extra=root.locator("p").all_text_contents())
++
++
++def validate(ext, cases):
++    if ext == "docx":
++        assert [cases[k]["align"] for k in ("start", "end", "both")] == ["start", "end", "justify"]
++        assert abs(cases["reverse"]["gap"] - 24) < .2
++        assert abs(cases["indent"]["delta"] - 24) < .2
++        assert cases["align"]["align"] == "center"
++        assert abs(cases["line"]["line"] - 1.15) < .01
++        assert cases["indent"]["indent"] == 24
++        assert cases["break"]["pages"] == 2 and cases["off"]["pages"] <= 1
++        for case in ("gap", "all"):
++            assert abs(cases[case]["gap"] - 16) < .2
++        assert cases["all"]["indent"] == 24
++    elif ext == "xlsx":
++        boolean = cases["boolean"]
++        assert [c["text"] for c in boolean] == ["FALSE", "TRUE"]
++        assert all(c["align"] == "center" for c in boolean)
++        assert cases["italic"][0]["italic"] == "italic"
++        assert cases["plain"][0]["italic"] == "normal"
++        for case in ("manual-off", "manual-on"):
++            cell = cases[case][0]
++            assert cell["text"] == " 港\n町 " and cell["lines"] == 2
++        assert cases["wrap"][0]["noOverflow"]
++        for case in ("wrap", "plain", "italic"):
++            a, b = cases[case]
++            assert a["text"] == "第一倉庫から第二倉庫へ振替出庫" and b["text"] == "済"
++            assert a["scrollable"] == (case != "wrap")
++            assert a["fits"] and (a["lines"] > 1 if case == "wrap" else a["lines"] == 1)
++    else:
++        for key, size in (("small", 16), ("large", 24)):
++            assert cases[key]["labels"][0][:2] == ["港", size]
++        a, b = cases["break"]["labels"]
++        assert a[:2] == ["港", 16] and b[:2] == ["町", 16] and a[3] < b[3]
++        assert [cases[k]["labels"][0][2] for k in ("base", "zero", "default")] == [9.6, 0, 9.6]
++        multi = [v for v in cases["multi"]["labels"] if v[0]]
++        assert [v[0] for v in multi] == ["港", "町", "店"]
++        assert all(v[1] == 10 and abs(v[2]-33.2) < .01 for v in multi)
++        assert [round(v[3]-multi[0][3], 2) for v in multi] == [0, 24, 36]
++        for key, text in (("wide", "港"), ("thin", "港"), ("overflow", "倉庫別予算")):
++            assert not cases[key]["labels"] and any(text in s for s in cases[key]["extra"])
++
++
++def run(browser, url, width, before, out):
++    context = browser.new_context(viewport={"width": width, "height": 800}, service_workers="block")
++    context.add_cookies([dict(name=COOKIE[0], value=COOKIE[1], url=url, httpOnly=True, sameSite="Strict")])
++    errors = []
++
++    def guard(route):
++        if route.request.url in {url + name for name in ASSETS} and route.request.method == "GET":
++            return route.continue_()
++        errors.append("network")
++        route.abort()
++
++    context.route("**/*", guard)
++    page = context.new_page()
++    page.add_init_script(AUDIT)
++    page.on("pageerror", lambda error: errors.append(str(error)[:120]))
++    assert page.goto(url).status == 200
++    root = page.locator("#preview")
++    rows = []
++    for strict in (False, True):
++        for ext, build, names in CASES:
++            cases = {}
++            # Additional post-review control: 1 EMU left after padding.
++            if not before and ext == "pptx":
++                names += " thin"
++            for key in names.split():
++                blob = stable(build(strict, key))
++                page.evaluate("replies.length=0")
++                page.locator("#file").set_input_files(dict(name=key+"."+ext, buffer=blob,
++                                                          mimeType="application/octet-stream"))
++                page.locator('#status:is([data-state="ready"],[data-state="error"])').wait_for()
++                ok = page.locator("#status").get_attribute("data-state") == "ready"
++                response = page.evaluate("JSON.parse(JSON.stringify(replies[0]))")
++                assert "_SENTINEL" not in json.dumps(response)+page.content()+page.locator("body").aria_snapshot()
++                assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
++                if not ok:
++                    assert "error" in response and not root.text_content(), (ext, key, errors)
++                stats = measure(root, ext, key) if ok else None
++                rows.append(dict(strict=strict, ext=ext, case=key, input=sha256(blob).hexdigest(), result=stats))
++                if not strict and key in ("all", "boolean", "wrap", "break", "large", "overflow"):
++                    page.screenshot(path=out/f"{ext}-{key}-{width}.png", full_page=True)
++                if not before:
++                    assert ok == (key not in ("invalid", "unsafe")), (ext, key, strict, stats, errors)
++                cases[key] = stats
++            if not before:
++                try:
++                    validate(ext, cases)
++                except Exception:
++                    print(ext, strict, width, str(cases)[:1700])
++                    raise
++    assert not errors, errors
++    context.close()
++    return rows
++
++
++def main():
++    if not __debug__ or sys.argv[1:] not in ([], ["--before"]):
++        raise ValueError("run refresh.py [--before] with assertions enabled")
++    before = len(sys.argv) > 1
++    out = OUT / ("red" if before else "green")
++    out.mkdir(parents=True, exist_ok=True)
++    snap = assets()
++    with ThreadingHTTPServer(("127.0.0.1", 0), partial(Handler, directory=str(SITE))) as srv, sync_playwright() as pw:
++        Thread(target=srv.serve_forever, daemon=True).start()
++        url = f"http://127.0.0.1:{srv.server_port}/"
++        browser = pw.chromium.launch(executable_path=os.environ["CHROME_BIN"])
++        results = {width: run(browser, url, width, before, out) for width in (390, 1100)}
++        for rows in results.values():
++            assert [r["input"] for r in rows] == [r["input"] for r in results[390]]
++        if not before:
++            baseline = Path(__file__).resolve().parents[2] / "evidence/iso-refresh/red/result.json"
++            fixed = json.loads(baseline.read_text())["runs"]
++            for width, rows in results.items():
++                keys = ("strict", "ext", "case", "input")
++                def identity(items):
++                    return [tuple(row[key] for key in keys) for row in items]
++                assert identity([v for v in rows if v["case"] != "thin"]) == identity(fixed[str(width)])
++        browser.close()
++        srv.shutdown()
++        assert assets() == snap
++        (out / "result.json").write_text(json.dumps(dict(browser=browser.version, assets=snap, runs=results),
++                                                      indent=2, ensure_ascii=False) + "\n")
++        print("PASS", out.name, [len(v) for v in results.values()])
++
++
++if __name__ == "__main__":
++    main()
+--- /dev/null
++++ b/docs/OOXML-REFRESH.md
+@@ -0,0 +1,17 @@
++# 共通エンジンの仕様と合成対照
++
++[検証記録](../evidence/iso-refresh/README.md) を起点に、ISO/IEC 29500-1:2026 の本文、ECMA-376 第5版 XSD、現在の共通版で根拠がある動作を追跡する。旧版の表示や参考PDFは判定の根拠に使わない。
++
++1. [改善前の監査](../evidence/iso-refresh/baseline.md) では要素・属性・親子・親子孫の入力出現数と、実装と試験がそろった機能の数を別々に記録した。機能の条件とコード上の根拠は word.tsv、excel.tsv、pptx.tsv。行番号は作業開始時点を指す。
++2. [Word](../evidence/iso-refresh/word-gaps.md)、[Excel](../evidence/iso-refresh/excel-gaps.md)、[PowerPoint](../evidence/iso-refresh/pptx-gaps.md) ごとに残りの48条件を分類した。今回はシンプルな直接指定でも読み込みが止まる条件と、同じ箇所の装飾・配置を優先した。実資料での頻度は未測定。
++3. 修正前の試験は tests/ooxml/refresh.py --before と Rust の refresh_ 群。直接指定、未指定、異常値を区別し、判定は XML の値、応答、画面と実寸で行う。Strict / Transitional は名前空間と該当語彙の対照。全体がスキーマに適合する完成文書という意味ではない。
++4. 下表が今回の限定対応。統合試験 tests/ooxml/candidate.py は、既存の業務資料の対照と新たな専用対照を含む。現行版を再確認するには python3 tools/ooxml/release.py の後、python3 -B tests/ooxml/refresh.py を実行する。120要求の同一入力比較と、レビューで追加した余白境界4要求が対象。過去の測定を上書きしないよう出力は target/iso-refresh 以下とする。
++5. W6 は [資料と判定条件](../tests/word/roadmap.md) を満たす実文書で判定する。従来の tests/word/corpus.py は旧版専用。共通版の受入時には別途、当該候補のWASMで表示した本文、表、番号、画像、非表示、拒否理由を Word の原本と照合する。実資料試験と一般公開は保留。
++
++|対象|表示する条件|制約|
++|---|---|---|
++|W03|直接指定の段落前改ページで表示区画を分割。先頭と節頭の二重区切りを防ぐ|128区画まで。用紙寸法からの自動改ページは行わない|
++|W04〜07|本文の表外段落で横位置、前後余白、行間、先頭字下げ。前後余白と字下げは0〜1440 twip、行間は240〜720の自動倍率|CSSの隣接余白と行高で近似。段落途中の明示改ページとの併用や、文字単位、ぶら下げ、絶対行間は対象外|
++|X09|真偽値の保存値0と1を FALSE と TRUE で表示し、標準配置は中央。式は再計算しない|他の表記と未知の表示形式は拒否する場合がある|
++|X26・30|セルの斜体、明示した折り返し、解除、親書式との区別。手動改行と空白を保持|折り返しなしの長いセルは横スクロール。行高や列幅、印刷時の位置は近似|
++|P15・18・21|矩形の単純な改行、全ランで共通のサイズを百分の一ポイント、非負整数の左余白をEMUで解釈|単一の色とレイアウトを扱う。未解決色や、明示したサイズが収まらない場合は本文を別段落へ。改行書式、混在サイズ、未対応の単位は対象外|
+--- a/docs/OOXML-PREVIEW.md
++++ b/docs/OOXML-PREVIEW.md
+@@ -37,3 +37,5 @@
+ ## 実務サンプルと最小変更の検査
+ 
+ `python3 -B tests/ooxml/office.py` は検証版の生成後に、保存済みの合成原本と各1か所を変更した入力を同じ経路で開く。画像・罫線・文字列の式・棒の寸法・選択テキスト・アクセシビリティツリーを確認する。LibreOffice の PDF は見比べるための資料で、規格の適合性判定には使わない。[根拠・制限・撮影結果](../evidence/office-fix/README.md) を参照。
++
++最新の段落書式、保存済み真偽値、セルの斜体と折り返し、矩形内テキストの適用条件と制限は[仕様と合成対照](OOXML-REFRESH.md)を参照。

@@ -1,0 +1,16 @@
+{
+  "src/ooxml/preview.rs": "a64d8686670a0e3a7f7f521b95096ede0d424ce629cfd88cfd73c5bb4f8deb22",
+  "src/ooxml/scene/paint.rs": "4b8d2f59e86fb9e08042e371f853f5fb664ca35ba632d9ddde5e7691cf8d68b2",
+  "src/ooxml/scene.rs": "2be7b144730593888f5beb696d6c4979127385136d0222cbdef6438cf48ffb36",
+  "src/ooxml/values/paint.rs": "68733855b289aa63b001f0cc0aad1a4882c2420bfff9b72e780dcd4de4841e2c",
+  "src/ooxml/values.rs": "4dac5dddb1da79485a82e5b197ba635694723c8a5d7cf4d32cb42f081010c7a3",
+  "src/ooxml/word/paint.rs": "18835a2718876780831fd1e55624444f01af0170bd1498277b06f43f8bf18ac0",
+  "src/ooxml/word/stories.rs": "0f7280a13565d8ebf42e9c28992da193f37ac5d65441a188ddd44fe6d3f33b24",
+  "src/ooxml/word.rs": "fcf4b4b7b36a34522b6e67d70e94ed2ab64fdff069671a11b92111b8772a9770",
+  "tests/ooxml/candidate.py": "50c124ae9eeda906f3dd86c82b0baeab0b52f6b6b569dca117b64bdc112bb827",
+  "web/ooxml/app.js": "e365b52aa35996de7699a10f998c7cfcd983587541b619c845365ddc28ff79c9",
+  "tools/ooxml/coverage.py": "ce7d9da70b83494ea65d13c3869ad3a1d743a8c1a79d2ccd323903a25cb53571",
+  "tests/ooxml/refresh.py": "6f18e250dfcfdbcc3e52e87076fcdd8457d0c10b592ddcbf359367bb5f532a9d",
+  "docs/OOXML-REFRESH.md": "74c8977abb5ef2f448a0198de4792f9e69ef573b12656e758450e1d2bc8db6e5",
+  "docs/OOXML-PREVIEW.md": "e75bcbf67f21e370e582743651e938b590aae8ecd45b36dc43d0c761d05f2ddd"
+}

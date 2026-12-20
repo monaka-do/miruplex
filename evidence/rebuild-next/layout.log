@@ -1,0 +1,8 @@
+L4 checked 104 {'visible': 46, 'structure/invalid': 6, 'xml/invalid': 6, 'meaning/invalid-reference': 2, 'meaning/suppressed': 8, 'meaning/unsupported': 8, 'layout/unsupported': 4, 'empty': 18, 'structure/unsupported': 6} mismatches 0
+L4 typed: 2 profiles, 34 partial viewports, invalid floats, stale metrics, Word budgets
+4b5d45630cfcd642ef56e8c5f66a35898e1560418c189c71f49c79a2e8b92303  src/rebuild/src/layout.rs
+9778d4e45f82b0f4ae20253bd93ec30254467d0396a9f27521598a5659272e85  src/rebuild/src/bridge.rs
+d6a58dc658a206ce5d176bc2f4dfbdb269c4b8a909660b0d94dd671ecc7d5729  src/rebuild/tests/layout.rs
+c073611fb7ed3dc89745058c3378f018fa22d34279b393e5a85015e630161fd9  target/rebuild-vertical/debug/deps/librebuild_xml.rlib
+472a4134f3aa951a7a477bdae6712ff8917d7fa6f8ccebe9a7e0b9e878b5c26c  target/rebuild-vertical/debug/examples/inspect
+1b34bd08fa03d5a33cf694a3b33d081824c2e9e1659136896e9dcd572c444077  evidence/rebuild-next/layout_checks.py

@@ -1,0 +1,42 @@
+{
+  "assets": {
+    "_headers": "73eb20ebf74b77acdfc0f2236c34420ae70e4beca4a57c20d870419d7ebb7f96",
+    "app.js": "e851af1c9a0baa1f8907d98890b06060d627fca07ef00390b869822648d93f06",
+    "engine.wasm": "231891489c98f4823bb440579a047c6f37cfb582bec2c31bf7fd1d43d07eff1a",
+    "index.html": "ea344c87ec2b23d7fded475c24225b945df44342d37dd8aed3d59810650e4182",
+    "view.css": "b12ccc42d57b1fd33701125e7d3ec1024762c5dc6a51c4abbd6e582f88506217",
+    "worker.js": "e0c8c6f45c0a6d0afcb38aed2339a66f85e94e1ee4c7b6097a59eae6168f010d"
+  },
+  "scope": "sampled Linux Chromium browser process tree PSS in bytes, not a device limit or true peak",
+  "runs": [
+    {
+      "fixture": "16MiB",
+      "input_bytes": 16777216,
+      "paragraphs": 1,
+      "baseline_pss": 261359616,
+      "max_sampled_pss": 313154560,
+      "after_clear_pss": 273863680,
+      "sample_count": [
+        6,
+        15,
+        8
+      ],
+      "process_count": 9
+    },
+    {
+      "fixture": "5000",
+      "input_bytes": 1169,
+      "paragraphs": 5000,
+      "baseline_pss": 259687424,
+      "max_sampled_pss": 305849344,
+      "after_clear_pss": 308412416,
+      "sample_count": [
+        6,
+        15,
+        7
+      ],
+      "process_count": 9
+    }
+  ],
+  "version": "156.0.8078.79"
+}

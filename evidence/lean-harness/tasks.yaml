@@ -1,0 +1,10 @@
+- id: lean-feedback
+  priority: 1
+  goal: JSONと進捗照会を軽量化し、実績のある改善案を次の関連作業の開発・レビューで照合できるようにする
+  acceptance: 既存情報・必須検査・独立性の維持、関連時だけの提示と根拠追跡、同一入力で新旧トークンと追加費用の照合
+  files: [tools/harness/output.py, tools/harness/proposals.py, tools/harness/__main__.py, tools/work.py, tools/export_harness.py, tools/test_work.py, tools/test_foundation.py, docs/agent-workflow.md, tools/starter/README.md]
+  checks: [work, spec, design, rust, build, excel, word, pptx_browser]
+  subtasks:
+    - {id: output, dev: word_fix, reviewer: word_coverage}
+    - {id: linkage, dev: drawing_coverage, reviewer: cloudflare_research}
+    - {id: integration, dev: root, reviewer: chart_coverage}

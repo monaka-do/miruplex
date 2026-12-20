@@ -1,0 +1,3033 @@
+{
+  "status": "trial",
+  "fonts": [
+    {
+      "family": "Liberation Sans",
+      "bold": false,
+      "file": "LiberationSans-Regular.ttf",
+      "sha256": "bade59d822652f76e6941aa87b40a87c13d1cc70db98ededb5011127efafd1d3"
+    },
+    {
+      "family": "Liberation Sans",
+      "bold": true,
+      "file": "LiberationSans-Bold.ttf",
+      "sha256": "1b5f2da6f4cadce4c05b9ecebe3a6fcd374eb95ae443605e799f4c3287978939"
+    },
+    {
+      "family": "Noto Sans CJK JP",
+      "bold": false,
+      "file": "NotoSansCJK-Regular.ttc",
+      "sha256": "b76b0433203017ca80401b2ee0dd69350349871c4b19d504c34dbdd80541690a"
+    },
+    {
+      "family": "Noto Color Emoji",
+      "bold": false,
+      "file": "NotoColorEmoji.ttf",
+      "sha256": "dac5c27651082d6c53dab5081f50d2022ddf6877d730fa919cf6a4fc2af22de0"
+    }
+  ],
+  "counts": {
+    "P1": 64,
+    "X1": 70,
+    "D1": 46,
+    "empty": 2
+  },
+  "expectations": {
+    "P1/Strict/base/s2.xml/shape2": {
+      "position": 1,
+      "text": "HEAD2",
+      "rect": [
+        96,
+        96,
+        384,
+        96
+      ],
+      "fill": "0000CC",
+      "font": "Liberation Sans",
+      "px": 58.666666666666664,
+      "bold": false,
+      "ink": "FFFFFF",
+      "layout": "l2.xml",
+      "fillPart": "l2.xml",
+      "fontPart": "m.xml"
+    },
+    "P1/Strict/base/s2.xml/shape3": {
+      "position": 1,
+      "text": "SUB2",
+      "rect": [
+        96,
+        288,
+        384,
+        96
+      ],
+      "fill": "FFFFFF",
+      "font": "Liberation Sans",
+      "px": 24.0,
+      "bold": false,
+      "ink": "000000",
+      "layout": "l2.xml",
+      "fillPart": "l2.xml",
+      "fontPart": "s2.xml"
+    },
+    "P1/Strict/base/s1.xml/shape2": {
+      "position": 2,
+      "text": "HEAD1",
+      "rect": [
+        96,
+        48,
+        384,
+        96
+      ],
+      "fill": "CC0000",
+      "font": "Liberation Sans",
+      "px": 58.666666666666664,
+      "bold": false,
+      "ink": "FFFFFF",
+      "layout": "l1.xml",
+      "fillPart": "l1.xml",
+      "fontPart": "m.xml"
+    },
+    "P1/Strict/base/s1.xml/shape3": {
+      "position": 2,
+      "text": "SUB1",
+      "rect": [
+        96,
+        288,
+        384,
+        96
+      ],
+      "fill": "FFFFFF",
+      "font": "Liberation Sans",
+      "px": 24.0,
+      "bold": false,
+      "ink": "000000",
+      "layout": "l1.xml",
+      "fillPart": "l1.xml",
+      "fontPart": "s1.xml"
+    },
+    "P1/Strict/layout-zero/s2.xml/shape2": {
+      "position": 1,
+      "text": "HEAD2",
+      "rect": [
+        96,
+        96,
+        384,
+        96
+      ],
+      "fill": "0000CC",
+      "font": "Liberation Sans",
+      "px": 58.666666666666664,
+      "bold": false,
+      "ink": "FFFFFF",
+      "layout": "l2.xml",
+      "fillPart": "l2.xml",
+      "fontPart": "m.xml"
+    },
+    "P1/Strict/layout-zero/s2.xml/shape3": {
+      "position": 1,
+      "text": "SUB2",
+      "rect": [
+        96,
+        288,
+        384,
+        96
+      ],
+      "fill": "FFFFFF",
+      "font": "Liberation Sans",
+      "px": 24.0,
+      "bold": false,
+      "ink": "000000",
+      "layout": "l2.xml",
+      "fillPart": "l2.xml",
+      "fontPart": "s2.xml"
+    },
+    "P1/Strict/layout-zero/s1.xml/shape2": {
+      "position": 2,
+      "text": "HEAD1",
+      "rect": [
+        96,
+        48,
+        384,
+        96
+      ],
+      "fill": "CC0000",
+      "font": "Liberation Sans",
+      "px": 58.666666666666664,
+      "bold": false,
+      "ink": "FFFFFF",
+      "layout": "l1.xml",
+      "fillPart": "l1.xml",
+      "fontPart": "m.xml"
+    },
+    "P1/Strict/layout-zero/s1.xml/shape3": {
+      "position": 2,
+      "text": "SUB1",
+      "rect": [
+        96,
+        288,
+        384,
+        96
+      ],
+      "fill": "FFFFFF",
+      "font": "Liberation Sans",
+      "px": 24.0,
+      "bold": false,
+      "ink": "000000",
+      "layout": "l1.xml",
+      "fillPart": "l1.xml",
+      "fontPart": "s1.xml"
+    },
+    "P1/Strict/master-36/s2.xml/shape2": {
+      "position": 1,
+      "text": "HEAD2",
+      "rect": [
+        96,
+        96,
+        384,
+        96
+      ],
+      "fill": "0000CC",
+      "font": "Liberation Sans",
+      "px": 48.0,
+      "bold": false,
+      "ink": "FFFFFF",
+      "layout": "l2.xml",
+      "fillPart": "l2.xml",
+      "fontPart": "m.xml"
+    },
+    "P1/Strict/master-36/s2.xml/shape3": {
+      "position": 1,
+      "text": "SUB2",
+      "rect": [
+        96,
+        288,
+        384,
+        96
+      ],
+      "fill": "FFFFFF",
+      "font": "Liberation Sans",
+      "px": 24.0,
+      "bold": false,
+      "ink": "000000",
+      "layout": "l2.xml",
+      "fillPart": "l2.xml",
+      "fontPart": "s2.xml"
+    },
+    "P1/Strict/master-36/s1.xml/shape2": {
+      "position": 2,
+      "text": "HEAD1",
+      "rect": [
+        96,
+        48,
+        384,
+        96
+      ],
+      "fill": "CC0000",
+      "font": "Liberation Sans",
+      "px": 48.0,
+      "bold": false,
+      "ink": "FFFFFF",
+      "layout": "l1.xml",
+      "fillPart": "l1.xml",
+      "fontPart": "m.xml"
+    },
+    "P1/Strict/master-36/s1.xml/shape3": {
+      "position": 2,
+      "text": "SUB1",
+      "rect": [
+        96,
+        288,
+        384,
+        96
+      ],
+      "fill": "FFFFFF",
+      "font": "Liberation Sans",
+      "px": 24.0,
+      "bold": false,
+      "ink": "000000",
+      "layout": "l1.xml",
+      "fillPart": "l1.xml",
+      "fontPart": "s1.xml"
+    },
+    "P1/Strict/run-24/s2.xml/shape2": {
+      "position": 1,
+      "text": "HEAD2",
+      "rect": [
+        96,
+        96,
+        384,
+        96
+      ],
+      "fill": "0000CC",
+      "font": "Liberation Sans",
+      "px": 58.666666666666664,
+      "bold": false,
+      "ink": "FFFFFF",
+      "layout": "l2.xml",
+      "fillPart": "l2.xml",
+      "fontPart": "m.xml"
+    },
+    "P1/Strict/run-24/s2.xml/shape3": {
+      "position": 1,
+      "text": "SUB2",
+      "rect": [
+        96,
+        288,
+        384,
+        96
+      ],
+      "fill": "FFFFFF",
+      "font": "Liberation Sans",
+      "px": 24.0,
+      "bold": false,
+      "ink": "000000",
+      "layout": "l2.xml",
+      "fillPart": "l2.xml",
+      "fontPart": "s2.xml"
+    },
+    "P1/Strict/run-24/s1.xml/shape2": {
+      "position": 2,
+      "text": "HEAD1",
+      "rect": [
+        96,
+        48,
+        384,
+        96
+      ],
+      "fill": "CC0000",
+      "font": "Liberation Sans",
+      "px": 32.0,
+      "bold": true,
+      "ink": "FFFFFF",
+      "layout": "l1.xml",
+      "fillPart": "l1.xml",
+      "fontPart": "s1.xml"
+    },
+    "P1/Strict/run-24/s1.xml/shape3": {
+      "position": 2,
+      "text": "SUB1",
+      "rect": [
+        96,
+        288,
+        384,
+        96
+      ],
+      "fill": "FFFFFF",
+      "font": "Liberation Sans",
+      "px": 24.0,
+      "bold": false,
+      "ink": "000000",
+      "layout": "l1.xml",
+      "fillPart": "l1.xml",
+      "fontPart": "s1.xml"
+    },
+    "P1/Strict/parent-color/s2.xml/shape2": {
+      "position": 1,
+      "text": "HEAD2",
+      "rect": [
+        96,
+        96,
+        384,
+        96
+      ],
+      "fill": "0000CC",
+      "font": "Liberation Sans",
+      "px": 58.666666666666664,
+      "bold": false,
+      "ink": "FFFFFF",
+      "layout": "l2.xml",
+      "fillPart": "l2.xml",
+      "fontPart": "m.xml"
+    },
+    "P1/Strict/parent-color/s2.xml/shape3": {
+      "position": 1,
+      "text": "SUB2",
+      "rect": [
+        96,
+        288,
+        384,
+        96
+      ],
+      "fill": "FFFFFF",
+      "font": "Liberation Sans",
+      "px": 24.0,
+      "bold": false,
+      "ink": "000000",
+      "layout": "l2.xml",
+      "fillPart": "l2.xml",
+      "fontPart": "s2.xml"
+    },
+    "P1/Strict/parent-color/s1.xml/shape2": {
+      "position": 2,
+      "text": "HEAD1",
+      "rect": [
+        96,
+        48,
+        384,
+        96
+      ],
+      "fill": "0000CC",
+      "font": "Liberation Sans",
+      "px": 58.666666666666664,
+      "bold": false,
+      "ink": "FFFFFF",
+      "layout": "l1.xml",
+      "fillPart": "l1.xml",
+      "fontPart": "m.xml"
+    },
+    "P1/Strict/parent-color/s1.xml/shape3": {
+      "position": 2,
+      "text": "SUB1",
+      "rect": [
+        96,
+        288,
+        384,
+        96
+      ],
+      "fill": "FFFFFF",
+      "font": "Liberation Sans",
+      "px": 24.0,
+      "bold": false,
+      "ink": "000000",
+      "layout": "l1.xml",
+      "fillPart": "l1.xml",
+      "fontPart": "s1.xml"
+    },
+    "P1/Strict/direct-color/s2.xml/shape2": {
+      "position": 1,
+      "text": "HEAD2",
+      "rect": [
+        96,
+        96,
+        384,
+        96
+      ],
+      "fill": "0000CC",
+      "font": "Liberation Sans",
+      "px": 58.666666666666664,
+      "bold": false,
+      "ink": "FFFFFF",
+      "layout": "l2.xml",
+      "fillPart": "l2.xml",
+      "fontPart": "m.xml"
+    },
+    "P1/Strict/direct-color/s2.xml/shape3": {
+      "position": 1,
+      "text": "SUB2",
+      "rect": [
+        96,
+        288,
+        384,
+        96
+      ],
+      "fill": "FFFFFF",
+      "font": "Liberation Sans",
+      "px": 24.0,
+      "bold": false,
+      "ink": "000000",
+      "layout": "l2.xml",
+      "fillPart": "l2.xml",
+      "fontPart": "s2.xml"
+    },
+    "P1/Strict/direct-color/s1.xml/shape2": {
+      "position": 2,
+      "text": "HEAD1",
+      "rect": [
+        96,
+        48,
+        384,
+        96
+      ],
+      "fill": "006600",
+      "font": "Liberation Sans",
+      "px": 58.666666666666664,
+      "bold": false,
+      "ink": "FFFFFF",
+      "layout": "l1.xml",
+      "fillPart": "s1.xml",
+      "fontPart": "m.xml"
+    },
+    "P1/Strict/direct-color/s1.xml/shape3": {
+      "position": 2,
+      "text": "SUB1",
+      "rect": [
+        96,
+        288,
+        384,
+        96
+      ],
+      "fill": "FFFFFF",
+      "font": "Liberation Sans",
+      "px": 24.0,
+      "bold": false,
+      "ink": "000000",
+      "layout": "l1.xml",
+      "fillPart": "l1.xml",
+      "fontPart": "s1.xml"
+    },
+    "P1/Strict/hide-slide/s2.xml/shape2": {
+      "position": 1,
+      "text": "HEAD2",
+      "rect": [
+        96,
+        96,
+        384,
+        96
+      ],
+      "fill": "0000CC",
+      "font": "Liberation Sans",
+      "px": 58.666666666666664,
+      "bold": false,
+      "ink": "FFFFFF",
+      "layout": "l2.xml",
+      "fillPart": "l2.xml",
+      "fontPart": "m.xml"
+    },
+    "P1/Strict/hide-slide/s2.xml/shape3": {
+      "position": 1,
+      "text": "SUB2",
+      "rect": [
+        96,
+        288,
+        384,
+        96
+      ],
+      "fill": "FFFFFF",
+      "font": "Liberation Sans",
+      "px": 24.0,
+      "bold": false,
+      "ink": "000000",
+      "layout": "l2.xml",
+      "fillPart": "l2.xml",
+      "fontPart": "s2.xml"
+    },
+    "P1/Strict/hide-title/s2.xml/shape2": {
+      "position": 1,
+      "text": "HEAD2",
+      "rect": [
+        96,
+        96,
+        384,
+        96
+      ],
+      "fill": "0000CC",
+      "font": "Liberation Sans",
+      "px": 58.666666666666664,
+      "bold": false,
+      "ink": "FFFFFF",
+      "layout": "l2.xml",
+      "fillPart": "l2.xml",
+      "fontPart": "m.xml"
+    },
+    "P1/Strict/hide-title/s2.xml/shape3": {
+      "position": 1,
+      "text": "SUB2",
+      "rect": [
+        96,
+        288,
+        384,
+        96
+      ],
+      "fill": "FFFFFF",
+      "font": "Liberation Sans",
+      "px": 24.0,
+      "bold": false,
+      "ink": "000000",
+      "layout": "l2.xml",
+      "fillPart": "l2.xml",
+      "fontPart": "s2.xml"
+    },
+    "P1/Strict/hide-title/s1.xml/shape3": {
+      "position": 2,
+      "text": "SUB1",
+      "rect": [
+        96,
+        288,
+        384,
+        96
+      ],
+      "fill": "FFFFFF",
+      "font": "Liberation Sans",
+      "px": 24.0,
+      "bold": false,
+      "ink": "000000",
+      "layout": "l1.xml",
+      "fillPart": "l1.xml",
+      "fontPart": "s1.xml"
+    },
+    "P1/Strict/outside/s2.xml/shape2": {
+      "position": 1,
+      "text": "HEAD2",
+      "rect": [
+        96,
+        96,
+        384,
+        96
+      ],
+      "fill": "0000CC",
+      "font": "Liberation Sans",
+      "px": 58.666666666666664,
+      "bold": false,
+      "ink": "FFFFFF",
+      "layout": "l2.xml",
+      "fillPart": "l2.xml",
+      "fontPart": "m.xml"
+    },
+    "P1/Strict/outside/s2.xml/shape3": {
+      "position": 1,
+      "text": "SUB2",
+      "rect": [
+        96,
+        288,
+        384,
+        96
+      ],
+      "fill": "FFFFFF",
+      "font": "Liberation Sans",
+      "px": 24.0,
+      "bold": false,
+      "ink": "000000",
+      "layout": "l2.xml",
+      "fillPart": "l2.xml",
+      "fontPart": "s2.xml"
+    },
+    "P1/Strict/outside/s1.xml/shape3": {
+      "position": 2,
+      "text": "SUB1",
+      "rect": [
+        96,
+        288,
+        384,
+        96
+      ],
+      "fill": "FFFFFF",
+      "font": "Liberation Sans",
+      "px": 24.0,
+      "bold": false,
+      "ink": "000000",
+      "layout": "l1.xml",
+      "fillPart": "l1.xml",
+      "fontPart": "s1.xml"
+    },
+    "P1/Transitional/base/s2.xml/shape2": {
+      "position": 1,
+      "text": "HEAD2",
+      "rect": [
+        96,
+        96,
+        384,
+        96
+      ],
+      "fill": "0000CC",
+      "font": "Liberation Sans",
+      "px": 58.666666666666664,
+      "bold": false,
+      "ink": "FFFFFF",
+      "layout": "l2.xml",
+      "fillPart": "l2.xml",
+      "fontPart": "m.xml"
+    },
+    "P1/Transitional/base/s2.xml/shape3": {
+      "position": 1,
+      "text": "SUB2",
+      "rect": [
+        96,
+        288,
+        384,
+        96
+      ],
+      "fill": "FFFFFF",
+      "font": "Liberation Sans",
+      "px": 24.0,
+      "bold": false,
+      "ink": "000000",
+      "layout": "l2.xml",
+      "fillPart": "l2.xml",
+      "fontPart": "s2.xml"
+    },
+    "P1/Transitional/base/s1.xml/shape2": {
+      "position": 2,
+      "text": "HEAD1",
+      "rect": [
+        96,
+        48,
+        384,
+        96
+      ],
+      "fill": "CC0000",
+      "font": "Liberation Sans",
+      "px": 58.666666666666664,
+      "bold": false,
+      "ink": "FFFFFF",
+      "layout": "l1.xml",
+      "fillPart": "l1.xml",
+      "fontPart": "m.xml"
+    },
+    "P1/Transitional/base/s1.xml/shape3": {
+      "position": 2,
+      "text": "SUB1",
+      "rect": [
+        96,
+        288,
+        384,
+        96
+      ],
+      "fill": "FFFFFF",
+      "font": "Liberation Sans",
+      "px": 24.0,
+      "bold": false,
+      "ink": "000000",
+      "layout": "l1.xml",
+      "fillPart": "l1.xml",
+      "fontPart": "s1.xml"
+    },
+    "P1/Transitional/layout-zero/s2.xml/shape2": {
+      "position": 1,
+      "text": "HEAD2",
+      "rect": [
+        96,
+        96,
+        384,
+        96
+      ],
+      "fill": "0000CC",
+      "font": "Liberation Sans",
+      "px": 58.666666666666664,
+      "bold": false,
+      "ink": "FFFFFF",
+      "layout": "l2.xml",
+      "fillPart": "l2.xml",
+      "fontPart": "m.xml"
+    },
+    "P1/Transitional/layout-zero/s2.xml/shape3": {
+      "position": 1,
+      "text": "SUB2",
+      "rect": [
+        96,
+        288,
+        384,
+        96
+      ],
+      "fill": "FFFFFF",
+      "font": "Liberation Sans",
+      "px": 24.0,
+      "bold": false,
+      "ink": "000000",
+      "layout": "l2.xml",
+      "fillPart": "l2.xml",
+      "fontPart": "s2.xml"
+    },
+    "P1/Transitional/layout-zero/s1.xml/shape2": {
+      "position": 2,
+      "text": "HEAD1",
+      "rect": [
+        96,
+        48,
+        384,
+        96
+      ],
+      "fill": "CC0000",
+      "font": "Liberation Sans",
+      "px": 58.666666666666664,
+      "bold": false,
+      "ink": "FFFFFF",
+      "layout": "l1.xml",
+      "fillPart": "l1.xml",
+      "fontPart": "m.xml"
+    },
+    "P1/Transitional/layout-zero/s1.xml/shape3": {
+      "position": 2,
+      "text": "SUB1",
+      "rect": [
+        96,
+        288,
+        384,
+        96
+      ],
+      "fill": "FFFFFF",
+      "font": "Liberation Sans",
+      "px": 24.0,
+      "bold": false,
+      "ink": "000000",
+      "layout": "l1.xml",
+      "fillPart": "l1.xml",
+      "fontPart": "s1.xml"
+    },
+    "P1/Transitional/master-36/s2.xml/shape2": {
+      "position": 1,
+      "text": "HEAD2",
+      "rect": [
+        96,
+        96,
+        384,
+        96
+      ],
+      "fill": "0000CC",
+      "font": "Liberation Sans",
+      "px": 48.0,
+      "bold": false,
+      "ink": "FFFFFF",
+      "layout": "l2.xml",
+      "fillPart": "l2.xml",
+      "fontPart": "m.xml"
+    },
+    "P1/Transitional/master-36/s2.xml/shape3": {
+      "position": 1,
+      "text": "SUB2",
+      "rect": [
+        96,
+        288,
+        384,
+        96
+      ],
+      "fill": "FFFFFF",
+      "font": "Liberation Sans",
+      "px": 24.0,
+      "bold": false,
+      "ink": "000000",
+      "layout": "l2.xml",
+      "fillPart": "l2.xml",
+      "fontPart": "s2.xml"
+    },
+    "P1/Transitional/master-36/s1.xml/shape2": {
+      "position": 2,
+      "text": "HEAD1",
+      "rect": [
+        96,
+        48,
+        384,
+        96
+      ],
+      "fill": "CC0000",
+      "font": "Liberation Sans",
+      "px": 48.0,
+      "bold": false,
+      "ink": "FFFFFF",
+      "layout": "l1.xml",
+      "fillPart": "l1.xml",
+      "fontPart": "m.xml"
+    },
+    "P1/Transitional/master-36/s1.xml/shape3": {
+      "position": 2,
+      "text": "SUB1",
+      "rect": [
+        96,
+        288,
+        384,
+        96
+      ],
+      "fill": "FFFFFF",
+      "font": "Liberation Sans",
+      "px": 24.0,
+      "bold": false,
+      "ink": "000000",
+      "layout": "l1.xml",
+      "fillPart": "l1.xml",
+      "fontPart": "s1.xml"
+    },
+    "P1/Transitional/run-24/s2.xml/shape2": {
+      "position": 1,
+      "text": "HEAD2",
+      "rect": [
+        96,
+        96,
+        384,
+        96
+      ],
+      "fill": "0000CC",
+      "font": "Liberation Sans",
+      "px": 58.666666666666664,
+      "bold": false,
+      "ink": "FFFFFF",
+      "layout": "l2.xml",
+      "fillPart": "l2.xml",
+      "fontPart": "m.xml"
+    },
+    "P1/Transitional/run-24/s2.xml/shape3": {
+      "position": 1,
+      "text": "SUB2",
+      "rect": [
+        96,
+        288,
+        384,
+        96
+      ],
+      "fill": "FFFFFF",
+      "font": "Liberation Sans",
+      "px": 24.0,
+      "bold": false,
+      "ink": "000000",
+      "layout": "l2.xml",
+      "fillPart": "l2.xml",
+      "fontPart": "s2.xml"
+    },
+    "P1/Transitional/run-24/s1.xml/shape2": {
+      "position": 2,
+      "text": "HEAD1",
+      "rect": [
+        96,
+        48,
+        384,
+        96
+      ],
+      "fill": "CC0000",
+      "font": "Liberation Sans",
+      "px": 32.0,
+      "bold": true,
+      "ink": "FFFFFF",
+      "layout": "l1.xml",
+      "fillPart": "l1.xml",
+      "fontPart": "s1.xml"
+    },
+    "P1/Transitional/run-24/s1.xml/shape3": {
+      "position": 2,
+      "text": "SUB1",
+      "rect": [
+        96,
+        288,
+        384,
+        96
+      ],
+      "fill": "FFFFFF",
+      "font": "Liberation Sans",
+      "px": 24.0,
+      "bold": false,
+      "ink": "000000",
+      "layout": "l1.xml",
+      "fillPart": "l1.xml",
+      "fontPart": "s1.xml"
+    },
+    "P1/Transitional/parent-color/s2.xml/shape2": {
+      "position": 1,
+      "text": "HEAD2",
+      "rect": [
+        96,
+        96,
+        384,
+        96
+      ],
+      "fill": "0000CC",
+      "font": "Liberation Sans",
+      "px": 58.666666666666664,
+      "bold": false,
+      "ink": "FFFFFF",
+      "layout": "l2.xml",
+      "fillPart": "l2.xml",
+      "fontPart": "m.xml"
+    },
+    "P1/Transitional/parent-color/s2.xml/shape3": {
+      "position": 1,
+      "text": "SUB2",
+      "rect": [
+        96,
+        288,
+        384,
+        96
+      ],
+      "fill": "FFFFFF",
+      "font": "Liberation Sans",
+      "px": 24.0,
+      "bold": false,
+      "ink": "000000",
+      "layout": "l2.xml",
+      "fillPart": "l2.xml",
+      "fontPart": "s2.xml"
+    },
+    "P1/Transitional/parent-color/s1.xml/shape2": {
+      "position": 2,
+      "text": "HEAD1",
+      "rect": [
+        96,
+        48,
+        384,
+        96
+      ],
+      "fill": "0000CC",
+      "font": "Liberation Sans",
+      "px": 58.666666666666664,
+      "bold": false,
+      "ink": "FFFFFF",
+      "layout": "l1.xml",
+      "fillPart": "l1.xml",
+      "fontPart": "m.xml"
+    },
+    "P1/Transitional/parent-color/s1.xml/shape3": {
+      "position": 2,
+      "text": "SUB1",
+      "rect": [
+        96,
+        288,
+        384,
+        96
+      ],
+      "fill": "FFFFFF",
+      "font": "Liberation Sans",
+      "px": 24.0,
+      "bold": false,
+      "ink": "000000",
+      "layout": "l1.xml",
+      "fillPart": "l1.xml",
+      "fontPart": "s1.xml"
+    },
+    "P1/Transitional/direct-color/s2.xml/shape2": {
+      "position": 1,
+      "text": "HEAD2",
+      "rect": [
+        96,
+        96,
+        384,
+        96
+      ],
+      "fill": "0000CC",
+      "font": "Liberation Sans",
+      "px": 58.666666666666664,
+      "bold": false,
+      "ink": "FFFFFF",
+      "layout": "l2.xml",
+      "fillPart": "l2.xml",
+      "fontPart": "m.xml"
+    },
+    "P1/Transitional/direct-color/s2.xml/shape3": {
+      "position": 1,
+      "text": "SUB2",
+      "rect": [
+        96,
+        288,
+        384,
+        96
+      ],
+      "fill": "FFFFFF",
+      "font": "Liberation Sans",
+      "px": 24.0,
+      "bold": false,
+      "ink": "000000",
+      "layout": "l2.xml",
+      "fillPart": "l2.xml",
+      "fontPart": "s2.xml"
+    },
+    "P1/Transitional/direct-color/s1.xml/shape2": {
+      "position": 2,
+      "text": "HEAD1",
+      "rect": [
+        96,
+        48,
+        384,
+        96
+      ],
+      "fill": "006600",
+      "font": "Liberation Sans",
+      "px": 58.666666666666664,
+      "bold": false,
+      "ink": "FFFFFF",
+      "layout": "l1.xml",
+      "fillPart": "s1.xml",
+      "fontPart": "m.xml"
+    },
+    "P1/Transitional/direct-color/s1.xml/shape3": {
+      "position": 2,
+      "text": "SUB1",
+      "rect": [
+        96,
+        288,
+        384,
+        96
+      ],
+      "fill": "FFFFFF",
+      "font": "Liberation Sans",
+      "px": 24.0,
+      "bold": false,
+      "ink": "000000",
+      "layout": "l1.xml",
+      "fillPart": "l1.xml",
+      "fontPart": "s1.xml"
+    },
+    "P1/Transitional/hide-slide/s2.xml/shape2": {
+      "position": 1,
+      "text": "HEAD2",
+      "rect": [
+        96,
+        96,
+        384,
+        96
+      ],
+      "fill": "0000CC",
+      "font": "Liberation Sans",
+      "px": 58.666666666666664,
+      "bold": false,
+      "ink": "FFFFFF",
+      "layout": "l2.xml",
+      "fillPart": "l2.xml",
+      "fontPart": "m.xml"
+    },
+    "P1/Transitional/hide-slide/s2.xml/shape3": {
+      "position": 1,
+      "text": "SUB2",
+      "rect": [
+        96,
+        288,
+        384,
+        96
+      ],
+      "fill": "FFFFFF",
+      "font": "Liberation Sans",
+      "px": 24.0,
+      "bold": false,
+      "ink": "000000",
+      "layout": "l2.xml",
+      "fillPart": "l2.xml",
+      "fontPart": "s2.xml"
+    },
+    "P1/Transitional/hide-title/s2.xml/shape2": {
+      "position": 1,
+      "text": "HEAD2",
+      "rect": [
+        96,
+        96,
+        384,
+        96
+      ],
+      "fill": "0000CC",
+      "font": "Liberation Sans",
+      "px": 58.666666666666664,
+      "bold": false,
+      "ink": "FFFFFF",
+      "layout": "l2.xml",
+      "fillPart": "l2.xml",
+      "fontPart": "m.xml"
+    },
+    "P1/Transitional/hide-title/s2.xml/shape3": {
+      "position": 1,
+      "text": "SUB2",
+      "rect": [
+        96,
+        288,
+        384,
+        96
+      ],
+      "fill": "FFFFFF",
+      "font": "Liberation Sans",
+      "px": 24.0,
+      "bold": false,
+      "ink": "000000",
+      "layout": "l2.xml",
+      "fillPart": "l2.xml",
+      "fontPart": "s2.xml"
+    },
+    "P1/Transitional/hide-title/s1.xml/shape3": {
+      "position": 2,
+      "text": "SUB1",
+      "rect": [
+        96,
+        288,
+        384,
+        96
+      ],
+      "fill": "FFFFFF",
+      "font": "Liberation Sans",
+      "px": 24.0,
+      "bold": false,
+      "ink": "000000",
+      "layout": "l1.xml",
+      "fillPart": "l1.xml",
+      "fontPart": "s1.xml"
+    },
+    "P1/Transitional/outside/s2.xml/shape2": {
+      "position": 1,
+      "text": "HEAD2",
+      "rect": [
+        96,
+        96,
+        384,
+        96
+      ],
+      "fill": "0000CC",
+      "font": "Liberation Sans",
+      "px": 58.666666666666664,
+      "bold": false,
+      "ink": "FFFFFF",
+      "layout": "l2.xml",
+      "fillPart": "l2.xml",
+      "fontPart": "m.xml"
+    },
+    "P1/Transitional/outside/s2.xml/shape3": {
+      "position": 1,
+      "text": "SUB2",
+      "rect": [
+        96,
+        288,
+        384,
+        96
+      ],
+      "fill": "FFFFFF",
+      "font": "Liberation Sans",
+      "px": 24.0,
+      "bold": false,
+      "ink": "000000",
+      "layout": "l2.xml",
+      "fillPart": "l2.xml",
+      "fontPart": "s2.xml"
+    },
+    "P1/Transitional/outside/s1.xml/shape3": {
+      "position": 2,
+      "text": "SUB1",
+      "rect": [
+        96,
+        288,
+        384,
+        96
+      ],
+      "fill": "FFFFFF",
+      "font": "Liberation Sans",
+      "px": 24.0,
+      "bold": false,
+      "ink": "000000",
+      "layout": "l1.xml",
+      "fillPart": "l1.xml",
+      "fontPart": "s1.xml"
+    },
+    "X1/Strict/sparse/Main/D7": {
+      "text": "0",
+      "rect": [
+        240,
+        144,
+        80,
+        24
+      ],
+      "font": "Liberation Sans",
+      "px": 16,
+      "bold": false,
+      "ink": "000000",
+      "fill": null
+    },
+    "X1/Strict/sparse/Main/A8": {
+      "text": "9",
+      "rect": [
+        0,
+        168,
+        80,
+        24
+      ],
+      "font": "Liberation Sans",
+      "px": 16,
+      "bold": false,
+      "ink": "000000",
+      "fill": null
+    },
+    "X1/Strict/sparse/Other/A1": {
+      "text": "731",
+      "rect": [
+        0,
+        0,
+        80,
+        24
+      ],
+      "font": "Liberation Sans",
+      "px": 16,
+      "bold": false,
+      "ink": "000000",
+      "fill": null
+    },
+    "X1/Strict/explicit-zero/Main/D7": {
+      "text": "0",
+      "rect": [
+        240,
+        144,
+        80,
+        24
+      ],
+      "font": "Liberation Sans",
+      "px": 16,
+      "bold": false,
+      "ink": "000000",
+      "fill": null
+    },
+    "X1/Strict/explicit-zero/Main/A8": {
+      "text": "9",
+      "rect": [
+        0,
+        168,
+        80,
+        24
+      ],
+      "font": "Liberation Sans",
+      "px": 16,
+      "bold": false,
+      "ink": "000000",
+      "fill": null
+    },
+    "X1/Strict/explicit-zero/Other/A1": {
+      "text": "731",
+      "rect": [
+        0,
+        0,
+        80,
+        24
+      ],
+      "font": "Liberation Sans",
+      "px": 16,
+      "bold": false,
+      "ink": "000000",
+      "fill": null
+    },
+    "X1/Strict/no-zero/Main/A8": {
+      "text": "9",
+      "rect": [
+        0,
+        168,
+        80,
+        24
+      ],
+      "font": "Liberation Sans",
+      "px": 16,
+      "bold": false,
+      "ink": "000000",
+      "fill": null
+    },
+    "X1/Strict/no-zero/Other/A1": {
+      "text": "731",
+      "rect": [
+        0,
+        0,
+        80,
+        24
+      ],
+      "font": "Liberation Sans",
+      "px": 16,
+      "bold": false,
+      "ink": "000000",
+      "fill": null
+    },
+    "X1/Strict/explicit-cell/Main/D7": {
+      "text": "0",
+      "rect": [
+        240,
+        144,
+        80,
+        24
+      ],
+      "font": "Liberation Sans",
+      "px": 16,
+      "bold": false,
+      "ink": "000000",
+      "fill": null
+    },
+    "X1/Strict/explicit-cell/Main/A8": {
+      "text": "9",
+      "rect": [
+        0,
+        168,
+        80,
+        24
+      ],
+      "font": "Liberation Sans",
+      "px": 16,
+      "bold": false,
+      "ink": "000000",
+      "fill": null
+    },
+    "X1/Strict/explicit-cell/Other/A1": {
+      "text": "731",
+      "rect": [
+        0,
+        0,
+        80,
+        24
+      ],
+      "font": "Liberation Sans",
+      "px": 16,
+      "bold": false,
+      "ink": "000000",
+      "fill": null
+    },
+    "X1/Strict/explicit-row/Main/D7": {
+      "text": "0",
+      "rect": [
+        240,
+        144,
+        80,
+        24
+      ],
+      "font": "Liberation Sans",
+      "px": 16,
+      "bold": false,
+      "ink": "000000",
+      "fill": null
+    },
+    "X1/Strict/explicit-row/Main/A8": {
+      "text": "9",
+      "rect": [
+        0,
+        168,
+        80,
+        24
+      ],
+      "font": "Liberation Sans",
+      "px": 16,
+      "bold": false,
+      "ink": "000000",
+      "fill": null
+    },
+    "X1/Strict/explicit-row/Other/A1": {
+      "text": "731",
+      "rect": [
+        0,
+        0,
+        80,
+        24
+      ],
+      "font": "Liberation Sans",
+      "px": 16,
+      "bold": false,
+      "ink": "000000",
+      "fill": null
+    },
+    "X1/Strict/height-inferred/Main/D7": {
+      "text": "0",
+      "rect": [
+        240,
+        144,
+        80,
+        24
+      ],
+      "font": "Liberation Sans",
+      "px": 16,
+      "bold": false,
+      "ink": "000000",
+      "fill": null
+    },
+    "X1/Strict/height-inferred/Main/A8": {
+      "text": "9",
+      "rect": [
+        0,
+        168,
+        80,
+        26.666666666666668
+      ],
+      "font": "Liberation Sans",
+      "px": 16,
+      "bold": false,
+      "ink": "000000",
+      "fill": null
+    },
+    "X1/Strict/height-inferred/Other/A1": {
+      "text": "731",
+      "rect": [
+        0,
+        0,
+        80,
+        24
+      ],
+      "font": "Liberation Sans",
+      "px": 16,
+      "bold": false,
+      "ink": "000000",
+      "fill": null
+    },
+    "X1/Strict/height-explicit/Main/D7": {
+      "text": "0",
+      "rect": [
+        240,
+        144,
+        80,
+        24
+      ],
+      "font": "Liberation Sans",
+      "px": 16,
+      "bold": false,
+      "ink": "000000",
+      "fill": null
+    },
+    "X1/Strict/height-explicit/Main/A8": {
+      "text": "9",
+      "rect": [
+        0,
+        168,
+        80,
+        26.666666666666668
+      ],
+      "font": "Liberation Sans",
+      "px": 16,
+      "bold": false,
+      "ink": "000000",
+      "fill": null
+    },
+    "X1/Strict/height-explicit/Other/A1": {
+      "text": "731",
+      "rect": [
+        0,
+        0,
+        80,
+        24
+      ],
+      "font": "Liberation Sans",
+      "px": 16,
+      "bold": false,
+      "ink": "000000",
+      "fill": null
+    },
+    "X1/Strict/hidden-row-nine/Main/D7": {
+      "text": "0",
+      "rect": [
+        240,
+        144,
+        80,
+        24
+      ],
+      "font": "Liberation Sans",
+      "px": 16,
+      "bold": false,
+      "ink": "000000",
+      "fill": null
+    },
+    "X1/Strict/hidden-row-nine/Other/A1": {
+      "text": "731",
+      "rect": [
+        0,
+        0,
+        80,
+        24
+      ],
+      "font": "Liberation Sans",
+      "px": 16,
+      "bold": false,
+      "ink": "000000",
+      "fill": null
+    },
+    "X1/Strict/hidden-col-nine/Main/D7": {
+      "text": "0",
+      "rect": [
+        80,
+        144,
+        80,
+        24
+      ],
+      "font": "Liberation Sans",
+      "px": 16,
+      "bold": false,
+      "ink": "000000",
+      "fill": null
+    },
+    "X1/Strict/hidden-col-nine/Other/A1": {
+      "text": "731",
+      "rect": [
+        0,
+        0,
+        80,
+        24
+      ],
+      "font": "Liberation Sans",
+      "px": 16,
+      "bold": false,
+      "ink": "000000",
+      "fill": null
+    },
+    "X1/Strict/hidden-row/Main/A8": {
+      "text": "9",
+      "rect": [
+        0,
+        144,
+        80,
+        24
+      ],
+      "font": "Liberation Sans",
+      "px": 16,
+      "bold": false,
+      "ink": "000000",
+      "fill": null
+    },
+    "X1/Strict/hidden-row/Other/A1": {
+      "text": "731",
+      "rect": [
+        0,
+        0,
+        80,
+        24
+      ],
+      "font": "Liberation Sans",
+      "px": 16,
+      "bold": false,
+      "ink": "000000",
+      "fill": null
+    },
+    "X1/Strict/hidden-col/Main/A8": {
+      "text": "9",
+      "rect": [
+        0,
+        168,
+        80,
+        24
+      ],
+      "font": "Liberation Sans",
+      "px": 16,
+      "bold": false,
+      "ink": "000000",
+      "fill": null
+    },
+    "X1/Strict/hidden-col/Other/A1": {
+      "text": "731",
+      "rect": [
+        0,
+        0,
+        80,
+        24
+      ],
+      "font": "Liberation Sans",
+      "px": 16,
+      "bold": false,
+      "ink": "000000",
+      "fill": null
+    },
+    "X1/Strict/visible/Main/D7": {
+      "text": "0",
+      "rect": [
+        240,
+        144,
+        80,
+        24
+      ],
+      "font": "Liberation Sans",
+      "px": 16,
+      "bold": false,
+      "ink": "000000",
+      "fill": null
+    },
+    "X1/Strict/visible/Main/A8": {
+      "text": "9",
+      "rect": [
+        0,
+        168,
+        80,
+        24
+      ],
+      "font": "Liberation Sans",
+      "px": 16,
+      "bold": false,
+      "ink": "000000",
+      "fill": null
+    },
+    "X1/Strict/visible/Other/A1": {
+      "text": "731",
+      "rect": [
+        0,
+        0,
+        80,
+        24
+      ],
+      "font": "Liberation Sans",
+      "px": 16,
+      "bold": false,
+      "ink": "000000",
+      "fill": null
+    },
+    "X1/Strict/hidden/Main/D7": {
+      "text": "0",
+      "rect": [
+        240,
+        144,
+        80,
+        24
+      ],
+      "font": "Liberation Sans",
+      "px": 16,
+      "bold": false,
+      "ink": "000000",
+      "fill": null
+    },
+    "X1/Strict/hidden/Main/A8": {
+      "text": "9",
+      "rect": [
+        0,
+        168,
+        80,
+        24
+      ],
+      "font": "Liberation Sans",
+      "px": 16,
+      "bold": false,
+      "ink": "000000",
+      "fill": null
+    },
+    "X1/Strict/veryHidden/Main/D7": {
+      "text": "0",
+      "rect": [
+        240,
+        144,
+        80,
+        24
+      ],
+      "font": "Liberation Sans",
+      "px": 16,
+      "bold": false,
+      "ink": "000000",
+      "fill": null
+    },
+    "X1/Strict/veryHidden/Main/A8": {
+      "text": "9",
+      "rect": [
+        0,
+        168,
+        80,
+        24
+      ],
+      "font": "Liberation Sans",
+      "px": 16,
+      "bold": false,
+      "ink": "000000",
+      "fill": null
+    },
+    "X1/Transitional/sparse/Main/D7": {
+      "text": "0",
+      "rect": [
+        240,
+        144,
+        80,
+        24
+      ],
+      "font": "Liberation Sans",
+      "px": 16,
+      "bold": false,
+      "ink": "000000",
+      "fill": null
+    },
+    "X1/Transitional/sparse/Main/A8": {
+      "text": "9",
+      "rect": [
+        0,
+        168,
+        80,
+        24
+      ],
+      "font": "Liberation Sans",
+      "px": 16,
+      "bold": false,
+      "ink": "000000",
+      "fill": null
+    },
+    "X1/Transitional/sparse/Other/A1": {
+      "text": "731",
+      "rect": [
+        0,
+        0,
+        80,
+        24
+      ],
+      "font": "Liberation Sans",
+      "px": 16,
+      "bold": false,
+      "ink": "000000",
+      "fill": null
+    },
+    "X1/Transitional/explicit-zero/Main/D7": {
+      "text": "0",
+      "rect": [
+        240,
+        144,
+        80,
+        24
+      ],
+      "font": "Liberation Sans",
+      "px": 16,
+      "bold": false,
+      "ink": "000000",
+      "fill": null
+    },
+    "X1/Transitional/explicit-zero/Main/A8": {
+      "text": "9",
+      "rect": [
+        0,
+        168,
+        80,
+        24
+      ],
+      "font": "Liberation Sans",
+      "px": 16,
+      "bold": false,
+      "ink": "000000",
+      "fill": null
+    },
+    "X1/Transitional/explicit-zero/Other/A1": {
+      "text": "731",
+      "rect": [
+        0,
+        0,
+        80,
+        24
+      ],
+      "font": "Liberation Sans",
+      "px": 16,
+      "bold": false,
+      "ink": "000000",
+      "fill": null
+    },
+    "X1/Transitional/no-zero/Main/A8": {
+      "text": "9",
+      "rect": [
+        0,
+        168,
+        80,
+        24
+      ],
+      "font": "Liberation Sans",
+      "px": 16,
+      "bold": false,
+      "ink": "000000",
+      "fill": null
+    },
+    "X1/Transitional/no-zero/Other/A1": {
+      "text": "731",
+      "rect": [
+        0,
+        0,
+        80,
+        24
+      ],
+      "font": "Liberation Sans",
+      "px": 16,
+      "bold": false,
+      "ink": "000000",
+      "fill": null
+    },
+    "X1/Transitional/explicit-cell/Main/D7": {
+      "text": "0",
+      "rect": [
+        240,
+        144,
+        80,
+        24
+      ],
+      "font": "Liberation Sans",
+      "px": 16,
+      "bold": false,
+      "ink": "000000",
+      "fill": null
+    },
+    "X1/Transitional/explicit-cell/Main/A8": {
+      "text": "9",
+      "rect": [
+        0,
+        168,
+        80,
+        24
+      ],
+      "font": "Liberation Sans",
+      "px": 16,
+      "bold": false,
+      "ink": "000000",
+      "fill": null
+    },
+    "X1/Transitional/explicit-cell/Other/A1": {
+      "text": "731",
+      "rect": [
+        0,
+        0,
+        80,
+        24
+      ],
+      "font": "Liberation Sans",
+      "px": 16,
+      "bold": false,
+      "ink": "000000",
+      "fill": null
+    },
+    "X1/Transitional/explicit-row/Main/D7": {
+      "text": "0",
+      "rect": [
+        240,
+        144,
+        80,
+        24
+      ],
+      "font": "Liberation Sans",
+      "px": 16,
+      "bold": false,
+      "ink": "000000",
+      "fill": null
+    },
+    "X1/Transitional/explicit-row/Main/A8": {
+      "text": "9",
+      "rect": [
+        0,
+        168,
+        80,
+        24
+      ],
+      "font": "Liberation Sans",
+      "px": 16,
+      "bold": false,
+      "ink": "000000",
+      "fill": null
+    },
+    "X1/Transitional/explicit-row/Other/A1": {
+      "text": "731",
+      "rect": [
+        0,
+        0,
+        80,
+        24
+      ],
+      "font": "Liberation Sans",
+      "px": 16,
+      "bold": false,
+      "ink": "000000",
+      "fill": null
+    },
+    "X1/Transitional/height-inferred/Main/D7": {
+      "text": "0",
+      "rect": [
+        240,
+        144,
+        80,
+        24
+      ],
+      "font": "Liberation Sans",
+      "px": 16,
+      "bold": false,
+      "ink": "000000",
+      "fill": null
+    },
+    "X1/Transitional/height-inferred/Main/A8": {
+      "text": "9",
+      "rect": [
+        0,
+        168,
+        80,
+        26.666666666666668
+      ],
+      "font": "Liberation Sans",
+      "px": 16,
+      "bold": false,
+      "ink": "000000",
+      "fill": null
+    },
+    "X1/Transitional/height-inferred/Other/A1": {
+      "text": "731",
+      "rect": [
+        0,
+        0,
+        80,
+        24
+      ],
+      "font": "Liberation Sans",
+      "px": 16,
+      "bold": false,
+      "ink": "000000",
+      "fill": null
+    },
+    "X1/Transitional/height-explicit/Main/D7": {
+      "text": "0",
+      "rect": [
+        240,
+        144,
+        80,
+        24
+      ],
+      "font": "Liberation Sans",
+      "px": 16,
+      "bold": false,
+      "ink": "000000",
+      "fill": null
+    },
+    "X1/Transitional/height-explicit/Main/A8": {
+      "text": "9",
+      "rect": [
+        0,
+        168,
+        80,
+        26.666666666666668
+      ],
+      "font": "Liberation Sans",
+      "px": 16,
+      "bold": false,
+      "ink": "000000",
+      "fill": null
+    },
+    "X1/Transitional/height-explicit/Other/A1": {
+      "text": "731",
+      "rect": [
+        0,
+        0,
+        80,
+        24
+      ],
+      "font": "Liberation Sans",
+      "px": 16,
+      "bold": false,
+      "ink": "000000",
+      "fill": null
+    },
+    "X1/Transitional/hidden-row-nine/Main/D7": {
+      "text": "0",
+      "rect": [
+        240,
+        144,
+        80,
+        24
+      ],
+      "font": "Liberation Sans",
+      "px": 16,
+      "bold": false,
+      "ink": "000000",
+      "fill": null
+    },
+    "X1/Transitional/hidden-row-nine/Other/A1": {
+      "text": "731",
+      "rect": [
+        0,
+        0,
+        80,
+        24
+      ],
+      "font": "Liberation Sans",
+      "px": 16,
+      "bold": false,
+      "ink": "000000",
+      "fill": null
+    },
+    "X1/Transitional/hidden-col-nine/Main/D7": {
+      "text": "0",
+      "rect": [
+        80,
+        144,
+        80,
+        24
+      ],
+      "font": "Liberation Sans",
+      "px": 16,
+      "bold": false,
+      "ink": "000000",
+      "fill": null
+    },
+    "X1/Transitional/hidden-col-nine/Other/A1": {
+      "text": "731",
+      "rect": [
+        0,
+        0,
+        80,
+        24
+      ],
+      "font": "Liberation Sans",
+      "px": 16,
+      "bold": false,
+      "ink": "000000",
+      "fill": null
+    },
+    "X1/Transitional/hidden-row/Main/A8": {
+      "text": "9",
+      "rect": [
+        0,
+        144,
+        80,
+        24
+      ],
+      "font": "Liberation Sans",
+      "px": 16,
+      "bold": false,
+      "ink": "000000",
+      "fill": null
+    },
+    "X1/Transitional/hidden-row/Other/A1": {
+      "text": "731",
+      "rect": [
+        0,
+        0,
+        80,
+        24
+      ],
+      "font": "Liberation Sans",
+      "px": 16,
+      "bold": false,
+      "ink": "000000",
+      "fill": null
+    },
+    "X1/Transitional/hidden-col/Main/A8": {
+      "text": "9",
+      "rect": [
+        0,
+        168,
+        80,
+        24
+      ],
+      "font": "Liberation Sans",
+      "px": 16,
+      "bold": false,
+      "ink": "000000",
+      "fill": null
+    },
+    "X1/Transitional/hidden-col/Other/A1": {
+      "text": "731",
+      "rect": [
+        0,
+        0,
+        80,
+        24
+      ],
+      "font": "Liberation Sans",
+      "px": 16,
+      "bold": false,
+      "ink": "000000",
+      "fill": null
+    },
+    "X1/Transitional/visible/Main/D7": {
+      "text": "0",
+      "rect": [
+        240,
+        144,
+        80,
+        24
+      ],
+      "font": "Liberation Sans",
+      "px": 16,
+      "bold": false,
+      "ink": "000000",
+      "fill": null
+    },
+    "X1/Transitional/visible/Main/A8": {
+      "text": "9",
+      "rect": [
+        0,
+        168,
+        80,
+        24
+      ],
+      "font": "Liberation Sans",
+      "px": 16,
+      "bold": false,
+      "ink": "000000",
+      "fill": null
+    },
+    "X1/Transitional/visible/Other/A1": {
+      "text": "731",
+      "rect": [
+        0,
+        0,
+        80,
+        24
+      ],
+      "font": "Liberation Sans",
+      "px": 16,
+      "bold": false,
+      "ink": "000000",
+      "fill": null
+    },
+    "X1/Transitional/hidden/Main/D7": {
+      "text": "0",
+      "rect": [
+        240,
+        144,
+        80,
+        24
+      ],
+      "font": "Liberation Sans",
+      "px": 16,
+      "bold": false,
+      "ink": "000000",
+      "fill": null
+    },
+    "X1/Transitional/hidden/Main/A8": {
+      "text": "9",
+      "rect": [
+        0,
+        168,
+        80,
+        24
+      ],
+      "font": "Liberation Sans",
+      "px": 16,
+      "bold": false,
+      "ink": "000000",
+      "fill": null
+    },
+    "X1/Transitional/veryHidden/Main/D7": {
+      "text": "0",
+      "rect": [
+        240,
+        144,
+        80,
+        24
+      ],
+      "font": "Liberation Sans",
+      "px": 16,
+      "bold": false,
+      "ink": "000000",
+      "fill": null
+    },
+    "X1/Transitional/veryHidden/Main/A8": {
+      "text": "9",
+      "rect": [
+        0,
+        168,
+        80,
+        24
+      ],
+      "font": "Liberation Sans",
+      "px": 16,
+      "bold": false,
+      "ink": "000000",
+      "fill": null
+    },
+    "D1/Strict/space/word/document.xml/p1": {
+      "text": " 😀  A \nB",
+      "rect": [
+        0,
+        0,
+        960,
+        48
+      ],
+      "font": [
+        "Noto Sans CJK JP",
+        "Noto Color Emoji"
+      ],
+      "px": 16,
+      "bold": false,
+      "ink": "000000",
+      "fill": null,
+      "visible": true
+    },
+    "D1/Strict/space/word/document.xml/p2": {
+      "text": "",
+      "rect": [
+        0,
+        48,
+        960,
+        24
+      ],
+      "font": [
+        "Noto Sans CJK JP",
+        "Noto Color Emoji"
+      ],
+      "px": 16,
+      "bold": false,
+      "ink": "000000",
+      "fill": null,
+      "visible": false
+    },
+    "D1/Strict/space/word/document.xml/p3": {
+      "text": "後",
+      "rect": [
+        0,
+        72,
+        960,
+        24
+      ],
+      "font": [
+        "Noto Sans CJK JP",
+        "Noto Color Emoji"
+      ],
+      "px": 16,
+      "bold": false,
+      "ink": "000000",
+      "fill": null,
+      "visible": true
+    },
+    "D1/Strict/inline/word/document.xml/p1": {
+      "text": "前欄後",
+      "rect": [
+        0,
+        0,
+        960,
+        24
+      ],
+      "font": [
+        "Noto Sans CJK JP",
+        "Noto Color Emoji"
+      ],
+      "px": 16,
+      "bold": false,
+      "ink": "000000",
+      "fill": null,
+      "visible": true
+    },
+    "D1/Strict/block/word/document.xml/p1": {
+      "text": "前",
+      "rect": [
+        0,
+        0,
+        960,
+        24
+      ],
+      "font": [
+        "Noto Sans CJK JP",
+        "Noto Color Emoji"
+      ],
+      "px": 16,
+      "bold": false,
+      "ink": "000000",
+      "fill": null,
+      "visible": true
+    },
+    "D1/Strict/block/word/document.xml/p2": {
+      "text": "欄",
+      "rect": [
+        0,
+        24,
+        960,
+        24
+      ],
+      "font": [
+        "Noto Sans CJK JP",
+        "Noto Color Emoji"
+      ],
+      "px": 16,
+      "bold": false,
+      "ink": "000000",
+      "fill": null,
+      "visible": true
+    },
+    "D1/Strict/block/word/document.xml/p3": {
+      "text": "後",
+      "rect": [
+        0,
+        48,
+        960,
+        24
+      ],
+      "font": [
+        "Noto Sans CJK JP",
+        "Noto Color Emoji"
+      ],
+      "px": 16,
+      "bold": false,
+      "ink": "000000",
+      "fill": null,
+      "visible": true
+    },
+    "D1/Strict/direct/word/document.xml/p1": {
+      "text": "前",
+      "rect": [
+        0,
+        0,
+        960,
+        24
+      ],
+      "font": [
+        "Noto Sans CJK JP",
+        "Noto Color Emoji"
+      ],
+      "px": 16,
+      "bold": false,
+      "ink": "000000",
+      "fill": null,
+      "visible": true
+    },
+    "D1/Strict/inherit/word/document.xml/p1": {
+      "text": "前",
+      "rect": [
+        0,
+        0,
+        960,
+        24
+      ],
+      "font": [
+        "Noto Sans CJK JP",
+        "Noto Color Emoji"
+      ],
+      "px": 16,
+      "bold": false,
+      "ink": "000000",
+      "fill": null,
+      "visible": true
+    },
+    "D1/Strict/near-true/word/document.xml/p1": {
+      "text": "前",
+      "rect": [
+        0,
+        0,
+        960,
+        24
+      ],
+      "font": [
+        "Noto Sans CJK JP",
+        "Noto Color Emoji"
+      ],
+      "px": 16,
+      "bold": false,
+      "ink": "000000",
+      "fill": null,
+      "visible": true
+    },
+    "D1/Strict/near-false/word/document.xml/p1": {
+      "text": "前検体",
+      "rect": [
+        0,
+        0,
+        960,
+        24
+      ],
+      "font": [
+        "Noto Sans CJK JP",
+        "Noto Color Emoji"
+      ],
+      "px": 16,
+      "bold": false,
+      "ink": "000000",
+      "fill": null,
+      "visible": true
+    },
+    "D1/Strict/override/word/document.xml/p1": {
+      "text": "前検体",
+      "rect": [
+        0,
+        0,
+        960,
+        24
+      ],
+      "font": [
+        "Noto Sans CJK JP",
+        "Noto Color Emoji"
+      ],
+      "px": 16,
+      "bold": false,
+      "ink": "000000",
+      "fill": null,
+      "visible": true
+    },
+    "D1/Strict/absent-parent/word/document.xml/p1": {
+      "text": "前検体",
+      "rect": [
+        0,
+        0,
+        960,
+        24
+      ],
+      "font": [
+        "Noto Sans CJK JP",
+        "Noto Color Emoji"
+      ],
+      "px": 16,
+      "bold": false,
+      "ink": "000000",
+      "fill": null,
+      "visible": true
+    },
+    "D1/Strict/levels/word/document.xml/p1": {
+      "text": "前検体",
+      "rect": [
+        0,
+        0,
+        960,
+        24
+      ],
+      "font": [
+        "Noto Sans CJK JP",
+        "Noto Color Emoji"
+      ],
+      "px": 16,
+      "bold": false,
+      "ink": "000000",
+      "fill": null,
+      "visible": true
+    },
+    "D1/Strict/defaults/word/document.xml/p1": {
+      "text": "前",
+      "rect": [
+        0,
+        0,
+        960,
+        24
+      ],
+      "font": [
+        "Noto Sans CJK JP",
+        "Noto Color Emoji"
+      ],
+      "px": 16,
+      "bold": false,
+      "ink": "000000",
+      "fill": null,
+      "visible": true
+    },
+    "D1/Strict/fallback/word/document.xml/p1": {
+      "text": "前",
+      "rect": [
+        0,
+        0,
+        960,
+        24
+      ],
+      "font": [
+        "Noto Sans CJK JP",
+        "Noto Color Emoji"
+      ],
+      "px": 16,
+      "bold": false,
+      "ink": "000000",
+      "fill": null,
+      "visible": true
+    },
+    "D1/Strict/revision/word/document.xml/p1": {
+      "text": "期限明日",
+      "rect": [
+        0,
+        0,
+        960,
+        24
+      ],
+      "font": [
+        "Noto Sans CJK JP",
+        "Noto Color Emoji"
+      ],
+      "px": 16,
+      "bold": false,
+      "ink": "000000",
+      "fill": null,
+      "visible": true
+    },
+    "D1/Strict/row/word/document.xml/tbl1/row1/cell1": {
+      "text": "前",
+      "rect": [
+        0.0,
+        0,
+        66.66666666666667,
+        32
+      ],
+      "font": [
+        "Noto Sans CJK JP",
+        "Noto Color Emoji"
+      ],
+      "px": 16,
+      "bold": false,
+      "ink": "000000",
+      "fill": null,
+      "visible": true
+    },
+    "D1/Strict/cell/word/document.xml/tbl1/row1/cell1": {
+      "text": "前",
+      "rect": [
+        0.0,
+        0,
+        66.66666666666667,
+        32
+      ],
+      "font": [
+        "Noto Sans CJK JP",
+        "Noto Color Emoji"
+      ],
+      "px": 16,
+      "bold": false,
+      "ink": "000000",
+      "fill": null,
+      "visible": true
+    },
+    "D1/Strict/cell/word/document.xml/tbl1/row1/cell2": {
+      "text": "後",
+      "rect": [
+        66.66666666666667,
+        0,
+        66.66666666666667,
+        32
+      ],
+      "font": [
+        "Noto Sans CJK JP",
+        "Noto Color Emoji"
+      ],
+      "px": 16,
+      "bold": false,
+      "ink": "000000",
+      "fill": null,
+      "visible": true
+    },
+    "D1/Strict/comment/word/document.xml/p1": {
+      "text": "前後",
+      "rect": [
+        0,
+        0,
+        960,
+        24
+      ],
+      "font": [
+        "Noto Sans CJK JP",
+        "Noto Color Emoji"
+      ],
+      "px": 16,
+      "bold": false,
+      "ink": "000000",
+      "fill": null,
+      "visible": true
+    },
+    "D1/Strict/field/word/document.xml/p1": {
+      "text": "前保存後",
+      "rect": [
+        0,
+        0,
+        960,
+        24
+      ],
+      "font": [
+        "Noto Sans CJK JP",
+        "Noto Color Emoji"
+      ],
+      "px": 16,
+      "bold": false,
+      "ink": "000000",
+      "fill": null,
+      "visible": true
+    },
+    "D1/Strict/no-result/word/document.xml/p1": {
+      "text": "前後",
+      "rect": [
+        0,
+        0,
+        960,
+        24
+      ],
+      "font": [
+        "Noto Sans CJK JP",
+        "Noto Color Emoji"
+      ],
+      "px": 16,
+      "bold": false,
+      "ink": "000000",
+      "fill": null,
+      "visible": true
+    },
+    "D1/Strict/unclosed/word/document.xml/p1": {
+      "text": "前保存後",
+      "rect": [
+        0,
+        0,
+        960,
+        24
+      ],
+      "font": [
+        "Noto Sans CJK JP",
+        "Noto Color Emoji"
+      ],
+      "px": 16,
+      "bold": false,
+      "ink": "000000",
+      "fill": null,
+      "visible": true
+    },
+    "D1/Transitional/space/word/document.xml/p1": {
+      "text": " 😀  A \nB",
+      "rect": [
+        0,
+        0,
+        960,
+        48
+      ],
+      "font": [
+        "Noto Sans CJK JP",
+        "Noto Color Emoji"
+      ],
+      "px": 16,
+      "bold": false,
+      "ink": "000000",
+      "fill": null,
+      "visible": true
+    },
+    "D1/Transitional/space/word/document.xml/p2": {
+      "text": "",
+      "rect": [
+        0,
+        48,
+        960,
+        24
+      ],
+      "font": [
+        "Noto Sans CJK JP",
+        "Noto Color Emoji"
+      ],
+      "px": 16,
+      "bold": false,
+      "ink": "000000",
+      "fill": null,
+      "visible": false
+    },
+    "D1/Transitional/space/word/document.xml/p3": {
+      "text": "後",
+      "rect": [
+        0,
+        72,
+        960,
+        24
+      ],
+      "font": [
+        "Noto Sans CJK JP",
+        "Noto Color Emoji"
+      ],
+      "px": 16,
+      "bold": false,
+      "ink": "000000",
+      "fill": null,
+      "visible": true
+    },
+    "D1/Transitional/inline/word/document.xml/p1": {
+      "text": "前欄後",
+      "rect": [
+        0,
+        0,
+        960,
+        24
+      ],
+      "font": [
+        "Noto Sans CJK JP",
+        "Noto Color Emoji"
+      ],
+      "px": 16,
+      "bold": false,
+      "ink": "000000",
+      "fill": null,
+      "visible": true
+    },
+    "D1/Transitional/block/word/document.xml/p1": {
+      "text": "前",
+      "rect": [
+        0,
+        0,
+        960,
+        24
+      ],
+      "font": [
+        "Noto Sans CJK JP",
+        "Noto Color Emoji"
+      ],
+      "px": 16,
+      "bold": false,
+      "ink": "000000",
+      "fill": null,
+      "visible": true
+    },
+    "D1/Transitional/block/word/document.xml/p2": {
+      "text": "欄",
+      "rect": [
+        0,
+        24,
+        960,
+        24
+      ],
+      "font": [
+        "Noto Sans CJK JP",
+        "Noto Color Emoji"
+      ],
+      "px": 16,
+      "bold": false,
+      "ink": "000000",
+      "fill": null,
+      "visible": true
+    },
+    "D1/Transitional/block/word/document.xml/p3": {
+      "text": "後",
+      "rect": [
+        0,
+        48,
+        960,
+        24
+      ],
+      "font": [
+        "Noto Sans CJK JP",
+        "Noto Color Emoji"
+      ],
+      "px": 16,
+      "bold": false,
+      "ink": "000000",
+      "fill": null,
+      "visible": true
+    },
+    "D1/Transitional/direct/word/document.xml/p1": {
+      "text": "前",
+      "rect": [
+        0,
+        0,
+        960,
+        24
+      ],
+      "font": [
+        "Noto Sans CJK JP",
+        "Noto Color Emoji"
+      ],
+      "px": 16,
+      "bold": false,
+      "ink": "000000",
+      "fill": null,
+      "visible": true
+    },
+    "D1/Transitional/inherit/word/document.xml/p1": {
+      "text": "前",
+      "rect": [
+        0,
+        0,
+        960,
+        24
+      ],
+      "font": [
+        "Noto Sans CJK JP",
+        "Noto Color Emoji"
+      ],
+      "px": 16,
+      "bold": false,
+      "ink": "000000",
+      "fill": null,
+      "visible": true
+    },
+    "D1/Transitional/near-true/word/document.xml/p1": {
+      "text": "前",
+      "rect": [
+        0,
+        0,
+        960,
+        24
+      ],
+      "font": [
+        "Noto Sans CJK JP",
+        "Noto Color Emoji"
+      ],
+      "px": 16,
+      "bold": false,
+      "ink": "000000",
+      "fill": null,
+      "visible": true
+    },
+    "D1/Transitional/near-false/word/document.xml/p1": {
+      "text": "前検体",
+      "rect": [
+        0,
+        0,
+        960,
+        24
+      ],
+      "font": [
+        "Noto Sans CJK JP",
+        "Noto Color Emoji"
+      ],
+      "px": 16,
+      "bold": false,
+      "ink": "000000",
+      "fill": null,
+      "visible": true
+    },
+    "D1/Transitional/override/word/document.xml/p1": {
+      "text": "前検体",
+      "rect": [
+        0,
+        0,
+        960,
+        24
+      ],
+      "font": [
+        "Noto Sans CJK JP",
+        "Noto Color Emoji"
+      ],
+      "px": 16,
+      "bold": false,
+      "ink": "000000",
+      "fill": null,
+      "visible": true
+    },
+    "D1/Transitional/absent-parent/word/document.xml/p1": {
+      "text": "前検体",
+      "rect": [
+        0,
+        0,
+        960,
+        24
+      ],
+      "font": [
+        "Noto Sans CJK JP",
+        "Noto Color Emoji"
+      ],
+      "px": 16,
+      "bold": false,
+      "ink": "000000",
+      "fill": null,
+      "visible": true
+    },
+    "D1/Transitional/levels/word/document.xml/p1": {
+      "text": "前検体",
+      "rect": [
+        0,
+        0,
+        960,
+        24
+      ],
+      "font": [
+        "Noto Sans CJK JP",
+        "Noto Color Emoji"
+      ],
+      "px": 16,
+      "bold": false,
+      "ink": "000000",
+      "fill": null,
+      "visible": true
+    },
+    "D1/Transitional/defaults/word/document.xml/p1": {
+      "text": "前",
+      "rect": [
+        0,
+        0,
+        960,
+        24
+      ],
+      "font": [
+        "Noto Sans CJK JP",
+        "Noto Color Emoji"
+      ],
+      "px": 16,
+      "bold": false,
+      "ink": "000000",
+      "fill": null,
+      "visible": true
+    },
+    "D1/Transitional/fallback/word/document.xml/p1": {
+      "text": "前",
+      "rect": [
+        0,
+        0,
+        960,
+        24
+      ],
+      "font": [
+        "Noto Sans CJK JP",
+        "Noto Color Emoji"
+      ],
+      "px": 16,
+      "bold": false,
+      "ink": "000000",
+      "fill": null,
+      "visible": true
+    },
+    "D1/Transitional/revision/word/document.xml/p1": {
+      "text": "期限明日",
+      "rect": [
+        0,
+        0,
+        960,
+        24
+      ],
+      "font": [
+        "Noto Sans CJK JP",
+        "Noto Color Emoji"
+      ],
+      "px": 16,
+      "bold": false,
+      "ink": "000000",
+      "fill": null,
+      "visible": true
+    },
+    "D1/Transitional/row/word/document.xml/tbl1/row1/cell1": {
+      "text": "前",
+      "rect": [
+        0.0,
+        0,
+        66.66666666666667,
+        32
+      ],
+      "font": [
+        "Noto Sans CJK JP",
+        "Noto Color Emoji"
+      ],
+      "px": 16,
+      "bold": false,
+      "ink": "000000",
+      "fill": null,
+      "visible": true
+    },
+    "D1/Transitional/cell/word/document.xml/tbl1/row1/cell1": {
+      "text": "前",
+      "rect": [
+        0.0,
+        0,
+        66.66666666666667,
+        32
+      ],
+      "font": [
+        "Noto Sans CJK JP",
+        "Noto Color Emoji"
+      ],
+      "px": 16,
+      "bold": false,
+      "ink": "000000",
+      "fill": null,
+      "visible": true
+    },
+    "D1/Transitional/cell/word/document.xml/tbl1/row1/cell2": {
+      "text": "後",
+      "rect": [
+        66.66666666666667,
+        0,
+        66.66666666666667,
+        32
+      ],
+      "font": [
+        "Noto Sans CJK JP",
+        "Noto Color Emoji"
+      ],
+      "px": 16,
+      "bold": false,
+      "ink": "000000",
+      "fill": null,
+      "visible": true
+    },
+    "D1/Transitional/comment/word/document.xml/p1": {
+      "text": "前後",
+      "rect": [
+        0,
+        0,
+        960,
+        24
+      ],
+      "font": [
+        "Noto Sans CJK JP",
+        "Noto Color Emoji"
+      ],
+      "px": 16,
+      "bold": false,
+      "ink": "000000",
+      "fill": null,
+      "visible": true
+    },
+    "D1/Transitional/field/word/document.xml/p1": {
+      "text": "前保存後",
+      "rect": [
+        0,
+        0,
+        960,
+        24
+      ],
+      "font": [
+        "Noto Sans CJK JP",
+        "Noto Color Emoji"
+      ],
+      "px": 16,
+      "bold": false,
+      "ink": "000000",
+      "fill": null,
+      "visible": true
+    },
+    "D1/Transitional/no-result/word/document.xml/p1": {
+      "text": "前後",
+      "rect": [
+        0,
+        0,
+        960,
+        24
+      ],
+      "font": [
+        "Noto Sans CJK JP",
+        "Noto Color Emoji"
+      ],
+      "px": 16,
+      "bold": false,
+      "ink": "000000",
+      "fill": null,
+      "visible": true
+    },
+    "D1/Transitional/unclosed/word/document.xml/p1": {
+      "text": "前保存後",
+      "rect": [
+        0,
+        0,
+        960,
+        24
+      ],
+      "font": [
+        "Noto Sans CJK JP",
+        "Noto Color Emoji"
+      ],
+      "px": 16,
+      "bold": false,
+      "ink": "000000",
+      "fill": null,
+      "visible": true
+    }
+  }
+}

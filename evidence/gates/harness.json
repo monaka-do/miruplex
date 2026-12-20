@@ -1,0 +1,124 @@
+{
+  "reviewer": "harness_review",
+  "status": "done",
+  "executed": [
+    "spec",
+    "work",
+    "design",
+    "rust",
+    "build",
+    "word",
+    "excel",
+    "pptx_browser",
+    "preview",
+    "node",
+    "regressions"
+  ],
+  "checks": "PASS checks=43 browser=2 png=13 | target/verify/tmp7ll4b5_t/checks.log",
+  "subtasks": [
+    {
+      "id": "meaning",
+      "dev": "word_coverage",
+      "reviewer": "chart_coverage",
+      "files": [
+        "tests/ooxml/meaning.py"
+      ]
+    },
+    {
+      "id": "isolation",
+      "dev": "drawing_coverage",
+      "reviewer": "word_coverage",
+      "files": [
+        "tests/ooxml/isolation.py"
+      ]
+    },
+    {
+      "id": "headers",
+      "dev": "word_fix",
+      "reviewer": "pptx_coverage",
+      "files": [
+        "src/ooxml/word.rs",
+        "src/ooxml/preview.rs",
+        "src/ooxml/visibility.rs"
+      ]
+    },
+    {
+      "id": "interaction",
+      "dev": "pptx_coverage",
+      "reviewer": "word_fix",
+      "files": [
+        "tests/ooxml/interaction.py"
+      ]
+    },
+    {
+      "id": "delivery",
+      "dev": "cloudflare_research",
+      "reviewer": "drawing_coverage",
+      "files": [
+        "tests/ooxml/delivery.py"
+      ]
+    },
+    {
+      "id": "candidate",
+      "dev": "root",
+      "reviewer": "cloudflare_research",
+      "files": [
+        "web/ooxml/app.js",
+        "web/ooxml/index.html",
+        "web/ooxml/worker.js",
+        "web/ooxml/view.css",
+        "tools/ooxml/release.py",
+        "tests/ooxml/blockers.py",
+        "tests/ooxml/preview.py",
+        "tests/ooxml/word_gate.py",
+        "tests/ooxml/candidate.py",
+        "docs/OOXML-GATES.md",
+        "tools/verify.py",
+        "tests/ooxml/readiness.py",
+        "src/ooxml/numbering.rs",
+        "src/ooxml/values.rs",
+        "src/ooxml/scene.rs",
+        "src/ooxml/excel.rs",
+        "src/ooxml/styles.rs",
+        "src/ooxml/mce.rs"
+      ]
+    }
+  ],
+  "improvements": [
+    {
+      "id": "69feea853f6c4ebda592fdee46f048b4",
+      "area": "isolation",
+      "idea": "原案 word_coverage｜読取タイマーの終了と残数を検査",
+      "expected": 88,
+      "actual": 88,
+      "evidence": "evidence/gates/isolation.json"
+    },
+    {
+      "id": "834a72d6a59a45d5ac511f37dbee339b",
+      "area": "meaning",
+      "idea": "原案 chart_coverage｜拒否理由を入力別に固定し直後に復帰を確認",
+      "expected": 88,
+      "actual": 88,
+      "evidence": "evidence/gates/meaning.json"
+    },
+    {
+      "id": "e3bf37e6d81c4649889d35ab3693bf15",
+      "area": "delivery",
+      "idea": "原案 cloudflare_research｜異世代JS/CSS時に選択不可を検査",
+      "expected": 88,
+      "actual": 88,
+      "evidence": "evidence/gates/delivery.json"
+    },
+    {
+      "id": "4388880738f24eeeac3cfa8d66a4c499",
+      "area": "isolation",
+      "idea": "PSSの区間別最大を明記",
+      "expected": 88,
+      "actual": 88,
+      "evidence": "evidence/gates/resources.json"
+    }
+  ],
+  "previous": "Initial screenshot timed out. Standalone test and full integrated verification repeated.",
+  "release": "hold",
+  "real_documents": "deferred"
+}

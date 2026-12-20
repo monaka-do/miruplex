@@ -1,0 +1,9 @@
+- id: office-fix
+  priority: 0
+  goal: 実務サンプルの3件の読込拒否と参考表示との差をISO/IEC 29500基準で是正
+  files: [src/ooxml/word.rs, src/ooxml/word/stories.rs, src/ooxml/word/media.rs, src/ooxml/word/paint.rs, src/ooxml/visibility.rs, src/ooxml/excel.rs, src/ooxml/values.rs, src/ooxml/values/paint.rs, src/ooxml/scene.rs, src/ooxml/slides.rs, src/ooxml/scene/paint.rs, src/ooxml/mod.rs, src/ooxml/preview.rs, web/ooxml/index.html, web/ooxml/app.js, web/ooxml/view.css, web/ooxml/worker.js, tests/ooxml/prepub.py, tests/ooxml/preview.py, tests/ooxml/headers.py, tests/ooxml/interaction.py, tests/ooxml/word_images.py, tests/ooxml/meaning.py, tests/ooxml/isolation.py, tests/ooxml/readiness.py, tests/ooxml/word_gate.py, tests/ooxml/candidate.py, tests/ooxml/fixtures.py, tests/ooxml/office.py, demo/private/tabs/check.py, demo/private/tabs/tabs.js, demo/private/tabs/README.md, docs/OOXML-PREVIEW.md, tracking/cases.yaml]
+  acceptance: 同じ原本と拒否3件のWASM・ブラウザ結果を検証し、安全性と非表示の既存保証を維持。調査、実装、統合を独立審査し残差を記録。実資料12件保留。
+  subtasks:
+    - {id: word, dev: word_fix, reviewer: word_coverage, files: [src/ooxml/word.rs, src/ooxml/word/stories.rs, src/ooxml/word/media.rs, src/ooxml/word/paint.rs, src/ooxml/visibility.rs, src/ooxml/preview.rs, web/ooxml/app.js]}
+    - {id: excel, dev: chart_coverage, reviewer: cloudflare_research, files: [src/ooxml/excel.rs, src/ooxml/values.rs, src/ooxml/values/paint.rs, src/ooxml/preview.rs, web/ooxml/app.js]}
+    - {id: slides, dev: drawing_coverage, reviewer: pptx_coverage, files: [src/ooxml/scene.rs, src/ooxml/slides.rs, src/ooxml/scene/paint.rs, src/ooxml/preview.rs, web/ooxml/app.js]}

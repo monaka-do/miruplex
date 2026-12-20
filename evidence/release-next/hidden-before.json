@@ -1,0 +1,15 @@
+{
+  "wasm": "cc25d556a76840d4adf1e3385988c1d56552788d196e1bbd2381e78fdfc251fb",
+  "observations": {
+    "transitional-hidden": "exposed",
+    "transitional-veryHidden": "exposed",
+    "transitional-row": "exposed",
+    "transitional-column": "exposed",
+    "transitional-slide": "exposed",
+    "strict-hidden": "exposed",
+    "strict-veryHidden": "exposed",
+    "strict-row": "exposed",
+    "strict-column": "exposed",
+    "strict-slide": "exposed"
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "optional": {
+    "feedback": "b88b69a1",
+    "open": [
+      "922a7301"
+    ]
+  },
+  "word": {
+    "feedback": "eeebb42a",
+    "open": []
+  },
+  "excel": {
+    "feedback": "23b0c452",
+    "open": []
+  },
+  "pptx": {
+    "feedback": "138dd2e0",
+    "open": [
+      "3515b4f5"
+    ]
+  },
+  "other": {
+    "feedback": null,
+    "open": []
+  }
+}

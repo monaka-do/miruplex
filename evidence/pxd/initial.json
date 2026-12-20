@@ -1,0 +1,105 @@
+{
+  "binary": "34624d888b580a32f98633347ed4a1920b75860156fd7bafff198b9e0a9b6e08",
+  "measurements": [
+    {
+      "id": "quarter/sample.docx",
+      "sha256": "204e4d2578395a86829176409975f27fbcb727ccbdbaac01ff53fb888e0c631c",
+      "expected": "strict",
+      "load": "rejected",
+      "status": "unsupported",
+      "stage": "Zip",
+      "part": 0,
+      "byte": 0
+    },
+    {
+      "id": "quarter/variant.docx",
+      "sha256": "9d2afe60fb453f3db5ec1abeee29683af01d1e305b6076b26de76df538e94a2c",
+      "expected": "strict",
+      "load": "rejected",
+      "status": "unsupported",
+      "stage": "Zip",
+      "part": 0,
+      "byte": 0
+    },
+    {
+      "id": "quarter/sample.xlsx",
+      "sha256": "595038d12ca5f8a50e5019910eedb9a199c33d91c5c8b24b084140a2028b9252",
+      "expected": "strict",
+      "load": "rejected",
+      "status": "unsupported",
+      "stage": "Opc",
+      "part": 0,
+      "byte": 0
+    },
+    {
+      "id": "quarter/variant.xlsx",
+      "sha256": "affa8e790f5e9350f987f01d438023b4b179623bd3ccf1c120a5345d291396f6",
+      "expected": "strict",
+      "load": "rejected",
+      "status": "unsupported",
+      "stage": "Opc",
+      "part": 0,
+      "byte": 0
+    },
+    {
+      "id": "quarter/sample.pptx",
+      "sha256": "33455845953440256c84d3224cd5a9e61d5875a39834bd0a08bddfbdf7969f5b",
+      "expected": "reject",
+      "load": "rejected",
+      "status": "unsupported",
+      "stage": "Zip",
+      "part": 0,
+      "byte": 0
+    },
+    {
+      "id": "quarter/variant.pptx",
+      "sha256": "fc79017837f38b3d47bbc8df699452957d3f81a388a6f2fd702487bf07d23b28",
+      "expected": "reject",
+      "load": "rejected",
+      "status": "unsupported",
+      "stage": "Zip",
+      "part": 0,
+      "byte": 0
+    },
+    {
+      "id": "examples/plan.docx",
+      "sha256": "b271bd8f62ff7f3e9506c9208bd0b9e6aaacbdf9c9b720e6e1734a5706793fbc",
+      "expected": "strict",
+      "load": "rejected",
+      "status": "unsupported",
+      "stage": "Opc",
+      "part": 0,
+      "byte": 0
+    },
+    {
+      "id": "examples/tracker.xlsx",
+      "sha256": "9460c0c5ea1dfc6f3896137d41a8ec42707d8f1802c24ca56e5c762dcbbd2b24",
+      "expected": "strict",
+      "load": "rejected",
+      "status": "unsupported",
+      "stage": "Opc",
+      "part": 0,
+      "byte": 0
+    },
+    {
+      "id": "examples/meeting.pptx",
+      "sha256": "cdb9188e2920673e41d877c95d3223610e0964b6677cbe2d8cb880b9e53045f6",
+      "expected": "strict",
+      "load": "rejected",
+      "status": "unsupported",
+      "stage": "Opc",
+      "part": 0,
+      "byte": 0
+    },
+    {
+      "id": "CT-176/title.pptx",
+      "sha256": "f79ce78d8af0596d467d0778c0069575b29b80787632d3cf833be236e72c5ef6",
+      "expected": "strict",
+      "load": "rejected",
+      "status": "unsupported",
+      "stage": "Opc",
+      "part": 0,
+      "byte": 0
+    }
+  ]
+}

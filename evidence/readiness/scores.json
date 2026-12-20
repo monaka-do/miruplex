@@ -1,0 +1,67 @@
+[
+  {
+    "id": "68fed132273e41e798a9b6a976a09650",
+    "task": "word-ready",
+    "category": "テスト",
+    "idea": "原案 word_coverage｜削除行を挟む番号と区切りの同時検査",
+    "status": "implemented",
+    "expected": 88,
+    "actual": 91,
+    "delta": 3,
+    "retrospective": false,
+    "critical": null,
+    "recommendation": "優先採用候補"
+  },
+  {
+    "id": "93e3f00a85ec45eba52365c33db4e8cf",
+    "task": "word-ready",
+    "category": "仕様準拠",
+    "idea": "原案 chart_coverage｜capsが明示オフなら継承の実効値で受理",
+    "status": "implemented",
+    "expected": 82,
+    "actual": 86,
+    "delta": 4,
+    "retrospective": false,
+    "critical": null,
+    "recommendation": "採用候補"
+  },
+  {
+    "id": "a8998e6493eb41ff96ce28d87372e3fa",
+    "task": "word-ready",
+    "category": "テスト",
+    "idea": "原案 chart_coverage｜空段落・表・画像の省略位置と消去をブラウザで確認",
+    "status": "implemented",
+    "expected": 88,
+    "actual": 91,
+    "delta": 3,
+    "retrospective": false,
+    "critical": null,
+    "recommendation": "優先採用候補"
+  },
+  {
+    "id": "7a012bfdeb8242959ff650ea83df4fca",
+    "task": "word-ready",
+    "category": "テスト",
+    "idea": "原案 chart_coverage｜書式区間の段落・表合計1万超の上限検査",
+    "status": "implemented",
+    "expected": 88,
+    "actual": 88,
+    "delta": 0,
+    "retrospective": false,
+    "critical": null,
+    "recommendation": "優先採用候補"
+  },
+  {
+    "id": "9c04884caa624db79e609c0abfdc1b4e",
+    "task": "word-ready",
+    "category": "テスト",
+    "idea": "原案 harness_review｜直接実行でも最適化時は判定を停止",
+    "status": "implemented",
+    "expected": 91,
+    "actual": 91,
+    "delta": 0,
+    "retrospective": true,
+    "critical": null,
+    "recommendation": "優先採用候補"
+  }
+]

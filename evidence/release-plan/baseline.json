@@ -1,0 +1,109 @@
+{
+  "wasm": "089a9e11452302960b00f0999baaf670361cbb53060bf1c4ba7f529fd5e72846",
+  "observations": [
+    {
+      "name": "quarter/sample.docx",
+      "sha256": "204e4d2578395a86829176409975f27fbcb727ccbdbaac01ff53fb888e0c631c",
+      "entries": 24,
+      "expanded": 863325,
+      "bytes": 62017,
+      "result": "package/limit"
+    },
+    {
+      "name": "quarter/variant.docx",
+      "sha256": "9d2afe60fb453f3db5ec1abeee29683af01d1e305b6076b26de76df538e94a2c",
+      "entries": 24,
+      "expanded": 863350,
+      "bytes": 62035,
+      "result": "package/limit"
+    },
+    {
+      "name": "quarter/sample.xlsx",
+      "sha256": "595038d12ca5f8a50e5019910eedb9a199c33d91c5c8b24b084140a2028b9252",
+      "entries": 11,
+      "expanded": 32086,
+      "bytes": 9576,
+      "result": "package/unsupported"
+    },
+    {
+      "name": "quarter/variant.xlsx",
+      "sha256": "affa8e790f5e9350f987f01d438023b4b179623bd3ccf1c120a5345d291396f6",
+      "entries": 11,
+      "expanded": 32129,
+      "bytes": 9637,
+      "result": "package/unsupported"
+    },
+    {
+      "name": "quarter/sample.pptx",
+      "sha256": "33455845953440256c84d3224cd5a9e61d5875a39834bd0a08bddfbdf7969f5b",
+      "entries": 46,
+      "expanded": 148094,
+      "bytes": 44828,
+      "result": "package/limit"
+    },
+    {
+      "name": "quarter/variant.pptx",
+      "sha256": "fc79017837f38b3d47bbc8df699452957d3f81a388a6f2fd702487bf07d23b28",
+      "entries": 46,
+      "expanded": 148108,
+      "bytes": 44836,
+      "result": "package/limit"
+    },
+    {
+      "name": "examples/plan.docx",
+      "sha256": "b271bd8f62ff7f3e9506c9208bd0b9e6aaacbdf9c9b720e6e1734a5706793fbc",
+      "entries": 17,
+      "expanded": 830835,
+      "bytes": 37456,
+      "result": "package/limit"
+    },
+    {
+      "name": "examples/tracker.xlsx",
+      "sha256": "9460c0c5ea1dfc6f3896137d41a8ec42707d8f1802c24ca56e5c762dcbbd2b24",
+      "entries": 10,
+      "expanded": 20089,
+      "bytes": 6630,
+      "result": "package/unsupported"
+    },
+    {
+      "name": "examples/meeting.pptx",
+      "sha256": "cdb9188e2920673e41d877c95d3223610e0964b6677cbe2d8cb880b9e53045f6",
+      "entries": 38,
+      "expanded": 103761,
+      "bytes": 29065,
+      "result": "package/limit"
+    },
+    {
+      "name": "CT-176/title.pptx",
+      "sha256": "f79ce78d8af0596d467d0778c0069575b29b80787632d3cf833be236e72c5ef6",
+      "entries": 40,
+      "expanded": 96886,
+      "bytes": 29160,
+      "result": "package/limit"
+    },
+    {
+      "name": "control/Strict/w/implicit",
+      "sha256": "09b850bb4ef5f2695438e0f58b1d88971c50f901d44a0faedaf99fa78f516737",
+      "entries": 3,
+      "expanded": 950,
+      "bytes": 846,
+      "result": "svg"
+    },
+    {
+      "name": "control/Strict/s/implicit",
+      "sha256": "5b8365e010cef2f5fd50a7c159962a248e876305dfbbe7c9a751f770e01e29ac",
+      "entries": 5,
+      "expanded": 1332,
+      "bytes": 1350,
+      "result": "svg"
+    },
+    {
+      "name": "control/Strict/p/inherit",
+      "sha256": "b7c718e7a5528b1d00c633bb19a4bb385ded16cf3eec82171f12f71cbb4f305d",
+      "entries": 10,
+      "expanded": 4174,
+      "bytes": 3394,
+      "result": "svg"
+    }
+  ]
+}

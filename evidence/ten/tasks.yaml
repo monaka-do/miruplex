@@ -1,0 +1,147 @@
+- id: ten-proof
+  priority: 0
+  cases:
+  - CT-156
+  - CT-157
+  - CT-158
+  - CT-159
+  - CT-160
+  - CT-161
+  - CT-162
+  - CT-163
+  - CT-166
+  - CT-167
+  goal: 10件の公開阻害を原典・旧Word・共通の対象経路ごとに反証し追加修正
+  acceptance: 各件に当事者以外の審査と同一版の単体・実Worker証跡。公開自体は別判定。
+  files:
+  - tests/word/reader.rs
+  - tests/word/unit.rs
+  - tests/word/boundaries.py
+  - tests/ooxml/blockers.py
+  - tests/ooxml/word_gate.py
+  - docs/OOXML-BLOCKERS.md
+  - src/ooxml/word.rs
+  - src/ooxml/visibility.rs
+  - src/ooxml/numbering.rs
+  - src/ooxml/values.rs
+  - src/ooxml/excel.rs
+  - src/ooxml/scene.rs
+  - src/ooxml/preview.rs
+  checks:
+  - spec
+  - work
+  - design
+  - rust
+  - preview
+  - word
+  - excel
+  - pptx_browser
+  - build
+  - node
+  - regressions
+  subtasks:
+  - id: ct156
+    dev: root
+    reviewer: chart_coverage
+    files:
+    - docs/OOXML-BLOCKERS.md
+    - tests/ooxml/blockers.py
+    - tests/ooxml/word_gate.py
+    - tests/word/reader.rs
+    - tests/word/unit.rs
+    - tests/word/boundaries.py
+    - src/ooxml/visibility.rs
+  - id: ct157
+    dev: root
+    reviewer: chart_coverage
+    files:
+    - docs/OOXML-BLOCKERS.md
+    - tests/ooxml/blockers.py
+    - tests/ooxml/word_gate.py
+    - tests/word/reader.rs
+    - tests/word/unit.rs
+    - tests/word/boundaries.py
+    - src/ooxml/visibility.rs
+  - id: ct158
+    dev: root
+    reviewer: cloudflare_research
+    files:
+    - docs/OOXML-BLOCKERS.md
+    - tests/ooxml/blockers.py
+    - tests/ooxml/word_gate.py
+    - tests/word/reader.rs
+    - tests/word/unit.rs
+    - tests/word/boundaries.py
+    - src/ooxml/word.rs
+  - id: ct159
+    dev: root
+    reviewer: pptx_coverage
+    files:
+    - docs/OOXML-BLOCKERS.md
+    - tests/ooxml/blockers.py
+    - tests/ooxml/word_gate.py
+    - tests/word/reader.rs
+    - tests/word/unit.rs
+    - tests/word/boundaries.py
+    - src/ooxml/numbering.rs
+  - id: ct160
+    dev: root
+    reviewer: cloudflare_research
+    files:
+    - docs/OOXML-BLOCKERS.md
+    - tests/ooxml/blockers.py
+    - tests/ooxml/word_gate.py
+    - tests/word/reader.rs
+    - tests/word/unit.rs
+    - tests/word/boundaries.py
+    - src/ooxml/word.rs
+  - id: ct161
+    dev: root
+    reviewer: word_coverage
+    files:
+    - docs/OOXML-BLOCKERS.md
+    - tests/ooxml/blockers.py
+    - tests/ooxml/word_gate.py
+    - tests/word/reader.rs
+    - tests/word/unit.rs
+    - tests/word/boundaries.py
+    - src/ooxml/word.rs
+  - id: ct162
+    dev: root
+    reviewer: drawing_coverage
+    files:
+    - docs/OOXML-BLOCKERS.md
+    - tests/ooxml/blockers.py
+    - tests/ooxml/word_gate.py
+    - tests/word/reader.rs
+    - tests/word/unit.rs
+    - tests/word/boundaries.py
+    - src/ooxml/word.rs
+  - id: ct163
+    dev: root
+    reviewer: word_coverage
+    files:
+    - docs/OOXML-BLOCKERS.md
+    - tests/ooxml/blockers.py
+    - tests/ooxml/word_gate.py
+    - tests/word/reader.rs
+    - tests/word/unit.rs
+    - tests/word/boundaries.py
+    - src/ooxml/word.rs
+  - id: ct166
+    dev: root
+    reviewer: drawing_coverage
+    files:
+    - docs/OOXML-BLOCKERS.md
+    - tests/ooxml/blockers.py
+    - tests/ooxml/word_gate.py
+    - src/ooxml/values.rs
+    - src/ooxml/excel.rs
+  - id: ct167
+    dev: root
+    reviewer: word_fix
+    files:
+    - docs/OOXML-BLOCKERS.md
+    - tests/ooxml/blockers.py
+    - tests/ooxml/word_gate.py
+    - src/ooxml/scene.rs

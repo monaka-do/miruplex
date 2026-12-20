@@ -1,0 +1,11 @@
+rustc 1.85.1 (4eb161250 2025-03-15)
+binary: rustc
+commit-hash: 4eb161250e340c8f48f66e2b929ef4a5bed7c181
+commit-date: 2025-03-15
+host: x86_64-unknown-linux-gnu
+release: 1.85.1
+LLVM version: 19.1.7
+retained class=Strict far=10 cells=5 capacity=8 bytes=488
+retained class=Strict far=1048576 cells=5 capacity=8 bytes=488
+retained class=Transitional far=10 cells=5 capacity=8 bytes=488
+retained class=Transitional far=1048576 cells=5 capacity=8 bytes=488

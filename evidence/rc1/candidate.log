@@ -1,0 +1,3 @@
+inputs ['tools/check_policy.py', 'tools/verify.py']
+rules []
+Review changes before replacing the baseline: /workspace/ooxml-docs/target/semantic-baseline.json

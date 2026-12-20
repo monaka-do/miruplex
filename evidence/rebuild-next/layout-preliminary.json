@@ -1,0 +1,13 @@
+{
+  "stage": "layout",
+  "developer": "layout",
+  "reviewer": "layoutreview",
+  "accepted": "独立104件と型対照、Word丸め修正。固定単一ページとセル・表題のみ。",
+  "utc": "2026-12-20T11:04:58.585113+00:00",
+  "sha256": {
+    "src/rebuild/src/layout.rs": "e7a85272d03fd8b910f60d65966cb91a6468d301845b5f61c779ca7bb22e9655",
+    "src/rebuild/tests/layout.rs": "df57bfe6d89f3888e476e9c512f32d33e7b4319d9b7196e57f7d78cd6f65cca9",
+    "evidence/rebuild-next/layout_checks.py": "c592c09a713121defb9394364fdc7454cd7860080d3e24ff9f718ff4cf3a5027"
+  },
+  "limitation": "追加検査により部分要求の承認保留。固定表示のみ有効。"
+}

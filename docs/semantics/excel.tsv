@@ -1,0 +1,56 @@
+id	axis	clause	xml	rule	profile	impl	code	test	note
+X01	S	18.3.1.4	sheetData/row/c@r	明示した離れたセルの座標と表示範囲内の位置を保持	Both	full	src/ooxml/values.rs:646,src/ooxml/values.rs:671	rust:jointexcel_ok_clipped_values	ISO 明示された各番地と交差矩形を照合し、欠番の詰め寄せを区別。省略はX34
+X02	V	18.3.1.54	mergeCells/mergeCell@ref	A1:C2の結合をB2:C4で切り出して起点の文字を2列に表示	Transitional	full	src/ooxml/excel.rs:111,web/ooxml/app.js:441	tests/ooxml/preview.py:181,tests/ooxml/preview.py:186	製品 通常時の3列2行と部分範囲の2列及び起点文字をDOMで比較
+X03	R	12.3.15,18.4.8,18.18.11	c[@t=s]/v→sst/si/t	共有文字列の単一テキストをゼロ始まりの索引で引く	Both	full	src/ooxml/values.rs:148,src/ooxml/values.rs:438	rust:nextexcel_ok_sparse_shared_index_and_reuse,rust:nextexcel_reject_remote_index_only_when_requested	ISO 4096番の文字と再利用、選択した誤索引を対照。範囲外の拒否は製品の安全方針。部品自体の関連はX45
+X04	V	18.4.4,18.4.8	sst/si/r/rPr	共有文字列に複数ある書式ランを区別して表示	Strict	none	src/ooxml/values.rs:128	-	ISO 単一t以外は拒否
+X05	S	18.3.1.53,18.3.1.4	c[@t=inlineStr]/is/t	空のインライン文字列と値のないセルを読取結果で区別	Both	full	src/ooxml/values.rs:434,src/ooxml/values.rs:481	rust:x02_ok_saved_display_and_formula	ISO B5の空t、A5の空セル及びB2のセル欠落を比較。画面での見分けは対象外
+X06	V	18.3.1.40,18.3.1.96	c/f,c/v	式1+1と異なる保存値17を再計算せず表示	Both	full	src/ooxml/values.rs:482,web/ooxml/app.js:441	tests/ooxml/prepub.py:216	製品 両区分のzeros系列でE1の17と未計算F1のセル文字を照合
+X07	V	18.18.11,18.3.1.96	c[@t=str]/f,c/v	式が返した文字列の保存値を文字列として表示	Transitional	full	src/ooxml/values.rs:447,web/ooxml/app.js:441	tests/ooxml/office.py:188,tests/ooxml/office.py:190	ISO 業務例H5の未達とIF式非転送を照合
+X08	V	18.18.11,18.17.3	c[@t=e]/v	保存されたエラー値 #DIV/0! を表示	Both	full	src/ooxml/values.rs:460,web/ooxml/app.js:441	tests/ooxml/prepub.py:216	ISO 両区分のzeros系列でG1を含む行全体のセル文字を照合
+X09	V	18.18.11,18.3.1.96	c[@t=b]/v	直接値0と式の保存値1を真偽値として表示	Both	full	src/ooxml/values.rs:453,web/ooxml/app.js:441	tests/ooxml/refresh.py:159	ISO 両区分のFALSEとTRUEの並びをDOMで照合。表示語の言語は製品選択
+X10	V	18.18.11	c[@t=d]/v	StrictのISO日付値を日付として表示	Strict	none	src/ooxml/values.rs:494	-	ISO t=dの処理なし。既存試験は拒否の確認
+X11	V	18.2.28,18.17.4.1	workbookPr@date1904,c/v	日付書式のシリアル60と前後を1900年系・1904年系と区分ごとに表示	Both	full	src/ooxml/values.rs:341,src/ooxml/values.rs:572	tests/ooxml/prepub.py:216	製品 両区分で59〜61をDOMで比較。Strictの60は1900-02-28、互換用の架空日はPart 1単独の根拠に含めない
+X12	V	18.8.30	numFmt@formatCode	0.0%で正負の中間値を絶対値の大きい側へ丸めて表示	Strict	full	src/ooxml/values.rs:394,web/ooxml/app.js:441	-	製品 x02_ok_percent_rounds_ties_away_from_zeroはRustのみ。画面では中間値を未照合
+X13	V	18.8.30	numFmt@formatCode	ユーザー定義の#,##0で桁を区切る	Strict	none	src/ooxml/values.rs:198	-	ISO 書式一覧にあるだけで要求を拒否
+X14	V	18.2.19	sheets/sheet@state	非表示シートを除き可視シートを選べるように表示	Strict	partial	src/ooxml/values.rs:577,src/ooxml/excel.rs:145	-	製品 非表示シートは拒否。選択番号は非表示も数える
+X15	V	18.3.1.73	sheetData/row@hidden	非表示行を省き、ほかの行を表示	Strict	partial	src/ooxml/values.rs:78,src/ooxml/excel.rs:146	-	ISO 非表示検出時に要求全体を拒否
+X16	V	18.3.1.13	cols/col@hidden	非表示列を省き、ほかの列を表示	Strict	partial	src/ooxml/values.rs:78,src/ooxml/excel.rs:146	-	ISO 非表示検出時に要求全体を拒否
+X17	D	18.3.1.87	sheetViews/sheetView@showZeros	単一ビューで省略時は数値ゼロを表示し、明示した偽では数値ゼロだけ隠す	Both	full	src/ooxml/excel.rs:163,src/ooxml/values.rs:484	rust:excel_sheet_view_zero_and_clipped_formula,tests/ooxml/prepub.py:216	XSD 既定true。省略・1・0で数値、式結果、文字列0のDOMを比較
+X18	D	18.3.1.87	sheetViews/sheetView@showGridLines	グリッドの既定表示と明示非表示をレイアウトへ渡す	Strict	full	src/ooxml/values/paint.rs:249	-	XSD 既定true。office_excel_styles_project_only_visible_merged_originsは明示0だけを照合
+X19	V	18.3.1.13	cols/col@width	標準フォントの実際の最大数字幅に基づく列幅で表示	Strict	partial	src/ooxml/values/paint.rs:254,web/ooxml/app.js:456	-	ISO 数字幅を7px固定とし8〜1024pxに制限
+X20	I	18.3.1.73,18.3.1.81	sheetFormatPr@defaultRowHeight,row@ht	既定15ptの表で明示21ptの行だけを28 CSS pxとしてレイアウトへ渡す	Both	full	src/ooxml/values/paint.rs:264,src/ooxml/values/paint.rs:299	rust:office_excel_styles_project_only_visible_merged_origins	製品 既定行20pxと上書き行28pxを同時照合。ブラウザでの拡張は対象外
+X21	D	18.3.1.81	sheetFormatPr@defaultColWidth	列幅の既定値を明示値または省略時の基準幅から算出	Strict	partial	src/ooxml/values/paint.rs:259,src/ooxml/values/paint.rs:268	-	ISO 明示時は固定数字幅による近似。省略時64pxでbaseColWidthを反映しない
+X22	I	18.8.45,18.8.9,18.8.10	cellXfs/xf@applyFont	親の太字・サイズ・直接色をapplyFont=0で子の異なるfontIdより優先	Both	full	src/ooxml/values/paint.rs:160,src/ooxml/values/paint.rs:175	rust:office_excel_styles_project_only_visible_merged_origins	ISO 親fontId=1と子0の競合で太字、14pt、色123456を照合
+X23	V	18.8.32,18.8.19	patternFill/fgColor@rgb	単色塗りの直接色をセル背景として表示	Transitional	full	src/ooxml/values/paint.rs:113,web/ooxml/app.js:407	tests/ooxml/office.py:192	ISO 業務例の先頭セルの計算済み背景色をRGBで照合
+X24	V	18.8.24	fills/fill/gradientFill	グラデーションでセルを塗る	Strict	none	src/ooxml/values/paint.rs:112	-	ISO patternFillのsolidのみ抽出
+X25	R	18.8.19,14.2.8	patternFill/fgColor@theme	テーマ部品の配色から指定色を解決	Strict	none	src/ooxml/values/paint.rs:36	-	ISO テーマを引かず直接色のみ
+X26	V	18.8.26	fonts/font/i	セルの斜体指定を描画し、明示無効を区別	Both	full	src/ooxml/values/paint.rs:102,web/ooxml/app.js:411	tests/ooxml/refresh.py:161,tests/ooxml/refresh.py:162	ISO i要素とi@val=0の計算済みfontStyleを両区分で比較
+X27	V	18.8.1,18.8.4,18.8.16,18.8.37	border/start,border/end,alignment@readingOrder	右から左に読むセルで論理罫線の細線を先頭側と末尾側の色に応じて配置	Strict	full	src/ooxml/values/paint.rs:128,web/ooxml/app.js:425	rust:office_excel_logical_and_physical_border_directions,tests/ooxml/office.py:228	ISO Strictの右側を赤、左側を青と照合。Transitionalの物理罫線は対照
+X28	V	18.8.1	xf/alignment@vertical	垂直方向centerをmiddleに変換して描画	Strict	full	src/ooxml/values/paint.rs:222,web/ooxml/app.js:423	-	ISO レイアウト出力のみ照合し、DOMの垂直位置は未照合
+X29	V	18.8.1,18.18.40	xf/alignment@horizontal	明示された横位置の各種指定を描画	Strict	partial	src/ooxml/values/paint.rs:214	-	ISO left・center・rightのみ。均等割付などは一般配置に戻る
+X30	V	18.8.1	xf/alignment@wrapText	セルの明示1と0で長文の折り返しを切り替える	Both	full	src/ooxml/values/paint.rs:201,web/ooxml/app.js:412	tests/ooxml/refresh.py:170,tests/ooxml/refresh.py:171	ISO 両区分で同一文字列の行数と収まりを比較。横スクロールは製品方針
+X31	V	18.3.1.66	sheetView/pane	指定した行列をスクロール時も固定表示	Strict	none	web/ooxml/app.js:445	-	ISO 表の座標見出し以外にpaneの処理なし
+X32	I	18.3.1.18	conditionalFormatting/cfRule	適用条件を満たすセルに条件付き書式を重ねる	Strict	none	src/ooxml/values.rs:69	-	ISO 条件判定なし。条件付き書式があれば要求全体を拒否
+X33	R	18.3.1.36,12.3.8	worksheet/drawing@r:id	ワークシートから描画部品を引き図形とグラフを表示	Strict	none	src/ooxml/values.rs:594,web/ooxml/app.js:368	-	ISO 描画部品への参照解決なし。グリッドのみ描画
+X34	D	18.3.1.4	sheetData/row/c@r	同じ行でセル番地を省略したとき先頭列をA、以降を前セルの次列とする	Both	full	src/ooxml/excel.rs:66,src/ooxml/values.rs:646	rust:ct178_omitted_coordinates_match_explicit_sparse_rows,rust:ct178_clipped_inferred_merge_and_limits,rust:ct178_unordered_explicit_coordinates_reset_the_cursor,tests/ooxml/semantic_fix.py:151,tests/ooxml/semantic_fix.py:154,tests/ooxml/semantic_fix.py:233	ISO CT-178。明示と省略、空セル、飛び番、順不同、切出し、上限の対照。先頭A・直前の列+1は18.3.1.4の規定
+X35	D	18.3.1.73	sheetData/row@r	行番号を省略した高さ指定行にも先頭1・前行+1を用いる	Both	full	src/ooxml/excel.rs:42,src/ooxml/values/paint.rs:297	rust:ct178_row_heights_follow_omitted_row_numbers,tests/ooxml/semantic_fix.py:152,tests/ooxml/semantic_fix.py:153	ISO CT-178。明示1と4に対し先頭と3の直後を省略したときも行高36・48pxを照合。推定順は18.3.1.73の規定
+X36	D	18.3.1.4	row/c@t	数値セルで型省略を明示nと同じ扱いにする	Strict	full	src/ooxml/values.rs:430	-	XSD CT_Cellの既定nを使用。明示nとの比較試験は未特定
+X37	D	18.2.28	workbook/workbookPr@date1904	基準日の属性省略を明示falseと同じ1900年系で扱う	Strict	full	src/ooxml/values.rs:572	-	XSD CT_WorkbookPrは既定false。明示と省略で同一日付の対照なし
+X38	D	18.2.19	sheets/sheet@state	省略とvisibleを同じ可視状態にし、無効値と区別	Both	full	src/ooxml/values.rs:582,src/ooxml/excel.rs:145	rust:preview_excel_reject_hidden	XSD CT_Sheetの既定visible。明示、欠落、unknownで番兵文字の受理と拒否を照合
+X39	I	18.3.1.73,18.3.1.4	row@customFormat,row@s,c@s	書式付き行の省略セルでは行書式を使い、明示セル書式0で上書き	Both	full	src/ooxml/values.rs:307,src/ooxml/values.rs:642	rust:excel_formats_guard_implicit_and_clipped_merge_origins	製品 行書式適用と直接指定の優先を比較。rowで12.5%、overrideで0.125
+X40	I	18.8.45,18.8.10	cellXfs/xf@applyNumberFormat	子のapplyNumberFormat=0で親の数値書式を使う	Both	full	src/ooxml/values.rs:262	rust:excel_formats_guard_implicit_and_clipped_merge_origins	ISO inheritで親164の12.5%と子0の競合を照合。親不在の参照は拒否
+X41	I	18.8.45,18.8.1	cellXfs/xf@applyAlignment	親の折返し有効と子の無効が競合する場合に適用フラグで選ぶ	Both	full	src/ooxml/values/paint.rs:196,src/ooxml/values/paint.rs:205	rust:refresh_excel_italic_wrap_inheritance_and_reset	ISO 親のtrueを0で継承、1で子のfalseを明示反映。指定なしの別セルとも照合
+X42	I	18.8.45,18.8.32	cellXfs/xf@applyFill	異なる塗りの親と子でapplyFill=0なら親の単色塗りを優先	Strict	full	src/ooxml/values/paint.rs:182	-	ISO 選択処理は共通だが塗り同士の競合試験は未特定
+X43	I	18.8.45,18.8.4	cellXfs/xf@applyBorder	異なる罫線の親と子でapplyBorder=0なら親の細罫線を優先	Strict	full	src/ooxml/values/paint.rs:189	-	ISO 選択処理は共通だが罫線同士の競合試験は未特定
+X44	R	18.2.19,12.3.24	workbook/sheets/sheet@r:id	ワークブック所有の明示関連で選択ワークシートを解決	Both	full	src/ooxml/values.rs:588,src/ooxml/values.rs:37	rust:x02_ok_saved_display_and_formula	ISO ルートとブックの関連IDが同じk、sheetId=5、実体はsheet2.xml。ワークシートのA2ほかを照合
+X45	R	12.3.15,18.4.9	workbook→sharedStrings/sst	標準ファイル名と異なる共有文字列表をブックの暗黙関連で解決	Strict	full	src/ooxml/values.rs:148,src/ooxml/values.rs:42	-	ISO str.xmlの正常試験あり。共有文字列部品固有の関連先競合・誤参照の対照不足
+X46	R	12.3.20,18.8.39	workbook→styles/styleSheet	ブック所有のスタイル部品を暗黙関連で解決する	Both	full	src/ooxml/values.rs:282	rust:excel_formats_guard_implicit_and_clipped_merge_origins	ISO 正常なstyles関連と別種の関連に置き換えたorphanを比較。孤立時の全体拒否は製品の安全方針
+X47	R	18.3.1.4,18.8.10	c@s→styleSheet/cellXfs/xf	セルのゼロ始まりスタイル索引を解決する	Both	full	src/ooxml/values.rs:642,src/ooxml/values.rs:301	rust:x02_ok_saved_display_and_formula,rust:x02_reject_bad_indices_duplicates_and_nonfinite	ISO 1〜3で異なる数値書式を照合。4件の一覧に対する索引4の拒否は製品の安全方針
+X48	S	18.3.1.4,18.3.1.40,18.3.1.96	row/c/f,row/c/v	セル内のfとvを規定順で識別し逆順を検出	Strict	partial	src/ooxml/values.rs:427	-	XSD CT_Cellのsequenceに対し子要素を個別検索。順序の検査なし
+X49	S	18.3.1.4	row/c/v	セルのvを最大1件として重複を検出	Both	full	src/ooxml/values.rs:428,src/ooxml/values.rs:98	rust:refresh_excel_boolean_only_and_cached,rust:refresh_excel_reject_malformed_boolean	XSD CT_CellでvのmaxOccursは1。両区分で真偽値セルの単一vの受理と同一セル内のv重複時の拒否を対照
+X50	S	18.4.8,18.4.12	sst/si/t	共有文字列siの直下tを最大1件として重複を検出	Both	full	src/ooxml/values.rs:132,src/ooxml/values.rs:101	rust:nextexcel_ok_sparse_shared_index_and_reuse,rust:nextexcel_reject_invalid_unselected_structure	XSD CT_Rstで正常な単一tと重複tを比較。書式ランの可否はX04
+X51	S	18.4.8,18.4.9	sst/si	同じローカル名siでも異なる名前空間の子を区別	Both	full	src/ooxml/values.rs:80,src/ooxml/values.rs:156	rust:nextexcel_ok_sparse_shared_index_and_reuse,rust:nextexcel_reject_invalid_unselected_structure	XSD 正規名前空間で文字取得、異なる名前空間のsiは対象外の位置でも拒否。MCEの合否を含めない
+X52	S	18.3.1.80,18.3.1.73,18.3.1.4	worksheet/sheetData/row/c	行の直下のセルだけを読み、sheetData直下のセルを拒否	Strict	full	src/ooxml/values.rs:629,src/ooxml/values.rs:638	-	XSD CT_SheetDataとCT_Rowで親子を区別。誤配置の実行対照未特定
+X53	S	18.3.1.87,18.3.1.88	worksheet/sheetViews/sheetView	複数の別ウィンドウ用sheetViewを有効な構造として受理	Strict	none	src/ooxml/values.rs:597	-	XSD CT_SheetViewsで反復可能。単一ビューだけに制限している
+X54	S	18.18.11,18.3.1.4	c[@t=inlineStr]/is,c/v	インライン文字列の格納先をisに限り、vとの併用を検出	Strict	full	src/ooxml/values.rs:434,src/ooxml/values.rs:493	-	ISO isによる正常系はX05で扱う。isとv併用の対照未特定
+X55	I	18.3.1.13,18.3.1.4	col@style,row/c	既存の明示セルに未割当セル向けの列書式を適用しない	Both	full	src/ooxml/values.rs:622,src/ooxml/values.rs:642	rust:excel_formats_guard_implicit_and_clipped_merge_origins	ISO A列の列書式が百分率でも既存A1は0.125のまま。対照の行書式では12.5%

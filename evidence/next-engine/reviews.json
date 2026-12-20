@@ -1,0 +1,158 @@
+{
+  "task": {
+    "id": "engine-next",
+    "priority": 1,
+    "goal": "共通OOXML試作の任意部品と検査済みXML再利用、Wordの可視性、Excelの必要索引だけの復号、PPTXのMCE二重解析解消",
+    "acceptance": "両区分の正常・拒否、可視性、交差範囲、採用分岐、既存出力維持、実績の引き継ぎと評価",
+    "files": [
+      "src/opc.rs",
+      "src/ooxml/parts.rs",
+      "src/ooxml/word.rs",
+      "src/ooxml/visibility.rs",
+      "src/ooxml/values.rs",
+      "src/ooxml/mce.rs",
+      "src/ooxml/scene.rs",
+      "tools/second_browser.py"
+    ],
+    "checks": [
+      "work",
+      "spec",
+      "design",
+      "rust",
+      "build",
+      "excel",
+      "word",
+      "pptx_browser"
+    ],
+    "subtasks": [
+      {
+        "id": "optional",
+        "dev": "root",
+        "reviewer": "harness_review",
+        "files": [
+          "src/opc.rs",
+          "src/ooxml/parts.rs",
+          "tools/second_browser.py"
+        ],
+        "feedback": "b88b69a1741d495fb289b4c9e71406ab",
+        "decision": "approve",
+        "reason": "出力PNG件数を再帰集計し、外部・破損・孤児・他文書を拒否",
+        "tests": [
+          "opc::tests::nextopc_detect_declared_type_without_guessing_names",
+          "ooxml::parts::tests::nextpart_ok_optional_is_source_scoped_and_required_stays_required",
+          "ooxml::parts::tests::nextpart_reject_damaged_ambiguous_or_foreign_dependency"
+        ]
+      },
+      {
+        "id": "word",
+        "dev": "word_fix",
+        "reviewer": "word_coverage",
+        "files": [
+          "src/ooxml/word.rs",
+          "src/ooxml/visibility.rs"
+        ],
+        "feedback": "8d8f8738b00f41eebd9249fb47435e95",
+        "decision": "approve",
+        "reason": "既定・継承の4条件を再試験。孤児宣言を検出し両APIの修正後再審査",
+        "tests": [
+          "ooxml::visibility::tests::nextword_ok_no_styles",
+          "ooxml::visibility::tests::nextword_ok_merged_paragraph_reset",
+          "ooxml::visibility::tests::nextword_reject_declaration_without_part_or_relationship",
+          "ooxml::visibility::tests::nextword_reject_orphan_case_variant",
+          "ooxml::visibility::tests::nextword_reject_missing_style_and_invalid_dependencies"
+        ]
+      },
+      {
+        "id": "excel",
+        "dev": "drawing_coverage",
+        "reviewer": "cloudflare_research",
+        "files": [
+          "src/ooxml/values.rs"
+        ],
+        "feedback": "d57efe38f5694480b901ceecba0ce155",
+        "decision": "approve",
+        "reason": "丸め境界を維持し索引の境界に対照法を適用。D2とA2の未使用表の試験を追加後再審査",
+        "tests": [
+          "ooxml::values::tests::nextexcel_ok_sparse_shared_index_and_reuse",
+          "ooxml::values::tests::nextexcel_reject_remote_index_only_when_requested",
+          "ooxml::values::tests::nextexcel_reject_malformed_table_only_when_shared_cell_requested",
+          "ooxml::values::tests::nextexcel_reject_invalid_unselected_structure"
+        ]
+      },
+      {
+        "id": "pptx",
+        "dev": "pptx_coverage",
+        "reviewer": "chart_coverage",
+        "files": [
+          "src/ooxml/mce.rs",
+          "src/ooxml/scene.rs"
+        ],
+        "feedback": "60568007a78b4739898f3b51b3583883",
+        "decision": "approve",
+        "reason": "テーマのalphaを明示的に拒否し未選択枝と新旧のイベント・位置を確認",
+        "tests": [
+          "ooxml::scene::tests::nextpptx_mce_parse_count_and_events",
+          "ooxml::scene::tests::nextpptx_reject_invalid_mce_theme_and_xml"
+        ]
+      }
+    ]
+  },
+  "initial": {
+    "src/ooxml/parts.rs": "1ed190bb932a054c954247b00258a58eae7d86dd86c50039a7deea73ac12af2d",
+    "src/ooxml/word.rs": "222aaab569c22d802c4e87defd0f029a08a10fc9121ec11804c8cfdec418195e",
+    "src/ooxml/visibility.rs": "64a4f0d21363c7917c7e9a9860e2861955b2ca4966b700d89ecc698f691e0831",
+    "src/ooxml/values.rs": "4e65bfcbaed64d603a2301d9aea8c82a402b95b7ff186f38aec436549aa03a68",
+    "src/ooxml/mce.rs": "c1a01b6ecf2ee9d18e33cccbcd8eb94d5ead01b47bdf38bc14e6ae865e916d81",
+    "src/ooxml/scene.rs": "087c1c21f60cc50067b5e8b73eefa7d763885daa3a0543a21622388cfdd9ac9a",
+    "tools/second_browser.py": "6d98372df20af3d576a1d09c6ce5e019d802ed56dc617fb0089719671ec3a15e",
+    "src/opc.rs": "ccc88da9b433cafb6b961be773bd1a715899127f933d610fb282581021594c72"
+  },
+  "reviewed": {
+    "src/opc.rs": "7554528d6353f5f203c4c41746fbe01b9c90444d746811cd835a6d6ce01b883b",
+    "src/ooxml/parts.rs": "6e7ce1eb6c959a7453271f84cdd33625f4ecadf269e86115d0a18deec92110c1",
+    "src/ooxml/word.rs": "f749f81656f9d177f353439160a87905f664b0596486d902e7b43d2a600ab6fd",
+    "src/ooxml/visibility.rs": "c74480677f12ab015c99adde996e89254b432e02433dea71467dfb2911f8476b",
+    "src/ooxml/values.rs": "aebde79baf1dc7ad0308bcbc25b6f019f0c8c8dd312150fec374e49703174cf0",
+    "src/ooxml/mce.rs": "c38cc869c39bec0a47505fec02d5e31ad1c491bb31b160c31eefb7e4f29fce4e",
+    "src/ooxml/scene.rs": "c9d64ae8dee1e543566debcf9796ccf6fdf4d0ddf9b29bb4cacf749fd3144c4c",
+    "tools/second_browser.py": "a27f170cdb41658be1d1e5e52a41236338de40e2a26cb3cbd18046c32f824902"
+  },
+  "required": [
+    "build",
+    "excel",
+    "pptx_browser",
+    "rust",
+    "spec",
+    "word",
+    "work"
+  ],
+  "pre_submit_reassignment": [
+    {
+      "action": "cancel",
+      "actor": "coordinator",
+      "note": "個別審査時にWordの混在拡張子で孤児の見落としを発見。全検証前にsrc/opc.rsを加え再割当。初回7ファイルの比較元と審査履歴は保持。"
+    }
+  ],
+  "tests": [
+    "opc::tests::nextopc_detect_declared_type_without_guessing_names",
+    "ooxml::parts::tests::nextpart_ok_optional_is_source_scoped_and_required_stays_required",
+    "ooxml::parts::tests::nextpart_reject_damaged_ambiguous_or_foreign_dependency",
+    "ooxml::visibility::tests::nextword_ok_no_styles",
+    "ooxml::visibility::tests::nextword_ok_merged_paragraph_reset",
+    "ooxml::visibility::tests::nextword_reject_declaration_without_part_or_relationship",
+    "ooxml::visibility::tests::nextword_reject_orphan_case_variant",
+    "ooxml::visibility::tests::nextword_reject_missing_style_and_invalid_dependencies",
+    "ooxml::values::tests::nextexcel_ok_sparse_shared_index_and_reuse",
+    "ooxml::values::tests::nextexcel_reject_remote_index_only_when_requested",
+    "ooxml::values::tests::nextexcel_reject_malformed_table_only_when_shared_cell_requested",
+    "ooxml::values::tests::nextexcel_reject_invalid_unselected_structure",
+    "ooxml::scene::tests::nextpptx_mce_parse_count_and_events",
+    "ooxml::scene::tests::nextpptx_reject_invalid_mce_theme_and_xml"
+  ],
+  "samples": {
+    "next-word.json": "dc4cb13d9569072bad06ceba04f8adc8f700df8efad54961ec7e455a92bdaab7",
+    "next-word-strict.png": "482cc5f5ba5266500aa453e26962e2d7dc304749fbffb10cf2edff2374b3ea45",
+    "next-word-strict.json": "dc4cb13d9569072bad06ceba04f8adc8f700df8efad54961ec7e455a92bdaab7",
+    "next-word.png": "482cc5f5ba5266500aa453e26962e2d7dc304749fbffb10cf2edff2374b3ea45"
+  }
+}

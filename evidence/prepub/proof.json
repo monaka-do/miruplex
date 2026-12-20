@@ -1,0 +1,1795 @@
+{
+  "assets": {
+    "legacy": {
+      "index.html": "4ee432484f781589b285b8357015069d9f2d3737a1481c6d75d9b79b0cf37107",
+      "word.css": "2c96af8bbe45bd05feb342ff45e8c2d23ff7ad3c31352bd646e70b558e942d7c",
+      "word.js": "daa81a17739646537fdb9eff408840729f8645ffe98644eed80bd2942414a63f",
+      "word.wasm": "bfaafb965b87d2b16be37788705d726776031d9fcf32515f68067e6e3c14d196",
+      "worker.js": "f8b69cafd0563da54b0b3ebca4fc827fab26aa56ea2c9e74c52c08bb165c1043"
+    },
+    "common": {
+      "_headers": "73eb20ebf74b77acdfc0f2236c34420ae70e4beca4a57c20d870419d7ebb7f96",
+      "app.js": "bfe471ed38f69e4fa305940b52899865027125b4b647547bd49541efe3801120",
+      "engine.wasm": "43105398d151c73cc25880fd4c81401a3866601e7605cb538208bc2cb23ee0ff",
+      "index.html": "8f4043ba6591e328b6a48717247ccaf3bc6887cbf0a996fc8429ed2a709fbdbf",
+      "view.css": "af7866fa39a6d30fa3e3ac6ed2f083ddb77f4f12ff5a09daba1883d1803245c7",
+      "worker.js": "212c95646510ab9d275aafb984c53eb0c7291f93dfa929d6379941d47497526d"
+    }
+  },
+  "version": "ten-be7d4efa5ab82dd80555",
+  "matrix_per_reader": {
+    "strict": 243,
+    "transitional": 243,
+    "direct_per_class": 162,
+    "inherited_per_class": 81
+  },
+  "chromium": "156.0.8078.79",
+  "legacy": [
+    {
+      "id": "CT-157",
+      "strict": false,
+      "case": "(None, None, 1, 1, None)",
+      "expected": [
+        "OK"
+      ],
+      "error": null,
+      "ranges": [],
+      "wasm": true,
+      "worker_dom_selection_ax": [
+        390,
+        1100
+      ]
+    },
+    {
+      "id": "CT-157",
+      "strict": false,
+      "case": "(None, None, 1, 0, None)",
+      "expected": [
+        "OKMASK"
+      ],
+      "error": null,
+      "ranges": [],
+      "wasm": true,
+      "worker_dom_selection_ax": [
+        390,
+        1100
+      ]
+    },
+    {
+      "id": "CT-157",
+      "strict": false,
+      "case": "(None, 1, None, 1, None)",
+      "expected": [
+        "OKMASK"
+      ],
+      "error": null,
+      "ranges": [],
+      "wasm": true,
+      "worker_dom_selection_ax": [
+        390,
+        1100
+      ]
+    },
+    {
+      "id": "CT-157",
+      "strict": false,
+      "case": "(1, 1, None, None, 0)",
+      "expected": [
+        "OKMASK"
+      ],
+      "error": null,
+      "ranges": [],
+      "wasm": true,
+      "worker_dom_selection_ax": [
+        390,
+        1100
+      ]
+    },
+    {
+      "id": "CT-157",
+      "strict": false,
+      "case": "(1, 1, None, None, None)",
+      "expected": [
+        "OK"
+      ],
+      "error": null,
+      "ranges": [],
+      "wasm": true,
+      "worker_dom_selection_ax": [
+        390,
+        1100
+      ]
+    },
+    {
+      "id": "CT-156",
+      "strict": false,
+      "case": "1",
+      "expected": [
+        "公開"
+      ],
+      "error": null,
+      "ranges": [],
+      "wasm": true,
+      "worker_dom_selection_ax": [
+        390,
+        1100
+      ]
+    },
+    {
+      "id": "CT-156",
+      "strict": false,
+      "case": "0",
+      "expected": [
+        "公開MASK"
+      ],
+      "error": null,
+      "ranges": [],
+      "wasm": true,
+      "worker_dom_selection_ax": [
+        390,
+        1100
+      ]
+    },
+    {
+      "id": "CT-158",
+      "strict": false,
+      "case": "final",
+      "expected": [
+        "期限明日"
+      ],
+      "error": null,
+      "ranges": [],
+      "wasm": true,
+      "worker_dom_selection_ax": [
+        390,
+        1100
+      ]
+    },
+    {
+      "id": "CT-159",
+      "strict": false,
+      "case": "omitted",
+      "expected": [
+        "3.\t確認",
+        "4.\t承認"
+      ],
+      "error": null,
+      "ranges": [],
+      "wasm": true,
+      "worker_dom_selection_ax": [
+        390,
+        1100
+      ]
+    },
+    {
+      "id": "CT-159",
+      "strict": false,
+      "case": "tab",
+      "expected": [
+        "3.\t確認",
+        "4.\t承認"
+      ],
+      "error": null,
+      "ranges": [],
+      "wasm": true,
+      "worker_dom_selection_ax": [
+        390,
+        1100
+      ]
+    },
+    {
+      "id": "CT-159",
+      "strict": false,
+      "case": "nothing",
+      "expected": [
+        "3.確認",
+        "4.承認"
+      ],
+      "error": null,
+      "ranges": [],
+      "wasm": true,
+      "worker_dom_selection_ax": [
+        390,
+        1100
+      ]
+    },
+    {
+      "id": "CT-159",
+      "strict": false,
+      "case": "space",
+      "expected": [
+        "3. 確認",
+        "4. 承認"
+      ],
+      "error": null,
+      "ranges": [],
+      "wasm": true,
+      "worker_dom_selection_ax": [
+        390,
+        1100
+      ]
+    },
+    {
+      "id": "CT-159",
+      "strict": false,
+      "case": "override",
+      "expected": [
+        "3.\t確認",
+        "8.\t東",
+        "4.\t承認",
+        "9.\t西"
+      ],
+      "error": null,
+      "ranges": [],
+      "wasm": true,
+      "worker_dom_selection_ax": [
+        390,
+        1100
+      ]
+    },
+    {
+      "id": "CT-160",
+      "strict": false,
+      "case": "third-column",
+      "expected": [
+        "担当",
+        "金額",
+        "東",
+        "西",
+        "50円"
+      ],
+      "error": null,
+      "ranges": [],
+      "wasm": true,
+      "worker_dom_selection_ax": [
+        390,
+        1100
+      ]
+    },
+    {
+      "id": "CT-161",
+      "strict": false,
+      "case": "direct",
+      "expected": null,
+      "error": "UnsupportedDocument",
+      "ranges": [],
+      "wasm": true,
+      "worker_dom_selection_ax": [
+        390,
+        1100
+      ]
+    },
+    {
+      "id": "CT-161",
+      "strict": false,
+      "case": "style",
+      "expected": null,
+      "error": "UnsupportedDocument",
+      "ranges": [],
+      "wasm": true,
+      "worker_dom_selection_ax": [
+        390,
+        1100
+      ]
+    },
+    {
+      "id": "CT-162",
+      "strict": false,
+      "case": "True",
+      "expected": [
+        "公開"
+      ],
+      "error": null,
+      "ranges": [],
+      "wasm": true,
+      "worker_dom_selection_ax": [
+        390,
+        1100
+      ]
+    },
+    {
+      "id": "CT-162",
+      "strict": false,
+      "case": "False",
+      "expected": [
+        "DELETED",
+        "公開"
+      ],
+      "error": null,
+      "ranges": [],
+      "wasm": true,
+      "worker_dom_selection_ax": [
+        390,
+        1100
+      ]
+    },
+    {
+      "id": "CT-163",
+      "strict": false,
+      "case": "irregular",
+      "expected": [
+        "公開"
+      ],
+      "error": null,
+      "ranges": [],
+      "wasm": true,
+      "worker_dom_selection_ax": [
+        390,
+        1100
+      ]
+    },
+    {
+      "id": "CT-163",
+      "strict": false,
+      "case": "normal",
+      "expected": [
+        "結果公開"
+      ],
+      "error": null,
+      "ranges": [],
+      "wasm": true,
+      "worker_dom_selection_ax": [
+        390,
+        1100
+      ]
+    },
+    {
+      "id": "CT-163",
+      "strict": false,
+      "case": "unclosed",
+      "expected": null,
+      "error": "UnsupportedDocument",
+      "ranges": [],
+      "wasm": true,
+      "worker_dom_selection_ax": [
+        390,
+        1100
+      ]
+    },
+    {
+      "id": "CT-163",
+      "strict": false,
+      "case": "double",
+      "expected": null,
+      "error": "UnsupportedDocument",
+      "ranges": [],
+      "wasm": true,
+      "worker_dom_selection_ax": [
+        390,
+        1100
+      ]
+    },
+    {
+      "id": "CT-157",
+      "strict": true,
+      "case": "(None, None, 1, 1, None)",
+      "expected": [
+        "OK"
+      ],
+      "error": null,
+      "ranges": [],
+      "wasm": true,
+      "worker_dom_selection_ax": [
+        390,
+        1100
+      ]
+    },
+    {
+      "id": "CT-157",
+      "strict": true,
+      "case": "(None, None, 1, 0, None)",
+      "expected": [
+        "OKMASK"
+      ],
+      "error": null,
+      "ranges": [],
+      "wasm": true,
+      "worker_dom_selection_ax": [
+        390,
+        1100
+      ]
+    },
+    {
+      "id": "CT-157",
+      "strict": true,
+      "case": "(None, 1, None, 1, None)",
+      "expected": [
+        "OKMASK"
+      ],
+      "error": null,
+      "ranges": [],
+      "wasm": true,
+      "worker_dom_selection_ax": [
+        390,
+        1100
+      ]
+    },
+    {
+      "id": "CT-157",
+      "strict": true,
+      "case": "(1, 1, None, None, 0)",
+      "expected": [
+        "OKMASK"
+      ],
+      "error": null,
+      "ranges": [],
+      "wasm": true,
+      "worker_dom_selection_ax": [
+        390,
+        1100
+      ]
+    },
+    {
+      "id": "CT-157",
+      "strict": true,
+      "case": "(1, 1, None, None, None)",
+      "expected": [
+        "OK"
+      ],
+      "error": null,
+      "ranges": [],
+      "wasm": true,
+      "worker_dom_selection_ax": [
+        390,
+        1100
+      ]
+    },
+    {
+      "id": "CT-156",
+      "strict": true,
+      "case": "1",
+      "expected": [
+        "公開"
+      ],
+      "error": null,
+      "ranges": [],
+      "wasm": true,
+      "worker_dom_selection_ax": [
+        390,
+        1100
+      ]
+    },
+    {
+      "id": "CT-156",
+      "strict": true,
+      "case": "0",
+      "expected": [
+        "公開MASK"
+      ],
+      "error": null,
+      "ranges": [],
+      "wasm": true,
+      "worker_dom_selection_ax": [
+        390,
+        1100
+      ]
+    },
+    {
+      "id": "CT-158",
+      "strict": true,
+      "case": "final",
+      "expected": [
+        "期限明日"
+      ],
+      "error": null,
+      "ranges": [],
+      "wasm": true,
+      "worker_dom_selection_ax": [
+        390,
+        1100
+      ]
+    },
+    {
+      "id": "CT-159",
+      "strict": true,
+      "case": "omitted",
+      "expected": [
+        "3.\t確認",
+        "4.\t承認"
+      ],
+      "error": null,
+      "ranges": [],
+      "wasm": true,
+      "worker_dom_selection_ax": [
+        390,
+        1100
+      ]
+    },
+    {
+      "id": "CT-159",
+      "strict": true,
+      "case": "tab",
+      "expected": [
+        "3.\t確認",
+        "4.\t承認"
+      ],
+      "error": null,
+      "ranges": [],
+      "wasm": true,
+      "worker_dom_selection_ax": [
+        390,
+        1100
+      ]
+    },
+    {
+      "id": "CT-159",
+      "strict": true,
+      "case": "nothing",
+      "expected": [
+        "3.確認",
+        "4.承認"
+      ],
+      "error": null,
+      "ranges": [],
+      "wasm": true,
+      "worker_dom_selection_ax": [
+        390,
+        1100
+      ]
+    },
+    {
+      "id": "CT-159",
+      "strict": true,
+      "case": "space",
+      "expected": [
+        "3. 確認",
+        "4. 承認"
+      ],
+      "error": null,
+      "ranges": [],
+      "wasm": true,
+      "worker_dom_selection_ax": [
+        390,
+        1100
+      ]
+    },
+    {
+      "id": "CT-159",
+      "strict": true,
+      "case": "override",
+      "expected": [
+        "3.\t確認",
+        "8.\t東",
+        "4.\t承認",
+        "9.\t西"
+      ],
+      "error": null,
+      "ranges": [],
+      "wasm": true,
+      "worker_dom_selection_ax": [
+        390,
+        1100
+      ]
+    },
+    {
+      "id": "CT-160",
+      "strict": true,
+      "case": "third-column",
+      "expected": [
+        "担当",
+        "金額",
+        "東",
+        "西",
+        "50円"
+      ],
+      "error": null,
+      "ranges": [],
+      "wasm": true,
+      "worker_dom_selection_ax": [
+        390,
+        1100
+      ]
+    },
+    {
+      "id": "CT-161",
+      "strict": true,
+      "case": "direct",
+      "expected": null,
+      "error": "UnsupportedDocument",
+      "ranges": [],
+      "wasm": true,
+      "worker_dom_selection_ax": [
+        390,
+        1100
+      ]
+    },
+    {
+      "id": "CT-161",
+      "strict": true,
+      "case": "style",
+      "expected": null,
+      "error": "UnsupportedDocument",
+      "ranges": [],
+      "wasm": true,
+      "worker_dom_selection_ax": [
+        390,
+        1100
+      ]
+    },
+    {
+      "id": "CT-162",
+      "strict": true,
+      "case": "True",
+      "expected": [
+        "公開"
+      ],
+      "error": null,
+      "ranges": [],
+      "wasm": true,
+      "worker_dom_selection_ax": [
+        390,
+        1100
+      ]
+    },
+    {
+      "id": "CT-162",
+      "strict": true,
+      "case": "False",
+      "expected": [
+        "DELETED",
+        "公開"
+      ],
+      "error": null,
+      "ranges": [],
+      "wasm": true,
+      "worker_dom_selection_ax": [
+        390,
+        1100
+      ]
+    },
+    {
+      "id": "CT-163",
+      "strict": true,
+      "case": "irregular",
+      "expected": [
+        "公開"
+      ],
+      "error": null,
+      "ranges": [],
+      "wasm": true,
+      "worker_dom_selection_ax": [
+        390,
+        1100
+      ]
+    },
+    {
+      "id": "CT-163",
+      "strict": true,
+      "case": "normal",
+      "expected": [
+        "結果公開"
+      ],
+      "error": null,
+      "ranges": [],
+      "wasm": true,
+      "worker_dom_selection_ax": [
+        390,
+        1100
+      ]
+    },
+    {
+      "id": "CT-163",
+      "strict": true,
+      "case": "unclosed",
+      "expected": null,
+      "error": "UnsupportedDocument",
+      "ranges": [],
+      "wasm": true,
+      "worker_dom_selection_ax": [
+        390,
+        1100
+      ]
+    },
+    {
+      "id": "CT-163",
+      "strict": true,
+      "case": "double",
+      "expected": null,
+      "error": "UnsupportedDocument",
+      "ranges": [],
+      "wasm": true,
+      "worker_dom_selection_ax": [
+        390,
+        1100
+      ]
+    }
+  ],
+  "common": [
+    {
+      "id": "CT-157",
+      "strict": false,
+      "case": "(None, None, 1, 1, None)",
+      "expected": [
+        "OK"
+      ],
+      "error": null,
+      "ranges": [],
+      "wasm": true,
+      "worker_dom_selection_ax": [
+        390,
+        1100
+      ]
+    },
+    {
+      "id": "CT-157",
+      "strict": false,
+      "case": "(None, None, 1, 0, None)",
+      "expected": [
+        "OKMASK"
+      ],
+      "error": null,
+      "ranges": [],
+      "wasm": true,
+      "worker_dom_selection_ax": [
+        390,
+        1100
+      ]
+    },
+    {
+      "id": "CT-157",
+      "strict": false,
+      "case": "(None, 1, None, 1, None)",
+      "expected": [
+        "OKMASK"
+      ],
+      "error": null,
+      "ranges": [],
+      "wasm": true,
+      "worker_dom_selection_ax": [
+        390,
+        1100
+      ]
+    },
+    {
+      "id": "CT-157",
+      "strict": false,
+      "case": "(1, 1, None, None, 0)",
+      "expected": [
+        "OKMASK"
+      ],
+      "error": null,
+      "ranges": [],
+      "wasm": true,
+      "worker_dom_selection_ax": [
+        390,
+        1100
+      ]
+    },
+    {
+      "id": "CT-157",
+      "strict": false,
+      "case": "(1, 1, None, None, None)",
+      "expected": [
+        "OK"
+      ],
+      "error": null,
+      "ranges": [],
+      "wasm": true,
+      "worker_dom_selection_ax": [
+        390,
+        1100
+      ]
+    },
+    {
+      "id": "CT-156",
+      "strict": false,
+      "case": "1",
+      "expected": [
+        "公開"
+      ],
+      "error": null,
+      "ranges": [],
+      "wasm": true,
+      "worker_dom_selection_ax": [
+        390,
+        1100
+      ]
+    },
+    {
+      "id": "CT-156",
+      "strict": false,
+      "case": "0",
+      "expected": [
+        "公開MASK"
+      ],
+      "error": null,
+      "ranges": [],
+      "wasm": true,
+      "worker_dom_selection_ax": [
+        390,
+        1100
+      ]
+    },
+    {
+      "id": "CT-158",
+      "strict": false,
+      "case": "final",
+      "expected": [
+        "期限明日"
+      ],
+      "error": null,
+      "ranges": [],
+      "wasm": true,
+      "worker_dom_selection_ax": [
+        390,
+        1100
+      ]
+    },
+    {
+      "id": "CT-159",
+      "strict": false,
+      "case": "omitted",
+      "expected": [
+        "3.\t確認",
+        "4.\t承認"
+      ],
+      "error": null,
+      "ranges": [],
+      "wasm": true,
+      "worker_dom_selection_ax": [
+        390,
+        1100
+      ]
+    },
+    {
+      "id": "CT-159",
+      "strict": false,
+      "case": "tab",
+      "expected": [
+        "3.\t確認",
+        "4.\t承認"
+      ],
+      "error": null,
+      "ranges": [],
+      "wasm": true,
+      "worker_dom_selection_ax": [
+        390,
+        1100
+      ]
+    },
+    {
+      "id": "CT-159",
+      "strict": false,
+      "case": "nothing",
+      "expected": [
+        "3.確認",
+        "4.承認"
+      ],
+      "error": null,
+      "ranges": [],
+      "wasm": true,
+      "worker_dom_selection_ax": [
+        390,
+        1100
+      ]
+    },
+    {
+      "id": "CT-159",
+      "strict": false,
+      "case": "space",
+      "expected": [
+        "3. 確認",
+        "4. 承認"
+      ],
+      "error": null,
+      "ranges": [],
+      "wasm": true,
+      "worker_dom_selection_ax": [
+        390,
+        1100
+      ]
+    },
+    {
+      "id": "CT-159",
+      "strict": false,
+      "case": "override",
+      "expected": [
+        "3.\t確認",
+        "8.\t東",
+        "4.\t承認",
+        "9.\t西"
+      ],
+      "error": null,
+      "ranges": [],
+      "wasm": true,
+      "worker_dom_selection_ax": [
+        390,
+        1100
+      ]
+    },
+    {
+      "id": "CT-160",
+      "strict": false,
+      "case": "third-column",
+      "expected": [
+        "担当",
+        "金額",
+        "東",
+        "西",
+        "50円"
+      ],
+      "error": null,
+      "ranges": [],
+      "wasm": true,
+      "worker_dom_selection_ax": [
+        390,
+        1100
+      ]
+    },
+    {
+      "id": "CT-161",
+      "strict": false,
+      "case": "direct",
+      "expected": [
+        "公開"
+      ],
+      "error": null,
+      "ranges": [],
+      "wasm": true,
+      "worker_dom_selection_ax": [
+        390,
+        1100
+      ]
+    },
+    {
+      "id": "CT-161",
+      "strict": false,
+      "case": "style",
+      "expected": [
+        "公開"
+      ],
+      "error": null,
+      "ranges": [],
+      "wasm": true,
+      "worker_dom_selection_ax": [
+        390,
+        1100
+      ]
+    },
+    {
+      "id": "CT-162",
+      "strict": false,
+      "case": "True",
+      "expected": [
+        "公開"
+      ],
+      "error": null,
+      "ranges": [],
+      "wasm": true,
+      "worker_dom_selection_ax": [
+        390,
+        1100
+      ]
+    },
+    {
+      "id": "CT-162",
+      "strict": false,
+      "case": "False",
+      "expected": [
+        "DELETED",
+        "公開"
+      ],
+      "error": null,
+      "ranges": [],
+      "wasm": true,
+      "worker_dom_selection_ax": [
+        390,
+        1100
+      ]
+    },
+    {
+      "id": "CT-163",
+      "strict": false,
+      "case": "irregular",
+      "expected": [
+        "公開"
+      ],
+      "error": null,
+      "ranges": [],
+      "wasm": true,
+      "worker_dom_selection_ax": [
+        390,
+        1100
+      ]
+    },
+    {
+      "id": "CT-163",
+      "strict": false,
+      "case": "normal",
+      "expected": [
+        "結果公開"
+      ],
+      "error": null,
+      "ranges": [],
+      "wasm": true,
+      "worker_dom_selection_ax": [
+        390,
+        1100
+      ]
+    },
+    {
+      "id": "CT-163",
+      "strict": false,
+      "case": "unclosed",
+      "expected": null,
+      "error": "broken",
+      "ranges": [],
+      "wasm": true,
+      "worker_dom_selection_ax": [
+        390,
+        1100
+      ]
+    },
+    {
+      "id": "CT-163",
+      "strict": false,
+      "case": "double",
+      "expected": null,
+      "error": "broken",
+      "ranges": [],
+      "wasm": true,
+      "worker_dom_selection_ax": [
+        390,
+        1100
+      ]
+    },
+    {
+      "id": "CT-166",
+      "strict": false,
+      "case": "hidden-visible",
+      "expected": [
+        "PRIVATE_SENTINEL"
+      ],
+      "error": null,
+      "ranges": [
+        "A1:H20",
+        "B2:C2"
+      ],
+      "wasm": true,
+      "worker_dom_selection_ax": [
+        390,
+        1100
+      ]
+    },
+    {
+      "id": "CT-166",
+      "strict": false,
+      "case": "hidden",
+      "expected": null,
+      "error": "unsupported",
+      "ranges": [
+        "A1:H20",
+        "B2:C2"
+      ],
+      "wasm": true,
+      "worker_dom_selection_ax": [
+        390,
+        1100
+      ]
+    },
+    {
+      "id": "CT-166",
+      "strict": false,
+      "case": "veryHidden-visible",
+      "expected": [
+        "PRIVATE_SENTINEL"
+      ],
+      "error": null,
+      "ranges": [
+        "A1:H20",
+        "B2:C2"
+      ],
+      "wasm": true,
+      "worker_dom_selection_ax": [
+        390,
+        1100
+      ]
+    },
+    {
+      "id": "CT-166",
+      "strict": false,
+      "case": "veryHidden",
+      "expected": null,
+      "error": "unsupported",
+      "ranges": [
+        "A1:H20",
+        "B2:C2"
+      ],
+      "wasm": true,
+      "worker_dom_selection_ax": [
+        390,
+        1100
+      ]
+    },
+    {
+      "id": "CT-166",
+      "strict": false,
+      "case": "row-visible",
+      "expected": [
+        "PRIVATE_SENTINEL"
+      ],
+      "error": null,
+      "ranges": [
+        "A1:H20",
+        "B2:C2"
+      ],
+      "wasm": true,
+      "worker_dom_selection_ax": [
+        390,
+        1100
+      ]
+    },
+    {
+      "id": "CT-166",
+      "strict": false,
+      "case": "row",
+      "expected": null,
+      "error": "unsupported",
+      "ranges": [
+        "A1:H20",
+        "B2:C2"
+      ],
+      "wasm": true,
+      "worker_dom_selection_ax": [
+        390,
+        1100
+      ]
+    },
+    {
+      "id": "CT-166",
+      "strict": false,
+      "case": "column-visible",
+      "expected": [
+        "PRIVATE_SENTINEL"
+      ],
+      "error": null,
+      "ranges": [
+        "A1:H20",
+        "B2:C2"
+      ],
+      "wasm": true,
+      "worker_dom_selection_ax": [
+        390,
+        1100
+      ]
+    },
+    {
+      "id": "CT-166",
+      "strict": false,
+      "case": "column",
+      "expected": null,
+      "error": "unsupported",
+      "ranges": [
+        "A1:H20",
+        "B2:C2"
+      ],
+      "wasm": true,
+      "worker_dom_selection_ax": [
+        390,
+        1100
+      ]
+    },
+    {
+      "id": "CT-167",
+      "strict": false,
+      "case": "1",
+      "expected": [
+        "987654321",
+        "-2.5"
+      ],
+      "error": null,
+      "ranges": [],
+      "wasm": true,
+      "worker_dom_selection_ax": [
+        390,
+        1100
+      ]
+    },
+    {
+      "id": "CT-167",
+      "strict": false,
+      "case": "0",
+      "expected": null,
+      "error": "unsupported",
+      "ranges": [],
+      "wasm": true,
+      "worker_dom_selection_ax": [
+        390,
+        1100
+      ]
+    },
+    {
+      "id": "CT-167",
+      "strict": false,
+      "case": "true",
+      "expected": [
+        "987654321",
+        "-2.5"
+      ],
+      "error": null,
+      "ranges": [],
+      "wasm": true,
+      "worker_dom_selection_ax": [
+        390,
+        1100
+      ]
+    },
+    {
+      "id": "CT-167",
+      "strict": false,
+      "case": "false",
+      "expected": null,
+      "error": "unsupported",
+      "ranges": [],
+      "wasm": true,
+      "worker_dom_selection_ax": [
+        390,
+        1100
+      ]
+    },
+    {
+      "id": "CT-167",
+      "strict": false,
+      "case": "omitted",
+      "expected": [
+        "987654321",
+        "-2.5"
+      ],
+      "error": null,
+      "ranges": [],
+      "wasm": true,
+      "worker_dom_selection_ax": [
+        390,
+        1100
+      ]
+    },
+    {
+      "id": "CT-157",
+      "strict": true,
+      "case": "(None, None, 1, 1, None)",
+      "expected": [
+        "OK"
+      ],
+      "error": null,
+      "ranges": [],
+      "wasm": true,
+      "worker_dom_selection_ax": [
+        390,
+        1100
+      ]
+    },
+    {
+      "id": "CT-157",
+      "strict": true,
+      "case": "(None, None, 1, 0, None)",
+      "expected": [
+        "OKMASK"
+      ],
+      "error": null,
+      "ranges": [],
+      "wasm": true,
+      "worker_dom_selection_ax": [
+        390,
+        1100
+      ]
+    },
+    {
+      "id": "CT-157",
+      "strict": true,
+      "case": "(None, 1, None, 1, None)",
+      "expected": [
+        "OKMASK"
+      ],
+      "error": null,
+      "ranges": [],
+      "wasm": true,
+      "worker_dom_selection_ax": [
+        390,
+        1100
+      ]
+    },
+    {
+      "id": "CT-157",
+      "strict": true,
+      "case": "(1, 1, None, None, 0)",
+      "expected": [
+        "OKMASK"
+      ],
+      "error": null,
+      "ranges": [],
+      "wasm": true,
+      "worker_dom_selection_ax": [
+        390,
+        1100
+      ]
+    },
+    {
+      "id": "CT-157",
+      "strict": true,
+      "case": "(1, 1, None, None, None)",
+      "expected": [
+        "OK"
+      ],
+      "error": null,
+      "ranges": [],
+      "wasm": true,
+      "worker_dom_selection_ax": [
+        390,
+        1100
+      ]
+    },
+    {
+      "id": "CT-156",
+      "strict": true,
+      "case": "1",
+      "expected": [
+        "公開"
+      ],
+      "error": null,
+      "ranges": [],
+      "wasm": true,
+      "worker_dom_selection_ax": [
+        390,
+        1100
+      ]
+    },
+    {
+      "id": "CT-156",
+      "strict": true,
+      "case": "0",
+      "expected": [
+        "公開MASK"
+      ],
+      "error": null,
+      "ranges": [],
+      "wasm": true,
+      "worker_dom_selection_ax": [
+        390,
+        1100
+      ]
+    },
+    {
+      "id": "CT-158",
+      "strict": true,
+      "case": "final",
+      "expected": [
+        "期限明日"
+      ],
+      "error": null,
+      "ranges": [],
+      "wasm": true,
+      "worker_dom_selection_ax": [
+        390,
+        1100
+      ]
+    },
+    {
+      "id": "CT-159",
+      "strict": true,
+      "case": "omitted",
+      "expected": [
+        "3.\t確認",
+        "4.\t承認"
+      ],
+      "error": null,
+      "ranges": [],
+      "wasm": true,
+      "worker_dom_selection_ax": [
+        390,
+        1100
+      ]
+    },
+    {
+      "id": "CT-159",
+      "strict": true,
+      "case": "tab",
+      "expected": [
+        "3.\t確認",
+        "4.\t承認"
+      ],
+      "error": null,
+      "ranges": [],
+      "wasm": true,
+      "worker_dom_selection_ax": [
+        390,
+        1100
+      ]
+    },
+    {
+      "id": "CT-159",
+      "strict": true,
+      "case": "nothing",
+      "expected": [
+        "3.確認",
+        "4.承認"
+      ],
+      "error": null,
+      "ranges": [],
+      "wasm": true,
+      "worker_dom_selection_ax": [
+        390,
+        1100
+      ]
+    },
+    {
+      "id": "CT-159",
+      "strict": true,
+      "case": "space",
+      "expected": [
+        "3. 確認",
+        "4. 承認"
+      ],
+      "error": null,
+      "ranges": [],
+      "wasm": true,
+      "worker_dom_selection_ax": [
+        390,
+        1100
+      ]
+    },
+    {
+      "id": "CT-159",
+      "strict": true,
+      "case": "override",
+      "expected": [
+        "3.\t確認",
+        "8.\t東",
+        "4.\t承認",
+        "9.\t西"
+      ],
+      "error": null,
+      "ranges": [],
+      "wasm": true,
+      "worker_dom_selection_ax": [
+        390,
+        1100
+      ]
+    },
+    {
+      "id": "CT-160",
+      "strict": true,
+      "case": "third-column",
+      "expected": [
+        "担当",
+        "金額",
+        "東",
+        "西",
+        "50円"
+      ],
+      "error": null,
+      "ranges": [],
+      "wasm": true,
+      "worker_dom_selection_ax": [
+        390,
+        1100
+      ]
+    },
+    {
+      "id": "CT-161",
+      "strict": true,
+      "case": "direct",
+      "expected": [
+        "公開"
+      ],
+      "error": null,
+      "ranges": [],
+      "wasm": true,
+      "worker_dom_selection_ax": [
+        390,
+        1100
+      ]
+    },
+    {
+      "id": "CT-161",
+      "strict": true,
+      "case": "style",
+      "expected": [
+        "公開"
+      ],
+      "error": null,
+      "ranges": [],
+      "wasm": true,
+      "worker_dom_selection_ax": [
+        390,
+        1100
+      ]
+    },
+    {
+      "id": "CT-162",
+      "strict": true,
+      "case": "True",
+      "expected": [
+        "公開"
+      ],
+      "error": null,
+      "ranges": [],
+      "wasm": true,
+      "worker_dom_selection_ax": [
+        390,
+        1100
+      ]
+    },
+    {
+      "id": "CT-162",
+      "strict": true,
+      "case": "False",
+      "expected": [
+        "DELETED",
+        "公開"
+      ],
+      "error": null,
+      "ranges": [],
+      "wasm": true,
+      "worker_dom_selection_ax": [
+        390,
+        1100
+      ]
+    },
+    {
+      "id": "CT-163",
+      "strict": true,
+      "case": "irregular",
+      "expected": [
+        "公開"
+      ],
+      "error": null,
+      "ranges": [],
+      "wasm": true,
+      "worker_dom_selection_ax": [
+        390,
+        1100
+      ]
+    },
+    {
+      "id": "CT-163",
+      "strict": true,
+      "case": "normal",
+      "expected": [
+        "結果公開"
+      ],
+      "error": null,
+      "ranges": [],
+      "wasm": true,
+      "worker_dom_selection_ax": [
+        390,
+        1100
+      ]
+    },
+    {
+      "id": "CT-163",
+      "strict": true,
+      "case": "unclosed",
+      "expected": null,
+      "error": "broken",
+      "ranges": [],
+      "wasm": true,
+      "worker_dom_selection_ax": [
+        390,
+        1100
+      ]
+    },
+    {
+      "id": "CT-163",
+      "strict": true,
+      "case": "double",
+      "expected": null,
+      "error": "broken",
+      "ranges": [],
+      "wasm": true,
+      "worker_dom_selection_ax": [
+        390,
+        1100
+      ]
+    },
+    {
+      "id": "CT-166",
+      "strict": true,
+      "case": "hidden-visible",
+      "expected": [
+        "PRIVATE_SENTINEL"
+      ],
+      "error": null,
+      "ranges": [
+        "A1:H20",
+        "B2:C2"
+      ],
+      "wasm": true,
+      "worker_dom_selection_ax": [
+        390,
+        1100
+      ]
+    },
+    {
+      "id": "CT-166",
+      "strict": true,
+      "case": "hidden",
+      "expected": null,
+      "error": "unsupported",
+      "ranges": [
+        "A1:H20",
+        "B2:C2"
+      ],
+      "wasm": true,
+      "worker_dom_selection_ax": [
+        390,
+        1100
+      ]
+    },
+    {
+      "id": "CT-166",
+      "strict": true,
+      "case": "veryHidden-visible",
+      "expected": [
+        "PRIVATE_SENTINEL"
+      ],
+      "error": null,
+      "ranges": [
+        "A1:H20",
+        "B2:C2"
+      ],
+      "wasm": true,
+      "worker_dom_selection_ax": [
+        390,
+        1100
+      ]
+    },
+    {
+      "id": "CT-166",
+      "strict": true,
+      "case": "veryHidden",
+      "expected": null,
+      "error": "unsupported",
+      "ranges": [
+        "A1:H20",
+        "B2:C2"
+      ],
+      "wasm": true,
+      "worker_dom_selection_ax": [
+        390,
+        1100
+      ]
+    },
+    {
+      "id": "CT-166",
+      "strict": true,
+      "case": "row-visible",
+      "expected": [
+        "PRIVATE_SENTINEL"
+      ],
+      "error": null,
+      "ranges": [
+        "A1:H20",
+        "B2:C2"
+      ],
+      "wasm": true,
+      "worker_dom_selection_ax": [
+        390,
+        1100
+      ]
+    },
+    {
+      "id": "CT-166",
+      "strict": true,
+      "case": "row",
+      "expected": null,
+      "error": "unsupported",
+      "ranges": [
+        "A1:H20",
+        "B2:C2"
+      ],
+      "wasm": true,
+      "worker_dom_selection_ax": [
+        390,
+        1100
+      ]
+    },
+    {
+      "id": "CT-166",
+      "strict": true,
+      "case": "column-visible",
+      "expected": [
+        "PRIVATE_SENTINEL"
+      ],
+      "error": null,
+      "ranges": [
+        "A1:H20",
+        "B2:C2"
+      ],
+      "wasm": true,
+      "worker_dom_selection_ax": [
+        390,
+        1100
+      ]
+    },
+    {
+      "id": "CT-166",
+      "strict": true,
+      "case": "column",
+      "expected": null,
+      "error": "unsupported",
+      "ranges": [
+        "A1:H20",
+        "B2:C2"
+      ],
+      "wasm": true,
+      "worker_dom_selection_ax": [
+        390,
+        1100
+      ]
+    },
+    {
+      "id": "CT-167",
+      "strict": true,
+      "case": "1",
+      "expected": [
+        "987654321",
+        "-2.5"
+      ],
+      "error": null,
+      "ranges": [],
+      "wasm": true,
+      "worker_dom_selection_ax": [
+        390,
+        1100
+      ]
+    },
+    {
+      "id": "CT-167",
+      "strict": true,
+      "case": "0",
+      "expected": null,
+      "error": "unsupported",
+      "ranges": [],
+      "wasm": true,
+      "worker_dom_selection_ax": [
+        390,
+        1100
+      ]
+    },
+    {
+      "id": "CT-167",
+      "strict": true,
+      "case": "true",
+      "expected": [
+        "987654321",
+        "-2.5"
+      ],
+      "error": null,
+      "ranges": [],
+      "wasm": true,
+      "worker_dom_selection_ax": [
+        390,
+        1100
+      ]
+    },
+    {
+      "id": "CT-167",
+      "strict": true,
+      "case": "false",
+      "expected": null,
+      "error": "unsupported",
+      "ranges": [],
+      "wasm": true,
+      "worker_dom_selection_ax": [
+        390,
+        1100
+      ]
+    },
+    {
+      "id": "CT-167",
+      "strict": true,
+      "case": "omitted",
+      "expected": [
+        "987654321",
+        "-2.5"
+      ],
+      "error": null,
+      "ranges": [],
+      "wasm": true,
+      "worker_dom_selection_ax": [
+        390,
+        1100
+      ]
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+   Compiling miruplex v0.0.0 (/workspace/ooxml-docs)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 7.17s
+     Running unittests src/lib.rs (target/debug/deps/miruplex-d915f5f75633ae7d)
+
+running 5 tests
+test ooxml::values::tests::refresh_excel_reject_invalid_style_flags ... FAILED
+test ooxml::values::tests::refresh_excel_boolean_explicit_alignment_and_zero ... FAILED
+test ooxml::values::tests::refresh_excel_boolean_only_and_cached ... FAILED
+test ooxml::values::tests::refresh_excel_italic_wrap_inheritance_and_reset ... FAILED
+test ooxml::values::tests::refresh_excel_reject_malformed_boolean ... ok
+
+failures:
+
+---- ooxml::values::tests::refresh_excel_reject_invalid_style_flags stdout ----
+
+thread 'ooxml::values::tests::refresh_excel_reject_invalid_style_flags' panicked at src/ooxml/values.rs:1174:17:
+<fonts><font><i val='yes'/></font></fonts><cellXfs><xf/></cellXfs>
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- ooxml::values::tests::refresh_excel_boolean_explicit_alignment_and_zero stdout ----
+
+thread 'ooxml::values::tests::refresh_excel_boolean_explicit_alignment_and_zero' panicked at src/ooxml/values.rs:1113:70:
+called `Result::unwrap()` on an `Err` value: Unsupported
+
+---- ooxml::values::tests::refresh_excel_boolean_only_and_cached stdout ----
+
+thread 'ooxml::values::tests::refresh_excel_boolean_only_and_cached' panicked at src/ooxml/values.rs:1091:70:
+called `Result::unwrap()` on an `Err` value: Unsupported
+
+---- ooxml::values::tests::refresh_excel_italic_wrap_inheritance_and_reset stdout ----
+
+thread 'ooxml::values::tests::refresh_excel_italic_wrap_inheritance_and_reset' panicked at src/ooxml/values.rs:1156:33:
+called `Option::unwrap()` on a `None` value
+
+
+failures:
+    ooxml::values::tests::refresh_excel_boolean_explicit_alignment_and_zero
+    ooxml::values::tests::refresh_excel_boolean_only_and_cached
+    ooxml::values::tests::refresh_excel_italic_wrap_inheritance_and_reset
+    ooxml::values::tests::refresh_excel_reject_invalid_style_flags
+
+test result: FAILED. 1 passed; 4 failed; 0 ignored; 0 measured; 234 filtered out; finished in 0.05s
+
+error: test failed, to rerun pass `--lib`

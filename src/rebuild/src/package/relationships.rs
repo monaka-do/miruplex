@@ -1,0 +1,242 @@
+//! R2 早期群。ISO/IEC 29500-2 の部品型・所有者別関係と Part 1 §9.3。
+//! 関係表自体も全件検査し、ZIP に孤立した部品や閉路を残さない。
+use super::*;
+
+pub(super) struct Graph {
+    pub(super) links: BTreeMap<String, BTreeMap<String, Link>>,
+    pub(super) types: BTreeMap<String, String>,
+    pub(super) profile: Profile,
+    pub(super) main: String,
+}
+
+const REL_TYPE: &str = "application/vnd.openxmlformats-package.relationships+xml";
+const CORE: &str = "application/vnd.openxmlformats-package.core-properties+xml";
+const EFFECTS: &str = "application/vnd.ms-word.stylesWithEffects+xml";
+const XML: &str = "application/xml";
+const JPEG: &str = "image/jpeg";
+const PRINTER: &str =
+    "application/vnd.openxmlformats-officedocument.presentationml.printerSettings";
+
+fn content_types(files: &Files, multi: bool) -> Checked<BTreeMap<String, String>> {
+    let part = metadata(files.get(MANIFEST).ok_or(INVALID)?)?;
+    let mut tags = Tags::root(&part, TYPES, "Types")?;
+    let mut defaults = BTreeMap::new();
+    let mut overrides = BTreeMap::new();
+    while let Some(name) = tags.peek()? {
+        match name {
+            "Default" => {
+                let row = tags.empty(name, &["Extension", "ContentType"])?;
+                let ext = get(row, "Extension")?.to_ascii_lowercase();
+                let mime = get(row, "ContentType")?;
+                match ext.as_str() {
+                    "rels" => require(mime == REL_TYPE)?,
+                    "xml" => require(mime == XML)?,
+                    "jpeg" => require(mime == JPEG)?,
+                    "bin" => require(mime == PRINTER)?,
+                    "png" if multi => require(mime == PNG)?,
+                    "xlsx" if multi => require(mime == EMBEDDED)?,
+                    _ => return Err(UNSUPPORTED),
+                }
+                require(defaults.insert(ext, mime).is_none())?;
+            }
+            "Override" => {
+                let row = tags.empty(name, &["PartName", "ContentType"])?;
+                let key = get(row, "PartName")?.strip_prefix('/').ok_or(INVALID)?;
+                require(key != MANIFEST && files.contains_key(key))?;
+                require(overrides.insert(key, get(row, "ContentType")?).is_none())?;
+            }
+            _ => return Err(UNSUPPORTED),
+        }
+    }
+    tags.end()?;
+
+    let mut types = BTreeMap::new();
+    for path in files.keys().filter(|p| *p != MANIFEST) {
+        let ext = path.rsplit_once('.').ok_or(INVALID)?.1;
+        let mime = *overrides
+            .get(path.as_str())
+            .or_else(|| defaults.get(ext))
+            .ok_or(INVALID)?;
+        // XML 部品の正確な MIME は下で所有者・関係型と一緒に検査。
+        require(match ext {
+            "rels" => mime == REL_TYPE,
+            "jpeg" => mime == JPEG,
+            "bin" => mime == PRINTER,
+            "png" if multi => mime == PNG,
+            "xlsx" if multi => mime == EMBEDDED,
+            "xml" => mime == XML || mime.ends_with("+xml") && mime != REL_TYPE,
+            _ => false,
+        })?;
+        types.insert(path.clone(), mime.to_owned());
+    }
+    Ok(types)
+}
+
+macro_rules! office {
+    ($suffix:literal) => {
+        concat!("application/vnd.openxmlformats-officedocument.", $suffix)
+    };
+}
+
+const PNG: &str = "image/png";
+const EMBEDDED: &str = office!("spreadsheetml.sheet");
+const HDR: &str = office!("wordprocessingml.header+xml");
+const FTR: &str = office!("wordprocessingml.footer+xml");
+const CHART: &str = office!("drawingml.chart+xml");
+const WORD: &str = office!("wordprocessingml.document.main+xml");
+const EXCEL: &str = office!("spreadsheetml.sheet.main+xml");
+const PPT: &str = office!("presentationml.presentation.main+xml");
+const SHEET: &str = office!("spreadsheetml.worksheet+xml");
+const SLIDE: &str = office!("presentationml.slide+xml");
+const LAYOUT: &str = office!("presentationml.slideLayout+xml");
+const MASTER: &str = office!("presentationml.slideMaster+xml");
+
+// 所有元の MIME、関係型 URI、宛先の MIME を同時に照合。
+// 受理範囲外の関係を「未使用」として落とさない。
+fn check_edge(owner: &str, uri: &str, dest: &str, ns: &str) -> Checked<()> {
+    match uri {
+        "http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties" => {
+            return require(owner.is_empty() && dest == CORE)
+        }
+        "http://schemas.openxmlformats.org/package/2006/relationships/metadata/thumbnail" => {
+            return require(owner.is_empty() && dest == JPEG)
+        }
+        "http://schemas.microsoft.com/office/2007/relationships/stylesWithEffects" => {
+            return require(ns == TRANS && owner == WORD && dest == EFFECTS)
+        }
+        _ => (),
+    }
+    let (space, name) = uri.rsplit_once('/').ok_or(INVALID)?;
+    require(space == ns)?;
+    let (source, expected) = match name {
+        "officeDocument" => return require(owner.is_empty() && matches!(dest, WORD | EXCEL | PPT)),
+        "extended-properties" => ("", office!("extended-properties+xml")),
+        "theme" => {
+            return require(
+                matches!(owner, WORD | EXCEL | PPT | MASTER) && dest == office!("theme+xml"),
+            )
+        }
+        "styles" if owner == WORD => (WORD, office!("wordprocessingml.styles+xml")),
+        "settings" => (WORD, office!("wordprocessingml.settings+xml")),
+        "webSettings" => (WORD, office!("wordprocessingml.webSettings+xml")),
+        "fontTable" => (WORD, office!("wordprocessingml.fontTable+xml")),
+        "numbering" => (WORD, office!("wordprocessingml.numbering+xml")),
+        "customXml" => (WORD, XML),
+        "customXmlProps" => (XML, office!("customXmlProperties+xml")),
+        "worksheet" => (EXCEL, SHEET),
+        "styles" => (EXCEL, office!("spreadsheetml.styles+xml")),
+        "sharedStrings" => (EXCEL, office!("spreadsheetml.sharedStrings+xml")),
+        "slide" => (PPT, SLIDE),
+        "slideMaster" => return require(matches!(owner, PPT | LAYOUT) && dest == MASTER),
+        "slideLayout" => return require(matches!(owner, MASTER | SLIDE) && dest == LAYOUT),
+        "printerSettings" => (PPT, PRINTER),
+        "presProps" => (PPT, office!("presentationml.presProps+xml")),
+        "viewProps" => (PPT, office!("presentationml.viewProps+xml")),
+        "tableStyles" => (PPT, office!("presentationml.tableStyles+xml")),
+        _ => return Err(UNSUPPORTED),
+    };
+    require(owner == source && dest == expected)
+}
+
+fn owner_of(path: &str) -> Checked<String> {
+    if path == "_rels/.rels" {
+        return Ok(String::new());
+    }
+    let (dir, name) = path.rsplit_once('/').ok_or(INVALID)?;
+    let name = name.strip_suffix(".rels").ok_or(INVALID)?;
+    require(name.ends_with(".xml"))?;
+    if dir == "_rels" {
+        Ok(name.to_owned())
+    } else {
+        let parent = dir.strip_suffix("/_rels").ok_or(INVALID)?;
+        Ok(format!("{parent}/{name}"))
+    }
+}
+
+pub(super) fn parse(files: &Files) -> Checked<Graph> {
+    parse_graph(files, false)
+}
+
+pub(super) fn parse_graph(files: &Files, multi: bool) -> Checked<Graph> {
+    let types = content_types(files, multi)?;
+    let mut links = BTreeMap::new();
+    for (name, entry) in files.iter().filter(|(name, _)| name.ends_with(".rels")) {
+        let owner = owner_of(name)?;
+        require(owner.is_empty() || types.contains_key(&owner))?;
+        let rows = read_links(&owner, entry)?;
+        require(!rows.is_empty())?;
+        require(links.insert(owner, rows).is_none())?;
+    }
+    let mut candidates = links.get("").ok_or(INVALID)?.values().filter_map(|link| {
+        link.kind
+            .strip_suffix("/officeDocument")
+            .map(|ns| (ns, &link.path))
+    });
+    let (ns, main) = candidates.next().ok_or(INVALID)?;
+    require(candidates.next().is_none())?;
+    let profile = match ns {
+        STRICT => Profile::Strict,
+        TRANS => Profile::Transitional,
+        _ => return Err(UNSUPPORTED),
+    };
+    let main = main.clone();
+
+    // ルートから有限回の探索。共有の Theme、Master と Layout の往復は一度だけ展開。
+    let mut seen = BTreeSet::new();
+    let mut pending = vec![("", "")];
+    while let Some((path, owner)) = pending.pop() {
+        let mut roles = BTreeSet::new();
+        let mut targets = BTreeSet::new();
+        for link in links.get(path).into_iter().flat_map(|rows| rows.values()) {
+            let dest = types.get(&link.path).ok_or(INVALID)?.as_str();
+            let extra = multi
+                .then(|| link.kind.rsplit_once('/'))
+                .flatten()
+                .filter(|(uri, _)| *uri == ns)
+                .map(|(_, name)| name);
+            match extra {
+                Some("comments") => {
+                    require(owner == WORD && dest == office!("wordprocessingml.comments+xml"))?
+                }
+                Some("header") => require(owner == WORD && dest == HDR)?,
+                Some("footer") => require(owner == WORD && dest == FTR)?,
+                Some("image") => require(matches!(owner, WORD | HDR | FTR | SLIDE) && dest == PNG)?,
+                Some("chart") => require(owner == SLIDE && dest == CHART)?,
+                Some("package") => require(owner == CHART && dest == EMBEDDED)?,
+                _ => check_edge(owner, &link.kind, dest, ns)?,
+            }
+            require(targets.insert(&link.path))?;
+            // 早期群では1シート・1スライド・1マスターまで。マスター下は複数可。
+            if !(roles.insert(dest)
+                || owner == MASTER && dest == LAYOUT
+                || multi && matches!(dest, PNG | CHART | HDR | FTR)
+                || multi && matches!((owner, dest), (EXCEL, SHEET) | (PPT, SLIDE) | (PPT, MASTER)))
+            {
+                return Err(
+                    if matches!((owner, dest), (EXCEL, SHEET) | (PPT, SLIDE) | (PPT, MASTER)) {
+                        UNSUPPORTED
+                    } else {
+                        INVALID
+                    },
+                );
+            }
+            if seen.insert(link.path.as_str()) {
+                pending.push((&link.path, dest));
+            }
+        }
+        match owner {
+            EXCEL => require(roles.contains(SHEET))?,
+            PPT => require(roles.contains(SLIDE) && roles.contains(MASTER))?,
+            MASTER | SLIDE => require(roles.contains(LAYOUT))?,
+            LAYOUT => require(roles.contains(MASTER))?,
+            _ => (),
+        }
+    }
+    require(seen.len() + links.len() == types.len())?;
+    Ok(Graph {
+        links,
+        types,
+        profile,
+        main,
+    })
+}

@@ -1,0 +1,106 @@
+{
+  "task": {
+    "id": "rebuild-wordflow",
+    "priority": 1,
+    "goal": "Word CT-213の左右4px差と横圧縮をOOXMLで再現、修正。各段階の独立審査と同一のレポート3形式による実測",
+    "files": [
+      "web/rebuild/view.ts",
+      "tests/rebuild/requests.mjs",
+      "tests/rebuild/rich_screen.py",
+      "tests/rebuild/advance_fidelity.py",
+      "tools/rebuild/check_candidate.py",
+      "docs/rebuild/release/wordflow.md"
+    ],
+    "checks": [
+      "spec",
+      "work",
+      "design",
+      "rust",
+      "build",
+      "preview",
+      "word",
+      "excel",
+      "pptx_browser",
+      "rebuild",
+      "effects_browser",
+      "links_browser",
+      "node"
+    ],
+    "acceptance": "原本の文言と既存の必須試験を維持。字下げと配置を照合。文字欠落・重なり・横圧縮を防止。他形式と試験互換を回帰検査。配信や実資料12件は対象外"
+  },
+  "dev": "root",
+  "reviewer": "wfaccept",
+  "stage": "done",
+  "snapshot": "target/work/rebuild-wordflow-cs_ikyj1",
+  "initial": {
+    "web/rebuild/view.ts": "06d777c261ae1d4b49ea0ed99f35789abedd9f6845a3b507c28872bd38e2448c",
+    "tests/rebuild/requests.mjs": "9110f8a1a89aa838ad1de23ef4165b7df87cf2512ccbefe10917cf1bda132e1a",
+    "tests/rebuild/rich_screen.py": "c14accf559cca27fcd99705b2bff7e7118f3e13be63d2c468b469837fa64ea2a",
+    "tests/rebuild/advance_fidelity.py": "4774e3baa470ea4584024b09a1f448fbeac0fdcdaae9766f5fd570f2cd692bc2",
+    "tools/rebuild/check_candidate.py": "2d00a4c505d67099fd8c809fa98cf3eb1560ec7d521a3495a1075214aaa01d76",
+    "docs/rebuild/release/wordflow.md": null
+  },
+  "history": [
+    {
+      "action": "submit",
+      "actor": "root",
+      "note": "原因と修正、測定の各段階を独立審査。CT-213,215,216の原本・変異とレポート3形式を照合し、統合ゲートを実行。実資料・公開は対象外。"
+    },
+    {
+      "action": "approve",
+      "actor": "wfaccept",
+      "note": "独立審査の確認を経て、検証した試験用Readerの範囲で承認。原本・行数・配置・文字列・表示中止と復帰・他形式を照合。自動改ページ、実資料、製品公開を除外。"
+    }
+  ],
+  "telemetry": 1,
+  "hints": [
+    {
+      "source": "rebuild-rc-checks",
+      "match": "file",
+      "untrusted_note": "旧出力なしの環境でtarget/rc0未作成、ビルド前WASM読込みの2点を修正。空ディレクトリ対照を追加。"
+    }
+  ],
+  "submitted": {
+    "web/rebuild/view.ts": "061ff6646d58473d0fff4ed151b92e13ca0d48eba27735e5350bcbf71f14f5f7",
+    "tests/rebuild/requests.mjs": "f627341b7d5f781c84d055b61bf0478351d6cc27a8849b050a0a96831d859ba5",
+    "tests/rebuild/rich_screen.py": "d328e0f8064574eb4f2a5c1af2bb22b67249e3233ddc5ee07a1e9a0977ff2611",
+    "tests/rebuild/advance_fidelity.py": "98aab83f43d8d9b36afe0cc6da6e187cf7e5c945da33a459f464cb930edef29d",
+    "tools/rebuild/check_candidate.py": "ee88ab46a4775c692d837b317b1a7c70eacb14e15bcec517e98e68a5859e52e6",
+    "docs/rebuild/release/wordflow.md": "fb430884e88932be7dbe764f7067dde0801bb9a4975fe119fc06f3dbe6ad0651"
+  },
+  "inputs": "36d3d324c35196b9dfa8ac70dda63312717512903d11bcefe87af3242e671918",
+  "changed": [
+    "counterexamples.md",
+    "docs/rebuild/release/wordflow.md",
+    "src/rebuild/src/package/office.rs",
+    "src/rebuild/src/package/office/story.rs",
+    "src/rebuild/src/package/office/story/table.rs",
+    "src/rebuild/src/package/office/story/tests.rs",
+    "tests/rebuild/advance_fidelity.py",
+    "tests/rebuild/advance_word.py",
+    "tests/rebuild/requests.mjs",
+    "tests/rebuild/rich_screen.py",
+    "tests/rebuild/wordflow.py",
+    "tests/regressions/test_wordflow.py",
+    "tools/rebuild/check_candidate.py",
+    "tracking/cases.yaml",
+    "web/rebuild/view.ts"
+  ],
+  "executed": [
+    "spec",
+    "work",
+    "design",
+    "rust",
+    "build",
+    "preview",
+    "word",
+    "excel",
+    "pptx_browser",
+    "rebuild",
+    "effects_browser",
+    "links_browser",
+    "node",
+    "regressions"
+  ],
+  "checks": "OOXML audit evidence 95 / 183 passed CT-176 CT-177 CT-178\nPASS checks=45 browser=4 png=13 | target/verify/tmppp3xl4qz/checks.log"
+}

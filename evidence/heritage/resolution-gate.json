@@ -1,0 +1,16 @@
+{
+  "stage": "resolution",
+  "developer": "resolve+root",
+  "reviewer": "inheritreview",
+  "accepted": "188組＋6件の故意の位置ずれを検査。意味規則と属性別依存を限定承認",
+  "utc": "2026-12-20T11:27:38.669283+00:00",
+  "sha256": {
+    "src/rebuild/src/meaning.rs": "7679afe46d2984a193213acecacdcdb05fbab999bfab65b1a06aa43150afc4cf",
+    "src/rebuild/src/bridge.rs": "13a6ca3da45f46aec9755bbf3561ae43c7e7492115ee43bc5c6fbff51916c9a3",
+    "src/rebuild/examples/inspect.rs": "dc329c20e9b95b366a0987c9e4fb0cfc30e3a159f889452fcc1253bf2f337c27",
+    "src/rebuild/tests/inheritance.rs": "6476358332868c24edc25902ce7c69789700b6fccf8d056d7503760603c9f1f3",
+    "src/rebuild/tests/layout.rs": "12dcb19b57be2a84ef21a82a9d508449f3fccb6df3ed1c4213a33d67b5859378",
+    "evidence/heritage/semantics.py": "8b33f45ee202d005e8225f259f85d79e6928d3d93b5e5fff2438b1c54b964463",
+    "evidence/heritage/previous.py": "ce07fac6d8ccdc5030375be6f478aaa429608d8e7348badefada75497bcd2e91"
+  }
+}

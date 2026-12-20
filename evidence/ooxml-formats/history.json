@@ -1,0 +1,231 @@
+[
+  {
+    "task": {
+      "id": "format-w01",
+      "priority": 1,
+      "goal": "Wordの本文・行・セル・段落内の入力欄を展開するFlow試作",
+      "acceptance": "両区分で直接・単一・二重を比較し文字順・行・列占有・結合と破損拒否を確認",
+      "files": [
+        "src/ooxml/word.rs"
+      ],
+      "checks": [
+        "work",
+        "build",
+        "excel",
+        "pptx_browser",
+        "rust",
+        "word"
+      ]
+    },
+    "dev": "word_fix",
+    "reviewer": "word_coverage",
+    "stage": "done",
+    "history": [
+      {
+        "action": "submit",
+        "actor": "word_fix",
+        "note": "StrictとTransitionalで4文脈の直接・1重・2重を比較。表の占有と縦結合、破損の拒否を確認。"
+      },
+      {
+        "action": "approve",
+        "actor": "word_coverage",
+        "note": "4文脈の文字順・行・占有・結合と破損拒否、変異検出を確認。W02の試作可。既定スタイルの非表示が未解決のため画面・ログ等へ未接続を維持。"
+      }
+    ],
+    "submitted": {
+      "src/ooxml/word.rs": "8be43042ea8da80472669252bd03c610a24a95886494596c0481eaa047fa78e8"
+    },
+    "inputs": "caefc208191b16507030ddcd649c81f77c1bf7b534c5d54b7f7e7aa0eca482b4",
+    "executed": [
+      "work",
+      "build",
+      "excel",
+      "pptx_browser",
+      "rust",
+      "word",
+      "spec"
+    ],
+    "checks": "PASS checks=35 browser=1 png=0 | target/verify/tmp4txudv7g/checks.log",
+    "results": [
+      "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 141 filtered out; finished in 0.01s",
+      "test result: ok. 19 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s",
+      "Word contract PASS cases=8 widths=2",
+      "test result: ok. 142 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.58s",
+      "test result: ok. 28 passed; 0 failed; 0 ignored; 0 measured; 114 filtered out; finished in 0.68s",
+      "OOXML executed {'x01': 3, 'c04': 6, 'c02': 4, 'c01': 4, 'c03': 4, 'p01': 3, 'integration': 2, 'w01': 2}"
+    ]
+  },
+  {
+    "task": {
+      "id": "format-x01",
+      "priority": 2,
+      "goal": "Excelの指定範囲の疎なセルと範囲外結合元のGrid試作",
+      "acceptance": "両区分でA2・D2・遠隔セル、保持量、範囲外交差の一回表示と重複拒否を確認",
+      "files": [
+        "src/ooxml/excel.rs"
+      ],
+      "checks": [
+        "work",
+        "build",
+        "excel",
+        "pptx_browser",
+        "rust",
+        "word"
+      ]
+    },
+    "dev": "drawing_coverage",
+    "reviewer": "cloudflare_research",
+    "stage": "done",
+    "history": [
+      {
+        "action": "submit",
+        "actor": "drawing_coverage",
+        "note": "両区分の範囲交差・疎な番地・不正参照・重複を試験。省略された結合元も一回出力し、明示的な空セルと区別。"
+      },
+      {
+        "action": "approve",
+        "actor": "cloudflare_research",
+        "note": "空結合の省略・明示を区別し1回表示。3試験・変異検出・出力容量488バイト不変を確認。X02限定試作可。"
+      }
+    ],
+    "submitted": {
+      "src/ooxml/excel.rs": "1340b1cfbd9b11ebe493e81e27a6331953ad5dfc58594f725f6dcc3bbf2dc2f4"
+    },
+    "inputs": "caefc208191b16507030ddcd649c81f77c1bf7b534c5d54b7f7e7aa0eca482b4",
+    "executed": [
+      "work",
+      "build",
+      "excel",
+      "pptx_browser",
+      "rust",
+      "word",
+      "spec"
+    ],
+    "checks": "PASS checks=35 browser=1 png=0 | target/verify/tmpts9glgiq/checks.log",
+    "results": [
+      "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 141 filtered out; finished in 0.00s",
+      "test result: ok. 19 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s",
+      "Word contract PASS cases=8 widths=2",
+      "test result: ok. 142 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.72s",
+      "test result: ok. 28 passed; 0 failed; 0 ignored; 0 measured; 114 filtered out; finished in 0.64s",
+      "OOXML executed {'x01': 3, 'c04': 6, 'c02': 4, 'c01': 4, 'c03': 4, 'p01': 3, 'integration': 2, 'w01': 2}"
+    ]
+  },
+  {
+    "task": {
+      "id": "format-p01",
+      "priority": 3,
+      "goal": "PPTXグラフの参照と実体または代替画像の選択",
+      "acceptance": "両区分で参照先ID・系列数・一回描画の指示と不正採用枝の拒否を確認",
+      "files": [
+        "src/ooxml/slides.rs"
+      ],
+      "checks": [
+        "work",
+        "build",
+        "excel",
+        "pptx_browser",
+        "rust",
+        "word"
+      ]
+    },
+    "dev": "pptx_coverage",
+    "reviewer": "chart_coverage",
+    "stage": "done",
+    "history": [
+      {
+        "action": "submit",
+        "actor": "pptx_coverage",
+        "note": "選択先の部品IDと系列順・代替画像の一回出力。複数の数値源の混在と署名だけのPNGを拒否。"
+      },
+      {
+        "action": "approve",
+        "actor": "chart_coverage",
+        "note": "3試験で参照先・系列順・出力1件、破損した選択先・署名のみPNG・数値源混在拒否を確認。変異検出済み。P02試作可。"
+      }
+    ],
+    "submitted": {
+      "src/ooxml/slides.rs": "87d025bf2823889148ce14e9d7993c7dc0e89acc042815bcda57a1ef71064e88"
+    },
+    "inputs": "caefc208191b16507030ddcd649c81f77c1bf7b534c5d54b7f7e7aa0eca482b4",
+    "executed": [
+      "work",
+      "build",
+      "excel",
+      "pptx_browser",
+      "rust",
+      "word",
+      "spec"
+    ],
+    "checks": "PASS checks=35 browser=1 png=0 | target/verify/tmpz5ninrb8/checks.log",
+    "results": [
+      "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 141 filtered out; finished in 0.01s",
+      "test result: ok. 19 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.14s",
+      "Word contract PASS cases=8 widths=2",
+      "test result: ok. 142 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.62s",
+      "test result: ok. 28 passed; 0 failed; 0 ignored; 0 measured; 114 filtered out; finished in 0.73s",
+      "OOXML executed {'x01': 3, 'c04': 6, 'c02': 4, 'c01': 4, 'c03': 4, 'p01': 3, 'integration': 2, 'w01': 2}"
+    ]
+  },
+  {
+    "task": {
+      "id": "format-checks",
+      "priority": 4,
+      "goal": "形式別試作の組込みと検証ハーネスの改善",
+      "acceptance": "形式ごとに正常・拒否の試験が欠ければ失敗し既存試験も維持する",
+      "files": [
+        "src/ooxml/mod.rs",
+        "tools/prototype_checks.py",
+        "tools/test_prototype_checks.py"
+      ],
+      "checks": [
+        "work",
+        "build",
+        "excel",
+        "pptx_browser",
+        "rust",
+        "spec",
+        "word"
+      ]
+    },
+    "dev": "root",
+    "reviewer": "harness_review",
+    "stage": "done",
+    "history": [
+      {
+        "action": "submit",
+        "actor": "root",
+        "note": "3形式の正常・拒否の両方をモジュール別に必須化。既定11通りの欠落と重複を自動試験。"
+      },
+      {
+        "action": "approve",
+        "actor": "harness_review",
+        "note": "既定11通りの欠落と重複・誤モジュールを再確認。試作28件・35コマンドとブラウザ試験1件が合格。形式別判定へ。"
+      }
+    ],
+    "submitted": {
+      "src/ooxml/mod.rs": "5fe7fab7c465a1e5ecff0a1b24983b8952661b37f086409560b10c071bd18941",
+      "tools/prototype_checks.py": "628b744319df854f6270f7cc6779277c447ac86cf618d87f4de50ac7bdabd60f",
+      "tools/test_prototype_checks.py": "6077e34516d99de1f5ee61d6a3b60a7c690487ab5772799dd7cfa0d5cb631641"
+    },
+    "inputs": "caefc208191b16507030ddcd649c81f77c1bf7b534c5d54b7f7e7aa0eca482b4",
+    "executed": [
+      "work",
+      "build",
+      "excel",
+      "pptx_browser",
+      "rust",
+      "spec",
+      "word"
+    ],
+    "checks": "PASS checks=35 browser=1 png=0 | target/verify/tmpv7ih8jvq/checks.log",
+    "results": [
+      "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 141 filtered out; finished in 0.00s",
+      "test result: ok. 19 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.19s",
+      "Word contract PASS cases=8 widths=2",
+      "test result: ok. 142 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.10s",
+      "test result: ok. 28 passed; 0 failed; 0 ignored; 0 measured; 114 filtered out; finished in 0.64s",
+      "OOXML executed {'x01': 3, 'c04': 6, 'c02': 4, 'c01': 4, 'c03': 4, 'p01': 3, 'integration': 2, 'w01': 2}"
+    ]
+  }
+]

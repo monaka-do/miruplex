@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>新エンジンのプレビュー | Miruplex</title>
+<link rel="stylesheet" href="./ui.css" integrity="@css">
+<script type="module" src="./ui.js" integrity="@ui"></script>
+</head>
+<body>
+<header><div class="wrap bar">
+<strong class="brand"><i aria-hidden="true"></i>Miruplex</strong>
+<span class="label">新エンジン</span><a href="/ooxml/">従来版に戻る</a>
+</div></header>
+<main class="wrap">
+<div class="intro"><div><h1>文書プレビュー</h1><p>形式とサンプルを選ぶか、お手元のファイルを開いてください。</p></div>
+<label class="choose">ファイルを選択<input type="file" id="file" accept=".pptx,.xlsx,.docx" aria-label="ファイルを選択"></label></div>
+<div class="panel">
+<div class="options">
+<div id="formats" role="group" aria-label="表示サンプル">
+<button data-kind="P1" aria-pressed="true">PowerPoint</button>
+<button data-kind="X1" aria-pressed="false">Excel</button>
+<button data-kind="D1" aria-pressed="false">Word</button>
+</div>
+<select id="sample" aria-label="検証項目"></select>
+<button id="clear">クリア</button>
+</div>
+<div class="info"><strong id="title"></strong><p id="note"></p></div>
+<div class="toolbar">
+<output id="status" role="status" aria-live="polite">準備中</output>
+<div class="move"><button id="prev" aria-label="前へ">‹</button><span id="position">—</span><button id="next" aria-label="次へ">›</button></div>
+<button id="zoom" aria-pressed="false">原寸表示</button>
+</div>
+<div id="stage" tabindex="0" aria-label="文書の表示領域"><div id="page"></div><p id="empty">読み込んでいます</p></div>
+</div>
+<footer>
+<p><strong>端末内で処理</strong>　1 MiB 以下の PPTX・XLSX・DOCX が対象です。ファイルの内容は送信しません。機密資料の使用はお控えください。</p>
+<p>試作版では一部の文書を開けません。Wordは本文を自動で改ページします。1ページに収まらない表などは表示できません。<a href="/ooxml/">従来版で試す</a></p>
+</footer>
+</main></body></html>

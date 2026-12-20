@@ -1,0 +1,2 @@
+Chromium synthetic ZIP: 34, displayed 18, unchanged 16
+adversarial {'rejected': 13, 'limit': 'package:limit', 'cancelled': True, 'invalidWorker': True, 'pair': ['cancelled', 'ok'], 'Strict/missing': 'package:invalid', 'Strict/external': 'package:forbidden', 'Transitional/missing': 'package:invalid', 'Transitional/external': 'package:forbidden'}

@@ -1,0 +1,207 @@
+   Compiling crc32fast v1.5.6
+   Compiling serde_core v1.0.230
+   Compiling cfg-if v1.0.5
+   Compiling serde v1.0.230
+   Compiling simd-adler32 v0.3.10
+   Compiling adler2 v2.0.1
+   Compiling serde_json v1.0.140
+   Compiling miniz_oxide v0.9.1
+   Compiling ryu v1.0.23
+   Compiling itoa v1.0.19
+   Compiling memchr v2.8.4
+   Compiling byteorder v1.5.1
+   Compiling flate2 v1.1.11
+   Compiling xmlparser v0.13.6
+   Compiling zip v0.6.6
+   Compiling rebuild-xml v0.1.0 (/workspace/ooxml-docs/target/rebuild-next/isolated/src/rebuild)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 10.74s
+     Running unittests src/lib.rs (target/rebuild-vertical/debug/deps/rebuild_xml-e5ae30945c5ae405)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/drawing.rs (target/rebuild-vertical/debug/deps/drawing-5055997b4a22af0c)
+
+running 7 tests
+test positive_intersection_must_survive_decimal_rounding ... ok
+test excel_keeps_zeros_empty_cells_repeated_text_and_order_gaps ... ok
+test rejects_missing_resources_changed_metrics_and_invalid_viewport ... ok
+test pptx_partial_clip_does_not_move_text_or_rect ... ok
+test invalid_final_command_never_returns_a_prefix ... ok
+test word_wire_format_and_text_round_trip ... ok
+test utf8_limit_includes_escaped_entities_and_last_closing_tag ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+
+     Running tests/layout.rs (target/rebuild-vertical/debug/deps/layout-58a5b56dbfc76b3a)
+
+running 7 tests
+test merged_columns_keep_position_and_order_in_partial_requests ... ok
+test sparse_cells_keep_zero_and_skip_hidden_and_offscreen_items ... ok
+test nonfinite_inputs_out_of_range_and_unhandled_layout_stop ... ok
+test stale_font_metrics_never_reach_a_new_scene ... ok
+test title_has_exact_emu_origin_and_page_clip ... ok
+test touching_fractional_edge_does_not_reveal_adjacent_text ... ok
+test work_commands_and_utf8_bytes_are_bounded_and_reset ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mce.rs (target/rebuild-vertical/debug/deps/mce-d1da85b51593b9ba)
+
+running 10 tests
+test even_unselected_content_must_be_well_formed ... ok
+test first_choice_needs_all_uris_and_preserves_source_order ... ok
+test nested_choice_uses_local_binding_and_restores_parent_binding ... ok
+test no_supported_choice_or_fallback_stops_before_output ... ok
+test same_local_names_in_other_namespaces_are_left_for_type_checking ... ok
+test only_selected_text_is_joined_with_adjacent_text ... ok
+test unbound_prefix_after_unsupported_uri_or_after_accepted_choice_is_invalid ... ok
+test malformed_branch_headers_are_invalid ... ok
+test unresolved_mce_instructions_are_unsupported ... ok
+test independent_depth_limit_includes_discarded_elements_and_recovers ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/meaning.rs (target/rebuild-vertical/debug/deps/meaning-5eddf6840fb16ebe)
+
+running 10 tests
+test address_limits_and_duplicates ... ok
+test hidden_and_deleted_runs_stop_at_structure ... ok
+test next_uses_previous_column_even_after_reordering ... ok
+test hidden_rows_styles_and_unknown_numbers ... ok
+test relative_absolute_and_mixed_addresses_identify_the_same_cell ... ok
+test sparse_rows_and_stored_zero ... ok
+test grid_span_and_provenance ... ok
+test hidden_slide_and_hidden_shape ... ok
+test title_uses_distinct_origins_per_property ... ok
+test parent_must_resolve_uniquely_and_completely ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/package.rs (target/rebuild-vertical/debug/deps/package-0b69d59bd64d00ca)
+
+running 10 tests
+test header_agreement_bounds_and_crc ... ok
+test external_alias_and_escape ... ok
+test metadata_errors_retain_opaque_id_and_offset ... ok
+test duplicate_and_unknown_links_or_parts ... ok
+test hidden_sheet_extensions_and_namespace_rebinding ... ok
+test name_boundary_and_control_xml_limits ... ok
+test profiles_roles_source_scoped_ids_and_legal_round_trip ... ok
+test missing_each_required_part_or_edge ... ok
+test reversed_ids_role_type_or_target_and_broken_return ... ok
+test limits_and_recovery ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+
+     Running tests/structure.rs (target/rebuild-vertical/debug/deps/structure-2ba554d17d08a7c9)
+
+running 6 tests
+test only_selected_mce_branch_is_type_checked ... ok
+test omitted_values_do_not_replace_explicit_values ... ok
+test worksheet_boundaries_and_profile_specific_enumerations ... ok
+test table_order_occurrences_and_qualified_attributes ... ok
+test drawing_choices_ranges_and_empty_content ... ok
+test presentation_roles_and_vocabulary_mixing ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/xml.rs (target/rebuild-vertical/debug/deps/xml-36db3fde33106b1c)
+
+running 11 tests
+test content_preserves_spaces_references_and_cdata ... ok
+test dtd_is_forbidden_only_as_markup ... ok
+test all_five_boundaries_and_immediate_reuse ... ok
+test bom_utf8_positions_and_normalization ... ok
+test expanded_names_and_distinct_attributes ... ok
+test unsupported_and_invalid_encodings_are_distinct ... ok
+test namespaces_and_matching_qnames ... ok
+test scope_shadow_and_restore ... ok
+test invalid_references_and_characters ... ok
+test well_formed_whole_document_only ... ok
+test uri_storage_and_declaration_counting ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running unittests examples/wasm.rs (target/rebuild-vertical/debug/examples/wasm-fdba03a7e4fce5fe)
+
+running 1 test
+test tests::one_shot ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running unittests examples/inspect.rs (target/rebuild-vertical/debug/examples/inspect-a59b68b078404c2d)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests examples/probe.rs (target/rebuild-vertical/debug/examples/probe-3ba941bfc6ab62bb)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+    Checking simd-adler32 v0.3.10
+    Checking adler2 v2.0.1
+    Checking cfg-if v1.0.5
+    Checking serde_core v1.0.230
+    Checking crc32fast v1.5.6
+    Checking ryu v1.0.23
+    Checking miniz_oxide v0.9.1
+    Checking itoa v1.0.19
+    Checking memchr v2.8.4
+    Checking byteorder v1.5.1
+    Checking xmlparser v0.13.6
+    Checking flate2 v1.1.11
+    Checking zip v0.6.6
+    Checking serde v1.0.230
+    Checking serde_json v1.0.140
+    Checking rebuild-xml v0.1.0 (/workspace/ooxml-docs/target/rebuild-next/isolated/src/rebuild)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 5.04s
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.08s
+   Compiling rebuild-xml v0.1.0 (/workspace/ooxml-docs/target/rebuild-next/isolated/src/rebuild)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.62s
+L1-L2 verified 34 groups
+comparison negative controls: 3
+ZIP verified through meaning 34
+comparison negative controls: 3
+ZIP verified through layout 34
+111 {'ok': 19, 'Unsupported': 22, 'Invalid': 48, 'Forbidden': 16, 'Limit': 6}
+typed API: Strict + Transitional, all 4 roles OK
+3456 cases passed (accepted, invalid, unsupported) = [862, 2432, 162]
+unbound nested inside unselected branch Ok(())
+L3 checked 150 {'meaning/success': 62, 'structure/invalid': 6, 'xml/invalid': 6, 'meaning/invalid-reference': 30, 'meaning/suppressed': 10, 'meaning/invalid': 6, 'meaning/unsupported': 16, 'structure/unsupported': 14}
+libxml2 2.13.8 groups {'ok': 22, 'invalid': 6} extra expected {'invalid': 197, 'ok': 161} oracle ok vs spec invalid {'empty-exponent-0': 2, 'empty-exponent-1': 2, 'empty-exponent-2': 2}
+CLI matched {'fixture-parts': 40, 'extra-invalid': 187, 'extra-ok': 155} excluded {'Document/space/ok': 2, 'Document/invalid-space/invalid': 2, 'Document/paragraph-properties/ok': 2, 'Worksheet/formula/ok': 2, 'Worksheet/reversed-formula/invalid': 2} unexpected 0
+L4 checked 104 {'visible': 46, 'structure/invalid': 6, 'xml/invalid': 6, 'meaning/invalid-reference': 2, 'meaning/suppressed': 8, 'meaning/unsupported': 8, 'layout/unsupported': 4, 'empty': 18, 'structure/unsupported': 6} mismatches 0
+L4 typed: 2 profiles, 34 partial viewports, invalid floats, stale metrics, Word budgets
+   Compiling crc32fast v1.5.6
+   Compiling serde_core v1.0.230
+   Compiling adler2 v2.0.1
+   Compiling serde v1.0.230
+   Compiling simd-adler32 v0.3.10
+   Compiling cfg-if v1.0.5
+   Compiling miniz_oxide v0.9.1
+   Compiling serde_json v1.0.140
+   Compiling ryu v1.0.23
+   Compiling itoa v1.0.19
+   Compiling flate2 v1.1.11
+   Compiling memchr v2.8.4
+   Compiling xmlparser v0.13.6
+   Compiling byteorder v1.5.1
+   Compiling zip v0.6.6
+   Compiling rebuild-xml v0.1.0 (/workspace/ooxml-docs/target/rebuild-next/isolated/src/rebuild)
+    Finished `release` profile [optimized] target(s) in 8.85s
+WASM 5c4928268a11602ded47825e6da7f727f78c9feeaae63c68ce6223ad6e36128b {'drawing': 18, 'structure': 6, 'xml': 6, 'meaning': 4} extra 15 ABI OK
+Viewer mock: rejected 15 delayed/failed/cancelled/recovery requests 25 active timers/workers 0
+mce boundaryreview 3
+structure structreview 5
+package boundaryreview 4
+meaning meanreview 3
+layout layoutreview 3
+drawing integrationreview 15
+Chromium synthetic ZIP: 34, displayed 18, unchanged 16
+adversarial {'rejected': 13, 'limit': 'package:limit', 'cancelled': True, 'invalidWorker': True, 'pair': ['cancelled', 'ok'], 'Strict/missing': 'package:invalid', 'Strict/external': 'package:forbidden', 'Transitional/missing': 'package:invalid', 'Transitional/external': 'package:forbidden'}
+PPTX: 4 live views, red/blue/red/red

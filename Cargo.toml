@@ -9,6 +9,7 @@ crate-type = ["cdylib"]
 
 [features]
 profile-stages = []
+ooxml-prototype = []
 
 [profile.release]
 strip = true

@@ -1,0 +1,8 @@
+R3 requests {"documentId":null,"position":null,"requested":null,"fragment":0,"fragments":0,"generation":120,"committed":0,"load":"none","history":0,"live":0,"queue":0,"reserved":0,"budget":268435456,"peak":234881024,"executions":116,"releases":116,"lastWasmBytes":0}
+P1/X1/D1 worker + reader 35 negative controls each
+rich worker + reader 34 negative controls each
+PPTX insets + shadows 38 negative controls each, worker + reader
+Excel wrap + cache 16 wire, 7 layout negatives, worker + reader
+Word flow 91 wire negatives, page breaks, 64-page budget, cancel + restore
+rich image budgets 12 worker + reader cases {"documentId":null,"position":null,"requested":null,"fragment":0,"fragments":0,"generation":14,"committed":0,"load":"none","history":0,"live":0,"queue":0,"reserved":0,"budget":268435456,"peak":234881024,"executions":361,"releases":361,"lastWasmBytes":0}
+trial Worker + Reader 14 invalid sections each {"documentId":null,"position":null,"requested":null,"fragment":0,"fragments":0,"generation":36,"committed":0,"load":"none","history":0,"live":0,"queue":0,"reserved":0,"budget":268435456,"peak":234881024,"executions":393,"releases":393,"lastWasmBytes":0}

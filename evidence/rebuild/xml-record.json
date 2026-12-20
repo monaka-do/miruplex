@@ -1,0 +1,76 @@
+{
+  "task": {
+    "id": "rebuild-xml",
+    "priority": 2,
+    "goal": "承認版1.2 L1a に従い共通の新規XML解析を独立Safe Rustクレートで開始する",
+    "files": [
+      "src/rebuild/Cargo.toml",
+      "src/rebuild/Cargo.lock",
+      "src/rebuild/src/lib.rs",
+      "src/rebuild/src/xml.rs",
+      "src/rebuild/tests/xml.rs",
+      "src/rebuild/examples/probe.rs"
+    ],
+    "checks": [
+      "spec",
+      "build",
+      "excel",
+      "pptx_browser",
+      "rust",
+      "word"
+    ],
+    "acceptance": "L1a契約の対照と上限。ホストとwasm32ビルド、独立34組照合、既存3形式の必須試験。現行ランタイムへ未接続"
+  },
+  "dev": "xmlbuilder",
+  "reviewer": "xmlreview",
+  "stage": "done",
+  "snapshot": "target/work/rebuild-xml-a4e2w64n",
+  "initial": {
+    "src/rebuild/Cargo.toml": null,
+    "src/rebuild/Cargo.lock": null,
+    "src/rebuild/src/lib.rs": null,
+    "src/rebuild/src/xml.rs": null,
+    "src/rebuild/tests/xml.rs": null,
+    "src/rebuild/examples/probe.rs": null
+  },
+  "history": [
+    {
+      "action": "submit",
+      "actor": "xmlbuilder",
+      "note": "L1a独立クレート、11試験、clippy、wasm32ビルド、34組48部品と追加43件の分類一致。製品には未接続。"
+    },
+    {
+      "action": "approve",
+      "actor": "xmlreview",
+      "note": "approve。提出6ファイルのSHA-256一致。L1aの位置・束縛・上限・停止を独立試験し、既存3形式の必須回帰も確認。製品接続とL2以降は別途。"
+    }
+  ],
+  "telemetry": 1,
+  "hints": [],
+  "submitted": {
+    "src/rebuild/Cargo.toml": "7f410de616ed38845071d0f73b4210e716b7c4b403e6efe40b614d4c4bd0575f",
+    "src/rebuild/Cargo.lock": "9c02c281c458ffc9c6e015e86947cb1706f7d62b391e08bf0b690d8a4df80999",
+    "src/rebuild/src/lib.rs": "1c52e7a4a81b59cac803bfd28f32b191a4850a92ecbe32eec2c4cb68d4e4cbfb",
+    "src/rebuild/src/xml.rs": "1aed73df07d8da77b558f4249bdd1ec963071c3766890306c474c20beb64b179",
+    "src/rebuild/tests/xml.rs": "7c90108684af4aa604ca713d11ac02b7af8e4470fb44978f4bfbabd7ca8d1fc3",
+    "src/rebuild/examples/probe.rs": "fa17d5ad2338b5e5bcb7a03940a117d18a8611cfdbc1ea98c28bd483ea53b7bb"
+  },
+  "inputs": "2c50b78a7ea862ae2cb03e2aff448581ab24f9ae03d9901765be18d32e5ce962",
+  "changed": [
+    "src/rebuild/Cargo.lock",
+    "src/rebuild/Cargo.toml",
+    "src/rebuild/examples/probe.rs",
+    "src/rebuild/src/lib.rs",
+    "src/rebuild/src/xml.rs",
+    "src/rebuild/tests/xml.rs"
+  ],
+  "executed": [
+    "spec",
+    "build",
+    "excel",
+    "pptx_browser",
+    "rust",
+    "word"
+  ],
+  "checks": "PASS checks=25 browser=2 png=13 | target/verify/tmphdgqnj2o/checks.log"
+}

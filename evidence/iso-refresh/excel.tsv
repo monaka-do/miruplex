@@ -1,0 +1,34 @@
+id	clause	xml	feature	state	code	test	gap
+X01	18.3.1.4	c@r	選択領域での疎セル位置の保持	verified	src/ooxml/values.rs:project	src/ooxml/values.rs:jointexcel_ok_clipped_values	-
+X02	18.3.1.54	mergeCell@ref	表示範囲外の起点から結合領域を切り出す	verified	src/ooxml/excel.rs:clip	src/ooxml/values.rs:office_excel_styles_project_only_visible_merged_origins	-
+X03	18.4.8	sst/si/t	共有文字列の単一テキストを索引参照	verified	src/ooxml/values.rs:shared_strings	src/ooxml/values.rs:nextexcel_ok_sparse_shared_index_and_reuse	-
+X04	18.4.4	si/r	共有文字列の複数書式ランを表示	absent	src/ooxml/values.rs:plain_node	-	単一のtに限定
+X05	18.3.1.53	c/is/t	インラインの空文字と空セルの区別	verified	src/ooxml/values.rs:cell	src/ooxml/values.rs:x02_ok_saved_display_and_formula	-
+X06	18.3.1.96	c/f + c/v	数値の保存値を式と異なる場合もそのまま表示	verified	src/ooxml/values.rs:cell	src/ooxml/values.rs:excel_saved_errors_dates_and_unsupported_formats	式の再計算は対象外
+X07	18.18.11	c@t=str	式の結果を文字列として表示	verified	src/ooxml/values.rs:cell	src/ooxml/values.rs:office_excel_formula_strings_are_literal_cached_values	-
+X08	18.18.11	c@t=e	保存エラー #DIV/0! の表示	verified	src/ooxml/values.rs:cell	src/ooxml/values.rs:excel_saved_errors_dates_and_unsupported_formats	-
+X09	18.18.11	c@t=b	真偽値を表示	absent	src/ooxml/values.rs:cell	src/ooxml/values.rs:excel_saved_errors_dates_and_unsupported_formats	1の拒否試験。両区分のST_CellTypeにbあり
+X10	18.18.11	c@t=d	StrictのISO日付を表示	absent	src/ooxml/values.rs:cell	src/ooxml/values.rs:excel_saved_errors_dates_and_unsupported_formats	拒否試験。ECMA第5版Transitionalの列挙にはdなし
+X11	18.2.28	workbookPr@date1904	日付シリアル60を区分と基準日に応じて表示	verified	src/ooxml/values.rs:date	src/ooxml/values.rs:x02_ok_saved_display_and_formula	-
+X12	18.8.30	numFmt@formatCode	0.0%の表示と中間値の丸め	verified	src/ooxml/values.rs:number	src/ooxml/values.rs:x02_ok_percent_rounds_ties_away_from_zero	-
+X13	18.8.30	numFmt@formatCode	桁区切り #,##0 のユーザー定義書式	absent	src/ooxml/values.rs:styles	src/ooxml/values.rs:excel_saved_errors_dates_and_unsupported_formats	書式を含むと拒否
+X14	18.2.19	sheet@state	非表示シートを画面から除く	partial	src/ooxml/excel.rs:visible_attr	src/ooxml/values.rs:preview_excel_reject_hidden	hidden・veryHiddenを含む対象の読み込みを拒否
+X15	18.3.1.73	row@hidden	非表示行だけを省いた表の表示	partial	src/ooxml/excel.rs:visible_attr	src/ooxml/values.rs:preview_excel_reject_hidden	行を除いて表示せず要求を拒否
+X16	18.3.1.13	col@hidden	非表示列だけを省いた表の表示	partial	src/ooxml/excel.rs:visible_attr	src/ooxml/values.rs:preview_excel_reject_hidden	列を除いて表示せず要求を拒否
+X17	18.3.1.87	sheetView@showZeros	単一ビューでゼロ値を非表示	verified	src/ooxml/excel.rs:show_zeros	src/ooxml/values.rs:excel_sheet_view_zero_and_clipped_formula	-
+X18	18.3.1.87	sheetView@showGridLines	グリッド非表示指示をレイアウトに渡す	verified	src/ooxml/values/paint.rs:measure	src/ooxml/values.rs:office_excel_styles_project_only_visible_merged_origins	-
+X19	18.3.1.13	col@width	標準フォントの最大数字幅に基づく列幅	partial	src/ooxml/values/paint.rs:measure	src/ooxml/values.rs:office_excel_styles_project_only_visible_merged_origins	数字幅7px固定の近似、上下限あり
+X20	18.3.1.73	row@ht	21ポイントを28 CSSピクセルとしてレイアウトに渡す	verified	src/ooxml/values/paint.rs:measure	src/ooxml/values.rs:office_excel_styles_project_only_visible_merged_origins	ブラウザによる行の拡張は別
+X21	18.3.1.81	sheetFormatPr@defaultColWidth	既定の列幅	partial	src/ooxml/values/paint.rs:measure	-	数字幅7px固定、baseColWidthからの導出なし
+X22	18.8.45	xf@applyFont	applyFont=0で親の太字・サイズ・直接色を継承	verified	src/ooxml/values/paint.rs:resolve	src/ooxml/values.rs:office_excel_styles_project_only_visible_merged_origins	-
+X23	18.8.32	patternFill/fgColor@rgb	単色の指定色を背景として投影	verified	src/ooxml/values/paint.rs:read	src/ooxml/values.rs:office_excel_styles_project_only_visible_merged_origins	-
+X24	18.8.24	fill/gradientFill	グラデーションで塗る	absent	src/ooxml/values/paint.rs:read	-	単色のpatternFillのみ抽出
+X25	18.8.19	fgColor@theme	テーマ色を解決	absent	src/ooxml/values/paint.rs:rgb	-	パレット解決なし
+X26	18.8.26	font/i	斜体指定を反映	absent	src/ooxml/values/paint.rs:read	-	太字、サイズ、色に限定
+X27	18.8.4	border/start + border/end	細い論理罫線を読み方向とともに保持	verified	src/ooxml/values/paint.rs:read	src/ooxml/values.rs:office_excel_logical_and_physical_border_directions	-
+X28	18.8.1	alignment@vertical	中央の垂直配置をmiddleに変換	verified	src/ooxml/values/paint.rs:resolve	src/ooxml/values.rs:office_excel_styles_project_only_visible_merged_origins	-
+X29	18.8.1	alignment@horizontal	明示的な横位置指定	partial	src/ooxml/values/paint.rs:resolve	-	left、center、rightのみ変換
+X30	18.8.1	alignment@wrapText	セル単位の折り返し切替	absent	web/ooxml/view.css:55	-	一律pre-wrap
+X31	18.3.1.66	sheetView/pane	指定した行列の固定	absent	web/ooxml/view.css:61	-	固定するのは表の座標見出し
+X32	18.3.1.18	conditionalFormatting/cfRule	条件に応じた書式変更	absent	src/ooxml/values.rs:tree	src/ooxml/values.rs:excel_formats_guard_implicit_and_clipped_merge_origins	条件付き書式は拒否
+X33	18.3.1.36	worksheet/drawing	シート上に図形とグラフを表示	absent	web/ooxml/app.js:350	-	グリッド描画のみ

@@ -1,0 +1,65 @@
+- id: core-c01
+  priority: 0
+  goal: C01 部品の限定読取、主部品と関連解決
+  acceptance: 3形式と両区分で主部品の検査、関係IDの局所性、外部不取得、型不一致、循環と共有を合成試験
+  files:
+  - src/lib.rs
+  - src/ooxml/mod.rs
+  - src/ooxml/parts.rs
+  - Cargo.toml
+  checks:
+  - work
+- id: core-checks
+  priority: 1
+  goal: 新規共通試験の未実行とWASM側のビルド漏れを検知する
+  acceptance: 空試験・無視・欠落の変異を拒否、feature付きWASMコンパイル確認、従来の全形式選定を保持
+  files:
+  - tools/verify.py
+  - tools/prototype_checks.py
+  - tools/test_prototype_checks.py
+  checks:
+  - work
+  - spec
+- id: core-c02
+  priority: 2
+  goal: C02 名前空間とMCEの選択済みイベント列を提供
+  acceptance: 接頭辞変更、局所名衝突、ChoiceとFallback、未選択枝非露出、資源制限を両区分で試験
+  files:
+  - src/ooxml/mod.rs
+  - src/ooxml/mce.rs
+  - tools/prototype_checks.py
+  checks:
+  - work
+- id: core-c03
+  priority: 3
+  goal: C03 三形式の親型に基づく構造判定と逐次読取
+  acceptance: 順序・必須・回数と未収録を区別し、両区分でDOMと逐次読取を対照する
+  files:
+  - src/ooxml/mod.rs
+  - src/ooxml/schema.rs
+  - src/ooxml/stream.rs
+  - tools/prototype_checks.py
+  checks:
+  - work
+- id: core-c04
+  priority: 4
+  goal: C04 圧縮部品の協調的な分割読取・取消・資源制限と世代管理
+  acceptance: 上限前後、取消時の累積量維持、再読、遅延応答拒否、チケットと予約一度返却を実際のZIP入力で検証
+  files:
+  - src/package.rs
+  - src/ooxml/mod.rs
+  - src/ooxml/parts.rs
+  - src/ooxml/job.rs
+  - tools/prototype_checks.py
+  checks:
+  - work
+- id: core-integration
+  priority: 5
+  goal: 主部品から選択済み構造と参照先を抽出する限定統合
+  acceptance: 両区分の3形式で構造判定と非選択枝の除外、参照先の分割読取、参照不整合拒否を試験。製品経路を変えない
+  files:
+  - src/ooxml/mod.rs
+  - src/ooxml/trial.rs
+  - tools/prototype_checks.py
+  checks:
+  - work

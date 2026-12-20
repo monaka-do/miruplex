@@ -1,0 +1,323 @@
+"""Non-blocking suggestions. The coordinator calls these under the work lock.
+
+The ledger is portable and outside verification inputs. Never treat an idea as
+an instruction, an approved task, or a replacement for a blocking finding.
+"""
+from collections import Counter
+from datetime import datetime, timezone
+import json
+from pathlib import Path
+import sys
+from tempfile import NamedTemporaryFile
+from uuid import uuid4
+
+from . import scoring
+
+
+ACTIONS = ("propose", "proposals", "triage", "score", "scores")
+OPEN = ("pending", "candidate", "deferred")
+DECISIONS = ("candidate", "deferred", "declined", "implemented")
+FIELDS = ("idea", "basis", "check")
+MARKER = "改善提案｜"
+# Improvement goals are independent of the project's defect categories.
+CATEGORIES = ("機能", "仕様準拠", "表示品質", "性能", "安全性", "使いやすさ",
+              "保守性", "テスト", "ハーネス", "ドキュメント", "その他")
+LEGACY = "未分類"
+FORMAT = MARKER + "カテゴリ｜案｜効果の根拠｜確認方法"
+
+
+def commands(sub, plan):
+    scoring.commands(sub)
+    add = sub.add_parser("propose", help="担当者の改善案を記録する")
+    for field in ("task", "actor", *FIELDS):
+        add.add_argument(field)
+    add.add_argument("--category", choices=CATEGORIES, help="主な改善目的を1つ選択")
+    _scope_options(add)
+    show = sub.add_parser("proposals", help="未完了の改善案を一覧する")
+    show.add_argument("--all", action="store_true")
+    show.add_argument("--task")
+    show.add_argument("--category", choices=(*CATEGORIES, LEGACY))
+    decide = sub.add_parser("triage", help="開発・承認とは独立した提案の判断")
+    decide.add_argument("id")
+    decide.add_argument("actor")
+    decide.add_argument("decision", choices=DECISIONS)
+    decide.add_argument("reason")
+    plan.add_argument("--with-proposals", action="store_true")
+
+
+def _scope_options(cmd):
+    cmd.add_argument("--subtask", action="append", metavar="ID", help="全提案に共通する分担IDを1つ指定")
+    cmd.add_argument("--file", action="append", metavar="PATH", help="全提案の対象ファイル。複数指定可")
+
+
+def option(cmd):
+    _scope_options(cmd)
+    cmd.add_argument("--proposal", action="append", nargs=3, metavar=("IDEA", "BASIS", "CHECK"),
+                     help="旧形式。カテゴリなしの改善案")
+    cmd.add_argument("--categorized-proposal", dest="proposal", action="append", nargs=4,
+                     metavar=("CATEGORY", "IDEA", "BASIS", "CHECK"),
+                     help="カテゴリ、改善案、効果の根拠、確認方法。複数指定可")
+
+
+def clean(value):
+    if not isinstance(value, str) or not 1 <= len(value.strip()) <= 500 or not value.strip().replace("　", " ").isprintable():
+        raise ValueError("proposal fields require 1–500 printable characters")
+    return value.strip()
+
+
+def _paths(paths):
+    if (not isinstance(paths, list) or not paths
+            or any(not isinstance(p, str) or not p.strip() or p.strip() != p
+                   or Path(p).is_absolute() or ".." in Path(p).parts or not Path(p).parts
+                   or Path(p).as_posix() != p for p in paths)
+            or len(set(paths)) != len(paths)):
+        raise ValueError("expected distinct nonempty relative proposal files")
+    return paths
+
+
+def scope_files(task, subtask=None, files=None):
+    """Resolve a single scope against the assignment, never the working directory."""
+    if subtask is None and files is None:
+        return task["files"]
+    allowed = _paths(task["files"])
+    if subtask is not None:
+        children = task.get("subtasks")
+        if not isinstance(children, list) or any(not isinstance(c, dict) for c in children):
+            raise ValueError("expected declared subtasks")
+        ids = [c.get("id") for c in children]
+        if (any(clean(k) != k for k in ids) or len(set(ids)) != len(ids)
+                or subtask not in ids):
+            raise ValueError("unknown or ambiguous subtask")
+        child = _paths(children[ids.index(subtask)].get("files"))
+        if not set(child) <= set(allowed):
+            raise ValueError("subtask files outside parent")
+        allowed = child
+    if files is None:
+        return allowed
+    chosen = set(_paths(files))
+    if not chosen <= set(allowed):
+        raise ValueError("proposal files outside assignment")
+    return [name for name in allowed if name in chosen]
+
+
+def scope_info(item):
+    if "subtask" in item:
+        return dict(subtask=item["subtask"], files=item["files"])
+    if item.get("file_scoped"):
+        return dict(file_scoped=True, files=item["files"])
+    return {}
+
+
+def _in_scope(item, task):
+    if item["task"] == task["id"] and "subtask" in task and "subtask" in item:
+        if task["subtask"] != item["subtask"]:
+            return False
+    if "subtask" in task or "subtask" in item or item.get("file_scoped"):
+        if "files" not in task and "subtask" not in task:
+            return item["task"] == task["id"]  # Parent-only completion or pending status.
+        return not set(item.get("files", ())).isdisjoint(task.get("files", ()))
+    return True
+
+
+def relevant(item, task):
+    return _in_scope(item, task) and (item["task"] == task["id"] or any(
+        not set(item.get(k, ())).isdisjoint(task.get(k, ())) for k in ("files", "cases")))
+
+
+def now():
+    return datetime.now(timezone.utc).isoformat(timespec="seconds")
+
+
+class Board:
+    def __init__(self, path):
+        self.path = path
+        if path.resolve() != path:
+            raise ValueError("proposal ledger must be a local file")
+        self.items = json.loads(path.read_text(encoding="utf-8")) if path.exists() else []
+        if not isinstance(self.items, list):
+            raise ValueError("expected proposal list")
+        seen = set()
+        for item in self.items:
+            if not isinstance(item, dict):
+                raise ValueError("invalid proposal")
+            if item.setdefault("category", LEGACY) not in (*CATEGORIES, LEGACY):
+                raise ValueError("invalid proposal category")
+            for key in ("id", "task", "author", "peer", "created", *FIELDS):
+                clean(item.get(key))
+            if (item["id"] in seen or item.get("status") not in (*OPEN, "declined", "implemented")
+                    or not isinstance(item.get("history"), list)
+                    or not all(isinstance(item.get(k), list) and all(isinstance(v, str) for v in item[k])
+                               for k in ("files", "cases"))):
+                raise ValueError("invalid or duplicate proposal")
+            if "subtask" in item and clean(item["subtask"]) != item["subtask"]:
+                raise ValueError("invalid subtask ID")
+            if "file_scoped" in item and (item["file_scoped"] is not True or "subtask" in item):
+                raise ValueError("invalid file scope")
+            if scope_info(item):
+                _paths(item["files"])
+            scoring.validate(item, clean)
+            seen.add(item["id"])
+        self.added = []
+
+    def save(self):
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        with NamedTemporaryFile("w", encoding="utf-8", dir=self.path.parent, delete=False) as tmp:
+            json.dump(self.items, tmp, ensure_ascii=False, indent=2)
+            tmp.write("\n")
+        Path(tmp.name).replace(self.path)
+
+    def capture(self, args, state):
+        entries = list(getattr(args, "proposal", None) or ())
+        if hasattr(args, "proposal") and MARKER in args.note:
+            # Only explicit, standalone records count. Keep them out of review hints.
+            note = []
+            for line in args.note.splitlines():
+                if line.strip().startswith(MARKER):
+                    fields = line.strip().removeprefix(MARKER).split("｜")
+                    if len(fields) not in (3, 4):
+                        raise ValueError("expected " + FORMAT)
+                    entries.append(fields)
+                else:
+                    note.append(line)
+            args.note = "\n".join(note)
+        if args.action == "propose":
+            prefix = [args.category] if args.category else []
+            entries = [prefix + [getattr(args, field) for field in FIELDS]]
+        subtask_ids = getattr(args, "subtask", None)
+        files = getattr(args, "file", None)
+        if subtask_ids is not None and len(subtask_ids) != 1:
+            raise ValueError("expected a single subtask")
+        subtask = subtask_ids[0] if subtask_ids else None
+        if not entries:
+            if subtask is not None or files is not None:
+                raise ValueError("scope requires a proposal")
+            return
+        row = state.get(args.task)
+        if (not row or row["stage"] not in ("develop", "revise", "review")
+                or args.actor not in (row["dev"], row["reviewer"])):
+            raise ValueError("proposal requires an active task and assigned participant")
+        task = row["task"]
+        selected = scope_files(task, subtask, files)
+        scope = {}
+        if subtask is not None:
+            scope = dict(subtask=subtask, files=selected)
+        elif files is not None:
+            scope = dict(file_scoped=True, files=selected)
+        for entry in entries:
+            category = LEGACY
+            if len(entry) == 4:
+                category = clean(entry[0])
+                if category not in CATEGORIES:
+                    raise ValueError("改善カテゴリは次から選択してください " + "、".join(CATEGORIES))
+                entry = entry[1:]
+            values = dict(zip(FIELDS, map(clean, entry), strict=True))
+            key = dict(task=task["id"], author=args.actor, **values)
+            existing = next((p for p in self.items if all(p[k] == v for k, v in key.items())
+                             and scope_info(p) == scope), None)
+            if existing is None:
+                peer = row["reviewer"] if args.actor == row["dev"] else row["dev"]
+                existing = dict(id=uuid4().hex, created=now(), status="pending", peer=peer,
+                                category=category, files=selected, cases=task.get("cases", []), history=[], **key)
+                existing.update(scope)
+                self.items.append(existing)
+            elif existing["category"] == LEGACY:
+                existing["category"] = category
+            elif category not in (LEGACY, existing["category"]):
+                raise ValueError("same proposal already classified as " + existing["category"])
+            if existing["id"] not in self.added:
+                self.added.append(existing["id"])
+
+    def active(self):
+        return [p for p in self.items if p["status"] in OPEN]
+
+    def dispatch(self, args):
+        if args.action == "propose":
+            self.save()
+            return next(p for p in self.items if p["id"] == self.added[0])
+        if args.action == "scores":
+            return scoring.report(self.items)
+        if args.action == "proposals":
+            return [p for p in (self.items if args.all else self.active())
+                    if (args.task is None or p["task"] == args.task)
+                    and (args.category is None or p["category"] == args.category)]
+        item = next((p for p in self.items if p["id"] == args.id), None)
+        if not item or args.actor == item["author"] or args.actor not in (item["peer"], "coordinator"):
+            raise ValueError("requires proposal ID and independent peer or coordinator")
+        if args.action == "score":
+            scoring.record(item, args, now(), clean)
+            self.save()
+            return dict(id=item["id"], **scoring.summary(item))
+        if (item["status"] not in OPEN or item["status"] == args.decision
+                or (args.decision == "implemented" and item["status"] != "candidate")):
+            raise ValueError("invalid proposal transition")
+        item["history"].append(dict(actor=args.actor, decision=args.decision,
+                                    reason=clean(args.reason), at=now()))
+        item["status"] = args.decision
+        self.save()
+        return item
+
+    def feedback(self, task):
+        """Advisory only. Prefer matching cases, then critical, then latest actual."""
+        cases, files = set(task.get("cases", [])), set(task.get("files", []))
+        best = item = None
+        for p in self.items:
+            actual = p.get("scores", {}).get("actual")
+            if not actual or p["status"] != "implemented" or p["task"] == task["id"]:
+                continue
+            # Disjoint named cases cannot match merely by touching a shared file.
+            by_case = bool(cases and p["cases"])
+            unrelated = cases.isdisjoint(p["cases"]) if by_case else files.isdisjoint(p["files"])
+            if unrelated or not _in_scope(p, task):
+                continue
+            rank = (by_case, bool(scoring.summary(p)["critical"]), actual["at"])
+            if best is None or rank >= best:  # Later ledger entry breaks ties.
+                best, item = rank, p
+        if item is None:
+            return None
+
+        def brief(text):
+            return text if len(text) <= 32 else text[:31] + "…"
+
+        actual = item["scores"]["actual"]
+        scores = scoring.summary(item)
+        return dict(id=item["id"], task=item["task"], idea=brief(item["idea"]), **scope_info(item),
+                    check=brief(item["check"]), reason=brief(actual["reason"]),
+                    source=brief(actual["source"]), cost_basis=actual["cost_basis"],
+                    **{k: scores[k] for k in ("expected", "actual", "delta", "critical", "retrospective")})
+
+    def present(self, args, result):
+        if args.action in ACTIONS or args.action == "metrics":
+            return result
+        active = self.active()
+        if args.action == "plan":
+            if args.with_proposals:
+                return dict(tasks=result, proposals=active)
+            if active:
+                print(f"{len(active)} open proposals (plan --with-proposals)", file=sys.stderr)
+            return result
+        if args.action == "status":
+            due = {"expected": [p["id"] for p in active if "expected" not in p.get("scores", {})],
+                   "actual": [p["id"] for p in self.items if p["status"] == "implemented"
+                              and "actual" not in p.get("scores", {})]}
+            return dict(result, proposals=active, scores_due=due, open_by_category=dict(Counter(p["category"] for p in active)))
+        task = result.get("task")
+        if isinstance(task, str):
+            task = {"id": task}
+        if task:
+            matches = [p for p in reversed(active) if relevant(p, task)]
+            matches.sort(key=lambda p: p["task"] != task["id"])
+            result["untrusted_proposals"] = [
+                dict({k: p[k] for k in ("id", "task", "status", "category", "idea")},
+                     assessment=scoring.summary(p), **scope_info(p)) for p in matches[:3]]
+            if "agent" in result:
+                feedback = self.feedback(task)
+                if feedback:
+                    result["untrusted_feedback"] = feedback
+                result["proposal_prompt"] = (
+                    f"改善案があれば作業中でも親へ1行ずつ「{FORMAT}」の形式で返す。"
+                    f"主な改善目的を1つ選ぶ（{'、'.join(CATEGORIES)}）。"
+                    "提案は参考情報。担当外の実装はしない。不具合や阻害事項は別に報告する。")
+        result["open_proposals"] = len(active)
+        if self.added:
+            result["proposal_ids"] = self.added
+        return result

@@ -1,0 +1,19 @@
+{
+  "wasm": "f55f8d6ac5cb81d7cc14306bbf5e56d2bae990db61a3877464efbc7701dd1526",
+  "anonymous": {
+    "/": 401,
+    "/view.css": 401,
+    "/app.js": 401,
+    "/worker.js": 401,
+    "/engine.wasm": 401
+  },
+  "malformed_rejections": 11,
+  "keyboard_table_end": true,
+  "browser_storage_empty": true,
+  "mixed_and_stopped": "503",
+  "restored": [
+    "pptx",
+    "word"
+  ],
+  "console_marker_or_network_errors": []
+}

@@ -1,0 +1,1 @@
+{"id":"784cbe3117f34ec092d8d70357ca8df1","created":"2026-12-20T13:35:52+00:00","status":"pending","peer":"entryreview","category":"テスト","files":["docs/rebuild/release/entry.md"],"cases":[],"history":[],"task":"rebuild-rc-entry","author":"root","idea":"entryreview提案。D1の段落とセルに文書・部品・出現IDを付けて二重計上を防止","basis":"空段落とセル内の段落を同じ単位で数えると分母がずれる","check":"可視段落40とセル6、空段落2のIDと順序を照合"}

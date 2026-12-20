@@ -1,0 +1,6 @@
+- id: rebuild-advance
+  priority: 1
+  goal: 自前OOXMLエンジンをWord画像ID互換試験、PPTX余白・影、Excel折返し・未計算表示、表示忠実度定量の順に独立審査。凍結前後と未達を記録
+  files: [src/rebuild/src/package/office.rs, src/rebuild/src/package/office/story.rs, src/rebuild/src/package/office/deck.rs, src/rebuild/src/package/office/book.rs, src/rebuild/examples/office.rs, src/rebuild/examples/wasm.rs, web/rebuild/view.ts, web/rebuild/worker.ts, tests/rebuild/requests.mjs, tests/rebuild/rich_screen.py, tools/rebuild/check_candidate.py, docs/rebuild/release/advance.md]
+  checks: [spec, work, design, rust, build, preview, word, excel, pptx_browser, rebuild]
+  acceptance: 厳密と互換を分離し原本を保持。原本・変異と画面で各仕様と差分を判定し既存試験を維持。統合後に必須試験。実資料と公開は対象外

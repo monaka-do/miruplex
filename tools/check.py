@@ -1,6 +1,7 @@
 """Initial handoff checks and finite examples only. Requires Python 3.9+ and PyYAML."""
 from pathlib import Path
-import yaml, re
+import yaml
+from check_tracking import check_index, load
 
 root = Path(__file__).resolve().parents[1]
 def read(path):
@@ -16,14 +17,12 @@ assert set(spec["requirements"]["priority_A"]) == {"status"} | {f"A{i:02}" for i
 assert spec["requirements"]["priority_A"]["status"] == "agreed"
 assert "lastDisplayedSequence" not in spec["cache-policy"]["CACHE-CONTENT-001"]["fields"]
 assert spec["scheduler"]["initial_positions_per_document"] == 1
-cases = (root / "counterexamples.md").read_text(encoding="utf-8")
-ids = re.findall(r"^- (CT-[0-9]+)　", cases, re.M)
-assert len(ids) >= 32 and ids == [f"CT-{i:02}" for i in range(1, len(ids)+1)]
+ids = check_index(load('tracking/cases.yaml'))
 for item in spec["verification-plan"]["phase_1_2"]:
     assert set(item["targets"]) <= set(spec["invariants"]["properties"])
     for case in item["cases"]:
         if str(case).startswith("CT-"):
-            assert case in cases
+            assert case in ids
 vectors = read(root / "tests/vectors.yaml")
 def distance(i,j,n):
     return min(abs(i-j), n-abs(i-j))

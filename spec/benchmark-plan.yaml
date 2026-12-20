@@ -27,5 +27,8 @@ fixtures:
   T14: 文字装飾・数式・不正タグの合成資料 tests/typography_browser.py と手元の描画比較資料。比較資料は同梱しない。
   T15: tests/perf.py で生成。通常文字・画像12枚・文字150件・4K画像の4枚と、32系列折れ線・3D縦棒の2枚。
   T16: 公開デモの合成資料「北アルプスの朝」。版なしWorkerのCOEPを省いたテストサーバーで起動経路とメモリ計測を検証。
+  T17: 共通エンジン試作専用の合成PPTX。tests/ooxml/fixtures.py の slides(hidden=True) でスライドの非表示を検査。既存製品の性能判定には含めない。
+  X01: 共通エンジン試作専用の合成XLSX。tests/ooxml/fixtures.py の excel でシート・行・列の非表示を検査。
   W01: Word試作専用の合成DOCX。tests/word/preflight.py の本文・非表示・変更履歴・番号・表。PPTX性能判定には含めない。
+  B01: 共通版の四半期報告。合成した3形式の原本と変更例は evidence/office-fix/fixtures.zip。tests/ooxml/office.py で検査。
 case_registry: tracking/cases.yaml

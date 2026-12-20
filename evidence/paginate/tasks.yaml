@@ -1,0 +1,6 @@
+- id: rebuild-paginate
+  priority: 1
+  goal: Wordリッチ文書の自然改ページとページ選択。ISO/IEC 29500-1の原文、前回報告書および変異版を用いて独立審査する
+  files: [src/rebuild/src/package/office/story.rs, web/rebuild/view.ts, tests/rebuild/wordflow.py, tools/rebuild/check_candidate.py, docs/rebuild/release/paginate.md]
+  checks: [spec, work, design, rust, build, preview, word, excel, pptx_browser, rebuild]
+  acceptance: 既存原本を維持し、折返し・段落・表・明示改ページ・ヘッダーフッターの順序と位置を検査。失敗時に誤確定しない。3形式必須試験。公開と実資料12件を除外

@@ -1,0 +1,3914 @@
+{
+  "wasm": "be1deff4c58cc033591e5cc21d7959ca376945ab0b4b6653d17cd6dd561d4032",
+  "script": "91e46ed5f4a0e9776c832cb66a5a67571c8c2cf62e7e90b33aa9c73c448de01e",
+  "schemas": {
+    "Strict": "0c9553a542df72cffe67040167f8bb870a6063c12695dec5e53c86618388b9c2",
+    "Transitional": "beffeed56945c22a77440122c8bdc426f3fcbe7f3b12ea0976c770d1f8d54578"
+  },
+  "requests": [
+    {
+      "edition": "Strict",
+      "id": "X18",
+      "case": "no-view",
+      "expected": {
+        "grid": true
+      },
+      "passed": true,
+      "input_sha256": "73f5090fd031a5a3e15bb1f31c3be7b43f00a0414194772c9011bd96d43475e6",
+      "valid_parts": 3,
+      "result": {
+        "bounds": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "cells": [
+          {
+            "rect": [
+              0,
+              0,
+              1,
+              1
+            ],
+            "text": "1"
+          }
+        ],
+        "kind": 2,
+        "layout": {
+          "grid": true,
+          "heights": [
+            20
+          ],
+          "refs": [
+            0
+          ],
+          "rtl": false,
+          "styles": [
+            {
+              "align": "right",
+              "bg": null,
+              "bold": false,
+              "dir": null,
+              "edges": [
+                null,
+                null,
+                null,
+                null
+              ],
+              "fg": null,
+              "italic": false,
+              "logical": false,
+              "size": 110,
+              "valign": "bottom",
+              "wrap": null
+            }
+          ],
+          "widths": [
+            64
+          ]
+        }
+      },
+      "observed": {
+        "grid": true
+      }
+    },
+    {
+      "edition": "Strict",
+      "id": "X18",
+      "case": "omitted",
+      "expected": {
+        "grid": true
+      },
+      "passed": true,
+      "input_sha256": "71d39ee5de7e1fdb829af9779a9cfbcd6f00209e07dae8d10d2852e0c049fce7",
+      "valid_parts": 3,
+      "result": {
+        "bounds": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "cells": [
+          {
+            "rect": [
+              0,
+              0,
+              1,
+              1
+            ],
+            "text": "1"
+          }
+        ],
+        "kind": 2,
+        "layout": {
+          "grid": true,
+          "heights": [
+            20
+          ],
+          "refs": [
+            0
+          ],
+          "rtl": false,
+          "styles": [
+            {
+              "align": "right",
+              "bg": null,
+              "bold": false,
+              "dir": null,
+              "edges": [
+                null,
+                null,
+                null,
+                null
+              ],
+              "fg": null,
+              "italic": false,
+              "logical": false,
+              "size": 110,
+              "valign": "bottom",
+              "wrap": null
+            }
+          ],
+          "widths": [
+            64
+          ]
+        }
+      },
+      "observed": {
+        "grid": true
+      }
+    },
+    {
+      "edition": "Strict",
+      "id": "X18",
+      "case": "on",
+      "expected": {
+        "grid": true
+      },
+      "passed": true,
+      "input_sha256": "41acbbe8f7ca2bb4623ed77f0e78ff99daece6aeb8256de5982941a29a86ccea",
+      "valid_parts": 3,
+      "result": {
+        "bounds": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "cells": [
+          {
+            "rect": [
+              0,
+              0,
+              1,
+              1
+            ],
+            "text": "1"
+          }
+        ],
+        "kind": 2,
+        "layout": {
+          "grid": true,
+          "heights": [
+            20
+          ],
+          "refs": [
+            0
+          ],
+          "rtl": false,
+          "styles": [
+            {
+              "align": "right",
+              "bg": null,
+              "bold": false,
+              "dir": null,
+              "edges": [
+                null,
+                null,
+                null,
+                null
+              ],
+              "fg": null,
+              "italic": false,
+              "logical": false,
+              "size": 110,
+              "valign": "bottom",
+              "wrap": null
+            }
+          ],
+          "widths": [
+            64
+          ]
+        }
+      },
+      "observed": {
+        "grid": true
+      }
+    },
+    {
+      "edition": "Strict",
+      "id": "X18",
+      "case": "off",
+      "expected": {
+        "grid": false
+      },
+      "passed": true,
+      "input_sha256": "da4357d7e86548b54574c29ed74370b25312ae5d375850416f1e623719b4588e",
+      "valid_parts": 3,
+      "result": {
+        "bounds": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "cells": [
+          {
+            "rect": [
+              0,
+              0,
+              1,
+              1
+            ],
+            "text": "1"
+          }
+        ],
+        "kind": 2,
+        "layout": {
+          "grid": false,
+          "heights": [
+            20
+          ],
+          "refs": [
+            0
+          ],
+          "rtl": false,
+          "styles": [
+            {
+              "align": "right",
+              "bg": null,
+              "bold": false,
+              "dir": null,
+              "edges": [
+                null,
+                null,
+                null,
+                null
+              ],
+              "fg": null,
+              "italic": false,
+              "logical": false,
+              "size": 110,
+              "valign": "bottom",
+              "wrap": null
+            }
+          ],
+          "widths": [
+            64
+          ]
+        }
+      },
+      "observed": {
+        "grid": false
+      }
+    },
+    {
+      "edition": "Strict",
+      "id": "X18",
+      "case": "false",
+      "expected": {
+        "grid": false
+      },
+      "passed": true,
+      "input_sha256": "ebb978b80593cf401d443e39b7edf06bf66cb76411ae1424780055021aa0541a",
+      "valid_parts": 3,
+      "result": {
+        "bounds": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "cells": [
+          {
+            "rect": [
+              0,
+              0,
+              1,
+              1
+            ],
+            "text": "1"
+          }
+        ],
+        "kind": 2,
+        "layout": {
+          "grid": false,
+          "heights": [
+            20
+          ],
+          "refs": [
+            0
+          ],
+          "rtl": false,
+          "styles": [
+            {
+              "align": "right",
+              "bg": null,
+              "bold": false,
+              "dir": null,
+              "edges": [
+                null,
+                null,
+                null,
+                null
+              ],
+              "fg": null,
+              "italic": false,
+              "logical": false,
+              "size": 110,
+              "valign": "bottom",
+              "wrap": null
+            }
+          ],
+          "widths": [
+            64
+          ]
+        }
+      },
+      "observed": {
+        "grid": false
+      }
+    },
+    {
+      "edition": "Strict",
+      "id": "X36",
+      "case": "omitted",
+      "expected": {
+        "text": "12.5%",
+        "align": "right"
+      },
+      "passed": true,
+      "input_sha256": "e2d8ae5c740d10ded48734b9425f0927419e482f83b9bf5e9c634ace453f1153",
+      "valid_parts": 3,
+      "result": {
+        "bounds": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "cells": [
+          {
+            "rect": [
+              0,
+              0,
+              1,
+              1
+            ],
+            "text": "12.5%"
+          }
+        ],
+        "kind": 2,
+        "layout": {
+          "grid": true,
+          "heights": [
+            20
+          ],
+          "refs": [
+            0
+          ],
+          "rtl": false,
+          "styles": [
+            {
+              "align": "right",
+              "bg": null,
+              "bold": false,
+              "dir": null,
+              "edges": [
+                null,
+                null,
+                null,
+                null
+              ],
+              "fg": null,
+              "italic": false,
+              "logical": false,
+              "size": 110,
+              "valign": "bottom",
+              "wrap": null
+            }
+          ],
+          "widths": [
+            64
+          ]
+        }
+      },
+      "observed": {
+        "text": "12.5%",
+        "align": "right"
+      }
+    },
+    {
+      "edition": "Strict",
+      "id": "X36",
+      "case": "number",
+      "expected": {
+        "text": "12.5%",
+        "align": "right"
+      },
+      "passed": true,
+      "input_sha256": "ec90e373fc8c021ad5c8ad2d5a6c1d5cb04ae5cdc9a001290f2e8342aa989118",
+      "valid_parts": 3,
+      "result": {
+        "bounds": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "cells": [
+          {
+            "rect": [
+              0,
+              0,
+              1,
+              1
+            ],
+            "text": "12.5%"
+          }
+        ],
+        "kind": 2,
+        "layout": {
+          "grid": true,
+          "heights": [
+            20
+          ],
+          "refs": [
+            0
+          ],
+          "rtl": false,
+          "styles": [
+            {
+              "align": "right",
+              "bg": null,
+              "bold": false,
+              "dir": null,
+              "edges": [
+                null,
+                null,
+                null,
+                null
+              ],
+              "fg": null,
+              "italic": false,
+              "logical": false,
+              "size": 110,
+              "valign": "bottom",
+              "wrap": null
+            }
+          ],
+          "widths": [
+            64
+          ]
+        }
+      },
+      "observed": {
+        "text": "12.5%",
+        "align": "right"
+      }
+    },
+    {
+      "edition": "Strict",
+      "id": "X36",
+      "case": "literal",
+      "expected": {
+        "text": "0.125",
+        "align": "left"
+      },
+      "passed": true,
+      "input_sha256": "dbf78887910f176324902d4cdb2cd3c47cd8a4ec84392544f39a864757aec8f2",
+      "valid_parts": 3,
+      "result": {
+        "bounds": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "cells": [
+          {
+            "rect": [
+              0,
+              0,
+              1,
+              1
+            ],
+            "text": "0.125"
+          }
+        ],
+        "kind": 2,
+        "layout": {
+          "grid": true,
+          "heights": [
+            20
+          ],
+          "refs": [
+            0
+          ],
+          "rtl": false,
+          "styles": [
+            {
+              "align": "left",
+              "bg": null,
+              "bold": false,
+              "dir": null,
+              "edges": [
+                null,
+                null,
+                null,
+                null
+              ],
+              "fg": null,
+              "italic": false,
+              "logical": false,
+              "size": 110,
+              "valign": "bottom",
+              "wrap": null
+            }
+          ],
+          "widths": [
+            64
+          ]
+        }
+      },
+      "observed": {
+        "text": "0.125",
+        "align": "left"
+      }
+    },
+    {
+      "edition": "Strict",
+      "id": "X37",
+      "case": "no-element",
+      "expected": {
+        "text": "1904-01-01"
+      },
+      "passed": true,
+      "input_sha256": "0e0809a64b95ff912e9e462b0988455a5ae3103671664f2b5957a0d6a1b9adc5",
+      "valid_parts": 3,
+      "result": {
+        "bounds": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "cells": [
+          {
+            "rect": [
+              0,
+              0,
+              1,
+              1
+            ],
+            "text": "1904-01-01"
+          }
+        ],
+        "kind": 2,
+        "layout": {
+          "grid": true,
+          "heights": [
+            20
+          ],
+          "refs": [
+            0
+          ],
+          "rtl": false,
+          "styles": [
+            {
+              "align": "right",
+              "bg": null,
+              "bold": false,
+              "dir": null,
+              "edges": [
+                null,
+                null,
+                null,
+                null
+              ],
+              "fg": null,
+              "italic": false,
+              "logical": false,
+              "size": 110,
+              "valign": "bottom",
+              "wrap": null
+            }
+          ],
+          "widths": [
+            64
+          ]
+        }
+      },
+      "observed": {
+        "text": "1904-01-01"
+      }
+    },
+    {
+      "edition": "Strict",
+      "id": "X37",
+      "case": "omitted",
+      "expected": {
+        "text": "1904-01-01"
+      },
+      "passed": true,
+      "input_sha256": "1ec22f735670d93b71f63eb94b26968ac2535456da105644b97ae8d224336fb1",
+      "valid_parts": 3,
+      "result": {
+        "bounds": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "cells": [
+          {
+            "rect": [
+              0,
+              0,
+              1,
+              1
+            ],
+            "text": "1904-01-01"
+          }
+        ],
+        "kind": 2,
+        "layout": {
+          "grid": true,
+          "heights": [
+            20
+          ],
+          "refs": [
+            0
+          ],
+          "rtl": false,
+          "styles": [
+            {
+              "align": "right",
+              "bg": null,
+              "bold": false,
+              "dir": null,
+              "edges": [
+                null,
+                null,
+                null,
+                null
+              ],
+              "fg": null,
+              "italic": false,
+              "logical": false,
+              "size": 110,
+              "valign": "bottom",
+              "wrap": null
+            }
+          ],
+          "widths": [
+            64
+          ]
+        }
+      },
+      "observed": {
+        "text": "1904-01-01"
+      }
+    },
+    {
+      "edition": "Strict",
+      "id": "X37",
+      "case": "zero",
+      "expected": {
+        "text": "1904-01-01"
+      },
+      "passed": true,
+      "input_sha256": "0a7e24cd945fdff95e67d518954534010d77a32a81007f41ef2bb8618ff35f6a",
+      "valid_parts": 3,
+      "result": {
+        "bounds": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "cells": [
+          {
+            "rect": [
+              0,
+              0,
+              1,
+              1
+            ],
+            "text": "1904-01-01"
+          }
+        ],
+        "kind": 2,
+        "layout": {
+          "grid": true,
+          "heights": [
+            20
+          ],
+          "refs": [
+            0
+          ],
+          "rtl": false,
+          "styles": [
+            {
+              "align": "right",
+              "bg": null,
+              "bold": false,
+              "dir": null,
+              "edges": [
+                null,
+                null,
+                null,
+                null
+              ],
+              "fg": null,
+              "italic": false,
+              "logical": false,
+              "size": 110,
+              "valign": "bottom",
+              "wrap": null
+            }
+          ],
+          "widths": [
+            64
+          ]
+        }
+      },
+      "observed": {
+        "text": "1904-01-01"
+      }
+    },
+    {
+      "edition": "Strict",
+      "id": "X37",
+      "case": "false",
+      "expected": {
+        "text": "1904-01-01"
+      },
+      "passed": true,
+      "input_sha256": "fe09484035606db2f28256b900e072469a45b8d5a01539da9cd345c1aeefb02c",
+      "valid_parts": 3,
+      "result": {
+        "bounds": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "cells": [
+          {
+            "rect": [
+              0,
+              0,
+              1,
+              1
+            ],
+            "text": "1904-01-01"
+          }
+        ],
+        "kind": 2,
+        "layout": {
+          "grid": true,
+          "heights": [
+            20
+          ],
+          "refs": [
+            0
+          ],
+          "rtl": false,
+          "styles": [
+            {
+              "align": "right",
+              "bg": null,
+              "bold": false,
+              "dir": null,
+              "edges": [
+                null,
+                null,
+                null,
+                null
+              ],
+              "fg": null,
+              "italic": false,
+              "logical": false,
+              "size": 110,
+              "valign": "bottom",
+              "wrap": null
+            }
+          ],
+          "widths": [
+            64
+          ]
+        }
+      },
+      "observed": {
+        "text": "1904-01-01"
+      }
+    },
+    {
+      "edition": "Strict",
+      "id": "X37",
+      "case": "one",
+      "expected": {
+        "text": "1908-01-02"
+      },
+      "passed": true,
+      "input_sha256": "9fefdf58acf96a1b2219f3178aad97bcc6c54b751cdd25ae868c1acff754f4a3",
+      "valid_parts": 3,
+      "result": {
+        "bounds": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "cells": [
+          {
+            "rect": [
+              0,
+              0,
+              1,
+              1
+            ],
+            "text": "1908-01-02"
+          }
+        ],
+        "kind": 2,
+        "layout": {
+          "grid": true,
+          "heights": [
+            20
+          ],
+          "refs": [
+            0
+          ],
+          "rtl": false,
+          "styles": [
+            {
+              "align": "right",
+              "bg": null,
+              "bold": false,
+              "dir": null,
+              "edges": [
+                null,
+                null,
+                null,
+                null
+              ],
+              "fg": null,
+              "italic": false,
+              "logical": false,
+              "size": 110,
+              "valign": "bottom",
+              "wrap": null
+            }
+          ],
+          "widths": [
+            64
+          ]
+        }
+      },
+      "observed": {
+        "text": "1908-01-02"
+      }
+    },
+    {
+      "edition": "Strict",
+      "id": "X37",
+      "case": "true",
+      "expected": {
+        "text": "1908-01-02"
+      },
+      "passed": true,
+      "input_sha256": "16038a33e270004c59f99b9c5ef9c529963b68aeeb67737d5f36a13c45082e07",
+      "valid_parts": 3,
+      "result": {
+        "bounds": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "cells": [
+          {
+            "rect": [
+              0,
+              0,
+              1,
+              1
+            ],
+            "text": "1908-01-02"
+          }
+        ],
+        "kind": 2,
+        "layout": {
+          "grid": true,
+          "heights": [
+            20
+          ],
+          "refs": [
+            0
+          ],
+          "rtl": false,
+          "styles": [
+            {
+              "align": "right",
+              "bg": null,
+              "bold": false,
+              "dir": null,
+              "edges": [
+                null,
+                null,
+                null,
+                null
+              ],
+              "fg": null,
+              "italic": false,
+              "logical": false,
+              "size": 110,
+              "valign": "bottom",
+              "wrap": null
+            }
+          ],
+          "widths": [
+            64
+          ]
+        }
+      },
+      "observed": {
+        "text": "1908-01-02"
+      }
+    },
+    {
+      "edition": "Strict",
+      "id": "X42",
+      "case": "parent-only",
+      "expected": {
+        "bg": 1193046
+      },
+      "passed": true,
+      "input_sha256": "566a4c3f7a67c0411c14e1a6fe0c300b8da192cf1e301afbb9a64d53b7e44a5b",
+      "valid_parts": 3,
+      "result": {
+        "bounds": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "cells": [
+          {
+            "rect": [
+              0,
+              0,
+              1,
+              1
+            ],
+            "text": "1"
+          }
+        ],
+        "kind": 2,
+        "layout": {
+          "grid": true,
+          "heights": [
+            20
+          ],
+          "refs": [
+            0
+          ],
+          "rtl": false,
+          "styles": [
+            {
+              "align": "right",
+              "bg": 1193046,
+              "bold": false,
+              "dir": null,
+              "edges": [
+                null,
+                null,
+                null,
+                null
+              ],
+              "fg": null,
+              "italic": false,
+              "logical": false,
+              "size": 110,
+              "valign": "bottom",
+              "wrap": null
+            }
+          ],
+          "widths": [
+            64
+          ]
+        }
+      },
+      "observed": {
+        "bg": 1193046
+      }
+    },
+    {
+      "edition": "Strict",
+      "id": "X42",
+      "case": "different-parent",
+      "expected": {
+        "bg": 6636321
+      },
+      "passed": true,
+      "input_sha256": "1250215f5ac01b9293458f851ad2a70db7aa21e46f6fc2a2dcb3f4fef3bf4dab",
+      "valid_parts": 3,
+      "result": {
+        "bounds": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "cells": [
+          {
+            "rect": [
+              0,
+              0,
+              1,
+              1
+            ],
+            "text": "1"
+          }
+        ],
+        "kind": 2,
+        "layout": {
+          "grid": true,
+          "heights": [
+            20
+          ],
+          "refs": [
+            0
+          ],
+          "rtl": false,
+          "styles": [
+            {
+              "align": "right",
+              "bg": 6636321,
+              "bold": false,
+              "dir": null,
+              "edges": [
+                null,
+                null,
+                null,
+                null
+              ],
+              "fg": null,
+              "italic": false,
+              "logical": false,
+              "size": 110,
+              "valign": "bottom",
+              "wrap": null
+            }
+          ],
+          "widths": [
+            64
+          ]
+        }
+      },
+      "observed": {
+        "bg": 6636321
+      }
+    },
+    {
+      "edition": "Strict",
+      "id": "X42",
+      "case": "conflict-off",
+      "expected": {
+        "bg": 1193046
+      },
+      "passed": true,
+      "input_sha256": "36600d75d2f4319d339e406b16dbef4989497588da50a226e40505097ed03093",
+      "valid_parts": 3,
+      "result": {
+        "bounds": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "cells": [
+          {
+            "rect": [
+              0,
+              0,
+              1,
+              1
+            ],
+            "text": "1"
+          }
+        ],
+        "kind": 2,
+        "layout": {
+          "grid": true,
+          "heights": [
+            20
+          ],
+          "refs": [
+            0
+          ],
+          "rtl": false,
+          "styles": [
+            {
+              "align": "right",
+              "bg": 1193046,
+              "bold": false,
+              "dir": null,
+              "edges": [
+                null,
+                null,
+                null,
+                null
+              ],
+              "fg": null,
+              "italic": false,
+              "logical": false,
+              "size": 110,
+              "valign": "bottom",
+              "wrap": null
+            }
+          ],
+          "widths": [
+            64
+          ]
+        }
+      },
+      "observed": {
+        "bg": 1193046
+      }
+    },
+    {
+      "edition": "Strict",
+      "id": "X42",
+      "case": "conflict-false",
+      "expected": {
+        "bg": 6636321
+      },
+      "passed": true,
+      "input_sha256": "7c658f3418853df262d3d5ae34882fc1ba5b9c3cb798091805d98fb7cc9ed0c3",
+      "valid_parts": 3,
+      "result": {
+        "bounds": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "cells": [
+          {
+            "rect": [
+              0,
+              0,
+              1,
+              1
+            ],
+            "text": "1"
+          }
+        ],
+        "kind": 2,
+        "layout": {
+          "grid": true,
+          "heights": [
+            20
+          ],
+          "refs": [
+            0
+          ],
+          "rtl": false,
+          "styles": [
+            {
+              "align": "right",
+              "bg": 6636321,
+              "bold": false,
+              "dir": null,
+              "edges": [
+                null,
+                null,
+                null,
+                null
+              ],
+              "fg": null,
+              "italic": false,
+              "logical": false,
+              "size": 110,
+              "valign": "bottom",
+              "wrap": null
+            }
+          ],
+          "widths": [
+            64
+          ]
+        }
+      },
+      "observed": {
+        "bg": 6636321
+      }
+    },
+    {
+      "edition": "Strict",
+      "id": "X42",
+      "case": "conflict-on",
+      "expected": {
+        "bg": 6636321
+      },
+      "passed": true,
+      "input_sha256": "98afc9a9a7b9582f2e2de480d74ed7c9541af0016c501f9d374907d9296fd09d",
+      "valid_parts": 3,
+      "result": {
+        "bounds": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "cells": [
+          {
+            "rect": [
+              0,
+              0,
+              1,
+              1
+            ],
+            "text": "1"
+          }
+        ],
+        "kind": 2,
+        "layout": {
+          "grid": true,
+          "heights": [
+            20
+          ],
+          "refs": [
+            0
+          ],
+          "rtl": false,
+          "styles": [
+            {
+              "align": "right",
+              "bg": 6636321,
+              "bold": false,
+              "dir": null,
+              "edges": [
+                null,
+                null,
+                null,
+                null
+              ],
+              "fg": null,
+              "italic": false,
+              "logical": false,
+              "size": 110,
+              "valign": "bottom",
+              "wrap": null
+            }
+          ],
+          "widths": [
+            64
+          ]
+        }
+      },
+      "observed": {
+        "bg": 6636321
+      }
+    },
+    {
+      "edition": "Strict",
+      "id": "X42",
+      "case": "conflict-true",
+      "expected": {
+        "bg": 1193046
+      },
+      "passed": true,
+      "input_sha256": "59eefaff5a423bb0113e12b615970ab81bc48b1c81623c11c3a2860a7317f617",
+      "valid_parts": 3,
+      "result": {
+        "bounds": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "cells": [
+          {
+            "rect": [
+              0,
+              0,
+              1,
+              1
+            ],
+            "text": "1"
+          }
+        ],
+        "kind": 2,
+        "layout": {
+          "grid": true,
+          "heights": [
+            20
+          ],
+          "refs": [
+            0
+          ],
+          "rtl": false,
+          "styles": [
+            {
+              "align": "right",
+              "bg": 1193046,
+              "bold": false,
+              "dir": null,
+              "edges": [
+                null,
+                null,
+                null,
+                null
+              ],
+              "fg": null,
+              "italic": false,
+              "logical": false,
+              "size": 110,
+              "valign": "bottom",
+              "wrap": null
+            }
+          ],
+          "widths": [
+            64
+          ]
+        }
+      },
+      "observed": {
+        "bg": 1193046
+      }
+    },
+    {
+      "edition": "Strict",
+      "id": "X42",
+      "case": "product-omitted-flag-with-id",
+      "expected": {
+        "bg": 6636321
+      },
+      "passed": true,
+      "input_sha256": "f63038f4911a7b14decade366fd550b57fa689bb440e4d3eb4b5acccf2a9bcd3",
+      "valid_parts": 3,
+      "result": {
+        "bounds": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "cells": [
+          {
+            "rect": [
+              0,
+              0,
+              1,
+              1
+            ],
+            "text": "1"
+          }
+        ],
+        "kind": 2,
+        "layout": {
+          "grid": true,
+          "heights": [
+            20
+          ],
+          "refs": [
+            0
+          ],
+          "rtl": false,
+          "styles": [
+            {
+              "align": "right",
+              "bg": 6636321,
+              "bold": false,
+              "dir": null,
+              "edges": [
+                null,
+                null,
+                null,
+                null
+              ],
+              "fg": null,
+              "italic": false,
+              "logical": false,
+              "size": 110,
+              "valign": "bottom",
+              "wrap": null
+            }
+          ],
+          "widths": [
+            64
+          ]
+        }
+      },
+      "observed": {
+        "bg": 6636321
+      }
+    },
+    {
+      "edition": "Strict",
+      "id": "X43",
+      "case": "parent-only",
+      "expected": {
+        "edges": [
+          1122867,
+          null,
+          null,
+          null
+        ]
+      },
+      "passed": true,
+      "input_sha256": "d2c93a6b33948a6f930c2d09ad709d761c9814076310f02adde459eabc1f78f9",
+      "valid_parts": 3,
+      "result": {
+        "bounds": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "cells": [
+          {
+            "rect": [
+              0,
+              0,
+              1,
+              1
+            ],
+            "text": "1"
+          }
+        ],
+        "kind": 2,
+        "layout": {
+          "grid": true,
+          "heights": [
+            20
+          ],
+          "refs": [
+            0
+          ],
+          "rtl": false,
+          "styles": [
+            {
+              "align": "right",
+              "bg": null,
+              "bold": false,
+              "dir": null,
+              "edges": [
+                1122867,
+                null,
+                null,
+                null
+              ],
+              "fg": null,
+              "italic": false,
+              "logical": false,
+              "size": 110,
+              "valign": "bottom",
+              "wrap": null
+            }
+          ],
+          "widths": [
+            64
+          ]
+        }
+      },
+      "observed": {
+        "edges": [
+          1122867,
+          null,
+          null,
+          null
+        ]
+      }
+    },
+    {
+      "edition": "Strict",
+      "id": "X43",
+      "case": "different-parent",
+      "expected": {
+        "edges": [
+          11189196,
+          null,
+          null,
+          null
+        ]
+      },
+      "passed": true,
+      "input_sha256": "f2f0a8321491b188aca02a915648910a31df7cdbe72f95f6826e0ada1fe274f1",
+      "valid_parts": 3,
+      "result": {
+        "bounds": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "cells": [
+          {
+            "rect": [
+              0,
+              0,
+              1,
+              1
+            ],
+            "text": "1"
+          }
+        ],
+        "kind": 2,
+        "layout": {
+          "grid": true,
+          "heights": [
+            20
+          ],
+          "refs": [
+            0
+          ],
+          "rtl": false,
+          "styles": [
+            {
+              "align": "right",
+              "bg": null,
+              "bold": false,
+              "dir": null,
+              "edges": [
+                11189196,
+                null,
+                null,
+                null
+              ],
+              "fg": null,
+              "italic": false,
+              "logical": false,
+              "size": 110,
+              "valign": "bottom",
+              "wrap": null
+            }
+          ],
+          "widths": [
+            64
+          ]
+        }
+      },
+      "observed": {
+        "edges": [
+          11189196,
+          null,
+          null,
+          null
+        ]
+      }
+    },
+    {
+      "edition": "Strict",
+      "id": "X43",
+      "case": "conflict-off",
+      "expected": {
+        "edges": [
+          1122867,
+          null,
+          null,
+          null
+        ]
+      },
+      "passed": true,
+      "input_sha256": "7e671da0b6e99d05c51a85f98d0245802aa6ba5761ac5e31849a2062ff6afc3e",
+      "valid_parts": 3,
+      "result": {
+        "bounds": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "cells": [
+          {
+            "rect": [
+              0,
+              0,
+              1,
+              1
+            ],
+            "text": "1"
+          }
+        ],
+        "kind": 2,
+        "layout": {
+          "grid": true,
+          "heights": [
+            20
+          ],
+          "refs": [
+            0
+          ],
+          "rtl": false,
+          "styles": [
+            {
+              "align": "right",
+              "bg": null,
+              "bold": false,
+              "dir": null,
+              "edges": [
+                1122867,
+                null,
+                null,
+                null
+              ],
+              "fg": null,
+              "italic": false,
+              "logical": false,
+              "size": 110,
+              "valign": "bottom",
+              "wrap": null
+            }
+          ],
+          "widths": [
+            64
+          ]
+        }
+      },
+      "observed": {
+        "edges": [
+          1122867,
+          null,
+          null,
+          null
+        ]
+      }
+    },
+    {
+      "edition": "Strict",
+      "id": "X43",
+      "case": "conflict-false",
+      "expected": {
+        "edges": [
+          11189196,
+          null,
+          null,
+          null
+        ]
+      },
+      "passed": true,
+      "input_sha256": "64538699c81cd0a531e237036070ddaf34295580054558a55f765dbccc5024a7",
+      "valid_parts": 3,
+      "result": {
+        "bounds": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "cells": [
+          {
+            "rect": [
+              0,
+              0,
+              1,
+              1
+            ],
+            "text": "1"
+          }
+        ],
+        "kind": 2,
+        "layout": {
+          "grid": true,
+          "heights": [
+            20
+          ],
+          "refs": [
+            0
+          ],
+          "rtl": false,
+          "styles": [
+            {
+              "align": "right",
+              "bg": null,
+              "bold": false,
+              "dir": null,
+              "edges": [
+                11189196,
+                null,
+                null,
+                null
+              ],
+              "fg": null,
+              "italic": false,
+              "logical": false,
+              "size": 110,
+              "valign": "bottom",
+              "wrap": null
+            }
+          ],
+          "widths": [
+            64
+          ]
+        }
+      },
+      "observed": {
+        "edges": [
+          11189196,
+          null,
+          null,
+          null
+        ]
+      }
+    },
+    {
+      "edition": "Strict",
+      "id": "X43",
+      "case": "conflict-on",
+      "expected": {
+        "edges": [
+          11189196,
+          null,
+          null,
+          null
+        ]
+      },
+      "passed": true,
+      "input_sha256": "d2a000c0bd718da8fa4f33313b0be2ee522a7776983bcd5f20b9b8edb1d23f17",
+      "valid_parts": 3,
+      "result": {
+        "bounds": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "cells": [
+          {
+            "rect": [
+              0,
+              0,
+              1,
+              1
+            ],
+            "text": "1"
+          }
+        ],
+        "kind": 2,
+        "layout": {
+          "grid": true,
+          "heights": [
+            20
+          ],
+          "refs": [
+            0
+          ],
+          "rtl": false,
+          "styles": [
+            {
+              "align": "right",
+              "bg": null,
+              "bold": false,
+              "dir": null,
+              "edges": [
+                11189196,
+                null,
+                null,
+                null
+              ],
+              "fg": null,
+              "italic": false,
+              "logical": false,
+              "size": 110,
+              "valign": "bottom",
+              "wrap": null
+            }
+          ],
+          "widths": [
+            64
+          ]
+        }
+      },
+      "observed": {
+        "edges": [
+          11189196,
+          null,
+          null,
+          null
+        ]
+      }
+    },
+    {
+      "edition": "Strict",
+      "id": "X43",
+      "case": "conflict-true",
+      "expected": {
+        "edges": [
+          1122867,
+          null,
+          null,
+          null
+        ]
+      },
+      "passed": true,
+      "input_sha256": "54b47a6974b30ea6dd58feb623ab881a8ab417bbdb4f319c0052f3e4554a1fa4",
+      "valid_parts": 3,
+      "result": {
+        "bounds": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "cells": [
+          {
+            "rect": [
+              0,
+              0,
+              1,
+              1
+            ],
+            "text": "1"
+          }
+        ],
+        "kind": 2,
+        "layout": {
+          "grid": true,
+          "heights": [
+            20
+          ],
+          "refs": [
+            0
+          ],
+          "rtl": false,
+          "styles": [
+            {
+              "align": "right",
+              "bg": null,
+              "bold": false,
+              "dir": null,
+              "edges": [
+                1122867,
+                null,
+                null,
+                null
+              ],
+              "fg": null,
+              "italic": false,
+              "logical": false,
+              "size": 110,
+              "valign": "bottom",
+              "wrap": null
+            }
+          ],
+          "widths": [
+            64
+          ]
+        }
+      },
+      "observed": {
+        "edges": [
+          1122867,
+          null,
+          null,
+          null
+        ]
+      }
+    },
+    {
+      "edition": "Strict",
+      "id": "X43",
+      "case": "product-omitted-flag-with-id",
+      "expected": {
+        "edges": [
+          11189196,
+          null,
+          null,
+          null
+        ]
+      },
+      "passed": true,
+      "input_sha256": "9a89b631d5508700b1707ac627fd4441af8ed94ab361f194353c5ec883de8172",
+      "valid_parts": 3,
+      "result": {
+        "bounds": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "cells": [
+          {
+            "rect": [
+              0,
+              0,
+              1,
+              1
+            ],
+            "text": "1"
+          }
+        ],
+        "kind": 2,
+        "layout": {
+          "grid": true,
+          "heights": [
+            20
+          ],
+          "refs": [
+            0
+          ],
+          "rtl": false,
+          "styles": [
+            {
+              "align": "right",
+              "bg": null,
+              "bold": false,
+              "dir": null,
+              "edges": [
+                11189196,
+                null,
+                null,
+                null
+              ],
+              "fg": null,
+              "italic": false,
+              "logical": false,
+              "size": 110,
+              "valign": "bottom",
+              "wrap": null
+            }
+          ],
+          "widths": [
+            64
+          ]
+        }
+      },
+      "observed": {
+        "edges": [
+          11189196,
+          null,
+          null,
+          null
+        ]
+      }
+    },
+    {
+      "edition": "Transitional",
+      "id": "X18",
+      "case": "no-view",
+      "expected": {
+        "grid": true
+      },
+      "passed": true,
+      "input_sha256": "909479fe8ec117c3e86ec07337c52fc078bb78cf19d43933d3976aeb42bdde62",
+      "valid_parts": 3,
+      "result": {
+        "bounds": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "cells": [
+          {
+            "rect": [
+              0,
+              0,
+              1,
+              1
+            ],
+            "text": "1"
+          }
+        ],
+        "kind": 2,
+        "layout": {
+          "grid": true,
+          "heights": [
+            20
+          ],
+          "refs": [
+            0
+          ],
+          "rtl": false,
+          "styles": [
+            {
+              "align": "right",
+              "bg": null,
+              "bold": false,
+              "dir": null,
+              "edges": [
+                null,
+                null,
+                null,
+                null
+              ],
+              "fg": null,
+              "italic": false,
+              "logical": false,
+              "size": 110,
+              "valign": "bottom",
+              "wrap": null
+            }
+          ],
+          "widths": [
+            64
+          ]
+        }
+      },
+      "observed": {
+        "grid": true
+      }
+    },
+    {
+      "edition": "Transitional",
+      "id": "X18",
+      "case": "omitted",
+      "expected": {
+        "grid": true
+      },
+      "passed": true,
+      "input_sha256": "4922a9e43993d6ac2a4f6ab4b25dad1739761be348dbe30f997953fbfc51a86d",
+      "valid_parts": 3,
+      "result": {
+        "bounds": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "cells": [
+          {
+            "rect": [
+              0,
+              0,
+              1,
+              1
+            ],
+            "text": "1"
+          }
+        ],
+        "kind": 2,
+        "layout": {
+          "grid": true,
+          "heights": [
+            20
+          ],
+          "refs": [
+            0
+          ],
+          "rtl": false,
+          "styles": [
+            {
+              "align": "right",
+              "bg": null,
+              "bold": false,
+              "dir": null,
+              "edges": [
+                null,
+                null,
+                null,
+                null
+              ],
+              "fg": null,
+              "italic": false,
+              "logical": false,
+              "size": 110,
+              "valign": "bottom",
+              "wrap": null
+            }
+          ],
+          "widths": [
+            64
+          ]
+        }
+      },
+      "observed": {
+        "grid": true
+      }
+    },
+    {
+      "edition": "Transitional",
+      "id": "X18",
+      "case": "on",
+      "expected": {
+        "grid": true
+      },
+      "passed": true,
+      "input_sha256": "eecad3645af52127e701f997db03d5fd1ea2a99cdd8e920e8ef39d431ec35a74",
+      "valid_parts": 3,
+      "result": {
+        "bounds": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "cells": [
+          {
+            "rect": [
+              0,
+              0,
+              1,
+              1
+            ],
+            "text": "1"
+          }
+        ],
+        "kind": 2,
+        "layout": {
+          "grid": true,
+          "heights": [
+            20
+          ],
+          "refs": [
+            0
+          ],
+          "rtl": false,
+          "styles": [
+            {
+              "align": "right",
+              "bg": null,
+              "bold": false,
+              "dir": null,
+              "edges": [
+                null,
+                null,
+                null,
+                null
+              ],
+              "fg": null,
+              "italic": false,
+              "logical": false,
+              "size": 110,
+              "valign": "bottom",
+              "wrap": null
+            }
+          ],
+          "widths": [
+            64
+          ]
+        }
+      },
+      "observed": {
+        "grid": true
+      }
+    },
+    {
+      "edition": "Transitional",
+      "id": "X18",
+      "case": "off",
+      "expected": {
+        "grid": false
+      },
+      "passed": true,
+      "input_sha256": "6baebc7ebf51d4b14e68c74fcdcc8926e0664588d4b632dc84346a12215fda1f",
+      "valid_parts": 3,
+      "result": {
+        "bounds": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "cells": [
+          {
+            "rect": [
+              0,
+              0,
+              1,
+              1
+            ],
+            "text": "1"
+          }
+        ],
+        "kind": 2,
+        "layout": {
+          "grid": false,
+          "heights": [
+            20
+          ],
+          "refs": [
+            0
+          ],
+          "rtl": false,
+          "styles": [
+            {
+              "align": "right",
+              "bg": null,
+              "bold": false,
+              "dir": null,
+              "edges": [
+                null,
+                null,
+                null,
+                null
+              ],
+              "fg": null,
+              "italic": false,
+              "logical": false,
+              "size": 110,
+              "valign": "bottom",
+              "wrap": null
+            }
+          ],
+          "widths": [
+            64
+          ]
+        }
+      },
+      "observed": {
+        "grid": false
+      }
+    },
+    {
+      "edition": "Transitional",
+      "id": "X18",
+      "case": "false",
+      "expected": {
+        "grid": false
+      },
+      "passed": true,
+      "input_sha256": "cd3dcadd5f5ff56f467abcf58e37a19f7da4f0eba9e30ffaa02f096e247e0454",
+      "valid_parts": 3,
+      "result": {
+        "bounds": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "cells": [
+          {
+            "rect": [
+              0,
+              0,
+              1,
+              1
+            ],
+            "text": "1"
+          }
+        ],
+        "kind": 2,
+        "layout": {
+          "grid": false,
+          "heights": [
+            20
+          ],
+          "refs": [
+            0
+          ],
+          "rtl": false,
+          "styles": [
+            {
+              "align": "right",
+              "bg": null,
+              "bold": false,
+              "dir": null,
+              "edges": [
+                null,
+                null,
+                null,
+                null
+              ],
+              "fg": null,
+              "italic": false,
+              "logical": false,
+              "size": 110,
+              "valign": "bottom",
+              "wrap": null
+            }
+          ],
+          "widths": [
+            64
+          ]
+        }
+      },
+      "observed": {
+        "grid": false
+      }
+    },
+    {
+      "edition": "Transitional",
+      "id": "X36",
+      "case": "omitted",
+      "expected": {
+        "text": "12.5%",
+        "align": "right"
+      },
+      "passed": true,
+      "input_sha256": "bc8ec2594c8f74731008c42b3e549f2fc7be636bb6aa54c727c9723de98d0e3c",
+      "valid_parts": 3,
+      "result": {
+        "bounds": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "cells": [
+          {
+            "rect": [
+              0,
+              0,
+              1,
+              1
+            ],
+            "text": "12.5%"
+          }
+        ],
+        "kind": 2,
+        "layout": {
+          "grid": true,
+          "heights": [
+            20
+          ],
+          "refs": [
+            0
+          ],
+          "rtl": false,
+          "styles": [
+            {
+              "align": "right",
+              "bg": null,
+              "bold": false,
+              "dir": null,
+              "edges": [
+                null,
+                null,
+                null,
+                null
+              ],
+              "fg": null,
+              "italic": false,
+              "logical": false,
+              "size": 110,
+              "valign": "bottom",
+              "wrap": null
+            }
+          ],
+          "widths": [
+            64
+          ]
+        }
+      },
+      "observed": {
+        "text": "12.5%",
+        "align": "right"
+      }
+    },
+    {
+      "edition": "Transitional",
+      "id": "X36",
+      "case": "number",
+      "expected": {
+        "text": "12.5%",
+        "align": "right"
+      },
+      "passed": true,
+      "input_sha256": "c6600928227c1c9f02fcda4719069dda3f5c1091b945b94d5d5984a89751f53c",
+      "valid_parts": 3,
+      "result": {
+        "bounds": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "cells": [
+          {
+            "rect": [
+              0,
+              0,
+              1,
+              1
+            ],
+            "text": "12.5%"
+          }
+        ],
+        "kind": 2,
+        "layout": {
+          "grid": true,
+          "heights": [
+            20
+          ],
+          "refs": [
+            0
+          ],
+          "rtl": false,
+          "styles": [
+            {
+              "align": "right",
+              "bg": null,
+              "bold": false,
+              "dir": null,
+              "edges": [
+                null,
+                null,
+                null,
+                null
+              ],
+              "fg": null,
+              "italic": false,
+              "logical": false,
+              "size": 110,
+              "valign": "bottom",
+              "wrap": null
+            }
+          ],
+          "widths": [
+            64
+          ]
+        }
+      },
+      "observed": {
+        "text": "12.5%",
+        "align": "right"
+      }
+    },
+    {
+      "edition": "Transitional",
+      "id": "X36",
+      "case": "literal",
+      "expected": {
+        "text": "0.125",
+        "align": "left"
+      },
+      "passed": true,
+      "input_sha256": "e22767a9b10de3808e643254e059a57baa5051a78ff9de05299ccdec296a44d0",
+      "valid_parts": 3,
+      "result": {
+        "bounds": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "cells": [
+          {
+            "rect": [
+              0,
+              0,
+              1,
+              1
+            ],
+            "text": "0.125"
+          }
+        ],
+        "kind": 2,
+        "layout": {
+          "grid": true,
+          "heights": [
+            20
+          ],
+          "refs": [
+            0
+          ],
+          "rtl": false,
+          "styles": [
+            {
+              "align": "left",
+              "bg": null,
+              "bold": false,
+              "dir": null,
+              "edges": [
+                null,
+                null,
+                null,
+                null
+              ],
+              "fg": null,
+              "italic": false,
+              "logical": false,
+              "size": 110,
+              "valign": "bottom",
+              "wrap": null
+            }
+          ],
+          "widths": [
+            64
+          ]
+        }
+      },
+      "observed": {
+        "text": "0.125",
+        "align": "left"
+      }
+    },
+    {
+      "edition": "Transitional",
+      "id": "X37",
+      "case": "no-element",
+      "expected": {
+        "text": "1904-01-01"
+      },
+      "passed": true,
+      "input_sha256": "7732b65f0964b63dcdfbb388a4a2c98fa4adcf9cf7523129307eb9e22399b00c",
+      "valid_parts": 3,
+      "result": {
+        "bounds": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "cells": [
+          {
+            "rect": [
+              0,
+              0,
+              1,
+              1
+            ],
+            "text": "1904-01-01"
+          }
+        ],
+        "kind": 2,
+        "layout": {
+          "grid": true,
+          "heights": [
+            20
+          ],
+          "refs": [
+            0
+          ],
+          "rtl": false,
+          "styles": [
+            {
+              "align": "right",
+              "bg": null,
+              "bold": false,
+              "dir": null,
+              "edges": [
+                null,
+                null,
+                null,
+                null
+              ],
+              "fg": null,
+              "italic": false,
+              "logical": false,
+              "size": 110,
+              "valign": "bottom",
+              "wrap": null
+            }
+          ],
+          "widths": [
+            64
+          ]
+        }
+      },
+      "observed": {
+        "text": "1904-01-01"
+      }
+    },
+    {
+      "edition": "Transitional",
+      "id": "X37",
+      "case": "omitted",
+      "expected": {
+        "text": "1904-01-01"
+      },
+      "passed": true,
+      "input_sha256": "17af9e87924e28a7adc0e3b809311d2aa33dbd92604513595abc7d7c131b0257",
+      "valid_parts": 3,
+      "result": {
+        "bounds": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "cells": [
+          {
+            "rect": [
+              0,
+              0,
+              1,
+              1
+            ],
+            "text": "1904-01-01"
+          }
+        ],
+        "kind": 2,
+        "layout": {
+          "grid": true,
+          "heights": [
+            20
+          ],
+          "refs": [
+            0
+          ],
+          "rtl": false,
+          "styles": [
+            {
+              "align": "right",
+              "bg": null,
+              "bold": false,
+              "dir": null,
+              "edges": [
+                null,
+                null,
+                null,
+                null
+              ],
+              "fg": null,
+              "italic": false,
+              "logical": false,
+              "size": 110,
+              "valign": "bottom",
+              "wrap": null
+            }
+          ],
+          "widths": [
+            64
+          ]
+        }
+      },
+      "observed": {
+        "text": "1904-01-01"
+      }
+    },
+    {
+      "edition": "Transitional",
+      "id": "X37",
+      "case": "zero",
+      "expected": {
+        "text": "1904-01-01"
+      },
+      "passed": true,
+      "input_sha256": "eecbab3b2296c7b055dcde0f412b4f1fbcba5fc851ee91ce17114578ecde5898",
+      "valid_parts": 3,
+      "result": {
+        "bounds": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "cells": [
+          {
+            "rect": [
+              0,
+              0,
+              1,
+              1
+            ],
+            "text": "1904-01-01"
+          }
+        ],
+        "kind": 2,
+        "layout": {
+          "grid": true,
+          "heights": [
+            20
+          ],
+          "refs": [
+            0
+          ],
+          "rtl": false,
+          "styles": [
+            {
+              "align": "right",
+              "bg": null,
+              "bold": false,
+              "dir": null,
+              "edges": [
+                null,
+                null,
+                null,
+                null
+              ],
+              "fg": null,
+              "italic": false,
+              "logical": false,
+              "size": 110,
+              "valign": "bottom",
+              "wrap": null
+            }
+          ],
+          "widths": [
+            64
+          ]
+        }
+      },
+      "observed": {
+        "text": "1904-01-01"
+      }
+    },
+    {
+      "edition": "Transitional",
+      "id": "X37",
+      "case": "false",
+      "expected": {
+        "text": "1904-01-01"
+      },
+      "passed": true,
+      "input_sha256": "066a8ce5996a557287e047b843d303898baa17f8d0b1bc186ce06e585992729a",
+      "valid_parts": 3,
+      "result": {
+        "bounds": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "cells": [
+          {
+            "rect": [
+              0,
+              0,
+              1,
+              1
+            ],
+            "text": "1904-01-01"
+          }
+        ],
+        "kind": 2,
+        "layout": {
+          "grid": true,
+          "heights": [
+            20
+          ],
+          "refs": [
+            0
+          ],
+          "rtl": false,
+          "styles": [
+            {
+              "align": "right",
+              "bg": null,
+              "bold": false,
+              "dir": null,
+              "edges": [
+                null,
+                null,
+                null,
+                null
+              ],
+              "fg": null,
+              "italic": false,
+              "logical": false,
+              "size": 110,
+              "valign": "bottom",
+              "wrap": null
+            }
+          ],
+          "widths": [
+            64
+          ]
+        }
+      },
+      "observed": {
+        "text": "1904-01-01"
+      }
+    },
+    {
+      "edition": "Transitional",
+      "id": "X37",
+      "case": "one",
+      "expected": {
+        "text": "1908-01-02"
+      },
+      "passed": true,
+      "input_sha256": "88621a1ced174ef5641ad3859ecb538527121c8565d292bfa9f0e166528c4cc3",
+      "valid_parts": 3,
+      "result": {
+        "bounds": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "cells": [
+          {
+            "rect": [
+              0,
+              0,
+              1,
+              1
+            ],
+            "text": "1908-01-02"
+          }
+        ],
+        "kind": 2,
+        "layout": {
+          "grid": true,
+          "heights": [
+            20
+          ],
+          "refs": [
+            0
+          ],
+          "rtl": false,
+          "styles": [
+            {
+              "align": "right",
+              "bg": null,
+              "bold": false,
+              "dir": null,
+              "edges": [
+                null,
+                null,
+                null,
+                null
+              ],
+              "fg": null,
+              "italic": false,
+              "logical": false,
+              "size": 110,
+              "valign": "bottom",
+              "wrap": null
+            }
+          ],
+          "widths": [
+            64
+          ]
+        }
+      },
+      "observed": {
+        "text": "1908-01-02"
+      }
+    },
+    {
+      "edition": "Transitional",
+      "id": "X37",
+      "case": "true",
+      "expected": {
+        "text": "1908-01-02"
+      },
+      "passed": true,
+      "input_sha256": "4ac4a9d3250d511ad6f504741b55246864ab493d678da510a797b48a3cdef0d1",
+      "valid_parts": 3,
+      "result": {
+        "bounds": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "cells": [
+          {
+            "rect": [
+              0,
+              0,
+              1,
+              1
+            ],
+            "text": "1908-01-02"
+          }
+        ],
+        "kind": 2,
+        "layout": {
+          "grid": true,
+          "heights": [
+            20
+          ],
+          "refs": [
+            0
+          ],
+          "rtl": false,
+          "styles": [
+            {
+              "align": "right",
+              "bg": null,
+              "bold": false,
+              "dir": null,
+              "edges": [
+                null,
+                null,
+                null,
+                null
+              ],
+              "fg": null,
+              "italic": false,
+              "logical": false,
+              "size": 110,
+              "valign": "bottom",
+              "wrap": null
+            }
+          ],
+          "widths": [
+            64
+          ]
+        }
+      },
+      "observed": {
+        "text": "1908-01-02"
+      }
+    },
+    {
+      "edition": "Transitional",
+      "id": "X42",
+      "case": "parent-only",
+      "expected": {
+        "bg": 1193046
+      },
+      "passed": true,
+      "input_sha256": "a4240c8e249cd5f84ac5de6b932d54726a11a4d42da2e98ab1d0aa7368318ec3",
+      "valid_parts": 3,
+      "result": {
+        "bounds": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "cells": [
+          {
+            "rect": [
+              0,
+              0,
+              1,
+              1
+            ],
+            "text": "1"
+          }
+        ],
+        "kind": 2,
+        "layout": {
+          "grid": true,
+          "heights": [
+            20
+          ],
+          "refs": [
+            0
+          ],
+          "rtl": false,
+          "styles": [
+            {
+              "align": "right",
+              "bg": 1193046,
+              "bold": false,
+              "dir": null,
+              "edges": [
+                null,
+                null,
+                null,
+                null
+              ],
+              "fg": null,
+              "italic": false,
+              "logical": false,
+              "size": 110,
+              "valign": "bottom",
+              "wrap": null
+            }
+          ],
+          "widths": [
+            64
+          ]
+        }
+      },
+      "observed": {
+        "bg": 1193046
+      }
+    },
+    {
+      "edition": "Transitional",
+      "id": "X42",
+      "case": "different-parent",
+      "expected": {
+        "bg": 6636321
+      },
+      "passed": true,
+      "input_sha256": "af48d0fdc4ea173db3ea9eff8a196837045a72a490a19f2c718b288de89e8cce",
+      "valid_parts": 3,
+      "result": {
+        "bounds": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "cells": [
+          {
+            "rect": [
+              0,
+              0,
+              1,
+              1
+            ],
+            "text": "1"
+          }
+        ],
+        "kind": 2,
+        "layout": {
+          "grid": true,
+          "heights": [
+            20
+          ],
+          "refs": [
+            0
+          ],
+          "rtl": false,
+          "styles": [
+            {
+              "align": "right",
+              "bg": 6636321,
+              "bold": false,
+              "dir": null,
+              "edges": [
+                null,
+                null,
+                null,
+                null
+              ],
+              "fg": null,
+              "italic": false,
+              "logical": false,
+              "size": 110,
+              "valign": "bottom",
+              "wrap": null
+            }
+          ],
+          "widths": [
+            64
+          ]
+        }
+      },
+      "observed": {
+        "bg": 6636321
+      }
+    },
+    {
+      "edition": "Transitional",
+      "id": "X42",
+      "case": "conflict-off",
+      "expected": {
+        "bg": 1193046
+      },
+      "passed": true,
+      "input_sha256": "ec70c184b02bda8a0f9ebd48e703412d11684854ab0e5218ac798ae2e5450e82",
+      "valid_parts": 3,
+      "result": {
+        "bounds": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "cells": [
+          {
+            "rect": [
+              0,
+              0,
+              1,
+              1
+            ],
+            "text": "1"
+          }
+        ],
+        "kind": 2,
+        "layout": {
+          "grid": true,
+          "heights": [
+            20
+          ],
+          "refs": [
+            0
+          ],
+          "rtl": false,
+          "styles": [
+            {
+              "align": "right",
+              "bg": 1193046,
+              "bold": false,
+              "dir": null,
+              "edges": [
+                null,
+                null,
+                null,
+                null
+              ],
+              "fg": null,
+              "italic": false,
+              "logical": false,
+              "size": 110,
+              "valign": "bottom",
+              "wrap": null
+            }
+          ],
+          "widths": [
+            64
+          ]
+        }
+      },
+      "observed": {
+        "bg": 1193046
+      }
+    },
+    {
+      "edition": "Transitional",
+      "id": "X42",
+      "case": "conflict-false",
+      "expected": {
+        "bg": 6636321
+      },
+      "passed": true,
+      "input_sha256": "534a53fa9921c26295182333d4a0a429c6b0baa36a705da6a22e1174b44a59c3",
+      "valid_parts": 3,
+      "result": {
+        "bounds": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "cells": [
+          {
+            "rect": [
+              0,
+              0,
+              1,
+              1
+            ],
+            "text": "1"
+          }
+        ],
+        "kind": 2,
+        "layout": {
+          "grid": true,
+          "heights": [
+            20
+          ],
+          "refs": [
+            0
+          ],
+          "rtl": false,
+          "styles": [
+            {
+              "align": "right",
+              "bg": 6636321,
+              "bold": false,
+              "dir": null,
+              "edges": [
+                null,
+                null,
+                null,
+                null
+              ],
+              "fg": null,
+              "italic": false,
+              "logical": false,
+              "size": 110,
+              "valign": "bottom",
+              "wrap": null
+            }
+          ],
+          "widths": [
+            64
+          ]
+        }
+      },
+      "observed": {
+        "bg": 6636321
+      }
+    },
+    {
+      "edition": "Transitional",
+      "id": "X42",
+      "case": "conflict-on",
+      "expected": {
+        "bg": 6636321
+      },
+      "passed": true,
+      "input_sha256": "f6ff53ddc10f33fe60aeec4512b2568a5364a1728fcf18c9a2792496bb84889c",
+      "valid_parts": 3,
+      "result": {
+        "bounds": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "cells": [
+          {
+            "rect": [
+              0,
+              0,
+              1,
+              1
+            ],
+            "text": "1"
+          }
+        ],
+        "kind": 2,
+        "layout": {
+          "grid": true,
+          "heights": [
+            20
+          ],
+          "refs": [
+            0
+          ],
+          "rtl": false,
+          "styles": [
+            {
+              "align": "right",
+              "bg": 6636321,
+              "bold": false,
+              "dir": null,
+              "edges": [
+                null,
+                null,
+                null,
+                null
+              ],
+              "fg": null,
+              "italic": false,
+              "logical": false,
+              "size": 110,
+              "valign": "bottom",
+              "wrap": null
+            }
+          ],
+          "widths": [
+            64
+          ]
+        }
+      },
+      "observed": {
+        "bg": 6636321
+      }
+    },
+    {
+      "edition": "Transitional",
+      "id": "X42",
+      "case": "conflict-true",
+      "expected": {
+        "bg": 1193046
+      },
+      "passed": true,
+      "input_sha256": "12182dfdc9052cfbdb59d27660e1c7597ab5da92782864ed7d764d4373b3b2f5",
+      "valid_parts": 3,
+      "result": {
+        "bounds": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "cells": [
+          {
+            "rect": [
+              0,
+              0,
+              1,
+              1
+            ],
+            "text": "1"
+          }
+        ],
+        "kind": 2,
+        "layout": {
+          "grid": true,
+          "heights": [
+            20
+          ],
+          "refs": [
+            0
+          ],
+          "rtl": false,
+          "styles": [
+            {
+              "align": "right",
+              "bg": 1193046,
+              "bold": false,
+              "dir": null,
+              "edges": [
+                null,
+                null,
+                null,
+                null
+              ],
+              "fg": null,
+              "italic": false,
+              "logical": false,
+              "size": 110,
+              "valign": "bottom",
+              "wrap": null
+            }
+          ],
+          "widths": [
+            64
+          ]
+        }
+      },
+      "observed": {
+        "bg": 1193046
+      }
+    },
+    {
+      "edition": "Transitional",
+      "id": "X42",
+      "case": "product-omitted-flag-with-id",
+      "expected": {
+        "bg": 6636321
+      },
+      "passed": true,
+      "input_sha256": "3eb8f258d42280e653089ca94af7880ea0a15fa6e6c02992806a3781a6f209da",
+      "valid_parts": 3,
+      "result": {
+        "bounds": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "cells": [
+          {
+            "rect": [
+              0,
+              0,
+              1,
+              1
+            ],
+            "text": "1"
+          }
+        ],
+        "kind": 2,
+        "layout": {
+          "grid": true,
+          "heights": [
+            20
+          ],
+          "refs": [
+            0
+          ],
+          "rtl": false,
+          "styles": [
+            {
+              "align": "right",
+              "bg": 6636321,
+              "bold": false,
+              "dir": null,
+              "edges": [
+                null,
+                null,
+                null,
+                null
+              ],
+              "fg": null,
+              "italic": false,
+              "logical": false,
+              "size": 110,
+              "valign": "bottom",
+              "wrap": null
+            }
+          ],
+          "widths": [
+            64
+          ]
+        }
+      },
+      "observed": {
+        "bg": 6636321
+      }
+    },
+    {
+      "edition": "Transitional",
+      "id": "X43",
+      "case": "parent-only",
+      "expected": {
+        "edges": [
+          1122867,
+          null,
+          null,
+          null
+        ]
+      },
+      "passed": true,
+      "input_sha256": "24f8ee1139bd983b09703ec4637a4fb562fe643e1f47ae4e544a985bc3d334a9",
+      "valid_parts": 3,
+      "result": {
+        "bounds": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "cells": [
+          {
+            "rect": [
+              0,
+              0,
+              1,
+              1
+            ],
+            "text": "1"
+          }
+        ],
+        "kind": 2,
+        "layout": {
+          "grid": true,
+          "heights": [
+            20
+          ],
+          "refs": [
+            0
+          ],
+          "rtl": false,
+          "styles": [
+            {
+              "align": "right",
+              "bg": null,
+              "bold": false,
+              "dir": null,
+              "edges": [
+                1122867,
+                null,
+                null,
+                null
+              ],
+              "fg": null,
+              "italic": false,
+              "logical": false,
+              "size": 110,
+              "valign": "bottom",
+              "wrap": null
+            }
+          ],
+          "widths": [
+            64
+          ]
+        }
+      },
+      "observed": {
+        "edges": [
+          1122867,
+          null,
+          null,
+          null
+        ]
+      }
+    },
+    {
+      "edition": "Transitional",
+      "id": "X43",
+      "case": "different-parent",
+      "expected": {
+        "edges": [
+          11189196,
+          null,
+          null,
+          null
+        ]
+      },
+      "passed": true,
+      "input_sha256": "619f5902c8211d6012cd188d42d26895e84effcd88633ce0986a75c947535de2",
+      "valid_parts": 3,
+      "result": {
+        "bounds": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "cells": [
+          {
+            "rect": [
+              0,
+              0,
+              1,
+              1
+            ],
+            "text": "1"
+          }
+        ],
+        "kind": 2,
+        "layout": {
+          "grid": true,
+          "heights": [
+            20
+          ],
+          "refs": [
+            0
+          ],
+          "rtl": false,
+          "styles": [
+            {
+              "align": "right",
+              "bg": null,
+              "bold": false,
+              "dir": null,
+              "edges": [
+                11189196,
+                null,
+                null,
+                null
+              ],
+              "fg": null,
+              "italic": false,
+              "logical": false,
+              "size": 110,
+              "valign": "bottom",
+              "wrap": null
+            }
+          ],
+          "widths": [
+            64
+          ]
+        }
+      },
+      "observed": {
+        "edges": [
+          11189196,
+          null,
+          null,
+          null
+        ]
+      }
+    },
+    {
+      "edition": "Transitional",
+      "id": "X43",
+      "case": "conflict-off",
+      "expected": {
+        "edges": [
+          1122867,
+          null,
+          null,
+          null
+        ]
+      },
+      "passed": true,
+      "input_sha256": "6c5e4f7a4c6b1862e75b749bf829c45da6148496b8676391e52e17d619f0d20d",
+      "valid_parts": 3,
+      "result": {
+        "bounds": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "cells": [
+          {
+            "rect": [
+              0,
+              0,
+              1,
+              1
+            ],
+            "text": "1"
+          }
+        ],
+        "kind": 2,
+        "layout": {
+          "grid": true,
+          "heights": [
+            20
+          ],
+          "refs": [
+            0
+          ],
+          "rtl": false,
+          "styles": [
+            {
+              "align": "right",
+              "bg": null,
+              "bold": false,
+              "dir": null,
+              "edges": [
+                1122867,
+                null,
+                null,
+                null
+              ],
+              "fg": null,
+              "italic": false,
+              "logical": false,
+              "size": 110,
+              "valign": "bottom",
+              "wrap": null
+            }
+          ],
+          "widths": [
+            64
+          ]
+        }
+      },
+      "observed": {
+        "edges": [
+          1122867,
+          null,
+          null,
+          null
+        ]
+      }
+    },
+    {
+      "edition": "Transitional",
+      "id": "X43",
+      "case": "conflict-false",
+      "expected": {
+        "edges": [
+          11189196,
+          null,
+          null,
+          null
+        ]
+      },
+      "passed": true,
+      "input_sha256": "b64f4a1df1a145c57a45dda2ff6afb7e5b616b8aded6006e7200079800744380",
+      "valid_parts": 3,
+      "result": {
+        "bounds": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "cells": [
+          {
+            "rect": [
+              0,
+              0,
+              1,
+              1
+            ],
+            "text": "1"
+          }
+        ],
+        "kind": 2,
+        "layout": {
+          "grid": true,
+          "heights": [
+            20
+          ],
+          "refs": [
+            0
+          ],
+          "rtl": false,
+          "styles": [
+            {
+              "align": "right",
+              "bg": null,
+              "bold": false,
+              "dir": null,
+              "edges": [
+                11189196,
+                null,
+                null,
+                null
+              ],
+              "fg": null,
+              "italic": false,
+              "logical": false,
+              "size": 110,
+              "valign": "bottom",
+              "wrap": null
+            }
+          ],
+          "widths": [
+            64
+          ]
+        }
+      },
+      "observed": {
+        "edges": [
+          11189196,
+          null,
+          null,
+          null
+        ]
+      }
+    },
+    {
+      "edition": "Transitional",
+      "id": "X43",
+      "case": "conflict-on",
+      "expected": {
+        "edges": [
+          11189196,
+          null,
+          null,
+          null
+        ]
+      },
+      "passed": true,
+      "input_sha256": "5f06c3e09bb1850a3402365fc05eed80a956554c9283805fb0268303ae5f0199",
+      "valid_parts": 3,
+      "result": {
+        "bounds": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "cells": [
+          {
+            "rect": [
+              0,
+              0,
+              1,
+              1
+            ],
+            "text": "1"
+          }
+        ],
+        "kind": 2,
+        "layout": {
+          "grid": true,
+          "heights": [
+            20
+          ],
+          "refs": [
+            0
+          ],
+          "rtl": false,
+          "styles": [
+            {
+              "align": "right",
+              "bg": null,
+              "bold": false,
+              "dir": null,
+              "edges": [
+                11189196,
+                null,
+                null,
+                null
+              ],
+              "fg": null,
+              "italic": false,
+              "logical": false,
+              "size": 110,
+              "valign": "bottom",
+              "wrap": null
+            }
+          ],
+          "widths": [
+            64
+          ]
+        }
+      },
+      "observed": {
+        "edges": [
+          11189196,
+          null,
+          null,
+          null
+        ]
+      }
+    },
+    {
+      "edition": "Transitional",
+      "id": "X43",
+      "case": "conflict-true",
+      "expected": {
+        "edges": [
+          1122867,
+          null,
+          null,
+          null
+        ]
+      },
+      "passed": true,
+      "input_sha256": "2d48289f56d8dbbe79f55388357c165eda0a4beba840ee5f28df04db534a2c36",
+      "valid_parts": 3,
+      "result": {
+        "bounds": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "cells": [
+          {
+            "rect": [
+              0,
+              0,
+              1,
+              1
+            ],
+            "text": "1"
+          }
+        ],
+        "kind": 2,
+        "layout": {
+          "grid": true,
+          "heights": [
+            20
+          ],
+          "refs": [
+            0
+          ],
+          "rtl": false,
+          "styles": [
+            {
+              "align": "right",
+              "bg": null,
+              "bold": false,
+              "dir": null,
+              "edges": [
+                1122867,
+                null,
+                null,
+                null
+              ],
+              "fg": null,
+              "italic": false,
+              "logical": false,
+              "size": 110,
+              "valign": "bottom",
+              "wrap": null
+            }
+          ],
+          "widths": [
+            64
+          ]
+        }
+      },
+      "observed": {
+        "edges": [
+          1122867,
+          null,
+          null,
+          null
+        ]
+      }
+    },
+    {
+      "edition": "Transitional",
+      "id": "X43",
+      "case": "product-omitted-flag-with-id",
+      "expected": {
+        "edges": [
+          11189196,
+          null,
+          null,
+          null
+        ]
+      },
+      "passed": true,
+      "input_sha256": "afa3f01e7eaf73f2782cdeecd03366e554019b60db45ea6fe9cef626acbaf1e2",
+      "valid_parts": 3,
+      "result": {
+        "bounds": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "cells": [
+          {
+            "rect": [
+              0,
+              0,
+              1,
+              1
+            ],
+            "text": "1"
+          }
+        ],
+        "kind": 2,
+        "layout": {
+          "grid": true,
+          "heights": [
+            20
+          ],
+          "refs": [
+            0
+          ],
+          "rtl": false,
+          "styles": [
+            {
+              "align": "right",
+              "bg": null,
+              "bold": false,
+              "dir": null,
+              "edges": [
+                11189196,
+                null,
+                null,
+                null
+              ],
+              "fg": null,
+              "italic": false,
+              "logical": false,
+              "size": 110,
+              "valign": "bottom",
+              "wrap": null
+            }
+          ],
+          "widths": [
+            64
+          ]
+        }
+      },
+      "observed": {
+        "edges": [
+          11189196,
+          null,
+          null,
+          null
+        ]
+      }
+    }
+  ]
+}

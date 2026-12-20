@@ -1,0 +1,265 @@
+ten-5ca5deacadb1587dede0
+python3 tools/verify.py spec work design rust build word excel pptx_browser preview node regressions
+PASS checks=43 browser=2 png=13 | target/verify/tmp7ll4b5_t/checks.log
++ python3 tests/excel/contract.py
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 203 filtered out; finished in 0.01s
++ python3 tools/check_design.py
++ python3 tools/test_design.py
++ python3 tests/word/build.py
++ cargo test --manifest-path target/word/Cargo.toml --locked --offline --target-dir target/word/build --lib
+test unit::ct_156_direct_hidden ... ok
+test unit::ct_157_inherited_hidden ... ok
+test unit::ct_158_final_revision ... ok
+test unit::ct_160_spanned_header ... ok
+test unit::ct_157_nearest_explicit_style ... ok
+test unit::ct_161_ambiguous_alternate_is_rejected ... ok
+test unit::ct_162_deleted_row ... ok
+test unit::ct_163_field_instruction ... ok
+test unit::ct_159_numbered_paragraphs ... ok
+test unit::ct_164_cached_controls ... ok
+test unit::ct_165_style_bullet_requires_matching_level ... ok
+test unit::response_limit_includes_json_quotes ... ok
+test result: ok. 23 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.20s
++ cargo clippy --manifest-path target/word/Cargo.toml --locked --offline --target-dir target/word/build --lib --tests -- -D warnings
++ cargo clippy --manifest-path target/word/Cargo.toml --locked --offline --target-dir target/word/build --lib --target wasm32-unknown-unknown --release -- -D warnings
++ python3 tests/word/boundaries.py
+PASS Word WASM boundaries
++ python3 tests/word/limits.py
+PASS Word input / XML / extracted text / nodes / rows / columns
++ python3 tests/word/check.py
+PASS 156.0.8078.79 DOCX / HTML / limits / external resources / replacement
++ python3 tests/word/acceptance.py
+PASS W1–W3 156.0.8078.79 semantics / isolation / replies / cancellation
++ python3 tests/word/access.py
++ python3 tests/word/delivery.py
+PASS W7 loopback / headers / denied / mixed generation / stop / restore f95d33d2141b5c97a8fd8319a04266658d354b94eaab1da84d89ebec705ccc1d
++ python3 tests/word/corpus.py --self-test
+W6 synthetic self-test PASS samples=12 widths=2 real=0
++ python3 tools/word_contract.py
+Word contract PASS cases=10 widths=2
++ python3 tools/check.py
++ python3 tools/check_tracking.py
++ python3 tools/test_tracking.py
++ python3 tools/test_cases.py
++ python3 tools/test_dashboard.py
++ python3 tools/check_phase41.py
++ python3 tools/test_work.py
++ python3 tools/test_check_policy.py
++ python3 tools/test_prototype_checks.py
++ python3 tools/test_word_contract.py
++ python3 tools/test_plan_work.py
++ python3 tools/test_review_finding.py
++ python3 tools/test_regressions.py
++ python3 tools/test_review_memory.py
++ python3 tools/test_work_metrics.py
++ python3 tools/test_foundation.py
++ cargo fmt --check
++ cargo test --locked
+test ooxml::excel::tests::x01_ok_empty_merge_with_and_without_explicit_origin ... ok
+test ooxml::excel::tests::ct_166_visible_column_merge_outside_view ... ok
+test ooxml::job::tests::c04_crc_and_size_fail_closed ... ok
+test ooxml::excel::tests::x01_ok_sparse_clipping_and_retained_capacity ... ok
+test ooxml::excel::tests::x01_reject_duplicate_outside_view_bad_address_or_wrong_link ... ok
+test ooxml::job::tests::c04_reservation_bounds_and_drop ... ok
+test ooxml::mce::tests::c02_first_choice_all_requires_and_fallback ... ok
+test ooxml::mce::tests::c02_invalid_branches_limits_and_abort ... ok
+test ooxml::mce::tests::c02_namespace_and_attribute_identity ... ok
+test ooxml::mce::tests::c02_scoped_ignorable_process_content_and_must_understand ... ok
+test ooxml::job::tests::c04_generation_change_and_cancel_after_crc ... ok
+test ooxml::numbering::tests::interop_docx_style_bullet_requires_matching_level_and_font ... ok
+test ooxml::numbering::tests::lists_decimal_suffix_and_default ... ok
+test ooxml::numbering::tests::numbering_instances_and_rejections ... ok
+test ooxml::parts::tests::c01_path_cycle_and_shared_descendant ... ok
+test ooxml::numbering::tests::lists_unique_style_across_levels_ignorable_attributes ... ok
+test ooxml::parts::tests::c01_source_local_ids_external_and_budget ... ok
+test ooxml::parts::tests::c01_reject_wrong_types_missing_duplicate_and_escape ... ok
+test ooxml::parts::tests::c04_cumulative_bound_including_repeated_reads ... ok
+test ooxml::parts::tests::implicit_ok_arbitrary_id ... ok
+test ooxml::parts::tests::c01_three_main_types_both_classes ... ok
+test ooxml::parts::tests::implicit_reject_ambiguous_external_missing_and_mime ... ok
+test ooxml::parts::tests::nextpart_ok_optional_is_source_scoped_and_required_stays_required ... ok
+test ooxml::job::tests::c04_stored_deflated_chunk_boundaries ... ok
+test ooxml::scene::tests::interop_slide_ok_branch_selection ... ok
+test ooxml::parts::tests::nextpart_reject_damaged_ambiguous_or_foreign_dependency ... ok
+test ooxml::scene::tests::interop_slide_ok_simple_and_empty ... ok
+test ooxml::scene::tests::interop_slide_reject_invisible_inherited_labels ... ok
+test ooxml::scene::tests::interop_slide_reject_unsafe_or_unknown_text ... ok
+test ooxml::scene::tests::jointslides_ok_ordered_scene ... ok
+test ooxml::scene::tests::jointslides_ok_ignore_unselected_frame_only ... ok
+test ooxml::scene::tests::interop_slide_reject_text_limits ... ok
+test ooxml::scene::tests::jointslides_reject_broken_selected_frame ... ok
+test ooxml::scene::tests::p02_ok_index_once_for_twice_the_references ... ok
+test ooxml::scene::tests::nextpptx_reject_invalid_mce_theme_and_xml ... ok
+test ooxml::scene::tests::p02_ok_scene ... ok
+test ooxml::scene::tests::p02_reject_duplicate_placeholder_and_theme_modifier ... ok
+test ooxml::scene::tests::p02_reject_invalid_dependencies ... ok
+test ooxml::schema::tests::c03_control_context ... ok
+test ooxml::job::tests::c04_cancel_three_mib_replay_eight_mib ... ok
+test ooxml::schema::tests::c03_sheets ... ok
+test ooxml::schema::tests::c03_order_and_bounds ... ok
+test ooxml::schema::tests::c03_stream_limits ... ok
+test ooxml::scene::tests::preview_slides_reject_hidden ... ok
+test ooxml::slides::tests::p01_reject_split_numeric_sources_and_truncated_png ... ok
+test ooxml::slides::tests::p01_ok_chart_or_image_once ... ok
+test ooxml::trial::integration_mistyped_selected_relationship ... ok
+test ooxml::slides::tests::p01_reject_selected_branch_without_substitution ... ok
+test ooxml::values::tests::jointexcel_ok_clipped_values ... ok
+test ooxml::trial::integration_selected_content_only ... ok
+test ooxml::values::tests::jointexcel_reject_bad_origin_overlap_bad_style_and_duplicate ... ok
+test ooxml::values::tests::nextexcel_reject_malformed_table_only_when_shared_cell_requested ... ok
+test ooxml::values::tests::nextexcel_reject_invalid_unselected_structure ... ok
+test ooxml::values::tests::nextexcel_reject_remote_index_only_when_requested ... ok
+test ooxml::values::tests::x02_ok_percent_rounds_ties_away_from_zero ... ok
+test ooxml::values::tests::x02_ok_saved_display_and_formula ... ok
+test ooxml::values::tests::preview_excel_reject_hidden ... ok
+test ooxml::values::tests::x02_reject_bad_indices_duplicates_and_nonfinite ... ok
+test ooxml::visibility::tests::jointword_ok_visible_controls_and_merged_cells ... ok
+test ooxml::values::tests::nextexcel_ok_sparse_shared_index_and_reuse ... ok
+test ooxml::visibility::tests::jointword_reject_invalid_cell_after_valid_prefix ... ok
+test ooxml::visibility::tests::nextword_ok_merged_paragraph_reset ... ok
+test ooxml::visibility::tests::nextword_ok_no_styles ... ok
+test ooxml::visibility::tests::interop_docx_layout_and_unsupported_style_boundaries ... ok
+test ooxml::visibility::tests::nextword_reject_declaration_without_part_or_relationship ... ok
+test ooxml::visibility::tests::nextword_reject_orphan_case_variant ... ok
+test ooxml::visibility::tests::ready_emphasis_toggle_hierarchy_and_hidden_text ... ok
+test ooxml::visibility::tests::nextword_reject_missing_style_and_invalid_dependencies ... ok
+test ooxml::visibility::tests::ready_outline_explicit_inherited_reset_and_invalid ... ok
+test ooxml::visibility::tests::ready_style_missing_paragraph_and_defaults ... ok
+test ooxml::visibility::tests::ready_style_caps_off_preserves_independent_vanish ... ok
+test ooxml::visibility::tests::ready_style_table_reference_and_visibility ... ok
+test ooxml::visibility::tests::ready_style_table_and_visible_breaks ... ok
+test ooxml::visibility::tests::w02_ok_cached_and_visible_only ... ok
+test ooxml::visibility::tests::w02_ok_toggle_levels ... ok
+test ooxml::visibility::tests::ready_style_unused_caps_and_active_rejection ... ok
+test ooxml::visibility::tests::wordflow_ok_final_rows_without_grid ... ok
+test ooxml::visibility::tests::w02_reject_cycles_and_invalid_fields ... ok
+test ooxml::visibility::tests::wordflow_ok_named_style_and_revisions ... ok
+test ooxml::word::tests::ct_160_horizontal_span_keeps_third_column ... ok
+test ooxml::visibility::tests::wordflow_reject_invalid_metadata_and_ambiguous_revisions ... ok
+test ooxml::word::tests::story_ok_inline_image_table_footer_and_visibility ... ok
+test ooxml::word::tests::story_ok_visible_utf8_marks_after_numbering_and_in_tables ... ok
+test ooxml::scene::tests::nextpptx_mce_parse_count_and_events ... ok
+test ooxml::word::tests::w01_ok_controls_and_merged_grid ... ok
+test ooxml::word::tests::w01_reject_duplicate_wrong_context_or_invalid_merge ... ok
+test ooxml::word::tests::story_reject_inconsistent_mce_capabilities ... ok
+test ooxml::word::tests::story_reject_unsafe_picture_references_and_overflow ... ok
+test ooxml::visibility::tests::jointword_reject_visible_bytes_over_story_limit ... ok
+test result: ok. 204 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.76s
++ python3 tools/prototype_checks.py
+test ooxml::excel::tests::x01_ok_empty_merge_with_and_without_explicit_origin ... ok
+test ooxml::excel::tests::ct_166_visible_column_merge_outside_view ... ok
+test ooxml::excel::tests::x01_reject_duplicate_outside_view_bad_address_or_wrong_link ... ok
+test ooxml::job::tests::c04_generation_change_and_cancel_after_crc ... ok
+test ooxml::job::tests::c04_reservation_bounds_and_drop ... ok
+test ooxml::job::tests::c04_crc_and_size_fail_closed ... ok
+test ooxml::mce::tests::c02_first_choice_all_requires_and_fallback ... ok
+test ooxml::mce::tests::c02_invalid_branches_limits_and_abort ... ok
+test ooxml::mce::tests::c02_namespace_and_attribute_identity ... ok
+test ooxml::excel::tests::x01_ok_sparse_clipping_and_retained_capacity ... ok
+test ooxml::mce::tests::c02_scoped_ignorable_process_content_and_must_understand ... ok
+test ooxml::numbering::tests::interop_docx_style_bullet_requires_matching_level_and_font ... ok
+test ooxml::numbering::tests::lists_decimal_suffix_and_default ... ok
+test ooxml::numbering::tests::numbering_instances_and_rejections ... ok
+test ooxml::parts::tests::c01_path_cycle_and_shared_descendant ... ok
+test ooxml::numbering::tests::lists_unique_style_across_levels_ignorable_attributes ... ok
+test ooxml::parts::tests::c01_source_local_ids_external_and_budget ... ok
+test ooxml::parts::tests::c01_reject_wrong_types_missing_duplicate_and_escape ... ok
+test ooxml::parts::tests::c04_cumulative_bound_including_repeated_reads ... ok
+test ooxml::parts::tests::implicit_ok_arbitrary_id ... ok
+test ooxml::parts::tests::implicit_reject_ambiguous_external_missing_and_mime ... ok
+test ooxml::parts::tests::nextpart_ok_optional_is_source_scoped_and_required_stays_required ... ok
+test ooxml::parts::tests::c01_three_main_types_both_classes ... ok
+test ooxml::parts::tests::nextpart_reject_damaged_ambiguous_or_foreign_dependency ... ok
+test ooxml::job::tests::c04_stored_deflated_chunk_boundaries ... ok
+test ooxml::preview::tests::preview_header_rows_merged_cells ... ok
+test ooxml::preview::tests::preview_merged_grid ... ok
+test ooxml::preview::tests::preview_header_rows_final_contiguous_prefix ... ok
+test ooxml::preview::tests::preview_utf16_marks_after_hidden_and_merged_cell ... ok
+test ooxml::preview::tests::preview_worker_consumes_input_and_clears_previous_result ... ok
+test ooxml::scene::tests::interop_slide_ok_branch_selection ... ok
+test ooxml::scene::tests::interop_slide_ok_simple_and_empty ... ok
+test ooxml::preview::tests::preview_bounds_and_display_only ... ok
+test ooxml::scene::tests::interop_slide_reject_invisible_inherited_labels ... ok
+test ooxml::preview::tests::preview_paragraph_limit ... ok
+test ooxml::scene::tests::jointslides_ok_ignore_unselected_frame_only ... ok
+test ooxml::scene::tests::jointslides_ok_ordered_scene ... ok
+test ooxml::scene::tests::jointslides_reject_broken_selected_frame ... ok
+test ooxml::scene::tests::interop_slide_reject_unsafe_or_unknown_text ... ok
+test ooxml::scene::tests::interop_slide_reject_text_limits ... ok
+test ooxml::scene::tests::p02_ok_index_once_for_twice_the_references ... ok
+test ooxml::scene::tests::p02_ok_scene ... ok
+test ooxml::scene::tests::nextpptx_reject_invalid_mce_theme_and_xml ... ok
+test ooxml::scene::tests::p02_reject_duplicate_placeholder_and_theme_modifier ... ok
+test ooxml::scene::tests::p02_reject_invalid_dependencies ... ok
+test ooxml::schema::tests::c03_control_context ... ok
+test ooxml::schema::tests::c03_order_and_bounds ... ok
+test ooxml::schema::tests::c03_sheets ... ok
+test ooxml::schema::tests::c03_stream_limits ... ok
+test ooxml::scene::tests::preview_slides_reject_hidden ... ok
+test ooxml::slides::tests::p01_ok_chart_or_image_once ... ok
+test ooxml::slides::tests::p01_reject_split_numeric_sources_and_truncated_png ... ok
+test ooxml::trial::integration_mistyped_selected_relationship ... ok
+test ooxml::trial::integration_selected_content_only ... ok
+test ooxml::slides::tests::p01_reject_selected_branch_without_substitution ... ok
+test ooxml::values::tests::jointexcel_ok_clipped_values ... ok
+test ooxml::values::tests::jointexcel_reject_bad_origin_overlap_bad_style_and_duplicate ... ok
+test ooxml::scene::tests::nextpptx_mce_parse_count_and_events ... ok
+test ooxml::values::tests::nextexcel_reject_malformed_table_only_when_shared_cell_requested ... ok
+test ooxml::values::tests::nextexcel_reject_remote_index_only_when_requested ... ok
+test ooxml::values::tests::nextexcel_reject_invalid_unselected_structure ... ok
+test ooxml::values::tests::x02_ok_percent_rounds_ties_away_from_zero ... ok
+test ooxml::values::tests::x02_ok_saved_display_and_formula ... ok
+test ooxml::values::tests::x02_reject_bad_indices_duplicates_and_nonfinite ... ok
+test ooxml::values::tests::preview_excel_reject_hidden ... ok
+test ooxml::values::tests::nextexcel_ok_sparse_shared_index_and_reuse ... ok
+test ooxml::visibility::tests::jointword_ok_visible_controls_and_merged_cells ... ok
+test ooxml::job::tests::c04_cancel_three_mib_replay_eight_mib ... ok
+test ooxml::visibility::tests::interop_docx_layout_and_unsupported_style_boundaries ... ok
+test ooxml::visibility::tests::nextword_ok_merged_paragraph_reset ... ok
+test ooxml::visibility::tests::nextword_reject_declaration_without_part_or_relationship ... ok
+test ooxml::visibility::tests::nextword_ok_no_styles ... ok
+test ooxml::visibility::tests::nextword_reject_orphan_case_variant ... ok
+test ooxml::visibility::tests::jointword_reject_invalid_cell_after_valid_prefix ... ok
+test ooxml::visibility::tests::ready_emphasis_toggle_hierarchy_and_hidden_text ... ok
+test ooxml::visibility::tests::nextword_reject_missing_style_and_invalid_dependencies ... ok
+test ooxml::visibility::tests::ready_outline_explicit_inherited_reset_and_invalid ... ok
+test ooxml::visibility::tests::ready_style_missing_paragraph_and_defaults ... ok
+test ooxml::visibility::tests::ready_style_caps_off_preserves_independent_vanish ... ok
+test ooxml::visibility::tests::ready_style_table_reference_and_visibility ... ok
+test ooxml::visibility::tests::ready_style_unused_caps_and_active_rejection ... ok
+test ooxml::visibility::tests::w02_ok_cached_and_visible_only ... ok
+test ooxml::visibility::tests::w02_ok_toggle_levels ... ok
+test ooxml::visibility::tests::ready_style_table_and_visible_breaks ... ok
+test ooxml::visibility::tests::wordflow_ok_final_rows_without_grid ... ok
+test ooxml::visibility::tests::wordflow_ok_named_style_and_revisions ... ok
+test ooxml::word::tests::ct_160_horizontal_span_keeps_third_column ... ok
+test ooxml::visibility::tests::w02_reject_cycles_and_invalid_fields ... ok
+test ooxml::word::tests::story_ok_inline_image_table_footer_and_visibility ... ok
+test ooxml::visibility::tests::wordflow_reject_invalid_metadata_and_ambiguous_revisions ... ok
+test ooxml::word::tests::story_ok_visible_utf8_marks_after_numbering_and_in_tables ... ok
+test ooxml::word::tests::w01_ok_controls_and_merged_grid ... ok
+test ooxml::word::tests::w01_reject_duplicate_wrong_context_or_invalid_merge ... ok
+test ooxml::word::tests::story_reject_inconsistent_mce_capabilities ... ok
+test ooxml::word::tests::story_reject_unsafe_picture_references_and_overflow ... ok
+test ooxml::visibility::tests::jointword_reject_visible_bytes_over_story_limit ... ok
+test result: ok. 96 passed; 0 failed; 0 ignored; 0 measured; 115 filtered out; finished in 1.90s
++ cargo check --locked --target wasm32-unknown-unknown --features ooxml-prototype
++ npm run build
++ python3 tools/ooxml/release.py
+Internal preview de294cfb6582a5f7f9ecb98900d85540b9bab3a9842c2ff14aca6b2addd90b59
+Word paused c17ed9b17b7d9aacc913687512137c3563e7ab094fd256427875e50f55c153b5
++ python3 tests/ooxml/preview.py
+PASS widths=2 cases=74 png=8
++ python3 tests/ooxml/word_gate.py
+PASS Word 22 baseline / 57 extended / 486 visibility / 2 limits / 240 measurements (W5 fixtures)
++ python3 tools/regressions.py
++ npm test
++ node tests/phase52-cancel.mjs dist
++ python3 tests/ooxml/candidate.py
+PASS meaning 24 meaning.json
+isolation passed 27
+PASS W4 synthetic interaction: 390, 1100, 1100 at 200% browser zoom
+PASS local delivery de294cfb6582a5f7f9ecb98900d85540b9bab3a9842c2ff14aca6b2addd90b59
+PASS candidate ten-5ca5deacadb1587dede0 including pause and restore
++ python3 tools/second_browser.py target/verify/tmp7ll4b5_t/projection
++ python3 -u target/verify/tmp7ll4b5_t/tests/pptx_browser.py

@@ -1,0 +1,98 @@
+{
+  "wasm": "977aec288b5310d05795a3adeb071f1f55441c3426cb1a6ca0613ebfe2427702",
+  "xlsxwriter": "3.2.5",
+  "pptx": "1.0.2",
+  "observations": {
+    "xls-plain": {
+      "status": "accepted",
+      "value": true,
+      "series": []
+    },
+    "xls-direct": {
+      "status": "unsupported",
+      "value": false,
+      "series": []
+    },
+    "xls-row": {
+      "status": "accepted",
+      "value": true,
+      "series": []
+    },
+    "xls-column": {
+      "status": "accepted",
+      "value": true,
+      "series": []
+    },
+    "xls-conditional": {
+      "status": "accepted",
+      "value": true,
+      "series": []
+    },
+    "ppt-lib-inside": {
+      "status": "accepted",
+      "value": true,
+      "series": []
+    },
+    "ppt-trans-inside": {
+      "status": "accepted",
+      "value": true,
+      "series": [
+        [
+          [
+            12
+          ],
+          [
+            -2.5
+          ]
+        ]
+      ]
+    },
+    "ppt-strict-inside": {
+      "status": "accepted",
+      "value": true,
+      "series": [
+        [
+          [
+            12
+          ],
+          [
+            -2.5
+          ]
+        ]
+      ]
+    },
+    "ppt-lib-outside": {
+      "status": "accepted",
+      "value": true,
+      "series": []
+    },
+    "ppt-trans-outside": {
+      "status": "accepted",
+      "value": true,
+      "series": [
+        [
+          [
+            12
+          ],
+          [
+            -2.5
+          ]
+        ]
+      ]
+    },
+    "ppt-strict-outside": {
+      "status": "accepted",
+      "value": true,
+      "series": [
+        [
+          [
+            12
+          ],
+          [
+            -2.5
+          ]
+        ]
+      ]
+    }
+  }
+}

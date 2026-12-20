@@ -1,0 +1,92 @@
+- id: gate-candidate
+  priority: 0
+  goal: 共通版W1〜W5、W7、W8の公開前条件を合成資料で改善し再審。W6実資料保留
+  acceptance: 同一版の試験、担当外の個別レビュー、未確認条件を明示。公開配信を変更しない。
+  files:
+  - docs/OOXML-GATES.md
+  - src/ooxml/excel.rs
+  - src/ooxml/mce.rs
+  - src/ooxml/numbering.rs
+  - src/ooxml/preview.rs
+  - src/ooxml/scene.rs
+  - src/ooxml/styles.rs
+  - src/ooxml/values.rs
+  - src/ooxml/visibility.rs
+  - src/ooxml/word.rs
+  - tests/ooxml/blockers.py
+  - tests/ooxml/candidate.py
+  - tests/ooxml/delivery.py
+  - tests/ooxml/interaction.py
+  - tests/ooxml/isolation.py
+  - tests/ooxml/meaning.py
+  - tests/ooxml/preview.py
+  - tests/ooxml/readiness.py
+  - tests/ooxml/word_gate.py
+  - tools/ooxml/release.py
+  - tools/verify.py
+  - web/ooxml/app.js
+  - web/ooxml/index.html
+  - web/ooxml/view.css
+  - web/ooxml/worker.js
+  checks:
+  - spec
+  - work
+  - design
+  - rust
+  - build
+  - word
+  - excel
+  - pptx_browser
+  - preview
+  - node
+  - regressions
+  subtasks:
+  - id: meaning
+    dev: word_coverage
+    reviewer: chart_coverage
+    files:
+    - tests/ooxml/meaning.py
+  - id: isolation
+    dev: drawing_coverage
+    reviewer: word_coverage
+    files:
+    - tests/ooxml/isolation.py
+  - id: headers
+    dev: word_fix
+    reviewer: pptx_coverage
+    files:
+    - src/ooxml/word.rs
+    - src/ooxml/preview.rs
+    - src/ooxml/visibility.rs
+  - id: interaction
+    dev: pptx_coverage
+    reviewer: word_fix
+    files:
+    - tests/ooxml/interaction.py
+  - id: delivery
+    dev: cloudflare_research
+    reviewer: drawing_coverage
+    files:
+    - tests/ooxml/delivery.py
+  - id: candidate
+    dev: root
+    reviewer: cloudflare_research
+    files:
+    - web/ooxml/app.js
+    - web/ooxml/index.html
+    - web/ooxml/worker.js
+    - web/ooxml/view.css
+    - tools/ooxml/release.py
+    - tests/ooxml/blockers.py
+    - tests/ooxml/preview.py
+    - tests/ooxml/word_gate.py
+    - tests/ooxml/candidate.py
+    - docs/OOXML-GATES.md
+    - tools/verify.py
+    - tests/ooxml/readiness.py
+    - src/ooxml/numbering.rs
+    - src/ooxml/values.rs
+    - src/ooxml/scene.rs
+    - src/ooxml/excel.rs
+    - src/ooxml/styles.rs
+    - src/ooxml/mce.rs

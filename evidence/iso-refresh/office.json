@@ -1,0 +1,708 @@
+{
+  "browser": "156.0.8078.79",
+  "wasm": "d8c8b7d8933bfabf71538735e1b9bfa478b82bee38fa00a99fd40e8ae2f41d5e",
+  "assets": {
+    "index.html": "caec62037cdbed47b9b52002d55797421dee3d6189e28def16099443c2f74e08",
+    "worker.js": "0c1d974fc1d9ff036bee31696328781e0df8f8d4fcad3905f8b28b58b6da958a",
+    "engine.wasm": "d8c8b7d8933bfabf71538735e1b9bfa478b82bee38fa00a99fd40e8ae2f41d5e",
+    "view.css": "e68f405513fd3cfc3fd0adcfa4a7aff284592ef39ef30598da88f2038d8b9114",
+    "_headers": "73eb20ebf74b77acdfc0f2236c34420ae70e4beca4a57c20d870419d7ebb7f96",
+    "app.js": "0ddea5a188c66adfef0ee7db6d13fe8f051727ed36680e3522890ac9e97e9bb2"
+  },
+  "runs": [
+    {
+      "width": 390,
+      "results": [
+        {
+          "key": "sample-docx-1",
+          "state": "ready",
+          "sha256": "204e4d2578395a86829176409975f27fbcb727ccbdbaac01ff53fb888e0c631c",
+          "canvases": 5,
+          "svgText": 0,
+          "color": "rgb(21, 52, 75)",
+          "band": "rgb(211, 223, 238)"
+        },
+        {
+          "key": "variant-docx-1",
+          "state": "ready",
+          "sha256": "9d2afe60fb453f3db5ec1abeee29683af01d1e305b6076b26de76df538e94a2c",
+          "canvases": 5,
+          "svgText": 0,
+          "color": "rgb(19, 105, 92)",
+          "band": "rgb(211, 223, 238)"
+        },
+        {
+          "key": "sample-xlsx-1",
+          "state": "ready",
+          "sha256": "595038d12ca5f8a50e5019910eedb9a199c33d91c5c8b24b084140a2028b9252",
+          "canvases": 0,
+          "svgText": 0,
+          "fill": "rgb(21, 52, 75)",
+          "align": "right"
+        },
+        {
+          "key": "sample-xlsx-2",
+          "state": "ready",
+          "sha256": "595038d12ca5f8a50e5019910eedb9a199c33d91c5c8b24b084140a2028b9252",
+          "canvases": 0,
+          "svgText": 0,
+          "fill": "rgb(21, 52, 75)",
+          "align": "right"
+        },
+        {
+          "key": "variant-xlsx-1",
+          "state": "ready",
+          "sha256": "affa8e790f5e9350f987f01d438023b4b179623bd3ccf1c120a5345d291396f6",
+          "canvases": 0,
+          "svgText": 0,
+          "fill": "rgb(21, 52, 75)",
+          "align": "right"
+        },
+        {
+          "key": "variant-xlsx-2",
+          "state": "ready",
+          "sha256": "affa8e790f5e9350f987f01d438023b4b179623bd3ccf1c120a5345d291396f6",
+          "canvases": 0,
+          "svgText": 0,
+          "fill": "rgb(21, 52, 75)",
+          "align": "right"
+        },
+        {
+          "key": "sample-pptx-1",
+          "state": "ready",
+          "sha256": "33455845953440256c84d3224cd5a9e61d5875a39834bd0a08bddfbdf7969f5b",
+          "canvases": 0,
+          "svgText": 15,
+          "weight": "400"
+        },
+        {
+          "key": "sample-pptx-2",
+          "state": "ready",
+          "sha256": "33455845953440256c84d3224cd5a9e61d5875a39834bd0a08bddfbdf7969f5b",
+          "canvases": 0,
+          "svgText": 30,
+          "bars": [
+            [
+              70.72337341308594,
+              17.375,
+              60.07470703125,
+              1013.0836181640625
+            ],
+            [
+              88.09837341308594,
+              17.37499237060547,
+              58.07220458984375,
+              1013.0836181640625
+            ],
+            [
+              131.53585815429688,
+              17.374984741210938,
+              66.0821533203125,
+              1013.0836181640625
+            ],
+            [
+              148.9108428955078,
+              17.375,
+              68.58526611328125,
+              1013.0836181640625
+            ],
+            [
+              192.3483428955078,
+              17.374984741210938,
+              74.0921630859375,
+              1013.0836181640625
+            ],
+            [
+              209.72332763671875,
+              17.375,
+              79.5989990234375,
+              1013.0836181640625
+            ]
+          ]
+        },
+        {
+          "key": "sample-pptx-3",
+          "state": "ready",
+          "sha256": "33455845953440256c84d3224cd5a9e61d5875a39834bd0a08bddfbdf7969f5b",
+          "canvases": 1,
+          "svgText": 13
+        },
+        {
+          "key": "variant-pptx-1",
+          "state": "ready",
+          "sha256": "fc79017837f38b3d47bbc8df699452957d3f81a388a6f2fd702487bf07d23b28",
+          "canvases": 0,
+          "svgText": 15,
+          "weight": "700"
+        },
+        {
+          "key": "variant-pptx-2",
+          "state": "ready",
+          "sha256": "fc79017837f38b3d47bbc8df699452957d3f81a388a6f2fd702487bf07d23b28",
+          "canvases": 0,
+          "svgText": 30,
+          "bars": [
+            [
+              70.72337341308594,
+              17.375,
+              60.07470703125,
+              1013.0836181640625
+            ],
+            [
+              88.09837341308594,
+              17.37499237060547,
+              58.07220458984375,
+              1013.0836181640625
+            ],
+            [
+              131.53585815429688,
+              17.374984741210938,
+              66.0821533203125,
+              1013.0836181640625
+            ],
+            [
+              148.9108428955078,
+              17.375,
+              68.58526611328125,
+              1013.0836181640625
+            ],
+            [
+              192.3483428955078,
+              17.374984741210938,
+              74.0921630859375,
+              1013.0836181640625
+            ],
+            [
+              209.72332763671875,
+              17.375,
+              79.5989990234375,
+              1013.0836181640625
+            ]
+          ]
+        },
+        {
+          "key": "variant-pptx-3",
+          "state": "ready",
+          "sha256": "fc79017837f38b3d47bbc8df699452957d3f81a388a6f2fd702487bf07d23b28",
+          "canvases": 1,
+          "svgText": 13
+        },
+        {
+          "key": "rtl-False",
+          "state": "ready",
+          "sha256": "bec743df720d54d489b84fc422715cca0c938ea2f45f4c57a9c2d30f567dfffc",
+          "sides": [
+            "rgb(255, 0, 0)",
+            "rgb(0, 0, 255)"
+          ]
+        },
+        {
+          "key": "body-False-alone",
+          "state": "ready",
+          "sha256": "bd2cb3cbb3b605c020e6820fe64fb1757ba90fb63b5400c42fbbcd90ca149bb1",
+          "media": 1
+        },
+        {
+          "key": "body-False-same-id",
+          "state": "ready",
+          "sha256": "dff80085a970ebe744102cb79f482632cab7658098dcb4aaf443b33259969561",
+          "media": 3
+        },
+        {
+          "key": "body-False-hidden",
+          "state": "ready",
+          "sha256": "5871216e11ed0b8fa572649078946ca734418ac3b5bf35c2061b01ce32cb5230",
+          "media": 2
+        },
+        {
+          "key": "chart-False-visible",
+          "state": "ready",
+          "sha256": "9be71c3b51a665ac07692152a0f769de9dbc6c671c481d9d11db25b7031b7fef",
+          "channels": [
+            [
+              true,
+              true,
+              true,
+              true
+            ],
+            [
+              true,
+              true,
+              true,
+              true
+            ]
+          ]
+        },
+        {
+          "key": "chart-False-no-key",
+          "state": "ready",
+          "sha256": "a6c663947198aded8dedca60c3234ed8232f3f31967f4226d3071d8550dbbbfe",
+          "channels": [
+            [
+              false,
+              false,
+              false,
+              false
+            ],
+            [
+              false,
+              false,
+              false,
+              false
+            ]
+          ]
+        },
+        {
+          "key": "chart-False-no-ticks",
+          "state": "ready",
+          "sha256": "6c66b9fab7681c0b72efdfe4781fd6e8a2ca923a9981e2a4c933c08147954b3d",
+          "channels": [
+            [
+              false,
+              false,
+              false,
+              false
+            ],
+            [
+              false,
+              false,
+              false,
+              false
+            ]
+          ]
+        },
+        {
+          "key": "rtl-True",
+          "state": "ready",
+          "sha256": "abfaa160a5b8fbf173969db0d3db5ee7af4fcd22f78cbec0b74d518149f9bbda",
+          "sides": [
+            "rgb(0, 0, 255)",
+            "rgb(255, 0, 0)"
+          ]
+        },
+        {
+          "key": "body-True-alone",
+          "state": "ready",
+          "sha256": "8a26981adca749b7469b103d4b1e1a9193d46e3603ab5182c2aeca4c84223518",
+          "media": 1
+        },
+        {
+          "key": "body-True-same-id",
+          "state": "ready",
+          "sha256": "d4e759ec75c494008b59091c3d3f2e385a927e7108e8cf37970f0ff7c5b7f754",
+          "media": 3
+        },
+        {
+          "key": "body-True-hidden",
+          "state": "ready",
+          "sha256": "f8cd740c19cca414f9b82dc68cd70235ff90baf978de74f73bac244d257e82a5",
+          "media": 2
+        },
+        {
+          "key": "chart-True-visible",
+          "state": "ready",
+          "sha256": "483fcb09b1ffe4f22af644a589a976fbfecfbd065a1572f74afd0f46abdbe00b",
+          "channels": [
+            [
+              true,
+              true,
+              true,
+              true
+            ],
+            [
+              true,
+              true,
+              true,
+              true
+            ]
+          ]
+        },
+        {
+          "key": "chart-True-no-key",
+          "state": "ready",
+          "sha256": "ab0411fd09c84fe21bce92d16227adae1dfee00a46f8daf631add2393a8abc73",
+          "channels": [
+            [
+              false,
+              false,
+              false,
+              false
+            ],
+            [
+              false,
+              false,
+              false,
+              false
+            ]
+          ]
+        },
+        {
+          "key": "chart-True-no-ticks",
+          "state": "ready",
+          "sha256": "db071064969fc7604008d7c4e295d3671edacb9fb8d6c0261ffee5dfd3676f2b",
+          "channels": [
+            [
+              false,
+              false,
+              false,
+              false
+            ],
+            [
+              false,
+              false,
+              false,
+              false
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "width": 1100,
+      "results": [
+        {
+          "key": "sample-docx-1",
+          "state": "ready",
+          "sha256": "204e4d2578395a86829176409975f27fbcb727ccbdbaac01ff53fb888e0c631c",
+          "canvases": 5,
+          "svgText": 0,
+          "color": "rgb(21, 52, 75)",
+          "band": "rgb(211, 223, 238)"
+        },
+        {
+          "key": "variant-docx-1",
+          "state": "ready",
+          "sha256": "9d2afe60fb453f3db5ec1abeee29683af01d1e305b6076b26de76df538e94a2c",
+          "canvases": 5,
+          "svgText": 0,
+          "color": "rgb(19, 105, 92)",
+          "band": "rgb(211, 223, 238)"
+        },
+        {
+          "key": "sample-xlsx-1",
+          "state": "ready",
+          "sha256": "595038d12ca5f8a50e5019910eedb9a199c33d91c5c8b24b084140a2028b9252",
+          "canvases": 0,
+          "svgText": 0,
+          "fill": "rgb(21, 52, 75)",
+          "align": "right"
+        },
+        {
+          "key": "sample-xlsx-2",
+          "state": "ready",
+          "sha256": "595038d12ca5f8a50e5019910eedb9a199c33d91c5c8b24b084140a2028b9252",
+          "canvases": 0,
+          "svgText": 0,
+          "fill": "rgb(21, 52, 75)",
+          "align": "right"
+        },
+        {
+          "key": "variant-xlsx-1",
+          "state": "ready",
+          "sha256": "affa8e790f5e9350f987f01d438023b4b179623bd3ccf1c120a5345d291396f6",
+          "canvases": 0,
+          "svgText": 0,
+          "fill": "rgb(21, 52, 75)",
+          "align": "right"
+        },
+        {
+          "key": "variant-xlsx-2",
+          "state": "ready",
+          "sha256": "affa8e790f5e9350f987f01d438023b4b179623bd3ccf1c120a5345d291396f6",
+          "canvases": 0,
+          "svgText": 0,
+          "fill": "rgb(21, 52, 75)",
+          "align": "right"
+        },
+        {
+          "key": "sample-pptx-1",
+          "state": "ready",
+          "sha256": "33455845953440256c84d3224cd5a9e61d5875a39834bd0a08bddfbdf7969f5b",
+          "canvases": 0,
+          "svgText": 15,
+          "weight": "400"
+        },
+        {
+          "key": "sample-pptx-2",
+          "state": "ready",
+          "sha256": "33455845953440256c84d3224cd5a9e61d5875a39834bd0a08bddfbdf7969f5b",
+          "canvases": 0,
+          "svgText": 30,
+          "bars": [
+            [
+              192.3462677001953,
+              50.00636291503906,
+              172.89886474609375,
+              1023.6041259765625
+            ],
+            [
+              242.35263061523438,
+              50.006378173828125,
+              167.13555908203125,
+              1023.6041259765625
+            ],
+            [
+              367.3685302734375,
+              50.00634765625,
+              190.18878173828125,
+              1023.6041259765625
+            ],
+            [
+              417.3748779296875,
+              50.00640869140625,
+              197.39288330078125,
+              1023.6041259765625
+            ],
+            [
+              542.390869140625,
+              50.00628662109375,
+              213.241943359375,
+              1023.6041259765625
+            ],
+            [
+              592.3971557617188,
+              50.00640869140625,
+              229.09100341796875,
+              1023.6041259765625
+            ]
+          ]
+        },
+        {
+          "key": "sample-pptx-3",
+          "state": "ready",
+          "sha256": "33455845953440256c84d3224cd5a9e61d5875a39834bd0a08bddfbdf7969f5b",
+          "canvases": 1,
+          "svgText": 13
+        },
+        {
+          "key": "variant-pptx-1",
+          "state": "ready",
+          "sha256": "fc79017837f38b3d47bbc8df699452957d3f81a388a6f2fd702487bf07d23b28",
+          "canvases": 0,
+          "svgText": 15,
+          "weight": "700"
+        },
+        {
+          "key": "variant-pptx-2",
+          "state": "ready",
+          "sha256": "fc79017837f38b3d47bbc8df699452957d3f81a388a6f2fd702487bf07d23b28",
+          "canvases": 0,
+          "svgText": 30,
+          "bars": [
+            [
+              192.3462677001953,
+              50.00636291503906,
+              172.89886474609375,
+              1023.6041259765625
+            ],
+            [
+              242.35263061523438,
+              50.006378173828125,
+              167.13555908203125,
+              1023.6041259765625
+            ],
+            [
+              367.3685302734375,
+              50.00634765625,
+              190.18878173828125,
+              1023.6041259765625
+            ],
+            [
+              417.3748779296875,
+              50.00640869140625,
+              197.39288330078125,
+              1023.6041259765625
+            ],
+            [
+              542.390869140625,
+              50.00628662109375,
+              213.241943359375,
+              1023.6041259765625
+            ],
+            [
+              592.3971557617188,
+              50.00640869140625,
+              229.09100341796875,
+              1023.6041259765625
+            ]
+          ]
+        },
+        {
+          "key": "variant-pptx-3",
+          "state": "ready",
+          "sha256": "fc79017837f38b3d47bbc8df699452957d3f81a388a6f2fd702487bf07d23b28",
+          "canvases": 1,
+          "svgText": 13
+        },
+        {
+          "key": "rtl-False",
+          "state": "ready",
+          "sha256": "358c420da97715799dfb66277b94d93d93838f5447146299f17062f376ec7e03",
+          "sides": [
+            "rgb(255, 0, 0)",
+            "rgb(0, 0, 255)"
+          ]
+        },
+        {
+          "key": "body-False-alone",
+          "state": "ready",
+          "sha256": "45fb2e4c02f5855deaf0bd7537454af970727739ba29670b4daa40140c433237",
+          "media": 1
+        },
+        {
+          "key": "body-False-same-id",
+          "state": "ready",
+          "sha256": "aa55eb44579759bedb221ea18994a765ad4a06b8184777d20c260a17dc457b8d",
+          "media": 3
+        },
+        {
+          "key": "body-False-hidden",
+          "state": "ready",
+          "sha256": "3fa5929747a35b4c606bba5eb5908055cf7c84936c201608a9d5185dbc10cbd4",
+          "media": 2
+        },
+        {
+          "key": "chart-False-visible",
+          "state": "ready",
+          "sha256": "08a12578a775df06d2e92da03ee09334cb554aa59d70925202b30f129d98ee4f",
+          "channels": [
+            [
+              true,
+              true,
+              true,
+              true
+            ],
+            [
+              true,
+              true,
+              true,
+              true
+            ]
+          ]
+        },
+        {
+          "key": "chart-False-no-key",
+          "state": "ready",
+          "sha256": "3e6afffa3626426f6c57b4eee7bf661bba47d513fce667bc910fb4cc46da5a43",
+          "channels": [
+            [
+              false,
+              false,
+              false,
+              false
+            ],
+            [
+              false,
+              false,
+              false,
+              false
+            ]
+          ]
+        },
+        {
+          "key": "chart-False-no-ticks",
+          "state": "ready",
+          "sha256": "0590c881966c725b42fbede76613d14d6dcc66f7db4960c69cce255cc6735a10",
+          "channels": [
+            [
+              false,
+              false,
+              false,
+              false
+            ],
+            [
+              false,
+              false,
+              false,
+              false
+            ]
+          ]
+        },
+        {
+          "key": "rtl-True",
+          "state": "ready",
+          "sha256": "a7d15ec531c6d831b42b345489eef32e157b10a398a5665cafca75e7ca811f59",
+          "sides": [
+            "rgb(0, 0, 255)",
+            "rgb(255, 0, 0)"
+          ]
+        },
+        {
+          "key": "body-True-alone",
+          "state": "ready",
+          "sha256": "9358821e555992da188706faef68c206e1861bb7f356c3083fe17c6badca3bdf",
+          "media": 1
+        },
+        {
+          "key": "body-True-same-id",
+          "state": "ready",
+          "sha256": "58df615f05c3d5cc25b2cf0c4558766adff2b867d3ac29cd991f835d0d8cdc59",
+          "media": 3
+        },
+        {
+          "key": "body-True-hidden",
+          "state": "ready",
+          "sha256": "b534c95811ead9ecce398530970e3f3606cf85c8b948b8ce299ce2b45cd1410e",
+          "media": 2
+        },
+        {
+          "key": "chart-True-visible",
+          "state": "ready",
+          "sha256": "eeb09b0d4830d0e072fd5812e11adf25469b598434e8ad563344bc993cd5a3d5",
+          "channels": [
+            [
+              true,
+              true,
+              true,
+              true
+            ],
+            [
+              true,
+              true,
+              true,
+              true
+            ]
+          ]
+        },
+        {
+          "key": "chart-True-no-key",
+          "state": "ready",
+          "sha256": "8848edeb454b90954042f8a5dcabdf0639ad38f82fa120b2d8cbfd7e761d15ab",
+          "channels": [
+            [
+              false,
+              false,
+              false,
+              false
+            ],
+            [
+              false,
+              false,
+              false,
+              false
+            ]
+          ]
+        },
+        {
+          "key": "chart-True-no-ticks",
+          "state": "ready",
+          "sha256": "d7aa5d31941ea8d0f522b71453b877dcab783fa32401b1e7ad185be0da50e7e1",
+          "channels": [
+            [
+              false,
+              false,
+              false,
+              false
+            ],
+            [
+              false,
+              false,
+              false,
+              false
+            ]
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,532 @@
+{
+  "Strict/sparse": {
+    "partsHash": "d0e0f2a0b70d7e1a91de98899163966668ef371fcdd47b130121c72a56db27fe",
+    "smlXsdErrors": [],
+    "load": "strict",
+    "stop": null,
+    "visible": [
+      "Main/D7=0",
+      "Main/A8=9",
+      "Other/A1=731"
+    ]
+  },
+  "Strict/explicit-zero": {
+    "partsHash": "057b2cb087585978c81a9b9eaf07ff5e8110f268816d49de52d60be124314a87",
+    "smlXsdErrors": [],
+    "load": "strict",
+    "stop": null,
+    "visible": [
+      "Main/D7=0",
+      "Main/A8=9",
+      "Other/A1=731"
+    ]
+  },
+  "Strict/no-zero": {
+    "partsHash": "c87c1345520ec55d2a5662808cba560f537e07eaf1870f0e14797ccdbe993e4c",
+    "smlXsdErrors": [],
+    "load": "strict",
+    "stop": null,
+    "visible": [
+      "Main/A8=9",
+      "Other/A1=731"
+    ]
+  },
+  "Strict/explicit-cell": {
+    "partsHash": "56ec83e68fb03c885568af59d4aaa26059f788705af6968f832804d70981a778",
+    "smlXsdErrors": [],
+    "load": "strict",
+    "stop": null,
+    "visible": [
+      "Main/D7=0",
+      "Main/A8=9",
+      "Other/A1=731"
+    ]
+  },
+  "Strict/explicit-row": {
+    "partsHash": "e53d0a2a0a7490e817106353b96642f039adf9176aaf168780b42ff7a506dab6",
+    "smlXsdErrors": [],
+    "load": "strict",
+    "stop": null,
+    "visible": [
+      "Main/D7=0",
+      "Main/A8=9",
+      "Other/A1=731"
+    ]
+  },
+  "Strict/height-inferred": {
+    "partsHash": "3e21fb7b5956451db06ab6e36e9e183a95b41d68d2e94da7dfdbcbb864bb2acb",
+    "smlXsdErrors": [],
+    "load": "strict",
+    "stop": null,
+    "visible": [
+      "Main/D7=0",
+      "Main/A8=9",
+      "Other/A1=731"
+    ]
+  },
+  "Strict/height-explicit": {
+    "partsHash": "16c547e2054039c49c5d3f9ce14550e47ff16d758aa7c53b2f646792883b2727",
+    "smlXsdErrors": [],
+    "load": "strict",
+    "stop": null,
+    "visible": [
+      "Main/D7=0",
+      "Main/A8=9",
+      "Other/A1=731"
+    ]
+  },
+  "Strict/hidden-row-nine": {
+    "partsHash": "26f2afecbf360b869c901af17796eb63860112cb9840d48103514be9e53e0224",
+    "smlXsdErrors": [],
+    "load": "strict",
+    "stop": null,
+    "visible": [
+      "Main/D7=0",
+      "Other/A1=731"
+    ]
+  },
+  "Strict/hidden-col-nine": {
+    "partsHash": "60ee3fb9d719aa6eaf88d5c6e320f8f0e0b8166bdea873c3728181eaf1cd7f35",
+    "smlXsdErrors": [],
+    "load": "strict",
+    "stop": null,
+    "visible": [
+      "Main/D7=0",
+      "Other/A1=731"
+    ]
+  },
+  "Strict/hidden-row": {
+    "partsHash": "0f22e524f16e6725646d3335429d0ebb8900579d13a2494f5cd8953ca7f00156",
+    "smlXsdErrors": [],
+    "load": "strict",
+    "stop": null,
+    "visible": [
+      "Main/A8=9",
+      "Other/A1=731"
+    ]
+  },
+  "Strict/hidden-col": {
+    "partsHash": "249c18f6919fa67de97f36835d4f9b466ddc5e67e9ff87db099e3927d2825252",
+    "smlXsdErrors": [],
+    "load": "strict",
+    "stop": null,
+    "visible": [
+      "Main/A8=9",
+      "Other/A1=731"
+    ]
+  },
+  "Strict/visible": {
+    "partsHash": "76d1309c918d5aa7ba5495afae2e32627708aba5ee0e257571addc76d2050b21",
+    "smlXsdErrors": [],
+    "load": "strict",
+    "stop": null,
+    "visible": [
+      "Main/D7=0",
+      "Main/A8=9",
+      "Other/A1=731"
+    ]
+  },
+  "Strict/unknown-state": {
+    "partsHash": "ad43443278c54c34b8c18f3c69627dc6e9e8680756ee816b8accc425a0b8b8e4",
+    "smlXsdErrors": [
+      "xl/workbook.xml"
+    ],
+    "load": "stop",
+    "stop": "XSD",
+    "visible": []
+  },
+  "Strict/bad-zero": {
+    "partsHash": "9538ba81a6381eedb5dd4a5bbec529178129577310aa3b386231340f1c50f285",
+    "smlXsdErrors": [
+      "xl/worksheets/z.xml"
+    ],
+    "load": "stop",
+    "stop": "XSD",
+    "visible": []
+  },
+  "Strict/two-v": {
+    "partsHash": "e08d2e99cf3d7c9675d9adb927e1bdca6a4543cc1c6396d4e909069606d58377",
+    "smlXsdErrors": [
+      "xl/worksheets/z.xml"
+    ],
+    "load": "stop",
+    "stop": "XSD",
+    "visible": []
+  },
+  "Strict/bad-view": {
+    "partsHash": "144f3e209b3c2dea104958f4ddba267ce2c48c34f84ec5e4b2883af333861736",
+    "smlXsdErrors": [],
+    "load": "stop",
+    "stop": "reference",
+    "visible": []
+  },
+  "Strict/bad-name": {
+    "partsHash": "ebafbcab1df1b7fffa35f486b9e625af134f9a7a1c1f59b370f7207b6004323d",
+    "smlXsdErrors": [],
+    "load": "stop",
+    "stop": "reference",
+    "visible": []
+  },
+  "Strict/bad-sheet-id": {
+    "partsHash": "644f3b6a72df341aadb0cbeddce29274d2bd45c3ba2062ef99bc12d37e75cb06",
+    "smlXsdErrors": [],
+    "load": "stop",
+    "stop": "reference",
+    "visible": []
+  },
+  "Strict/dangling-id": {
+    "partsHash": "a5dee19321692c673e791aa2af7dcdcf0fe938208e50e3bd2beb18c9c75fffff",
+    "smlXsdErrors": [],
+    "load": "stop",
+    "stop": "reference",
+    "visible": []
+  },
+  "Strict/wrong-owner": {
+    "partsHash": "56c33d56670474d28069922d2cb624c8948e74762fc671122625125c0c9c10a0",
+    "smlXsdErrors": [],
+    "load": "stop",
+    "stop": "reference",
+    "visible": []
+  },
+  "Strict/mismatch": {
+    "partsHash": "846a0594700c3cfb466e7e957fbce53cce7fbd45afd5f9e97ee4f2392be0a5a4",
+    "smlXsdErrors": [],
+    "load": "stop",
+    "stop": "reference",
+    "visible": []
+  },
+  "Strict/duplicate-cell": {
+    "partsHash": "90753aeb7c4f56c087840e7524cf5b52299839280ab9d27cf78acc928c56f7e8",
+    "smlXsdErrors": [],
+    "load": "stop",
+    "stop": "reference",
+    "visible": []
+  },
+  "Strict/duplicate-row": {
+    "partsHash": "9f7ac0984758a04f3a4b6236926027be54926a74731acf2e4410cff23ad25669",
+    "smlXsdErrors": [],
+    "load": "stop",
+    "stop": "reference",
+    "visible": []
+  },
+  "Strict/bad-cell": {
+    "partsHash": "4cb7e773e4e5a6cd9f336f423d04161e8f2e98f1ccbdf06d5e180c1463aead72",
+    "smlXsdErrors": [],
+    "load": "stop",
+    "stop": "reference",
+    "visible": []
+  },
+  "Strict/offscreen-duplicate": {
+    "partsHash": "6f78d805985d13cee160d64eb1a30644723c4f95a4bcf8d3c6b58fb94657df2a",
+    "smlXsdErrors": [],
+    "load": "stop",
+    "stop": "reference",
+    "visible": []
+  },
+  "Strict/hidden": {
+    "partsHash": "31eb8c70ed2e8cf6d60b258aef7960605205617548fbee21aba929671eecb350",
+    "smlXsdErrors": [],
+    "load": "strict",
+    "stop": null,
+    "visible": [
+      "Main/D7=0",
+      "Main/A8=9"
+    ]
+  },
+  "Strict/hidden-invalid": {
+    "partsHash": "0a699b3fb997289dba940a7dbd3e78f6471027b5d1b8404f28d7a8d690a21d2d",
+    "smlXsdErrors": [],
+    "load": "stop",
+    "stop": "reference",
+    "visible": []
+  },
+  "Strict/veryHidden": {
+    "partsHash": "0ba21562e4d3239ea25b6523187141820fdc7af1153b0952d8c48d6c68677484",
+    "smlXsdErrors": [],
+    "load": "strict",
+    "stop": null,
+    "visible": [
+      "Main/D7=0",
+      "Main/A8=9"
+    ]
+  },
+  "Strict/veryHidden-invalid": {
+    "partsHash": "e69bf43eeb1208454e506222aaa51e0e621b064a71f77cc94934459aaab8e999",
+    "smlXsdErrors": [],
+    "load": "stop",
+    "stop": "reference",
+    "visible": []
+  },
+  "Strict/two-views": {
+    "partsHash": "089703f358238e91043b5844f8dd2b2eea1107a5c56f129a4cb778614880b3aa",
+    "smlXsdErrors": [],
+    "load": "stop",
+    "stop": "unsupported",
+    "visible": []
+  },
+  "Transitional/sparse": {
+    "partsHash": "311fb1e6b32f92b12339a77a17383d6c0e03d9bd6339842022d574ecdd4570b6",
+    "smlXsdErrors": [],
+    "load": "strict",
+    "stop": null,
+    "visible": [
+      "Main/D7=0",
+      "Main/A8=9",
+      "Other/A1=731"
+    ]
+  },
+  "Transitional/explicit-zero": {
+    "partsHash": "53b8aff61c23a742f0203b53aa34c34902afd77ce1efebacaf441b029dfcebb9",
+    "smlXsdErrors": [],
+    "load": "strict",
+    "stop": null,
+    "visible": [
+      "Main/D7=0",
+      "Main/A8=9",
+      "Other/A1=731"
+    ]
+  },
+  "Transitional/no-zero": {
+    "partsHash": "3e901d640ffe7081d1efe3c5b7742645d34f35b8410a64cdc6a425cd2899b5de",
+    "smlXsdErrors": [],
+    "load": "strict",
+    "stop": null,
+    "visible": [
+      "Main/A8=9",
+      "Other/A1=731"
+    ]
+  },
+  "Transitional/explicit-cell": {
+    "partsHash": "65eba922c5b5a3458bce680e8349a9f02758972a2a4f960481de73823568bac9",
+    "smlXsdErrors": [],
+    "load": "strict",
+    "stop": null,
+    "visible": [
+      "Main/D7=0",
+      "Main/A8=9",
+      "Other/A1=731"
+    ]
+  },
+  "Transitional/explicit-row": {
+    "partsHash": "3a78e7a82d7df1c1c09001c10d221cc593aed20bdbb8c98de76b6a8b462325d5",
+    "smlXsdErrors": [],
+    "load": "strict",
+    "stop": null,
+    "visible": [
+      "Main/D7=0",
+      "Main/A8=9",
+      "Other/A1=731"
+    ]
+  },
+  "Transitional/height-inferred": {
+    "partsHash": "91b2d97b59af9a8ab38a4e2975139f3e7155cca5bc96826e0feb7e2e4139b4cc",
+    "smlXsdErrors": [],
+    "load": "strict",
+    "stop": null,
+    "visible": [
+      "Main/D7=0",
+      "Main/A8=9",
+      "Other/A1=731"
+    ]
+  },
+  "Transitional/height-explicit": {
+    "partsHash": "14d5cbd5c6857b47447e7ec697ace5cfc48b9dcc4a5f2fde64a5f4bf6dfb6997",
+    "smlXsdErrors": [],
+    "load": "strict",
+    "stop": null,
+    "visible": [
+      "Main/D7=0",
+      "Main/A8=9",
+      "Other/A1=731"
+    ]
+  },
+  "Transitional/hidden-row-nine": {
+    "partsHash": "31ee862e6ccc304e1875c3653445dbb453f363dd22810bc940d0acc915fab7d0",
+    "smlXsdErrors": [],
+    "load": "strict",
+    "stop": null,
+    "visible": [
+      "Main/D7=0",
+      "Other/A1=731"
+    ]
+  },
+  "Transitional/hidden-col-nine": {
+    "partsHash": "515e46767e81c68717d4af31c2b9c69dca788a51bd658658bfbb12469e80009e",
+    "smlXsdErrors": [],
+    "load": "strict",
+    "stop": null,
+    "visible": [
+      "Main/D7=0",
+      "Other/A1=731"
+    ]
+  },
+  "Transitional/hidden-row": {
+    "partsHash": "c6ba11f68352113e7a7be9b493904b5f3104b3b1ce9285b57867418a3e599dd2",
+    "smlXsdErrors": [],
+    "load": "strict",
+    "stop": null,
+    "visible": [
+      "Main/A8=9",
+      "Other/A1=731"
+    ]
+  },
+  "Transitional/hidden-col": {
+    "partsHash": "bc7a3b596601a27f35e707b279a8fb0baca299bbbc2c60e92beab01284ca9d9d",
+    "smlXsdErrors": [],
+    "load": "strict",
+    "stop": null,
+    "visible": [
+      "Main/A8=9",
+      "Other/A1=731"
+    ]
+  },
+  "Transitional/visible": {
+    "partsHash": "8abeb9135c7fe9866fc4f05b92df05623dbbf0313abd179b714efc6ed74be780",
+    "smlXsdErrors": [],
+    "load": "strict",
+    "stop": null,
+    "visible": [
+      "Main/D7=0",
+      "Main/A8=9",
+      "Other/A1=731"
+    ]
+  },
+  "Transitional/unknown-state": {
+    "partsHash": "ac5840bb498f3685bf8a91e29d0e9d8394a30cab7f88f3d9c28509413b588729",
+    "smlXsdErrors": [
+      "xl/workbook.xml"
+    ],
+    "load": "stop",
+    "stop": "XSD",
+    "visible": []
+  },
+  "Transitional/bad-zero": {
+    "partsHash": "c93f5ee5146d5ca3498e45f4a2661a8bc5eea9a4c7dd63893e7d7c8f1406e951",
+    "smlXsdErrors": [
+      "xl/worksheets/z.xml"
+    ],
+    "load": "stop",
+    "stop": "XSD",
+    "visible": []
+  },
+  "Transitional/two-v": {
+    "partsHash": "40a88f581ac2f3a8fe0e665626c01d789675ba99102526e78ab68f97e5e0ebe8",
+    "smlXsdErrors": [
+      "xl/worksheets/z.xml"
+    ],
+    "load": "stop",
+    "stop": "XSD",
+    "visible": []
+  },
+  "Transitional/bad-view": {
+    "partsHash": "c4cbe692ec12bfaab02fe9eceb5b654e84346de7921d200a029953d7220cab75",
+    "smlXsdErrors": [],
+    "load": "stop",
+    "stop": "reference",
+    "visible": []
+  },
+  "Transitional/bad-name": {
+    "partsHash": "82604dbad46ba86edc80b7fb2192e10fa20933b1f77e7cbcd74d6f6610be6b9b",
+    "smlXsdErrors": [],
+    "load": "stop",
+    "stop": "reference",
+    "visible": []
+  },
+  "Transitional/bad-sheet-id": {
+    "partsHash": "720dd3f7f4c2e2a0a6e4eeb07c7ca704b253c8e7650139bb84b70a5c06f2c8be",
+    "smlXsdErrors": [],
+    "load": "stop",
+    "stop": "reference",
+    "visible": []
+  },
+  "Transitional/dangling-id": {
+    "partsHash": "b16f2b5749fa42ea20d1a0bf3589fbbf697c71df2b3a0e427bf92d6d6c4872d5",
+    "smlXsdErrors": [],
+    "load": "stop",
+    "stop": "reference",
+    "visible": []
+  },
+  "Transitional/wrong-owner": {
+    "partsHash": "a51ba6257d1aa6eabb6b048cb5c66f1897fdb370bef3db149911b3a32bb01168",
+    "smlXsdErrors": [],
+    "load": "stop",
+    "stop": "reference",
+    "visible": []
+  },
+  "Transitional/mismatch": {
+    "partsHash": "dc9c1a95cfb530372b071c9d06f6f8ca5bce49101070eebb712591135b76c73f",
+    "smlXsdErrors": [],
+    "load": "stop",
+    "stop": "reference",
+    "visible": []
+  },
+  "Transitional/duplicate-cell": {
+    "partsHash": "9a6007c1f9152fc9a352758e6d70a217655cb14123064e7451b870b0c131f988",
+    "smlXsdErrors": [],
+    "load": "stop",
+    "stop": "reference",
+    "visible": []
+  },
+  "Transitional/duplicate-row": {
+    "partsHash": "2ef6cf830a2effd75b6d0683e646dfc0f3a6b8ebce5d4d5eaaba6f51389be1ab",
+    "smlXsdErrors": [],
+    "load": "stop",
+    "stop": "reference",
+    "visible": []
+  },
+  "Transitional/bad-cell": {
+    "partsHash": "2abee721700cb116cf1acce53808d2eafbc00a324e4bb4bbffcd8c874e82f325",
+    "smlXsdErrors": [],
+    "load": "stop",
+    "stop": "reference",
+    "visible": []
+  },
+  "Transitional/offscreen-duplicate": {
+    "partsHash": "16cc80dff0ab1a856a831919563282528293e4b491dd968a504653c515360a52",
+    "smlXsdErrors": [],
+    "load": "stop",
+    "stop": "reference",
+    "visible": []
+  },
+  "Transitional/hidden": {
+    "partsHash": "fdd2e702ab0967908ffd098d10fd8265031ce2bd6840ea41b8aab2130a3829a7",
+    "smlXsdErrors": [],
+    "load": "strict",
+    "stop": null,
+    "visible": [
+      "Main/D7=0",
+      "Main/A8=9"
+    ]
+  },
+  "Transitional/hidden-invalid": {
+    "partsHash": "96c86f051cc60a47adc6d6e7dc90aa322d09bc5d714049ea1c45303faf3692ed",
+    "smlXsdErrors": [],
+    "load": "stop",
+    "stop": "reference",
+    "visible": []
+  },
+  "Transitional/veryHidden": {
+    "partsHash": "ec648bbd34ae0c36f07bf4282cddc289a034dfbbd19cf7c7db677760d5c0aa7a",
+    "smlXsdErrors": [],
+    "load": "strict",
+    "stop": null,
+    "visible": [
+      "Main/D7=0",
+      "Main/A8=9"
+    ]
+  },
+  "Transitional/veryHidden-invalid": {
+    "partsHash": "9acb379f63d79d0a3fb32b6c4160de2822d99672509a10e37854829d7cd5b9df",
+    "smlXsdErrors": [],
+    "load": "stop",
+    "stop": "reference",
+    "visible": []
+  },
+  "Transitional/two-views": {
+    "partsHash": "cdc909c18230d90eec4c2e1f6142ac2c04a78427c1352326feae25700565f725",
+    "smlXsdErrors": [],
+    "load": "stop",
+    "stop": "unsupported",
+    "visible": []
+  }
+}

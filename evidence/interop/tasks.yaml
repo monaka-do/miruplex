@@ -1,0 +1,10 @@
+- id: engine-interop
+  priority: 1
+  goal: 他実装の出力・既存Wordの合成入力に対する共通版の互換性を改善し再試験
+  acceptance: 単純DOCX・PPTX図形内文字の表示、非表示や未知の分岐は出力せず上限・既存入力・表示順を維持
+  files: [src/ooxml/visibility.rs, src/ooxml/numbering.rs, src/ooxml/word.rs, src/ooxml/scene.rs, src/ooxml/preview.rs, web/ooxml/app.js, tests/ooxml/preview.py, tests/ooxml/fixtures.py, tests/ooxml/word_gate.py, docs/OOXML-PREVIEW.md]
+  checks: [work, spec, design, rust, build, node, word, excel, preview, pptx_browser]
+  subtasks:
+    - {id: docx, dev: word_fix, reviewer: word_coverage, files: [src/ooxml/visibility.rs, src/ooxml/numbering.rs, src/ooxml/word.rs]}
+    - {id: slide, dev: pptx_coverage, reviewer: chart_coverage, files: [src/ooxml/scene.rs, src/ooxml/preview.rs, web/ooxml/app.js]}
+    - {id: checks, dev: root, reviewer: harness_review, files: [tests/ooxml/fixtures.py, tests/ooxml/preview.py, tests/ooxml/word_gate.py, docs/OOXML-PREVIEW.md]}

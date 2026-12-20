@@ -1,0 +1,100 @@
+{
+  "scope": "synthetic loopback only; common preview disabled as a unit, independent dist stays up",
+  "manifest": {
+    "index.html": "8f4043ba6591e328b6a48717247ccaf3bc6887cbf0a996fc8429ed2a709fbdbf",
+    "view.css": "af7866fa39a6d30fa3e3ac6ed2f083ddb77f4f12ff5a09daba1883d1803245c7",
+    "app.js": "bfe471ed38f69e4fa305940b52899865027125b4b647547bd49541efe3801120",
+    "worker.js": "212c95646510ab9d275aafb984c53eb0c7291f93dfa929d6379941d47497526d",
+    "engine.wasm": "43105398d151c73cc25880fd4c81401a3866601e7605cb538208bc2cb23ee0ff",
+    "_headers": "73eb20ebf74b77acdfc0f2236c34420ae70e4beca4a57c20d870419d7ebb7f96",
+    "preview.zip": "ef9994d8ea219b919df6601da709507338b93b9c1d8546868e3e04a5f9a3ce0b"
+  },
+  "dist": {
+    "budget.js": "374313d601bb2c965f0a2725aa87338b6001560a757657bdd58b5d20f0fe38b3",
+    "engine.js": "2404d52b7ee42db0a086a787c01f21fc0fdcfa8c2e4143ceadef39f344ac3314",
+    "images.js": "96bc25823e0f06c72306104a30afb2030f743cf00d63e88ff8fc604380975cc5",
+    "index.html": "bb91d63ecddfc2bf0d221179abd60ad9c492dfd6e39a568549865de6b95c1706",
+    "linebreak.js": "b6a93f8d38fc9387ecf2b46e52ad205ed168fc4c58d1cb0ba48179aa96187be1",
+    "main.js": "b88152ae0695007027c448b5ee4f347fc80931f2f09c9d1b254d98196a643b67",
+    "measurement.js": "c418ea762f59451cb16c218fff885abef2283444eb6ef053d1b8403972114cd6",
+    "miruplex-full.png": "75f4e22351f38437bcd95f90c1abed26f99e9d2308bf58df0d0fce0c59ff7111",
+    "miruplex.wasm": "d68b9d5e3677cb30bb4d3ecffe88da42d39b2255ec4d5f2ce64bc208385659fe",
+    "noto-emoji-LICENSE.txt": "6498c6116beda77c35a13f6d08547659c39a0602e01b4ff338bb97b0c956a2bd",
+    "noto-emoji.woff2": "2834418a0bad2a7cf50ddd4dbec1e8856934f9900161ec44f3aa58c9ed1ee80d",
+    "presentation.js": "4efab49d84892627407c519438d705acc2821581afc8519424cd7f731df1aec4",
+    "presets-LICENSE.txt": "2794e6bffd3061baaff145c9a21f834869ba7a28e51eb585cc41befd1d482bc8",
+    "probe.worker.js": "1508a8ab446536755bdaedbbd22aaf8d281cc0899c403e1a76e596636146ad23",
+    "protocol.js": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881",
+    "stix-two-math-LICENSE.txt": "0c8b99c034064cbb3c8ad9ba4531b89e179645b93d612da3e8be1cc52b393e58",
+    "stix-two-math.woff2": "8b2a6834cfe1f4e0f3724ffa59fe92000013fc5a4c41e6a3f438006c26c60f0d",
+    "typography.js": "5e68b2f618233af9166309b5d442b5d06845deae523b11da7661b8e494041618",
+    "view.js": "d2d70cc842d7cd9c3fa8cc093b9d2ba822f01e90be9099d0ac9360d4ab1987e4",
+    "viewport.js": "c25d8e1255bdeb74d48b4d6a8fd0617db119ef250a56d29b8c4b8a62a0078883"
+  },
+  "chromium": "156.0.8078.79",
+  "local_http": {
+    "anonymous_denials": 12,
+    "header_checks": 6,
+    "mixed_sets": 13
+  },
+  "revalidated": {
+    "old_conditional": [
+      "/app.js",
+      "/view.css"
+    ],
+    "conditional": [],
+    "refreshed": [
+      "/",
+      "/app.js",
+      "/engine.wasm",
+      "/view.css",
+      "/worker.js"
+    ],
+    "previous": {
+      "_headers": "73eb20ebf74b77acdfc0f2236c34420ae70e4beca4a57c20d870419d7ebb7f96",
+      "app.js": "adc9625cfcc96eb3bf456ec4871c98d77183e42fad9a0a4ec47601385d5c74f3",
+      "engine.wasm": "785b707d7ddd6909fad0890e8deef1661ff2fa044ac8f7b4802748b31f6840fc",
+      "index.html": "f4bd299be44e8efb686849f6d9c1cf05b7fedbcd5585a99e0e30eabeaaf2460f",
+      "view.css": "32e88fbbf56971833b1f2be33fddd496e841617b2a4897d2bcde28e6c5438331",
+      "worker.js": "a9b3c24bb13bfb0d203f51c344a56de969d1bd76276809ae7f5f4847c18aeeae"
+    },
+    "source": "previous"
+  },
+  "effective_csp_denials": [
+    "inline-script",
+    "worker-eval",
+    "cross-origin-frame"
+  ],
+  "post_stage_mismatch": {
+    "app.js": "resource blocked",
+    "view.css": "resource blocked",
+    "worker.js": "no preview",
+    "engine.wasm": "no preview"
+  },
+  "file_control": {
+    "mixed_app": "disabled",
+    "mixed_css": "disabled",
+    "restored": "enabled"
+  },
+  "dist_during_stop": {
+    "slides": 2,
+    "private_requests": 0,
+    "assets": [
+      "",
+      "budget.js",
+      "engine.js",
+      "images.js",
+      "linebreak.js",
+      "main.js",
+      "measurement.js",
+      "miruplex-full.png",
+      "miruplex.wasm",
+      "presentation.js",
+      "probe.worker.js",
+      "typography.js",
+      "view.js",
+      "viewport.js"
+    ]
+  },
+  "restore": "ready"
+}

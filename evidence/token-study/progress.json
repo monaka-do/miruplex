@@ -1,0 +1,62 @@
+{
+  "source": "target/joint/status.json",
+  "snapshot": "target/token-study/status.json",
+  "sha256": "a7b91528c7ea665a564722cf1c7b92c174653dba907244427cce1b1bbe360b83",
+  "encoding": "o200k_base",
+  "samples": 1,
+  "target": "joint-trial",
+  "tokens": {
+    "full": 23393,
+    "whitespace_only_removed": 18658,
+    "summary": 2196,
+    "detail": 2826,
+    "summary_plus_detail": 5022,
+    "summary_plus_full_fallback": 25589
+  },
+  "savings": {
+    "whitespace_vs_full": {
+      "tokens": 4735,
+      "percent": 20.24
+    },
+    "first_vs_full": {
+      "tokens": 21197,
+      "percent": 90.61
+    },
+    "summary_plus_detail_vs_full": {
+      "tokens": 18371,
+      "percent": 78.53
+    },
+    "summary_plus_detail_vs_minified": {
+      "tokens": 13636,
+      "percent": 73.08
+    }
+  },
+  "verified": {
+    "stages": {
+      "cancelled": 2,
+      "done": 23
+    },
+    "developer_and_reviewer": 25,
+    "subtasks": 4,
+    "pending": 0,
+    "scores_due": {
+      "expected": [],
+      "actual": []
+    },
+    "checks_retained": 23,
+    "deferred_with_reason": 7,
+    "category_counts": {
+      "ハーネス": 2,
+      "テスト": 3,
+      "安全性": 1,
+      "性能": 1
+    },
+    "full_task_round_trips": 25,
+    "target_task_proposals": 4
+  },
+  "limits": [
+    "単一の保存版の入力文字列の比較。実際の全文読取や人件費・会話・所要時間を計測していない。",
+    "先読みは検証結果と証跡参照を残す。対象の詳細復帰は履歴・指紋・検証内容と関連提案全文を含み、重複も計上。",
+    "ログ本体の存否・実行結果は別途未検証。未処理作業・採点待ちは空のため非空時の判断は未検証。"
+  ]
+}

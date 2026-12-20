@@ -1,0 +1,2261 @@
+{
+  "browser": "156.0.8078.79",
+  "assets": {
+    "index.html": "caec62037cdbed47b9b52002d55797421dee3d6189e28def16099443c2f74e08",
+    "worker.js": "0c1d974fc1d9ff036bee31696328781e0df8f8d4fcad3905f8b28b58b6da958a",
+    "engine.wasm": "d8c8b7d8933bfabf71538735e1b9bfa478b82bee38fa00a99fd40e8ae2f41d5e",
+    "view.css": "e68f405513fd3cfc3fd0adcfa4a7aff284592ef39ef30598da88f2038d8b9114",
+    "_headers": "73eb20ebf74b77acdfc0f2236c34420ae70e4beca4a57c20d870419d7ebb7f96",
+    "app.js": "0ddea5a188c66adfef0ee7db6d13fe8f051727ed36680e3522890ac9e97e9bb2"
+  },
+  "runs": {
+    "390": [
+      {
+        "strict": false,
+        "ext": "docx",
+        "case": "base",
+        "input": "25826d5e81d165adb5d097a2a819ec535f8f296d35f3de1a11f4ed44aff67119",
+        "result": {
+          "delta": 0,
+          "align": "start",
+          "gap": 8,
+          "line": 1.65,
+          "indent": 0,
+          "pages": 0
+        }
+      },
+      {
+        "strict": false,
+        "ext": "docx",
+        "case": "align",
+        "input": "39ebdc1452e94c4e19ffa06b88c1c5a2e7afaabf21e3d46711d87a2e18902819",
+        "result": {
+          "delta": 0,
+          "align": "center",
+          "gap": 8,
+          "line": 1.65,
+          "indent": 0,
+          "pages": 0
+        }
+      },
+      {
+        "strict": false,
+        "ext": "docx",
+        "case": "start",
+        "input": "e0a91feec63f36c6eb137de25906d2e2832c0358bbdb68112b392116fd967e27",
+        "result": {
+          "delta": 0,
+          "align": "start",
+          "gap": 8,
+          "line": 1.65,
+          "indent": 0,
+          "pages": 0
+        }
+      },
+      {
+        "strict": false,
+        "ext": "docx",
+        "case": "end",
+        "input": "870f897ab1affed4b92b55d08686f1141ce535e34012c39e02916df1817f77dc",
+        "result": {
+          "delta": 0,
+          "align": "end",
+          "gap": 8,
+          "line": 1.65,
+          "indent": 0,
+          "pages": 0
+        }
+      },
+      {
+        "strict": false,
+        "ext": "docx",
+        "case": "both",
+        "input": "1904d8076b9408a9912ff1c0fd6a28000d6f879d1d181266eef618f67e864369",
+        "result": {
+          "delta": 0,
+          "align": "justify",
+          "gap": 8,
+          "line": 1.65,
+          "indent": 0,
+          "pages": 0
+        }
+      },
+      {
+        "strict": false,
+        "ext": "docx",
+        "case": "gap",
+        "input": "4993b7b840e5ef6f4c6ccbe547caf5d4bcadb9b005f2cbeca5dca8e46fb03464",
+        "result": {
+          "delta": 0,
+          "align": "start",
+          "gap": 16,
+          "line": 1.65,
+          "indent": 0,
+          "pages": 0
+        }
+      },
+      {
+        "strict": false,
+        "ext": "docx",
+        "case": "reverse",
+        "input": "e38d355709e44da8f097e54bcd9a2803fce57f0935219b04fc7c26859b365476",
+        "result": {
+          "delta": 0,
+          "align": "start",
+          "gap": 24,
+          "line": 1.65,
+          "indent": 0,
+          "pages": 0
+        }
+      },
+      {
+        "strict": false,
+        "ext": "docx",
+        "case": "line",
+        "input": "ebf0626a6a3b0302ec01d075d52895a0286edf9f0db4b3726f6d21e1be0bd731",
+        "result": {
+          "delta": 0,
+          "align": "start",
+          "gap": 8,
+          "line": 1.15,
+          "indent": 0,
+          "pages": 0
+        }
+      },
+      {
+        "strict": false,
+        "ext": "docx",
+        "case": "indent",
+        "input": "74b2946d01fb2837467033200d854472e44258748203a58e8f8f8c0ca680afad",
+        "result": {
+          "delta": 24,
+          "align": "start",
+          "gap": 8,
+          "line": 1.65,
+          "indent": 24,
+          "pages": 0
+        }
+      },
+      {
+        "strict": false,
+        "ext": "docx",
+        "case": "break",
+        "input": "109c42574b01c93814805aa4c5f3e5edd994e6afd7be6cd0130bb08a69cd0d98",
+        "result": {
+          "delta": 0,
+          "align": "start",
+          "gap": null,
+          "line": 1.8,
+          "indent": 0,
+          "pages": 2
+        }
+      },
+      {
+        "strict": false,
+        "ext": "docx",
+        "case": "off",
+        "input": "1f6bcf77b5261866e896f5b8445812fa3bce5f257c4f8aca8e7818e7b82e36b0",
+        "result": {
+          "delta": 0,
+          "align": "start",
+          "gap": 8,
+          "line": 1.65,
+          "indent": 0,
+          "pages": 0
+        }
+      },
+      {
+        "strict": false,
+        "ext": "docx",
+        "case": "unsafe",
+        "input": "f73f42f62a1a3351ed01a07c597f924b94f609067dc02894b9bee37d928be0c7",
+        "result": null
+      },
+      {
+        "strict": false,
+        "ext": "docx",
+        "case": "all",
+        "input": "af605111bd885fb35d2abdf99af84b7db6737e961c2aea96144e73ccb72e0e34",
+        "result": {
+          "delta": 0,
+          "align": "start",
+          "gap": 16,
+          "line": 1.15,
+          "indent": 24,
+          "pages": 0
+        }
+      },
+      {
+        "strict": false,
+        "ext": "xlsx",
+        "case": "boolean",
+        "input": "555e52236ea06d43c0734443c611fdcb8463cd692c4e461db1ed905671e17a89",
+        "result": [
+          {
+            "text": "FALSE",
+            "align": "center",
+            "italic": "normal",
+            "scrollable": false,
+            "lines": 1,
+            "noOverflow": true,
+            "fits": true
+          },
+          {
+            "text": "TRUE",
+            "align": "center",
+            "italic": "normal",
+            "scrollable": false,
+            "lines": 1,
+            "noOverflow": true,
+            "fits": true
+          }
+        ]
+      },
+      {
+        "strict": false,
+        "ext": "xlsx",
+        "case": "invalid",
+        "input": "bfdb4897c61970ce3aa1d8fed69ac93e9ef923d70dd6b1de13d347c9e355caad",
+        "result": null
+      },
+      {
+        "strict": false,
+        "ext": "xlsx",
+        "case": "italic",
+        "input": "ae302845f3f37c828782f81fba6652254d5ab183ae27233fcddaae223beb0013",
+        "result": [
+          {
+            "text": "第一倉庫から第二倉庫へ振替出庫",
+            "align": "left",
+            "italic": "italic",
+            "scrollable": true,
+            "lines": 1,
+            "noOverflow": false,
+            "fits": true
+          },
+          {
+            "text": "済",
+            "align": "left",
+            "italic": "italic",
+            "scrollable": false,
+            "lines": 1,
+            "noOverflow": true,
+            "fits": true
+          }
+        ]
+      },
+      {
+        "strict": false,
+        "ext": "xlsx",
+        "case": "plain",
+        "input": "adc27e5d0a12b47f57128d8ece6d884e6859818edca1c91afe7d08084b8238e5",
+        "result": [
+          {
+            "text": "第一倉庫から第二倉庫へ振替出庫",
+            "align": "left",
+            "italic": "normal",
+            "scrollable": true,
+            "lines": 1,
+            "noOverflow": false,
+            "fits": true
+          },
+          {
+            "text": "済",
+            "align": "left",
+            "italic": "normal",
+            "scrollable": false,
+            "lines": 1,
+            "noOverflow": true,
+            "fits": true
+          }
+        ]
+      },
+      {
+        "strict": false,
+        "ext": "xlsx",
+        "case": "wrap",
+        "input": "03c88c8b6a3480c3e6cee82f857a243c0e9e72e8c95a18441188ae5f9e80c0a9",
+        "result": [
+          {
+            "text": "第一倉庫から第二倉庫へ振替出庫",
+            "align": "left",
+            "italic": "normal",
+            "scrollable": false,
+            "lines": 4,
+            "noOverflow": true,
+            "fits": true
+          },
+          {
+            "text": "済",
+            "align": "left",
+            "italic": "normal",
+            "scrollable": false,
+            "lines": 1,
+            "noOverflow": true,
+            "fits": true
+          }
+        ]
+      },
+      {
+        "strict": false,
+        "ext": "xlsx",
+        "case": "manual-off",
+        "input": "2667c64558f44dd81cf7e0bf761cf930b4b23c3f7d2f525006c0ab5177964028",
+        "result": [
+          {
+            "text": " 港\n町 ",
+            "align": "left",
+            "italic": "normal",
+            "scrollable": false,
+            "lines": 2,
+            "noOverflow": true,
+            "fits": true
+          },
+          {
+            "text": "済",
+            "align": "left",
+            "italic": "normal",
+            "scrollable": false,
+            "lines": 1,
+            "noOverflow": true,
+            "fits": true
+          }
+        ]
+      },
+      {
+        "strict": false,
+        "ext": "xlsx",
+        "case": "manual-on",
+        "input": "a4c05861c1400ac5f6b7aaaad7d1b0cd96067a512cae2f8ed00e6100ed5db5f0",
+        "result": [
+          {
+            "text": " 港\n町 ",
+            "align": "left",
+            "italic": "normal",
+            "scrollable": false,
+            "lines": 2,
+            "noOverflow": true,
+            "fits": true
+          },
+          {
+            "text": "済",
+            "align": "left",
+            "italic": "normal",
+            "scrollable": false,
+            "lines": 1,
+            "noOverflow": true,
+            "fits": true
+          }
+        ]
+      },
+      {
+        "strict": false,
+        "ext": "pptx",
+        "case": "base",
+        "input": "bde1fdc6606cf851f1c29c0aa91f25c4961ef5532d309e34e5d733c0a60c661d",
+        "result": {
+          "labels": [
+            [
+              "港",
+              24,
+              9.6,
+              19.2
+            ]
+          ],
+          "extra": [
+            "図形 2 個 ／ 画像 0 個 ／ 画像の代替枠 0 個 ／ グラフ 1 個",
+            "グラフ 1　系列 1　12",
+            "グラフ 1　系列 2　-2.5"
+          ]
+        }
+      },
+      {
+        "strict": false,
+        "ext": "pptx",
+        "case": "small",
+        "input": "aa5e80d2225275458564a732f7eb506b27e3ae25a4675920f88f3191b80222aa",
+        "result": {
+          "labels": [
+            [
+              "港",
+              16,
+              9.6,
+              14.399999999999999
+            ]
+          ],
+          "extra": [
+            "図形 2 個 ／ 画像 0 個 ／ 画像の代替枠 0 個 ／ グラフ 1 個",
+            "グラフ 1　系列 1　12",
+            "グラフ 1　系列 2　-2.5"
+          ]
+        }
+      },
+      {
+        "strict": false,
+        "ext": "pptx",
+        "case": "large",
+        "input": "df93e0879289cb3d8353d1d0cb7b57ec8df947f1e15aff905c38f0310dc571a9",
+        "result": {
+          "labels": [
+            [
+              "港",
+              24,
+              9.6,
+              19.2
+            ]
+          ],
+          "extra": [
+            "図形 2 個 ／ 画像 0 個 ／ 画像の代替枠 0 個 ／ グラフ 1 個",
+            "グラフ 1　系列 1　12",
+            "グラフ 1　系列 2　-2.5"
+          ]
+        }
+      },
+      {
+        "strict": false,
+        "ext": "pptx",
+        "case": "break",
+        "input": "ff333e21aacc49ef5000b49599a3f232cc4f5e7c1ac51b58bd55cd28cfe9de01",
+        "result": {
+          "labels": [
+            [
+              "港",
+              16,
+              9.6,
+              14.399999999999999
+            ],
+            [
+              "町",
+              16,
+              9.6,
+              33.599999999999994
+            ]
+          ],
+          "extra": [
+            "図形 2 個 ／ 画像 0 個 ／ 画像の代替枠 0 個 ／ グラフ 1 個",
+            "グラフ 1　系列 1　12",
+            "グラフ 1　系列 2　-2.5"
+          ]
+        }
+      },
+      {
+        "strict": false,
+        "ext": "pptx",
+        "case": "zero",
+        "input": "8086d28d7629c3ffb9a256726ce2074e52ed47d5046034294157ecfdfe4aa404",
+        "result": {
+          "labels": [
+            [
+              "港",
+              24,
+              0,
+              19.2
+            ]
+          ],
+          "extra": [
+            "図形 2 個 ／ 画像 0 個 ／ 画像の代替枠 0 個 ／ グラフ 1 個",
+            "グラフ 1　系列 1　12",
+            "グラフ 1　系列 2　-2.5"
+          ]
+        }
+      },
+      {
+        "strict": false,
+        "ext": "pptx",
+        "case": "default",
+        "input": "bad3634106503c61d74a99c1e3cd0d5479e0a8db5c17bf57df0980f8cf4793a1",
+        "result": {
+          "labels": [
+            [
+              "港",
+              24,
+              9.6,
+              19.2
+            ]
+          ],
+          "extra": [
+            "図形 2 個 ／ 画像 0 個 ／ 画像の代替枠 0 個 ／ グラフ 1 個",
+            "グラフ 1　系列 1　12",
+            "グラフ 1　系列 2　-2.5"
+          ]
+        }
+      },
+      {
+        "strict": false,
+        "ext": "pptx",
+        "case": "multi",
+        "input": "620e109ec5c9af2fd835c85548638b8444bd72cc0f3bd07d700d4ea3e1962167",
+        "result": {
+          "labels": [
+            [
+              "港",
+              10,
+              33.2,
+              10.8
+            ],
+            [
+              "",
+              10,
+              33.2,
+              22.8
+            ],
+            [
+              "町",
+              10,
+              33.2,
+              34.8
+            ],
+            [
+              "店",
+              10,
+              33.2,
+              46.8
+            ]
+          ],
+          "extra": [
+            "図形 2 個 ／ 画像 0 個 ／ 画像の代替枠 0 個 ／ グラフ 1 個",
+            "グラフ 1　系列 1　12",
+            "グラフ 1　系列 2　-2.5"
+          ]
+        }
+      },
+      {
+        "strict": false,
+        "ext": "pptx",
+        "case": "wide",
+        "input": "41a688606c85936f240760919b579c9ecc75a70e7559086144191962a77e7fa0",
+        "result": {
+          "labels": [],
+          "extra": [
+            "図形 2 個 ／ 画像 0 個 ／ 画像の代替枠 0 個 ／ グラフ 1 個",
+            "グラフ 1　系列 1　12",
+            "グラフ 1　系列 2　-2.5",
+            "図形 2　港"
+          ]
+        }
+      },
+      {
+        "strict": false,
+        "ext": "pptx",
+        "case": "overflow",
+        "input": "129d4086607acb9936294b8ca8bc8e7b1615befe0658a04d62691e775a7c7ced",
+        "result": {
+          "labels": [],
+          "extra": [
+            "図形 2 個 ／ 画像 0 個 ／ 画像の代替枠 0 個 ／ グラフ 1 個",
+            "グラフ 1　系列 1　12",
+            "グラフ 1　系列 2　-2.5",
+            "図形 2　倉庫別予算"
+          ]
+        }
+      },
+      {
+        "strict": false,
+        "ext": "pptx",
+        "case": "invalid",
+        "input": "c1de0972482ec1aa062e3c0a213ded8d5f9e68738363eda9929ea704aac25dc1",
+        "result": null
+      },
+      {
+        "strict": false,
+        "ext": "pptx",
+        "case": "thin",
+        "input": "c113f04f6142b22663a0df36f2512af1f027f92a21f906135e4dd3c1fdcd4c2e",
+        "result": {
+          "labels": [],
+          "extra": [
+            "図形 2 個 ／ 画像 0 個 ／ 画像の代替枠 0 個 ／ グラフ 1 個",
+            "グラフ 1　系列 1　12",
+            "グラフ 1　系列 2　-2.5",
+            "図形 2　港"
+          ]
+        }
+      },
+      {
+        "strict": true,
+        "ext": "docx",
+        "case": "base",
+        "input": "152426c6e21a347ac24fb3de9754a724e1da0ddf1e8ad3dbddb72a9711e5c10a",
+        "result": {
+          "delta": 0,
+          "align": "start",
+          "gap": 8,
+          "line": 1.65,
+          "indent": 0,
+          "pages": 0
+        }
+      },
+      {
+        "strict": true,
+        "ext": "docx",
+        "case": "align",
+        "input": "4a654ae065f9b998232495b78341b4218db194dd841eeee553dc309c8de53270",
+        "result": {
+          "delta": 0,
+          "align": "center",
+          "gap": 8,
+          "line": 1.65,
+          "indent": 0,
+          "pages": 0
+        }
+      },
+      {
+        "strict": true,
+        "ext": "docx",
+        "case": "start",
+        "input": "b7d763d9b75dc563289ef141fc59952451bb640f806d1289b702fd791e318d0d",
+        "result": {
+          "delta": 0,
+          "align": "start",
+          "gap": 8,
+          "line": 1.65,
+          "indent": 0,
+          "pages": 0
+        }
+      },
+      {
+        "strict": true,
+        "ext": "docx",
+        "case": "end",
+        "input": "ac99d2dfcb6eb72107a9a9d45d6b29a763c1acf36de8b6996c36d5fd5f892ab6",
+        "result": {
+          "delta": 0,
+          "align": "end",
+          "gap": 8,
+          "line": 1.65,
+          "indent": 0,
+          "pages": 0
+        }
+      },
+      {
+        "strict": true,
+        "ext": "docx",
+        "case": "both",
+        "input": "69d85fd38aca856e2f5e52f287e285f3368ce1ff8e544299e1eb0af47d44dfdb",
+        "result": {
+          "delta": 0,
+          "align": "justify",
+          "gap": 8,
+          "line": 1.65,
+          "indent": 0,
+          "pages": 0
+        }
+      },
+      {
+        "strict": true,
+        "ext": "docx",
+        "case": "gap",
+        "input": "da947609f3df187a43b66353e57b509735cc371bd3c9063cd711663d009a8602",
+        "result": {
+          "delta": 0,
+          "align": "start",
+          "gap": 16,
+          "line": 1.65,
+          "indent": 0,
+          "pages": 0
+        }
+      },
+      {
+        "strict": true,
+        "ext": "docx",
+        "case": "reverse",
+        "input": "10d1f566f2ad496f817e90b18054d7f26f2bb168d00c959ac1f50c6e9afc31c1",
+        "result": {
+          "delta": 0,
+          "align": "start",
+          "gap": 24,
+          "line": 1.65,
+          "indent": 0,
+          "pages": 0
+        }
+      },
+      {
+        "strict": true,
+        "ext": "docx",
+        "case": "line",
+        "input": "20122b18d6e3ea1441cb5311fef9da1bb4d2b67c6546449e259140c7056104aa",
+        "result": {
+          "delta": 0,
+          "align": "start",
+          "gap": 8,
+          "line": 1.15,
+          "indent": 0,
+          "pages": 0
+        }
+      },
+      {
+        "strict": true,
+        "ext": "docx",
+        "case": "indent",
+        "input": "73536d374a542aaaef2d462948cde86c538c5f40573ad8c29f3c85540a6503d4",
+        "result": {
+          "delta": 24,
+          "align": "start",
+          "gap": 8,
+          "line": 1.65,
+          "indent": 24,
+          "pages": 0
+        }
+      },
+      {
+        "strict": true,
+        "ext": "docx",
+        "case": "break",
+        "input": "a4b0735570bb8361e968dd6271911db7b1b60b4ff55908f166d9806481434709",
+        "result": {
+          "delta": 0,
+          "align": "start",
+          "gap": null,
+          "line": 1.8,
+          "indent": 0,
+          "pages": 2
+        }
+      },
+      {
+        "strict": true,
+        "ext": "docx",
+        "case": "off",
+        "input": "9e18ef2c23ea1e6a53bd856077224c38433ce0cb192865216b59a994542b2b3c",
+        "result": {
+          "delta": 0,
+          "align": "start",
+          "gap": 8,
+          "line": 1.65,
+          "indent": 0,
+          "pages": 0
+        }
+      },
+      {
+        "strict": true,
+        "ext": "docx",
+        "case": "unsafe",
+        "input": "5b78ed0e1ed77b52dd21a7683c03cb6ce696b6e4c2e7c30b424a973c9a0d502e",
+        "result": null
+      },
+      {
+        "strict": true,
+        "ext": "docx",
+        "case": "all",
+        "input": "45789354990105cae239c9034289895e6f827ba96702bddfb29d71dcc3e767cb",
+        "result": {
+          "delta": 0,
+          "align": "start",
+          "gap": 16,
+          "line": 1.15,
+          "indent": 24,
+          "pages": 0
+        }
+      },
+      {
+        "strict": true,
+        "ext": "xlsx",
+        "case": "boolean",
+        "input": "1c98fb507dcb8bd5ae929fc627e83b531a6c9a184a8084b05fe85e874cca4b32",
+        "result": [
+          {
+            "text": "FALSE",
+            "align": "center",
+            "italic": "normal",
+            "scrollable": false,
+            "lines": 1,
+            "noOverflow": true,
+            "fits": true
+          },
+          {
+            "text": "TRUE",
+            "align": "center",
+            "italic": "normal",
+            "scrollable": false,
+            "lines": 1,
+            "noOverflow": true,
+            "fits": true
+          }
+        ]
+      },
+      {
+        "strict": true,
+        "ext": "xlsx",
+        "case": "invalid",
+        "input": "11ff07440c5bffe3beb156ae6cefedb0198b8714d687989637f3263111b64ced",
+        "result": null
+      },
+      {
+        "strict": true,
+        "ext": "xlsx",
+        "case": "italic",
+        "input": "50836b7e032dcd3bacb4cf39e66568556179b1588fcf75e3edcec6f1d64acd31",
+        "result": [
+          {
+            "text": "第一倉庫から第二倉庫へ振替出庫",
+            "align": "left",
+            "italic": "italic",
+            "scrollable": true,
+            "lines": 1,
+            "noOverflow": false,
+            "fits": true
+          },
+          {
+            "text": "済",
+            "align": "left",
+            "italic": "italic",
+            "scrollable": false,
+            "lines": 1,
+            "noOverflow": true,
+            "fits": true
+          }
+        ]
+      },
+      {
+        "strict": true,
+        "ext": "xlsx",
+        "case": "plain",
+        "input": "c0392ceb7788b3e41c94e9e242141ef655ed543c31d933c3842cf3dbe55dee57",
+        "result": [
+          {
+            "text": "第一倉庫から第二倉庫へ振替出庫",
+            "align": "left",
+            "italic": "normal",
+            "scrollable": true,
+            "lines": 1,
+            "noOverflow": false,
+            "fits": true
+          },
+          {
+            "text": "済",
+            "align": "left",
+            "italic": "normal",
+            "scrollable": false,
+            "lines": 1,
+            "noOverflow": true,
+            "fits": true
+          }
+        ]
+      },
+      {
+        "strict": true,
+        "ext": "xlsx",
+        "case": "wrap",
+        "input": "9ecfdb39daf70d6f6fc0c632f03a1eaf6210cc5a9643379af302c50de9494f15",
+        "result": [
+          {
+            "text": "第一倉庫から第二倉庫へ振替出庫",
+            "align": "left",
+            "italic": "normal",
+            "scrollable": false,
+            "lines": 4,
+            "noOverflow": true,
+            "fits": true
+          },
+          {
+            "text": "済",
+            "align": "left",
+            "italic": "normal",
+            "scrollable": false,
+            "lines": 1,
+            "noOverflow": true,
+            "fits": true
+          }
+        ]
+      },
+      {
+        "strict": true,
+        "ext": "xlsx",
+        "case": "manual-off",
+        "input": "4d5e52ff9760e410a3ad1461ed75d3016e38c4141bc4e980ba9d2d16ba3fa8c7",
+        "result": [
+          {
+            "text": " 港\n町 ",
+            "align": "left",
+            "italic": "normal",
+            "scrollable": false,
+            "lines": 2,
+            "noOverflow": true,
+            "fits": true
+          },
+          {
+            "text": "済",
+            "align": "left",
+            "italic": "normal",
+            "scrollable": false,
+            "lines": 1,
+            "noOverflow": true,
+            "fits": true
+          }
+        ]
+      },
+      {
+        "strict": true,
+        "ext": "xlsx",
+        "case": "manual-on",
+        "input": "b50a2bf3731416fe7817ddcdc9dd2312028b448a96e6e8c1aaac9fdc353a7658",
+        "result": [
+          {
+            "text": " 港\n町 ",
+            "align": "left",
+            "italic": "normal",
+            "scrollable": false,
+            "lines": 2,
+            "noOverflow": true,
+            "fits": true
+          },
+          {
+            "text": "済",
+            "align": "left",
+            "italic": "normal",
+            "scrollable": false,
+            "lines": 1,
+            "noOverflow": true,
+            "fits": true
+          }
+        ]
+      },
+      {
+        "strict": true,
+        "ext": "pptx",
+        "case": "base",
+        "input": "22f131880d652bd4af837d5ec2806146b6548859c9e797209ecbae6ac7c59bc7",
+        "result": {
+          "labels": [
+            [
+              "港",
+              24,
+              9.6,
+              19.2
+            ]
+          ],
+          "extra": [
+            "図形 2 個 ／ 画像 0 個 ／ 画像の代替枠 0 個 ／ グラフ 1 個",
+            "グラフ 1　系列 1　12",
+            "グラフ 1　系列 2　-2.5"
+          ]
+        }
+      },
+      {
+        "strict": true,
+        "ext": "pptx",
+        "case": "small",
+        "input": "9cc99e0178e62220eb02e8cced31b2a5883b394c34dfc54c43d0251e94e81a8c",
+        "result": {
+          "labels": [
+            [
+              "港",
+              16,
+              9.6,
+              14.399999999999999
+            ]
+          ],
+          "extra": [
+            "図形 2 個 ／ 画像 0 個 ／ 画像の代替枠 0 個 ／ グラフ 1 個",
+            "グラフ 1　系列 1　12",
+            "グラフ 1　系列 2　-2.5"
+          ]
+        }
+      },
+      {
+        "strict": true,
+        "ext": "pptx",
+        "case": "large",
+        "input": "99f3a2c2ea521341d02be7b0e3230300519d5fd54db27fd33c3ae4d434c3af13",
+        "result": {
+          "labels": [
+            [
+              "港",
+              24,
+              9.6,
+              19.2
+            ]
+          ],
+          "extra": [
+            "図形 2 個 ／ 画像 0 個 ／ 画像の代替枠 0 個 ／ グラフ 1 個",
+            "グラフ 1　系列 1　12",
+            "グラフ 1　系列 2　-2.5"
+          ]
+        }
+      },
+      {
+        "strict": true,
+        "ext": "pptx",
+        "case": "break",
+        "input": "2a778c176d39b132a81f965af0bf49d04161fa31b6feeff4ba2c2d273761bbe4",
+        "result": {
+          "labels": [
+            [
+              "港",
+              16,
+              9.6,
+              14.399999999999999
+            ],
+            [
+              "町",
+              16,
+              9.6,
+              33.599999999999994
+            ]
+          ],
+          "extra": [
+            "図形 2 個 ／ 画像 0 個 ／ 画像の代替枠 0 個 ／ グラフ 1 個",
+            "グラフ 1　系列 1　12",
+            "グラフ 1　系列 2　-2.5"
+          ]
+        }
+      },
+      {
+        "strict": true,
+        "ext": "pptx",
+        "case": "zero",
+        "input": "fac24215bf56327a8ffaf371a955cd32e1cdfef17957ce1054c238ade7fe9b63",
+        "result": {
+          "labels": [
+            [
+              "港",
+              24,
+              0,
+              19.2
+            ]
+          ],
+          "extra": [
+            "図形 2 個 ／ 画像 0 個 ／ 画像の代替枠 0 個 ／ グラフ 1 個",
+            "グラフ 1　系列 1　12",
+            "グラフ 1　系列 2　-2.5"
+          ]
+        }
+      },
+      {
+        "strict": true,
+        "ext": "pptx",
+        "case": "default",
+        "input": "afacbee41963cb727ef56d65922b4666bef92a8939b7abea30b2ad4a3d5fb081",
+        "result": {
+          "labels": [
+            [
+              "港",
+              24,
+              9.6,
+              19.2
+            ]
+          ],
+          "extra": [
+            "図形 2 個 ／ 画像 0 個 ／ 画像の代替枠 0 個 ／ グラフ 1 個",
+            "グラフ 1　系列 1　12",
+            "グラフ 1　系列 2　-2.5"
+          ]
+        }
+      },
+      {
+        "strict": true,
+        "ext": "pptx",
+        "case": "multi",
+        "input": "7b46ff10d89cc51bbbf402efaea2f515f921d9f922ba2e8a6f6cf4659bfb6e67",
+        "result": {
+          "labels": [
+            [
+              "港",
+              10,
+              33.2,
+              10.8
+            ],
+            [
+              "",
+              10,
+              33.2,
+              22.8
+            ],
+            [
+              "町",
+              10,
+              33.2,
+              34.8
+            ],
+            [
+              "店",
+              10,
+              33.2,
+              46.8
+            ]
+          ],
+          "extra": [
+            "図形 2 個 ／ 画像 0 個 ／ 画像の代替枠 0 個 ／ グラフ 1 個",
+            "グラフ 1　系列 1　12",
+            "グラフ 1　系列 2　-2.5"
+          ]
+        }
+      },
+      {
+        "strict": true,
+        "ext": "pptx",
+        "case": "wide",
+        "input": "f7338817b69ee0180dc1d0d0a7873681accd4d87caacc933b8c4b533e257b987",
+        "result": {
+          "labels": [],
+          "extra": [
+            "図形 2 個 ／ 画像 0 個 ／ 画像の代替枠 0 個 ／ グラフ 1 個",
+            "グラフ 1　系列 1　12",
+            "グラフ 1　系列 2　-2.5",
+            "図形 2　港"
+          ]
+        }
+      },
+      {
+        "strict": true,
+        "ext": "pptx",
+        "case": "overflow",
+        "input": "9979e8b6bb8a8f2a78894c59838a25f1e21d564e9d0bbfa625bb037fb68fbb16",
+        "result": {
+          "labels": [],
+          "extra": [
+            "図形 2 個 ／ 画像 0 個 ／ 画像の代替枠 0 個 ／ グラフ 1 個",
+            "グラフ 1　系列 1　12",
+            "グラフ 1　系列 2　-2.5",
+            "図形 2　倉庫別予算"
+          ]
+        }
+      },
+      {
+        "strict": true,
+        "ext": "pptx",
+        "case": "invalid",
+        "input": "44cb0d11fe96f9354ed8bbb3688e23d1e4418e530c02c5c07175617459b05fa2",
+        "result": null
+      },
+      {
+        "strict": true,
+        "ext": "pptx",
+        "case": "thin",
+        "input": "e2fe58c3ced8112ccc335361b1052e5580443625f8e5d9c3fa64a385b19324bf",
+        "result": {
+          "labels": [],
+          "extra": [
+            "図形 2 個 ／ 画像 0 個 ／ 画像の代替枠 0 個 ／ グラフ 1 個",
+            "グラフ 1　系列 1　12",
+            "グラフ 1　系列 2　-2.5",
+            "図形 2　港"
+          ]
+        }
+      }
+    ],
+    "1100": [
+      {
+        "strict": false,
+        "ext": "docx",
+        "case": "base",
+        "input": "25826d5e81d165adb5d097a2a819ec535f8f296d35f3de1a11f4ed44aff67119",
+        "result": {
+          "delta": 0,
+          "align": "start",
+          "gap": 8,
+          "line": 1.65,
+          "indent": 0,
+          "pages": 0
+        }
+      },
+      {
+        "strict": false,
+        "ext": "docx",
+        "case": "align",
+        "input": "39ebdc1452e94c4e19ffa06b88c1c5a2e7afaabf21e3d46711d87a2e18902819",
+        "result": {
+          "delta": 0,
+          "align": "center",
+          "gap": 8,
+          "line": 1.65,
+          "indent": 0,
+          "pages": 0
+        }
+      },
+      {
+        "strict": false,
+        "ext": "docx",
+        "case": "start",
+        "input": "e0a91feec63f36c6eb137de25906d2e2832c0358bbdb68112b392116fd967e27",
+        "result": {
+          "delta": 0,
+          "align": "start",
+          "gap": 8,
+          "line": 1.65,
+          "indent": 0,
+          "pages": 0
+        }
+      },
+      {
+        "strict": false,
+        "ext": "docx",
+        "case": "end",
+        "input": "870f897ab1affed4b92b55d08686f1141ce535e34012c39e02916df1817f77dc",
+        "result": {
+          "delta": 0,
+          "align": "end",
+          "gap": 8,
+          "line": 1.65,
+          "indent": 0,
+          "pages": 0
+        }
+      },
+      {
+        "strict": false,
+        "ext": "docx",
+        "case": "both",
+        "input": "1904d8076b9408a9912ff1c0fd6a28000d6f879d1d181266eef618f67e864369",
+        "result": {
+          "delta": 0,
+          "align": "justify",
+          "gap": 8,
+          "line": 1.65,
+          "indent": 0,
+          "pages": 0
+        }
+      },
+      {
+        "strict": false,
+        "ext": "docx",
+        "case": "gap",
+        "input": "4993b7b840e5ef6f4c6ccbe547caf5d4bcadb9b005f2cbeca5dca8e46fb03464",
+        "result": {
+          "delta": 0,
+          "align": "start",
+          "gap": 16,
+          "line": 1.65,
+          "indent": 0,
+          "pages": 0
+        }
+      },
+      {
+        "strict": false,
+        "ext": "docx",
+        "case": "reverse",
+        "input": "e38d355709e44da8f097e54bcd9a2803fce57f0935219b04fc7c26859b365476",
+        "result": {
+          "delta": 0,
+          "align": "start",
+          "gap": 24,
+          "line": 1.65,
+          "indent": 0,
+          "pages": 0
+        }
+      },
+      {
+        "strict": false,
+        "ext": "docx",
+        "case": "line",
+        "input": "ebf0626a6a3b0302ec01d075d52895a0286edf9f0db4b3726f6d21e1be0bd731",
+        "result": {
+          "delta": 0,
+          "align": "start",
+          "gap": 8,
+          "line": 1.15,
+          "indent": 0,
+          "pages": 0
+        }
+      },
+      {
+        "strict": false,
+        "ext": "docx",
+        "case": "indent",
+        "input": "74b2946d01fb2837467033200d854472e44258748203a58e8f8f8c0ca680afad",
+        "result": {
+          "delta": 24,
+          "align": "start",
+          "gap": 8,
+          "line": 1.65,
+          "indent": 24,
+          "pages": 0
+        }
+      },
+      {
+        "strict": false,
+        "ext": "docx",
+        "case": "break",
+        "input": "109c42574b01c93814805aa4c5f3e5edd994e6afd7be6cd0130bb08a69cd0d98",
+        "result": {
+          "delta": 0,
+          "align": "start",
+          "gap": null,
+          "line": 1.8,
+          "indent": 0,
+          "pages": 2
+        }
+      },
+      {
+        "strict": false,
+        "ext": "docx",
+        "case": "off",
+        "input": "1f6bcf77b5261866e896f5b8445812fa3bce5f257c4f8aca8e7818e7b82e36b0",
+        "result": {
+          "delta": 0,
+          "align": "start",
+          "gap": 8,
+          "line": 1.65,
+          "indent": 0,
+          "pages": 0
+        }
+      },
+      {
+        "strict": false,
+        "ext": "docx",
+        "case": "unsafe",
+        "input": "f73f42f62a1a3351ed01a07c597f924b94f609067dc02894b9bee37d928be0c7",
+        "result": null
+      },
+      {
+        "strict": false,
+        "ext": "docx",
+        "case": "all",
+        "input": "af605111bd885fb35d2abdf99af84b7db6737e961c2aea96144e73ccb72e0e34",
+        "result": {
+          "delta": 0,
+          "align": "start",
+          "gap": 16,
+          "line": 1.15,
+          "indent": 24,
+          "pages": 0
+        }
+      },
+      {
+        "strict": false,
+        "ext": "xlsx",
+        "case": "boolean",
+        "input": "555e52236ea06d43c0734443c611fdcb8463cd692c4e461db1ed905671e17a89",
+        "result": [
+          {
+            "text": "FALSE",
+            "align": "center",
+            "italic": "normal",
+            "scrollable": false,
+            "lines": 1,
+            "noOverflow": true,
+            "fits": true
+          },
+          {
+            "text": "TRUE",
+            "align": "center",
+            "italic": "normal",
+            "scrollable": false,
+            "lines": 1,
+            "noOverflow": true,
+            "fits": true
+          }
+        ]
+      },
+      {
+        "strict": false,
+        "ext": "xlsx",
+        "case": "invalid",
+        "input": "bfdb4897c61970ce3aa1d8fed69ac93e9ef923d70dd6b1de13d347c9e355caad",
+        "result": null
+      },
+      {
+        "strict": false,
+        "ext": "xlsx",
+        "case": "italic",
+        "input": "ae302845f3f37c828782f81fba6652254d5ab183ae27233fcddaae223beb0013",
+        "result": [
+          {
+            "text": "第一倉庫から第二倉庫へ振替出庫",
+            "align": "left",
+            "italic": "italic",
+            "scrollable": true,
+            "lines": 1,
+            "noOverflow": false,
+            "fits": true
+          },
+          {
+            "text": "済",
+            "align": "left",
+            "italic": "italic",
+            "scrollable": false,
+            "lines": 1,
+            "noOverflow": true,
+            "fits": true
+          }
+        ]
+      },
+      {
+        "strict": false,
+        "ext": "xlsx",
+        "case": "plain",
+        "input": "adc27e5d0a12b47f57128d8ece6d884e6859818edca1c91afe7d08084b8238e5",
+        "result": [
+          {
+            "text": "第一倉庫から第二倉庫へ振替出庫",
+            "align": "left",
+            "italic": "normal",
+            "scrollable": true,
+            "lines": 1,
+            "noOverflow": false,
+            "fits": true
+          },
+          {
+            "text": "済",
+            "align": "left",
+            "italic": "normal",
+            "scrollable": false,
+            "lines": 1,
+            "noOverflow": true,
+            "fits": true
+          }
+        ]
+      },
+      {
+        "strict": false,
+        "ext": "xlsx",
+        "case": "wrap",
+        "input": "03c88c8b6a3480c3e6cee82f857a243c0e9e72e8c95a18441188ae5f9e80c0a9",
+        "result": [
+          {
+            "text": "第一倉庫から第二倉庫へ振替出庫",
+            "align": "left",
+            "italic": "normal",
+            "scrollable": false,
+            "lines": 4,
+            "noOverflow": true,
+            "fits": true
+          },
+          {
+            "text": "済",
+            "align": "left",
+            "italic": "normal",
+            "scrollable": false,
+            "lines": 1,
+            "noOverflow": true,
+            "fits": true
+          }
+        ]
+      },
+      {
+        "strict": false,
+        "ext": "xlsx",
+        "case": "manual-off",
+        "input": "2667c64558f44dd81cf7e0bf761cf930b4b23c3f7d2f525006c0ab5177964028",
+        "result": [
+          {
+            "text": " 港\n町 ",
+            "align": "left",
+            "italic": "normal",
+            "scrollable": false,
+            "lines": 2,
+            "noOverflow": true,
+            "fits": true
+          },
+          {
+            "text": "済",
+            "align": "left",
+            "italic": "normal",
+            "scrollable": false,
+            "lines": 1,
+            "noOverflow": true,
+            "fits": true
+          }
+        ]
+      },
+      {
+        "strict": false,
+        "ext": "xlsx",
+        "case": "manual-on",
+        "input": "a4c05861c1400ac5f6b7aaaad7d1b0cd96067a512cae2f8ed00e6100ed5db5f0",
+        "result": [
+          {
+            "text": " 港\n町 ",
+            "align": "left",
+            "italic": "normal",
+            "scrollable": false,
+            "lines": 2,
+            "noOverflow": true,
+            "fits": true
+          },
+          {
+            "text": "済",
+            "align": "left",
+            "italic": "normal",
+            "scrollable": false,
+            "lines": 1,
+            "noOverflow": true,
+            "fits": true
+          }
+        ]
+      },
+      {
+        "strict": false,
+        "ext": "pptx",
+        "case": "base",
+        "input": "bde1fdc6606cf851f1c29c0aa91f25c4961ef5532d309e34e5d733c0a60c661d",
+        "result": {
+          "labels": [
+            [
+              "港",
+              24,
+              9.6,
+              19.2
+            ]
+          ],
+          "extra": [
+            "図形 2 個 ／ 画像 0 個 ／ 画像の代替枠 0 個 ／ グラフ 1 個",
+            "グラフ 1　系列 1　12",
+            "グラフ 1　系列 2　-2.5"
+          ]
+        }
+      },
+      {
+        "strict": false,
+        "ext": "pptx",
+        "case": "small",
+        "input": "aa5e80d2225275458564a732f7eb506b27e3ae25a4675920f88f3191b80222aa",
+        "result": {
+          "labels": [
+            [
+              "港",
+              16,
+              9.6,
+              14.399999999999999
+            ]
+          ],
+          "extra": [
+            "図形 2 個 ／ 画像 0 個 ／ 画像の代替枠 0 個 ／ グラフ 1 個",
+            "グラフ 1　系列 1　12",
+            "グラフ 1　系列 2　-2.5"
+          ]
+        }
+      },
+      {
+        "strict": false,
+        "ext": "pptx",
+        "case": "large",
+        "input": "df93e0879289cb3d8353d1d0cb7b57ec8df947f1e15aff905c38f0310dc571a9",
+        "result": {
+          "labels": [
+            [
+              "港",
+              24,
+              9.6,
+              19.2
+            ]
+          ],
+          "extra": [
+            "図形 2 個 ／ 画像 0 個 ／ 画像の代替枠 0 個 ／ グラフ 1 個",
+            "グラフ 1　系列 1　12",
+            "グラフ 1　系列 2　-2.5"
+          ]
+        }
+      },
+      {
+        "strict": false,
+        "ext": "pptx",
+        "case": "break",
+        "input": "ff333e21aacc49ef5000b49599a3f232cc4f5e7c1ac51b58bd55cd28cfe9de01",
+        "result": {
+          "labels": [
+            [
+              "港",
+              16,
+              9.6,
+              14.399999999999999
+            ],
+            [
+              "町",
+              16,
+              9.6,
+              33.599999999999994
+            ]
+          ],
+          "extra": [
+            "図形 2 個 ／ 画像 0 個 ／ 画像の代替枠 0 個 ／ グラフ 1 個",
+            "グラフ 1　系列 1　12",
+            "グラフ 1　系列 2　-2.5"
+          ]
+        }
+      },
+      {
+        "strict": false,
+        "ext": "pptx",
+        "case": "zero",
+        "input": "8086d28d7629c3ffb9a256726ce2074e52ed47d5046034294157ecfdfe4aa404",
+        "result": {
+          "labels": [
+            [
+              "港",
+              24,
+              0,
+              19.2
+            ]
+          ],
+          "extra": [
+            "図形 2 個 ／ 画像 0 個 ／ 画像の代替枠 0 個 ／ グラフ 1 個",
+            "グラフ 1　系列 1　12",
+            "グラフ 1　系列 2　-2.5"
+          ]
+        }
+      },
+      {
+        "strict": false,
+        "ext": "pptx",
+        "case": "default",
+        "input": "bad3634106503c61d74a99c1e3cd0d5479e0a8db5c17bf57df0980f8cf4793a1",
+        "result": {
+          "labels": [
+            [
+              "港",
+              24,
+              9.6,
+              19.2
+            ]
+          ],
+          "extra": [
+            "図形 2 個 ／ 画像 0 個 ／ 画像の代替枠 0 個 ／ グラフ 1 個",
+            "グラフ 1　系列 1　12",
+            "グラフ 1　系列 2　-2.5"
+          ]
+        }
+      },
+      {
+        "strict": false,
+        "ext": "pptx",
+        "case": "multi",
+        "input": "620e109ec5c9af2fd835c85548638b8444bd72cc0f3bd07d700d4ea3e1962167",
+        "result": {
+          "labels": [
+            [
+              "港",
+              10,
+              33.2,
+              10.8
+            ],
+            [
+              "",
+              10,
+              33.2,
+              22.8
+            ],
+            [
+              "町",
+              10,
+              33.2,
+              34.8
+            ],
+            [
+              "店",
+              10,
+              33.2,
+              46.8
+            ]
+          ],
+          "extra": [
+            "図形 2 個 ／ 画像 0 個 ／ 画像の代替枠 0 個 ／ グラフ 1 個",
+            "グラフ 1　系列 1　12",
+            "グラフ 1　系列 2　-2.5"
+          ]
+        }
+      },
+      {
+        "strict": false,
+        "ext": "pptx",
+        "case": "wide",
+        "input": "41a688606c85936f240760919b579c9ecc75a70e7559086144191962a77e7fa0",
+        "result": {
+          "labels": [],
+          "extra": [
+            "図形 2 個 ／ 画像 0 個 ／ 画像の代替枠 0 個 ／ グラフ 1 個",
+            "グラフ 1　系列 1　12",
+            "グラフ 1　系列 2　-2.5",
+            "図形 2　港"
+          ]
+        }
+      },
+      {
+        "strict": false,
+        "ext": "pptx",
+        "case": "overflow",
+        "input": "129d4086607acb9936294b8ca8bc8e7b1615befe0658a04d62691e775a7c7ced",
+        "result": {
+          "labels": [],
+          "extra": [
+            "図形 2 個 ／ 画像 0 個 ／ 画像の代替枠 0 個 ／ グラフ 1 個",
+            "グラフ 1　系列 1　12",
+            "グラフ 1　系列 2　-2.5",
+            "図形 2　倉庫別予算"
+          ]
+        }
+      },
+      {
+        "strict": false,
+        "ext": "pptx",
+        "case": "invalid",
+        "input": "c1de0972482ec1aa062e3c0a213ded8d5f9e68738363eda9929ea704aac25dc1",
+        "result": null
+      },
+      {
+        "strict": false,
+        "ext": "pptx",
+        "case": "thin",
+        "input": "c113f04f6142b22663a0df36f2512af1f027f92a21f906135e4dd3c1fdcd4c2e",
+        "result": {
+          "labels": [],
+          "extra": [
+            "図形 2 個 ／ 画像 0 個 ／ 画像の代替枠 0 個 ／ グラフ 1 個",
+            "グラフ 1　系列 1　12",
+            "グラフ 1　系列 2　-2.5",
+            "図形 2　港"
+          ]
+        }
+      },
+      {
+        "strict": true,
+        "ext": "docx",
+        "case": "base",
+        "input": "152426c6e21a347ac24fb3de9754a724e1da0ddf1e8ad3dbddb72a9711e5c10a",
+        "result": {
+          "delta": 0,
+          "align": "start",
+          "gap": 8,
+          "line": 1.65,
+          "indent": 0,
+          "pages": 0
+        }
+      },
+      {
+        "strict": true,
+        "ext": "docx",
+        "case": "align",
+        "input": "4a654ae065f9b998232495b78341b4218db194dd841eeee553dc309c8de53270",
+        "result": {
+          "delta": 0,
+          "align": "center",
+          "gap": 8,
+          "line": 1.65,
+          "indent": 0,
+          "pages": 0
+        }
+      },
+      {
+        "strict": true,
+        "ext": "docx",
+        "case": "start",
+        "input": "b7d763d9b75dc563289ef141fc59952451bb640f806d1289b702fd791e318d0d",
+        "result": {
+          "delta": 0,
+          "align": "start",
+          "gap": 8,
+          "line": 1.65,
+          "indent": 0,
+          "pages": 0
+        }
+      },
+      {
+        "strict": true,
+        "ext": "docx",
+        "case": "end",
+        "input": "ac99d2dfcb6eb72107a9a9d45d6b29a763c1acf36de8b6996c36d5fd5f892ab6",
+        "result": {
+          "delta": 0,
+          "align": "end",
+          "gap": 8,
+          "line": 1.65,
+          "indent": 0,
+          "pages": 0
+        }
+      },
+      {
+        "strict": true,
+        "ext": "docx",
+        "case": "both",
+        "input": "69d85fd38aca856e2f5e52f287e285f3368ce1ff8e544299e1eb0af47d44dfdb",
+        "result": {
+          "delta": 0,
+          "align": "justify",
+          "gap": 8,
+          "line": 1.65,
+          "indent": 0,
+          "pages": 0
+        }
+      },
+      {
+        "strict": true,
+        "ext": "docx",
+        "case": "gap",
+        "input": "da947609f3df187a43b66353e57b509735cc371bd3c9063cd711663d009a8602",
+        "result": {
+          "delta": 0,
+          "align": "start",
+          "gap": 16,
+          "line": 1.65,
+          "indent": 0,
+          "pages": 0
+        }
+      },
+      {
+        "strict": true,
+        "ext": "docx",
+        "case": "reverse",
+        "input": "10d1f566f2ad496f817e90b18054d7f26f2bb168d00c959ac1f50c6e9afc31c1",
+        "result": {
+          "delta": 0,
+          "align": "start",
+          "gap": 24,
+          "line": 1.65,
+          "indent": 0,
+          "pages": 0
+        }
+      },
+      {
+        "strict": true,
+        "ext": "docx",
+        "case": "line",
+        "input": "20122b18d6e3ea1441cb5311fef9da1bb4d2b67c6546449e259140c7056104aa",
+        "result": {
+          "delta": 0,
+          "align": "start",
+          "gap": 8,
+          "line": 1.15,
+          "indent": 0,
+          "pages": 0
+        }
+      },
+      {
+        "strict": true,
+        "ext": "docx",
+        "case": "indent",
+        "input": "73536d374a542aaaef2d462948cde86c538c5f40573ad8c29f3c85540a6503d4",
+        "result": {
+          "delta": 24,
+          "align": "start",
+          "gap": 8,
+          "line": 1.65,
+          "indent": 24,
+          "pages": 0
+        }
+      },
+      {
+        "strict": true,
+        "ext": "docx",
+        "case": "break",
+        "input": "a4b0735570bb8361e968dd6271911db7b1b60b4ff55908f166d9806481434709",
+        "result": {
+          "delta": 0,
+          "align": "start",
+          "gap": null,
+          "line": 1.8,
+          "indent": 0,
+          "pages": 2
+        }
+      },
+      {
+        "strict": true,
+        "ext": "docx",
+        "case": "off",
+        "input": "9e18ef2c23ea1e6a53bd856077224c38433ce0cb192865216b59a994542b2b3c",
+        "result": {
+          "delta": 0,
+          "align": "start",
+          "gap": 8,
+          "line": 1.65,
+          "indent": 0,
+          "pages": 0
+        }
+      },
+      {
+        "strict": true,
+        "ext": "docx",
+        "case": "unsafe",
+        "input": "5b78ed0e1ed77b52dd21a7683c03cb6ce696b6e4c2e7c30b424a973c9a0d502e",
+        "result": null
+      },
+      {
+        "strict": true,
+        "ext": "docx",
+        "case": "all",
+        "input": "45789354990105cae239c9034289895e6f827ba96702bddfb29d71dcc3e767cb",
+        "result": {
+          "delta": 0,
+          "align": "start",
+          "gap": 16,
+          "line": 1.15,
+          "indent": 24,
+          "pages": 0
+        }
+      },
+      {
+        "strict": true,
+        "ext": "xlsx",
+        "case": "boolean",
+        "input": "1c98fb507dcb8bd5ae929fc627e83b531a6c9a184a8084b05fe85e874cca4b32",
+        "result": [
+          {
+            "text": "FALSE",
+            "align": "center",
+            "italic": "normal",
+            "scrollable": false,
+            "lines": 1,
+            "noOverflow": true,
+            "fits": true
+          },
+          {
+            "text": "TRUE",
+            "align": "center",
+            "italic": "normal",
+            "scrollable": false,
+            "lines": 1,
+            "noOverflow": true,
+            "fits": true
+          }
+        ]
+      },
+      {
+        "strict": true,
+        "ext": "xlsx",
+        "case": "invalid",
+        "input": "11ff07440c5bffe3beb156ae6cefedb0198b8714d687989637f3263111b64ced",
+        "result": null
+      },
+      {
+        "strict": true,
+        "ext": "xlsx",
+        "case": "italic",
+        "input": "50836b7e032dcd3bacb4cf39e66568556179b1588fcf75e3edcec6f1d64acd31",
+        "result": [
+          {
+            "text": "第一倉庫から第二倉庫へ振替出庫",
+            "align": "left",
+            "italic": "italic",
+            "scrollable": true,
+            "lines": 1,
+            "noOverflow": false,
+            "fits": true
+          },
+          {
+            "text": "済",
+            "align": "left",
+            "italic": "italic",
+            "scrollable": false,
+            "lines": 1,
+            "noOverflow": true,
+            "fits": true
+          }
+        ]
+      },
+      {
+        "strict": true,
+        "ext": "xlsx",
+        "case": "plain",
+        "input": "c0392ceb7788b3e41c94e9e242141ef655ed543c31d933c3842cf3dbe55dee57",
+        "result": [
+          {
+            "text": "第一倉庫から第二倉庫へ振替出庫",
+            "align": "left",
+            "italic": "normal",
+            "scrollable": true,
+            "lines": 1,
+            "noOverflow": false,
+            "fits": true
+          },
+          {
+            "text": "済",
+            "align": "left",
+            "italic": "normal",
+            "scrollable": false,
+            "lines": 1,
+            "noOverflow": true,
+            "fits": true
+          }
+        ]
+      },
+      {
+        "strict": true,
+        "ext": "xlsx",
+        "case": "wrap",
+        "input": "9ecfdb39daf70d6f6fc0c632f03a1eaf6210cc5a9643379af302c50de9494f15",
+        "result": [
+          {
+            "text": "第一倉庫から第二倉庫へ振替出庫",
+            "align": "left",
+            "italic": "normal",
+            "scrollable": false,
+            "lines": 4,
+            "noOverflow": true,
+            "fits": true
+          },
+          {
+            "text": "済",
+            "align": "left",
+            "italic": "normal",
+            "scrollable": false,
+            "lines": 1,
+            "noOverflow": true,
+            "fits": true
+          }
+        ]
+      },
+      {
+        "strict": true,
+        "ext": "xlsx",
+        "case": "manual-off",
+        "input": "4d5e52ff9760e410a3ad1461ed75d3016e38c4141bc4e980ba9d2d16ba3fa8c7",
+        "result": [
+          {
+            "text": " 港\n町 ",
+            "align": "left",
+            "italic": "normal",
+            "scrollable": false,
+            "lines": 2,
+            "noOverflow": true,
+            "fits": true
+          },
+          {
+            "text": "済",
+            "align": "left",
+            "italic": "normal",
+            "scrollable": false,
+            "lines": 1,
+            "noOverflow": true,
+            "fits": true
+          }
+        ]
+      },
+      {
+        "strict": true,
+        "ext": "xlsx",
+        "case": "manual-on",
+        "input": "b50a2bf3731416fe7817ddcdc9dd2312028b448a96e6e8c1aaac9fdc353a7658",
+        "result": [
+          {
+            "text": " 港\n町 ",
+            "align": "left",
+            "italic": "normal",
+            "scrollable": false,
+            "lines": 2,
+            "noOverflow": true,
+            "fits": true
+          },
+          {
+            "text": "済",
+            "align": "left",
+            "italic": "normal",
+            "scrollable": false,
+            "lines": 1,
+            "noOverflow": true,
+            "fits": true
+          }
+        ]
+      },
+      {
+        "strict": true,
+        "ext": "pptx",
+        "case": "base",
+        "input": "22f131880d652bd4af837d5ec2806146b6548859c9e797209ecbae6ac7c59bc7",
+        "result": {
+          "labels": [
+            [
+              "港",
+              24,
+              9.6,
+              19.2
+            ]
+          ],
+          "extra": [
+            "図形 2 個 ／ 画像 0 個 ／ 画像の代替枠 0 個 ／ グラフ 1 個",
+            "グラフ 1　系列 1　12",
+            "グラフ 1　系列 2　-2.5"
+          ]
+        }
+      },
+      {
+        "strict": true,
+        "ext": "pptx",
+        "case": "small",
+        "input": "9cc99e0178e62220eb02e8cced31b2a5883b394c34dfc54c43d0251e94e81a8c",
+        "result": {
+          "labels": [
+            [
+              "港",
+              16,
+              9.6,
+              14.399999999999999
+            ]
+          ],
+          "extra": [
+            "図形 2 個 ／ 画像 0 個 ／ 画像の代替枠 0 個 ／ グラフ 1 個",
+            "グラフ 1　系列 1　12",
+            "グラフ 1　系列 2　-2.5"
+          ]
+        }
+      },
+      {
+        "strict": true,
+        "ext": "pptx",
+        "case": "large",
+        "input": "99f3a2c2ea521341d02be7b0e3230300519d5fd54db27fd33c3ae4d434c3af13",
+        "result": {
+          "labels": [
+            [
+              "港",
+              24,
+              9.6,
+              19.2
+            ]
+          ],
+          "extra": [
+            "図形 2 個 ／ 画像 0 個 ／ 画像の代替枠 0 個 ／ グラフ 1 個",
+            "グラフ 1　系列 1　12",
+            "グラフ 1　系列 2　-2.5"
+          ]
+        }
+      },
+      {
+        "strict": true,
+        "ext": "pptx",
+        "case": "break",
+        "input": "2a778c176d39b132a81f965af0bf49d04161fa31b6feeff4ba2c2d273761bbe4",
+        "result": {
+          "labels": [
+            [
+              "港",
+              16,
+              9.6,
+              14.399999999999999
+            ],
+            [
+              "町",
+              16,
+              9.6,
+              33.599999999999994
+            ]
+          ],
+          "extra": [
+            "図形 2 個 ／ 画像 0 個 ／ 画像の代替枠 0 個 ／ グラフ 1 個",
+            "グラフ 1　系列 1　12",
+            "グラフ 1　系列 2　-2.5"
+          ]
+        }
+      },
+      {
+        "strict": true,
+        "ext": "pptx",
+        "case": "zero",
+        "input": "fac24215bf56327a8ffaf371a955cd32e1cdfef17957ce1054c238ade7fe9b63",
+        "result": {
+          "labels": [
+            [
+              "港",
+              24,
+              0,
+              19.2
+            ]
+          ],
+          "extra": [
+            "図形 2 個 ／ 画像 0 個 ／ 画像の代替枠 0 個 ／ グラフ 1 個",
+            "グラフ 1　系列 1　12",
+            "グラフ 1　系列 2　-2.5"
+          ]
+        }
+      },
+      {
+        "strict": true,
+        "ext": "pptx",
+        "case": "default",
+        "input": "afacbee41963cb727ef56d65922b4666bef92a8939b7abea30b2ad4a3d5fb081",
+        "result": {
+          "labels": [
+            [
+              "港",
+              24,
+              9.6,
+              19.2
+            ]
+          ],
+          "extra": [
+            "図形 2 個 ／ 画像 0 個 ／ 画像の代替枠 0 個 ／ グラフ 1 個",
+            "グラフ 1　系列 1　12",
+            "グラフ 1　系列 2　-2.5"
+          ]
+        }
+      },
+      {
+        "strict": true,
+        "ext": "pptx",
+        "case": "multi",
+        "input": "7b46ff10d89cc51bbbf402efaea2f515f921d9f922ba2e8a6f6cf4659bfb6e67",
+        "result": {
+          "labels": [
+            [
+              "港",
+              10,
+              33.2,
+              10.8
+            ],
+            [
+              "",
+              10,
+              33.2,
+              22.8
+            ],
+            [
+              "町",
+              10,
+              33.2,
+              34.8
+            ],
+            [
+              "店",
+              10,
+              33.2,
+              46.8
+            ]
+          ],
+          "extra": [
+            "図形 2 個 ／ 画像 0 個 ／ 画像の代替枠 0 個 ／ グラフ 1 個",
+            "グラフ 1　系列 1　12",
+            "グラフ 1　系列 2　-2.5"
+          ]
+        }
+      },
+      {
+        "strict": true,
+        "ext": "pptx",
+        "case": "wide",
+        "input": "f7338817b69ee0180dc1d0d0a7873681accd4d87caacc933b8c4b533e257b987",
+        "result": {
+          "labels": [],
+          "extra": [
+            "図形 2 個 ／ 画像 0 個 ／ 画像の代替枠 0 個 ／ グラフ 1 個",
+            "グラフ 1　系列 1　12",
+            "グラフ 1　系列 2　-2.5",
+            "図形 2　港"
+          ]
+        }
+      },
+      {
+        "strict": true,
+        "ext": "pptx",
+        "case": "overflow",
+        "input": "9979e8b6bb8a8f2a78894c59838a25f1e21d564e9d0bbfa625bb037fb68fbb16",
+        "result": {
+          "labels": [],
+          "extra": [
+            "図形 2 個 ／ 画像 0 個 ／ 画像の代替枠 0 個 ／ グラフ 1 個",
+            "グラフ 1　系列 1　12",
+            "グラフ 1　系列 2　-2.5",
+            "図形 2　倉庫別予算"
+          ]
+        }
+      },
+      {
+        "strict": true,
+        "ext": "pptx",
+        "case": "invalid",
+        "input": "44cb0d11fe96f9354ed8bbb3688e23d1e4418e530c02c5c07175617459b05fa2",
+        "result": null
+      },
+      {
+        "strict": true,
+        "ext": "pptx",
+        "case": "thin",
+        "input": "e2fe58c3ced8112ccc335361b1052e5580443625f8e5d9c3fa64a385b19324bf",
+        "result": {
+          "labels": [],
+          "extra": [
+            "図形 2 個 ／ 画像 0 個 ／ 画像の代替枠 0 個 ／ グラフ 1 個",
+            "グラフ 1　系列 1　12",
+            "グラフ 1　系列 2　-2.5",
+            "図形 2　港"
+          ]
+        }
+      }
+    ]
+  }
+}

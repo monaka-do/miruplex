@@ -1,0 +1,37 @@
+"""Reject missing or skipped prototype test groups, including a zero-match cargo run."""
+from collections import Counter
+from pathlib import Path
+import re
+import subprocess
+import sys
+
+ROOT = Path(__file__).resolve().parents[1]
+REQUIRED = ("c01", "c02", "c03", "c04", "integration")
+
+
+def verify_tests(output, groups=REQUIRED):
+    counts = Counter()
+    for line in output.splitlines():
+        if not line.startswith("test ooxml::"):
+            continue
+        name, sep, result = line[5:].partition(" ... ")
+        if not sep or result != "ok":
+            raise ValueError("prototype test did not pass: " + name)
+        counts[name.rsplit("::", 1)[-1].split("_", 1)[0]] += 1
+    missing = set(groups).difference(counts)
+    if missing:
+        raise ValueError(f"missing executed OOXML tests: {sorted(missing)}")
+    summary = re.search(r"^test result: ok\. (\d+) passed; 0 failed; 0 ignored;", output, re.M)
+    if not summary or int(summary[1]) != sum(counts.values()):
+        raise ValueError("inconsistent OOXML test summary")
+    return counts
+
+
+if __name__ == "__main__":
+    result = subprocess.run(["cargo", "test", "--locked", "--lib", "--features", "ooxml-prototype",
+                             "ooxml::", "--", "--format", "pretty", "--color", "never"],
+                            cwd=ROOT, text=True, stdout=subprocess.PIPE)
+    print(result.stdout)
+    if result.returncode:
+        sys.exit(result.returncode)
+    print("OOXML executed", dict(verify_tests(result.stdout)))

@@ -1,0 +1,172 @@
+{
+  "stage": "done",
+  "dev": "root",
+  "reviewer": "harness_review",
+  "changed": [
+    "docs/TOKEN-STUDY.md"
+  ],
+  "submitted": {
+    "docs/TOKEN-STUDY.md": "31ee3ff019b61ffe01da5ee0ce3d952d1b3ded0d791b7642d3296e1aa4e8b665"
+  },
+  "history": [
+    {
+      "action": "submit",
+      "actor": "root",
+      "note": "4担当の計測と22組の復元・異常例を照合。実使用量、入力サイズ、仮定した再読・履歴負荷を分離。evidence/token-study/ 参照。"
+    },
+    {
+      "action": "approve",
+      "actor": "harness_review",
+      "note": "22組44件のハッシュと集計、削減差4349と中央値177を確認。条件付試算と実消費の区別、重複除外、原本復帰と独立レビュー維持が妥当。"
+    }
+  ],
+  "checks": "PASS checks=18 browser=0 png=0 | target/verify/tmpqv_uppk5/checks.log",
+  "executed": [
+    "design",
+    "spec",
+    "work"
+  ],
+  "ideas": [
+    {
+      "id": "aacb7b7370674866a842c935a136e6e5",
+      "created": "2026-12-20T00:06:34+00:00",
+      "status": "deferred",
+      "peer": "harness_review",
+      "category": "ハーネス",
+      "files": [
+        "docs/TOKEN-STUDY.md"
+      ],
+      "cases": [],
+      "history": [
+        {
+          "actor": "coordinator",
+          "decision": "deferred",
+          "reason": "機能追加再開時に機械向け転送に絞り再検討",
+          "at": "2026-12-20T00:06:35+00:00"
+        }
+      ],
+      "task": "token-study",
+      "author": "root",
+      "idea": "原案 word_fix｜割当JSONの送信時のみ整形空白を除去し原本は保存",
+      "basis": "構造・非空値・空値と順序の維持が可能",
+      "check": "実割当の復元一致と実送信時の消費量を比較",
+      "scores": {
+        "expected": {
+          "version": 1,
+          "actor": "coordinator",
+          "at": "2026-12-20T00:06:34+00:00",
+          "retrospective": false,
+          "ratings": {
+            "impact": 3,
+            "evidence": 4,
+            "reach": 4,
+            "efficiency": 4,
+            "safety": 5,
+            "testability": 5
+          },
+          "total": 78,
+          "critical": null,
+          "reason": "情報の完全復元を確認。実際の送信頻度と読解負担は未計測",
+          "source": "evidence/token-study/measure.json",
+          "cost_basis": "estimate"
+        }
+      }
+    },
+    {
+      "id": "4fad736bc9ad41fe99c20c97b0f37712",
+      "created": "2026-12-20T00:06:35+00:00",
+      "status": "deferred",
+      "peer": "harness_review",
+      "category": "ハーネス",
+      "files": [
+        "docs/TOKEN-STUDY.md"
+      ],
+      "cases": [],
+      "history": [
+        {
+          "actor": "coordinator",
+          "decision": "deferred",
+          "reason": "長文を繰り返し読む事例が記録できた時に再検討",
+          "at": "2026-12-20T00:06:35+00:00"
+        }
+      ],
+      "task": "token-study",
+      "author": "root",
+      "idea": "原案 drawing_coverage｜同じ担当が長い仕様やコードを再読する際に既読位置と版を照合し短文は再読",
+      "basis": "同一版の設計書を担当4人が各1回再読する場合に4205削減。短文では増加例あり",
+      "check": "変更・文脈切替時の再読と短文の増分を検査",
+      "scores": {
+        "expected": {
+          "version": 1,
+          "actor": "coordinator",
+          "at": "2026-12-20T00:06:35+00:00",
+          "retrospective": false,
+          "ratings": {
+            "impact": 3,
+            "evidence": 3,
+            "reach": 4,
+            "efficiency": 3,
+            "safety": 3,
+            "testability": 4
+          },
+          "total": 65,
+          "critical": null,
+          "reason": "実際の再読頻度と文脈保持は未確認。全件照合は逆効果になりうる",
+          "source": "evidence/token-study/reread.json",
+          "cost_basis": "estimate"
+        }
+      }
+    },
+    {
+      "id": "7f9460530c4d4b798c6dcf8c6dd2ccb1",
+      "created": "2026-12-20T00:06:35+00:00",
+      "status": "deferred",
+      "peer": "harness_review",
+      "category": "ハーネス",
+      "files": [
+        "docs/TOKEN-STUDY.md"
+      ],
+      "cases": [],
+      "history": [
+        {
+          "actor": "coordinator",
+          "decision": "deferred",
+          "reason": "全文を読む作業が頻発し機能追加再開の判断がある時に再検討",
+          "at": "2026-12-20T00:06:35+00:00"
+        }
+      ],
+      "task": "token-study",
+      "author": "root",
+      "idea": "原案 pptx_coverage｜進捗照会は状態・担当・未処理・保留理由・証跡を先に示し履歴をキーで全文復帰",
+      "basis": "全件を読む仮定で要点と対象詳細は5022対23393",
+      "check": "25件の復帰一致と未処理・採点待ちあり時の確認",
+      "scores": {
+        "expected": {
+          "version": 1,
+          "actor": "coordinator",
+          "at": "2026-12-20T00:06:35+00:00",
+          "retrospective": false,
+          "ratings": {
+            "impact": 3,
+            "evidence": 4,
+            "reach": 4,
+            "efficiency": 3,
+            "safety": 4,
+            "testability": 5
+          },
+          "total": 73,
+          "critical": null,
+          "reason": "大きな削減余地があるが現状の全文入力頻度は不明",
+          "source": "evidence/token-study/progress.json",
+          "cost_basis": "estimate"
+        }
+      }
+    }
+  ],
+  "replayed": [
+    "measure",
+    "progress",
+    "reread",
+    "controls"
+  ]
+}

@@ -1,0 +1,1 @@
+{"id":"4e69933334d84aafa22779961fede140","created":"2026-12-20T10:33:15+00:00","status":"pending","peer":"gatekeeper","category":"安全性","files":["docs/rebuild/layers.md"],"cases":[],"history":[],"task":"rebuild-contracts","author":"root","idea":"xmlaudit提案。名前空間は差分スコープで保持し、URIと束縛表の反復複製を回避する","basis":"長いURIを多数の子で再利用すると入力長に比例しない複製が起き得る","check":"URI長と反復数を独立に倍増して常駐量と束縛の復元を調べる"}

@@ -1,0 +1,166 @@
+{
+  "wasm_sha256": "be1deff4c58cc033591e5cc21d7959ca376945ab0b4b6653d17cd6dd561d4032",
+  "fixtures_sha256": "13958c804f9eb6f22db496d4924a48faa1091ae2a3aa39a613e907d104176256",
+  "standard": "ISO/IEC 29500-1:2026",
+  "supportingClauses": [
+    "19.3.1.13",
+    "19.3.1.44",
+    "20.1.10.85",
+    "21.1.2.2.7",
+    "20.1.10.68"
+  ],
+  "schemaScope": "ECMA-376 Ed.5 selected slide only",
+  "scope": "oo_read(3,0,0), acceptance only. No claim of wrapping, auto-fit or rendered layout correctness.",
+  "rows": [
+    {
+      "profile": "Strict",
+      "case": "solid",
+      "part1": "20.1.8.54",
+      "previousFailurePattern": "ok",
+      "sha256": "6602c2f3f153bd93545f9ad5ef90754c6570cb211440361b8f21f8668366f8ac",
+      "slideXsd": "valid",
+      "actual": {
+        "status": "ok",
+        "oneLabel": true,
+        "color": "447799",
+        "ink": "112233"
+      },
+      "matchesObservedPattern": true
+    },
+    {
+      "profile": "Strict",
+      "case": "noFill",
+      "part1": "20.1.8.44",
+      "previousFailurePattern": "broken",
+      "sha256": "715d705d75d0781285a1406bbd525bb32227745d5a29f0f9092be9de95d6f97c",
+      "slideXsd": "valid",
+      "actual": {
+        "status": "broken"
+      },
+      "matchesObservedPattern": true
+    },
+    {
+      "profile": "Strict",
+      "case": "wrapNone",
+      "part1": "21.1.2.1.1",
+      "previousFailurePattern": "unsupported",
+      "sha256": "b0595e63052bd79c5b93c6ee50900007e942f82fbe2b1ac042195e80894dcc5e",
+      "slideXsd": "valid",
+      "actual": {
+        "status": "unsupported"
+      },
+      "matchesObservedPattern": true
+    },
+    {
+      "profile": "Strict",
+      "case": "wrapSquare",
+      "part1": "21.1.2.1.1",
+      "previousFailurePattern": "unsupported",
+      "sha256": "16009ce24aef0d83440c99e1bdb9e28d777716d3a61963cdbd0b712ea21e7f91",
+      "slideXsd": "valid",
+      "actual": {
+        "status": "unsupported"
+      },
+      "matchesObservedPattern": true
+    },
+    {
+      "profile": "Strict",
+      "case": "spAutoFit",
+      "part1": "21.1.2.1.4",
+      "previousFailurePattern": "unsupported",
+      "sha256": "e2a6d9a2c069b77b43dfd5f2832ea2c23a4935e91bb8a6e8e412583f05eee1fe",
+      "slideXsd": "valid",
+      "actual": {
+        "status": "unsupported"
+      },
+      "matchesObservedPattern": true
+    },
+    {
+      "profile": "Strict",
+      "case": "defRPr",
+      "part1": "21.1.2.3.3",
+      "previousFailurePattern": "unsupported",
+      "sha256": "2222612f720455e987254d9db506c55b0775df5cefe1784b48459dcc24d0a08a",
+      "slideXsd": "valid",
+      "actual": {
+        "status": "unsupported"
+      },
+      "matchesObservedPattern": true
+    },
+    {
+      "profile": "Transitional",
+      "case": "solid",
+      "part1": "20.1.8.54",
+      "previousFailurePattern": "ok",
+      "sha256": "5b71297596b2688123451fd9b0f531d42544c60677e27cc15c112ae21d1b7ddd",
+      "slideXsd": "valid",
+      "actual": {
+        "status": "ok",
+        "oneLabel": true,
+        "color": "447799",
+        "ink": "112233"
+      },
+      "matchesObservedPattern": true
+    },
+    {
+      "profile": "Transitional",
+      "case": "noFill",
+      "part1": "20.1.8.44",
+      "previousFailurePattern": "broken",
+      "sha256": "7fe03173301d5a6d12e74d9f6c43ae45de092cab829b4fba82fd1b3ad4025868",
+      "slideXsd": "valid",
+      "actual": {
+        "status": "broken"
+      },
+      "matchesObservedPattern": true
+    },
+    {
+      "profile": "Transitional",
+      "case": "wrapNone",
+      "part1": "21.1.2.1.1",
+      "previousFailurePattern": "unsupported",
+      "sha256": "af8cbf522120832a8763fc33287e6857885cf253a82ec7f9587ca70de23b87e0",
+      "slideXsd": "valid",
+      "actual": {
+        "status": "unsupported"
+      },
+      "matchesObservedPattern": true
+    },
+    {
+      "profile": "Transitional",
+      "case": "wrapSquare",
+      "part1": "21.1.2.1.1",
+      "previousFailurePattern": "unsupported",
+      "sha256": "5e8eb86ccb11f6a10187fc779dcc06b90f3821b44131f9dd482a1cda806a7835",
+      "slideXsd": "valid",
+      "actual": {
+        "status": "unsupported"
+      },
+      "matchesObservedPattern": true
+    },
+    {
+      "profile": "Transitional",
+      "case": "spAutoFit",
+      "part1": "21.1.2.1.4",
+      "previousFailurePattern": "unsupported",
+      "sha256": "009bd5e87156293a2a02c9b0e80274bb209e5159bd52c69c7b93a068321db651",
+      "slideXsd": "valid",
+      "actual": {
+        "status": "unsupported"
+      },
+      "matchesObservedPattern": true
+    },
+    {
+      "profile": "Transitional",
+      "case": "defRPr",
+      "part1": "21.1.2.3.3",
+      "previousFailurePattern": "unsupported",
+      "sha256": "e0f3d5c717b050a6d4c0099b0db28ce3568d63c6c7a8de2fef50b87f42277a60",
+      "slideXsd": "valid",
+      "actual": {
+        "status": "unsupported"
+      },
+      "matchesObservedPattern": true
+    }
+  ]
+}

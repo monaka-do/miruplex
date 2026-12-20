@@ -1,0 +1,12 @@
+id	test	source	scope
+W03	break off	word.rs, word/stories.rs	表外本文の直接指定。最大128区画。先頭・節頭では重複しない
+W04	align start end both	word/paint.rs	横書きで直接指定した揃え。左右の旧語彙はTransitionalのみ
+W05	gap reverse all	word/paint.rs	前後0〜1440 twip。隣接余白は大きい方を使うCSS近似
+W06	line all	word/paint.rs	自動倍率240〜720。絶対値と最小値の指定は対象外
+W07	indent all	word/paint.rs	0〜1440 twip。手動改行後には字下げを繰り返さない
+X09	boolean	values.rs, values/paint.rs	0/1の通常値と式の保存値。数値ゼロとは区別。再計算なし
+X26	italic plain	values/paint.rs	適用フラグ、親書式、解除に対応。斜体の字形は端末依存
+X30	wrap plain manual-on manual-off	values/paint.rs	手動改行と空白を保持。折り返しなしの長文はセル単位で横スクロール
+P15	break multi	scene.rs	空の改行要素。連続改行、段落との併用を含む。最大256行
+P18	small large overflow multi	scene.rs, scene/paint.rs	単色矩形の全ランで同一、整数の百分の一pt。超過時は本文表示
+P21	zero default multi wide thin	scene.rs, scene/paint.rs	非負整数EMU。指定なしと91440の一致、幅超過・残り1EMUで本文表示

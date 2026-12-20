@@ -1,0 +1,14 @@
+{
+  "stage": "structure",
+  "developer": "schema",
+  "reviewer": "structreview",
+  "accepted": "22/6組、追加342一致。未対応10、参照器誤受理6を除外。寿命注記の省略後も再承認。",
+  "utc": "2026-12-20T10:55:48.431626+00:00",
+  "sha256": {
+    "src/rebuild/src/schema.rs": "fe4a8881534c7a1e98cde0b0deb04cddde92270d20073099742616ba94bf3e4c",
+    "src/rebuild/src/structure.rs": "ab0cf48fc5b823467fb00c4184b7292b13743b62f68bd77c0b8e6f9648bf59ec",
+    "src/rebuild/tests/structure.rs": "737918d20b3ad04c63058d8aa0bae86c4d2537f58856201d7b80d0a25ffefb55",
+    "tools/rebuild/schema.py": "92d5e991b984b907a86c862953efe50b8bfe6e15476da8295cda851f893afb70",
+    "evidence/rebuild-next/structure-final.log": "b2ef664fb95f52c9c72b7bbcd41688340481c07bb08b0bf54a07cd4255843641"
+  }
+}

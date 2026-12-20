@@ -1,0 +1,57 @@
+{
+  "ten-proof": {
+    "review": "harness_review",
+    "checks": [
+      "spec",
+      "work",
+      "design",
+      "rust",
+      "preview",
+      "word",
+      "excel",
+      "pptx_browser",
+      "build",
+      "node",
+      "regressions"
+    ],
+    "result": "PASS checks=42 browser=2 png=13",
+    "status": "done"
+  },
+  "ten-ledger": {
+    "review": "harness_review",
+    "checks": [
+      "spec",
+      "work",
+      "design"
+    ],
+    "result": "PASS checks=18 browser=0 png=0",
+    "status": "done"
+  },
+  "history": "CT-166 の別APIの修正のため ten-proof を再割当。従前の対象を維持し excel.rs を追加。統合試験はまとめて1回。",
+  "proposals": [
+    {
+      "id": "e2a6787a633b41729ffefe4cb60e1e05",
+      "category": "テスト",
+      "idea": "原案 drawing_coverage｜結合内B2から列hiddenのみを替えて照会",
+      "expected": 88,
+      "actual": 97,
+      "source": "evidence/ten/checks.txt"
+    },
+    {
+      "id": "bf649fa2b27747e2879958f48fc5e08f",
+      "category": "テスト",
+      "idea": "原案 word_coverage｜正規instrTextと変則w:tの両方を独立検査",
+      "expected": 88,
+      "actual": 88,
+      "source": "evidence/ten/proof.json"
+    },
+    {
+      "id": "6ed8b7843cc84017854256bcb70b7d1f",
+      "category": "テスト",
+      "idea": "CT-166で切出しの応答が空でも必ず照合する",
+      "expected": 88,
+      "actual": 88,
+      "source": "evidence/ten/verify.py"
+    }
+  ]
+}

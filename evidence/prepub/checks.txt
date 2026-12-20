@@ -1,0 +1,112 @@
++ /workspace/.miruplex-tools/venv/bin/python3 tests/excel/contract.py
+Ran 4 tests in 0.111s
+OK
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 218 filtered out; finished in 0.01s
++ /workspace/.miruplex-tools/venv/bin/python3 tools/check_design.py
++ /workspace/.miruplex-tools/venv/bin/python3 tools/test_design.py
+Ran 4 tests in 0.015s
+OK
++ /workspace/.miruplex-tools/venv/bin/python3 tests/word/build.py
++ cargo test --manifest-path target/word/Cargo.toml --locked --offline --target-dir target/word/build --lib
+test result: ok. 23 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
++ cargo clippy --manifest-path target/word/Cargo.toml --locked --offline --target-dir target/word/build --lib --tests -- -D warnings
++ cargo clippy --manifest-path target/word/Cargo.toml --locked --offline --target-dir target/word/build --lib --target wasm32-unknown-unknown --release -- -D warnings
++ /workspace/.miruplex-tools/venv/bin/python3 tests/word/boundaries.py
+PASS Word WASM boundaries
++ /workspace/.miruplex-tools/venv/bin/python3 tests/word/limits.py
+PASS Word input / XML / extracted text / nodes / rows / columns
++ /workspace/.miruplex-tools/venv/bin/python3 tests/word/check.py
+PASS 156.0.8078.79 DOCX / HTML / limits / external resources / replacement
++ /workspace/.miruplex-tools/venv/bin/python3 tests/word/acceptance.py
+PASS W1–W3 156.0.8078.79 semantics / isolation / replies / cancellation
++ /workspace/.miruplex-tools/venv/bin/python3 tests/word/access.py
+W4 390 passed
+W4 1100 passed
+W4 550 passed
++ /workspace/.miruplex-tools/venv/bin/python3 tests/word/delivery.py
+PASS W7 loopback / headers / denied / mixed generation / stop / restore f95d33d2141b5c97a8fd8319a04266658d354b94eaab1da84d89ebec705ccc1d
++ /workspace/.miruplex-tools/venv/bin/python3 tests/word/corpus.py --self-test
+W6 synthetic self-test PASS samples=12 widths=2 real=0
++ /workspace/.miruplex-tools/venv/bin/python3 tools/word_contract.py
++ /workspace/.miruplex-tools/venv/bin/python3 tools/check.py
++ /workspace/.miruplex-tools/venv/bin/python3 tools/check_tracking.py
+Traceability OK {'identified': 15, 'proved': 21, 'specified': 9, 'tested': 116, 'resolved': 10}
++ /workspace/.miruplex-tools/venv/bin/python3 tools/test_tracking.py
+Ran 6 tests in 0.975s
+OK
++ /workspace/.miruplex-tools/venv/bin/python3 tools/test_cases.py
+Ran 4 tests in 0.679s
+OK
++ /workspace/.miruplex-tools/venv/bin/python3 tools/test_dashboard.py
+Ran 2 tests in 0.001s
+OK
++ /workspace/.miruplex-tools/venv/bin/python3 tools/check_phase41.py
++ /workspace/.miruplex-tools/venv/bin/python3 tools/test_work.py
+Ran 28 tests in 0.799s
+OK
++ /workspace/.miruplex-tools/venv/bin/python3 tools/test_check_policy.py
+Ran 8 tests in 0.007s
+OK
++ /workspace/.miruplex-tools/venv/bin/python3 tools/test_prototype_checks.py
+Ran 4 tests in 0.002s
+OK
++ /workspace/.miruplex-tools/venv/bin/python3 tools/test_word_contract.py
+Ran 3 tests in 0.005s
+OK
++ /workspace/.miruplex-tools/venv/bin/python3 tools/test_plan_work.py
+Ran 3 tests in 0.565s
+OK
++ /workspace/.miruplex-tools/venv/bin/python3 tools/test_review_finding.py
+Ran 3 tests in 0.644s
+OK
++ /workspace/.miruplex-tools/venv/bin/python3 tools/test_regressions.py
+Ran 2 tests in 1.722s
+OK
++ /workspace/.miruplex-tools/venv/bin/python3 tools/test_review_memory.py
+Ran 3 tests in 0.001s
+OK
++ /workspace/.miruplex-tools/venv/bin/python3 tools/test_work_metrics.py
+Ran 2 tests in 0.000s
+OK
++ /workspace/.miruplex-tools/venv/bin/python3 tools/test_foundation.py
+Ran 10 tests in 7.583s
+OK
++ cargo fmt --check
++ cargo test --locked
+test result: ok. 219 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.09s
++ /workspace/.miruplex-tools/venv/bin/python3 tools/prototype_checks.py
+test result: ok. 111 passed; 0 failed; 0 ignored; 0 measured; 115 filtered out; finished in 2.13s
+OOXML executed {'x01': 3, 'ct': 2, 'c04': 6, 'c02': 4, 'interop': 7, 'lists': 2, 'numbering': 1, 'c01': 4, 'implicit': 2, 'nextpart': 2, 'preview': 9, 'jointslides': 3, 'nextpptx': 2, 'p02': 4, 'prepub': 4, 'c03': 4, 'p01': 3, 'integration': 2, 'excel': 4, 'jointexcel': 2, 'nextexcel': 4, 'x02': 3, 'jointword': 3, 'nextword': 5, 'ready': 7, 'w02': 3, 'wordflow': 3, 'hf': 7, 'story': 4, 'w01': 2}
++ cargo check --locked --target wasm32-unknown-unknown --features ooxml-prototype
++ npm run build
++ /workspace/.miruplex-tools/venv/bin/python3 tools/ooxml/release.py
+Internal preview ef9994d8ea219b919df6601da709507338b93b9c1d8546868e3e04a5f9a3ce0b
+Word paused 71949bfd7dac9b5852c4aed93cb66e4a8c6252fbf0c719085f07ac41a31bfb29
++ /workspace/.miruplex-tools/venv/bin/python3 tests/ooxml/preview.py
+PASS widths=2 cases=74 png=8 headers=76 header_png=12
++ /workspace/.miruplex-tools/venv/bin/python3 tests/ooxml/word_gate.py
+PASS Word 22 baseline / 57 extended / 486 visibility / 2 limits / 240 measurements (W5 fixtures)
++ /workspace/.miruplex-tools/venv/bin/python3 tools/regressions.py
++ npm test
+# pass 16
+# fail 0
++ node tests/phase52-cancel.mjs dist
++ /workspace/.miruplex-tools/venv/bin/python3 tests/ooxml/candidate.py
+PASS prepub 38 inputs, 2 widths
+PASS meaning 24 meaning.json
+isolation passed 27
+PASS W4 synthetic interaction: 390, 1100, 1100 at 200% browser zoom
+PASS local delivery ef9994d8ea219b919df6601da709507338b93b9c1d8546868e3e04a5f9a3ce0b
+PASS candidate ten-be7d4efa5ab82dd80555 including pause and restore
++ /workspace/.miruplex-tools/venv/bin/python3 tools/second_browser.py /workspace/ooxml-docs/target/verify/tmpmg4d8fqw/projection
++ /workspace/.miruplex-tools/venv/bin/python3 -u /workspace/ooxml-docs/target/verify/tmpmg4d8fqw/tests/pptx_browser.py
+Projection PASS Chromium 156.0.8078.79 W02 response DOM AX diagnostics console x2; P02 scene x3; changed pixels 0
+Joint PASS Word DOM AX merges; Excel grid values; PPTX frame overlap and series x2
+Optional styles PASS Word response DOM AX diagnostics console x2
+OK text + picture + table + chart 38077 bytes expanded, image 1441130
+OK Chromium 156.0.8078.79 python-pptx, EMU, layout, circular navigation
+OK CT-06: latest request only
+OK stored ZIP and reversed slide order
+OK lazy slide error and recovery
+OK missing image/chart: slide failure isolated
+OK invalid packages, no external request, file replacement

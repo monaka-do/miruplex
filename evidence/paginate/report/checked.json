@@ -1,0 +1,30 @@
+{
+  "binary": "7ae47e80fa0d13c84379569f14c98d38c1c40a7491ececee6ece386256a480e3",
+  "wasm": "09abc2f4dd865e9c7bfb956349b19b8612969fa15a7454795d010f321923dce6",
+  "sha256": "aaaae045df7b206950fa636acd9b765106760654748221e0700bfb9b32b506f4",
+  "pages": [
+    {
+      "fragment": 1,
+      "png": "report-1.png",
+      "pngSha256": "a798b9002099ee8b423383dd44a1f2bf39d6dc331af5f18e00447dc0a0334f47",
+      "fromItem": 1,
+      "toItem": 40,
+      "elements": 42
+    },
+    {
+      "fragment": 2,
+      "png": "report-2.png",
+      "pngSha256": "317e7cc17f39c4a9db905e63cec61fdf161944c6da145e334e07d5d38b6014c6",
+      "fromItem": 41,
+      "toItem": 59,
+      "elements": 21
+    }
+  ],
+  "browser": "156.0.8078.79",
+  "font": {
+    "familyName": "Liberation Sans",
+    "postScriptName": "LiberationSans",
+    "isCustomFont": false,
+    "glyphCount": 9
+  }
+}

@@ -1,0 +1,132 @@
+{
+  "Strict/w/implicit": {
+    "xml": "ok",
+    "structure": "ok"
+  },
+  "Strict/w/explicit": {
+    "xml": "ok",
+    "structure": "ok"
+  },
+  "Strict/w/double": {
+    "xml": "ok",
+    "structure": "ok"
+  },
+  "Strict/w/bad-child": {
+    "xml": "ok",
+    "structure": "invalid"
+  },
+  "Strict/w/truncated": {
+    "xml": "invalid"
+  },
+  "Strict/s/implicit": {
+    "xml": "ok",
+    "structure": "ok"
+  },
+  "Strict/s/explicit": {
+    "xml": "ok",
+    "structure": "ok"
+  },
+  "Strict/s/bad-address": {
+    "xml": "ok",
+    "structure": "ok"
+  },
+  "Strict/s/bad-child": {
+    "xml": "ok",
+    "structure": "invalid"
+  },
+  "Strict/s/unbound": {
+    "xml": "invalid"
+  },
+  "Strict/p/inherit": {
+    "xml": "ok",
+    "structure": "ok"
+  },
+  "Strict/p/explicit": {
+    "xml": "ok",
+    "structure": "ok"
+  },
+  "Strict/p/changed-parent": {
+    "xml": "ok",
+    "structure": "ok"
+  },
+  "Strict/p/overridden": {
+    "xml": "ok",
+    "structure": "ok"
+  },
+  "Strict/p/hidden": {
+    "xml": "ok",
+    "structure": "ok"
+  },
+  "Strict/p/bad-index": {
+    "xml": "ok",
+    "structure": "invalid"
+  },
+  "Strict/p/truncated": {
+    "xml": "invalid"
+  },
+  "Transitional/w/implicit": {
+    "xml": "ok",
+    "structure": "ok"
+  },
+  "Transitional/w/explicit": {
+    "xml": "ok",
+    "structure": "ok"
+  },
+  "Transitional/w/double": {
+    "xml": "ok",
+    "structure": "ok"
+  },
+  "Transitional/w/bad-child": {
+    "xml": "ok",
+    "structure": "invalid"
+  },
+  "Transitional/w/truncated": {
+    "xml": "invalid"
+  },
+  "Transitional/s/implicit": {
+    "xml": "ok",
+    "structure": "ok"
+  },
+  "Transitional/s/explicit": {
+    "xml": "ok",
+    "structure": "ok"
+  },
+  "Transitional/s/bad-address": {
+    "xml": "ok",
+    "structure": "ok"
+  },
+  "Transitional/s/bad-child": {
+    "xml": "ok",
+    "structure": "invalid"
+  },
+  "Transitional/s/unbound": {
+    "xml": "invalid"
+  },
+  "Transitional/p/inherit": {
+    "xml": "ok",
+    "structure": "ok"
+  },
+  "Transitional/p/explicit": {
+    "xml": "ok",
+    "structure": "ok"
+  },
+  "Transitional/p/changed-parent": {
+    "xml": "ok",
+    "structure": "ok"
+  },
+  "Transitional/p/overridden": {
+    "xml": "ok",
+    "structure": "ok"
+  },
+  "Transitional/p/hidden": {
+    "xml": "ok",
+    "structure": "ok"
+  },
+  "Transitional/p/bad-index": {
+    "xml": "ok",
+    "structure": "invalid"
+  },
+  "Transitional/p/truncated": {
+    "xml": "invalid"
+  }
+}

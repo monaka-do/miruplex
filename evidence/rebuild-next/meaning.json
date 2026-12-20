@@ -1,0 +1,352 @@
+{
+  "Strict/w/implicit": {
+    "meaning": {
+      "source": "default",
+      "span": 1
+    },
+    "observations": {},
+    "structure": "ok",
+    "xml": "ok"
+  },
+  "Strict/w/explicit": {
+    "meaning": {
+      "source": "cell",
+      "span": 1
+    },
+    "observations": {},
+    "structure": "ok",
+    "xml": "ok"
+  },
+  "Strict/w/double": {
+    "meaning": {
+      "source": "cell",
+      "span": 2
+    },
+    "observations": {},
+    "structure": "ok",
+    "xml": "ok"
+  },
+  "Strict/w/bad-child": {
+    "diagnostic": {
+      "byte": 210,
+      "part": 1,
+      "retryable": false
+    },
+    "structure": "invalid",
+    "xml": "ok"
+  },
+  "Strict/w/truncated": {
+    "diagnostic": {
+      "byte": 333,
+      "part": 1,
+      "retryable": false
+    },
+    "xml": "invalid"
+  },
+  "Strict/s/implicit": {
+    "meaning": {
+      "addresses": [
+        "D7",
+        "A8"
+      ],
+      "sources": [
+        "previous-column",
+        "previous-row",
+        "first-column"
+      ]
+    },
+    "observations": {
+      "numbers": [
+        0.0,
+        9.0
+      ]
+    },
+    "structure": "ok",
+    "xml": "ok"
+  },
+  "Strict/s/explicit": {
+    "meaning": {
+      "addresses": [
+        "D7",
+        "A8"
+      ],
+      "sources": [
+        "cell",
+        "row",
+        "cell"
+      ]
+    },
+    "observations": {
+      "numbers": [
+        0.0,
+        9.0
+      ]
+    },
+    "structure": "ok",
+    "xml": "ok"
+  },
+  "Strict/s/bad-address": {
+    "diagnostic": {
+      "byte": 90,
+      "part": 1,
+      "retryable": false
+    },
+    "meaning": "invalid-reference",
+    "structure": "ok",
+    "xml": "ok"
+  },
+  "Strict/s/bad-child": {
+    "diagnostic": {
+      "byte": 76,
+      "part": 1,
+      "retryable": false
+    },
+    "structure": "invalid",
+    "xml": "ok"
+  },
+  "Strict/s/unbound": {
+    "diagnostic": {
+      "byte": 76,
+      "part": 1,
+      "retryable": false
+    },
+    "xml": "invalid"
+  },
+  "Strict/p/inherit": {
+    "meaning": {
+      "fill": "CC0000",
+      "geometry": "layout",
+      "source": "layout"
+    },
+    "observations": {},
+    "structure": "ok",
+    "xml": "ok"
+  },
+  "Strict/p/explicit": {
+    "meaning": {
+      "fill": "CC0000",
+      "geometry": "layout",
+      "source": "slide"
+    },
+    "observations": {},
+    "structure": "ok",
+    "xml": "ok"
+  },
+  "Strict/p/changed-parent": {
+    "meaning": {
+      "fill": "0000CC",
+      "geometry": "layout",
+      "source": "layout"
+    },
+    "observations": {},
+    "structure": "ok",
+    "xml": "ok"
+  },
+  "Strict/p/overridden": {
+    "meaning": {
+      "fill": "CC0000",
+      "geometry": "layout",
+      "source": "slide"
+    },
+    "observations": {},
+    "structure": "ok",
+    "xml": "ok"
+  },
+  "Strict/p/hidden": {
+    "meaning": "suppressed",
+    "structure": "ok",
+    "xml": "ok"
+  },
+  "Strict/p/bad-index": {
+    "diagnostic": {
+      "byte": 318,
+      "part": 1,
+      "retryable": false
+    },
+    "structure": "invalid",
+    "xml": "ok"
+  },
+  "Strict/p/truncated": {
+    "diagnostic": {
+      "byte": 463,
+      "part": 1,
+      "retryable": false
+    },
+    "xml": "invalid"
+  },
+  "Transitional/w/implicit": {
+    "meaning": {
+      "source": "default",
+      "span": 1
+    },
+    "observations": {},
+    "structure": "ok",
+    "xml": "ok"
+  },
+  "Transitional/w/explicit": {
+    "meaning": {
+      "source": "cell",
+      "span": 1
+    },
+    "observations": {},
+    "structure": "ok",
+    "xml": "ok"
+  },
+  "Transitional/w/double": {
+    "meaning": {
+      "source": "cell",
+      "span": 2
+    },
+    "observations": {},
+    "structure": "ok",
+    "xml": "ok"
+  },
+  "Transitional/w/bad-child": {
+    "diagnostic": {
+      "byte": 222,
+      "part": 1,
+      "retryable": false
+    },
+    "structure": "invalid",
+    "xml": "ok"
+  },
+  "Transitional/w/truncated": {
+    "diagnostic": {
+      "byte": 345,
+      "part": 1,
+      "retryable": false
+    },
+    "xml": "invalid"
+  },
+  "Transitional/s/implicit": {
+    "meaning": {
+      "addresses": [
+        "D7",
+        "A8"
+      ],
+      "sources": [
+        "previous-column",
+        "previous-row",
+        "first-column"
+      ]
+    },
+    "observations": {
+      "numbers": [
+        0.0,
+        9.0
+      ]
+    },
+    "structure": "ok",
+    "xml": "ok"
+  },
+  "Transitional/s/explicit": {
+    "meaning": {
+      "addresses": [
+        "D7",
+        "A8"
+      ],
+      "sources": [
+        "cell",
+        "row",
+        "cell"
+      ]
+    },
+    "observations": {
+      "numbers": [
+        0.0,
+        9.0
+      ]
+    },
+    "structure": "ok",
+    "xml": "ok"
+  },
+  "Transitional/s/bad-address": {
+    "diagnostic": {
+      "byte": 102,
+      "part": 1,
+      "retryable": false
+    },
+    "meaning": "invalid-reference",
+    "structure": "ok",
+    "xml": "ok"
+  },
+  "Transitional/s/bad-child": {
+    "diagnostic": {
+      "byte": 88,
+      "part": 1,
+      "retryable": false
+    },
+    "structure": "invalid",
+    "xml": "ok"
+  },
+  "Transitional/s/unbound": {
+    "diagnostic": {
+      "byte": 88,
+      "part": 1,
+      "retryable": false
+    },
+    "xml": "invalid"
+  },
+  "Transitional/p/inherit": {
+    "meaning": {
+      "fill": "CC0000",
+      "geometry": "layout",
+      "source": "layout"
+    },
+    "observations": {},
+    "structure": "ok",
+    "xml": "ok"
+  },
+  "Transitional/p/explicit": {
+    "meaning": {
+      "fill": "CC0000",
+      "geometry": "layout",
+      "source": "slide"
+    },
+    "observations": {},
+    "structure": "ok",
+    "xml": "ok"
+  },
+  "Transitional/p/changed-parent": {
+    "meaning": {
+      "fill": "0000CC",
+      "geometry": "layout",
+      "source": "layout"
+    },
+    "observations": {},
+    "structure": "ok",
+    "xml": "ok"
+  },
+  "Transitional/p/overridden": {
+    "meaning": {
+      "fill": "CC0000",
+      "geometry": "layout",
+      "source": "slide"
+    },
+    "observations": {},
+    "structure": "ok",
+    "xml": "ok"
+  },
+  "Transitional/p/hidden": {
+    "meaning": "suppressed",
+    "structure": "ok",
+    "xml": "ok"
+  },
+  "Transitional/p/bad-index": {
+    "diagnostic": {
+      "byte": 342,
+      "part": 1,
+      "retryable": false
+    },
+    "structure": "invalid",
+    "xml": "ok"
+  },
+  "Transitional/p/truncated": {
+    "diagnostic": {
+      "byte": 487,
+      "part": 1,
+      "retryable": false
+    },
+    "xml": "invalid"
+  }
+}

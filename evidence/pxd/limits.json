@@ -1,0 +1,167 @@
+{
+  "wasm": "d9943d854ad11f0913cbb72aae67a637855f61aa77b237688d408ea7c214048e",
+  "cases": [
+    {
+      "name": "plan.docx",
+      "status": "strict",
+      "size": 10616,
+      "linear": 1376256,
+      "exit": 0
+    },
+    {
+      "name": "tracker.xlsx",
+      "status": "strict",
+      "size": 4548,
+      "linear": 1310720,
+      "exit": 0
+    },
+    {
+      "name": "meeting.pptx",
+      "status": "strict",
+      "size": 17867,
+      "linear": 1310720,
+      "exit": 0
+    },
+    {
+      "name": "entries-1",
+      "status": "strict",
+      "size": 20566,
+      "linear": 1376256,
+      "exit": 0
+    },
+    {
+      "name": "entries+0",
+      "status": "strict",
+      "size": 22153,
+      "linear": 1376256,
+      "exit": 0
+    },
+    {
+      "name": "entries+1",
+      "status": "rejected",
+      "size": 21421,
+      "linear": 1245184,
+      "exit": 0
+    },
+    {
+      "name": "input-1",
+      "status": "strict",
+      "size": 1048575,
+      "linear": 3473408,
+      "exit": 0
+    },
+    {
+      "name": "input+0",
+      "status": "strict",
+      "size": 1048576,
+      "linear": 3473408,
+      "exit": 0
+    },
+    {
+      "name": "input+1",
+      "status": "rejected",
+      "size": 1048577,
+      "linear": 1179648,
+      "exit": 0
+    },
+    {
+      "name": "part-1",
+      "status": "strict",
+      "size": 546430,
+      "linear": 2424832,
+      "exit": 0
+    },
+    {
+      "name": "part+0",
+      "status": "strict",
+      "size": 546431,
+      "linear": 2424832,
+      "exit": 0
+    },
+    {
+      "name": "part+1",
+      "status": "rejected",
+      "size": 546432,
+      "linear": 1835008,
+      "exit": 0
+    },
+    {
+      "name": "total-1",
+      "status": "strict",
+      "size": 1005689,
+      "linear": 4587520,
+      "exit": 0
+    },
+    {
+      "name": "total+0",
+      "status": "strict",
+      "size": 1005689,
+      "linear": 4587520,
+      "exit": 0
+    },
+    {
+      "name": "total+1",
+      "status": "rejected",
+      "size": 1005689,
+      "linear": 4587520,
+      "exit": 0
+    },
+    {
+      "name": "truncated",
+      "status": "rejected",
+      "size": 10615,
+      "linear": 1245184,
+      "exit": 0
+    },
+    {
+      "name": "duplicate",
+      "status": "rejected",
+      "size": 10900,
+      "linear": 1310720,
+      "exit": 0
+    },
+    {
+      "name": "external",
+      "status": "rejected",
+      "size": 10632,
+      "linear": 1310720,
+      "exit": 0
+    },
+    {
+      "name": "recover-rejection",
+      "status": "strict",
+      "size": 4548,
+      "linear": 1310720,
+      "exit": 0
+    },
+    {
+      "name": "cancel-input",
+      "status": "cancelled",
+      "size": 1048576,
+      "linear": 2293760,
+      "exit": 1
+    },
+    {
+      "name": "recover-cancellation",
+      "status": "strict",
+      "size": 17867,
+      "linear": 1310720,
+      "exit": 0
+    },
+    {
+      "name": "recover-last",
+      "status": "strict",
+      "size": 10616,
+      "linear": 1376256,
+      "exit": 0
+    }
+  ],
+  "summary": {
+    "strict": 14,
+    "rejected": 7,
+    "cancelled": 1,
+    "exited": 22
+  },
+  "peakLinearBytes": 4587520,
+  "peakRssBytes": 60735488
+}

@@ -1,0 +1,18 @@
+- id: excel-contract
+  priority: 0
+  goal: Excel 合成XLSX・期待値・変異検出と既存Rust OPCの実行を組にする
+  acceptance: X01 X02 のセル・参照・結合・保存値を確認し、空試験や一形式の未実装を合格扱いしない
+  files: [tests/excel/contract.py, tools/verify.py, tools/check_policy.py]
+  checks: [excel, work, spec]
+- id: h01-policy
+  priority: 1
+  goal: 共通ファイルとshared反例の変更でWord、Excel、PPTXの検証を選び、Excel自動起票も可能にする
+  acceptance: 各形式の単独選定、割当と実差分の合算、3形式の各1件を取り除いた変異の拒否、実際の3形式実行
+  files: [tools/check_policy.py, tools/plan_work.py, tools/test_check_policy.py, tools/test_plan_work.py, tools/test_work.py, tools/verify.py, docs/agent-workflow.md]
+  checks: [spec, work, design]
+- id: h01-catalog
+  priority: 2
+  goal: ルートの共通依存とspec/ooxmlの手動割当で3形式選定を可能にする
+  acceptance: 明示したファイル・配下のみ許可し、対象外のパスを拒否。手動割当・実差分・検証の経路を確認する
+  files: [tools/work.py, tools/test_work.py]
+  checks: [spec, work, design, excel]

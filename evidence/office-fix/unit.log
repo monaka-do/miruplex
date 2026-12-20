@@ -1,0 +1,18 @@
+test ooxml::scene::paint::tests::office_slide_no_cropped_or_modified_bitmap ... ok
+test ooxml::scene::paint::tests::office_slide_column_names_only_when_shown ... ok
+test ooxml::scene::tests::office_slide_bold_visibility_and_color ... ok
+test ooxml::values::tests::office_excel_logical_and_physical_border_directions ... ok
+test ooxml::values::tests::office_excel_styles_project_only_visible_merged_origins ... ok
+test ooxml::values::tests::office_excel_formula_strings_are_literal_cached_values ... ok
+test ooxml::word::tests::office_word_inline_image_uses_visible_body_only ... ok
+test ooxml::word::tests::office_word_visible_color_cascade_and_table ... ok
+test ooxml::scene::paint::tests::office_slide_column_names_only_when_shown ... ok
+test ooxml::scene::paint::tests::office_slide_no_cropped_or_modified_bitmap ... ok
+test ooxml::scene::tests::office_slide_bold_visibility_and_color ... ok
+test ooxml::values::tests::office_excel_formula_strings_are_literal_cached_values ... ok
+test ooxml::values::tests::office_excel_styles_project_only_visible_merged_origins ... ok
+test ooxml::values::tests::office_excel_logical_and_physical_border_directions ... ok
+test ooxml::word::tests::office_word_visible_color_cascade_and_table ... ok
+test ooxml::word::tests::office_word_inline_image_uses_visible_body_only ... ok
+test result: ok. 119 passed; 0 failed; 0 ignored; 0 measured; 115 filtered out; finished in 3.31s
+OOXML executed {'x01': 3, 'ct': 2, 'c04': 6, 'c02': 4, 'interop': 7, 'lists': 2, 'numbering': 1, 'c01': 4, 'implicit': 2, 'nextpart': 2, 'preview': 9, 'office': 8, 'jointslides': 3, 'nextpptx': 2, 'p02': 4, 'prepub': 4, 'c03': 4, 'p01': 3, 'integration': 2, 'excel': 4, 'jointexcel': 2, 'nextexcel': 4, 'x02': 3, 'jointword': 3, 'nextword': 5, 'ready': 7, 'w02': 3, 'wordflow': 3, 'hf': 7, 'story': 4, 'w01': 2}

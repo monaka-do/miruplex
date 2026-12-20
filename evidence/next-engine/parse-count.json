@@ -1,0 +1,17 @@
+{
+  "hook": "package::parse",
+  "comparisons": [
+    "Strict chart=true bytes=1819 nodes=65 events=108 slide parses=2->1",
+    "Strict chart=true bytes=77179 nodes=3905 events=7788 slide parses=2->1",
+    "Strict chart=false bytes=1819 nodes=65 events=108 slide parses=2->1",
+    "Strict chart=false bytes=77179 nodes=3905 events=7788 slide parses=2->1",
+    "Transitional chart=true bytes=1879 nodes=65 events=108 slide parses=2->1",
+    "Transitional chart=true bytes=77239 nodes=3905 events=7788 slide parses=2->1",
+    "Transitional chart=false bytes=1879 nodes=65 events=108 slide parses=2->1",
+    "Transitional chart=false bytes=77239 nodes=3905 events=7788 slide parses=2->1"
+  ],
+  "injected": "parse(&sx)?",
+  "observed": 2,
+  "expected": 1,
+  "mutation_detected": true
+}

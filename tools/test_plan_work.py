@@ -42,8 +42,12 @@ class PlanTest(unittest.TestCase):
         self.assertEqual(plan([row], {}, {}), [])
         row["release_blocker"] = True
         self.assertEqual(len(plan([row], {}, {})), 1)
+        task, = plan([dict(row, scope="excel")], {}, {})
+        self.assertEqual(task["files"], ["tests/excel/contract.py"])
+        self.assertEqual(task["checks"], ["excel"])
+        self.assertTrue((ROOT / task["files"][0]).is_file())
         with self.assertRaisesRegex(ValueError, "no automatic regression"):
-            plan([dict(row, scope="excel")], {}, {})
+            plan([dict(row, scope="unknown")], {}, {})
 
 
 if __name__ == "__main__":

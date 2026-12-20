@@ -61,14 +61,31 @@ def check_classification(row, labels):
     valid(type(row.get("release_blocker")) is bool, f"{name} missing or invalid release_blocker")
 
 
-def check(data):
+def check_index(data):
     ids=re.findall(r'^- (CT-\d+)　', (ROOT/'counterexamples.md').read_text(encoding='utf8'),re.M)
-    valid(len(ids)>=32 and len(ids)==len(set(ids)), 'duplicate or missing CT')
+    retired = data.get('retired', {})
+    valid(isinstance(retired, dict), 'invalid retired index')
+    # Review findings are appended as YAML sequence entries to preserve existing comments.
+    valid(not retired or next(reversed(data)) == 'cases', 'cases must be last for append')
+    for key, entry in retired.items():
+        valid(isinstance(entry, dict) and entry.keys() == {'title', 'reason'}
+              and all(isinstance(s, str) and s.strip() for s in entry.values()),
+              f'{key} invalid retirement')
+    # The active index may have holes, but every allocated number must occur exactly once.
+    count = len(ids) + len(retired)
+    allocated = [f'CT-{i:02d}' for i in range(1, count + 1)]
+    valid(len(ids) >= 32 and ids == [k for k in allocated if k not in retired],
+          'duplicate, out-of-order or missing CT')
+    valid(ids == [r['id'] for r in data['cases']], 'traceability')
+    return ids
+
+
+def check(data):
+    check_index(data)
     targets=load('spec/invariants.yaml')['properties']
     fixtures=load('spec/benchmark-plan.yaml')['fixtures']
     labels=taxonomy()
     rows=data['cases']
-    valid(sorted(ids)==sorted(r['id'] for r in rows),'traceability')
     for row in rows:
         name=row['id']
         valid(isinstance(row.get("title"), str) and row["title"].strip(), name+" title")

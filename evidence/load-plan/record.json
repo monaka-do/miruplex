@@ -1,0 +1,70 @@
+{
+  "task": {
+    "id": "rebuild-load-plan",
+    "priority": 1,
+    "goal": "3形式の公開計画に厳密解析・互換解析の読み込み成功定義と検査・集計・停止条件を追加",
+    "files": [
+      "docs/rebuild/release/README.md",
+      "docs/rebuild/release/formats.md",
+      "docs/rebuild/release/backlog.json",
+      "docs/rebuild/release/first.yaml",
+      "docs/rebuild/release/rendering.md",
+      "docs/rebuild/release/loading.md"
+    ],
+    "checks": [
+      "spec",
+      "work",
+      "design"
+    ],
+    "acceptance": "5層契約と語彙区分・MCEに整合し、成功・部分・拒否・未確認、互換の適用境界と二重計上防止を具体化。読み込み・表示・忠実度の3指標を工程と実例に反映し、旧95条件と22作業の依存・実資料保留を維持。独立レビューと数例検算。製品・配信変更なし"
+  },
+  "dev": "root",
+  "reviewer": "loadreview",
+  "stage": "done",
+  "snapshot": "target/work/rebuild-load-plan-42hsku81",
+  "initial": {
+    "docs/rebuild/release/README.md": "64d4e43cb449de371a154e2a855bdd1e5b7ebb89b92d31fd861fc1949324b8af",
+    "docs/rebuild/release/formats.md": "a6e839d640c71028a5db96ad4b7377aa047d01e746f60b0c2e9bc37c60ed3dee",
+    "docs/rebuild/release/backlog.json": "a024fe99896b10a0c2802dbb1b0bcf1d0a77320ff05547d432a919c366aa1222",
+    "docs/rebuild/release/first.yaml": "19d3fcab729fe5a88e795402818ff6a100c977afb529d47ef6a7396893daaa2c",
+    "docs/rebuild/release/rendering.md": "0a2ab1297a44aa84952831eaf149e985d23470a8f77af840ef27c2ba55bf46b9",
+    "docs/rebuild/release/loading.md": null
+  },
+  "history": [
+    {
+      "action": "submit",
+      "actor": "root",
+      "note": "読込成功の範囲、厳密・互換の適用境界と検査、経路別件数・移行条件を定義。R0票・22工程・形式別対照と描画2指標を接続。実装や配信設定の変更なし。"
+    },
+    {
+      "action": "approve",
+      "actor": "loadreview",
+      "note": "公開計画への反映のみ承認。5層境界、語彙と解析モード、14対照、同率の退行、22作業、旧95条件、W6保留と19検査を確認。互換規則の承認、実装、実測、配信は別途。"
+    }
+  ],
+  "telemetry": 1,
+  "hints": [],
+  "submitted": {
+    "docs/rebuild/release/README.md": "aa1b4b09841a074ad3e2b0bcb0925ebea8c561c9ed2ddcc1d6dbc3ce1dcd7fb3",
+    "docs/rebuild/release/formats.md": "87e59bebd183fb48313e330eb6ea9d08af88d19e2381d6f707ad4cbd1c1d4ab9",
+    "docs/rebuild/release/backlog.json": "488fa38c2fc463a04e00dc53d3a165931252fc7bf50fb32aca9c18166b581863",
+    "docs/rebuild/release/first.yaml": "dddcb6110c7cc9af4c2ff01e77b8c66fef3b6ff2e445fce2b6f7ac9e53fb00a4",
+    "docs/rebuild/release/rendering.md": "dfd193f925e8f95a97a0155297948df1b14b7722a954a81fff3b22a8f5094b7d",
+    "docs/rebuild/release/loading.md": "7e4fa03f0bb007af456fd68c339fe01090e3689dc28d89d1d3be44cd37e83639"
+  },
+  "inputs": "b48ccc7020b9c4845def9d11ef7efd7718b0362053371b95a3b021555c40c7d5",
+  "changed": [
+    "docs/rebuild/release/README.md",
+    "docs/rebuild/release/backlog.json",
+    "docs/rebuild/release/first.yaml",
+    "docs/rebuild/release/formats.md",
+    "docs/rebuild/release/loading.md",
+    "docs/rebuild/release/rendering.md"
+  ],
+  "executed": [
+    "spec",
+    "work",
+    "design"
+  ],
+  "checks": "PASS checks=19 browser=0 png=0 | target/verify/tmpipzzrvd3/checks.log"
+}

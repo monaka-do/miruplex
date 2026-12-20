@@ -1,0 +1,6998 @@
+{
+  "browser": "156.0.8078.79",
+  "assets": {
+    "index.html": "4c2ceae3f41f278a442107dd9d8c68b23f5634097908b9d9c44c29b12197a888",
+    "view.js": "29e5ada48dd21f7e1862c0bf167bf4266c588114e193f7c9c6347e66a6d0f8e6",
+    "worker.js": "f03c3762f0c87fb7b20b793b63bafeafa2e6ad1ecc58257e19222acc00793bc0",
+    "wasm.wasm": "649447684dfa919322f8b93258b530e16280fa97841878c2261613e5eddfbe18"
+  },
+  "font": {
+    "familyName": "Liberation Sans",
+    "postScriptName": "LiberationSans",
+    "isCustomFont": false,
+    "glyphCount": 9
+  },
+  "pages": {
+    "examples-plan.docx-1": {
+      "sha256": "b271bd8f62ff7f3e9506c9208bd0b9e6aaacbdf9c9b720e6e1734a5706793fbc",
+      "document": "examples/plan.docx",
+      "pos": 1,
+      "screenshot": "695ec2bcc993f4e6f00275c60b16a7ae8074a93995e27e5613575b6b55735f4f",
+      "size": [
+        816.0,
+        1056.0
+      ],
+      "elements": {
+        "1/body/p1": {
+          "order": 0,
+          "row": 0,
+          "col": 0,
+          "box": [
+            120,
+            104,
+            576,
+            20.833335876464844
+          ],
+          "fill": "none",
+          "stroke": "none",
+          "lines": [
+            {
+              "text": "港町ロースタリー　／　業務改善室",
+              "box": [
+                124,
+                105.25244140625,
+                212.4967041015625,
+                17.719131469726562
+              ],
+              "xy": [
+                124,
+                119.24122896045446
+              ],
+              "anchor": "start",
+              "ink": "rgb(0, 110, 99)",
+              "px": 13.3333,
+              "family": "\"Noto Sans CJK JP\", \"Noto Color Emoji\"",
+              "bold": true,
+              "italic": false,
+              "compressed": false,
+              "scale": [
+                1,
+                0.877193033695221
+              ]
+            }
+          ],
+          "filter": "none",
+          "notice": null,
+          "wire": {
+            "align": 0,
+            "bold": true,
+            "border": false,
+            "col": 0,
+            "fill": null,
+            "image": null,
+            "ink": "006E63",
+            "italic": false,
+            "line": 0.0,
+            "px": 13.333333333333334,
+            "rect": [
+              120.0,
+              104.0,
+              576.0,
+              20.833333333333336
+            ],
+            "row": 0,
+            "rowSpan": 0,
+            "span": 0,
+            "text": "港町ロースタリー　／　業務改善室",
+            "turn": 0
+          }
+        },
+        "1/body/p2": {
+          "order": 1,
+          "row": 0,
+          "col": 0,
+          "box": [
+            120,
+            132.8333282470703,
+            576,
+            41.66667175292969
+          ],
+          "fill": "none",
+          "stroke": "none",
+          "lines": [
+            {
+              "text": "昼休みの受け取り時間を短くする",
+              "box": [
+                208.05799865722656,
+                136.84925842285156,
+                399.88397216796875,
+                33.078369140625
+              ],
+              "xy": [
+                408,
+                163.49572172015905
+              ],
+              "anchor": "middle",
+              "ink": "rgb(21, 52, 75)",
+              "px": 26.6667,
+              "family": "\"Noto Sans CJK JP\", \"Noto Color Emoji\"",
+              "bold": true,
+              "italic": false,
+              "compressed": false,
+              "scale": [
+                1,
+                0.8547008633613586
+              ]
+            }
+          ],
+          "filter": "none",
+          "notice": null,
+          "wire": {
+            "align": 1,
+            "bold": true,
+            "border": false,
+            "col": 0,
+            "fill": null,
+            "image": null,
+            "ink": "15344B",
+            "italic": false,
+            "line": 0.0,
+            "px": 26.666666666666668,
+            "rect": [
+              120.0,
+              132.83333333333334,
+              576.0,
+              41.66666666666667
+            ],
+            "row": 0,
+            "rowSpan": 0,
+            "span": 0,
+            "text": "昼休みの受け取り時間を短くする",
+            "turn": 0
+          }
+        },
+        "1/body/p3": {
+          "order": 2,
+          "row": 0,
+          "col": 0,
+          "box": [
+            120,
+            193.1666717529297,
+            576,
+            20.833328247070312
+          ],
+          "fill": "none",
+          "stroke": "none",
+          "lines": [
+            {
+              "text": "2026年7月10日　試行計画　01",
+              "box": [
+                505.5338134765625,
+                194.4191131591797,
+                186.4979248046875,
+                17.719131469726562
+              ],
+              "xy": [
+                692,
+                208.40790071338415
+              ],
+              "anchor": "end",
+              "ink": "rgb(0, 110, 99)",
+              "px": 13.3333,
+              "family": "\"Noto Sans CJK JP\", \"Noto Color Emoji\"",
+              "bold": false,
+              "italic": false,
+              "compressed": false,
+              "scale": [
+                1,
+                0.877193033695221
+              ]
+            }
+          ],
+          "filter": "none",
+          "notice": null,
+          "wire": {
+            "align": 2,
+            "bold": false,
+            "border": false,
+            "col": 0,
+            "fill": null,
+            "image": null,
+            "ink": "006E63",
+            "italic": false,
+            "line": 0.0,
+            "px": 13.333333333333334,
+            "rect": [
+              120.0,
+              193.16666666666666,
+              576.0,
+              20.833333333333336
+            ],
+            "row": 0,
+            "rowSpan": 0,
+            "span": 0,
+            "text": "2026年7月10日　試行計画　01",
+            "turn": 0
+          }
+        },
+        "1/body/p4": {
+          "order": 3,
+          "row": 0,
+          "col": 0,
+          "box": [
+            120,
+            232.6666717529297,
+            576,
+            29.166671752929688
+          ],
+          "fill": "none",
+          "stroke": "none",
+          "lines": [
+            {
+              "text": "1　試行の目的",
+              "box": [
+                124,
+                236.1016387939453,
+                122.96783447265625,
+                23.117568969726562
+              ],
+              "xy": [
+                124,
+                254.59568464010954
+              ],
+              "anchor": "start",
+              "ink": "rgb(0, 110, 99)",
+              "px": 18.6667,
+              "family": "\"Noto Sans CJK JP\", \"Noto Color Emoji\"",
+              "bold": true,
+              "italic": false,
+              "compressed": false,
+              "scale": [
+                1,
+                0.8641975522041321
+              ]
+            }
+          ],
+          "filter": "none",
+          "notice": null,
+          "wire": {
+            "align": 0,
+            "bold": true,
+            "border": false,
+            "col": 0,
+            "fill": null,
+            "image": null,
+            "ink": "006E63",
+            "italic": false,
+            "line": 0.0,
+            "px": 18.666666666666668,
+            "rect": [
+              120.0,
+              232.66666666666666,
+              576.0,
+              29.16666666666667
+            ],
+            "row": 0,
+            "rowSpan": 0,
+            "span": 0,
+            "text": "1　試行の目的",
+            "turn": 0
+          }
+        },
+        "1/body/p5": {
+          "order": 4,
+          "row": 0,
+          "col": 0,
+          "box": [
+            141.3333282470703,
+            269.8333435058594,
+            554.6666870117188,
+            22.916656494140625
+          ],
+          "fill": "none",
+          "stroke": "none",
+          "lines": [
+            {
+              "text": "中央店では正午に注文が集中し、受け取りまで平均9分かかります。注文口と受取口を分け、平均6分以内を目指します。",
+              "box": [
+                145.3333282470703,
+                272.0851745605469,
+                546.6666870117188,
+                18.60137939453125
+              ],
+              "xy": [
+                145.3333282470703,
+                286.96628016233444
+              ],
+              "anchor": "start",
+              "ink": "rgb(21, 52, 75)",
+              "px": 14.6667,
+              "family": "\"Noto Sans CJK JP\", \"Noto Color Emoji\"",
+              "bold": false,
+              "italic": false,
+              "compressed": true,
+              "scale": [
+                1,
+                0.8730158805847168
+              ]
+            }
+          ],
+          "filter": "none",
+          "notice": null,
+          "wire": {
+            "align": 0,
+            "bold": false,
+            "border": false,
+            "col": 0,
+            "fill": null,
+            "image": null,
+            "ink": "15344B",
+            "italic": false,
+            "line": 0.0,
+            "px": 14.666666666666666,
+            "rect": [
+              141.33333333333334,
+              269.8333333333333,
+              554.6666666666666,
+              22.916666666666664
+            ],
+            "row": 0,
+            "rowSpan": 0,
+            "span": 0,
+            "text": "中央店では正午に注文が集中し、受け取りまで平均9分かかります。注文口と受取口を分け、平均6分以内を目指します。",
+            "turn": 0
+          }
+        },
+        "1/body/p6": {
+          "order": 5,
+          "row": 0,
+          "col": 0,
+          "box": [
+            120,
+            311.4166564941406,
+            576,
+            29.166656494140625
+          ],
+          "fill": "none",
+          "stroke": "none",
+          "lines": [
+            {
+              "text": "2　測定の手順",
+              "box": [
+                124,
+                314.85162353515625,
+                123.56007385253906,
+                23.1175537109375
+              ],
+              "xy": [
+                124,
+                333.3456693813205
+              ],
+              "anchor": "start",
+              "ink": "rgb(0, 110, 99)",
+              "px": 18.6667,
+              "family": "\"Noto Sans CJK JP\", \"Noto Color Emoji\"",
+              "bold": true,
+              "italic": false,
+              "compressed": false,
+              "scale": [
+                1,
+                0.8641975522041321
+              ]
+            }
+          ],
+          "filter": "none",
+          "notice": null,
+          "wire": {
+            "align": 0,
+            "bold": true,
+            "border": false,
+            "col": 0,
+            "fill": null,
+            "image": null,
+            "ink": "006E63",
+            "italic": false,
+            "line": 0.0,
+            "px": 18.666666666666668,
+            "rect": [
+              120.0,
+              311.4166666666667,
+              576.0,
+              29.16666666666667
+            ],
+            "row": 0,
+            "rowSpan": 0,
+            "span": 0,
+            "text": "2　測定の手順",
+            "turn": 0
+          }
+        },
+        "1/body/p7": {
+          "order": 6,
+          "row": 0,
+          "col": 0,
+          "box": [
+            141.3333282470703,
+            348.5833435058594,
+            554.6666870117188,
+            22.916656494140625
+          ],
+          "fill": "none",
+          "stroke": "none",
+          "lines": [
+            {
+              "text": "平日の11時30分から13時30分に、注文時刻と受け渡し時刻を記録します。個人名は記録しません。",
+              "box": [
+                145.3333282470703,
+                350.8351745605469,
+                546.6666870117188,
+                18.60137939453125
+              ],
+              "xy": [
+                145.3333282470703,
+                365.71628016233444
+              ],
+              "anchor": "start",
+              "ink": "rgb(21, 52, 75)",
+              "px": 14.6667,
+              "family": "\"Noto Sans CJK JP\", \"Noto Color Emoji\"",
+              "bold": false,
+              "italic": false,
+              "compressed": true,
+              "scale": [
+                1,
+                0.8730158805847168
+              ]
+            }
+          ],
+          "filter": "none",
+          "notice": null,
+          "wire": {
+            "align": 0,
+            "bold": false,
+            "border": false,
+            "col": 0,
+            "fill": null,
+            "image": null,
+            "ink": "15344B",
+            "italic": false,
+            "line": 0.0,
+            "px": 14.666666666666666,
+            "rect": [
+              141.33333333333334,
+              348.58333333333337,
+              554.6666666666666,
+              22.916666666666664
+            ],
+            "row": 0,
+            "rowSpan": 0,
+            "span": 0,
+            "text": "平日の11時30分から13時30分に、注文時刻と受け渡し時刻を記録します。個人名は記録しません。",
+            "turn": 0
+          }
+        },
+        "1/body/p8": {
+          "order": 7,
+          "row": 0,
+          "col": 0,
+          "box": [
+            120,
+            390.1666564941406,
+            576,
+            29.166656494140625
+          ],
+          "fill": "none",
+          "stroke": "none",
+          "lines": [
+            {
+              "text": "3　費用と判断基準",
+              "box": [
+                124,
+                393.60162353515625,
+                160.28448486328125,
+                23.1175537109375
+              ],
+              "xy": [
+                124,
+                412.0956693813205
+              ],
+              "anchor": "start",
+              "ink": "rgb(0, 110, 99)",
+              "px": 18.6667,
+              "family": "\"Noto Sans CJK JP\", \"Noto Color Emoji\"",
+              "bold": true,
+              "italic": false,
+              "compressed": false,
+              "scale": [
+                1,
+                0.8641975522041321
+              ]
+            }
+          ],
+          "filter": "none",
+          "notice": null,
+          "wire": {
+            "align": 0,
+            "bold": true,
+            "border": false,
+            "col": 0,
+            "fill": null,
+            "image": null,
+            "ink": "006E63",
+            "italic": false,
+            "line": 0.0,
+            "px": 18.666666666666668,
+            "rect": [
+              120.0,
+              390.16666666666674,
+              576.0,
+              29.16666666666667
+            ],
+            "row": 0,
+            "rowSpan": 0,
+            "span": 0,
+            "text": "3　費用と判断基準",
+            "turn": 0
+          }
+        },
+        "1/body/p9": {
+          "order": 8,
+          "row": 0,
+          "col": 0,
+          "box": [
+            141.3333282470703,
+            427.3333435058594,
+            554.6666870117188,
+            22.916656494140625
+          ],
+          "fill": "none",
+          "stroke": "none",
+          "lines": [
+            {
+              "text": "仮設と案内板、応援の合計は18万円です。待ち時間に加え、商品の誤渡しが増えていないかを確認します。",
+              "box": [
+                145.3333282470703,
+                429.5851745605469,
+                546.6666870117188,
+                18.60137939453125
+              ],
+              "xy": [
+                145.3333282470703,
+                444.46628016233444
+              ],
+              "anchor": "start",
+              "ink": "rgb(21, 52, 75)",
+              "px": 14.6667,
+              "family": "\"Noto Sans CJK JP\", \"Noto Color Emoji\"",
+              "bold": false,
+              "italic": false,
+              "compressed": true,
+              "scale": [
+                1,
+                0.8730158805847168
+              ]
+            }
+          ],
+          "filter": "none",
+          "notice": null,
+          "wire": {
+            "align": 0,
+            "bold": false,
+            "border": false,
+            "col": 0,
+            "fill": null,
+            "image": null,
+            "ink": "15344B",
+            "italic": false,
+            "line": 0.0,
+            "px": 14.666666666666666,
+            "rect": [
+              141.33333333333334,
+              427.3333333333334,
+              554.6666666666666,
+              22.916666666666664
+            ],
+            "row": 0,
+            "rowSpan": 0,
+            "span": 0,
+            "text": "仮設と案内板、応援の合計は18万円です。待ち時間に加え、商品の誤渡しが増えていないかを確認します。",
+            "turn": 0
+          }
+        }
+      }
+    },
+    "examples-plan.docx-2": {
+      "sha256": "b271bd8f62ff7f3e9506c9208bd0b9e6aaacbdf9c9b720e6e1734a5706793fbc",
+      "document": "examples/plan.docx",
+      "pos": 2,
+      "screenshot": "53df7927e1d8c36606b6bdd3246e1dc122091c9c541cd84bdc22eaffbc1e5efd",
+      "size": [
+        816.0,
+        1056.0
+      ],
+      "elements": {
+        "2/body/p10": {
+          "order": 0,
+          "row": 0,
+          "col": 0,
+          "box": [
+            120,
+            104,
+            576,
+            37.5
+          ],
+          "fill": "none",
+          "stroke": "none",
+          "lines": [
+            {
+              "text": "付録　初日の担当表",
+              "box": [
+                124,
+                107.82069396972656,
+                215.92462158203125,
+                29.451461791992188
+              ],
+              "xy": [
+                124,
+                131.75000220537186
+              ],
+              "anchor": "start",
+              "ink": "rgb(21, 52, 75)",
+              "px": 24,
+              "family": "\"Noto Sans CJK JP\", \"Noto Color Emoji\"",
+              "bold": true,
+              "italic": false,
+              "compressed": false,
+              "scale": [
+                1,
+                0.8571429252624512
+              ]
+            }
+          ],
+          "filter": "none",
+          "notice": null,
+          "wire": {
+            "align": 0,
+            "bold": true,
+            "border": false,
+            "col": 0,
+            "fill": null,
+            "image": null,
+            "ink": "15344B",
+            "italic": false,
+            "line": 0.0,
+            "px": 24.0,
+            "rect": [
+              120.0,
+              104.0,
+              576.0,
+              37.5
+            ],
+            "row": 0,
+            "rowSpan": 0,
+            "span": 0,
+            "text": "付録　初日の担当表",
+            "turn": 0
+          }
+        },
+        "2/body/p11": {
+          "order": 1,
+          "row": 0,
+          "col": 0,
+          "box": [
+            120,
+            160.1666717529297,
+            576,
+            27.083328247070312
+          ],
+          "fill": "none",
+          "stroke": "none",
+          "lines": [
+            {
+              "text": "開店前　店長",
+              "box": [
+                124,
+                162.61032104492188,
+                103.91494750976562,
+                22.229080200195312
+              ],
+              "xy": [
+                124,
+                180.20833860337734
+              ],
+              "anchor": "start",
+              "ink": "rgb(0, 110, 99)",
+              "px": 17.3333,
+              "family": "\"Noto Sans CJK JP\", \"Noto Color Emoji\"",
+              "bold": true,
+              "italic": false,
+              "compressed": false,
+              "scale": [
+                1,
+                0.8666666746139526
+              ]
+            }
+          ],
+          "filter": "none",
+          "notice": null,
+          "wire": {
+            "align": 0,
+            "bold": true,
+            "border": false,
+            "col": 0,
+            "fill": null,
+            "image": null,
+            "ink": "006E63",
+            "italic": false,
+            "line": 0.0,
+            "px": 17.333333333333332,
+            "rect": [
+              120.0,
+              160.16666666666666,
+              576.0,
+              27.08333333333333
+            ],
+            "row": 0,
+            "rowSpan": 0,
+            "span": 0,
+            "text": "開店前　店長",
+            "turn": 0
+          }
+        },
+        "2/body/p12": {
+          "order": 2,
+          "row": 0,
+          "col": 0,
+          "box": [
+            141.3333282470703,
+            195.25,
+            554.6666870117188,
+            22.916671752929688
+          ],
+          "fill": "none",
+          "stroke": "none",
+          "lines": [
+            {
+              "text": "受取口を設置し、注文番号の読合せを行います。",
+              "box": [
+                145.3333282470703,
+                197.50184631347656,
+                320.82049560546875,
+                18.601364135742188
+              ],
+              "xy": [
+                145.3333282470703,
+                212.38293665647507
+              ],
+              "anchor": "start",
+              "ink": "rgb(21, 52, 75)",
+              "px": 14.6667,
+              "family": "\"Noto Sans CJK JP\", \"Noto Color Emoji\"",
+              "bold": false,
+              "italic": false,
+              "compressed": false,
+              "scale": [
+                1,
+                0.8730158805847168
+              ]
+            }
+          ],
+          "filter": "none",
+          "notice": null,
+          "wire": {
+            "align": 0,
+            "bold": false,
+            "border": false,
+            "col": 0,
+            "fill": null,
+            "image": null,
+            "ink": "15344B",
+            "italic": false,
+            "line": 0.0,
+            "px": 14.666666666666666,
+            "rect": [
+              141.33333333333334,
+              195.25,
+              554.6666666666666,
+              22.916666666666664
+            ],
+            "row": 0,
+            "rowSpan": 0,
+            "span": 0,
+            "text": "受取口を設置し、注文番号の読合せを行います。",
+            "turn": 0
+          }
+        },
+        "2/body/p13": {
+          "order": 3,
+          "row": 0,
+          "col": 0,
+          "box": [
+            120,
+            226.1666717529297,
+            576,
+            27.083328247070312
+          ],
+          "fill": "none",
+          "stroke": "none",
+          "lines": [
+            {
+              "text": "昼休み　フロア担当",
+              "box": [
+                124,
+                228.61032104492188,
+                155.86407470703125,
+                22.229080200195312
+              ],
+              "xy": [
+                124,
+                246.20833860337734
+              ],
+              "anchor": "start",
+              "ink": "rgb(0, 110, 99)",
+              "px": 17.3333,
+              "family": "\"Noto Sans CJK JP\", \"Noto Color Emoji\"",
+              "bold": true,
+              "italic": false,
+              "compressed": false,
+              "scale": [
+                1,
+                0.8666666746139526
+              ]
+            }
+          ],
+          "filter": "none",
+          "notice": null,
+          "wire": {
+            "align": 0,
+            "bold": true,
+            "border": false,
+            "col": 0,
+            "fill": null,
+            "image": null,
+            "ink": "006E63",
+            "italic": false,
+            "line": 0.0,
+            "px": 17.333333333333332,
+            "rect": [
+              120.0,
+              226.16666666666666,
+              576.0,
+              27.08333333333333
+            ],
+            "row": 0,
+            "rowSpan": 0,
+            "span": 0,
+            "text": "昼休み　フロア担当",
+            "turn": 0
+          }
+        },
+        "2/body/p14": {
+          "order": 4,
+          "row": 0,
+          "col": 0,
+          "box": [
+            141.3333282470703,
+            261.25,
+            554.6666870117188,
+            22.916656494140625
+          ],
+          "fill": "none",
+          "stroke": "none",
+          "lines": [
+            {
+              "text": "列の最後尾で案内し、混雑時は応援を依頼します。",
+              "box": [
+                145.3333282470703,
+                263.5018310546875,
+                335.46905517578125,
+                18.60137939453125
+              ],
+              "xy": [
+                145.3333282470703,
+                278.38293665647507
+              ],
+              "anchor": "start",
+              "ink": "rgb(21, 52, 75)",
+              "px": 14.6667,
+              "family": "\"Noto Sans CJK JP\", \"Noto Color Emoji\"",
+              "bold": false,
+              "italic": false,
+              "compressed": false,
+              "scale": [
+                1,
+                0.8730158805847168
+              ]
+            }
+          ],
+          "filter": "none",
+          "notice": null,
+          "wire": {
+            "align": 0,
+            "bold": false,
+            "border": false,
+            "col": 0,
+            "fill": null,
+            "image": null,
+            "ink": "15344B",
+            "italic": false,
+            "line": 0.0,
+            "px": 14.666666666666666,
+            "rect": [
+              141.33333333333334,
+              261.25,
+              554.6666666666666,
+              22.916666666666664
+            ],
+            "row": 0,
+            "rowSpan": 0,
+            "span": 0,
+            "text": "列の最後尾で案内し、混雑時は応援を依頼します。",
+            "turn": 0
+          }
+        },
+        "2/body/p15": {
+          "order": 5,
+          "row": 0,
+          "col": 0,
+          "box": [
+            120,
+            292.1666564941406,
+            576,
+            27.083343505859375
+          ],
+          "fill": "none",
+          "stroke": "none",
+          "lines": [
+            {
+              "text": "閉店後　記録担当",
+              "box": [
+                124,
+                294.61029052734375,
+                138.54766845703125,
+                22.229095458984375
+              ],
+              "xy": [
+                124,
+                312.2083233445883
+              ],
+              "anchor": "start",
+              "ink": "rgb(0, 110, 99)",
+              "px": 17.3333,
+              "family": "\"Noto Sans CJK JP\", \"Noto Color Emoji\"",
+              "bold": true,
+              "italic": false,
+              "compressed": false,
+              "scale": [
+                1,
+                0.8666666746139526
+              ]
+            }
+          ],
+          "filter": "none",
+          "notice": null,
+          "wire": {
+            "align": 0,
+            "bold": true,
+            "border": false,
+            "col": 0,
+            "fill": null,
+            "image": null,
+            "ink": "006E63",
+            "italic": false,
+            "line": 0.0,
+            "px": 17.333333333333332,
+            "rect": [
+              120.0,
+              292.1666666666667,
+              576.0,
+              27.08333333333333
+            ],
+            "row": 0,
+            "rowSpan": 0,
+            "span": 0,
+            "text": "閉店後　記録担当",
+            "turn": 0
+          }
+        },
+        "2/body/p16": {
+          "order": 6,
+          "row": 0,
+          "col": 0,
+          "box": [
+            141.3333282470703,
+            327.25,
+            554.6666870117188,
+            22.916656494140625
+          ],
+          "fill": "none",
+          "stroke": "none",
+          "lines": [
+            {
+              "text": "欠測の有無を確認し、注文数と平均待ち時間を集計します。",
+              "box": [
+                145.3333282470703,
+                329.5018310546875,
+                394.0633544921875,
+                18.60137939453125
+              ],
+              "xy": [
+                145.3333282470703,
+                344.38293665647507
+              ],
+              "anchor": "start",
+              "ink": "rgb(21, 52, 75)",
+              "px": 14.6667,
+              "family": "\"Noto Sans CJK JP\", \"Noto Color Emoji\"",
+              "bold": false,
+              "italic": false,
+              "compressed": false,
+              "scale": [
+                1,
+                0.8730158805847168
+              ]
+            }
+          ],
+          "filter": "none",
+          "notice": null,
+          "wire": {
+            "align": 0,
+            "bold": false,
+            "border": false,
+            "col": 0,
+            "fill": null,
+            "image": null,
+            "ink": "15344B",
+            "italic": false,
+            "line": 0.0,
+            "px": 14.666666666666666,
+            "rect": [
+              141.33333333333334,
+              327.25,
+              554.6666666666666,
+              22.916666666666664
+            ],
+            "row": 0,
+            "rowSpan": 0,
+            "span": 0,
+            "text": "欠測の有無を確認し、注文数と平均待ち時間を集計します。",
+            "turn": 0
+          }
+        }
+      }
+    },
+    "examples-meeting.pptx-1": {
+      "sha256": "cdb9188e2920673e41d877c95d3223610e0964b6677cbe2d8cb880b9e53045f6",
+      "document": "examples/meeting.pptx",
+      "pos": 1,
+      "screenshot": "ba53088ffc86ec9ced95d142f686e02d01e9a6acdee503d10734a0c39e4b6f76",
+      "size": [
+        1280.0,
+        720.0
+      ],
+      "elements": {
+        "1/shape2": {
+          "order": 0,
+          "row": 0,
+          "col": 0,
+          "box": [
+            0,
+            0,
+            1280,
+            720
+          ],
+          "fill": "rgb(240, 246, 246)",
+          "stroke": "none",
+          "lines": [],
+          "filter": "none",
+          "notice": null,
+          "wire": {
+            "align": 1,
+            "bold": false,
+            "border": false,
+            "col": 0,
+            "fill": "F0F6F6",
+            "image": null,
+            "ink": "000000",
+            "italic": false,
+            "line": 0.0,
+            "px": 1.0,
+            "rect": [
+              0.0,
+              0.0,
+              1280.0,
+              720.0
+            ],
+            "row": 0,
+            "rowSpan": 0,
+            "span": 0,
+            "text": "",
+            "turn": 0
+          }
+        },
+        "1/shape3": {
+          "order": 1,
+          "row": 0,
+          "col": 0,
+          "box": [
+            0,
+            0,
+            1280,
+            140
+          ],
+          "fill": "rgb(21, 52, 75)",
+          "stroke": "none",
+          "lines": [
+            {
+              "text": "中央店　昼休みの受け取り時間を短縮",
+              "box": [
+                4,
+                46.83908462524414,
+                634.383544921875,
+                46.235111236572266
+              ],
+              "xy": [
+                4,
+                83.82716256380081
+              ],
+              "anchor": "start",
+              "ink": "rgb(255, 255, 255)",
+              "px": 37.3333,
+              "family": "\"Noto Sans CJK JP\", \"Noto Color Emoji\"",
+              "bold": true,
+              "italic": false,
+              "compressed": false,
+              "scale": [
+                1,
+                0.8641975522041321
+              ]
+            }
+          ],
+          "filter": "none",
+          "notice": null,
+          "wire": {
+            "align": 0,
+            "bold": true,
+            "border": false,
+            "col": 0,
+            "fill": "15344B",
+            "image": null,
+            "ink": "FFFFFF",
+            "italic": false,
+            "line": 0.0,
+            "px": 37.333333333333336,
+            "rect": [
+              0.0,
+              0.0,
+              1280.0,
+              140.0
+            ],
+            "row": 0,
+            "rowSpan": 0,
+            "span": 0,
+            "text": "中央店　昼休みの受け取り時間を短縮",
+            "turn": 0
+          }
+        },
+        "1/shape4": {
+          "order": 2,
+          "row": 0,
+          "col": 0,
+          "box": [
+            0,
+            140,
+            1280,
+            8
+          ],
+          "fill": "rgb(0, 110, 99)",
+          "stroke": "none",
+          "lines": [],
+          "filter": "none",
+          "notice": null,
+          "wire": {
+            "align": 1,
+            "bold": false,
+            "border": false,
+            "col": 0,
+            "fill": "006E63",
+            "image": null,
+            "ink": "000000",
+            "italic": false,
+            "line": 0.0,
+            "px": 1.0,
+            "rect": [
+              0.0,
+              140.0,
+              1280.0,
+              8.0
+            ],
+            "row": 0,
+            "rowSpan": 0,
+            "span": 0,
+            "text": "",
+            "turn": 0
+          }
+        },
+        "1/shape5": {
+          "order": 3,
+          "row": 0,
+          "col": 0,
+          "box": [
+            53.33333206176758,
+            189.3333282470703,
+            373.3333435058594,
+            56
+          ],
+          "fill": "rgb(21, 52, 75)",
+          "stroke": "none",
+          "lines": [
+            {
+              "text": "現状の平均",
+              "box": [
+                57.33333206176758,
+                204.2935028076172,
+                106.55886840820312,
+                26.745407104492188
+              ],
+              "xy": [
+                57.33333206176758,
+                225.50537119443698
+              ],
+              "anchor": "start",
+              "ink": "rgb(255, 255, 255)",
+              "px": 21.3333,
+              "family": "\"Noto Sans CJK JP\", \"Noto Color Emoji\"",
+              "bold": true,
+              "italic": false,
+              "compressed": false,
+              "scale": [
+                1,
+                0.8602150678634644
+              ]
+            }
+          ],
+          "filter": "none",
+          "notice": null,
+          "wire": {
+            "align": 0,
+            "bold": true,
+            "border": false,
+            "col": 0,
+            "fill": "15344B",
+            "image": null,
+            "ink": "FFFFFF",
+            "italic": false,
+            "line": 0.0,
+            "px": 21.333333333333332,
+            "rect": [
+              53.333333333333336,
+              189.33333333333334,
+              373.3333333333333,
+              56.0
+            ],
+            "row": 0,
+            "rowSpan": 0,
+            "span": 0,
+            "text": "現状の平均",
+            "turn": 0
+          }
+        },
+        "1/shape6": {
+          "order": 4,
+          "row": 0,
+          "col": 0,
+          "box": [
+            53.33333206176758,
+            245.3333282470703,
+            373.3333435058594,
+            106.66667175292969
+          ],
+          "fill": "rgb(255, 255, 255)",
+          "stroke": "none",
+          "lines": [
+            {
+              "text": "9分",
+              "box": [
+                57.33333206176758,
+                273.6158142089844,
+                63.5821647644043,
+                49.863372802734375
+              ],
+              "xy": [
+                57.33333206176758,
+                313.3218346133999
+              ],
+              "anchor": "start",
+              "ink": "rgb(21, 52, 75)",
+              "px": 40,
+              "family": "\"Noto Sans CJK JP\", \"Noto Color Emoji\"",
+              "bold": true,
+              "italic": false,
+              "compressed": false,
+              "scale": [
+                1,
+                0.8620689511299133
+              ]
+            }
+          ],
+          "filter": "none",
+          "notice": null,
+          "wire": {
+            "align": 0,
+            "bold": true,
+            "border": false,
+            "col": 0,
+            "fill": "FFFFFF",
+            "image": null,
+            "ink": "15344B",
+            "italic": false,
+            "line": 0.0,
+            "px": 40.0,
+            "rect": [
+              53.333333333333336,
+              245.33333333333334,
+              373.3333333333333,
+              106.66666666666667
+            ],
+            "row": 0,
+            "rowSpan": 0,
+            "span": 0,
+            "text": "9分",
+            "turn": 0
+          }
+        },
+        "1/shape7": {
+          "order": 5,
+          "row": 0,
+          "col": 0,
+          "box": [
+            453.3333435058594,
+            189.3333282470703,
+            373.3333435058594,
+            56
+          ],
+          "fill": "rgb(0, 110, 99)",
+          "stroke": "none",
+          "lines": [
+            {
+              "text": "試行目標",
+              "box": [
+                457.3333435058594,
+                204.2935028076172,
+                85.36782836914062,
+                26.745407104492188
+              ],
+              "xy": [
+                457.3333435058594,
+                225.50537119443698
+              ],
+              "anchor": "start",
+              "ink": "rgb(255, 255, 255)",
+              "px": 21.3333,
+              "family": "\"Noto Sans CJK JP\", \"Noto Color Emoji\"",
+              "bold": true,
+              "italic": false,
+              "compressed": false,
+              "scale": [
+                1,
+                0.8602150678634644
+              ]
+            }
+          ],
+          "filter": "none",
+          "notice": null,
+          "wire": {
+            "align": 0,
+            "bold": true,
+            "border": false,
+            "col": 0,
+            "fill": "006E63",
+            "image": null,
+            "ink": "FFFFFF",
+            "italic": false,
+            "line": 0.0,
+            "px": 21.333333333333332,
+            "rect": [
+              453.3333333333333,
+              189.33333333333334,
+              373.3333333333333,
+              56.0
+            ],
+            "row": 0,
+            "rowSpan": 0,
+            "span": 0,
+            "text": "試行目標",
+            "turn": 0
+          }
+        },
+        "1/shape8": {
+          "order": 6,
+          "row": 0,
+          "col": 0,
+          "box": [
+            453.3333435058594,
+            245.3333282470703,
+            373.3333435058594,
+            106.66667175292969
+          ],
+          "fill": "rgb(255, 255, 255)",
+          "stroke": "none",
+          "lines": [
+            {
+              "text": "6分以内",
+              "box": [
+                457.3333435058594,
+                273.6158142089844,
+                143.54940795898438,
+                49.863372802734375
+              ],
+              "xy": [
+                457.3333435058594,
+                313.3218346133999
+              ],
+              "anchor": "start",
+              "ink": "rgb(0, 110, 99)",
+              "px": 40,
+              "family": "\"Noto Sans CJK JP\", \"Noto Color Emoji\"",
+              "bold": true,
+              "italic": false,
+              "compressed": false,
+              "scale": [
+                1,
+                0.8620689511299133
+              ]
+            }
+          ],
+          "filter": "none",
+          "notice": null,
+          "wire": {
+            "align": 0,
+            "bold": true,
+            "border": false,
+            "col": 0,
+            "fill": "FFFFFF",
+            "image": null,
+            "ink": "006E63",
+            "italic": false,
+            "line": 0.0,
+            "px": 40.0,
+            "rect": [
+              453.3333333333333,
+              245.33333333333334,
+              373.3333333333333,
+              106.66666666666667
+            ],
+            "row": 0,
+            "rowSpan": 0,
+            "span": 0,
+            "text": "6分以内",
+            "turn": 0
+          }
+        },
+        "1/shape9": {
+          "order": 7,
+          "row": 0,
+          "col": 0,
+          "box": [
+            853.3333129882812,
+            189.3333282470703,
+            373.33331298828125,
+            56
+          ],
+          "fill": "rgb(155, 67, 35)",
+          "stroke": "none",
+          "lines": [
+            {
+              "text": "予算",
+              "box": [
+                857.3333129882812,
+                204.2935028076172,
+                42.63360595703125,
+                26.745407104492188
+              ],
+              "xy": [
+                857.3333129882812,
+                225.50537119443698
+              ],
+              "anchor": "start",
+              "ink": "rgb(255, 255, 255)",
+              "px": 21.3333,
+              "family": "\"Noto Sans CJK JP\", \"Noto Color Emoji\"",
+              "bold": true,
+              "italic": false,
+              "compressed": false,
+              "scale": [
+                1,
+                0.8602150678634644
+              ]
+            }
+          ],
+          "filter": "none",
+          "notice": null,
+          "wire": {
+            "align": 0,
+            "bold": true,
+            "border": false,
+            "col": 0,
+            "fill": "9B4323",
+            "image": null,
+            "ink": "FFFFFF",
+            "italic": false,
+            "line": 0.0,
+            "px": 21.333333333333332,
+            "rect": [
+              853.3333333333334,
+              189.33333333333334,
+              373.3333333333333,
+              56.0
+            ],
+            "row": 0,
+            "rowSpan": 0,
+            "span": 0,
+            "text": "予算",
+            "turn": 0
+          }
+        },
+        "1/shape10": {
+          "order": 8,
+          "row": 0,
+          "col": 0,
+          "box": [
+            853.3333129882812,
+            245.3333282470703,
+            373.33331298828125,
+            106.66667175292969
+          ],
+          "fill": "rgb(255, 255, 255)",
+          "stroke": "none",
+          "lines": [
+            {
+              "text": "18万円",
+              "box": [
+                857.3333129882812,
+                273.6158142089844,
+                127.16436767578125,
+                49.863372802734375
+              ],
+              "xy": [
+                857.3333129882812,
+                313.3218346133999
+              ],
+              "anchor": "start",
+              "ink": "rgb(155, 67, 35)",
+              "px": 40,
+              "family": "\"Noto Sans CJK JP\", \"Noto Color Emoji\"",
+              "bold": true,
+              "italic": false,
+              "compressed": false,
+              "scale": [
+                1,
+                0.8620689511299133
+              ]
+            }
+          ],
+          "filter": "none",
+          "notice": null,
+          "wire": {
+            "align": 0,
+            "bold": true,
+            "border": false,
+            "col": 0,
+            "fill": "FFFFFF",
+            "image": null,
+            "ink": "9B4323",
+            "italic": false,
+            "line": 0.0,
+            "px": 40.0,
+            "rect": [
+              853.3333333333334,
+              245.33333333333334,
+              373.3333333333333,
+              106.66666666666667
+            ],
+            "row": 0,
+            "rowSpan": 0,
+            "span": 0,
+            "text": "18万円",
+            "turn": 0
+          }
+        },
+        "1/shape11": {
+          "order": 9,
+          "row": 0,
+          "col": 0,
+          "box": [
+            53.33333206176758,
+            390.6666564941406,
+            773.3333129882812,
+            191.99996948242188
+          ],
+          "fill": "rgb(255, 255, 255)",
+          "stroke": "none",
+          "lines": [
+            {
+              "text": "7月13日から平日昼に試行",
+              "box": [
+                57.33333206176758,
+                456.73736572265625,
+                279.8631286621094,
+                29.451446533203125
+              ],
+              "xy": [
+                57.33333206176758,
+                480.666663646698
+              ],
+              "anchor": "start",
+              "ink": "rgb(21, 52, 75)",
+              "px": 24,
+              "family": "\"Noto Sans CJK JP\", \"Noto Color Emoji\"",
+              "bold": false,
+              "italic": false,
+              "compressed": false,
+              "scale": [
+                1,
+                0.8571429252624512
+              ]
+            },
+            {
+              "text": "注文口と受取口を分け、待ち時間を測定",
+              "box": [
+                57.33333206176758,
+                486.73736572265625,
+                430.65802001953125,
+                29.45147705078125
+              ],
+              "xy": [
+                57.33333206176758,
+                510.6666660308838
+              ],
+              "anchor": "start",
+              "ink": "rgb(21, 52, 75)",
+              "px": 24,
+              "family": "\"Noto Sans CJK JP\", \"Noto Color Emoji\"",
+              "bold": false,
+              "italic": false,
+              "compressed": false,
+              "scale": [
+                1,
+                0.8571429252624512
+              ]
+            }
+          ],
+          "filter": "none",
+          "notice": null,
+          "wire": {
+            "align": 0,
+            "bold": false,
+            "border": false,
+            "col": 0,
+            "fill": "FFFFFF",
+            "image": null,
+            "ink": "15344B",
+            "italic": false,
+            "line": 0.0,
+            "px": 24.0,
+            "rect": [
+              53.333333333333336,
+              390.6666666666667,
+              773.3333333333334,
+              192.0
+            ],
+            "row": 0,
+            "rowSpan": 0,
+            "span": 0,
+            "text": "7月13日から平日昼に試行\n注文口と受取口を分け、待ち時間を測定",
+            "turn": 0
+          }
+        },
+        "1/shape12": {
+          "order": 10,
+          "row": 0,
+          "col": 0,
+          "box": [
+            853.3333129882812,
+            390.6666564941406,
+            373.33331298828125,
+            191.99996948242188
+          ],
+          "fill": "rgb(0, 110, 99)",
+          "stroke": "none",
+          "lines": [
+            {
+              "text": "7月31日",
+              "box": [
+                857.3333129882812,
+                450.7973937988281,
+                105.51580810546875,
+                36.31939697265625
+              ],
+              "xy": [
+                857.3333129882812,
+                479.66665744781494
+              ],
+              "anchor": "start",
+              "ink": "rgb(255, 255, 255)",
+              "px": 28,
+              "family": "\"Noto Sans CJK JP\", \"Noto Color Emoji\"",
+              "bold": true,
+              "italic": false,
+              "compressed": false,
+              "scale": [
+                1,
+                0.875
+              ]
+            },
+            {
+              "text": "継続可否を判断",
+              "box": [
+                857.3333129882812,
+                485.7973937988281,
+                195.91510009765625,
+                36.319366455078125
+              ],
+              "xy": [
+                857.3333129882812,
+                514.6666507720947
+              ],
+              "anchor": "start",
+              "ink": "rgb(255, 255, 255)",
+              "px": 28,
+              "family": "\"Noto Sans CJK JP\", \"Noto Color Emoji\"",
+              "bold": true,
+              "italic": false,
+              "compressed": false,
+              "scale": [
+                1,
+                0.875
+              ]
+            }
+          ],
+          "filter": "none",
+          "notice": null,
+          "wire": {
+            "align": 0,
+            "bold": true,
+            "border": false,
+            "col": 0,
+            "fill": "006E63",
+            "image": null,
+            "ink": "FFFFFF",
+            "italic": false,
+            "line": 0.0,
+            "px": 28.0,
+            "rect": [
+              853.3333333333334,
+              390.6666666666667,
+              373.3333333333333,
+              192.0
+            ],
+            "row": 0,
+            "rowSpan": 0,
+            "span": 0,
+            "text": "7月31日\n継続可否を判断",
+            "turn": 0
+          }
+        },
+        "1/shape13": {
+          "order": 11,
+          "row": 0,
+          "col": 0,
+          "box": [
+            0,
+            648,
+            1280,
+            72
+          ],
+          "fill": "rgb(21, 52, 75)",
+          "stroke": "none",
+          "lines": [
+            {
+              "text": "港町ロースタリー　／　店舗運営会議　　2026.07",
+              "box": [
+                4,
+                672.9019775390625,
+                390.6312255859375,
+                22.22906494140625
+              ],
+              "xy": [
+                4,
+                690.4999988638438
+              ],
+              "anchor": "start",
+              "ink": "rgb(255, 255, 255)",
+              "px": 17.3333,
+              "family": "\"Noto Sans CJK JP\", \"Noto Color Emoji\"",
+              "bold": false,
+              "italic": false,
+              "compressed": false,
+              "scale": [
+                1,
+                0.8666666746139526
+              ]
+            }
+          ],
+          "filter": "none",
+          "notice": null,
+          "wire": {
+            "align": 0,
+            "bold": false,
+            "border": false,
+            "col": 0,
+            "fill": "15344B",
+            "image": null,
+            "ink": "FFFFFF",
+            "italic": false,
+            "line": 0.0,
+            "px": 17.333333333333332,
+            "rect": [
+              0.0,
+              648.0,
+              1280.0,
+              72.0
+            ],
+            "row": 0,
+            "rowSpan": 0,
+            "span": 0,
+            "text": "港町ロースタリー　／　店舗運営会議　　2026.07",
+            "turn": 0
+          }
+        }
+      }
+    },
+    "examples-tracker.xlsx-1": {
+      "sha256": "9460c0c5ea1dfc6f3896137d41a8ec42707d8f1802c24ca56e5c762dcbbd2b24",
+      "document": "examples/tracker.xlsx",
+      "pos": 1,
+      "screenshot": "563bcbb71062cae120fe2f6021f4c70b3eef0076dfab2d7e4dfaf15fc29bf71e",
+      "size": [
+        758.0,
+        394.6666666666667
+      ],
+      "elements": {
+        "準備状況/A1": {
+          "order": 0,
+          "row": 1,
+          "col": 1,
+          "box": [
+            0.009993398562073708,
+            0,
+            757.97998046875,
+            43.99884033203125
+          ],
+          "fill": "rgb(21, 52, 75)",
+          "stroke": "none",
+          "lines": [
+            {
+              "text": " 中央店　／　受取口の試行準備　　2026年7月12日",
+              "box": [
+                4.0098876953125,
+                12.792780876159668,
+                342.1607971191406,
+                18.60137176513672
+              ],
+              "xy": [
+                4.009887927542222,
+                27.67387436198069
+              ],
+              "anchor": "start",
+              "ink": "rgb(255, 255, 255)",
+              "px": 14.6667,
+              "family": "\"Noto Sans CJK JP\", \"Noto Color Emoji\"",
+              "bold": true,
+              "italic": false,
+              "compressed": false,
+              "scale": [
+                0.9999736321932208,
+                0.8729928610706623
+              ]
+            }
+          ],
+          "filter": "none",
+          "notice": null,
+          "wire": {
+            "align": 0,
+            "bold": true,
+            "border": false,
+            "col": 1,
+            "fill": "15344B",
+            "image": null,
+            "ink": "FFFFFF",
+            "italic": false,
+            "line": 0.0,
+            "px": 14.666666666666666,
+            "rect": [
+              0.0,
+              0.0,
+              758.0,
+              44.0
+            ],
+            "row": 1,
+            "rowSpan": 0,
+            "span": 6,
+            "text": " 中央店　／　受取口の試行準備　　2026年7月12日",
+            "turn": 0
+          }
+        },
+        "準備状況/A2": {
+          "order": 1,
+          "row": 2,
+          "col": 1,
+          "box": [
+            0.009993398562073708,
+            43.99884033203125,
+            102.99728393554688,
+            29.332565307617188
+          ],
+          "fill": "rgb(0, 110, 99)",
+          "stroke": "none",
+          "lines": [
+            {
+              "text": " 作業区分",
+              "box": [
+                4.0098876953125,
+                49.45848083496094,
+                62.186126708984375,
+                18.60137176513672
+              ],
+              "xy": [
+                4.009887927542222,
+                64.33957281340744
+              ],
+              "anchor": "start",
+              "ink": "rgb(255, 255, 255)",
+              "px": 14.6667,
+              "family": "\"Noto Sans CJK JP\", \"Noto Color Emoji\"",
+              "bold": true,
+              "italic": false,
+              "compressed": false,
+              "scale": [
+                0.9999736321932208,
+                0.8729928610706623
+              ]
+            }
+          ],
+          "filter": "none",
+          "notice": null,
+          "wire": {
+            "align": 0,
+            "bold": true,
+            "border": false,
+            "col": 1,
+            "fill": "006E63",
+            "image": null,
+            "ink": "FFFFFF",
+            "italic": false,
+            "line": 0.0,
+            "px": 14.666666666666666,
+            "rect": [
+              0.0,
+              44.0,
+              103.0,
+              29.33333333333333
+            ],
+            "row": 2,
+            "rowSpan": 0,
+            "span": 1,
+            "text": " 作業区分",
+            "turn": 0
+          }
+        },
+        "準備状況/B2": {
+          "order": 2,
+          "row": 2,
+          "col": 2,
+          "box": [
+            103.00727844238281,
+            43.99884033203125,
+            172.9954376220703,
+            29.332565307617188
+          ],
+          "fill": "rgb(0, 110, 99)",
+          "stroke": "none",
+          "lines": [
+            {
+              "text": " 確認項目",
+              "box": [
+                107.00717163085938,
+                49.45848083496094,
+                61.92353820800781,
+                18.60137176513672
+              ],
+              "xy": [
+                107.00717204344396,
+                64.33957281340744
+              ],
+              "anchor": "start",
+              "ink": "rgb(255, 255, 255)",
+              "px": 14.6667,
+              "family": "\"Noto Sans CJK JP\", \"Noto Color Emoji\"",
+              "bold": true,
+              "italic": false,
+              "compressed": false,
+              "scale": [
+                0.9999736321932208,
+                0.8729928610706623
+              ]
+            }
+          ],
+          "filter": "none",
+          "notice": null,
+          "wire": {
+            "align": 0,
+            "bold": true,
+            "border": false,
+            "col": 2,
+            "fill": "006E63",
+            "image": null,
+            "ink": "FFFFFF",
+            "italic": false,
+            "line": 0.0,
+            "px": 14.666666666666666,
+            "rect": [
+              103.0,
+              44.0,
+              173.0,
+              29.33333333333333
+            ],
+            "row": 2,
+            "rowSpan": 0,
+            "span": 1,
+            "text": " 確認項目",
+            "turn": 0
+          }
+        },
+        "準備状況/C2": {
+          "order": 3,
+          "row": 2,
+          "col": 3,
+          "box": [
+            276.0027160644531,
+            43.99884033203125,
+            116.99691772460938,
+            29.332565307617188
+          ],
+          "fill": "rgb(0, 110, 99)",
+          "stroke": "none",
+          "lines": [
+            {
+              "text": " 担当",
+              "box": [
+                280.00262451171875,
+                49.45848083496094,
+                32.6263427734375,
+                18.60137176513672
+              ],
+              "xy": [
+                280.00261041287115,
+                64.33957281340744
+              ],
+              "anchor": "start",
+              "ink": "rgb(255, 255, 255)",
+              "px": 14.6667,
+              "family": "\"Noto Sans CJK JP\", \"Noto Color Emoji\"",
+              "bold": true,
+              "italic": false,
+              "compressed": false,
+              "scale": [
+                0.9999736321932208,
+                0.8729928610706623
+              ]
+            }
+          ],
+          "filter": "none",
+          "notice": null,
+          "wire": {
+            "align": 0,
+            "bold": true,
+            "border": false,
+            "col": 3,
+            "fill": "006E63",
+            "image": null,
+            "ink": "FFFFFF",
+            "italic": false,
+            "line": 0.0,
+            "px": 14.666666666666666,
+            "rect": [
+              276.0,
+              44.0,
+              117.0,
+              29.33333333333333
+            ],
+            "row": 2,
+            "rowSpan": 0,
+            "span": 1,
+            "text": " 担当",
+            "turn": 0
+          }
+        },
+        "準備状況/D2": {
+          "order": 4,
+          "row": 2,
+          "col": 4,
+          "box": [
+            392.9996337890625,
+            43.99884033203125,
+            88.99765014648438,
+            29.332565307617188
+          ],
+          "fill": "rgb(0, 110, 99)",
+          "stroke": "none",
+          "lines": [
+            {
+              "text": " 完了",
+              "box": [
+                396.99951171875,
+                49.45848083496094,
+                32.626373291015625,
+                18.60137176513672
+              ],
+              "xy": [
+                396.999525379478,
+                64.33957281340744
+              ],
+              "anchor": "start",
+              "ink": "rgb(255, 255, 255)",
+              "px": 14.6667,
+              "family": "\"Noto Sans CJK JP\", \"Noto Color Emoji\"",
+              "bold": true,
+              "italic": false,
+              "compressed": false,
+              "scale": [
+                0.9999736321932208,
+                0.8729928610706623
+              ]
+            }
+          ],
+          "filter": "none",
+          "notice": null,
+          "wire": {
+            "align": 0,
+            "bold": true,
+            "border": false,
+            "col": 4,
+            "fill": "006E63",
+            "image": null,
+            "ink": "FFFFFF",
+            "italic": false,
+            "line": 0.0,
+            "px": 14.666666666666666,
+            "rect": [
+              393.0,
+              44.0,
+              89.0,
+              29.33333333333333
+            ],
+            "row": 2,
+            "rowSpan": 0,
+            "span": 1,
+            "text": " 完了",
+            "turn": 0
+          }
+        },
+        "準備状況/E2": {
+          "order": 5,
+          "row": 2,
+          "col": 5,
+          "box": [
+            481.9972839355469,
+            43.99884033203125,
+            102.99728393554688,
+            29.332565307617188
+          ],
+          "fill": "rgb(0, 110, 99)",
+          "stroke": "none",
+          "lines": [
+            {
+              "text": " 費用（万円）",
+              "box": [
+                485.9971923828125,
+                49.45848083496094,
+                91.22064208984375,
+                18.60137176513672
+              ],
+              "xy": [
+                485.9971786446746,
+                64.33957281340744
+              ],
+              "anchor": "start",
+              "ink": "rgb(255, 255, 255)",
+              "px": 14.6667,
+              "family": "\"Noto Sans CJK JP\", \"Noto Color Emoji\"",
+              "bold": true,
+              "italic": false,
+              "compressed": false,
+              "scale": [
+                0.9999736321932208,
+                0.8729928610706623
+              ]
+            }
+          ],
+          "filter": "none",
+          "notice": null,
+          "wire": {
+            "align": 0,
+            "bold": true,
+            "border": false,
+            "col": 5,
+            "fill": "006E63",
+            "image": null,
+            "ink": "FFFFFF",
+            "italic": false,
+            "line": 0.0,
+            "px": 14.666666666666666,
+            "rect": [
+              482.0,
+              44.0,
+              103.0,
+              29.33333333333333
+            ],
+            "row": 2,
+            "rowSpan": 0,
+            "span": 1,
+            "text": " 費用（万円）",
+            "turn": 0
+          }
+        },
+        "準備状況/F2": {
+          "order": 6,
+          "row": 2,
+          "col": 6,
+          "box": [
+            584.9945678710938,
+            43.99884033203125,
+            172.99542236328125,
+            29.332565307617188
+          ],
+          "fill": "rgb(0, 110, 99)",
+          "stroke": "none",
+          "lines": [
+            {
+              "text": " 補足",
+              "box": [
+                588.9944458007812,
+                49.45848083496094,
+                32.8887939453125,
+                18.60137176513672
+              ],
+              "xy": [
+                588.9944627605763,
+                64.33957281340744
+              ],
+              "anchor": "start",
+              "ink": "rgb(255, 255, 255)",
+              "px": 14.6667,
+              "family": "\"Noto Sans CJK JP\", \"Noto Color Emoji\"",
+              "bold": true,
+              "italic": false,
+              "compressed": false,
+              "scale": [
+                0.9999736321932208,
+                0.8729928610706623
+              ]
+            }
+          ],
+          "filter": "none",
+          "notice": null,
+          "wire": {
+            "align": 0,
+            "bold": true,
+            "border": false,
+            "col": 6,
+            "fill": "006E63",
+            "image": null,
+            "ink": "FFFFFF",
+            "italic": false,
+            "line": 0.0,
+            "px": 14.666666666666666,
+            "rect": [
+              585.0,
+              44.0,
+              173.0,
+              29.33333333333333
+            ],
+            "row": 2,
+            "rowSpan": 0,
+            "span": 1,
+            "text": " 補足",
+            "turn": 0
+          }
+        },
+        "準備状況/A3": {
+          "order": 7,
+          "row": 3,
+          "col": 1,
+          "box": [
+            0.009993398562073708,
+            73.33140563964844,
+            102.99728393554688,
+            57.331817626953125
+          ],
+          "fill": "rgb(240, 246, 246)",
+          "stroke": "none",
+          "lines": [
+            {
+              "text": "設備",
+              "box": [
+                4.0098876953125,
+                92.7906723022461,
+                29.563575744628906,
+                18.60137176513672
+              ],
+              "xy": [
+                4.009887927542222,
+                107.6717678410455
+              ],
+              "anchor": "start",
+              "ink": "rgb(21, 52, 75)",
+              "px": 14.6667,
+              "family": "\"Noto Sans CJK JP\", \"Noto Color Emoji\"",
+              "bold": true,
+              "italic": false,
+              "compressed": false,
+              "scale": [
+                0.9999736321932208,
+                0.8729928610706623
+              ]
+            }
+          ],
+          "filter": "none",
+          "notice": null,
+          "wire": {
+            "align": 0,
+            "bold": true,
+            "border": false,
+            "col": 1,
+            "fill": "F0F6F6",
+            "image": null,
+            "ink": "15344B",
+            "italic": false,
+            "line": 0.0,
+            "px": 14.666666666666666,
+            "rect": [
+              0.0,
+              73.33333333333333,
+              103.0,
+              57.33333333333333
+            ],
+            "row": 3,
+            "rowSpan": 0,
+            "span": 1,
+            "text": "設備",
+            "turn": 0
+          }
+        },
+        "準備状況/B3": {
+          "order": 8,
+          "row": 3,
+          "col": 2,
+          "box": [
+            103.00727844238281,
+            73.33140563964844,
+            172.9954376220703,
+            57.331817626953125
+          ],
+          "fill": "rgb(240, 246, 246)",
+          "stroke": "none",
+          "lines": [
+            {
+              "text": "受取口の仮設と足元の安全点検",
+              "box": [
+                107.00717163085938,
+                92.7906723022461,
+                165.19735717773438,
+                18.60137176513672
+              ],
+              "xy": [
+                107.00717204344396,
+                107.6717678410455
+              ],
+              "anchor": "start",
+              "ink": "rgb(21, 52, 75)",
+              "px": 14.6667,
+              "family": "\"Noto Sans CJK JP\", \"Noto Color Emoji\"",
+              "bold": false,
+              "italic": false,
+              "compressed": true,
+              "scale": [
+                0.9999736321932208,
+                0.8729928610706623
+              ]
+            }
+          ],
+          "filter": "none",
+          "notice": null,
+          "wire": {
+            "align": 0,
+            "bold": false,
+            "border": false,
+            "col": 2,
+            "fill": "F0F6F6",
+            "image": null,
+            "ink": "15344B",
+            "italic": false,
+            "line": 0.0,
+            "px": 14.666666666666666,
+            "rect": [
+              103.0,
+              73.33333333333333,
+              173.0,
+              57.33333333333333
+            ],
+            "row": 3,
+            "rowSpan": 0,
+            "span": 1,
+            "text": "受取口の仮設と足元の安全点検",
+            "turn": 0
+          }
+        },
+        "準備状況/C3": {
+          "order": 9,
+          "row": 3,
+          "col": 3,
+          "box": [
+            276.0027160644531,
+            73.33140563964844,
+            116.99691772460938,
+            57.331817626953125
+          ],
+          "fill": "rgb(240, 246, 246)",
+          "stroke": "none",
+          "lines": [
+            {
+              "text": "店舗管理",
+              "box": [
+                280.00262451171875,
+                92.7906723022461,
+                58.860870361328125,
+                18.60137176513672
+              ],
+              "xy": [
+                280.00261041287115,
+                107.6717678410455
+              ],
+              "anchor": "start",
+              "ink": "rgb(21, 52, 75)",
+              "px": 14.6667,
+              "family": "\"Noto Sans CJK JP\", \"Noto Color Emoji\"",
+              "bold": false,
+              "italic": false,
+              "compressed": false,
+              "scale": [
+                0.9999736321932208,
+                0.8729928610706623
+              ]
+            }
+          ],
+          "filter": "none",
+          "notice": null,
+          "wire": {
+            "align": 0,
+            "bold": false,
+            "border": false,
+            "col": 3,
+            "fill": "F0F6F6",
+            "image": null,
+            "ink": "15344B",
+            "italic": false,
+            "line": 0.0,
+            "px": 14.666666666666666,
+            "rect": [
+              276.0,
+              73.33333333333333,
+              117.0,
+              57.33333333333333
+            ],
+            "row": 3,
+            "rowSpan": 0,
+            "span": 1,
+            "text": "店舗管理",
+            "turn": 0
+          }
+        },
+        "準備状況/D3": {
+          "order": 10,
+          "row": 3,
+          "col": 4,
+          "box": [
+            392.9996337890625,
+            73.33140563964844,
+            88.99765014648438,
+            57.331817626953125
+          ],
+          "fill": "rgb(240, 246, 246)",
+          "stroke": "none",
+          "lines": [
+            {
+              "text": "TRUE",
+              "box": [
+                417.93927001953125,
+                92.7906723022461,
+                39.118377685546875,
+                18.60137176513672
+              ],
+              "xy": [
+                437.4984574833034,
+                107.6717678410455
+              ],
+              "anchor": "middle",
+              "ink": "rgb(0, 110, 99)",
+              "px": 14.6667,
+              "family": "\"Noto Sans CJK JP\", \"Noto Color Emoji\"",
+              "bold": true,
+              "italic": false,
+              "compressed": false,
+              "scale": [
+                0.9999736321932208,
+                0.8729928610706623
+              ]
+            }
+          ],
+          "filter": "none",
+          "notice": null,
+          "wire": {
+            "align": 1,
+            "bold": true,
+            "border": false,
+            "col": 4,
+            "fill": "F0F6F6",
+            "image": null,
+            "ink": "006E63",
+            "italic": false,
+            "line": 0.0,
+            "px": 14.666666666666666,
+            "rect": [
+              393.0,
+              73.33333333333333,
+              89.0,
+              57.33333333333333
+            ],
+            "row": 3,
+            "rowSpan": 0,
+            "span": 1,
+            "text": "TRUE",
+            "turn": 0
+          }
+        },
+        "準備状況/E3": {
+          "order": 11,
+          "row": 3,
+          "col": 5,
+          "box": [
+            481.9972839355469,
+            73.33140563964844,
+            102.99728393554688,
+            57.331817626953125
+          ],
+          "fill": "rgb(240, 246, 246)",
+          "stroke": "none",
+          "lines": [
+            {
+              "text": "10",
+              "box": [
+                564.7314453125,
+                92.7906723022461,
+                16.26324462890625,
+                18.60137176513672
+              ],
+              "xy": [
+                580.9946737030306,
+                107.6717678410455
+              ],
+              "anchor": "end",
+              "ink": "rgb(21, 52, 75)",
+              "px": 14.6667,
+              "family": "\"Noto Sans CJK JP\", \"Noto Color Emoji\"",
+              "bold": false,
+              "italic": false,
+              "compressed": false,
+              "scale": [
+                0.9999736321932208,
+                0.8729928610706623
+              ]
+            }
+          ],
+          "filter": "none",
+          "notice": null,
+          "wire": {
+            "align": 2,
+            "bold": false,
+            "border": false,
+            "col": 5,
+            "fill": "F0F6F6",
+            "image": null,
+            "ink": "15344B",
+            "italic": false,
+            "line": 0.0,
+            "px": 14.666666666666666,
+            "rect": [
+              482.0,
+              73.33333333333333,
+              103.0,
+              57.33333333333333
+            ],
+            "row": 3,
+            "rowSpan": 0,
+            "span": 1,
+            "text": "10",
+            "turn": 0
+          }
+        },
+        "準備状況/F3": {
+          "order": 12,
+          "row": 3,
+          "col": 6,
+          "box": [
+            584.9945678710938,
+            73.33140563964844,
+            172.99542236328125,
+            57.331817626953125
+          ],
+          "fill": "rgb(240, 246, 246)",
+          "stroke": "none",
+          "lines": [
+            {
+              "text": "配線の養生を確認",
+              "box": [
+                588.9944458007812,
+                92.7906723022461,
+                119.58624267578125,
+                18.60137176513672
+              ],
+              "xy": [
+                588.9944627605763,
+                107.6717678410455
+              ],
+              "anchor": "start",
+              "ink": "rgb(0, 110, 99)",
+              "px": 14.6667,
+              "family": "\"Noto Sans CJK JP\", \"Noto Color Emoji\"",
+              "bold": false,
+              "italic": true,
+              "compressed": false,
+              "scale": [
+                0.9999736321932208,
+                0.8729928610706623
+              ]
+            }
+          ],
+          "filter": "none",
+          "notice": null,
+          "wire": {
+            "align": 0,
+            "bold": false,
+            "border": false,
+            "col": 6,
+            "fill": "F0F6F6",
+            "image": null,
+            "ink": "006E63",
+            "italic": true,
+            "line": 0.0,
+            "px": 14.666666666666666,
+            "rect": [
+              585.0,
+              73.33333333333333,
+              173.0,
+              57.33333333333333
+            ],
+            "row": 3,
+            "rowSpan": 0,
+            "span": 1,
+            "text": "配線の養生を確認",
+            "turn": 0
+          }
+        },
+        "準備状況/A4": {
+          "order": 13,
+          "row": 4,
+          "col": 1,
+          "box": [
+            0.009993398562073708,
+            130.66322326660156,
+            102.99728393554688,
+            57.331817626953125
+          ],
+          "fill": "rgb(255, 255, 255)",
+          "stroke": "none",
+          "lines": [
+            {
+              "text": "案内",
+              "box": [
+                4.0098876953125,
+                150.1225128173828,
+                29.313800811767578,
+                18.601348876953125
+              ],
+              "xy": [
+                4.009887927542222,
+                165.00359196318794
+              ],
+              "anchor": "start",
+              "ink": "rgb(21, 52, 75)",
+              "px": 14.6667,
+              "family": "\"Noto Sans CJK JP\", \"Noto Color Emoji\"",
+              "bold": true,
+              "italic": false,
+              "compressed": false,
+              "scale": [
+                0.9999736321932208,
+                0.8729928610706623
+              ]
+            }
+          ],
+          "filter": "none",
+          "notice": null,
+          "wire": {
+            "align": 0,
+            "bold": true,
+            "border": false,
+            "col": 1,
+            "fill": "FFFFFF",
+            "image": null,
+            "ink": "15344B",
+            "italic": false,
+            "line": 0.0,
+            "px": 14.666666666666666,
+            "rect": [
+              0.0,
+              130.66666666666666,
+              103.0,
+              57.33333333333334
+            ],
+            "row": 4,
+            "rowSpan": 0,
+            "span": 1,
+            "text": "案内",
+            "turn": 0
+          }
+        },
+        "準備状況/B4": {
+          "order": 14,
+          "row": 4,
+          "col": 2,
+          "box": [
+            103.00727844238281,
+            130.66322326660156,
+            172.9954376220703,
+            57.331817626953125
+          ],
+          "fill": "rgb(255, 255, 255)",
+          "stroke": "none",
+          "lines": [
+            {
+              "text": "最後尾と受取口に案内板を設置",
+              "box": [
+                107.00717163085938,
+                150.1225128173828,
+                165.19735717773438,
+                18.601348876953125
+              ],
+              "xy": [
+                107.00717204344396,
+                165.00359196318794
+              ],
+              "anchor": "start",
+              "ink": "rgb(21, 52, 75)",
+              "px": 14.6667,
+              "family": "\"Noto Sans CJK JP\", \"Noto Color Emoji\"",
+              "bold": false,
+              "italic": false,
+              "compressed": true,
+              "scale": [
+                0.9999736321932208,
+                0.8729928610706623
+              ]
+            }
+          ],
+          "filter": "none",
+          "notice": null,
+          "wire": {
+            "align": 0,
+            "bold": false,
+            "border": false,
+            "col": 2,
+            "fill": "FFFFFF",
+            "image": null,
+            "ink": "15344B",
+            "italic": false,
+            "line": 0.0,
+            "px": 14.666666666666666,
+            "rect": [
+              103.0,
+              130.66666666666666,
+              173.0,
+              57.33333333333334
+            ],
+            "row": 4,
+            "rowSpan": 0,
+            "span": 1,
+            "text": "最後尾と受取口に案内板を設置",
+            "turn": 0
+          }
+        },
+        "準備状況/C4": {
+          "order": 15,
+          "row": 4,
+          "col": 3,
+          "box": [
+            276.0027160644531,
+            130.66322326660156,
+            116.99691772460938,
+            57.331817626953125
+          ],
+          "fill": "rgb(255, 255, 255)",
+          "stroke": "none",
+          "lines": [
+            {
+              "text": "フロア",
+              "box": [
+                280.00262451171875,
+                150.1225128173828,
+                43.962371826171875,
+                18.601348876953125
+              ],
+              "xy": [
+                280.00261041287115,
+                165.00359196318794
+              ],
+              "anchor": "start",
+              "ink": "rgb(21, 52, 75)",
+              "px": 14.6667,
+              "family": "\"Noto Sans CJK JP\", \"Noto Color Emoji\"",
+              "bold": false,
+              "italic": false,
+              "compressed": false,
+              "scale": [
+                0.9999736321932208,
+                0.8729928610706623
+              ]
+            }
+          ],
+          "filter": "none",
+          "notice": null,
+          "wire": {
+            "align": 0,
+            "bold": false,
+            "border": false,
+            "col": 3,
+            "fill": "FFFFFF",
+            "image": null,
+            "ink": "15344B",
+            "italic": false,
+            "line": 0.0,
+            "px": 14.666666666666666,
+            "rect": [
+              276.0,
+              130.66666666666666,
+              117.0,
+              57.33333333333334
+            ],
+            "row": 4,
+            "rowSpan": 0,
+            "span": 1,
+            "text": "フロア",
+            "turn": 0
+          }
+        },
+        "準備状況/D4": {
+          "order": 16,
+          "row": 4,
+          "col": 4,
+          "box": [
+            392.9996337890625,
+            130.66322326660156,
+            88.99765014648438,
+            57.331817626953125
+          ],
+          "fill": "rgb(255, 255, 255)",
+          "stroke": "none",
+          "lines": [
+            {
+              "text": "TRUE",
+              "box": [
+                417.93927001953125,
+                150.1225128173828,
+                39.118377685546875,
+                18.601348876953125
+              ],
+              "xy": [
+                437.4984574833034,
+                165.00359196318794
+              ],
+              "anchor": "middle",
+              "ink": "rgb(0, 110, 99)",
+              "px": 14.6667,
+              "family": "\"Noto Sans CJK JP\", \"Noto Color Emoji\"",
+              "bold": true,
+              "italic": false,
+              "compressed": false,
+              "scale": [
+                0.9999736321932208,
+                0.8729928610706623
+              ]
+            }
+          ],
+          "filter": "none",
+          "notice": null,
+          "wire": {
+            "align": 1,
+            "bold": true,
+            "border": false,
+            "col": 4,
+            "fill": "FFFFFF",
+            "image": null,
+            "ink": "006E63",
+            "italic": false,
+            "line": 0.0,
+            "px": 14.666666666666666,
+            "rect": [
+              393.0,
+              130.66666666666666,
+              89.0,
+              57.33333333333334
+            ],
+            "row": 4,
+            "rowSpan": 0,
+            "span": 1,
+            "text": "TRUE",
+            "turn": 0
+          }
+        },
+        "準備状況/E4": {
+          "order": 17,
+          "row": 4,
+          "col": 5,
+          "box": [
+            481.9972839355469,
+            130.66322326660156,
+            102.99728393554688,
+            57.331817626953125
+          ],
+          "fill": "rgb(255, 255, 255)",
+          "stroke": "none",
+          "lines": [
+            {
+              "text": "3",
+              "box": [
+                572.854736328125,
+                150.1225128173828,
+                8.13995361328125,
+                18.601348876953125
+              ],
+              "xy": [
+                580.9946737030306,
+                165.00359196318794
+              ],
+              "anchor": "end",
+              "ink": "rgb(21, 52, 75)",
+              "px": 14.6667,
+              "family": "\"Noto Sans CJK JP\", \"Noto Color Emoji\"",
+              "bold": false,
+              "italic": false,
+              "compressed": false,
+              "scale": [
+                0.9999736321932208,
+                0.8729928610706623
+              ]
+            }
+          ],
+          "filter": "none",
+          "notice": null,
+          "wire": {
+            "align": 2,
+            "bold": false,
+            "border": false,
+            "col": 5,
+            "fill": "FFFFFF",
+            "image": null,
+            "ink": "15344B",
+            "italic": false,
+            "line": 0.0,
+            "px": 14.666666666666666,
+            "rect": [
+              482.0,
+              130.66666666666666,
+              103.0,
+              57.33333333333334
+            ],
+            "row": 4,
+            "rowSpan": 0,
+            "span": 1,
+            "text": "3",
+            "turn": 0
+          }
+        },
+        "準備状況/F4": {
+          "order": 18,
+          "row": 4,
+          "col": 6,
+          "box": [
+            584.9945678710938,
+            130.66322326660156,
+            172.99542236328125,
+            57.331817626953125
+          ],
+          "fill": "rgb(255, 255, 255)",
+          "stroke": "none",
+          "lines": [
+            {
+              "text": "通路の幅を確保",
+              "box": [
+                588.9944458007812,
+                150.1225128173828,
+                104.93756103515625,
+                18.601348876953125
+              ],
+              "xy": [
+                588.9944627605763,
+                165.00359196318794
+              ],
+              "anchor": "start",
+              "ink": "rgb(0, 110, 99)",
+              "px": 14.6667,
+              "family": "\"Noto Sans CJK JP\", \"Noto Color Emoji\"",
+              "bold": false,
+              "italic": true,
+              "compressed": false,
+              "scale": [
+                0.9999736321932208,
+                0.8729928610706623
+              ]
+            }
+          ],
+          "filter": "none",
+          "notice": null,
+          "wire": {
+            "align": 0,
+            "bold": false,
+            "border": false,
+            "col": 6,
+            "fill": "FFFFFF",
+            "image": null,
+            "ink": "006E63",
+            "italic": true,
+            "line": 0.0,
+            "px": 14.666666666666666,
+            "rect": [
+              585.0,
+              130.66666666666666,
+              173.0,
+              57.33333333333334
+            ],
+            "row": 4,
+            "rowSpan": 0,
+            "span": 1,
+            "text": "通路の幅を確保",
+            "turn": 0
+          }
+        },
+        "準備状況/A5": {
+          "order": 19,
+          "row": 5,
+          "col": 1,
+          "box": [
+            0.009993398562073708,
+            187.9950408935547,
+            102.99728393554688,
+            57.331817626953125
+          ],
+          "fill": "rgb(240, 246, 246)",
+          "stroke": "none",
+          "lines": [
+            {
+              "text": "人員",
+              "box": [
+                4.0098876953125,
+                207.45433044433594,
+                29.563575744628906,
+                18.601348876953125
+              ],
+              "xy": [
+                4.009887927542222,
+                222.33540845613703
+              ],
+              "anchor": "start",
+              "ink": "rgb(21, 52, 75)",
+              "px": 14.6667,
+              "family": "\"Noto Sans CJK JP\", \"Noto Color Emoji\"",
+              "bold": true,
+              "italic": false,
+              "compressed": false,
+              "scale": [
+                0.9999736321932208,
+                0.8729928610706623
+              ]
+            }
+          ],
+          "filter": "none",
+          "notice": null,
+          "wire": {
+            "align": 0,
+            "bold": true,
+            "border": false,
+            "col": 1,
+            "fill": "F0F6F6",
+            "image": null,
+            "ink": "15344B",
+            "italic": false,
+            "line": 0.0,
+            "px": 14.666666666666666,
+            "rect": [
+              0.0,
+              188.0,
+              103.0,
+              57.33333333333334
+            ],
+            "row": 5,
+            "rowSpan": 0,
+            "span": 1,
+            "text": "人員",
+            "turn": 0
+          }
+        },
+        "準備状況/B5": {
+          "order": 20,
+          "row": 5,
+          "col": 2,
+          "box": [
+            103.00727844238281,
+            187.9950408935547,
+            172.9954376220703,
+            57.331817626953125
+          ],
+          "fill": "rgb(240, 246, 246)",
+          "stroke": "none",
+          "lines": [
+            {
+              "text": "昼休みの応援シフトを確定",
+              "box": [
+                107.00717163085938,
+                207.45433044433594,
+                165.23086547851562,
+                18.601348876953125
+              ],
+              "xy": [
+                107.00717204344396,
+                222.33540845613703
+              ],
+              "anchor": "start",
+              "ink": "rgb(21, 52, 75)",
+              "px": 14.6667,
+              "family": "\"Noto Sans CJK JP\", \"Noto Color Emoji\"",
+              "bold": false,
+              "italic": false,
+              "compressed": true,
+              "scale": [
+                0.9999736321932208,
+                0.8729928610706623
+              ]
+            }
+          ],
+          "filter": "none",
+          "notice": null,
+          "wire": {
+            "align": 0,
+            "bold": false,
+            "border": false,
+            "col": 2,
+            "fill": "F0F6F6",
+            "image": null,
+            "ink": "15344B",
+            "italic": false,
+            "line": 0.0,
+            "px": 14.666666666666666,
+            "rect": [
+              103.0,
+              188.0,
+              173.0,
+              57.33333333333334
+            ],
+            "row": 5,
+            "rowSpan": 0,
+            "span": 1,
+            "text": "昼休みの応援シフトを確定",
+            "turn": 0
+          }
+        },
+        "準備状況/C5": {
+          "order": 21,
+          "row": 5,
+          "col": 3,
+          "box": [
+            276.0027160644531,
+            187.9950408935547,
+            116.99691772460938,
+            57.331817626953125
+          ],
+          "fill": "rgb(240, 246, 246)",
+          "stroke": "none",
+          "lines": [
+            {
+              "text": "店長",
+              "box": [
+                280.00262451171875,
+                207.45433044433594,
+                29.563568115234375,
+                18.601348876953125
+              ],
+              "xy": [
+                280.00261041287115,
+                222.33540845613703
+              ],
+              "anchor": "start",
+              "ink": "rgb(21, 52, 75)",
+              "px": 14.6667,
+              "family": "\"Noto Sans CJK JP\", \"Noto Color Emoji\"",
+              "bold": false,
+              "italic": false,
+              "compressed": false,
+              "scale": [
+                0.9999736321932208,
+                0.8729928610706623
+              ]
+            }
+          ],
+          "filter": "none",
+          "notice": null,
+          "wire": {
+            "align": 0,
+            "bold": false,
+            "border": false,
+            "col": 3,
+            "fill": "F0F6F6",
+            "image": null,
+            "ink": "15344B",
+            "italic": false,
+            "line": 0.0,
+            "px": 14.666666666666666,
+            "rect": [
+              276.0,
+              188.0,
+              117.0,
+              57.33333333333334
+            ],
+            "row": 5,
+            "rowSpan": 0,
+            "span": 1,
+            "text": "店長",
+            "turn": 0
+          }
+        },
+        "準備状況/D5": {
+          "order": 22,
+          "row": 5,
+          "col": 4,
+          "box": [
+            392.9996337890625,
+            187.9950408935547,
+            88.99765014648438,
+            57.331817626953125
+          ],
+          "fill": "rgb(240, 246, 246)",
+          "stroke": "none",
+          "lines": [
+            {
+              "text": "FALSE",
+              "box": [
+                415.75030517578125,
+                207.45433044433594,
+                43.496307373046875,
+                18.601348876953125
+              ],
+              "xy": [
+                437.4984574833034,
+                222.33540845613703
+              ],
+              "anchor": "middle",
+              "ink": "rgb(155, 67, 35)",
+              "px": 14.6667,
+              "family": "\"Noto Sans CJK JP\", \"Noto Color Emoji\"",
+              "bold": true,
+              "italic": false,
+              "compressed": false,
+              "scale": [
+                0.9999736321932208,
+                0.8729928610706623
+              ]
+            }
+          ],
+          "filter": "none",
+          "notice": null,
+          "wire": {
+            "align": 1,
+            "bold": true,
+            "border": false,
+            "col": 4,
+            "fill": "F0F6F6",
+            "image": null,
+            "ink": "9B4323",
+            "italic": false,
+            "line": 0.0,
+            "px": 14.666666666666666,
+            "rect": [
+              393.0,
+              188.0,
+              89.0,
+              57.33333333333334
+            ],
+            "row": 5,
+            "rowSpan": 0,
+            "span": 1,
+            "text": "FALSE",
+            "turn": 0
+          }
+        },
+        "準備状況/E5": {
+          "order": 23,
+          "row": 5,
+          "col": 5,
+          "box": [
+            481.9972839355469,
+            187.9950408935547,
+            102.99728393554688,
+            57.331817626953125
+          ],
+          "fill": "rgb(240, 246, 246)",
+          "stroke": "none",
+          "lines": [
+            {
+              "text": "5",
+              "box": [
+                572.854736328125,
+                207.45433044433594,
+                8.13995361328125,
+                18.601348876953125
+              ],
+              "xy": [
+                580.9946737030306,
+                222.33540845613703
+              ],
+              "anchor": "end",
+              "ink": "rgb(21, 52, 75)",
+              "px": 14.6667,
+              "family": "\"Noto Sans CJK JP\", \"Noto Color Emoji\"",
+              "bold": false,
+              "italic": false,
+              "compressed": false,
+              "scale": [
+                0.9999736321932208,
+                0.8729928610706623
+              ]
+            }
+          ],
+          "filter": "none",
+          "notice": null,
+          "wire": {
+            "align": 2,
+            "bold": false,
+            "border": false,
+            "col": 5,
+            "fill": "F0F6F6",
+            "image": null,
+            "ink": "15344B",
+            "italic": false,
+            "line": 0.0,
+            "px": 14.666666666666666,
+            "rect": [
+              482.0,
+              188.0,
+              103.0,
+              57.33333333333334
+            ],
+            "row": 5,
+            "rowSpan": 0,
+            "span": 1,
+            "text": "5",
+            "turn": 0
+          }
+        },
+        "準備状況/F5": {
+          "order": 24,
+          "row": 5,
+          "col": 6,
+          "box": [
+            584.9945678710938,
+            187.9950408935547,
+            172.99542236328125,
+            57.331817626953125
+          ],
+          "fill": "rgb(240, 246, 246)",
+          "stroke": "none",
+          "lines": [
+            {
+              "text": "初日は2名を予定",
+              "box": [
+                588.9944458007812,
+                207.45433044433594,
+                113.06756591796875,
+                18.601348876953125
+              ],
+              "xy": [
+                588.9944627605763,
+                222.33540845613703
+              ],
+              "anchor": "start",
+              "ink": "rgb(0, 110, 99)",
+              "px": 14.6667,
+              "family": "\"Noto Sans CJK JP\", \"Noto Color Emoji\"",
+              "bold": false,
+              "italic": true,
+              "compressed": false,
+              "scale": [
+                0.9999736321932208,
+                0.8729928610706623
+              ]
+            }
+          ],
+          "filter": "none",
+          "notice": null,
+          "wire": {
+            "align": 0,
+            "bold": false,
+            "border": false,
+            "col": 6,
+            "fill": "F0F6F6",
+            "image": null,
+            "ink": "006E63",
+            "italic": true,
+            "line": 0.0,
+            "px": 14.666666666666666,
+            "rect": [
+              585.0,
+              188.0,
+              173.0,
+              57.33333333333334
+            ],
+            "row": 5,
+            "rowSpan": 0,
+            "span": 1,
+            "text": "初日は2名を予定",
+            "turn": 0
+          }
+        },
+        "準備状況/A6": {
+          "order": 25,
+          "row": 6,
+          "col": 1,
+          "box": [
+            0.009993398562073708,
+            245.3268585205078,
+            102.99728393554688,
+            57.33180236816406
+          ],
+          "fill": "rgb(255, 255, 255)",
+          "stroke": "none",
+          "lines": [
+            {
+              "text": "研修",
+              "box": [
+                4.0098876953125,
+                264.7861328125,
+                29.563575744628906,
+                18.601348876953125
+              ],
+              "xy": [
+                4.009887927542222,
+                279.6672249490861
+              ],
+              "anchor": "start",
+              "ink": "rgb(21, 52, 75)",
+              "px": 14.6667,
+              "family": "\"Noto Sans CJK JP\", \"Noto Color Emoji\"",
+              "bold": true,
+              "italic": false,
+              "compressed": false,
+              "scale": [
+                0.9999736321932208,
+                0.8729928610706623
+              ]
+            }
+          ],
+          "filter": "none",
+          "notice": null,
+          "wire": {
+            "align": 0,
+            "bold": true,
+            "border": false,
+            "col": 1,
+            "fill": "FFFFFF",
+            "image": null,
+            "ink": "15344B",
+            "italic": false,
+            "line": 0.0,
+            "px": 14.666666666666666,
+            "rect": [
+              0.0,
+              245.33333333333334,
+              103.0,
+              57.33333333333334
+            ],
+            "row": 6,
+            "rowSpan": 0,
+            "span": 1,
+            "text": "研修",
+            "turn": 0
+          }
+        },
+        "準備状況/B6": {
+          "order": 26,
+          "row": 6,
+          "col": 2,
+          "box": [
+            103.00727844238281,
+            245.3268585205078,
+            172.9954376220703,
+            57.33180236816406
+          ],
+          "fill": "rgb(255, 255, 255)",
+          "stroke": "none",
+          "lines": [
+            {
+              "text": "注文番号と商品の読合せ訓練",
+              "box": [
+                107.00717163085938,
+                264.7861328125,
+                165.21279907226562,
+                18.601348876953125
+              ],
+              "xy": [
+                107.00717204344396,
+                279.6672249490861
+              ],
+              "anchor": "start",
+              "ink": "rgb(21, 52, 75)",
+              "px": 14.6667,
+              "family": "\"Noto Sans CJK JP\", \"Noto Color Emoji\"",
+              "bold": false,
+              "italic": false,
+              "compressed": true,
+              "scale": [
+                0.9999736321932208,
+                0.8729928610706623
+              ]
+            }
+          ],
+          "filter": "none",
+          "notice": null,
+          "wire": {
+            "align": 0,
+            "bold": false,
+            "border": false,
+            "col": 2,
+            "fill": "FFFFFF",
+            "image": null,
+            "ink": "15344B",
+            "italic": false,
+            "line": 0.0,
+            "px": 14.666666666666666,
+            "rect": [
+              103.0,
+              245.33333333333334,
+              173.0,
+              57.33333333333334
+            ],
+            "row": 6,
+            "rowSpan": 0,
+            "span": 1,
+            "text": "注文番号と商品の読合せ訓練",
+            "turn": 0
+          }
+        },
+        "準備状況/C6": {
+          "order": 27,
+          "row": 6,
+          "col": 3,
+          "box": [
+            276.0027160644531,
+            245.3268585205078,
+            116.99691772460938,
+            57.33180236816406
+          ],
+          "fill": "rgb(255, 255, 255)",
+          "stroke": "none",
+          "lines": [
+            {
+              "text": "店長",
+              "box": [
+                280.00262451171875,
+                264.7861328125,
+                29.563568115234375,
+                18.601348876953125
+              ],
+              "xy": [
+                280.00261041287115,
+                279.6672249490861
+              ],
+              "anchor": "start",
+              "ink": "rgb(21, 52, 75)",
+              "px": 14.6667,
+              "family": "\"Noto Sans CJK JP\", \"Noto Color Emoji\"",
+              "bold": false,
+              "italic": false,
+              "compressed": false,
+              "scale": [
+                0.9999736321932208,
+                0.8729928610706623
+              ]
+            }
+          ],
+          "filter": "none",
+          "notice": null,
+          "wire": {
+            "align": 0,
+            "bold": false,
+            "border": false,
+            "col": 3,
+            "fill": "FFFFFF",
+            "image": null,
+            "ink": "15344B",
+            "italic": false,
+            "line": 0.0,
+            "px": 14.666666666666666,
+            "rect": [
+              276.0,
+              245.33333333333334,
+              117.0,
+              57.33333333333334
+            ],
+            "row": 6,
+            "rowSpan": 0,
+            "span": 1,
+            "text": "店長",
+            "turn": 0
+          }
+        },
+        "準備状況/D6": {
+          "order": 28,
+          "row": 6,
+          "col": 4,
+          "box": [
+            392.9996337890625,
+            245.3268585205078,
+            88.99765014648438,
+            57.33180236816406
+          ],
+          "fill": "rgb(255, 255, 255)",
+          "stroke": "none",
+          "lines": [
+            {
+              "text": "FALSE",
+              "box": [
+                415.75030517578125,
+                264.7861328125,
+                43.496307373046875,
+                18.601348876953125
+              ],
+              "xy": [
+                437.4984574833034,
+                279.6672249490861
+              ],
+              "anchor": "middle",
+              "ink": "rgb(155, 67, 35)",
+              "px": 14.6667,
+              "family": "\"Noto Sans CJK JP\", \"Noto Color Emoji\"",
+              "bold": true,
+              "italic": false,
+              "compressed": false,
+              "scale": [
+                0.9999736321932208,
+                0.8729928610706623
+              ]
+            }
+          ],
+          "filter": "none",
+          "notice": null,
+          "wire": {
+            "align": 1,
+            "bold": true,
+            "border": false,
+            "col": 4,
+            "fill": "FFFFFF",
+            "image": null,
+            "ink": "9B4323",
+            "italic": false,
+            "line": 0.0,
+            "px": 14.666666666666666,
+            "rect": [
+              393.0,
+              245.33333333333334,
+              89.0,
+              57.33333333333334
+            ],
+            "row": 6,
+            "rowSpan": 0,
+            "span": 1,
+            "text": "FALSE",
+            "turn": 0
+          }
+        },
+        "準備状況/E6": {
+          "order": 29,
+          "row": 6,
+          "col": 5,
+          "box": [
+            481.9972839355469,
+            245.3268585205078,
+            102.99728393554688,
+            57.33180236816406
+          ],
+          "fill": "rgb(255, 255, 255)",
+          "stroke": "none",
+          "lines": [
+            {
+              "text": "0",
+              "box": [
+                572.854736328125,
+                264.7861328125,
+                8.13995361328125,
+                18.601348876953125
+              ],
+              "xy": [
+                580.9946737030306,
+                279.6672249490861
+              ],
+              "anchor": "end",
+              "ink": "rgb(21, 52, 75)",
+              "px": 14.6667,
+              "family": "\"Noto Sans CJK JP\", \"Noto Color Emoji\"",
+              "bold": false,
+              "italic": false,
+              "compressed": false,
+              "scale": [
+                0.9999736321932208,
+                0.8729928610706623
+              ]
+            }
+          ],
+          "filter": "none",
+          "notice": null,
+          "wire": {
+            "align": 2,
+            "bold": false,
+            "border": false,
+            "col": 5,
+            "fill": "FFFFFF",
+            "image": null,
+            "ink": "15344B",
+            "italic": false,
+            "line": 0.0,
+            "px": 14.666666666666666,
+            "rect": [
+              482.0,
+              245.33333333333334,
+              103.0,
+              57.33333333333334
+            ],
+            "row": 6,
+            "rowSpan": 0,
+            "span": 1,
+            "text": "0",
+            "turn": 0
+          }
+        },
+        "準備状況/F6": {
+          "order": 30,
+          "row": 6,
+          "col": 6,
+          "box": [
+            584.9945678710938,
+            245.3268585205078,
+            172.99542236328125,
+            57.33180236816406
+          ],
+          "fill": "rgb(255, 255, 255)",
+          "stroke": "none",
+          "lines": [
+            {
+              "text": "開店前に全員で実施",
+              "box": [
+                588.9944458007812,
+                264.7861328125,
+                134.23486328125,
+                18.601348876953125
+              ],
+              "xy": [
+                588.9944627605763,
+                279.6672249490861
+              ],
+              "anchor": "start",
+              "ink": "rgb(0, 110, 99)",
+              "px": 14.6667,
+              "family": "\"Noto Sans CJK JP\", \"Noto Color Emoji\"",
+              "bold": false,
+              "italic": true,
+              "compressed": false,
+              "scale": [
+                0.9999736321932208,
+                0.8729928610706623
+              ]
+            }
+          ],
+          "filter": "none",
+          "notice": null,
+          "wire": {
+            "align": 0,
+            "bold": false,
+            "border": false,
+            "col": 6,
+            "fill": "FFFFFF",
+            "image": null,
+            "ink": "006E63",
+            "italic": true,
+            "line": 0.0,
+            "px": 14.666666666666666,
+            "rect": [
+              585.0,
+              245.33333333333334,
+              173.0,
+              57.33333333333334
+            ],
+            "row": 6,
+            "rowSpan": 0,
+            "span": 1,
+            "text": "開店前に全員で実施",
+            "turn": 0
+          }
+        },
+        "準備状況/A7": {
+          "order": 31,
+          "row": 7,
+          "col": 1,
+          "box": [
+            0.009993398562073708,
+            302.6586608886719,
+            102.99728393554688,
+            57.33184814453125
+          ],
+          "fill": "rgb(240, 246, 246)",
+          "stroke": "none",
+          "lines": [
+            {
+              "text": "記録",
+              "box": [
+                4.0098876953125,
+                322.1179504394531,
+                29.563575744628906,
+                18.60137939453125
+              ],
+              "xy": [
+                4.009887927542222,
+                336.9990414420352
+              ],
+              "anchor": "start",
+              "ink": "rgb(21, 52, 75)",
+              "px": 14.6667,
+              "family": "\"Noto Sans CJK JP\", \"Noto Color Emoji\"",
+              "bold": true,
+              "italic": false,
+              "compressed": false,
+              "scale": [
+                0.9999736321932208,
+                0.8729928610706623
+              ]
+            }
+          ],
+          "filter": "none",
+          "notice": null,
+          "wire": {
+            "align": 0,
+            "bold": true,
+            "border": false,
+            "col": 1,
+            "fill": "F0F6F6",
+            "image": null,
+            "ink": "15344B",
+            "italic": false,
+            "line": 0.0,
+            "px": 14.666666666666666,
+            "rect": [
+              0.0,
+              302.6666666666667,
+              103.0,
+              57.333333333333314
+            ],
+            "row": 7,
+            "rowSpan": 0,
+            "span": 1,
+            "text": "記録",
+            "turn": 0
+          }
+        },
+        "準備状況/B7": {
+          "order": 32,
+          "row": 7,
+          "col": 2,
+          "box": [
+            103.00727844238281,
+            302.6586608886719,
+            172.9954376220703,
+            57.33184814453125
+          ],
+          "fill": "rgb(240, 246, 246)",
+          "stroke": "none",
+          "lines": [
+            {
+              "text": "時間記録表の準備と記入方法の確認",
+              "box": [
+                107.00717163085938,
+                322.1179504394531,
+                165.17227172851562,
+                18.60137939453125
+              ],
+              "xy": [
+                107.00717204344396,
+                336.9990414420352
+              ],
+              "anchor": "start",
+              "ink": "rgb(21, 52, 75)",
+              "px": 14.6667,
+              "family": "\"Noto Sans CJK JP\", \"Noto Color Emoji\"",
+              "bold": false,
+              "italic": false,
+              "compressed": true,
+              "scale": [
+                0.9999736321932208,
+                0.8729928610706623
+              ]
+            }
+          ],
+          "filter": "none",
+          "notice": null,
+          "wire": {
+            "align": 0,
+            "bold": false,
+            "border": false,
+            "col": 2,
+            "fill": "F0F6F6",
+            "image": null,
+            "ink": "15344B",
+            "italic": false,
+            "line": 0.0,
+            "px": 14.666666666666666,
+            "rect": [
+              103.0,
+              302.6666666666667,
+              173.0,
+              57.333333333333314
+            ],
+            "row": 7,
+            "rowSpan": 0,
+            "span": 1,
+            "text": "時間記録表の準備と記入方法の確認",
+            "turn": 0
+          }
+        },
+        "準備状況/C7": {
+          "order": 33,
+          "row": 7,
+          "col": 3,
+          "box": [
+            276.0027160644531,
+            302.6586608886719,
+            116.99691772460938,
+            57.33184814453125
+          ],
+          "fill": "rgb(240, 246, 246)",
+          "stroke": "none",
+          "lines": [
+            {
+              "text": "記録担当",
+              "box": [
+                280.00262451171875,
+                322.1179504394531,
+                58.610931396484375,
+                18.60137939453125
+              ],
+              "xy": [
+                280.00261041287115,
+                336.9990414420352
+              ],
+              "anchor": "start",
+              "ink": "rgb(21, 52, 75)",
+              "px": 14.6667,
+              "family": "\"Noto Sans CJK JP\", \"Noto Color Emoji\"",
+              "bold": false,
+              "italic": false,
+              "compressed": false,
+              "scale": [
+                0.9999736321932208,
+                0.8729928610706623
+              ]
+            }
+          ],
+          "filter": "none",
+          "notice": null,
+          "wire": {
+            "align": 0,
+            "bold": false,
+            "border": false,
+            "col": 3,
+            "fill": "F0F6F6",
+            "image": null,
+            "ink": "15344B",
+            "italic": false,
+            "line": 0.0,
+            "px": 14.666666666666666,
+            "rect": [
+              276.0,
+              302.6666666666667,
+              117.0,
+              57.333333333333314
+            ],
+            "row": 7,
+            "rowSpan": 0,
+            "span": 1,
+            "text": "記録担当",
+            "turn": 0
+          }
+        },
+        "準備状況/D7": {
+          "order": 34,
+          "row": 7,
+          "col": 4,
+          "box": [
+            392.9996337890625,
+            302.6586608886719,
+            88.99765014648438,
+            57.33184814453125
+          ],
+          "fill": "rgb(240, 246, 246)",
+          "stroke": "none",
+          "lines": [
+            {
+              "text": "TRUE",
+              "box": [
+                417.93927001953125,
+                322.1179504394531,
+                39.118377685546875,
+                18.60137939453125
+              ],
+              "xy": [
+                437.4984574833034,
+                336.9990414420352
+              ],
+              "anchor": "middle",
+              "ink": "rgb(0, 110, 99)",
+              "px": 14.6667,
+              "family": "\"Noto Sans CJK JP\", \"Noto Color Emoji\"",
+              "bold": true,
+              "italic": false,
+              "compressed": false,
+              "scale": [
+                0.9999736321932208,
+                0.8729928610706623
+              ]
+            }
+          ],
+          "filter": "none",
+          "notice": null,
+          "wire": {
+            "align": 1,
+            "bold": true,
+            "border": false,
+            "col": 4,
+            "fill": "F0F6F6",
+            "image": null,
+            "ink": "006E63",
+            "italic": false,
+            "line": 0.0,
+            "px": 14.666666666666666,
+            "rect": [
+              393.0,
+              302.6666666666667,
+              89.0,
+              57.333333333333314
+            ],
+            "row": 7,
+            "rowSpan": 0,
+            "span": 1,
+            "text": "TRUE",
+            "turn": 0
+          }
+        },
+        "準備状況/E7": {
+          "order": 35,
+          "row": 7,
+          "col": 5,
+          "box": [
+            481.9972839355469,
+            302.6586608886719,
+            102.99728393554688,
+            57.33184814453125
+          ],
+          "fill": "rgb(240, 246, 246)",
+          "stroke": "none",
+          "lines": [
+            {
+              "text": "0",
+              "box": [
+                572.854736328125,
+                322.1179504394531,
+                8.13995361328125,
+                18.60137939453125
+              ],
+              "xy": [
+                580.9946737030306,
+                336.9990414420352
+              ],
+              "anchor": "end",
+              "ink": "rgb(21, 52, 75)",
+              "px": 14.6667,
+              "family": "\"Noto Sans CJK JP\", \"Noto Color Emoji\"",
+              "bold": false,
+              "italic": false,
+              "compressed": false,
+              "scale": [
+                0.9999736321932208,
+                0.8729928610706623
+              ]
+            }
+          ],
+          "filter": "none",
+          "notice": null,
+          "wire": {
+            "align": 2,
+            "bold": false,
+            "border": false,
+            "col": 5,
+            "fill": "F0F6F6",
+            "image": null,
+            "ink": "15344B",
+            "italic": false,
+            "line": 0.0,
+            "px": 14.666666666666666,
+            "rect": [
+              482.0,
+              302.6666666666667,
+              103.0,
+              57.333333333333314
+            ],
+            "row": 7,
+            "rowSpan": 0,
+            "span": 1,
+            "text": "0",
+            "turn": 0
+          }
+        },
+        "準備状況/F7": {
+          "order": 36,
+          "row": 7,
+          "col": 6,
+          "box": [
+            584.9945678710938,
+            302.6586608886719,
+            172.99542236328125,
+            57.33184814453125
+          ],
+          "fill": "rgb(240, 246, 246)",
+          "stroke": "none",
+          "lines": [
+            {
+              "text": "氏名の入力は禁止",
+              "box": [
+                588.9944458007812,
+                322.1179504394531,
+                118.5208740234375,
+                18.60137939453125
+              ],
+              "xy": [
+                588.9944627605763,
+                336.9990414420352
+              ],
+              "anchor": "start",
+              "ink": "rgb(0, 110, 99)",
+              "px": 14.6667,
+              "family": "\"Noto Sans CJK JP\", \"Noto Color Emoji\"",
+              "bold": false,
+              "italic": true,
+              "compressed": false,
+              "scale": [
+                0.9999736321932208,
+                0.8729928610706623
+              ]
+            }
+          ],
+          "filter": "none",
+          "notice": null,
+          "wire": {
+            "align": 0,
+            "bold": false,
+            "border": false,
+            "col": 6,
+            "fill": "F0F6F6",
+            "image": null,
+            "ink": "006E63",
+            "italic": true,
+            "line": 0.0,
+            "px": 14.666666666666666,
+            "rect": [
+              585.0,
+              302.6666666666667,
+              173.0,
+              57.333333333333314
+            ],
+            "row": 7,
+            "rowSpan": 0,
+            "span": 1,
+            "text": "氏名の入力は禁止",
+            "turn": 0
+          }
+        },
+        "準備状況/A8": {
+          "order": 37,
+          "row": 8,
+          "col": 1,
+          "box": [
+            0.009993398562073708,
+            359.9905090332031,
+            392.9896545410156,
+            34.665740966796875
+          ],
+          "fill": "rgb(21, 52, 75)",
+          "stroke": "none",
+          "lines": [
+            {
+              "text": " 試行費用合計（万円）",
+              "box": [
+                4.0098876953125,
+                368.11676025390625,
+                149.8149871826172,
+                18.601348876953125
+              ],
+              "xy": [
+                4.009887927542222,
+                382.9978377492382
+              ],
+              "anchor": "start",
+              "ink": "rgb(255, 255, 255)",
+              "px": 14.6667,
+              "family": "\"Noto Sans CJK JP\", \"Noto Color Emoji\"",
+              "bold": true,
+              "italic": false,
+              "compressed": false,
+              "scale": [
+                0.9999736321932208,
+                0.8729928610706623
+              ]
+            }
+          ],
+          "filter": "none",
+          "notice": null,
+          "wire": {
+            "align": 0,
+            "bold": true,
+            "border": false,
+            "col": 1,
+            "fill": "15344B",
+            "image": null,
+            "ink": "FFFFFF",
+            "italic": false,
+            "line": 0.0,
+            "px": 14.666666666666666,
+            "rect": [
+              0.0,
+              360.0,
+              393.0,
+              34.666666666666686
+            ],
+            "row": 8,
+            "rowSpan": 0,
+            "span": 3,
+            "text": " 試行費用合計（万円）",
+            "turn": 0
+          }
+        },
+        "準備状況/D8": {
+          "order": 38,
+          "row": 8,
+          "col": 4,
+          "box": [
+            392.9996337890625,
+            359.9905090332031,
+            88.99765014648438,
+            34.665740966796875
+          ],
+          "fill": "rgb(21, 52, 75)",
+          "stroke": "none",
+          "lines": [],
+          "filter": "none",
+          "notice": null,
+          "wire": {
+            "align": 0,
+            "bold": false,
+            "border": false,
+            "col": 4,
+            "fill": "15344B",
+            "image": null,
+            "ink": "15344B",
+            "italic": false,
+            "line": 0.0,
+            "px": 14.666666666666666,
+            "rect": [
+              393.0,
+              360.0,
+              89.0,
+              34.666666666666686
+            ],
+            "row": 8,
+            "rowSpan": 0,
+            "span": 1,
+            "text": "",
+            "turn": 0
+          }
+        },
+        "準備状況/E8": {
+          "order": 39,
+          "row": 8,
+          "col": 5,
+          "box": [
+            481.9972839355469,
+            359.9905090332031,
+            102.99728393554688,
+            34.665740966796875
+          ],
+          "fill": "rgb(21, 52, 75)",
+          "stroke": "none",
+          "lines": [
+            {
+              "text": "18",
+              "box": [
+                563.6993408203125,
+                368.11676025390625,
+                17.29534912109375,
+                18.601348876953125
+              ],
+              "xy": [
+                580.9946737030306,
+                382.9978377492382
+              ],
+              "anchor": "end",
+              "ink": "rgb(255, 255, 255)",
+              "px": 14.6667,
+              "family": "\"Noto Sans CJK JP\", \"Noto Color Emoji\"",
+              "bold": true,
+              "italic": false,
+              "compressed": false,
+              "scale": [
+                0.9999736321932208,
+                0.8729928610706623
+              ]
+            }
+          ],
+          "filter": "none",
+          "notice": null,
+          "wire": {
+            "align": 2,
+            "bold": true,
+            "border": false,
+            "col": 5,
+            "fill": "15344B",
+            "image": null,
+            "ink": "FFFFFF",
+            "italic": false,
+            "line": 0.0,
+            "px": 14.666666666666666,
+            "rect": [
+              482.0,
+              360.0,
+              103.0,
+              34.666666666666686
+            ],
+            "row": 8,
+            "rowSpan": 0,
+            "span": 1,
+            "text": "18",
+            "turn": 0
+          }
+        },
+        "準備状況/F8": {
+          "order": 40,
+          "row": 8,
+          "col": 6,
+          "box": [
+            584.9945678710938,
+            359.9905090332031,
+            172.99542236328125,
+            34.665740966796875
+          ],
+          "fill": "rgb(21, 52, 75)",
+          "stroke": "none",
+          "lines": [],
+          "filter": "none",
+          "notice": null,
+          "wire": {
+            "align": 0,
+            "bold": false,
+            "border": false,
+            "col": 6,
+            "fill": "15344B",
+            "image": null,
+            "ink": "15344B",
+            "italic": false,
+            "line": 0.0,
+            "px": 14.666666666666666,
+            "rect": [
+              585.0,
+              360.0,
+              173.0,
+              34.666666666666686
+            ],
+            "row": 8,
+            "rowSpan": 0,
+            "span": 1,
+            "text": "",
+            "turn": 0
+          }
+        }
+      }
+    },
+    "missing.xlsx-1": {
+      "sha256": "adb5d623f95885f5856323dfca45775b611a2a4dfee704ca6545584b13165e23",
+      "document": "missing.xlsx",
+      "pos": 1,
+      "screenshot": "204cc7a6b41f3ef9703e5a087073b25f592b2abaff66ec36aad3f16d3f5f167e",
+      "size": [
+        758.0,
+        394.6666666666667
+      ],
+      "elements": {
+        "準備状況/A1": {
+          "order": 0,
+          "row": 1,
+          "col": 1,
+          "box": [
+            0.009993398562073708,
+            0,
+            757.97998046875,
+            43.99884033203125
+          ],
+          "fill": "rgb(21, 52, 75)",
+          "stroke": "none",
+          "lines": [
+            {
+              "text": " 中央店　／　受取口の試行準備　　2026年7月12日",
+              "box": [
+                4.0098876953125,
+                12.792780876159668,
+                342.1607971191406,
+                18.60137176513672
+              ],
+              "xy": [
+                4.009887927542222,
+                27.67387436198069
+              ],
+              "anchor": "start",
+              "ink": "rgb(255, 255, 255)",
+              "px": 14.6667,
+              "family": "\"Noto Sans CJK JP\", \"Noto Color Emoji\"",
+              "bold": true,
+              "italic": false,
+              "compressed": false,
+              "scale": [
+                0.9999736321932208,
+                0.8729928610706623
+              ]
+            }
+          ],
+          "filter": "none",
+          "notice": null,
+          "wire": {
+            "align": 0,
+            "bold": true,
+            "border": false,
+            "col": 1,
+            "fill": "15344B",
+            "image": null,
+            "ink": "FFFFFF",
+            "italic": false,
+            "line": 0.0,
+            "px": 14.666666666666666,
+            "rect": [
+              0.0,
+              0.0,
+              758.0,
+              44.0
+            ],
+            "row": 1,
+            "rowSpan": 0,
+            "span": 6,
+            "text": " 中央店　／　受取口の試行準備　　2026年7月12日",
+            "turn": 0
+          }
+        },
+        "準備状況/A2": {
+          "order": 1,
+          "row": 2,
+          "col": 1,
+          "box": [
+            0.009993398562073708,
+            43.99884033203125,
+            102.99728393554688,
+            29.332565307617188
+          ],
+          "fill": "rgb(0, 110, 99)",
+          "stroke": "none",
+          "lines": [
+            {
+              "text": " 作業区分",
+              "box": [
+                4.0098876953125,
+                49.45848083496094,
+                62.186126708984375,
+                18.60137176513672
+              ],
+              "xy": [
+                4.009887927542222,
+                64.33957281340744
+              ],
+              "anchor": "start",
+              "ink": "rgb(255, 255, 255)",
+              "px": 14.6667,
+              "family": "\"Noto Sans CJK JP\", \"Noto Color Emoji\"",
+              "bold": true,
+              "italic": false,
+              "compressed": false,
+              "scale": [
+                0.9999736321932208,
+                0.8729928610706623
+              ]
+            }
+          ],
+          "filter": "none",
+          "notice": null,
+          "wire": {
+            "align": 0,
+            "bold": true,
+            "border": false,
+            "col": 1,
+            "fill": "006E63",
+            "image": null,
+            "ink": "FFFFFF",
+            "italic": false,
+            "line": 0.0,
+            "px": 14.666666666666666,
+            "rect": [
+              0.0,
+              44.0,
+              103.0,
+              29.33333333333333
+            ],
+            "row": 2,
+            "rowSpan": 0,
+            "span": 1,
+            "text": " 作業区分",
+            "turn": 0
+          }
+        },
+        "準備状況/B2": {
+          "order": 2,
+          "row": 2,
+          "col": 2,
+          "box": [
+            103.00727844238281,
+            43.99884033203125,
+            172.9954376220703,
+            29.332565307617188
+          ],
+          "fill": "rgb(0, 110, 99)",
+          "stroke": "none",
+          "lines": [
+            {
+              "text": " 確認項目",
+              "box": [
+                107.00717163085938,
+                49.45848083496094,
+                61.92353820800781,
+                18.60137176513672
+              ],
+              "xy": [
+                107.00717204344396,
+                64.33957281340744
+              ],
+              "anchor": "start",
+              "ink": "rgb(255, 255, 255)",
+              "px": 14.6667,
+              "family": "\"Noto Sans CJK JP\", \"Noto Color Emoji\"",
+              "bold": true,
+              "italic": false,
+              "compressed": false,
+              "scale": [
+                0.9999736321932208,
+                0.8729928610706623
+              ]
+            }
+          ],
+          "filter": "none",
+          "notice": null,
+          "wire": {
+            "align": 0,
+            "bold": true,
+            "border": false,
+            "col": 2,
+            "fill": "006E63",
+            "image": null,
+            "ink": "FFFFFF",
+            "italic": false,
+            "line": 0.0,
+            "px": 14.666666666666666,
+            "rect": [
+              103.0,
+              44.0,
+              173.0,
+              29.33333333333333
+            ],
+            "row": 2,
+            "rowSpan": 0,
+            "span": 1,
+            "text": " 確認項目",
+            "turn": 0
+          }
+        },
+        "準備状況/C2": {
+          "order": 3,
+          "row": 2,
+          "col": 3,
+          "box": [
+            276.0027160644531,
+            43.99884033203125,
+            116.99691772460938,
+            29.332565307617188
+          ],
+          "fill": "rgb(0, 110, 99)",
+          "stroke": "none",
+          "lines": [
+            {
+              "text": " 担当",
+              "box": [
+                280.00262451171875,
+                49.45848083496094,
+                32.6263427734375,
+                18.60137176513672
+              ],
+              "xy": [
+                280.00261041287115,
+                64.33957281340744
+              ],
+              "anchor": "start",
+              "ink": "rgb(255, 255, 255)",
+              "px": 14.6667,
+              "family": "\"Noto Sans CJK JP\", \"Noto Color Emoji\"",
+              "bold": true,
+              "italic": false,
+              "compressed": false,
+              "scale": [
+                0.9999736321932208,
+                0.8729928610706623
+              ]
+            }
+          ],
+          "filter": "none",
+          "notice": null,
+          "wire": {
+            "align": 0,
+            "bold": true,
+            "border": false,
+            "col": 3,
+            "fill": "006E63",
+            "image": null,
+            "ink": "FFFFFF",
+            "italic": false,
+            "line": 0.0,
+            "px": 14.666666666666666,
+            "rect": [
+              276.0,
+              44.0,
+              117.0,
+              29.33333333333333
+            ],
+            "row": 2,
+            "rowSpan": 0,
+            "span": 1,
+            "text": " 担当",
+            "turn": 0
+          }
+        },
+        "準備状況/D2": {
+          "order": 4,
+          "row": 2,
+          "col": 4,
+          "box": [
+            392.9996337890625,
+            43.99884033203125,
+            88.99765014648438,
+            29.332565307617188
+          ],
+          "fill": "rgb(0, 110, 99)",
+          "stroke": "none",
+          "lines": [
+            {
+              "text": " 完了",
+              "box": [
+                396.99951171875,
+                49.45848083496094,
+                32.626373291015625,
+                18.60137176513672
+              ],
+              "xy": [
+                396.999525379478,
+                64.33957281340744
+              ],
+              "anchor": "start",
+              "ink": "rgb(255, 255, 255)",
+              "px": 14.6667,
+              "family": "\"Noto Sans CJK JP\", \"Noto Color Emoji\"",
+              "bold": true,
+              "italic": false,
+              "compressed": false,
+              "scale": [
+                0.9999736321932208,
+                0.8729928610706623
+              ]
+            }
+          ],
+          "filter": "none",
+          "notice": null,
+          "wire": {
+            "align": 0,
+            "bold": true,
+            "border": false,
+            "col": 4,
+            "fill": "006E63",
+            "image": null,
+            "ink": "FFFFFF",
+            "italic": false,
+            "line": 0.0,
+            "px": 14.666666666666666,
+            "rect": [
+              393.0,
+              44.0,
+              89.0,
+              29.33333333333333
+            ],
+            "row": 2,
+            "rowSpan": 0,
+            "span": 1,
+            "text": " 完了",
+            "turn": 0
+          }
+        },
+        "準備状況/E2": {
+          "order": 5,
+          "row": 2,
+          "col": 5,
+          "box": [
+            481.9972839355469,
+            43.99884033203125,
+            102.99728393554688,
+            29.332565307617188
+          ],
+          "fill": "rgb(0, 110, 99)",
+          "stroke": "none",
+          "lines": [
+            {
+              "text": " 費用（万円）",
+              "box": [
+                485.9971923828125,
+                49.45848083496094,
+                91.22064208984375,
+                18.60137176513672
+              ],
+              "xy": [
+                485.9971786446746,
+                64.33957281340744
+              ],
+              "anchor": "start",
+              "ink": "rgb(255, 255, 255)",
+              "px": 14.6667,
+              "family": "\"Noto Sans CJK JP\", \"Noto Color Emoji\"",
+              "bold": true,
+              "italic": false,
+              "compressed": false,
+              "scale": [
+                0.9999736321932208,
+                0.8729928610706623
+              ]
+            }
+          ],
+          "filter": "none",
+          "notice": null,
+          "wire": {
+            "align": 0,
+            "bold": true,
+            "border": false,
+            "col": 5,
+            "fill": "006E63",
+            "image": null,
+            "ink": "FFFFFF",
+            "italic": false,
+            "line": 0.0,
+            "px": 14.666666666666666,
+            "rect": [
+              482.0,
+              44.0,
+              103.0,
+              29.33333333333333
+            ],
+            "row": 2,
+            "rowSpan": 0,
+            "span": 1,
+            "text": " 費用（万円）",
+            "turn": 0
+          }
+        },
+        "準備状況/F2": {
+          "order": 6,
+          "row": 2,
+          "col": 6,
+          "box": [
+            584.9945678710938,
+            43.99884033203125,
+            172.99542236328125,
+            29.332565307617188
+          ],
+          "fill": "rgb(0, 110, 99)",
+          "stroke": "none",
+          "lines": [
+            {
+              "text": " 補足",
+              "box": [
+                588.9944458007812,
+                49.45848083496094,
+                32.8887939453125,
+                18.60137176513672
+              ],
+              "xy": [
+                588.9944627605763,
+                64.33957281340744
+              ],
+              "anchor": "start",
+              "ink": "rgb(255, 255, 255)",
+              "px": 14.6667,
+              "family": "\"Noto Sans CJK JP\", \"Noto Color Emoji\"",
+              "bold": true,
+              "italic": false,
+              "compressed": false,
+              "scale": [
+                0.9999736321932208,
+                0.8729928610706623
+              ]
+            }
+          ],
+          "filter": "none",
+          "notice": null,
+          "wire": {
+            "align": 0,
+            "bold": true,
+            "border": false,
+            "col": 6,
+            "fill": "006E63",
+            "image": null,
+            "ink": "FFFFFF",
+            "italic": false,
+            "line": 0.0,
+            "px": 14.666666666666666,
+            "rect": [
+              585.0,
+              44.0,
+              173.0,
+              29.33333333333333
+            ],
+            "row": 2,
+            "rowSpan": 0,
+            "span": 1,
+            "text": " 補足",
+            "turn": 0
+          }
+        },
+        "準備状況/A3": {
+          "order": 7,
+          "row": 3,
+          "col": 1,
+          "box": [
+            0.009993398562073708,
+            73.33140563964844,
+            102.99728393554688,
+            57.331817626953125
+          ],
+          "fill": "rgb(240, 246, 246)",
+          "stroke": "none",
+          "lines": [
+            {
+              "text": "設備",
+              "box": [
+                4.0098876953125,
+                92.7906723022461,
+                29.563575744628906,
+                18.60137176513672
+              ],
+              "xy": [
+                4.009887927542222,
+                107.6717678410455
+              ],
+              "anchor": "start",
+              "ink": "rgb(21, 52, 75)",
+              "px": 14.6667,
+              "family": "\"Noto Sans CJK JP\", \"Noto Color Emoji\"",
+              "bold": true,
+              "italic": false,
+              "compressed": false,
+              "scale": [
+                0.9999736321932208,
+                0.8729928610706623
+              ]
+            }
+          ],
+          "filter": "none",
+          "notice": null,
+          "wire": {
+            "align": 0,
+            "bold": true,
+            "border": false,
+            "col": 1,
+            "fill": "F0F6F6",
+            "image": null,
+            "ink": "15344B",
+            "italic": false,
+            "line": 0.0,
+            "px": 14.666666666666666,
+            "rect": [
+              0.0,
+              73.33333333333333,
+              103.0,
+              57.33333333333333
+            ],
+            "row": 3,
+            "rowSpan": 0,
+            "span": 1,
+            "text": "設備",
+            "turn": 0
+          }
+        },
+        "準備状況/B3": {
+          "order": 8,
+          "row": 3,
+          "col": 2,
+          "box": [
+            103.00727844238281,
+            73.33140563964844,
+            172.9954376220703,
+            57.331817626953125
+          ],
+          "fill": "rgb(240, 246, 246)",
+          "stroke": "none",
+          "lines": [
+            {
+              "text": "受取口の仮設と足元の安全点検",
+              "box": [
+                107.00717163085938,
+                92.7906723022461,
+                165.19735717773438,
+                18.60137176513672
+              ],
+              "xy": [
+                107.00717204344396,
+                107.6717678410455
+              ],
+              "anchor": "start",
+              "ink": "rgb(21, 52, 75)",
+              "px": 14.6667,
+              "family": "\"Noto Sans CJK JP\", \"Noto Color Emoji\"",
+              "bold": false,
+              "italic": false,
+              "compressed": true,
+              "scale": [
+                0.9999736321932208,
+                0.8729928610706623
+              ]
+            }
+          ],
+          "filter": "none",
+          "notice": null,
+          "wire": {
+            "align": 0,
+            "bold": false,
+            "border": false,
+            "col": 2,
+            "fill": "F0F6F6",
+            "image": null,
+            "ink": "15344B",
+            "italic": false,
+            "line": 0.0,
+            "px": 14.666666666666666,
+            "rect": [
+              103.0,
+              73.33333333333333,
+              173.0,
+              57.33333333333333
+            ],
+            "row": 3,
+            "rowSpan": 0,
+            "span": 1,
+            "text": "受取口の仮設と足元の安全点検",
+            "turn": 0
+          }
+        },
+        "準備状況/C3": {
+          "order": 9,
+          "row": 3,
+          "col": 3,
+          "box": [
+            276.0027160644531,
+            73.33140563964844,
+            116.99691772460938,
+            57.331817626953125
+          ],
+          "fill": "rgb(240, 246, 246)",
+          "stroke": "none",
+          "lines": [
+            {
+              "text": "店舗管理",
+              "box": [
+                280.00262451171875,
+                92.7906723022461,
+                58.860870361328125,
+                18.60137176513672
+              ],
+              "xy": [
+                280.00261041287115,
+                107.6717678410455
+              ],
+              "anchor": "start",
+              "ink": "rgb(21, 52, 75)",
+              "px": 14.6667,
+              "family": "\"Noto Sans CJK JP\", \"Noto Color Emoji\"",
+              "bold": false,
+              "italic": false,
+              "compressed": false,
+              "scale": [
+                0.9999736321932208,
+                0.8729928610706623
+              ]
+            }
+          ],
+          "filter": "none",
+          "notice": null,
+          "wire": {
+            "align": 0,
+            "bold": false,
+            "border": false,
+            "col": 3,
+            "fill": "F0F6F6",
+            "image": null,
+            "ink": "15344B",
+            "italic": false,
+            "line": 0.0,
+            "px": 14.666666666666666,
+            "rect": [
+              276.0,
+              73.33333333333333,
+              117.0,
+              57.33333333333333
+            ],
+            "row": 3,
+            "rowSpan": 0,
+            "span": 1,
+            "text": "店舗管理",
+            "turn": 0
+          }
+        },
+        "準備状況/D3": {
+          "order": 10,
+          "row": 3,
+          "col": 4,
+          "box": [
+            392.9996337890625,
+            73.33140563964844,
+            88.99765014648438,
+            57.331817626953125
+          ],
+          "fill": "rgb(240, 246, 246)",
+          "stroke": "none",
+          "lines": [
+            {
+              "text": "TRUE",
+              "box": [
+                417.93927001953125,
+                92.7906723022461,
+                39.118377685546875,
+                18.60137176513672
+              ],
+              "xy": [
+                437.4984574833034,
+                107.6717678410455
+              ],
+              "anchor": "middle",
+              "ink": "rgb(0, 110, 99)",
+              "px": 14.6667,
+              "family": "\"Noto Sans CJK JP\", \"Noto Color Emoji\"",
+              "bold": true,
+              "italic": false,
+              "compressed": false,
+              "scale": [
+                0.9999736321932208,
+                0.8729928610706623
+              ]
+            }
+          ],
+          "filter": "none",
+          "notice": null,
+          "wire": {
+            "align": 1,
+            "bold": true,
+            "border": false,
+            "col": 4,
+            "fill": "F0F6F6",
+            "image": null,
+            "ink": "006E63",
+            "italic": false,
+            "line": 0.0,
+            "px": 14.666666666666666,
+            "rect": [
+              393.0,
+              73.33333333333333,
+              89.0,
+              57.33333333333333
+            ],
+            "row": 3,
+            "rowSpan": 0,
+            "span": 1,
+            "text": "TRUE",
+            "turn": 0
+          }
+        },
+        "準備状況/E3": {
+          "order": 11,
+          "row": 3,
+          "col": 5,
+          "box": [
+            481.9972839355469,
+            73.33140563964844,
+            102.99728393554688,
+            57.331817626953125
+          ],
+          "fill": "rgb(240, 246, 246)",
+          "stroke": "none",
+          "lines": [
+            {
+              "text": "10",
+              "box": [
+                564.7314453125,
+                92.7906723022461,
+                16.26324462890625,
+                18.60137176513672
+              ],
+              "xy": [
+                580.9946737030306,
+                107.6717678410455
+              ],
+              "anchor": "end",
+              "ink": "rgb(21, 52, 75)",
+              "px": 14.6667,
+              "family": "\"Noto Sans CJK JP\", \"Noto Color Emoji\"",
+              "bold": false,
+              "italic": false,
+              "compressed": false,
+              "scale": [
+                0.9999736321932208,
+                0.8729928610706623
+              ]
+            }
+          ],
+          "filter": "none",
+          "notice": null,
+          "wire": {
+            "align": 2,
+            "bold": false,
+            "border": false,
+            "col": 5,
+            "fill": "F0F6F6",
+            "image": null,
+            "ink": "15344B",
+            "italic": false,
+            "line": 0.0,
+            "px": 14.666666666666666,
+            "rect": [
+              482.0,
+              73.33333333333333,
+              103.0,
+              57.33333333333333
+            ],
+            "row": 3,
+            "rowSpan": 0,
+            "span": 1,
+            "text": "10",
+            "turn": 0
+          }
+        },
+        "準備状況/F3": {
+          "order": 12,
+          "row": 3,
+          "col": 6,
+          "box": [
+            584.9945678710938,
+            73.33140563964844,
+            172.99542236328125,
+            57.331817626953125
+          ],
+          "fill": "rgb(240, 246, 246)",
+          "stroke": "none",
+          "lines": [
+            {
+              "text": "配線の養生を確認",
+              "box": [
+                588.9944458007812,
+                92.7906723022461,
+                119.58624267578125,
+                18.60137176513672
+              ],
+              "xy": [
+                588.9944627605763,
+                107.6717678410455
+              ],
+              "anchor": "start",
+              "ink": "rgb(0, 110, 99)",
+              "px": 14.6667,
+              "family": "\"Noto Sans CJK JP\", \"Noto Color Emoji\"",
+              "bold": false,
+              "italic": true,
+              "compressed": false,
+              "scale": [
+                0.9999736321932208,
+                0.8729928610706623
+              ]
+            }
+          ],
+          "filter": "none",
+          "notice": null,
+          "wire": {
+            "align": 0,
+            "bold": false,
+            "border": false,
+            "col": 6,
+            "fill": "F0F6F6",
+            "image": null,
+            "ink": "006E63",
+            "italic": true,
+            "line": 0.0,
+            "px": 14.666666666666666,
+            "rect": [
+              585.0,
+              73.33333333333333,
+              173.0,
+              57.33333333333333
+            ],
+            "row": 3,
+            "rowSpan": 0,
+            "span": 1,
+            "text": "配線の養生を確認",
+            "turn": 0
+          }
+        },
+        "準備状況/A4": {
+          "order": 13,
+          "row": 4,
+          "col": 1,
+          "box": [
+            0.009993398562073708,
+            130.66322326660156,
+            102.99728393554688,
+            57.331817626953125
+          ],
+          "fill": "rgb(255, 255, 255)",
+          "stroke": "none",
+          "lines": [
+            {
+              "text": "案内",
+              "box": [
+                4.0098876953125,
+                150.1225128173828,
+                29.313800811767578,
+                18.601348876953125
+              ],
+              "xy": [
+                4.009887927542222,
+                165.00359196318794
+              ],
+              "anchor": "start",
+              "ink": "rgb(21, 52, 75)",
+              "px": 14.6667,
+              "family": "\"Noto Sans CJK JP\", \"Noto Color Emoji\"",
+              "bold": true,
+              "italic": false,
+              "compressed": false,
+              "scale": [
+                0.9999736321932208,
+                0.8729928610706623
+              ]
+            }
+          ],
+          "filter": "none",
+          "notice": null,
+          "wire": {
+            "align": 0,
+            "bold": true,
+            "border": false,
+            "col": 1,
+            "fill": "FFFFFF",
+            "image": null,
+            "ink": "15344B",
+            "italic": false,
+            "line": 0.0,
+            "px": 14.666666666666666,
+            "rect": [
+              0.0,
+              130.66666666666666,
+              103.0,
+              57.33333333333334
+            ],
+            "row": 4,
+            "rowSpan": 0,
+            "span": 1,
+            "text": "案内",
+            "turn": 0
+          }
+        },
+        "準備状況/B4": {
+          "order": 14,
+          "row": 4,
+          "col": 2,
+          "box": [
+            103.00727844238281,
+            130.66322326660156,
+            172.9954376220703,
+            57.331817626953125
+          ],
+          "fill": "rgb(255, 255, 255)",
+          "stroke": "none",
+          "lines": [
+            {
+              "text": "最後尾と受取口に案内板を設置",
+              "box": [
+                107.00717163085938,
+                150.1225128173828,
+                165.19735717773438,
+                18.601348876953125
+              ],
+              "xy": [
+                107.00717204344396,
+                165.00359196318794
+              ],
+              "anchor": "start",
+              "ink": "rgb(21, 52, 75)",
+              "px": 14.6667,
+              "family": "\"Noto Sans CJK JP\", \"Noto Color Emoji\"",
+              "bold": false,
+              "italic": false,
+              "compressed": true,
+              "scale": [
+                0.9999736321932208,
+                0.8729928610706623
+              ]
+            }
+          ],
+          "filter": "none",
+          "notice": null,
+          "wire": {
+            "align": 0,
+            "bold": false,
+            "border": false,
+            "col": 2,
+            "fill": "FFFFFF",
+            "image": null,
+            "ink": "15344B",
+            "italic": false,
+            "line": 0.0,
+            "px": 14.666666666666666,
+            "rect": [
+              103.0,
+              130.66666666666666,
+              173.0,
+              57.33333333333334
+            ],
+            "row": 4,
+            "rowSpan": 0,
+            "span": 1,
+            "text": "最後尾と受取口に案内板を設置",
+            "turn": 0
+          }
+        },
+        "準備状況/C4": {
+          "order": 15,
+          "row": 4,
+          "col": 3,
+          "box": [
+            276.0027160644531,
+            130.66322326660156,
+            116.99691772460938,
+            57.331817626953125
+          ],
+          "fill": "rgb(255, 255, 255)",
+          "stroke": "none",
+          "lines": [
+            {
+              "text": "フロア",
+              "box": [
+                280.00262451171875,
+                150.1225128173828,
+                43.962371826171875,
+                18.601348876953125
+              ],
+              "xy": [
+                280.00261041287115,
+                165.00359196318794
+              ],
+              "anchor": "start",
+              "ink": "rgb(21, 52, 75)",
+              "px": 14.6667,
+              "family": "\"Noto Sans CJK JP\", \"Noto Color Emoji\"",
+              "bold": false,
+              "italic": false,
+              "compressed": false,
+              "scale": [
+                0.9999736321932208,
+                0.8729928610706623
+              ]
+            }
+          ],
+          "filter": "none",
+          "notice": null,
+          "wire": {
+            "align": 0,
+            "bold": false,
+            "border": false,
+            "col": 3,
+            "fill": "FFFFFF",
+            "image": null,
+            "ink": "15344B",
+            "italic": false,
+            "line": 0.0,
+            "px": 14.666666666666666,
+            "rect": [
+              276.0,
+              130.66666666666666,
+              117.0,
+              57.33333333333334
+            ],
+            "row": 4,
+            "rowSpan": 0,
+            "span": 1,
+            "text": "フロア",
+            "turn": 0
+          }
+        },
+        "準備状況/D4": {
+          "order": 16,
+          "row": 4,
+          "col": 4,
+          "box": [
+            392.9996337890625,
+            130.66322326660156,
+            88.99765014648438,
+            57.331817626953125
+          ],
+          "fill": "rgb(255, 255, 255)",
+          "stroke": "none",
+          "lines": [
+            {
+              "text": "TRUE",
+              "box": [
+                417.93927001953125,
+                150.1225128173828,
+                39.118377685546875,
+                18.601348876953125
+              ],
+              "xy": [
+                437.4984574833034,
+                165.00359196318794
+              ],
+              "anchor": "middle",
+              "ink": "rgb(0, 110, 99)",
+              "px": 14.6667,
+              "family": "\"Noto Sans CJK JP\", \"Noto Color Emoji\"",
+              "bold": true,
+              "italic": false,
+              "compressed": false,
+              "scale": [
+                0.9999736321932208,
+                0.8729928610706623
+              ]
+            }
+          ],
+          "filter": "none",
+          "notice": null,
+          "wire": {
+            "align": 1,
+            "bold": true,
+            "border": false,
+            "col": 4,
+            "fill": "FFFFFF",
+            "image": null,
+            "ink": "006E63",
+            "italic": false,
+            "line": 0.0,
+            "px": 14.666666666666666,
+            "rect": [
+              393.0,
+              130.66666666666666,
+              89.0,
+              57.33333333333334
+            ],
+            "row": 4,
+            "rowSpan": 0,
+            "span": 1,
+            "text": "TRUE",
+            "turn": 0
+          }
+        },
+        "準備状況/E4": {
+          "order": 17,
+          "row": 4,
+          "col": 5,
+          "box": [
+            481.9972839355469,
+            130.66322326660156,
+            102.99728393554688,
+            57.331817626953125
+          ],
+          "fill": "rgb(255, 255, 255)",
+          "stroke": "none",
+          "lines": [
+            {
+              "text": "3",
+              "box": [
+                572.854736328125,
+                150.1225128173828,
+                8.13995361328125,
+                18.601348876953125
+              ],
+              "xy": [
+                580.9946737030306,
+                165.00359196318794
+              ],
+              "anchor": "end",
+              "ink": "rgb(21, 52, 75)",
+              "px": 14.6667,
+              "family": "\"Noto Sans CJK JP\", \"Noto Color Emoji\"",
+              "bold": false,
+              "italic": false,
+              "compressed": false,
+              "scale": [
+                0.9999736321932208,
+                0.8729928610706623
+              ]
+            }
+          ],
+          "filter": "none",
+          "notice": null,
+          "wire": {
+            "align": 2,
+            "bold": false,
+            "border": false,
+            "col": 5,
+            "fill": "FFFFFF",
+            "image": null,
+            "ink": "15344B",
+            "italic": false,
+            "line": 0.0,
+            "px": 14.666666666666666,
+            "rect": [
+              482.0,
+              130.66666666666666,
+              103.0,
+              57.33333333333334
+            ],
+            "row": 4,
+            "rowSpan": 0,
+            "span": 1,
+            "text": "3",
+            "turn": 0
+          }
+        },
+        "準備状況/F4": {
+          "order": 18,
+          "row": 4,
+          "col": 6,
+          "box": [
+            584.9945678710938,
+            130.66322326660156,
+            172.99542236328125,
+            57.331817626953125
+          ],
+          "fill": "rgb(255, 255, 255)",
+          "stroke": "none",
+          "lines": [
+            {
+              "text": "通路の幅を確保",
+              "box": [
+                588.9944458007812,
+                150.1225128173828,
+                104.93756103515625,
+                18.601348876953125
+              ],
+              "xy": [
+                588.9944627605763,
+                165.00359196318794
+              ],
+              "anchor": "start",
+              "ink": "rgb(0, 110, 99)",
+              "px": 14.6667,
+              "family": "\"Noto Sans CJK JP\", \"Noto Color Emoji\"",
+              "bold": false,
+              "italic": true,
+              "compressed": false,
+              "scale": [
+                0.9999736321932208,
+                0.8729928610706623
+              ]
+            }
+          ],
+          "filter": "none",
+          "notice": null,
+          "wire": {
+            "align": 0,
+            "bold": false,
+            "border": false,
+            "col": 6,
+            "fill": "FFFFFF",
+            "image": null,
+            "ink": "006E63",
+            "italic": true,
+            "line": 0.0,
+            "px": 14.666666666666666,
+            "rect": [
+              585.0,
+              130.66666666666666,
+              173.0,
+              57.33333333333334
+            ],
+            "row": 4,
+            "rowSpan": 0,
+            "span": 1,
+            "text": "通路の幅を確保",
+            "turn": 0
+          }
+        },
+        "準備状況/A5": {
+          "order": 19,
+          "row": 5,
+          "col": 1,
+          "box": [
+            0.009993398562073708,
+            187.9950408935547,
+            102.99728393554688,
+            57.331817626953125
+          ],
+          "fill": "rgb(240, 246, 246)",
+          "stroke": "none",
+          "lines": [
+            {
+              "text": "人員",
+              "box": [
+                4.0098876953125,
+                207.45433044433594,
+                29.563575744628906,
+                18.601348876953125
+              ],
+              "xy": [
+                4.009887927542222,
+                222.33540845613703
+              ],
+              "anchor": "start",
+              "ink": "rgb(21, 52, 75)",
+              "px": 14.6667,
+              "family": "\"Noto Sans CJK JP\", \"Noto Color Emoji\"",
+              "bold": true,
+              "italic": false,
+              "compressed": false,
+              "scale": [
+                0.9999736321932208,
+                0.8729928610706623
+              ]
+            }
+          ],
+          "filter": "none",
+          "notice": null,
+          "wire": {
+            "align": 0,
+            "bold": true,
+            "border": false,
+            "col": 1,
+            "fill": "F0F6F6",
+            "image": null,
+            "ink": "15344B",
+            "italic": false,
+            "line": 0.0,
+            "px": 14.666666666666666,
+            "rect": [
+              0.0,
+              188.0,
+              103.0,
+              57.33333333333334
+            ],
+            "row": 5,
+            "rowSpan": 0,
+            "span": 1,
+            "text": "人員",
+            "turn": 0
+          }
+        },
+        "準備状況/B5": {
+          "order": 20,
+          "row": 5,
+          "col": 2,
+          "box": [
+            103.00727844238281,
+            187.9950408935547,
+            172.9954376220703,
+            57.331817626953125
+          ],
+          "fill": "rgb(240, 246, 246)",
+          "stroke": "none",
+          "lines": [
+            {
+              "text": "昼休みの応援シフトを確定",
+              "box": [
+                107.00717163085938,
+                207.45433044433594,
+                165.23086547851562,
+                18.601348876953125
+              ],
+              "xy": [
+                107.00717204344396,
+                222.33540845613703
+              ],
+              "anchor": "start",
+              "ink": "rgb(21, 52, 75)",
+              "px": 14.6667,
+              "family": "\"Noto Sans CJK JP\", \"Noto Color Emoji\"",
+              "bold": false,
+              "italic": false,
+              "compressed": true,
+              "scale": [
+                0.9999736321932208,
+                0.8729928610706623
+              ]
+            }
+          ],
+          "filter": "none",
+          "notice": null,
+          "wire": {
+            "align": 0,
+            "bold": false,
+            "border": false,
+            "col": 2,
+            "fill": "F0F6F6",
+            "image": null,
+            "ink": "15344B",
+            "italic": false,
+            "line": 0.0,
+            "px": 14.666666666666666,
+            "rect": [
+              103.0,
+              188.0,
+              173.0,
+              57.33333333333334
+            ],
+            "row": 5,
+            "rowSpan": 0,
+            "span": 1,
+            "text": "昼休みの応援シフトを確定",
+            "turn": 0
+          }
+        },
+        "準備状況/C5": {
+          "order": 21,
+          "row": 5,
+          "col": 3,
+          "box": [
+            276.0027160644531,
+            187.9950408935547,
+            116.99691772460938,
+            57.331817626953125
+          ],
+          "fill": "rgb(240, 246, 246)",
+          "stroke": "none",
+          "lines": [
+            {
+              "text": "店長",
+              "box": [
+                280.00262451171875,
+                207.45433044433594,
+                29.563568115234375,
+                18.601348876953125
+              ],
+              "xy": [
+                280.00261041287115,
+                222.33540845613703
+              ],
+              "anchor": "start",
+              "ink": "rgb(21, 52, 75)",
+              "px": 14.6667,
+              "family": "\"Noto Sans CJK JP\", \"Noto Color Emoji\"",
+              "bold": false,
+              "italic": false,
+              "compressed": false,
+              "scale": [
+                0.9999736321932208,
+                0.8729928610706623
+              ]
+            }
+          ],
+          "filter": "none",
+          "notice": null,
+          "wire": {
+            "align": 0,
+            "bold": false,
+            "border": false,
+            "col": 3,
+            "fill": "F0F6F6",
+            "image": null,
+            "ink": "15344B",
+            "italic": false,
+            "line": 0.0,
+            "px": 14.666666666666666,
+            "rect": [
+              276.0,
+              188.0,
+              117.0,
+              57.33333333333334
+            ],
+            "row": 5,
+            "rowSpan": 0,
+            "span": 1,
+            "text": "店長",
+            "turn": 0
+          }
+        },
+        "準備状況/D5": {
+          "order": 22,
+          "row": 5,
+          "col": 4,
+          "box": [
+            392.9996337890625,
+            187.9950408935547,
+            88.99765014648438,
+            57.331817626953125
+          ],
+          "fill": "rgb(240, 246, 246)",
+          "stroke": "none",
+          "lines": [
+            {
+              "text": "FALSE",
+              "box": [
+                415.75030517578125,
+                207.45433044433594,
+                43.496307373046875,
+                18.601348876953125
+              ],
+              "xy": [
+                437.4984574833034,
+                222.33540845613703
+              ],
+              "anchor": "middle",
+              "ink": "rgb(155, 67, 35)",
+              "px": 14.6667,
+              "family": "\"Noto Sans CJK JP\", \"Noto Color Emoji\"",
+              "bold": true,
+              "italic": false,
+              "compressed": false,
+              "scale": [
+                0.9999736321932208,
+                0.8729928610706623
+              ]
+            }
+          ],
+          "filter": "none",
+          "notice": null,
+          "wire": {
+            "align": 1,
+            "bold": true,
+            "border": false,
+            "col": 4,
+            "fill": "F0F6F6",
+            "image": null,
+            "ink": "9B4323",
+            "italic": false,
+            "line": 0.0,
+            "px": 14.666666666666666,
+            "rect": [
+              393.0,
+              188.0,
+              89.0,
+              57.33333333333334
+            ],
+            "row": 5,
+            "rowSpan": 0,
+            "span": 1,
+            "text": "FALSE",
+            "turn": 0
+          }
+        },
+        "準備状況/E5": {
+          "order": 23,
+          "row": 5,
+          "col": 5,
+          "box": [
+            481.9972839355469,
+            187.9950408935547,
+            102.99728393554688,
+            57.331817626953125
+          ],
+          "fill": "rgb(240, 246, 246)",
+          "stroke": "none",
+          "lines": [
+            {
+              "text": "5",
+              "box": [
+                572.854736328125,
+                207.45433044433594,
+                8.13995361328125,
+                18.601348876953125
+              ],
+              "xy": [
+                580.9946737030306,
+                222.33540845613703
+              ],
+              "anchor": "end",
+              "ink": "rgb(21, 52, 75)",
+              "px": 14.6667,
+              "family": "\"Noto Sans CJK JP\", \"Noto Color Emoji\"",
+              "bold": false,
+              "italic": false,
+              "compressed": false,
+              "scale": [
+                0.9999736321932208,
+                0.8729928610706623
+              ]
+            }
+          ],
+          "filter": "none",
+          "notice": null,
+          "wire": {
+            "align": 2,
+            "bold": false,
+            "border": false,
+            "col": 5,
+            "fill": "F0F6F6",
+            "image": null,
+            "ink": "15344B",
+            "italic": false,
+            "line": 0.0,
+            "px": 14.666666666666666,
+            "rect": [
+              482.0,
+              188.0,
+              103.0,
+              57.33333333333334
+            ],
+            "row": 5,
+            "rowSpan": 0,
+            "span": 1,
+            "text": "5",
+            "turn": 0
+          }
+        },
+        "準備状況/F5": {
+          "order": 24,
+          "row": 5,
+          "col": 6,
+          "box": [
+            584.9945678710938,
+            187.9950408935547,
+            172.99542236328125,
+            57.331817626953125
+          ],
+          "fill": "rgb(240, 246, 246)",
+          "stroke": "none",
+          "lines": [
+            {
+              "text": "初日は2名を予定",
+              "box": [
+                588.9944458007812,
+                207.45433044433594,
+                113.06756591796875,
+                18.601348876953125
+              ],
+              "xy": [
+                588.9944627605763,
+                222.33540845613703
+              ],
+              "anchor": "start",
+              "ink": "rgb(0, 110, 99)",
+              "px": 14.6667,
+              "family": "\"Noto Sans CJK JP\", \"Noto Color Emoji\"",
+              "bold": false,
+              "italic": true,
+              "compressed": false,
+              "scale": [
+                0.9999736321932208,
+                0.8729928610706623
+              ]
+            }
+          ],
+          "filter": "none",
+          "notice": null,
+          "wire": {
+            "align": 0,
+            "bold": false,
+            "border": false,
+            "col": 6,
+            "fill": "F0F6F6",
+            "image": null,
+            "ink": "006E63",
+            "italic": true,
+            "line": 0.0,
+            "px": 14.666666666666666,
+            "rect": [
+              585.0,
+              188.0,
+              173.0,
+              57.33333333333334
+            ],
+            "row": 5,
+            "rowSpan": 0,
+            "span": 1,
+            "text": "初日は2名を予定",
+            "turn": 0
+          }
+        },
+        "準備状況/A6": {
+          "order": 25,
+          "row": 6,
+          "col": 1,
+          "box": [
+            0.009993398562073708,
+            245.3268585205078,
+            102.99728393554688,
+            57.33180236816406
+          ],
+          "fill": "rgb(255, 255, 255)",
+          "stroke": "none",
+          "lines": [
+            {
+              "text": "研修",
+              "box": [
+                4.0098876953125,
+                264.7861328125,
+                29.563575744628906,
+                18.601348876953125
+              ],
+              "xy": [
+                4.009887927542222,
+                279.6672249490861
+              ],
+              "anchor": "start",
+              "ink": "rgb(21, 52, 75)",
+              "px": 14.6667,
+              "family": "\"Noto Sans CJK JP\", \"Noto Color Emoji\"",
+              "bold": true,
+              "italic": false,
+              "compressed": false,
+              "scale": [
+                0.9999736321932208,
+                0.8729928610706623
+              ]
+            }
+          ],
+          "filter": "none",
+          "notice": null,
+          "wire": {
+            "align": 0,
+            "bold": true,
+            "border": false,
+            "col": 1,
+            "fill": "FFFFFF",
+            "image": null,
+            "ink": "15344B",
+            "italic": false,
+            "line": 0.0,
+            "px": 14.666666666666666,
+            "rect": [
+              0.0,
+              245.33333333333334,
+              103.0,
+              57.33333333333334
+            ],
+            "row": 6,
+            "rowSpan": 0,
+            "span": 1,
+            "text": "研修",
+            "turn": 0
+          }
+        },
+        "準備状況/B6": {
+          "order": 26,
+          "row": 6,
+          "col": 2,
+          "box": [
+            103.00727844238281,
+            245.3268585205078,
+            172.9954376220703,
+            57.33180236816406
+          ],
+          "fill": "rgb(255, 255, 255)",
+          "stroke": "none",
+          "lines": [
+            {
+              "text": "注文番号と商品の読合せ訓練",
+              "box": [
+                107.00717163085938,
+                264.7861328125,
+                165.21279907226562,
+                18.601348876953125
+              ],
+              "xy": [
+                107.00717204344396,
+                279.6672249490861
+              ],
+              "anchor": "start",
+              "ink": "rgb(21, 52, 75)",
+              "px": 14.6667,
+              "family": "\"Noto Sans CJK JP\", \"Noto Color Emoji\"",
+              "bold": false,
+              "italic": false,
+              "compressed": true,
+              "scale": [
+                0.9999736321932208,
+                0.8729928610706623
+              ]
+            }
+          ],
+          "filter": "none",
+          "notice": null,
+          "wire": {
+            "align": 0,
+            "bold": false,
+            "border": false,
+            "col": 2,
+            "fill": "FFFFFF",
+            "image": null,
+            "ink": "15344B",
+            "italic": false,
+            "line": 0.0,
+            "px": 14.666666666666666,
+            "rect": [
+              103.0,
+              245.33333333333334,
+              173.0,
+              57.33333333333334
+            ],
+            "row": 6,
+            "rowSpan": 0,
+            "span": 1,
+            "text": "注文番号と商品の読合せ訓練",
+            "turn": 0
+          }
+        },
+        "準備状況/C6": {
+          "order": 27,
+          "row": 6,
+          "col": 3,
+          "box": [
+            276.0027160644531,
+            245.3268585205078,
+            116.99691772460938,
+            57.33180236816406
+          ],
+          "fill": "rgb(255, 255, 255)",
+          "stroke": "none",
+          "lines": [
+            {
+              "text": "店長",
+              "box": [
+                280.00262451171875,
+                264.7861328125,
+                29.563568115234375,
+                18.601348876953125
+              ],
+              "xy": [
+                280.00261041287115,
+                279.6672249490861
+              ],
+              "anchor": "start",
+              "ink": "rgb(21, 52, 75)",
+              "px": 14.6667,
+              "family": "\"Noto Sans CJK JP\", \"Noto Color Emoji\"",
+              "bold": false,
+              "italic": false,
+              "compressed": false,
+              "scale": [
+                0.9999736321932208,
+                0.8729928610706623
+              ]
+            }
+          ],
+          "filter": "none",
+          "notice": null,
+          "wire": {
+            "align": 0,
+            "bold": false,
+            "border": false,
+            "col": 3,
+            "fill": "FFFFFF",
+            "image": null,
+            "ink": "15344B",
+            "italic": false,
+            "line": 0.0,
+            "px": 14.666666666666666,
+            "rect": [
+              276.0,
+              245.33333333333334,
+              117.0,
+              57.33333333333334
+            ],
+            "row": 6,
+            "rowSpan": 0,
+            "span": 1,
+            "text": "店長",
+            "turn": 0
+          }
+        },
+        "準備状況/D6": {
+          "order": 28,
+          "row": 6,
+          "col": 4,
+          "box": [
+            392.9996337890625,
+            245.3268585205078,
+            88.99765014648438,
+            57.33180236816406
+          ],
+          "fill": "rgb(255, 255, 255)",
+          "stroke": "none",
+          "lines": [
+            {
+              "text": "FALSE",
+              "box": [
+                415.75030517578125,
+                264.7861328125,
+                43.496307373046875,
+                18.601348876953125
+              ],
+              "xy": [
+                437.4984574833034,
+                279.6672249490861
+              ],
+              "anchor": "middle",
+              "ink": "rgb(155, 67, 35)",
+              "px": 14.6667,
+              "family": "\"Noto Sans CJK JP\", \"Noto Color Emoji\"",
+              "bold": true,
+              "italic": false,
+              "compressed": false,
+              "scale": [
+                0.9999736321932208,
+                0.8729928610706623
+              ]
+            }
+          ],
+          "filter": "none",
+          "notice": null,
+          "wire": {
+            "align": 1,
+            "bold": true,
+            "border": false,
+            "col": 4,
+            "fill": "FFFFFF",
+            "image": null,
+            "ink": "9B4323",
+            "italic": false,
+            "line": 0.0,
+            "px": 14.666666666666666,
+            "rect": [
+              393.0,
+              245.33333333333334,
+              89.0,
+              57.33333333333334
+            ],
+            "row": 6,
+            "rowSpan": 0,
+            "span": 1,
+            "text": "FALSE",
+            "turn": 0
+          }
+        },
+        "準備状況/E6": {
+          "order": 29,
+          "row": 6,
+          "col": 5,
+          "box": [
+            481.9972839355469,
+            245.3268585205078,
+            102.99728393554688,
+            57.33180236816406
+          ],
+          "fill": "rgb(255, 255, 255)",
+          "stroke": "none",
+          "lines": [
+            {
+              "text": "0",
+              "box": [
+                572.854736328125,
+                264.7861328125,
+                8.13995361328125,
+                18.601348876953125
+              ],
+              "xy": [
+                580.9946737030306,
+                279.6672249490861
+              ],
+              "anchor": "end",
+              "ink": "rgb(21, 52, 75)",
+              "px": 14.6667,
+              "family": "\"Noto Sans CJK JP\", \"Noto Color Emoji\"",
+              "bold": false,
+              "italic": false,
+              "compressed": false,
+              "scale": [
+                0.9999736321932208,
+                0.8729928610706623
+              ]
+            }
+          ],
+          "filter": "none",
+          "notice": null,
+          "wire": {
+            "align": 2,
+            "bold": false,
+            "border": false,
+            "col": 5,
+            "fill": "FFFFFF",
+            "image": null,
+            "ink": "15344B",
+            "italic": false,
+            "line": 0.0,
+            "px": 14.666666666666666,
+            "rect": [
+              482.0,
+              245.33333333333334,
+              103.0,
+              57.33333333333334
+            ],
+            "row": 6,
+            "rowSpan": 0,
+            "span": 1,
+            "text": "0",
+            "turn": 0
+          }
+        },
+        "準備状況/F6": {
+          "order": 30,
+          "row": 6,
+          "col": 6,
+          "box": [
+            584.9945678710938,
+            245.3268585205078,
+            172.99542236328125,
+            57.33180236816406
+          ],
+          "fill": "rgb(255, 255, 255)",
+          "stroke": "none",
+          "lines": [
+            {
+              "text": "開店前に全員で実施",
+              "box": [
+                588.9944458007812,
+                264.7861328125,
+                134.23486328125,
+                18.601348876953125
+              ],
+              "xy": [
+                588.9944627605763,
+                279.6672249490861
+              ],
+              "anchor": "start",
+              "ink": "rgb(0, 110, 99)",
+              "px": 14.6667,
+              "family": "\"Noto Sans CJK JP\", \"Noto Color Emoji\"",
+              "bold": false,
+              "italic": true,
+              "compressed": false,
+              "scale": [
+                0.9999736321932208,
+                0.8729928610706623
+              ]
+            }
+          ],
+          "filter": "none",
+          "notice": null,
+          "wire": {
+            "align": 0,
+            "bold": false,
+            "border": false,
+            "col": 6,
+            "fill": "FFFFFF",
+            "image": null,
+            "ink": "006E63",
+            "italic": true,
+            "line": 0.0,
+            "px": 14.666666666666666,
+            "rect": [
+              585.0,
+              245.33333333333334,
+              173.0,
+              57.33333333333334
+            ],
+            "row": 6,
+            "rowSpan": 0,
+            "span": 1,
+            "text": "開店前に全員で実施",
+            "turn": 0
+          }
+        },
+        "準備状況/A7": {
+          "order": 31,
+          "row": 7,
+          "col": 1,
+          "box": [
+            0.009993398562073708,
+            302.6586608886719,
+            102.99728393554688,
+            57.33184814453125
+          ],
+          "fill": "rgb(240, 246, 246)",
+          "stroke": "none",
+          "lines": [
+            {
+              "text": "記録",
+              "box": [
+                4.0098876953125,
+                322.1179504394531,
+                29.563575744628906,
+                18.60137939453125
+              ],
+              "xy": [
+                4.009887927542222,
+                336.9990414420352
+              ],
+              "anchor": "start",
+              "ink": "rgb(21, 52, 75)",
+              "px": 14.6667,
+              "family": "\"Noto Sans CJK JP\", \"Noto Color Emoji\"",
+              "bold": true,
+              "italic": false,
+              "compressed": false,
+              "scale": [
+                0.9999736321932208,
+                0.8729928610706623
+              ]
+            }
+          ],
+          "filter": "none",
+          "notice": null,
+          "wire": {
+            "align": 0,
+            "bold": true,
+            "border": false,
+            "col": 1,
+            "fill": "F0F6F6",
+            "image": null,
+            "ink": "15344B",
+            "italic": false,
+            "line": 0.0,
+            "px": 14.666666666666666,
+            "rect": [
+              0.0,
+              302.6666666666667,
+              103.0,
+              57.333333333333314
+            ],
+            "row": 7,
+            "rowSpan": 0,
+            "span": 1,
+            "text": "記録",
+            "turn": 0
+          }
+        },
+        "準備状況/B7": {
+          "order": 32,
+          "row": 7,
+          "col": 2,
+          "box": [
+            103.00727844238281,
+            302.6586608886719,
+            172.9954376220703,
+            57.33184814453125
+          ],
+          "fill": "rgb(240, 246, 246)",
+          "stroke": "none",
+          "lines": [
+            {
+              "text": "時間記録表の準備と記入方法の確認",
+              "box": [
+                107.00717163085938,
+                322.1179504394531,
+                165.17227172851562,
+                18.60137939453125
+              ],
+              "xy": [
+                107.00717204344396,
+                336.9990414420352
+              ],
+              "anchor": "start",
+              "ink": "rgb(21, 52, 75)",
+              "px": 14.6667,
+              "family": "\"Noto Sans CJK JP\", \"Noto Color Emoji\"",
+              "bold": false,
+              "italic": false,
+              "compressed": true,
+              "scale": [
+                0.9999736321932208,
+                0.8729928610706623
+              ]
+            }
+          ],
+          "filter": "none",
+          "notice": null,
+          "wire": {
+            "align": 0,
+            "bold": false,
+            "border": false,
+            "col": 2,
+            "fill": "F0F6F6",
+            "image": null,
+            "ink": "15344B",
+            "italic": false,
+            "line": 0.0,
+            "px": 14.666666666666666,
+            "rect": [
+              103.0,
+              302.6666666666667,
+              173.0,
+              57.333333333333314
+            ],
+            "row": 7,
+            "rowSpan": 0,
+            "span": 1,
+            "text": "時間記録表の準備と記入方法の確認",
+            "turn": 0
+          }
+        },
+        "準備状況/C7": {
+          "order": 33,
+          "row": 7,
+          "col": 3,
+          "box": [
+            276.0027160644531,
+            302.6586608886719,
+            116.99691772460938,
+            57.33184814453125
+          ],
+          "fill": "rgb(240, 246, 246)",
+          "stroke": "none",
+          "lines": [
+            {
+              "text": "記録担当",
+              "box": [
+                280.00262451171875,
+                322.1179504394531,
+                58.610931396484375,
+                18.60137939453125
+              ],
+              "xy": [
+                280.00261041287115,
+                336.9990414420352
+              ],
+              "anchor": "start",
+              "ink": "rgb(21, 52, 75)",
+              "px": 14.6667,
+              "family": "\"Noto Sans CJK JP\", \"Noto Color Emoji\"",
+              "bold": false,
+              "italic": false,
+              "compressed": false,
+              "scale": [
+                0.9999736321932208,
+                0.8729928610706623
+              ]
+            }
+          ],
+          "filter": "none",
+          "notice": null,
+          "wire": {
+            "align": 0,
+            "bold": false,
+            "border": false,
+            "col": 3,
+            "fill": "F0F6F6",
+            "image": null,
+            "ink": "15344B",
+            "italic": false,
+            "line": 0.0,
+            "px": 14.666666666666666,
+            "rect": [
+              276.0,
+              302.6666666666667,
+              117.0,
+              57.333333333333314
+            ],
+            "row": 7,
+            "rowSpan": 0,
+            "span": 1,
+            "text": "記録担当",
+            "turn": 0
+          }
+        },
+        "準備状況/D7": {
+          "order": 34,
+          "row": 7,
+          "col": 4,
+          "box": [
+            392.9996337890625,
+            302.6586608886719,
+            88.99765014648438,
+            57.33184814453125
+          ],
+          "fill": "rgb(240, 246, 246)",
+          "stroke": "none",
+          "lines": [
+            {
+              "text": "TRUE",
+              "box": [
+                417.93927001953125,
+                322.1179504394531,
+                39.118377685546875,
+                18.60137939453125
+              ],
+              "xy": [
+                437.4984574833034,
+                336.9990414420352
+              ],
+              "anchor": "middle",
+              "ink": "rgb(0, 110, 99)",
+              "px": 14.6667,
+              "family": "\"Noto Sans CJK JP\", \"Noto Color Emoji\"",
+              "bold": true,
+              "italic": false,
+              "compressed": false,
+              "scale": [
+                0.9999736321932208,
+                0.8729928610706623
+              ]
+            }
+          ],
+          "filter": "none",
+          "notice": null,
+          "wire": {
+            "align": 1,
+            "bold": true,
+            "border": false,
+            "col": 4,
+            "fill": "F0F6F6",
+            "image": null,
+            "ink": "006E63",
+            "italic": false,
+            "line": 0.0,
+            "px": 14.666666666666666,
+            "rect": [
+              393.0,
+              302.6666666666667,
+              89.0,
+              57.333333333333314
+            ],
+            "row": 7,
+            "rowSpan": 0,
+            "span": 1,
+            "text": "TRUE",
+            "turn": 0
+          }
+        },
+        "準備状況/E7": {
+          "order": 35,
+          "row": 7,
+          "col": 5,
+          "box": [
+            481.9972839355469,
+            302.6586608886719,
+            102.99728393554688,
+            57.33184814453125
+          ],
+          "fill": "rgb(240, 246, 246)",
+          "stroke": "none",
+          "lines": [
+            {
+              "text": "0",
+              "box": [
+                572.854736328125,
+                322.1179504394531,
+                8.13995361328125,
+                18.60137939453125
+              ],
+              "xy": [
+                580.9946737030306,
+                336.9990414420352
+              ],
+              "anchor": "end",
+              "ink": "rgb(21, 52, 75)",
+              "px": 14.6667,
+              "family": "\"Noto Sans CJK JP\", \"Noto Color Emoji\"",
+              "bold": false,
+              "italic": false,
+              "compressed": false,
+              "scale": [
+                0.9999736321932208,
+                0.8729928610706623
+              ]
+            }
+          ],
+          "filter": "none",
+          "notice": null,
+          "wire": {
+            "align": 2,
+            "bold": false,
+            "border": false,
+            "col": 5,
+            "fill": "F0F6F6",
+            "image": null,
+            "ink": "15344B",
+            "italic": false,
+            "line": 0.0,
+            "px": 14.666666666666666,
+            "rect": [
+              482.0,
+              302.6666666666667,
+              103.0,
+              57.333333333333314
+            ],
+            "row": 7,
+            "rowSpan": 0,
+            "span": 1,
+            "text": "0",
+            "turn": 0
+          }
+        },
+        "準備状況/F7": {
+          "order": 36,
+          "row": 7,
+          "col": 6,
+          "box": [
+            584.9945678710938,
+            302.6586608886719,
+            172.99542236328125,
+            57.33184814453125
+          ],
+          "fill": "rgb(240, 246, 246)",
+          "stroke": "none",
+          "lines": [
+            {
+              "text": "氏名の入力は禁止",
+              "box": [
+                588.9944458007812,
+                322.1179504394531,
+                118.5208740234375,
+                18.60137939453125
+              ],
+              "xy": [
+                588.9944627605763,
+                336.9990414420352
+              ],
+              "anchor": "start",
+              "ink": "rgb(0, 110, 99)",
+              "px": 14.6667,
+              "family": "\"Noto Sans CJK JP\", \"Noto Color Emoji\"",
+              "bold": false,
+              "italic": true,
+              "compressed": false,
+              "scale": [
+                0.9999736321932208,
+                0.8729928610706623
+              ]
+            }
+          ],
+          "filter": "none",
+          "notice": null,
+          "wire": {
+            "align": 0,
+            "bold": false,
+            "border": false,
+            "col": 6,
+            "fill": "F0F6F6",
+            "image": null,
+            "ink": "006E63",
+            "italic": true,
+            "line": 0.0,
+            "px": 14.666666666666666,
+            "rect": [
+              585.0,
+              302.6666666666667,
+              173.0,
+              57.333333333333314
+            ],
+            "row": 7,
+            "rowSpan": 0,
+            "span": 1,
+            "text": "氏名の入力は禁止",
+            "turn": 0
+          }
+        },
+        "準備状況/A8": {
+          "order": 37,
+          "row": 8,
+          "col": 1,
+          "box": [
+            0.009993398562073708,
+            359.9905090332031,
+            392.9896545410156,
+            34.665740966796875
+          ],
+          "fill": "rgb(21, 52, 75)",
+          "stroke": "none",
+          "lines": [
+            {
+              "text": " 試行費用合計（万円）",
+              "box": [
+                4.0098876953125,
+                368.11676025390625,
+                149.8149871826172,
+                18.601348876953125
+              ],
+              "xy": [
+                4.009887927542222,
+                382.9978377492382
+              ],
+              "anchor": "start",
+              "ink": "rgb(255, 255, 255)",
+              "px": 14.6667,
+              "family": "\"Noto Sans CJK JP\", \"Noto Color Emoji\"",
+              "bold": true,
+              "italic": false,
+              "compressed": false,
+              "scale": [
+                0.9999736321932208,
+                0.8729928610706623
+              ]
+            }
+          ],
+          "filter": "none",
+          "notice": null,
+          "wire": {
+            "align": 0,
+            "bold": true,
+            "border": false,
+            "col": 1,
+            "fill": "15344B",
+            "image": null,
+            "ink": "FFFFFF",
+            "italic": false,
+            "line": 0.0,
+            "px": 14.666666666666666,
+            "rect": [
+              0.0,
+              360.0,
+              393.0,
+              34.666666666666686
+            ],
+            "row": 8,
+            "rowSpan": 0,
+            "span": 3,
+            "text": " 試行費用合計（万円）",
+            "turn": 0
+          }
+        },
+        "準備状況/D8": {
+          "order": 38,
+          "row": 8,
+          "col": 4,
+          "box": [
+            392.9996337890625,
+            359.9905090332031,
+            88.99765014648438,
+            34.665740966796875
+          ],
+          "fill": "rgb(21, 52, 75)",
+          "stroke": "none",
+          "lines": [],
+          "filter": "none",
+          "notice": null,
+          "wire": {
+            "align": 0,
+            "bold": false,
+            "border": false,
+            "col": 4,
+            "fill": "15344B",
+            "image": null,
+            "ink": "15344B",
+            "italic": false,
+            "line": 0.0,
+            "px": 14.666666666666666,
+            "rect": [
+              393.0,
+              360.0,
+              89.0,
+              34.666666666666686
+            ],
+            "row": 8,
+            "rowSpan": 0,
+            "span": 1,
+            "text": "",
+            "turn": 0
+          }
+        },
+        "準備状況/E8": {
+          "order": 39,
+          "row": 8,
+          "col": 5,
+          "box": [
+            481.9972839355469,
+            359.9905090332031,
+            102.99728393554688,
+            34.665740966796875
+          ],
+          "fill": "rgb(21, 52, 75)",
+          "stroke": "none",
+          "lines": [],
+          "filter": "none",
+          "notice": null,
+          "wire": {
+            "align": 0,
+            "bold": true,
+            "border": false,
+            "col": 5,
+            "fill": "15344B",
+            "image": null,
+            "ink": "FFFFFF",
+            "italic": false,
+            "line": 0.0,
+            "px": 14.666666666666666,
+            "rect": [
+              482.0,
+              360.0,
+              103.0,
+              34.666666666666686
+            ],
+            "row": 8,
+            "rowSpan": 0,
+            "span": 1,
+            "text": "",
+            "turn": 0
+          }
+        },
+        "準備状況/F8": {
+          "order": 40,
+          "row": 8,
+          "col": 6,
+          "box": [
+            584.9945678710938,
+            359.9905090332031,
+            172.99542236328125,
+            34.665740966796875
+          ],
+          "fill": "rgb(21, 52, 75)",
+          "stroke": "none",
+          "lines": [],
+          "filter": "none",
+          "notice": null,
+          "wire": {
+            "align": 0,
+            "bold": false,
+            "border": false,
+            "col": 6,
+            "fill": "15344B",
+            "image": null,
+            "ink": "15344B",
+            "italic": false,
+            "line": 0.0,
+            "px": 14.666666666666666,
+            "rect": [
+              585.0,
+              360.0,
+              173.0,
+              34.666666666666686
+            ],
+            "row": 8,
+            "rowSpan": 0,
+            "span": 1,
+            "text": "",
+            "turn": 0
+          }
+        }
+      }
+    },
+    "narrow.xlsx-1": {
+      "sha256": "4d0b11b77b1b923a074d09268031105e88e3a982642a5e8ae47f8ebaf21978de",
+      "document": "narrow.xlsx",
+      "pos": 1,
+      "rejected": "viewer:invalid",
+      "elements": {}
+    }
+  },
+  "requests": 6
+}

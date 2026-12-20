@@ -1,0 +1,50 @@
++ /workspace/.miruplex-tools/venv/bin/python3 tests/word/build.py
++ cargo test --manifest-path target/word/Cargo.toml --locked --offline --target-dir target/word/build --lib
+test result: ok. 23 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.20s
++ cargo clippy --manifest-path target/word/Cargo.toml --locked --offline --target-dir target/word/build --lib --tests -- -D warnings
++ cargo clippy --manifest-path target/word/Cargo.toml --locked --offline --target-dir target/word/build --lib --target wasm32-unknown-unknown --release -- -D warnings
++ /workspace/.miruplex-tools/venv/bin/python3 tests/word/boundaries.py
+PASS Word WASM boundaries
++ /workspace/.miruplex-tools/venv/bin/python3 tests/word/limits.py
+PASS Word input / XML / extracted text / nodes / rows / columns
++ /workspace/.miruplex-tools/venv/bin/python3 tests/word/check.py
+PASS 156.0.8078.79 DOCX / HTML / limits / external resources / replacement
++ /workspace/.miruplex-tools/venv/bin/python3 tests/word/acceptance.py
+PASS W1–W3 156.0.8078.79 semantics / isolation / replies / cancellation
++ /workspace/.miruplex-tools/venv/bin/python3 tests/word/access.py
++ /workspace/.miruplex-tools/venv/bin/python3 tests/word/delivery.py
+PASS W7 loopback / headers / denied / mixed generation / stop / restore f95d33d2141b5c97a8fd8319a04266658d354b94eaab1da84d89ebec705ccc1d
++ /workspace/.miruplex-tools/venv/bin/python3 tests/word/corpus.py --self-test
++ /workspace/.miruplex-tools/venv/bin/python3 tools/word_contract.py
+Word contract PASS cases=10 widths=2 common_native=1
++ /workspace/.miruplex-tools/venv/bin/python3 tools/check.py
++ /workspace/.miruplex-tools/venv/bin/python3 tools/check_tracking.py
+Traceability OK {'identified': 15, 'proved': 21, 'specified': 9, 'tested': 120, 'resolved': 10}
++ /workspace/.miruplex-tools/venv/bin/python3 tools/test_tracking.py
+Ran 6 tests in 1.009s
++ /workspace/.miruplex-tools/venv/bin/python3 tools/test_cases.py
+Ran 4 tests in 0.653s
++ /workspace/.miruplex-tools/venv/bin/python3 tools/test_dashboard.py
+Ran 2 tests in 0.001s
++ /workspace/.miruplex-tools/venv/bin/python3 tools/check_phase41.py
++ /workspace/.miruplex-tools/venv/bin/python3 tools/test_work.py
+Ran 28 tests in 0.608s
++ /workspace/.miruplex-tools/venv/bin/python3 tools/test_check_policy.py
+Ran 8 tests in 0.009s
++ /workspace/.miruplex-tools/venv/bin/python3 tools/test_prototype_checks.py
+Ran 4 tests in 0.002s
++ /workspace/.miruplex-tools/venv/bin/python3 tools/test_word_contract.py
+Ran 5 tests in 0.003s
++ /workspace/.miruplex-tools/venv/bin/python3 tools/test_plan_work.py
+Ran 3 tests in 0.648s
++ /workspace/.miruplex-tools/venv/bin/python3 tools/test_review_finding.py
+Ran 3 tests in 0.617s
++ /workspace/.miruplex-tools/venv/bin/python3 tools/test_regressions.py
+Ran 2 tests in 1.168s
++ /workspace/.miruplex-tools/venv/bin/python3 tools/test_review_memory.py
+Ran 3 tests in 0.001s
++ /workspace/.miruplex-tools/venv/bin/python3 tools/test_work_metrics.py
+Ran 2 tests in 0.000s
++ /workspace/.miruplex-tools/venv/bin/python3 tools/test_foundation.py
+Ran 10 tests in 8.032s
++ /workspace/.miruplex-tools/venv/bin/python3 tools/regressions.py

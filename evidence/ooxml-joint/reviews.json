@@ -1,0 +1,139 @@
+{
+  "id": "joint-trial",
+  "priority": 1,
+  "goal": "W01＋W02、X01＋X02、P01＋P02をタスク別に統合して独立審査し、確定版で1回の全検証",
+  "acceptance": "両区分の実入力、正常・拒否、非露出、表示値と範囲、形状と系列順、既存試験名と成果物、効率の評価",
+  "files": [
+    "src/ooxml/word.rs",
+    "src/ooxml/visibility.rs",
+    "src/ooxml/excel.rs",
+    "src/ooxml/values.rs",
+    "src/ooxml/slides.rs",
+    "src/ooxml/scene.rs",
+    "tools/second_browser.py"
+  ],
+  "checks": [
+    "work",
+    "spec",
+    "rust",
+    "build",
+    "excel",
+    "word",
+    "pptx_browser",
+    "design"
+  ],
+  "subtasks": [
+    {
+      "id": "W01+W02",
+      "dev": "word_fix",
+      "reviewer": "word_coverage",
+      "files": [
+        "src/ooxml/word.rs",
+        "src/ooxml/visibility.rs"
+      ],
+      "required": [
+        "build",
+        "excel",
+        "pptx_browser",
+        "rust",
+        "word"
+      ],
+      "sha256": {
+        "src/ooxml/word.rs": "222aaab569c22d802c4e87defd0f029a08a10fc9121ec11804c8cfdec418195e",
+        "src/ooxml/visibility.rs": "64a4f0d21363c7917c7e9a9860e2861955b2ca4966b700d89ecc698f691e0831"
+      },
+      "decision": "approve",
+      "basis": "段落・結合表・非露出・破損拒否。上限試験の追加後に再確認",
+      "tests": [
+        "ooxml::visibility::tests::jointword_ok_visible_controls_and_merged_cells",
+        "ooxml::visibility::tests::jointword_reject_invalid_cell_after_valid_prefix",
+        "ooxml::visibility::tests::jointword_reject_visible_bytes_over_story_limit"
+      ]
+    },
+    {
+      "id": "X01+X02",
+      "dev": "drawing_coverage",
+      "reviewer": "cloudflare_research",
+      "files": [
+        "src/ooxml/excel.rs",
+        "src/ooxml/values.rs"
+      ],
+      "required": [
+        "build",
+        "excel",
+        "pptx_browser",
+        "rust",
+        "word"
+      ],
+      "sha256": {
+        "src/ooxml/excel.rs": "84e3fb6df2ffa929a646708d96fdba635304dfbbb3c695de176b368248324895",
+        "src/ooxml/values.rs": "4e65bfcbaed64d603a2301d9aea8c82a402b95b7ff186f38aec436549aa03a68"
+      },
+      "decision": "approve",
+      "basis": "結合の交差・重複排除、保存値と表示値、空と未計算、不正入力",
+      "tests": [
+        "ooxml::values::tests::jointexcel_ok_clipped_values",
+        "ooxml::values::tests::jointexcel_reject_bad_origin_overlap_bad_style_and_duplicate"
+      ]
+    },
+    {
+      "id": "P01+P02",
+      "dev": "pptx_coverage",
+      "reviewer": "chart_coverage",
+      "files": [
+        "src/ooxml/slides.rs",
+        "src/ooxml/scene.rs"
+      ],
+      "required": [
+        "build",
+        "excel",
+        "pptx_browser",
+        "rust",
+        "word"
+      ],
+      "sha256": {
+        "src/ooxml/slides.rs": "47c88f7607ba0addb1b0aef4bf89d2c6818299bb9166e097e64f58f619c45455",
+        "src/ooxml/scene.rs": "087c1c21f60cc50067b5e8b73eefa7d763885daa3a0543a21622388cfdd9ac9a"
+      },
+      "decision": "approve",
+      "basis": "非採用分岐の誤拒否により差戻し。修正・回帰例追加後、採用側の拒否と両立を再確認",
+      "tests": [
+        "ooxml::scene::tests::jointslides_ok_ignore_unselected_frame_only",
+        "ooxml::scene::tests::jointslides_ok_ordered_scene",
+        "ooxml::scene::tests::jointslides_reject_broken_selected_frame"
+      ]
+    },
+    {
+      "id": "browser",
+      "dev": "root",
+      "reviewer": "harness_review",
+      "files": [
+        "tools/second_browser.py"
+      ],
+      "required": [
+        "spec",
+        "work"
+      ],
+      "sha256": {
+        "tools/second_browser.py": "6d98372df20af3d576a1d09c6ce5e019d802ed56dc617fb0089719671ec3a15e"
+      },
+      "decision": "approve",
+      "basis": "Word DOM・読み上げ順、Excel 表、PPTX 座標・重なり・系列、従来経路維持",
+      "tests": []
+    }
+  ],
+  "samples": {
+    "joint-word-strict.png": "91d2379b6bdf931bf409df73616af131ca65b1ae3e2ba002659be6e1eb7e4bff",
+    "joint-slides.png": "14b0e77e81d27b13459e9344600f76baabed0d32518d5df95687abfc49aec61b",
+    "joint-excel-strict.json": "b864a18f1693f1a3b3739e19af1188c7ecd9a4432fece3d113bf0a365b33faad",
+    "joint-slides-strict.json": "9bc6f6d05295dac0ba81b9e8326c8c98577d9fe34050b2891ed242424ae1c74c",
+    "joint-slides-strict.png": "14b0e77e81d27b13459e9344600f76baabed0d32518d5df95687abfc49aec61b",
+    "joint-slides.json": "9bc6f6d05295dac0ba81b9e8326c8c98577d9fe34050b2891ed242424ae1c74c",
+    "joint-excel.png": "f4597eb3b2907f80ab11d0b87e427dceb0d9318fa260560ca605b94256bde26b",
+    "joint-word-strict.json": "2a4a611d954518e9dc715717ebaa514155bd0c5240c0e223cb3ec771fb2959d1",
+    "joint-excel.json": "b864a18f1693f1a3b3739e19af1188c7ecd9a4432fece3d113bf0a365b33faad",
+    "joint-word.json": "2a4a611d954518e9dc715717ebaa514155bd0c5240c0e223cb3ec771fb2959d1",
+    "joint-word.png": "91d2379b6bdf931bf409df73616af131ca65b1ae3e2ba002659be6e1eb7e4bff",
+    "joint-excel-strict.png": "f4597eb3b2907f80ab11d0b87e427dceb0d9318fa260560ca605b94256bde26b"
+  }
+}

@@ -1,0 +1,515 @@
+{
+  "stage": "done",
+  "dev": "root",
+  "reviewer": "harness_review",
+  "history": [
+    {
+      "action": "submit",
+      "actor": "root",
+      "note": "3分担を個別審査。再検査時の旧PASSを区別し、命令文を含む助言でも検査・担当を維持。実装・採点後の関連作業にのみ1件表示。対象9ファイルは evidence/lean-harness/reviews.json"
+    },
+    {
+      "action": "approve",
+      "actor": "harness_review",
+      "note": "3分担の審査、9ファイル、全検証1回。39工程、OOXML48件、既存成果物22件を維持しPythonは7件増。提案は助言に限定。同一台帳の44通で4234減、うち9通増。総消費は未確認。"
+    }
+  ],
+  "executed": [
+    "work",
+    "spec",
+    "design",
+    "rust",
+    "build",
+    "excel",
+    "word",
+    "pptx_browser"
+  ],
+  "checks": "PASS checks=37 browser=2 png=11 | target/verify/tmp7_e_k6jc/checks.log",
+  "changed": [
+    "docs/agent-workflow.md",
+    "tools/export_harness.py",
+    "tools/harness/__main__.py",
+    "tools/harness/output.py",
+    "tools/harness/proposals.py",
+    "tools/starter/README.md",
+    "tools/test_foundation.py",
+    "tools/test_work.py",
+    "tools/work.py"
+  ],
+  "inputs": "548a3fd1c9f980a4db2cf3c371d3c0deb56811f450b24f2c2899888284883997",
+  "submitted": {
+    "tools/harness/output.py": "8fab373e0feb02ea8b7915709b6447874034f90ef99d0cc87970e85e916b256c",
+    "tools/harness/proposals.py": "596b052c0432d786b3b9b2a5859a859863f0fdbecd316927d0ff61575b8fb579",
+    "tools/harness/__main__.py": "ae9f1d3eb9b18697e814c59c6d30e557b3b6796d41a31682504d1f15e3164a27",
+    "tools/work.py": "3eda24b41e2ee1b7e59f5bc7367d11d42e6a60cea0f38a51868f913e256e767e",
+    "tools/export_harness.py": "8718f58e157bc5bf9e76ec5483d4746843642cfa3a058cf02e79accd43468664",
+    "tools/test_work.py": "a038eadb73f7302f97c2a6be59cab6040643d0bab3a0718a9e6b085e0a4115a8",
+    "tools/test_foundation.py": "38f4b2a20f2890d48774f722fac4bdbd2b7325971e96f659eb7de581fdca1552",
+    "docs/agent-workflow.md": "0a4e549cbc82dc948c768f92ae58e1faedd05b0ee535ea9666f790ab61f1e44a",
+    "tools/starter/README.md": "df3a9235ab70902d3deb13a0be2309a1d36009813466673e46da5b04d1167296"
+  },
+  "scores": [
+    {
+      "id": "aacb7b7370674866a842c935a136e6e5",
+      "created": "2026-12-20T00:06:34+00:00",
+      "status": "implemented",
+      "peer": "harness_review",
+      "category": "ハーネス",
+      "files": [
+        "docs/TOKEN-STUDY.md"
+      ],
+      "cases": [],
+      "history": [
+        {
+          "actor": "coordinator",
+          "decision": "deferred",
+          "reason": "機能追加再開時に機械向け転送に絞り再検討",
+          "at": "2026-12-20T00:06:35+00:00"
+        },
+        {
+          "actor": "coordinator",
+          "decision": "candidate",
+          "reason": "lean-feedback で対象機能または運用ルールとして検証する",
+          "at": "2026-12-20T00:14:38+00:00"
+        },
+        {
+          "actor": "coordinator",
+          "decision": "implemented",
+          "reason": "lean-feedback 審査承認済。evidence/lean-harness/tokens.json",
+          "at": "2026-12-20T00:19:34+00:00"
+        }
+      ],
+      "task": "token-study",
+      "author": "root",
+      "idea": "原案 word_fix｜割当JSONの送信時のみ整形空白を除去し原本は保存",
+      "basis": "構造・非空値・空値と順序の維持が可能",
+      "check": "実割当の復元一致と実送信時の消費量を比較",
+      "scores": {
+        "expected": {
+          "version": 1,
+          "actor": "coordinator",
+          "at": "2026-12-20T00:06:34+00:00",
+          "retrospective": false,
+          "ratings": {
+            "impact": 3,
+            "evidence": 4,
+            "reach": 4,
+            "efficiency": 4,
+            "safety": 5,
+            "testability": 5
+          },
+          "total": 78,
+          "critical": null,
+          "reason": "情報の完全復元を確認。実際の送信頻度と読解負担は未計測",
+          "source": "evidence/token-study/measure.json",
+          "cost_basis": "estimate"
+        },
+        "actual": {
+          "version": 1,
+          "actor": "coordinator",
+          "at": "2026-12-20T00:19:35+00:00",
+          "retrospective": false,
+          "ratings": {
+            "impact": 4,
+            "evidence": 5,
+            "reach": 4,
+            "efficiency": 4,
+            "safety": 5,
+            "testability": 5
+          },
+          "total": 88,
+          "critical": null,
+          "reason": "受渡44件すべて復元、空白だけで4349削減。割当と独立レビューの両方に適用。総工数は未測定",
+          "source": "evidence/lean-harness/tokens.json",
+          "cost_basis": "estimate"
+        }
+      }
+    },
+    {
+      "id": "4fad736bc9ad41fe99c20c97b0f37712",
+      "created": "2026-12-20T00:06:35+00:00",
+      "status": "implemented",
+      "peer": "harness_review",
+      "category": "ハーネス",
+      "files": [
+        "docs/TOKEN-STUDY.md"
+      ],
+      "cases": [],
+      "history": [
+        {
+          "actor": "coordinator",
+          "decision": "deferred",
+          "reason": "長文を繰り返し読む事例が記録できた時に再検討",
+          "at": "2026-12-20T00:06:35+00:00"
+        },
+        {
+          "actor": "coordinator",
+          "decision": "candidate",
+          "reason": "lean-feedback で対象機能または運用ルールとして検証する",
+          "at": "2026-12-20T00:14:38+00:00"
+        },
+        {
+          "actor": "coordinator",
+          "decision": "implemented",
+          "reason": "lean-feedback 審査承認済。docs/agent-workflow.md",
+          "at": "2026-12-20T00:19:35+00:00"
+        }
+      ],
+      "task": "token-study",
+      "author": "root",
+      "idea": "原案 drawing_coverage｜同じ担当が長い仕様やコードを再読する際に既読位置と版を照合し短文は再読",
+      "basis": "同一版の設計書を担当4人が各1回再読する場合に4205削減。短文では増加例あり",
+      "check": "変更・文脈切替時の再読と短文の増分を検査",
+      "scores": {
+        "expected": {
+          "version": 1,
+          "actor": "coordinator",
+          "at": "2026-12-20T00:06:35+00:00",
+          "retrospective": false,
+          "ratings": {
+            "impact": 3,
+            "evidence": 3,
+            "reach": 4,
+            "efficiency": 3,
+            "safety": 3,
+            "testability": 4
+          },
+          "total": 65,
+          "critical": null,
+          "reason": "実際の再読頻度と文脈保持は未確認。全件照合は逆効果になりうる",
+          "source": "evidence/token-study/reread.json",
+          "cost_basis": "estimate"
+        },
+        "actual": {
+          "version": 1,
+          "actor": "coordinator",
+          "at": "2026-12-20T00:19:35+00:00",
+          "retrospective": false,
+          "ratings": {
+            "impact": 2,
+            "evidence": 3,
+            "reach": 3,
+            "efficiency": 3,
+            "safety": 4,
+            "testability": 3
+          },
+          "total": 56,
+          "critical": null,
+          "reason": "運用ルールと変更時の再確認を明記。前回の14組で適用条件を確認したが、今回の再読頻度と削減量は不明。自動再利用は行わない",
+          "source": "docs/agent-workflow.md",
+          "cost_basis": "estimate"
+        }
+      }
+    },
+    {
+      "id": "7f9460530c4d4b798c6dcf8c6dd2ccb1",
+      "created": "2026-12-20T00:06:35+00:00",
+      "status": "implemented",
+      "peer": "harness_review",
+      "category": "ハーネス",
+      "files": [
+        "docs/TOKEN-STUDY.md"
+      ],
+      "cases": [],
+      "history": [
+        {
+          "actor": "coordinator",
+          "decision": "deferred",
+          "reason": "全文を読む作業が頻発し機能追加再開の判断がある時に再検討",
+          "at": "2026-12-20T00:06:35+00:00"
+        },
+        {
+          "actor": "coordinator",
+          "decision": "candidate",
+          "reason": "lean-feedback で対象機能または運用ルールとして検証する",
+          "at": "2026-12-20T00:14:38+00:00"
+        },
+        {
+          "actor": "coordinator",
+          "decision": "implemented",
+          "reason": "lean-feedback 審査承認済。evidence/lean-harness/live.json",
+          "at": "2026-12-20T00:19:35+00:00"
+        }
+      ],
+      "task": "token-study",
+      "author": "root",
+      "idea": "原案 pptx_coverage｜進捗照会は状態・担当・未処理・保留理由・証跡を先に示し履歴をキーで全文復帰",
+      "basis": "全件を読む仮定で要点と対象詳細は5022対23393",
+      "check": "25件の復帰一致と未処理・採点待ちあり時の確認",
+      "scores": {
+        "expected": {
+          "version": 1,
+          "actor": "coordinator",
+          "at": "2026-12-20T00:06:35+00:00",
+          "retrospective": false,
+          "ratings": {
+            "impact": 3,
+            "evidence": 4,
+            "reach": 4,
+            "efficiency": 3,
+            "safety": 4,
+            "testability": 5
+          },
+          "total": 73,
+          "critical": null,
+          "reason": "大きな削減余地があるが現状の全文入力頻度は不明",
+          "source": "evidence/token-study/progress.json",
+          "cost_basis": "estimate"
+        },
+        "actual": {
+          "version": 1,
+          "actor": "coordinator",
+          "at": "2026-12-20T00:19:35+00:00",
+          "retrospective": false,
+          "ratings": {
+            "impact": 4,
+            "evidence": 5,
+            "reach": 4,
+            "efficiency": 4,
+            "safety": 4,
+            "testability": 5
+          },
+          "total": 86,
+          "critical": null,
+          "reason": "25件の過去記録で概要と詳細の差17197。実作業でも復元を照合。全文を読んでいなければ効果は小さい",
+          "source": "evidence/lean-harness/live.json",
+          "cost_basis": "estimate"
+        }
+      }
+    },
+    {
+      "id": "6d5647ab3cbe49889694f0a0da5ed29b",
+      "created": "2026-12-20T00:14:39+00:00",
+      "status": "implemented",
+      "peer": "harness_review",
+      "category": "テスト",
+      "files": [
+        "tools/harness/output.py",
+        "tools/harness/proposals.py",
+        "tools/harness/__main__.py",
+        "tools/work.py",
+        "tools/export_harness.py",
+        "tools/test_work.py",
+        "tools/test_foundation.py",
+        "docs/agent-workflow.md",
+        "tools/starter/README.md"
+      ],
+      "cases": [],
+      "history": [
+        {
+          "actor": "coordinator",
+          "decision": "candidate",
+          "reason": "今回の独立した比較検証に組み込む",
+          "at": "2026-12-20T00:14:39+00:00"
+        },
+        {
+          "actor": "coordinator",
+          "decision": "implemented",
+          "reason": "lean-feedback 審査承認済。evidence/lean-harness/comparison.json",
+          "at": "2026-12-20T00:19:36+00:00"
+        }
+      ],
+      "task": "lean-feedback",
+      "author": "root",
+      "idea": "原案 cloudflare_research｜命令文に似た文字列を実績理由に入れた引き継ぎ試験",
+      "basis": "現行の試験は無害な理由だけを使用",
+      "check": "助言以外の指示・検査・承認状態・台帳が変わらないことを比較",
+      "scores": {
+        "expected": {
+          "version": 1,
+          "actor": "coordinator",
+          "at": "2026-12-20T00:14:39+00:00",
+          "retrospective": false,
+          "ratings": {
+            "impact": 4,
+            "evidence": 3,
+            "reach": 4,
+            "efficiency": 4,
+            "safety": 5,
+            "testability": 5
+          },
+          "total": 80,
+          "critical": null,
+          "reason": "誤動作の防止と不信入力の境界の確認に有効",
+          "source": "lean-feedback 独立レビュー",
+          "cost_basis": "estimate"
+        },
+        "actual": {
+          "version": 1,
+          "actor": "coordinator",
+          "at": "2026-12-20T00:19:36+00:00",
+          "retrospective": false,
+          "ratings": {
+            "impact": 4,
+            "evidence": 5,
+            "reach": 4,
+            "efficiency": 4,
+            "safety": 5,
+            "testability": 5
+          },
+          "total": 88,
+          "critical": null,
+          "reason": "不信データを含む実績で助言以外の引き継ぎ内容・実行検査・台帳不変を確認。モデル行動は未測定",
+          "source": "evidence/lean-harness/comparison.json",
+          "cost_basis": "estimate"
+        }
+      }
+    },
+    {
+      "id": "be605c39340c4d53bc2028db0f9ff704",
+      "created": "2026-12-20T00:15:02+00:00",
+      "status": "implemented",
+      "peer": "harness_review",
+      "category": "使いやすさ",
+      "files": [
+        "tools/harness/output.py",
+        "tools/harness/proposals.py",
+        "tools/harness/__main__.py",
+        "tools/work.py",
+        "tools/export_harness.py",
+        "tools/test_work.py",
+        "tools/test_foundation.py",
+        "docs/agent-workflow.md",
+        "tools/starter/README.md"
+      ],
+      "cases": [],
+      "history": [
+        {
+          "actor": "coordinator",
+          "decision": "candidate",
+          "reason": "今回の概要の品質確保に含める",
+          "at": "2026-12-20T00:15:02+00:00"
+        },
+        {
+          "actor": "coordinator",
+          "decision": "implemented",
+          "reason": "lean-feedback 審査承認済。evidence/lean-harness/measure.py",
+          "at": "2026-12-20T00:19:36+00:00"
+        }
+      ],
+      "task": "lean-feedback",
+      "author": "root",
+      "idea": "原案 word_coverage｜再検査失敗時は概要の旧checksをlast_successful_checksに分ける",
+      "basis": "直前のPASSが最新の失敗と並ぶ",
+      "check": "再検査失敗中のnextと古い成功結果を確認",
+      "scores": {
+        "expected": {
+          "version": 1,
+          "actor": "coordinator",
+          "at": "2026-12-20T00:15:02+00:00",
+          "retrospective": false,
+          "ratings": {
+            "impact": 4,
+            "evidence": 4,
+            "reach": 4,
+            "efficiency": 4,
+            "safety": 5,
+            "testability": 5
+          },
+          "total": 84,
+          "critical": null,
+          "reason": "誤承認のリスクを減らし原本には影響しない",
+          "source": "lean-feedback 独立レビュー",
+          "cost_basis": "estimate"
+        },
+        "actual": {
+          "version": 1,
+          "actor": "coordinator",
+          "at": "2026-12-20T00:19:36+00:00",
+          "retrospective": false,
+          "ratings": {
+            "impact": 4,
+            "evidence": 4,
+            "reach": 4,
+            "efficiency": 4,
+            "safety": 5,
+            "testability": 5
+          },
+          "total": 84,
+          "critical": null,
+          "reason": "再検査失敗を概要の旧成功と区別し、次の操作と基準情報を検査した。誤操作率は未測定",
+          "source": "evidence/lean-harness/measure.py",
+          "cost_basis": "estimate"
+        }
+      }
+    },
+    {
+      "id": "cf8e593af33940eb9688426d0fb4dfce",
+      "created": "2026-12-20T00:16:43+00:00",
+      "status": "implemented",
+      "peer": "harness_review",
+      "category": "ドキュメント",
+      "files": [
+        "tools/harness/output.py",
+        "tools/harness/proposals.py",
+        "tools/harness/__main__.py",
+        "tools/work.py",
+        "tools/export_harness.py",
+        "tools/test_work.py",
+        "tools/test_foundation.py",
+        "docs/agent-workflow.md",
+        "tools/starter/README.md"
+      ],
+      "cases": [],
+      "history": [
+        {
+          "actor": "coordinator",
+          "decision": "candidate",
+          "reason": "運用ルールと配布版で明示",
+          "at": "2026-12-20T00:16:44+00:00"
+        },
+        {
+          "actor": "coordinator",
+          "decision": "implemented",
+          "reason": "lean-feedback 審査承認済。evidence/lean-harness/measure.py",
+          "at": "2026-12-20T00:19:36+00:00"
+        }
+      ],
+      "task": "lean-feedback",
+      "author": "root",
+      "idea": "原案 chart_coverage｜last_successful_checks は概要限定で、詳細は履歴と照合する旨を明記",
+      "basis": "再検査失敗後の詳細側では checks は旧成功値",
+      "check": "失敗時の3表示を比較",
+      "scores": {
+        "expected": {
+          "version": 1,
+          "actor": "coordinator",
+          "at": "2026-12-20T00:16:44+00:00",
+          "retrospective": false,
+          "ratings": {
+            "impact": 3,
+            "evidence": 4,
+            "reach": 3,
+            "efficiency": 5,
+            "safety": 5,
+            "testability": 5
+          },
+          "total": 78,
+          "critical": null,
+          "reason": "原本と概要の読み違いを防ぐ",
+          "source": "lean-feedback 独立レビュー",
+          "cost_basis": "estimate"
+        },
+        "actual": {
+          "version": 1,
+          "actor": "coordinator",
+          "at": "2026-12-20T00:19:36+00:00",
+          "retrospective": false,
+          "ratings": {
+            "impact": 3,
+            "evidence": 4,
+            "reach": 3,
+            "efficiency": 5,
+            "safety": 5,
+            "testability": 5
+          },
+          "total": 78,
+          "critical": null,
+          "reason": "2文書とも明示。合成例で詳細・完全表示の旧checksと失敗履歴の両立を確認。利用時の読解は未測定",
+          "source": "evidence/lean-harness/measure.py",
+          "cost_basis": "estimate"
+        }
+      }
+    }
+  ]
+}

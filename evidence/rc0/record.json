@@ -1,0 +1,54 @@
+{
+  "task": {
+    "id": "rebuild-rc-baseline",
+    "priority": 1,
+    "goal": "R0 厳密・互換の読込成功条件と新旧の経路・試験・配布境界を固定し、同一入力で新エンジンの試験漏れを検出できる基準を作る",
+    "files": [
+      "docs/rebuild/release/baseline.md",
+      "tools/rebuild/release_baseline.py"
+    ],
+    "checks": [
+      "spec",
+      "work",
+      "design"
+    ],
+    "acceptance": "基準SHAと未コミット差分・WASM指紋を固定。合成10件と対照3件を再現。旧95条件と追加条件の対応表、初版範囲・非対象・上限・対象環境、旧試験と新専用試験の不足一覧を審査。別途XSD指定の新専用試験を実行し欠測で不合格。文書単位の読込期待・必要な部品と参照・保持・除外・互換規則と無効化条件を事前審査。両語彙で正規MCEと互換を区別し、部分・未確認・上限・遅延失敗・誤受理・同率の経路退行を検算。表示すべき論理要素のID・出現数と除外理由、正解の出所、環境、必須区分、許容差を事前審査。要素表示率と描画忠実度の二指標を欠落・配置ずれ・露出・欠測の対照で検算し固定。自動必須化はR1で行う。公開経路は変えない"
+  },
+  "dev": "root",
+  "reviewer": "rc0review",
+  "stage": "done",
+  "snapshot": "target/work/rebuild-rc-baseline-p_6ikhc7",
+  "initial": {
+    "docs/rebuild/release/baseline.md": null,
+    "tools/rebuild/release_baseline.py": null
+  },
+  "history": [
+    {
+      "action": "submit",
+      "actor": "root",
+      "note": "XSD47原本を指定して専用試験を完走。入力13件の指紋と診断を再現、同名モジュール・欠測・WASM差を拒否。10原例の独立期待・9早期対照・旧95条件・計算法と境界を固定。R1で選択不足を解消。"
+    },
+    {
+      "action": "approve",
+      "actor": "rc0review",
+      "note": "合成10件と対照3件、XSD原本47件、同じ構成の早期3件、旧95件と基準を独立確認。R1へ。製品の適合・公開判定を含まない。"
+    }
+  ],
+  "telemetry": 1,
+  "hints": [],
+  "submitted": {
+    "docs/rebuild/release/baseline.md": "d8207d3e596b24e8ffac0aea5377153dcf9e263cb2273a15ffff4fd47df4d842",
+    "tools/rebuild/release_baseline.py": "6fe3c3fd71b49b4e5a976a4bcde5611c72f404bad5390b5a6c2128a68cca3f13"
+  },
+  "inputs": "a2e139e09a343e01166fa9448cd191b4cc44a20c5e4fc5e2881f024e2e776aea",
+  "changed": [
+    "docs/rebuild/release/baseline.md",
+    "tools/rebuild/release_baseline.py"
+  ],
+  "executed": [
+    "spec",
+    "work",
+    "design"
+  ],
+  "checks": "PASS checks=19 browser=0 png=0 | target/verify/tmpirqhvv27/checks.log"
+}

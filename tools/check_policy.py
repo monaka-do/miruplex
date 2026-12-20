@@ -4,9 +4,14 @@ from pathlib import PurePosixPath
 from verify import BROWSER
 
 
-# Files copied into the isolated DOCX crate by tests/word/build.py.
-WORD_INPUTS = {"src/error.rs", "src/opc.rs", "src/package.rs", "Cargo.toml", "Cargo.lock"}
+RUST_INPUTS = {"Cargo.toml", "Cargo.lock", "build.rs", "rust-toolchain.toml"}
 PPTX = {"build", "pptx_browser"}
+ALL_FORMATS = PPTX | {"word", "excel"}
+REBUILD_INPUTS = {
+    "rust-toolchain.toml", "package.json", "package-lock.json", "tsconfig.json",
+    "tools/verify.py", "tools/check_policy.py", "tools/test_check_policy.py",
+    "tools/work.py", "tools/harness/core.py",
+}
 TEXT = {"paragraph_layout_browser", "wrap_browser", "vertical_columns_browser"}
 CHARTS = {"plots_browser", "charts_browser", "projection_browser"}
 
@@ -18,6 +23,8 @@ def required_checks(files, rows) -> list[str]:
         scope = row.get("scope")
         if scope == "word":
             checks.add("word")
+        elif scope == "excel":
+            checks.add("excel")
         elif scope == "pptx":
             checks.update(PPTX)
             if row.get("category") == "typography":
@@ -25,7 +32,7 @@ def required_checks(files, rows) -> list[str]:
             elif row.get("category") == "charts":
                 checks.update(CHARTS)
         elif scope == "shared":
-            checks.add("spec")
+            checks.update(ALL_FORMATS | {"spec", "rust"})
         else:
             raise ValueError(f"no check policy for scope {scope!r}")
 
@@ -35,15 +42,44 @@ def required_checks(files, rows) -> list[str]:
             raise ValueError("invalid check policy path")
         name = str(path)
         group = path.parts[0]
-        if name in WORD_INPUTS:
-            checks.add("word")
+        # The isolated crate and its test assets are not exercised by the root build.
+        if (name.startswith(("src/rebuild/", "web/rebuild/", "tools/rebuild/", "tests/rebuild/"))
+                or (name.startswith("docs/rebuild/") and path.suffix.lower() != ".md")
+                or name in REBUILD_INPUTS):
+            checks.update(ALL_FORMATS | {"rebuild", "preview", "rust"})
+        if name.startswith(("src/ooxml/", "web/ooxml/", "tests/ooxml/", "tools/ooxml/")):
+            checks.update({"preview","rust"})
+        if (name.startswith("docs/semantics/") or name in RUST_INPUTS or name in {
+                "assets/brand/miruplex-full.png","src/opc.rs","src/package.rs","src/error.rs","src/lib.rs",
+                "tools/verify.py","tools/check_policy.py","tools/prototype_checks.py","tools/word_contract.py",
+                "tools/harness/semantics.py","tools/test_semantics.py","tools/semantic_inventory.py"}):
+            checks.update(ALL_FORMATS | {"preview","rust","work"})
+        # New engine modules default to shared unless explicitly format-specific.
+        if group == "src" or name in RUST_INPUTS:
+            module = path.parts[1] if group == "src" and len(path.parts) > 1 else ""
+            if module in {"excel", "excel.rs", "sheet", "sheet.rs"}:
+                checks.update({"excel", "rust"})
+                continue
+            if module in {"word", "word.rs"}:
+                checks.update({"word", "rust"})
+                continue
+            if module not in {"pptx", "pptx.rs"}:
+                checks.update(ALL_FORMATS)
+        if (name.startswith(("tests/shared/", "tests/ooxml/", "tools/ooxml/", "spec/ooxml/"))
+                or name in {"web/protocol.ts", "web/engine.ts", "web/budget.ts",
+                            "web/images.ts", "web/probe.worker.ts", "web/main.ts",
+                            "package.json", "package-lock.json", "tsconfig.json"}
+                or name.startswith(("web/shared/", "web/ooxml/"))):
+            checks.update(ALL_FORMATS)
         if name.startswith("tests/regressions/") or name == "tools/regressions.py":
             checks.add("regressions")
+        elif name.startswith("tests/excel/"):
+            checks.add("excel")
         elif name.startswith("tests/word/"):
             checks.add("word")
             if path.name in {"timing.py", "test_timing.py"}:
                 checks.add("word_timing")
-        elif group == "src" or name in WORD_INPUTS or name == "build.rs":
+        elif group == "src" or name in RUST_INPUTS:
             checks.update(PPTX, {"rust"})
             if path.name == "text.rs":
                 checks.update(TEXT)
@@ -60,6 +96,8 @@ def required_checks(files, rows) -> list[str]:
                 checks.update({"effects_browser", "links_browser"})
         elif group == "demo" or name in ("tools/demo.py", "tests/demo_browser.py"):
             checks.update({"build", "demo"})
+        elif group == "docs" or name in ("tools/check_design.py", "tools/test_design.py"):
+            checks.update({"work", "design"})
         elif group == "tools":
             if path.name.startswith(("word_", "test_word_")):
                 checks.update({"word", "work"})

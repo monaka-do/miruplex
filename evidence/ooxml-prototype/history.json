@@ -1,0 +1,384 @@
+[
+  {
+    "task": {
+      "id": "core-c01",
+      "priority": 0,
+      "goal": "C01 部品の限定読取、主部品と関連解決",
+      "acceptance": "3形式と両区分で主部品の検査、関係IDの局所性、外部不取得、型不一致、循環と共有を合成試験",
+      "files": [
+        "src/lib.rs",
+        "src/ooxml/mod.rs",
+        "src/ooxml/parts.rs",
+        "Cargo.toml"
+      ],
+      "checks": [
+        "work",
+        "build",
+        "excel",
+        "pptx_browser",
+        "rust",
+        "word"
+      ]
+    },
+    "dev": "pptx_coverage",
+    "reviewer": "word_coverage",
+    "stage": "done",
+    "history": [
+      {
+        "action": "submit",
+        "actor": "pptx_coverage",
+        "note": "PackageとOPCを再利用し文書限定ハンドル・3形式両区分・循環・外部参照を4試験で確認。関係URI混在は未判定"
+      },
+      {
+        "action": "approve",
+        "actor": "word_coverage",
+        "note": "全3形式両区分の主部品、PPTX代表の局所IDと外部・循環・共有を確認。C02へ進行可。"
+      }
+    ],
+    "submitted": {
+      "src/lib.rs": "07bd6bbf3fb94f411d24a94c18b2eafdff6c6df1d852fa4df498b02f4d6752e5",
+      "src/ooxml/mod.rs": "cc0c915bb2f805324633900171a2970f4486685e678ed23c309e18541788b170",
+      "src/ooxml/parts.rs": "664a0a3b29f639aed823edd25c8710cafeadb4c088990be11cc34b1976393443",
+      "Cargo.toml": "de483b773bcbf56353bca751e28e8f3a4252998505fd5a1ecf40049277cf21d2"
+    },
+    "inputs": "fdadab3d37a2e199b7c575c91e035c7a2db2f0ea99461d982b611b881e302aa1",
+    "executed": [
+      "work",
+      "build",
+      "excel",
+      "pptx_browser",
+      "rust",
+      "word",
+      "spec"
+    ],
+    "checks": "PASS checks=35 browser=1 png=0 | target/verify/tmpy0d21fkf/checks.log",
+    "results": [
+      "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 117 filtered out; finished in 0.00s",
+      "test result: ok. 19 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s",
+      "Word contract PASS cases=8 widths=2",
+      "test result: ok. 118 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.34s",
+      "test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 114 filtered out; finished in 0.04s",
+      "OOXML executed {'c01': 4}"
+    ]
+  },
+  {
+    "task": {
+      "id": "core-checks",
+      "priority": 1,
+      "goal": "新規共通試験の未実行とWASM側のビルド漏れを検知する",
+      "acceptance": "空試験・無視・欠落の変異を拒否、feature付きWASMコンパイル確認、従来の全形式選定を保持",
+      "files": [
+        "tools/verify.py",
+        "tools/prototype_checks.py",
+        "tools/test_prototype_checks.py"
+      ],
+      "checks": [
+        "work",
+        "spec"
+      ]
+    },
+    "dev": "root",
+    "reviewer": "cloudflare_research",
+    "stage": "done",
+    "history": [
+      {
+        "action": "check_failed",
+        "actor": "root",
+        "suites": [
+          "work",
+          "spec",
+          "build",
+          "excel",
+          "pptx_browser",
+          "rust",
+          "word"
+        ],
+        "reason": "failed"
+      },
+      {
+        "action": "submit",
+        "actor": "root",
+        "note": "試作群の未実行・無視・件数不一致を拒否。feature付きWASM型検査と合成変異を登録。loopback許可下で再実施"
+      },
+      {
+        "action": "approve",
+        "actor": "cloudflare_research",
+        "note": "試験群の欠落、無視と件数不一致を拒否。C01の4件、WASM型検査、既存3形式を確認。各段階で必須群を追加する。"
+      }
+    ],
+    "submitted": {
+      "tools/verify.py": "cc52de001e2b4ebf2bac48bf123d9109c60b3c409be92db7db6fd2997106f4da",
+      "tools/prototype_checks.py": "96ad91fcaf2535c8bf63ad50fe560fc2393657de44b3c3e00986d86fd704d3d2",
+      "tools/test_prototype_checks.py": "95f4720696aaeb36030177fe2199c0ee8dc3af634e12fccd29e6ff64a46fcc0e"
+    },
+    "inputs": "fdadab3d37a2e199b7c575c91e035c7a2db2f0ea99461d982b611b881e302aa1",
+    "executed": [
+      "work",
+      "spec",
+      "build",
+      "excel",
+      "pptx_browser",
+      "rust",
+      "word"
+    ],
+    "checks": "PASS checks=35 browser=1 png=0 | target/verify/tmppny02cd8/checks.log",
+    "results": [
+      "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 117 filtered out; finished in 0.00s",
+      "test result: ok. 19 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s",
+      "Word contract PASS cases=8 widths=2",
+      "test result: ok. 118 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.38s",
+      "test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 114 filtered out; finished in 0.05s",
+      "OOXML executed {'c01': 4}"
+    ]
+  },
+  {
+    "task": {
+      "id": "core-c02",
+      "priority": 2,
+      "goal": "C02 名前空間とMCEの選択済みイベント列を提供",
+      "acceptance": "接頭辞変更、局所名衝突、ChoiceとFallback、未選択枝非露出、資源制限を両区分で試験",
+      "files": [
+        "src/ooxml/mod.rs",
+        "src/ooxml/mce.rs",
+        "tools/prototype_checks.py"
+      ],
+      "checks": [
+        "work",
+        "build",
+        "excel",
+        "pptx_browser",
+        "rust",
+        "spec",
+        "word"
+      ]
+    },
+    "dev": "word_coverage",
+    "reviewer": "drawing_coverage",
+    "stage": "done",
+    "history": [
+      {
+        "action": "submit",
+        "actor": "word_coverage",
+        "note": "選択済みイベントAPIとURI単位の分岐、未選択枝の非露出を実装。8試験。DOM方式、保存用指示・ワイルドカード未対応。"
+      },
+      {
+        "action": "approve",
+        "actor": "drawing_coverage",
+        "note": "両区分で名前空間衝突、選択・未選択の分離、上限と中断を確認。実画像は後段。C03可。"
+      }
+    ],
+    "submitted": {
+      "src/ooxml/mod.rs": "63d46b96120df6e87dd895be72cf149035523a3fd0a1023895bc7b0f6fc871b4",
+      "src/ooxml/mce.rs": "c1a01b6ecf2ee9d18e33cccbcd8eb94d5ead01b47bdf38bc14e6ae865e916d81",
+      "tools/prototype_checks.py": "34b26f9de763bb3efb9bd08297d1313325612201668b90060e1829565c4e7f6a"
+    },
+    "inputs": "c692896c999ef8aae6c0aec2b0cb0d374f90a6b2db2ad93a70345c20b76ee5b6",
+    "executed": [
+      "work",
+      "build",
+      "excel",
+      "pptx_browser",
+      "rust",
+      "spec",
+      "word"
+    ],
+    "checks": "PASS checks=35 browser=1 png=0 | target/verify/tmpan7yjwo_/checks.log",
+    "results": [
+      "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 121 filtered out; finished in 0.00s",
+      "test result: ok. 19 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.18s",
+      "Word contract PASS cases=8 widths=2",
+      "test result: ok. 122 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.34s",
+      "test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 114 filtered out; finished in 0.04s",
+      "OOXML executed {'c02': 4, 'c01': 4}"
+    ]
+  },
+  {
+    "task": {
+      "id": "core-c03",
+      "priority": 3,
+      "goal": "C03 三形式の親型に基づく構造判定と逐次読取",
+      "acceptance": "順序・必須・回数と未収録を区別し、両区分でDOMと逐次読取を対照する",
+      "files": [
+        "src/ooxml/mod.rs",
+        "src/ooxml/schema.rs",
+        "src/ooxml/stream.rs",
+        "tools/prototype_checks.py"
+      ],
+      "checks": [
+        "work",
+        "build",
+        "excel",
+        "pptx_browser",
+        "rust",
+        "spec",
+        "word"
+      ]
+    },
+    "dev": "root",
+    "reviewer": "chart_coverage",
+    "stage": "done",
+    "history": [
+      {
+        "action": "submit",
+        "actor": "root",
+        "note": "ECMA第5版主部品の部分集合を手動定義。型と順序・必須・回数・値域をDOMと逐次トークンで比較。既定と明示、未対応区別。12試験とClippy通過。"
+      },
+      {
+        "action": "approve",
+        "actor": "chart_coverage",
+        "note": "3形式両区分の親型遷移、順序と必須、未収録区別の対照4件が成功。逐次は平文のみ、XML保持。C04可。"
+      }
+    ],
+    "submitted": {
+      "src/ooxml/mod.rs": "5b691f3a0303d7cc568473724ab1b270d8956d68da81b6d90e3251b61e42a105",
+      "src/ooxml/schema.rs": "9a6045ea48223730c43c2c1ebad490a0cb06e4e2e250c7be4338bae7ae95a8de",
+      "src/ooxml/stream.rs": "81afe71ffbeff743f93467c97156997a1baadd9dd136c3672460b97914c31996",
+      "tools/prototype_checks.py": "af9625f49b351f2f350384827c703ea872716689b826a7708072b02b24832f4f"
+    },
+    "inputs": "e6b5500d765f1e7317d369395448d2447c284329baf38fedab8e1faa10526cfc",
+    "executed": [
+      "work",
+      "build",
+      "excel",
+      "pptx_browser",
+      "rust",
+      "spec",
+      "word"
+    ],
+    "checks": "PASS checks=35 browser=1 png=0 | target/verify/tmpxrb3bnt1/checks.log",
+    "results": [
+      "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 125 filtered out; finished in 0.00s",
+      "test result: ok. 19 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.14s",
+      "Word contract PASS cases=8 widths=2",
+      "test result: ok. 126 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.33s",
+      "test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 114 filtered out; finished in 0.05s",
+      "OOXML executed {'c02': 4, 'c01': 4, 'c03': 4}"
+    ]
+  },
+  {
+    "task": {
+      "id": "core-c04",
+      "priority": 4,
+      "goal": "C04 圧縮部品の協調的な分割読取・取消・資源制限と世代管理",
+      "acceptance": "上限前後、取消時の累積量維持、再読、遅延応答拒否、チケットと予約一度返却を実際のZIP入力で検証",
+      "files": [
+        "src/package.rs",
+        "src/ooxml/mod.rs",
+        "src/ooxml/parts.rs",
+        "src/ooxml/job.rs",
+        "tools/prototype_checks.py"
+      ],
+      "checks": [
+        "work",
+        "build",
+        "excel",
+        "pptx_browser",
+        "rust",
+        "spec",
+        "word"
+      ]
+    },
+    "dev": "pptx_coverage",
+    "reviewer": "cloudflare_research",
+    "stage": "done",
+    "history": [
+      {
+        "action": "submit",
+        "actor": "pptx_coverage",
+        "note": "LaneとReadJobで圧縮入出力16KiB、CRC、世代変更、累積量・返却を試験。18件通過。バッファ予約のみでXML分割、Worker統合は対象外。"
+      },
+      {
+        "action": "approve",
+        "actor": "cloudflare_research",
+        "note": "6件合格。16KiB入出力、CRC、累積量と世代・予約を独立確認。ZIP索引の同期走査とXML取消は未測定。限定統合へ進める"
+      }
+    ],
+    "submitted": {
+      "src/package.rs": "a3a2810a6252a4165219b4daf46ef81d9cd4781bb07f28569e0e5adcb384aac6",
+      "src/ooxml/mod.rs": "831f7c0ebb5c4b85a009d9b6cc022c28e19263f028a898fe5bcffeb138c8a3a3",
+      "src/ooxml/parts.rs": "918f6a74190d789dc31cd0d1154d3977bda307b4075cface45cdd659ca7e77a4",
+      "src/ooxml/job.rs": "992dd587f325fb90be25919037d5b54b29ca2f05246a6a4bad8216ca8acd8f09",
+      "tools/prototype_checks.py": "415fa6bebf615aae41010a987dc6b44774ddfb2e5a54aed521486189a6996d70"
+    },
+    "inputs": "9b4299e6cf1f558f22b977180df94bd39209557de0f9da7f41b461db0fdae62a",
+    "executed": [
+      "work",
+      "build",
+      "excel",
+      "pptx_browser",
+      "rust",
+      "spec",
+      "word"
+    ],
+    "checks": "PASS checks=35 browser=1 png=0 | target/verify/tmpd5rhotu8/checks.log",
+    "results": [
+      "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 131 filtered out; finished in 0.00s",
+      "test result: ok. 19 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s",
+      "Word contract PASS cases=8 widths=2",
+      "test result: ok. 132 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.68s",
+      "test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 114 filtered out; finished in 0.61s",
+      "OOXML executed {'c04': 6, 'c02': 4, 'c01': 4, 'c03': 4}"
+    ]
+  },
+  {
+    "task": {
+      "id": "core-integration",
+      "priority": 5,
+      "goal": "主部品から選択済み構造と参照先を抽出する限定統合",
+      "acceptance": "両区分の3形式で構造判定と非選択枝の除外、参照先の分割読取、参照不整合拒否を試験。製品経路を変えない",
+      "files": [
+        "src/ooxml/mod.rs",
+        "src/ooxml/trial.rs",
+        "tools/prototype_checks.py"
+      ],
+      "checks": [
+        "work",
+        "build",
+        "excel",
+        "pptx_browser",
+        "rust",
+        "spec",
+        "word"
+      ]
+    },
+    "dev": "root",
+    "reviewer": "word_coverage",
+    "stage": "done",
+    "history": [
+      {
+        "action": "submit",
+        "actor": "root",
+        "note": "試験内の読み手で3形式×両区分を結合。未選択枝の欠落参照、選択先の種類違い、分割展開後のルートを照合。"
+      },
+      {
+        "action": "approve",
+        "actor": "word_coverage",
+        "note": "両区分で選択された段落、欠落参照の除外、型違い拒否、分割読取後のルートを確認。形式別試作可。二重走査の解消と子部品の構造検査は今後必要。"
+      }
+    ],
+    "submitted": {
+      "src/ooxml/mod.rs": "a2d4e54fe075f62ca67df357c73de104f8213c1b10580c0ef67ce467c02fa5ef",
+      "src/ooxml/trial.rs": "9940e2d045fa560ac39d24612c08bb2408383e39b825a6d56f3757ca41666fdc",
+      "tools/prototype_checks.py": "1432ef9271c5ff96c31b260930940b35a9f3b3b088571f1067eefc3e5d206acb"
+    },
+    "inputs": "ac56bb877d1e805e1ba1328d7cd624ad3826ae4b4175d881f00620501aa0a453",
+    "executed": [
+      "work",
+      "build",
+      "excel",
+      "pptx_browser",
+      "rust",
+      "spec",
+      "word"
+    ],
+    "checks": "PASS checks=35 browser=1 png=0 | target/verify/tmpoj1xkw4p/checks.log",
+    "results": [
+      "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 133 filtered out; finished in 0.00s",
+      "test result: ok. 19 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s",
+      "Word contract PASS cases=8 widths=2",
+      "test result: ok. 134 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.07s",
+      "test result: ok. 20 passed; 0 failed; 0 ignored; 0 measured; 114 filtered out; finished in 0.85s",
+      "OOXML executed {'c04': 6, 'c02': 4, 'c01': 4, 'c03': 4, 'integration': 2}"
+    ]
+  }
+]

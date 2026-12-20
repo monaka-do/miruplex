@@ -1,0 +1,12 @@
+- id: rebuild-contracts
+  priority: 1
+  goal: 5層と境界の責務、入出力、事前に判定可能な合格条件を確定する
+  files: [docs/rebuild/layers.md]
+  checks: [spec]
+  acceptance: 3形式、5層、異常系、安全性、反例、34対照の根拠、層間整合と初回実装範囲を独立審査。全層承認まで実装なし
+- id: rebuild-xml
+  priority: 2
+  goal: 承認版1.2 L1a に従い共通の新規XML解析を独立Safe Rustクレートで開始する
+  files: [src/rebuild/Cargo.toml, src/rebuild/Cargo.lock, src/rebuild/src/lib.rs, src/rebuild/src/xml.rs, src/rebuild/tests/xml.rs, src/rebuild/examples/probe.rs]
+  checks: [spec]
+  acceptance: L1a契約の対照と上限。ホストとwasm32ビルド、独立34組照合、既存3形式の必須試験。現行ランタイムへ未接続

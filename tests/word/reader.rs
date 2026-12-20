@@ -99,8 +99,8 @@ struct Styles {
 struct Style {
     parent: Option<String>,
     paragraph: bool,
-    toggle: bool,
-    numbered: bool,
+    toggle: Option<bool>,
+    list: StyleList,
 }
 
 fn style_id(id: &str) -> Result<String> {
@@ -110,8 +110,44 @@ fn style_id(id: &str) -> Result<String> {
     Ok(id.to_owned())
 }
 
+// A level alone does not select a list. A paragraph style can select a
+// bullet only if numbering.xml links the same style back to level zero.
+enum StyleList {
+    None,
+    Bullet(&'static str),
+    Unsupported,
+}
+
+fn style_list(style: Node<'_, '_>, ns: &str, id: &str, lists: &Lists) -> Result<StyleList> {
+    let mut all = style
+        .descendants()
+        .filter(|n| n.has_tag_name((ns, "numPr")));
+    let Some(num) = all.next() else {
+        return Ok(StyleList::None);
+    };
+    let props = num.parent_element().ok_or(BROKEN)?;
+    if all.next().is_some()
+        || props.parent_element() != Some(style)
+        || !props.has_tag_name((ns, "pPr"))
+        || num
+            .children()
+            .filter(Node::is_element)
+            .any(|n| !n.has_tag_name((ns, "numId")) && !n.has_tag_name((ns, "ilvl")))
+    {
+        return Ok(StyleList::Unsupported);
+    }
+    match (val(num, ns, "numId")?, val(num, ns, "ilvl")?) {
+        (None, Some(level)) if number(level)? <= 8 => Ok(StyleList::None),
+        (Some(key), None) => match lists.bullets.get(&number(key)?) {
+            Some((style, suffix)) if style == id => Ok(StyleList::Bullet(suffix)),
+            _ => Ok(StyleList::Unsupported),
+        },
+        _ => Ok(StyleList::Unsupported),
+    }
+}
+
 impl Styles {
-    fn read(&mut self, root: Node<'_, '_>, ns: &str) -> Result<()> {
+    fn read(&mut self, root: Node<'_, '_>, ns: &str, lists: &Lists) -> Result<()> {
         if let Some(defaults) = child(root, ns, "docDefaults")? {
             if defaults
                 .descendants()
@@ -165,10 +201,10 @@ impl Styles {
                 }
             }
             let toggle = match child(style, ns, "rPr")? {
-                Some(props) => vanish(props, ns)?.unwrap_or(false),
-                None => false,
+                Some(props) => vanish(props, ns)?,
+                None => None,
             };
-            let numbered = style.descendants().any(|n| n.has_tag_name((ns, "numPr")));
+            let list = style_list(style, ns, &id, lists)?;
             let parent = val(style, ns, "basedOn")?.map(style_id).transpose()?;
             if self.by_id.len() >= 4096 {
                 return Err(LIMIT);
@@ -181,7 +217,7 @@ impl Styles {
                         parent,
                         paragraph,
                         toggle,
-                        numbered,
+                        list,
                     },
                 )
                 .is_some()
@@ -193,16 +229,23 @@ impl Styles {
     }
 
     // In styles vanish is a toggle, while direct run formatting is absolute.
-    fn toggle<'a>(&'a self, explicit: Option<&'a str>, paragraph: bool) -> Result<bool> {
+    fn resolve<'a>(
+        &'a self,
+        explicit: Option<&'a str>,
+        paragraph: bool,
+    ) -> Result<(bool, Option<&'static str>)> {
         let default = if paragraph {
             &self.paragraph
         } else {
             &self.character
         };
         let mut id = explicit.or(default.as_deref());
-        let mut hidden = false;
+        let mut hidden = None;
+        let mut bullet = None;
         for _ in 0..64 {
-            let Some(name) = id else { return Ok(hidden) };
+            let Some(name) = id else {
+                return Ok((hidden.unwrap_or(false), bullet));
+            };
             let Some(style) = self.by_id.get(name) else {
                 // Built-in headings also occur without a styles part.
                 if paragraph
@@ -210,19 +253,22 @@ impl Styles {
                     && matches!(name, "Heading1" | "Heading2" | "Normal")
                     && self.by_id.is_empty()
                 {
-                    return Ok(false);
+                    return Ok((false, None));
                 }
                 return Err(BROKEN);
             };
             if style.paragraph != paragraph {
                 return Err(BROKEN);
             }
-            // Style-based list levels require matching pStyle in numbering.xml.
-            // Do not silently drop a label from an applied or inherited style.
-            if style.numbered {
-                return Err(UnsupportedDocument);
+            match style.list {
+                StyleList::None => {}
+                StyleList::Bullet(suffix) if paragraph && explicit == Some(name) => {
+                    bullet = Some(suffix)
+                }
+                _ => return Err(UnsupportedDocument),
             }
-            hidden ^= style.toggle;
+            // §17.7.3: nearest explicit value wins within one style chain.
+            hidden = hidden.or(style.toggle);
             id = style.parent.as_deref();
         }
         Err(LIMIT)
@@ -233,10 +279,35 @@ fn number(value: &str) -> Result<u32> {
     value.parse().map_err(|_| BROKEN)
 }
 
-// Only the level-zero decimal pattern is rendered. Keep separate counters
-// even when several num instances reference one abstract definition.
-fn numbering(root: Node<'_, '_>, ns: &str) -> Result<BTreeMap<u32, u32>> {
+#[derive(Default)]
+struct Lists {
+    counters: BTreeMap<u32, (u32, &'static str)>,
+    bullets: BTreeMap<u32, (String, &'static str)>,
+}
+
+fn round_bullet(level: Node<'_, '_>, ns: &str) -> Result<bool> {
+    if val(level, ns, "numFmt")? != Some("bullet") {
+        return Ok(false);
+    }
+    match val(level, ns, "lvlText")? {
+        Some("•") => Ok(true),
+        Some("\u{f0b7}") => {
+            let Some(props) = child(level, ns, "rPr")? else {
+                return Ok(false);
+            };
+            Ok(
+                child(props, ns, "rFonts")?.and_then(|n| n.attribute((ns, "ascii")))
+                    == Some("Symbol"),
+            )
+        }
+        _ => Ok(false),
+    }
+}
+
+// Keep separate counters even when several num instances share a definition.
+fn numbering(root: Node<'_, '_>, ns: &str) -> Result<Lists> {
     let mut starts = BTreeMap::new();
+    let mut bullets = BTreeMap::new();
     for def in root
         .children()
         .filter(|n| n.has_tag_name((ns, "abstractNum")))
@@ -250,11 +321,32 @@ fn numbering(root: Node<'_, '_>, ns: &str) -> Result<BTreeMap<u32, u32>> {
             if start.is_some() {
                 return Err(BROKEN);
             }
+            let suffix = match val(level, ns, "suff")?.unwrap_or("tab") {
+                "space" => " ",
+                "nothing" => "",
+                "tab" => "\t",
+                _ => return Err(BROKEN),
+            };
+            if round_bullet(level, ns)? {
+                if let Some(style) = val(level, ns, "pStyle")? {
+                    let unique = def
+                        .descendants()
+                        .filter(|n| {
+                            n.has_tag_name((ns, "pStyle"))
+                                && n.attribute((ns, "val")) == Some(style)
+                        })
+                        .count()
+                        == 1;
+                    if unique && child(level, ns, "lvlPicBulletId")?.is_none() {
+                        bullets.insert(id, (style_id(style)?, suffix));
+                    }
+                }
+            }
             start = Some(
-                if val(level, ns, "numFmt")? == Some("decimal")
+                if val(level, ns, "numFmt")?.unwrap_or("decimal") == "decimal"
                     && val(level, ns, "lvlText")? == Some("%1.")
                 {
-                    Some(number(val(level, ns, "start")?.unwrap_or("0"))?)
+                    Some((number(val(level, ns, "start")?.unwrap_or("0"))?, suffix))
                 } else {
                     None
                 },
@@ -264,7 +356,7 @@ fn numbering(root: Node<'_, '_>, ns: &str) -> Result<BTreeMap<u32, u32>> {
             return Err(BROKEN);
         }
     }
-    let mut counters = BTreeMap::new();
+    let mut lists = Lists::default();
     let mut seen = std::collections::BTreeSet::new();
     for instance in root.children().filter(|n| n.has_tag_name((ns, "num"))) {
         let id = number(instance.attribute((ns, "numId")).ok_or(BROKEN)?)?;
@@ -272,7 +364,16 @@ fn numbering(root: Node<'_, '_>, ns: &str) -> Result<BTreeMap<u32, u32>> {
             return Err(BROKEN);
         }
         let def = number(val(instance, ns, "abstractNumId")?.ok_or(BROKEN)?)?;
-        let Some(&Some(mut start)) = starts.get(&def) else {
+        if let Some(style) = bullets.get(&def) {
+            if id != 0
+                && !instance
+                    .children()
+                    .any(|n| n.has_tag_name((ns, "lvlOverride")))
+            {
+                lists.bullets.insert(id, style.clone());
+            }
+        }
+        let Some(&Some((mut start, suffix))) = starts.get(&def) else {
             continue;
         };
         let mut overridden = false;
@@ -289,9 +390,9 @@ fn numbering(root: Node<'_, '_>, ns: &str) -> Result<BTreeMap<u32, u32>> {
             start = number(val(level, ns, "startOverride")?.ok_or(BROKEN)?)?;
             overridden = true;
         }
-        counters.insert(id, start);
+        lists.counters.insert(id, (start, suffix));
     }
-    Ok(counters)
+    Ok(lists)
 }
 
 pub fn read(input: Vec<u8>) -> Result<Value> {
@@ -316,10 +417,10 @@ pub fn read(input: Vec<u8>) -> Result<Value> {
         nodes: 0,
         bytes: 0,
         styles: Styles::default(),
-        counters: BTreeMap::new(),
+        lists: Lists::default(),
     };
     let rels = relationships::<Relationship>(&mut package, &office.main, true)?;
-    for kind in ["styles", "numbering"] {
+    for kind in ["numbering", "styles"] {
         let mut matching = rels.values().filter(|rel| rel.kind == kind);
         let Some(rel) = matching.next() else { continue };
         let target = rel.target.as_deref().ok_or(BROKEN)?;
@@ -336,9 +437,9 @@ pub fn read(input: Vec<u8>) -> Result<Value> {
         }
         check_alternatives(definition, ns)?;
         if kind == "styles" {
-            reader.styles.read(definition, ns)?
+            reader.styles.read(definition, ns, &reader.lists)?
         } else {
-            reader.counters = numbering(definition, ns)?
+            reader.lists = numbering(definition, ns)?
         }
     }
     let mut body = None;
@@ -352,25 +453,28 @@ pub fn read(input: Vec<u8>) -> Result<Value> {
         }
     }
     let mut blocks = Vec::new();
-    for node in body.ok_or(BROKEN)?.children().filter(Node::is_element) {
-        if node.has_tag_name((ns, "p")) {
-            reader.block = blocks.len() + 1;
-            blocks.push(reader.paragraph(node)?);
-        } else if node.has_tag_name((ns, "tbl")) {
-            reader.block = blocks.len() + 1;
-            blocks.push(reader.table(node)?);
-        } else if node.has_tag_name((ns, "sectPr")) {
-            reader.block = 0;
-            if node
-                .children()
-                .filter(Node::is_element)
-                .any(|n| !n.has_tag_name((ns, "pgSz")) && !n.has_tag_name((ns, "pgMar")))
-            {
-                reader.omit("format")?;
+    for item in body.ok_or(BROKEN)?.children().filter(Node::is_element) {
+        reader.block = 0;
+        for node in reader.contents(item)? {
+            if node.has_tag_name((ns, "p")) {
+                reader.block = blocks.len() + 1;
+                blocks.push(reader.paragraph(node)?);
+            } else if node.has_tag_name((ns, "tbl")) {
+                reader.block = blocks.len() + 1;
+                blocks.push(reader.table(node)?);
+            } else if node.has_tag_name((ns, "sectPr")) {
+                reader.block = 0;
+                if node
+                    .children()
+                    .filter(Node::is_element)
+                    .any(|n| !n.has_tag_name((ns, "pgSz")) && !n.has_tag_name((ns, "pgMar")))
+                {
+                    reader.omit("format")?;
+                }
+            } else {
+                reader.block = 0;
+                reader.omit_element(node)?;
             }
-        } else {
-            reader.block = 0;
-            reader.omit_element(node)?;
         }
     }
     let omissions: Vec<_> = reader
@@ -390,7 +494,7 @@ struct Reader<'a> {
     nodes: usize,
     bytes: usize,
     styles: Styles,
-    counters: BTreeMap<u32, u32>,
+    lists: Lists,
 }
 
 impl Reader<'_> {
@@ -400,6 +504,42 @@ impl Reader<'_> {
             return Err(LIMIT);
         }
         Ok(())
+    }
+
+    // Read the cached visible content, never placeholder definitions, bindings
+    // or other control metadata. Keep processing at the current structural level.
+    fn contents<'a, 'i>(
+        &mut self,
+        node: Node<'a, 'i>,
+    ) -> Result<impl Iterator<Item = Node<'a, 'i>>> {
+        let ns = self.ns;
+        let wrapped = node.has_tag_name((ns, "sdt"));
+        let mut content = None;
+        if wrapped {
+            self.omit("format")?;
+            content = Some(child(node, ns, "sdtContent")?.ok_or(BROKEN)?);
+            for meta in node
+                .children()
+                .filter(Node::is_element)
+                .filter(|n| Some(*n) != content)
+            {
+                if !(meta.has_tag_name((ns, "sdtPr")) || meta.has_tag_name((ns, "sdtEndPr")))
+                    || meta.descendants().any(|n| {
+                        n.has_tag_name((ns, "fldChar"))
+                            || n.has_tag_name((ns, "vanish"))
+                            || n.has_tag_name((ns, "rStyle"))
+                            || n.has_tag_name((ns, "dataBinding"))
+                    })
+                {
+                    return Err(UnsupportedDocument);
+                }
+            }
+        }
+        Ok((!wrapped).then_some(node).into_iter().chain(
+            content
+                .into_iter()
+                .flat_map(|n| n.children().filter(Node::is_element)),
+        ))
     }
 
     fn omit_element(&mut self, node: Node<'_, '_>) -> Result<()> {
@@ -450,16 +590,30 @@ impl Reader<'_> {
         let ns = self.ns;
         let props = child(p, ns, "pPr")?;
         let style = props.map(|pr| val(pr, ns, "pStyle")).transpose()?.flatten();
-        let hidden = self.styles.base ^ self.styles.toggle(style, true)?;
+        let (hidden, bullet) = self.styles.resolve(style, true)?;
+        if let Some(suffix) = bullet {
+            self.charge()?;
+            let mut text = String::new();
+            self.append(&mut text, "•")?;
+            self.append(&mut text, suffix)?;
+            runs.push(json!({"text":text,"bold":false,"italic":false}));
+        }
         if let Some(pr) = props {
             if let Some(num) = child(pr, ns, "numPr")? {
+                if bullet.is_some() {
+                    return Err(UnsupportedDocument);
+                }
                 let id = number(val(num, ns, "numId")?.ok_or(BROKEN)?)?;
                 if id != 0 {
                     if number(val(num, ns, "ilvl")?.unwrap_or("0"))? != 0 {
                         return Err(UnsupportedDocument);
                     }
-                    let counter = self.counters.get_mut(&id).ok_or(UnsupportedDocument)?;
-                    let prefix = format!("{counter}. ");
+                    let (counter, suffix) = self
+                        .lists
+                        .counters
+                        .get_mut(&id)
+                        .ok_or(UnsupportedDocument)?;
+                    let prefix = format!("{counter}.{suffix}");
                     *counter = counter.checked_add(1).ok_or(LIMIT)?;
                     self.charge()?;
                     let mut text = String::new();
@@ -503,6 +657,13 @@ impl Reader<'_> {
         let ns = self.ns;
         if n.has_tag_name((ns, "r")) {
             self.run(n, hidden, runs)?;
+        } else if n.has_tag_name((ns, "sdt")) {
+            if depth >= 16 {
+                return Err(LIMIT);
+            }
+            for item in self.contents(n)? {
+                self.inline(item, hidden, runs, depth + 1)?;
+            }
         } else if n.has_tag_name((ns, "ins"))
             || n.has_tag_name((ns, "hyperlink"))
             || n.has_tag_name((ns, "fldSimple"))
@@ -530,7 +691,8 @@ impl Reader<'_> {
         let style = props.map(|pr| val(pr, ns, "rStyle")).transpose()?.flatten();
         let direct = props.map(|pr| vanish(pr, ns)).transpose()?.flatten();
         // Decide visibility before touching any text, including out-of-order rPr.
-        let hidden = direct.unwrap_or(inherited ^ self.styles.toggle(style, false)?);
+        let character = self.styles.resolve(style, false)?.0;
+        let hidden = direct.unwrap_or(self.styles.base || (inherited ^ character));
         let (mut bold, mut italic) = (false, false);
         let mut text = String::new();
         for node in run.children().filter(Node::is_element) {
@@ -651,47 +813,49 @@ impl Reader<'_> {
             self.charge()?;
             let mut cells = Vec::new();
             let mut columns = 0;
-            for cell in row.children().filter(Node::is_element) {
-                if !cell.has_tag_name((ns, "tc")) {
-                    if !cell.has_tag_name((ns, "trPr")) {
-                        self.omit_element(cell)?;
+            for item in row.children().filter(Node::is_element) {
+                for cell in self.contents(item)? {
+                    if !cell.has_tag_name((ns, "tc")) {
+                        if !cell.has_tag_name((ns, "trPr")) {
+                            self.omit_element(cell)?;
+                        }
+                        continue;
                     }
-                    continue;
+                    let mut span = 1;
+                    if let Some(props) = child(cell, ns, "tcPr")? {
+                        if child(props, ns, "cellDel")?.is_some()
+                            || child(props, ns, "cellMerge")?.is_some()
+                            || child(props, ns, "vMerge")?.is_some()
+                            || child(props, ns, "hMerge")?.is_some()
+                        {
+                            return Err(UnsupportedDocument);
+                        }
+                        span = number(val(props, ns, "gridSpan")?.unwrap_or("1"))?;
+                        if span == 0 {
+                            return Err(BROKEN);
+                        }
+                        if props
+                            .children()
+                            .any(|n| n.is_element() && !n.has_tag_name((ns, "gridSpan")))
+                        {
+                            self.omit("format")?;
+                        }
+                    }
+                    if span > 64 - columns {
+                        return Err(LIMIT);
+                    }
+                    self.charge()?;
+                    columns += span;
+                    let mut paragraphs = Vec::new();
+                    for p in cell.children().filter(Node::is_element) {
+                        if p.has_tag_name((ns, "p")) {
+                            paragraphs.push(self.paragraph(p)?);
+                        } else if !p.has_tag_name((ns, "tcPr")) {
+                            self.omit_element(p)?;
+                        }
+                    }
+                    cells.push(json!({"span":span,"paragraphs":paragraphs}));
                 }
-                let mut span = 1;
-                if let Some(props) = child(cell, ns, "tcPr")? {
-                    if child(props, ns, "cellDel")?.is_some()
-                        || child(props, ns, "cellMerge")?.is_some()
-                        || child(props, ns, "vMerge")?.is_some()
-                        || child(props, ns, "hMerge")?.is_some()
-                    {
-                        return Err(UnsupportedDocument);
-                    }
-                    span = number(val(props, ns, "gridSpan")?.unwrap_or("1"))?;
-                    if span == 0 {
-                        return Err(BROKEN);
-                    }
-                    if props
-                        .children()
-                        .any(|n| n.is_element() && !n.has_tag_name((ns, "gridSpan")))
-                    {
-                        self.omit("format")?;
-                    }
-                }
-                if span > 64 - columns {
-                    return Err(LIMIT);
-                }
-                self.charge()?;
-                columns += span;
-                let mut paragraphs = Vec::new();
-                for p in cell.children().filter(Node::is_element) {
-                    if p.has_tag_name((ns, "p")) {
-                        paragraphs.push(self.paragraph(p)?);
-                    } else if !p.has_tag_name((ns, "tcPr")) {
-                        self.omit_element(p)?;
-                    }
-                }
-                cells.push(json!({"span":span,"paragraphs":paragraphs}));
             }
             if grid != 0 && columns as usize != grid {
                 return Err(BROKEN);

@@ -3,9 +3,76 @@ import json
 from pathlib import Path
 import tempfile
 import unittest
+from types import SimpleNamespace
 from unittest.mock import patch
 
+from harness import output
 from work import ROOT, advance, assign, cancel, catalog, handoff, inputs, locked
+
+
+class OutputTest(unittest.TestCase):
+    def test_roundtrip(self):
+        payload = dict(task="作業", history=[], proofs=[None, False, {"note": "a b"}])
+        self.assertEqual(output.dumps(payload), '{"task":"作業","history":[],"proofs":[null,false,{"note":"a b"}]}')
+        self.assertEqual(output.dumps(payload, True), json.dumps(payload, ensure_ascii=False, indent=2))
+        for pretty in (False, True):
+            self.assertEqual(json.loads(output.dumps(payload, pretty)), payload)
+        empty = dict(active_and_done={}, pending=[], proposals=[])
+        self.assertEqual(output.status(empty, brief=True), empty)
+
+    def test_active(self):
+        for stage, agent in (("develop", "d"), ("review", "r"), ("revise", "d")):
+            job = dict(task=dict(id="task"), dev="d", reviewer="r", stage=stage,
+                       history=[], baseline={"x": "digest", "y": "hash"})
+            full = dict(active_and_done={"task": job}, pending=[], proposals=[])
+            brief = output.status(full, brief=True)["active_and_done"]["task"]
+            self.assertEqual((brief["next"], brief["agent"]), (stage, agent))
+            detail = output.status(full, task="task")["active_and_done"]["task"]
+            self.assertNotIn("baseline", detail)
+            self.assertEqual(detail["baseline_files_omitted"], 2)
+            self.assertIn("baseline", output.status(full)["active_and_done"]["task"])
+
+    def test_views(self):
+        team = [dict(id="unit", dev="a", reviewer="b", files=["x"])]
+        row = dict(task=dict(id="one", subtasks=team, cases=["A"]), dev="d", reviewer="r",
+                   stage="review", checks="PASS | checks.log", history=[dict(action="check_failed", reason="failed")])
+        archive = dict(row, stage="cancelled", history=[dict(action="cancel", note="理由")])
+        jobs = {"one": row, "archive/old": archive, "blocked": dict(row, history=row["history"]*3)}
+        for i in range(25):
+            jobs[str(i)] = dict(row, stage="done", task=dict(id=str(i)), history=[], initial="x"*500)
+        held = dict(id="p", task="one", status="deferred", history=[dict(reason="保留")],
+                    scores=dict(expected=dict(total=75, source="proof", critical="安全性")))
+        other = dict(id="q", task="two", status="open", cases=["A"])
+        due = dict(expected=["q"], actual=["closed"])
+        full = dict(active_and_done=jobs, pending=["two"], proposals=[held, other, dict(other, id="z", cases=[])],
+                    scores_due=due, open_by_category={"機能": 3})
+        before = output.dumps(full)
+        brief = output.status(full, brief=True)
+        self.assertLess(len(output.dumps(brief)), len(before))
+        rows = brief["active_and_done"]
+        self.assertEqual(rows.keys(), jobs.keys())
+        self.assertEqual(rows["one"]["next"], "recheck")
+        self.assertEqual(rows["one"]["agent"], "d")
+        self.assertNotIn("checks", rows["one"])
+        self.assertEqual(rows["one"]["last_successful_checks"], row["checks"])
+        self.assertEqual(rows["one"]["subtasks"], team)
+        self.assertEqual(rows["blocked"]["next"], "escalate")
+        self.assertEqual(rows["blocked"]["failed_checks"], 3)
+        self.assertEqual(rows["archive/old"]["last"]["note"], "理由")
+        self.assertEqual(rows["0"]["checks"], row["checks"])
+        self.assertEqual(brief["scores_due"], due)
+        self.assertEqual(brief["pending"], ["two"])
+        proposal = brief["proposals"][0]
+        self.assertEqual(proposal["last"]["reason"], "保留")
+        self.assertEqual(proposal["assessment"]["critical"], "安全性")
+        self.assertEqual(proposal["sources"]["expected"], "proof")
+        detail = output.status(full, task="archive/old")
+        self.assertEqual(detail["active_and_done"], {"archive/old": archive})
+        self.assertEqual(detail["proposals"], [held, other])
+        self.assertEqual(output.status(full, task="two")["pending"], ["two"])
+        with self.assertRaises(ValueError):
+            output.status(full, task="archive/missing")
+        self.assertEqual(output.dumps(output.status(full)), before)
 
 
 class WorkTest(unittest.TestCase):
@@ -24,6 +91,47 @@ class WorkTest(unittest.TestCase):
 
     def step(self, action, actor, note="a finding"):
         return advance(self.root, self.job, action, actor, note)
+
+    @patch("work.subprocess.run")
+    def test_h01_unlisted_shared_change(self, run):
+        # A task declared only for Excel acquires a new shared file before submit.
+        run.return_value.returncode = 0
+        run.return_value.stdout = "PASS"
+        (self.root / "tracking").mkdir()
+        (self.root / "tracking/work.yaml").write_text(
+            "- {id: excel, priority: 1, goal: test, acceptance: checked, files: [tests/excel/contract.py]}")
+        job = assign(self.root, catalog(self.root), {}, ["dev", "review"])
+        self.assertEqual(job["task"]["checks"], ["excel"])
+        for name in ("tests/excel/contract.py", "src/ooxml/xml.rs"):
+            file = self.root / name
+            file.parent.mkdir(parents=True, exist_ok=True)
+            file.write_text("new")
+        advance(self.root, job, "submit", "dev", "check actual diff")
+        self.assertIn("src/ooxml/xml.rs", job["changed"])
+        self.assertLessEqual({"excel", "word", "build", "pptx_browser", "rust"},
+                             set(run.call_args.args[0]))
+
+    def test_h01_catalog_paths(self):
+        (self.root / "tracking").mkdir()
+        board = self.root / "tracking/work.yaml"
+
+        def checks(name):
+            board.write_text(json.dumps([dict(self.jobs["later"], files=[name])]))
+            return set(catalog(self.root)["later"]["checks"])
+
+        for name in ("Cargo.toml", "Cargo.lock", "build.rs", "rust-toolchain.toml",
+                     "package.json", "package-lock.json", "tsconfig.json",
+                     "spec/ooxml/nested/types.yaml", "src/ooxml/mod.rs"):
+            with self.subTest(name=name):
+                self.assertLessEqual({"word", "excel", "build", "pptx_browser"}, checks(name))
+                before = inputs(self.root)
+                (self.root / name).parent.mkdir(parents=True, exist_ok=True)
+                (self.root / name).write_text("changed")
+                self.assertNotEqual(inputs(self.root), before)
+        for name in ("unknown.json", "spec/unknown.yaml", "spec/ooxml-other/n.yaml",
+                     "spec/ooxml/../unknown.yaml", "Cargo.toml/x"):
+            with self.subTest(name=name), self.assertRaisesRegex(ValueError, "invalid file path"):
+                checks(name)
 
     def test_catalog(self):
         # A completed queue is an empty YAML list, not a broken catalog.
@@ -215,6 +323,269 @@ class WorkTest(unittest.TestCase):
             data.clear()
             raise ValueError()
         self.assertEqual(json.loads((self.root/"state.json").read_text()), self.state)
+
+
+
+class ProposalTest(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name)
+        (self.root/"tracking").mkdir()
+        self.source = self.root/"tools/demo.py"
+        self.source.parent.mkdir()
+        self.source.write_text("old")
+        (self.root/"tracking/work.yaml").write_text(json.dumps([
+            dict(id=key, priority=i, goal="test", acceptance="check",
+                 files=[file], checks=["work"])
+            for i, (key, file) in enumerate([
+                ("one", "tools/demo.py"), ("two", "tools/demo.py"), ("three", "tools/other.py")])
+        ]))
+        self.assertIn("改善提案｜", self.cli("assign", "dev", "peer")["proposal_prompt"])
+
+    def cli(self, *args):
+        from io import StringIO
+        from work import main
+        with patch("work.ROOT", self.root), patch("sys.argv", ["work", *args]), \
+                patch("sys.stdout", new_callable=StringIO) as output:
+            main()
+            return json.loads(output.getvalue())
+
+    def scoped_task(self):
+        self.cli("cancel", "one", "set up joint assignment")
+        entries = json.loads((self.root/"tracking/work.yaml").read_text())
+        files = ["tools/demo.py", "tools/common.py", "tools/other.py"]
+        team = [dict(id=k, dev=k, reviewer=k+"-peer", files=v)
+                for k, v in (("excel", files[:2]), ("word", files[1:]))]
+        entries[0].update(files=files, subtasks=team)
+        (self.root/"tracking/work.yaml").write_text(json.dumps(entries))
+        return self.cli("assign", "dev", "peer")["task"]
+
+    def test_proposal_scope_and_routing(self):
+        from harness.proposals import Board
+        task = self.scoped_task()
+        a, common, b = task["files"]
+        fields = ["propose", "one", "dev", "idea", "basis", "verify"]
+        first = self.cli(*fields, "--subtask", "excel")
+        self.assertEqual(first["files"], [a, common])
+        self.assertEqual(self.cli(*fields, "--subtask", "excel", "--file", common, "--file", a), first)
+        sibling = self.cli(*fields, "--subtask", "word")
+        narrow = self.cli(*fields, "--subtask", "excel", "--file", a)
+        only = self.cli(*fields, "--file", b)
+        self.assertEqual(len({p["id"] for p in (first, sibling, narrow, only)}), 4)
+        self.assertEqual(narrow["files"], [a])
+        self.assertTrue(only["file_scoped"])
+        self.assertEqual(self.cli("status", "--brief")["proposals"][0]["subtask"], "excel")
+        board = Board(self.root/"tracking/proposals.json")
+        read = dict(id="one", subtask="word", files=[common, b])
+        view = board.present(SimpleNamespace(action="assign"), dict(task=read, agent="word"))
+        self.assertEqual([v["id"] for v in view["untrusted_proposals"]], [only["id"], sibling["id"]])
+        self.assertEqual(view["untrusted_proposals"][1]["subtask"], "word")
+        self.source.write_text("new")
+        with patch("work.run_checks", return_value=SimpleNamespace(returncode=0, stdout="PASS")):
+            result = self.cli("submit", "one", "dev", "ok\n改善提案｜idea｜basis｜verify",
+                              "--subtask", "excel", "--file", a)
+        self.assertEqual(result["proposal_ids"], [narrow["id"]])
+        self.assertEqual(result["task"], task)
+        self.assertEqual(result["agent"], "peer")
+        key = narrow["id"]
+        score = ["4"]*6 + ["--reason", "review", "--source", "unit"]
+        self.cli("score", key, "peer", "expected", *score)
+        for decision in ("candidate", "implemented"):
+            self.cli("triage", key, "peer", decision, "tested")
+        self.cli("score", key, "peer", "actual", *score)
+        board = Board(self.root/"tracking/proposals.json")
+        self.assertIsNone(board.feedback(read))
+        self.assertIsNone(board.feedback(dict(read, id="future")))
+        feedback = board.feedback(dict(id="future", files=[a]))
+        self.assertEqual((feedback["task"], feedback["subtask"], feedback["files"]), ("one", "excel", [a]))
+        # A parent-wide case must not override the explicit file restriction.
+        for p in board.items:
+            p["cases"] = ["shared"]
+        unrelated = dict(id="future", files=["tools/else.py"], cases=["shared"])
+        self.assertIsNone(board.feedback(unrelated))
+        self.assertFalse(board.present(SimpleNamespace(action="assign"), dict(task=unrelated))["untrusted_proposals"])
+
+    def test_invalid_proposal_scope(self):
+        from harness.proposals import scope_files
+        task = self.scoped_task()
+        a, common, b = task["files"]
+        for opts in [["--subtask", ""], ["--subtask", "unknown"],
+                     ["--subtask", "excel", "--subtask", "word"],
+                     ["--file", ""], ["--file", "tools/else.py"], ["--file", a, "--file", a],
+                     ["--subtask", "excel", "--file", common, "--file", b]]:
+            with self.subTest(opts=opts), self.assertRaises(ValueError):
+                self.cli("propose", "one", "dev", "A", "B", "C", *opts)
+        with self.assertRaises(ValueError):
+            self.cli("propose", "one", "excel", "A", "B", "C", "--subtask", "excel")
+        with self.assertRaises(ValueError):
+            self.cli("submit", "one", "dev", "no proposal", "--file", a)
+        for parts in [[], None, ["excel"], task["subtasks"]*2,
+                      [dict(id="excel")], [dict(id="excel", files=[])],
+                      [dict(id="excel", files=[a, "tools/else.py"])]]:
+            with self.subTest(parts=parts), self.assertRaises(ValueError):
+                scope_files(dict(task, subtasks=parts), "excel", [a])
+        self.assertFalse(self.cli("proposals"))
+
+    def test_status_cli(self):
+        original = self.cli("--pretty", "status")
+        brief = self.cli("status", "--brief")
+        self.assertEqual(brief["active_and_done"]["one"]["agent"], "dev")
+        detail = self.cli("status", "--task", "one")["active_and_done"]["one"]
+        self.assertEqual(detail["baseline_files_omitted"], len(original["active_and_done"]["one"]["baseline"]))
+        self.assertEqual(self.cli("status"), original)
+
+    def test_lifecycle_and_isolation(self):
+        before = inputs(self.root)
+        fields = ["one", "dev", "境界試験", "欠落あり", "比較する"]
+        one = self.cli("propose", *fields)
+        self.assertEqual(one, self.cli("propose", *fields))
+        for actor in ("dev", "stranger"):
+            with self.assertRaises(ValueError):
+                self.cli("triage", one["id"], actor, "candidate", "self")
+        self.assertEqual(inputs(self.root), before)
+        self.source.write_text("new")
+        with patch("work.run_checks", return_value=SimpleNamespace(returncode=0, stdout="PASS")):
+            job = self.cli("submit", "one", "dev", "ok\n改善提案｜境界試験｜欠落あり｜比較する")
+        self.assertEqual(job["last"]["note"], "ok")
+        self.assertEqual(job["proposal_ids"], [one["id"]])
+        self.assertEqual(job["untrusted_proposals"][0]["idea"], fields[2])
+        self.cli("triage", one["id"], "peer", "deferred", "needs data")
+        self.cli("propose", "one", "peer", "idea", "basis", "check")
+        done = self.cli("approve", "one", "peer", "passed", "--proposal", "more", "effect", "compare")
+        self.assertEqual((done["stage"], done["open_proposals"]), ("done", 3))
+        with self.assertRaises(ValueError):
+            self.cli("propose", *fields)
+        self.assertEqual(len(self.cli("status")["proposals"]), 3)
+        self.assertEqual(len(self.cli("assign", "a", "b")["untrusted_proposals"]), 3)
+        self.assertFalse(self.cli("assign", "c", "d")["untrusted_proposals"])
+        self.cli("triage", one["id"], "coordinator", "candidate", "in scope later")
+        closed = self.cli("triage", one["id"], "peer", "implemented", "verified by test")
+        self.assertEqual(len(closed["history"]), 3)
+        self.assertEqual(len(self.cli("proposals")), 2)
+        self.assertEqual(len(self.cli("proposals", "--all", "--task", "one")), 3)
+
+    def test_scores_are_independent_and_frozen(self):
+        item = self.cli("propose", "one", "dev", "A", "B", "C")
+        key = item["id"]
+        inputs_before = inputs(self.root)
+        fields = ["4", "3", "2", "1", "0", "5", "--reason", "impact", "--source", "fixture"]
+        for actor in ("dev", "unknown"):
+            with self.assertRaises(ValueError):
+                self.cli("score", key, actor, "expected", *fields)
+        before = self.cli("score", key, "peer", "expected", *fields)
+        self.assertEqual(before["expected"], 55)
+        self.assertEqual(before["recommendation"], "追加調査")
+        self.assertIsNone(before["actual"])
+        self.assertFalse(before["retrospective"])
+        with self.assertRaises(ValueError):
+            self.cli("score", key, "peer", "expected", *fields)
+        with self.assertRaises(ValueError):
+            self.cli("score", key, "peer", "actual", *fields)
+        self.assertEqual(self.cli("proposals")[0]["status"], "pending")
+        self.cli("triage", key, "coordinator", "candidate", "test")
+        self.cli("triage", key, "peer", "implemented", "done")
+        self.assertEqual(self.cli("status")["scores_due"]["actual"], [key])
+        rated = self.cli("score", key, "coordinator", "actual", "3", *fields[1:])
+        self.assertEqual((rated["expected"], rated["actual"], rated["delta"]), (55, 49, -6))
+        self.assertEqual(self.cli("scores")[0]["delta"], -6)
+        self.assertEqual(self.cli("status")["scores_due"]["actual"], [])
+        with self.assertRaises(ValueError):
+            self.cli("score", key, "peer", "actual", *fields)
+        self.assertEqual(inputs(self.root), inputs_before)
+
+    def test_retrospective_exception_and_invalid_ratings(self):
+        key = self.cli("propose", "one", "dev", "A", "B", "C")["id"]
+        self.cli("triage", key, "peer", "deferred", "later")
+        args = ["score", key, "peer", "expected"]
+        fields = ["0"] * 6 + ["--reason", "sensitive", "--source", "test"]
+        with self.assertRaises(ValueError):
+            self.cli(*args, *fields)
+        for rating in ("-1", "6"):
+            with self.assertRaises(ValueError):
+                self.cli(*args, rating, *fields[1:], "--retrospective")
+        result = self.cli(*args, *fields, "--retrospective", "--critical", "security")
+        self.assertEqual(result["recommendation"], "点数にかかわらず優先対応")
+        self.assertTrue(result["retrospective"])
+        self.assertIsNone(result["delta"])
+        self.assertEqual(self.cli("scores")[0]["status"], "deferred")
+        path = self.root/"tracking/proposals.json"
+        data = json.loads(path.read_text())
+        data[0]["scores"]["expected"]["total"] = 100
+        path.write_text(json.dumps(data))
+        with self.assertRaises(ValueError):
+            self.cli("scores")
+
+    def test_score_boundaries(self):
+        from harness.scoring import WEIGHTS, recommendation, total
+        self.assertEqual(total(dict.fromkeys(WEIGHTS, 5)), 100)
+        self.assertEqual(total(dict.fromkeys(WEIGHTS, 0)), 0)
+        for low, high, label in [(0,29,"見送り候補"), (30,49,"保留"), (50,69,"追加調査"),
+                                 (70,84,"採用候補"), (85,100,"優先採用候補")]:
+            for points in (low, high):
+                self.assertEqual(recommendation(points), label)
+
+    def test_category_capture_filter_and_handoff(self):
+        fields = ("one", "dev", "走査削減", "二重処理", "時間比較")
+        first = self.cli("propose", *fields, "--category", "性能")
+        self.assertEqual(first["category"], "性能")
+        self.source.write_text("new")
+        with patch("work.run_checks", return_value=SimpleNamespace(returncode=0, stdout="PASS")):
+            job = self.cli("submit", "one", "dev", "ok\n改善提案｜テスト｜境界値｜未検査｜再現",
+                           "--categorized-proposal", "安全性", "上限", "過大", "負荷検査")
+        self.assertEqual(job["last"]["note"], "ok")
+        self.assertEqual({p["category"] for p in job["untrusted_proposals"]}, {"性能", "テスト", "安全性"})
+        self.assertIn("改善提案｜カテゴリ｜", job["proposal_prompt"])
+        self.assertEqual(self.cli("proposals", "--category", "性能", "--task", "one"), [first])
+        self.assertFalse(self.cli("proposals", "--category", "性能", "--task", "two"))
+        self.cli("triage", first["id"], "peer", "declined", "不要")
+        self.assertEqual(self.cli("status")["open_by_category"], {"テスト": 1, "安全性": 1})
+        self.assertFalse(self.cli("proposals", "--category", "性能"))
+        self.assertEqual(self.cli("proposals", "--all", "--category", "性能")[0]["id"], first["id"])
+
+    def test_category_legacy_and_duplicate(self):
+        fields = ("one", "dev", "A", "B", "C")
+        old = self.cli("propose", *fields)
+        self.assertEqual(old.pop("category"), "未分類")
+        (self.root/"tracking/proposals.json").write_text(json.dumps([old]))
+        self.assertEqual(self.cli("proposals", "--category", "未分類")[0]["id"], old["id"])
+        updated = self.cli("propose", *fields, "--category", "ハーネス")
+        self.assertEqual(updated["id"], old["id"])
+        self.assertEqual(self.cli("propose", *fields), updated)
+        with self.assertRaisesRegex(ValueError, "already classified"):
+            self.cli("propose", *fields, "--category", "性能")
+        with self.assertRaisesRegex(ValueError, "改善カテゴリ"):
+            self.cli("submit", "one", "dev", "ok\n改善提案｜不明｜A｜B｜C")
+        self.assertEqual(self.cli("proposals"), [updated])
+
+    def test_failure_cancellation_and_plan(self):
+        from harness.core import CheckFailed
+        self.source.write_text("changed")
+        with patch("work.run_checks", return_value=SimpleNamespace(returncode=1, stdout="FAIL")):
+            with self.assertRaises(CheckFailed):
+                self.cli("submit", "one", "dev", "test\n改善提案｜案｜根拠｜確認")
+        idea, = self.cli("proposals")
+        self.assertEqual(self.cli("status")["active_and_done"]["one"]["history"][-1]["action"], "check_failed")
+        self.assertEqual(self.cli("cancel", "one", "stop")["open_proposals"], 1)
+        with patch("work.load_cases", return_value=[]):
+            self.assertEqual(self.cli("plan", "--with-proposals"), dict(tasks=[], proposals=[idea]))
+        self.cli("triage", idea["id"], "coordinator", "declined", "out of scope")
+        self.assertFalse(self.cli("proposals"))
+
+    def test_invalid_or_unauthorized_never_saved(self):
+        for args in [("propose", "one", "other", "a", "b", "c"),
+                     ("propose", "one", "dev", "a", " ", "c"),
+                     ("propose", "one", "dev", "a"*501, "b", "c"),
+                     ("submit", "one", "dev", "ok\n改善提案｜案｜根拠"),
+                     ("approve", "one", "peer", "premature", "--proposal", "a", "b", "c")]:
+            with self.subTest(args=args), self.assertRaises(ValueError):
+                self.cli(*args)
+        self.assertEqual(self.cli("proposals"), [])
+        path = self.root/"tracking/proposals.json"
+        path.symlink_to(self.source)
+        with self.assertRaises(ValueError):
+            self.cli("propose", "one", "dev", "a", "b", "c")
+        self.assertEqual(self.source.read_text(), "old")
 
 
 if __name__ == "__main__":

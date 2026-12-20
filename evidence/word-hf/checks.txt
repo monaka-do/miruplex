@@ -1,0 +1,53 @@
++ /workspace/.miruplex-tools/venv/bin/python3 tests/excel/contract.py
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 210 filtered out; finished in 0.00s
++ /workspace/.miruplex-tools/venv/bin/python3 tests/word/build.py
++ cargo test --manifest-path target/word/Cargo.toml --locked --offline --target-dir target/word/build --lib
+test result: ok. 23 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
++ cargo clippy --manifest-path target/word/Cargo.toml --locked --offline --target-dir target/word/build --lib --tests -- -D warnings
++ cargo clippy --manifest-path target/word/Cargo.toml --locked --offline --target-dir target/word/build --lib --target wasm32-unknown-unknown --release -- -D warnings
++ /workspace/.miruplex-tools/venv/bin/python3 tests/word/boundaries.py
+PASS Word WASM boundaries
++ /workspace/.miruplex-tools/venv/bin/python3 tests/word/limits.py
+PASS Word input / XML / extracted text / nodes / rows / columns
++ /workspace/.miruplex-tools/venv/bin/python3 tests/word/check.py
+PASS 156.0.8078.79 DOCX / HTML / limits / external resources / replacement
++ /workspace/.miruplex-tools/venv/bin/python3 tests/word/acceptance.py
+PASS W1–W3 156.0.8078.79 semantics / isolation / replies / cancellation
++ /workspace/.miruplex-tools/venv/bin/python3 tests/word/access.py
++ /workspace/.miruplex-tools/venv/bin/python3 tests/word/delivery.py
+PASS W7 loopback / headers / denied / mixed generation / stop / restore f95d33d2141b5c97a8fd8319a04266658d354b94eaab1da84d89ebec705ccc1d
++ /workspace/.miruplex-tools/venv/bin/python3 tests/word/corpus.py --self-test
++ /workspace/.miruplex-tools/venv/bin/python3 tools/word_contract.py
++ cargo fmt --check
++ cargo test --locked
+test result: ok. 211 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.77s
++ /workspace/.miruplex-tools/venv/bin/python3 tools/prototype_checks.py
+test result: ok. 103 passed; 0 failed; 0 ignored; 0 measured; 115 filtered out; finished in 2.16s
+OOXML executed {'x01': 3, 'ct': 2, 'c04': 6, 'c02': 4, 'lists': 2, 'interop': 7, 'numbering': 1, 'c01': 4, 'implicit': 2, 'nextpart': 2, 'preview': 9, 'jointslides': 3, 'nextpptx': 2, 'p02': 4, 'c03': 4, 'p01': 3, 'integration': 2, 'jointexcel': 2, 'nextexcel': 4, 'x02': 3, 'jointword': 3, 'nextword': 5, 'ready': 7, 'w02': 3, 'wordflow': 3, 'hf': 7, 'story': 4, 'w01': 2}
++ cargo check --locked --target wasm32-unknown-unknown --features ooxml-prototype
++ npm run build
++ /workspace/.miruplex-tools/venv/bin/python3 tools/ooxml/release.py
++ /workspace/.miruplex-tools/venv/bin/python3 tests/ooxml/preview.py
+PASS widths=2 cases=74 png=8 headers=76 header_png=12
++ /workspace/.miruplex-tools/venv/bin/python3 tests/ooxml/word_gate.py
+PASS Word 22 baseline / 57 extended / 486 visibility / 2 limits / 240 measurements (W5 fixtures)
++ /workspace/.miruplex-tools/venv/bin/python3 tools/regressions.py
++ npm test
+# pass 16
+# fail 0
++ node tests/phase52-cancel.mjs dist
++ /workspace/.miruplex-tools/venv/bin/python3 tests/ooxml/candidate.py
+PASS meaning 24 meaning.json
+isolation passed 27
+PASS W4 synthetic interaction: 390, 1100, 1100 at 200% browser zoom
+PASS local delivery c3c6aaa324dd1ff7bcac6338cd9694075f9e39746514dc317854d8e0a57e4053
+PASS candidate ten-cdfc505c5fa8e1f25d2b including pause and restore
++ /workspace/.miruplex-tools/venv/bin/python3 tools/second_browser.py /workspace/ooxml-docs/target/verify/tmpjckd0wda/projection
++ /workspace/.miruplex-tools/venv/bin/python3 -u /workspace/ooxml-docs/target/verify/tmpjckd0wda/tests/pptx_browser.py
+OK text + picture + table + chart 38077 bytes expanded, image 1441130
+OK Chromium 156.0.8078.79 python-pptx, EMU, layout, circular navigation
+OK CT-06: latest request only
+OK stored ZIP and reversed slide order
+OK lazy slide error and recovery
+OK missing image/chart: slide failure isolated
+OK invalid packages, no external request, file replacement

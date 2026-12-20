@@ -16,8 +16,12 @@ from check import NS, REL, SITE, Quiet, docx, sample
 
 def with_part(body, part, xml):
     """Add a referenced numbering or styles part to the small DOCX fixture."""
+    return add_part(docx(body), part, xml)
+
+
+def add_part(blob, part, xml):
     stream = BytesIO()
-    with ZipFile(BytesIO(docx(body))) as src, ZipFile(stream, "w", ZIP_DEFLATED) as dst:
+    with ZipFile(BytesIO(blob)) as src, ZipFile(stream, "w", ZIP_DEFLATED) as dst:
         for name in src.namelist():
             data = src.read(name).decode()
             if name == "[Content_Types].xml":
@@ -25,7 +29,7 @@ def with_part(body, part, xml):
                                     f'ContentType="application/vnd.openxmlformats-officedocument.'
                                     f'wordprocessingml.{part}+xml"/></Types>')
             elif name == "word/_rels/document.xml.rels":
-                data = data.replace("</Relationships>", f'<Relationship Id="r3" Type="{REL}/{part}" '
+                data = data.replace("</Relationships>", f'<Relationship Id="r-{part}" Type="{REL}/{part}" '
                                     f'Target="{part}.xml"/></Relationships>')
             dst.writestr(name, data)
         dst.writestr(f"word/{part}.xml", xml)
@@ -40,7 +44,40 @@ def alternate_docx():
     return docx(f'<w:p><w:r><w:rPr>{alternate}</w:rPr><w:t>SECRET</w:t></w:r></w:p>')
 
 
+def controls():
+    def wrap(content):
+        return ('<w:sdt><w:sdtPr><w:alias w:val="SECRET"/><w:showingPlcHdr/></w:sdtPr>'
+                f'<w:sdtContent>{content}</w:sdtContent></w:sdt>')
+
+    title = wrap('<w:p><w:r><w:t>企画</w:t></w:r></w:p>')
+    line = wrap('<w:r><w:t>読書会</w:t></w:r>'
+                '<w:r><w:rPr><w:vanish/></w:rPr><w:t>SECRET</w:t></w:r>')
+    first = wrap('<w:tc><w:p><w:r><w:t>会場</w:t></w:r></w:p></w:tc>')
+    return docx(f'{title}<w:p>{line}</w:p><w:tbl><w:tblGrid><w:gridCol/><w:gridCol/></w:tblGrid>'
+                f'<w:tr>{first}<w:tc><w:p><w:r><w:t>図書室</w:t></w:r></w:p></w:tc></w:tr>'
+                '</w:tbl>')
+
+
+def style_bullet():
+    body = "".join(f'<w:p><w:pPr><w:pStyle w:val="{style}"/></w:pPr>'
+                   f'<w:r><w:t>{text}</w:t></w:r></w:p>'
+                   for style, text in [('Subtitle', '持ち物'), ('List', '筆記用具')])
+    styles = f"""<w:styles xmlns:w="{NS}">
+      <w:style w:type="paragraph" w:styleId="Subtitle"><w:pPr><w:numPr>
+        <w:ilvl w:val="1"/></w:numPr></w:pPr></w:style>
+      <w:style w:type="paragraph" w:styleId="List"><w:pPr><w:numPr>
+        <w:numId w:val="1"/></w:numPr></w:pPr></w:style></w:styles>"""
+    numbering = f"""<w:numbering xmlns:w="{NS}">
+      <w:abstractNum w:abstractNumId="0"><w:lvl w:ilvl="0"><w:start w:val="1"/>
+      <w:numFmt w:val="bullet"/><w:pStyle w:val="List"/><w:lvlText w:val="&#xF0B7;"/>
+      <w:rPr><w:rFonts w:ascii="Symbol"/></w:rPr></w:lvl></w:abstractNum>
+      <w:num w:numId="1"><w:abstractNumId w:val="0"/></w:num></w:numbering>"""
+    return add_part(with_part(body, "styles", styles), "numbering", numbering)
+
+
 def fixtures():
+    yield "controls", controls()
+    yield "styleBullet", style_bullet()
     yield "basic", sample()
     yield "deletedRow", docx("""<w:tbl><w:tr><w:trPr><w:del w:id="1" w:author="A"/></w:trPr>
       <w:tc><w:p><w:r><w:t>DELETED</w:t></w:r></w:p></w:tc></w:tr>
@@ -100,6 +137,9 @@ def evaluate(page, key, blob, observations):
     spans = article.locator("tr:first-child td").evaluate_all("cells=>cells.map(c=>c.colSpan)")
     cells = measured["cells"]
     checks = {
+        "controls": text == "企画読書会会場図書室" and cells == [[["会場", 1], ["図書室", 1]]]
+                    and "SECRET" not in str(measured),
+        "styleBullet": "".join(text.split()) == "持ち物•筆記用具",
         "basic": article.locator("h1").count() == 1 and article.locator("td").count() == 9 and "24人" in text,
         "deletedRow": cells == [[["公開", 1]]],
         "fieldCode": text == "公開" and "フィールド" in measured["notice"],

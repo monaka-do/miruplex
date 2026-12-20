@@ -1,0 +1,53 @@
+{
+  "task": {
+    "id": "reset-5",
+    "priority": 5,
+    "goal": "性能・保守性・仕様準拠性・開発コストの評価と試作条件を固定",
+    "files": [
+      "docs/architecture-review/05-evaluation.md"
+    ],
+    "acceptance": "実測・見積り・未知を区別、同条件の比較、交絡と棄却条件",
+    "checks": [
+      "design",
+      "work"
+    ]
+  },
+  "dev": "root",
+  "reviewer": "revword",
+  "history": [
+    {
+      "action": "submit",
+      "actor": "root",
+      "note": "3案と4軸を同条件で評価。移行費の感度、非加点条件、3形式WASM試作の測定指標・棄却条件を実験前に登録。"
+    },
+    {
+      "action": "changes",
+      "actor": "revword",
+      "note": "p95の比較対象を固定。位置依存の有無を区分し直接読めるときの無用な再走査を候補選択の根拠から外す。"
+    },
+    {
+      "action": "submit",
+      "actor": "root",
+      "note": "審査前の曖昧さを解消。Word・Excelは論理位置依存、PPTXは直接対照④を優先。比較相手と上限・要求列・処理件数を明記。"
+    },
+    {
+      "action": "approve",
+      "actor": "revword",
+      "note": "revword 承認。処理順、p95の比較相手、上限、位置依存性を固定。直近の明示番地へ遡る別方式との優劣は含まない。"
+    }
+  ],
+  "executed": [
+    "design",
+    "work"
+  ],
+  "checks": "PASS checks=13 browser=0 png=0 | target/verify/tmpjnmbgryl/checks.log",
+  "changed": [
+    "docs/architecture-review/05-evaluation.md"
+  ],
+  "submitted": {
+    "docs/architecture-review/05-evaluation.md": "df427c02d6eb74c05e5bae50bd9ee045600173c84c914d3eaddd22a73b403c75"
+  },
+  "files": {
+    "docs/architecture-review/05-evaluation.md": "df427c02d6eb74c05e5bae50bd9ee045600173c84c914d3eaddd22a73b403c75"
+  }
+}

@@ -1,0 +1,1692 @@
+{
+  "environment": "R0",
+  "playwright": "1.53.0",
+  "wasm": "a896090a9070f4610cbf55cd6c9ff4e4bb8a79b420e90d983c70cd69e28bd705",
+  "font": {
+    "family": "Liberation Sans",
+    "style": "Regular",
+    "file": "LiberationSans-Regular.ttf",
+    "sha256": "bade59d822652f76e6941aa87b40a87c13d1cc70db98ededb5011127efafd1d3"
+  },
+  "documents": {
+    "early/plan.docx": {
+      "sha256": "b712a30048ea1b7e5cf81e10926f6a9737eaeab8024e40dc9665b3e636dccc20",
+      "profile": "Transitional",
+      "part": "word/document.xml",
+      "partSha256": "1a92a06a6bf3cfbeee77dbe281a8bf8365ffc1b11b514a8785a19a21989c0084",
+      "png": "early-plan.docx.png",
+      "pngSha256": "9c690e99e261a75dc5178c92f4b49197d43bb2a379574c1b7fdc0ca89c471203",
+      "observed": {
+        "rows": [
+          {
+            "kind": "word",
+            "order": 0,
+            "row": 1,
+            "col": 1,
+            "span": 1,
+            "box": [
+              0,
+              0,
+              66.66670227050781,
+              32
+            ],
+            "frame": [
+              0,
+              0,
+              66.66670227050781,
+              32
+            ],
+            "fill": "none",
+            "text": "L",
+            "selection": "L",
+            "font": "\"Liberation Sans\"",
+            "size": "16px",
+            "glyph": [
+              4,
+              7,
+              9,
+              17
+            ],
+            "letters": [
+              [
+                4,
+                7,
+                12.90625,
+                24
+              ]
+            ]
+          },
+          {
+            "kind": "word",
+            "order": 1,
+            "row": 1,
+            "col": 2,
+            "span": 1,
+            "box": [
+              66.66670227050781,
+              0,
+              66.66670227050781,
+              32
+            ],
+            "frame": [
+              66.66670227050781,
+              0,
+              66.66670227050781,
+              32
+            ],
+            "fill": "none",
+            "text": "R",
+            "selection": "R",
+            "font": "\"Liberation Sans\"",
+            "size": "16px",
+            "glyph": [
+              70.66670227050781,
+              7,
+              11.5625,
+              17
+            ],
+            "letters": [
+              [
+                70.66670227050781,
+                7,
+                82.22920227050781,
+                24
+              ]
+            ]
+          }
+        ],
+        "selection": "L\nR",
+        "text": "LR",
+        "children": 1,
+        "page": [
+          0,
+          0,
+          960,
+          720
+        ],
+        "state": {
+          "documentId": 1,
+          "position": 1,
+          "requested": 1,
+          "generation": 1,
+          "committed": 1,
+          "load": "strict",
+          "history": 1,
+          "live": 0,
+          "queue": 0,
+          "reserved": 35651584,
+          "budget": 268435456,
+          "peak": 127926272,
+          "executions": 1,
+          "releases": 1,
+          "lastWasmBytes": 1441792
+        },
+        "ax": [
+          "L",
+          "R"
+        ]
+      },
+      "elements": [
+        {
+          "id": "row1/cell1",
+          "order": 0,
+          "ink": [
+            255
+          ],
+          "D": true,
+          "S": true,
+          "V": true,
+          "Q": true
+        },
+        {
+          "id": "row1/cell2",
+          "order": 1,
+          "ink": [
+            255
+          ],
+          "D": true,
+          "S": true,
+          "V": true,
+          "Q": true
+        }
+      ],
+      "metrics": {
+        "N": 2,
+        "D": 2,
+        "S": 2,
+        "V": 2,
+        "Q": 2,
+        "E": 100.0,
+        "F": 100.0,
+        "excluded": 0,
+        "unchecked": 0,
+        "extra": 0,
+        "duplicates": 0,
+        "forbidden": 0
+      }
+    },
+    "early/tracker.xlsx": {
+      "sha256": "c4a42aaa00f9cdf3a6bd5a088588cd6b05c598acb70ededa8fedae5e57ea4d54",
+      "profile": "Transitional",
+      "part": "xl/worksheets/sheet1.xml",
+      "partSha256": "87a77585dec70d7ca896faa30367e808b037270b0f07d74c009e1523e9d3c13f",
+      "png": "early-tracker.xlsx.png",
+      "pngSha256": "52ceeee396dc1715d2149abae4cdac978513f9a2cd7711ad3453a59ced01fe04",
+      "observed": {
+        "rows": [
+          {
+            "kind": "excel",
+            "order": 0,
+            "row": 7,
+            "col": 3,
+            "span": 0,
+            "box": [
+              160,
+              144,
+              80,
+              24
+            ],
+            "frame": [
+              160,
+              144,
+              80,
+              24
+            ],
+            "fill": "none",
+            "text": "",
+            "selection": "",
+            "font": null,
+            "size": null,
+            "glyph": null,
+            "letters": []
+          },
+          {
+            "kind": "excel",
+            "order": 1,
+            "row": 7,
+            "col": 4,
+            "span": 0,
+            "box": [
+              240,
+              144,
+              80,
+              24
+            ],
+            "frame": [
+              240,
+              144,
+              80,
+              24
+            ],
+            "fill": "none",
+            "text": "0",
+            "selection": "0",
+            "font": "\"Liberation Sans\"",
+            "size": "16px",
+            "glyph": [
+              244,
+              147,
+              9,
+              17
+            ],
+            "letters": [
+              [
+                244,
+                147,
+                252.90625,
+                164
+              ]
+            ]
+          },
+          {
+            "kind": "excel",
+            "order": 2,
+            "row": 8,
+            "col": 1,
+            "span": 0,
+            "box": [
+              0,
+              168,
+              80,
+              24
+            ],
+            "frame": [
+              0,
+              168,
+              80,
+              24
+            ],
+            "fill": "none",
+            "text": "9",
+            "selection": "9",
+            "font": "\"Liberation Sans\"",
+            "size": "16px",
+            "glyph": [
+              4,
+              171,
+              9,
+              17
+            ],
+            "letters": [
+              [
+                4,
+                171,
+                12.90625,
+                188
+              ]
+            ]
+          }
+        ],
+        "selection": "0\n9",
+        "text": "09",
+        "children": 1,
+        "page": [
+          0,
+          0,
+          960,
+          720
+        ],
+        "state": {
+          "documentId": 2,
+          "position": 1,
+          "requested": 1,
+          "generation": 62,
+          "committed": 62,
+          "load": "strict",
+          "history": 1,
+          "live": 0,
+          "queue": 0,
+          "reserved": 35651584,
+          "budget": 268435456,
+          "peak": 163577856,
+          "executions": 62,
+          "releases": 62,
+          "lastWasmBytes": 1376256
+        },
+        "ax": [
+          "0",
+          "9"
+        ]
+      },
+      "elements": [
+        {
+          "id": "Sheet1/D7",
+          "order": 1,
+          "ink": [
+            255
+          ],
+          "D": true,
+          "S": true,
+          "V": true,
+          "Q": true
+        },
+        {
+          "id": "Sheet1/A8",
+          "order": 2,
+          "ink": [
+            255
+          ],
+          "D": true,
+          "S": true,
+          "V": true,
+          "Q": true
+        }
+      ],
+      "metrics": {
+        "N": 2,
+        "D": 2,
+        "S": 2,
+        "V": 2,
+        "Q": 2,
+        "E": 100.0,
+        "F": 100.0,
+        "excluded": 0,
+        "unchecked": 0,
+        "extra": 0,
+        "duplicates": 0,
+        "forbidden": 0
+      }
+    },
+    "early/meeting.pptx": {
+      "sha256": "4d0430350ed453b76aa6a8e004f6f4e8255e1cf1d823d22375a65b89926df1e9",
+      "profile": "Transitional",
+      "part": "ppt/slides/slide1.xml",
+      "partSha256": "890416128e1ca1033f1d7fc889307ad0e2791e1f8d06309d26c0e871183b52cc",
+      "png": "early-meeting.pptx.png",
+      "pngSha256": "0c47acd30df013f6916efc58580806aabcf9b1fb1a23ef49af0a2f35bdccb7ef",
+      "observed": {
+        "rows": [
+          {
+            "kind": "pptx",
+            "order": 0,
+            "row": 0,
+            "col": 0,
+            "span": 0,
+            "box": [
+              96,
+              48,
+              384,
+              96
+            ],
+            "frame": [
+              96,
+              48,
+              384,
+              96
+            ],
+            "fill": "#CC0000",
+            "text": "TITLE",
+            "selection": "TITLE",
+            "font": "\"Liberation Sans\"",
+            "size": "16px",
+            "glyph": [
+              100,
+              87,
+              43.5625,
+              17
+            ],
+            "letters": [
+              [
+                100,
+                87,
+                109.78125,
+                104
+              ],
+              [
+                109.765625,
+                87,
+                114.21875,
+                104
+              ],
+              [
+                114.21875,
+                87,
+                124,
+                104
+              ],
+              [
+                123.984375,
+                87,
+                132.890625,
+                104
+              ],
+              [
+                132.890625,
+                87,
+                143.5625,
+                104
+              ]
+            ]
+          }
+        ],
+        "selection": "TITLE",
+        "text": "TITLE",
+        "children": 1,
+        "page": [
+          0,
+          0,
+          960,
+          720
+        ],
+        "state": {
+          "documentId": 3,
+          "position": 1,
+          "requested": 1,
+          "generation": 123,
+          "committed": 123,
+          "load": "strict",
+          "history": 1,
+          "live": 0,
+          "queue": 0,
+          "reserved": 35651584,
+          "budget": 268435456,
+          "peak": 163577856,
+          "executions": 123,
+          "releases": 123,
+          "lastWasmBytes": 1376256
+        },
+        "ax": [
+          "TITLE"
+        ]
+      },
+      "elements": [
+        {
+          "id": "slide1/shape2",
+          "order": 0,
+          "ink": [
+            255,
+            203,
+            255,
+            255,
+            255
+          ],
+          "D": true,
+          "S": true,
+          "V": true,
+          "Q": true
+        }
+      ],
+      "metrics": {
+        "N": 1,
+        "D": 1,
+        "S": 1,
+        "V": 1,
+        "Q": 1,
+        "E": 100.0,
+        "F": 100.0,
+        "excluded": 0,
+        "unchecked": 0,
+        "extra": 0,
+        "duplicates": 0,
+        "forbidden": 0
+      }
+    },
+    "Strict/w/implicit": {
+      "sha256": "09b850bb4ef5f2695438e0f58b1d88971c50f901d44a0faedaf99fa78f516737",
+      "profile": "Strict",
+      "part": "word/document.xml",
+      "partSha256": "77ca688f1599c0964fc3bd1c7ce51f33de9cd6e4a346d70f2db5f0761495a6ae",
+      "png": "Strict-w-implicit.png",
+      "pngSha256": "9c690e99e261a75dc5178c92f4b49197d43bb2a379574c1b7fdc0ca89c471203",
+      "observed": {
+        "rows": [
+          {
+            "kind": "word",
+            "order": 0,
+            "row": 1,
+            "col": 1,
+            "span": 1,
+            "box": [
+              0,
+              0,
+              66.66670227050781,
+              32
+            ],
+            "frame": [
+              0,
+              0,
+              66.66670227050781,
+              32
+            ],
+            "fill": "none",
+            "text": "L",
+            "selection": "L",
+            "font": "\"Liberation Sans\"",
+            "size": "16px",
+            "glyph": [
+              4,
+              7,
+              9,
+              17
+            ],
+            "letters": [
+              [
+                4,
+                7,
+                12.90625,
+                24
+              ]
+            ]
+          },
+          {
+            "kind": "word",
+            "order": 1,
+            "row": 1,
+            "col": 2,
+            "span": 1,
+            "box": [
+              66.66670227050781,
+              0,
+              66.66670227050781,
+              32
+            ],
+            "frame": [
+              66.66670227050781,
+              0,
+              66.66670227050781,
+              32
+            ],
+            "fill": "none",
+            "text": "R",
+            "selection": "R",
+            "font": "\"Liberation Sans\"",
+            "size": "16px",
+            "glyph": [
+              70.66670227050781,
+              7,
+              11.5625,
+              17
+            ],
+            "letters": [
+              [
+                70.66670227050781,
+                7,
+                82.22920227050781,
+                24
+              ]
+            ]
+          }
+        ],
+        "selection": "L\nR",
+        "text": "LR",
+        "children": 1,
+        "page": [
+          0,
+          0,
+          960,
+          720
+        ],
+        "state": {
+          "documentId": 4,
+          "position": 1,
+          "requested": 1,
+          "generation": 184,
+          "committed": 184,
+          "load": "strict",
+          "history": 1,
+          "live": 0,
+          "queue": 0,
+          "reserved": 35651584,
+          "budget": 268435456,
+          "peak": 163577856,
+          "executions": 184,
+          "releases": 184,
+          "lastWasmBytes": 1376256
+        },
+        "ax": [
+          "L",
+          "R"
+        ]
+      },
+      "elements": [
+        {
+          "id": "row1/cell1",
+          "order": 0,
+          "ink": [
+            255
+          ],
+          "D": true,
+          "S": true,
+          "V": true,
+          "Q": true
+        },
+        {
+          "id": "row1/cell2",
+          "order": 1,
+          "ink": [
+            255
+          ],
+          "D": true,
+          "S": true,
+          "V": true,
+          "Q": true
+        }
+      ],
+      "metrics": {
+        "N": 2,
+        "D": 2,
+        "S": 2,
+        "V": 2,
+        "Q": 2,
+        "E": 100.0,
+        "F": 100.0,
+        "excluded": 0,
+        "unchecked": 0,
+        "extra": 0,
+        "duplicates": 0,
+        "forbidden": 0
+      }
+    },
+    "Strict/s/implicit": {
+      "sha256": "5b8365e010cef2f5fd50a7c159962a248e876305dfbbe7c9a751f770e01e29ac",
+      "profile": "Strict",
+      "part": "xl/worksheets/sheet1.xml",
+      "partSha256": "610c34ffbbaaed34760857f2c7712e481048b8689e12a4a4f8ee40173d4ded80",
+      "png": "Strict-s-implicit.png",
+      "pngSha256": "52ceeee396dc1715d2149abae4cdac978513f9a2cd7711ad3453a59ced01fe04",
+      "observed": {
+        "rows": [
+          {
+            "kind": "excel",
+            "order": 0,
+            "row": 7,
+            "col": 3,
+            "span": 0,
+            "box": [
+              160,
+              144,
+              80,
+              24
+            ],
+            "frame": [
+              160,
+              144,
+              80,
+              24
+            ],
+            "fill": "none",
+            "text": "",
+            "selection": "",
+            "font": null,
+            "size": null,
+            "glyph": null,
+            "letters": []
+          },
+          {
+            "kind": "excel",
+            "order": 1,
+            "row": 7,
+            "col": 4,
+            "span": 0,
+            "box": [
+              240,
+              144,
+              80,
+              24
+            ],
+            "frame": [
+              240,
+              144,
+              80,
+              24
+            ],
+            "fill": "none",
+            "text": "0",
+            "selection": "0",
+            "font": "\"Liberation Sans\"",
+            "size": "16px",
+            "glyph": [
+              244,
+              147,
+              9,
+              17
+            ],
+            "letters": [
+              [
+                244,
+                147,
+                252.90625,
+                164
+              ]
+            ]
+          },
+          {
+            "kind": "excel",
+            "order": 2,
+            "row": 8,
+            "col": 1,
+            "span": 0,
+            "box": [
+              0,
+              168,
+              80,
+              24
+            ],
+            "frame": [
+              0,
+              168,
+              80,
+              24
+            ],
+            "fill": "none",
+            "text": "9",
+            "selection": "9",
+            "font": "\"Liberation Sans\"",
+            "size": "16px",
+            "glyph": [
+              4,
+              171,
+              9,
+              17
+            ],
+            "letters": [
+              [
+                4,
+                171,
+                12.90625,
+                188
+              ]
+            ]
+          }
+        ],
+        "selection": "0\n9",
+        "text": "09",
+        "children": 1,
+        "page": [
+          0,
+          0,
+          960,
+          720
+        ],
+        "state": {
+          "documentId": 5,
+          "position": 1,
+          "requested": 1,
+          "generation": 185,
+          "committed": 185,
+          "load": "strict",
+          "history": 1,
+          "live": 0,
+          "queue": 0,
+          "reserved": 35651584,
+          "budget": 268435456,
+          "peak": 163577856,
+          "executions": 185,
+          "releases": 185,
+          "lastWasmBytes": 1376256
+        },
+        "ax": [
+          "0",
+          "9"
+        ]
+      },
+      "elements": [
+        {
+          "id": "Sheet1/D7",
+          "order": 1,
+          "ink": [
+            255
+          ],
+          "D": true,
+          "S": true,
+          "V": true,
+          "Q": true
+        },
+        {
+          "id": "Sheet1/A8",
+          "order": 2,
+          "ink": [
+            255
+          ],
+          "D": true,
+          "S": true,
+          "V": true,
+          "Q": true
+        }
+      ],
+      "metrics": {
+        "N": 2,
+        "D": 2,
+        "S": 2,
+        "V": 2,
+        "Q": 2,
+        "E": 100.0,
+        "F": 100.0,
+        "excluded": 0,
+        "unchecked": 0,
+        "extra": 0,
+        "duplicates": 0,
+        "forbidden": 0
+      }
+    },
+    "Strict/p/inherit": {
+      "sha256": "b7c718e7a5528b1d00c633bb19a4bb385ded16cf3eec82171f12f71cbb4f305d",
+      "profile": "Strict",
+      "part": "ppt/slides/slide1.xml",
+      "partSha256": "01bb7556715039f4d8eeedc3ed2ea6899ae8969fecbf55356043a636eafa0bc9",
+      "png": "Strict-p-inherit.png",
+      "pngSha256": "0c47acd30df013f6916efc58580806aabcf9b1fb1a23ef49af0a2f35bdccb7ef",
+      "observed": {
+        "rows": [
+          {
+            "kind": "pptx",
+            "order": 0,
+            "row": 0,
+            "col": 0,
+            "span": 0,
+            "box": [
+              96,
+              48,
+              384,
+              96
+            ],
+            "frame": [
+              96,
+              48,
+              384,
+              96
+            ],
+            "fill": "#CC0000",
+            "text": "TITLE",
+            "selection": "TITLE",
+            "font": "\"Liberation Sans\"",
+            "size": "16px",
+            "glyph": [
+              100,
+              87,
+              43.5625,
+              17
+            ],
+            "letters": [
+              [
+                100,
+                87,
+                109.78125,
+                104
+              ],
+              [
+                109.765625,
+                87,
+                114.21875,
+                104
+              ],
+              [
+                114.21875,
+                87,
+                124,
+                104
+              ],
+              [
+                123.984375,
+                87,
+                132.890625,
+                104
+              ],
+              [
+                132.890625,
+                87,
+                143.5625,
+                104
+              ]
+            ]
+          }
+        ],
+        "selection": "TITLE",
+        "text": "TITLE",
+        "children": 1,
+        "page": [
+          0,
+          0,
+          960,
+          720
+        ],
+        "state": {
+          "documentId": 6,
+          "position": 1,
+          "requested": 1,
+          "generation": 186,
+          "committed": 186,
+          "load": "strict",
+          "history": 1,
+          "live": 0,
+          "queue": 0,
+          "reserved": 35651584,
+          "budget": 268435456,
+          "peak": 163577856,
+          "executions": 186,
+          "releases": 186,
+          "lastWasmBytes": 1376256
+        },
+        "ax": [
+          "TITLE"
+        ]
+      },
+      "elements": [
+        {
+          "id": "slide1/shape2",
+          "order": 0,
+          "ink": [
+            255,
+            203,
+            255,
+            255,
+            255
+          ],
+          "D": true,
+          "S": true,
+          "V": true,
+          "Q": true
+        }
+      ],
+      "metrics": {
+        "N": 1,
+        "D": 1,
+        "S": 1,
+        "V": 1,
+        "Q": 1,
+        "E": 100.0,
+        "F": 100.0,
+        "excluded": 0,
+        "unchecked": 0,
+        "extra": 0,
+        "duplicates": 0,
+        "forbidden": 0
+      }
+    },
+    "Transitional/w/implicit": {
+      "sha256": "3d5410703483fa40e81bf3b84ad7f221117cd73b570164d3b88b28f104ac152a",
+      "profile": "Transitional",
+      "part": "word/document.xml",
+      "partSha256": "1a92a06a6bf3cfbeee77dbe281a8bf8365ffc1b11b514a8785a19a21989c0084",
+      "png": "Transitional-w-implicit.png",
+      "pngSha256": "9c690e99e261a75dc5178c92f4b49197d43bb2a379574c1b7fdc0ca89c471203",
+      "observed": {
+        "rows": [
+          {
+            "kind": "word",
+            "order": 0,
+            "row": 1,
+            "col": 1,
+            "span": 1,
+            "box": [
+              0,
+              0,
+              66.66670227050781,
+              32
+            ],
+            "frame": [
+              0,
+              0,
+              66.66670227050781,
+              32
+            ],
+            "fill": "none",
+            "text": "L",
+            "selection": "L",
+            "font": "\"Liberation Sans\"",
+            "size": "16px",
+            "glyph": [
+              4,
+              7,
+              9,
+              17
+            ],
+            "letters": [
+              [
+                4,
+                7,
+                12.90625,
+                24
+              ]
+            ]
+          },
+          {
+            "kind": "word",
+            "order": 1,
+            "row": 1,
+            "col": 2,
+            "span": 1,
+            "box": [
+              66.66670227050781,
+              0,
+              66.66670227050781,
+              32
+            ],
+            "frame": [
+              66.66670227050781,
+              0,
+              66.66670227050781,
+              32
+            ],
+            "fill": "none",
+            "text": "R",
+            "selection": "R",
+            "font": "\"Liberation Sans\"",
+            "size": "16px",
+            "glyph": [
+              70.66670227050781,
+              7,
+              11.5625,
+              17
+            ],
+            "letters": [
+              [
+                70.66670227050781,
+                7,
+                82.22920227050781,
+                24
+              ]
+            ]
+          }
+        ],
+        "selection": "L\nR",
+        "text": "LR",
+        "children": 1,
+        "page": [
+          0,
+          0,
+          960,
+          720
+        ],
+        "state": {
+          "documentId": 7,
+          "position": 1,
+          "requested": 1,
+          "generation": 187,
+          "committed": 187,
+          "load": "strict",
+          "history": 1,
+          "live": 0,
+          "queue": 0,
+          "reserved": 35651584,
+          "budget": 268435456,
+          "peak": 163577856,
+          "executions": 187,
+          "releases": 187,
+          "lastWasmBytes": 1376256
+        },
+        "ax": [
+          "L",
+          "R"
+        ]
+      },
+      "elements": [
+        {
+          "id": "row1/cell1",
+          "order": 0,
+          "ink": [
+            255
+          ],
+          "D": true,
+          "S": true,
+          "V": true,
+          "Q": true
+        },
+        {
+          "id": "row1/cell2",
+          "order": 1,
+          "ink": [
+            255
+          ],
+          "D": true,
+          "S": true,
+          "V": true,
+          "Q": true
+        }
+      ],
+      "metrics": {
+        "N": 2,
+        "D": 2,
+        "S": 2,
+        "V": 2,
+        "Q": 2,
+        "E": 100.0,
+        "F": 100.0,
+        "excluded": 0,
+        "unchecked": 0,
+        "extra": 0,
+        "duplicates": 0,
+        "forbidden": 0
+      }
+    },
+    "Transitional/s/implicit": {
+      "sha256": "376ee4cb4f4920f8066f2ea9e885035d9e842f34a6aa6d6bd66aee8f7513a7cd",
+      "profile": "Transitional",
+      "part": "xl/worksheets/sheet1.xml",
+      "partSha256": "87a77585dec70d7ca896faa30367e808b037270b0f07d74c009e1523e9d3c13f",
+      "png": "Transitional-s-implicit.png",
+      "pngSha256": "52ceeee396dc1715d2149abae4cdac978513f9a2cd7711ad3453a59ced01fe04",
+      "observed": {
+        "rows": [
+          {
+            "kind": "excel",
+            "order": 0,
+            "row": 7,
+            "col": 3,
+            "span": 0,
+            "box": [
+              160,
+              144,
+              80,
+              24
+            ],
+            "frame": [
+              160,
+              144,
+              80,
+              24
+            ],
+            "fill": "none",
+            "text": "",
+            "selection": "",
+            "font": null,
+            "size": null,
+            "glyph": null,
+            "letters": []
+          },
+          {
+            "kind": "excel",
+            "order": 1,
+            "row": 7,
+            "col": 4,
+            "span": 0,
+            "box": [
+              240,
+              144,
+              80,
+              24
+            ],
+            "frame": [
+              240,
+              144,
+              80,
+              24
+            ],
+            "fill": "none",
+            "text": "0",
+            "selection": "0",
+            "font": "\"Liberation Sans\"",
+            "size": "16px",
+            "glyph": [
+              244,
+              147,
+              9,
+              17
+            ],
+            "letters": [
+              [
+                244,
+                147,
+                252.90625,
+                164
+              ]
+            ]
+          },
+          {
+            "kind": "excel",
+            "order": 2,
+            "row": 8,
+            "col": 1,
+            "span": 0,
+            "box": [
+              0,
+              168,
+              80,
+              24
+            ],
+            "frame": [
+              0,
+              168,
+              80,
+              24
+            ],
+            "fill": "none",
+            "text": "9",
+            "selection": "9",
+            "font": "\"Liberation Sans\"",
+            "size": "16px",
+            "glyph": [
+              4,
+              171,
+              9,
+              17
+            ],
+            "letters": [
+              [
+                4,
+                171,
+                12.90625,
+                188
+              ]
+            ]
+          }
+        ],
+        "selection": "0\n9",
+        "text": "09",
+        "children": 1,
+        "page": [
+          0,
+          0,
+          960,
+          720
+        ],
+        "state": {
+          "documentId": 8,
+          "position": 1,
+          "requested": 1,
+          "generation": 188,
+          "committed": 188,
+          "load": "strict",
+          "history": 1,
+          "live": 0,
+          "queue": 0,
+          "reserved": 35651584,
+          "budget": 268435456,
+          "peak": 163577856,
+          "executions": 188,
+          "releases": 188,
+          "lastWasmBytes": 1376256
+        },
+        "ax": [
+          "0",
+          "9"
+        ]
+      },
+      "elements": [
+        {
+          "id": "Sheet1/D7",
+          "order": 1,
+          "ink": [
+            255
+          ],
+          "D": true,
+          "S": true,
+          "V": true,
+          "Q": true
+        },
+        {
+          "id": "Sheet1/A8",
+          "order": 2,
+          "ink": [
+            255
+          ],
+          "D": true,
+          "S": true,
+          "V": true,
+          "Q": true
+        }
+      ],
+      "metrics": {
+        "N": 2,
+        "D": 2,
+        "S": 2,
+        "V": 2,
+        "Q": 2,
+        "E": 100.0,
+        "F": 100.0,
+        "excluded": 0,
+        "unchecked": 0,
+        "extra": 0,
+        "duplicates": 0,
+        "forbidden": 0
+      }
+    },
+    "Transitional/p/inherit": {
+      "sha256": "8e63f8457029931c2884d8c68d1ba9eeeaa52df34de2c2c1888936ce580b16cd",
+      "profile": "Transitional",
+      "part": "ppt/slides/slide1.xml",
+      "partSha256": "890416128e1ca1033f1d7fc889307ad0e2791e1f8d06309d26c0e871183b52cc",
+      "png": "Transitional-p-inherit.png",
+      "pngSha256": "0c47acd30df013f6916efc58580806aabcf9b1fb1a23ef49af0a2f35bdccb7ef",
+      "observed": {
+        "rows": [
+          {
+            "kind": "pptx",
+            "order": 0,
+            "row": 0,
+            "col": 0,
+            "span": 0,
+            "box": [
+              96,
+              48,
+              384,
+              96
+            ],
+            "frame": [
+              96,
+              48,
+              384,
+              96
+            ],
+            "fill": "#CC0000",
+            "text": "TITLE",
+            "selection": "TITLE",
+            "font": "\"Liberation Sans\"",
+            "size": "16px",
+            "glyph": [
+              100,
+              87,
+              43.5625,
+              17
+            ],
+            "letters": [
+              [
+                100,
+                87,
+                109.78125,
+                104
+              ],
+              [
+                109.765625,
+                87,
+                114.21875,
+                104
+              ],
+              [
+                114.21875,
+                87,
+                124,
+                104
+              ],
+              [
+                123.984375,
+                87,
+                132.890625,
+                104
+              ],
+              [
+                132.890625,
+                87,
+                143.5625,
+                104
+              ]
+            ]
+          }
+        ],
+        "selection": "TITLE",
+        "text": "TITLE",
+        "children": 1,
+        "page": [
+          0,
+          0,
+          960,
+          720
+        ],
+        "state": {
+          "documentId": 9,
+          "position": 1,
+          "requested": 1,
+          "generation": 189,
+          "committed": 189,
+          "load": "strict",
+          "history": 1,
+          "live": 0,
+          "queue": 0,
+          "reserved": 35651584,
+          "budget": 268435456,
+          "peak": 163577856,
+          "executions": 189,
+          "releases": 189,
+          "lastWasmBytes": 1376256
+        },
+        "ax": [
+          "TITLE"
+        ]
+      },
+      "elements": [
+        {
+          "id": "slide1/shape2",
+          "order": 0,
+          "ink": [
+            255,
+            203,
+            255,
+            255,
+            255
+          ],
+          "D": true,
+          "S": true,
+          "V": true,
+          "Q": true
+        }
+      ],
+      "metrics": {
+        "N": 1,
+        "D": 1,
+        "S": 1,
+        "V": 1,
+        "Q": 1,
+        "E": 100.0,
+        "F": 100.0,
+        "excluded": 0,
+        "unchecked": 0,
+        "extra": 0,
+        "duplicates": 0,
+        "forbidden": 0
+      }
+    }
+  },
+  "timing": {
+    "early/plan.docx": {
+      "first": {
+        "ms": [
+          157.60000000149012,
+          162.79999999701977,
+          106.90000000596046,
+          110.70000000298023,
+          142.20000000298023,
+          126.79999999701977,
+          111.70000000298023,
+          125.5,
+          122.20000000298023,
+          123.60000000149012,
+          157.70000000298023,
+          278.8999999985099,
+          160.69999999552965,
+          124.60000000149012,
+          171.5,
+          165.59999999403954,
+          80.39999999850988,
+          112.09999999403954,
+          195,
+          91.10000000149012,
+          111.20000000298023,
+          93.60000000149012,
+          116.39999999850988,
+          111.19999999552965,
+          95.39999999850988,
+          95.20000000298023,
+          112.20000000298023,
+          145.59999999403954,
+          110.5,
+          164
+        ],
+        "p95": 195
+      },
+      "repeat": {
+        "ms": [
+          126.30000000447035,
+          152.5,
+          126,
+          161.10000000149012,
+          210,
+          108.10000000149012,
+          110,
+          125.70000000298023,
+          107.79999999701977,
+          224.89999999850988,
+          213.39999999850988,
+          160.5,
+          158,
+          158.20000000298023,
+          139.39999999850988,
+          93.10000000149012,
+          104.19999999552965,
+          211,
+          110.10000000149012,
+          93.89999999850988,
+          107.39999999850988,
+          111.10000000149012,
+          143.70000000298023,
+          127.89999999850988,
+          93,
+          111.5,
+          95.59999999403954,
+          107.5,
+          96.20000000298023,
+          153.30000000447035
+        ],
+        "p95": 213.39999999850988
+      }
+    },
+    "early/tracker.xlsx": {
+      "first": {
+        "ms": [
+          152.80000000447035,
+          87.60000000149012,
+          83.90000000596046,
+          144.10000000149012,
+          157.90000000596046,
+          163,
+          142.29999999701977,
+          132.39999999850988,
+          210.30000000447035,
+          127,
+          95.10000000149012,
+          109.70000000298023,
+          104.59999999403954,
+          109.89999999850988,
+          112.09999999403954,
+          106,
+          130.69999999552965,
+          112.19999999552965,
+          146.59999999403954,
+          77.89999999850988,
+          110.59999999403954,
+          79.10000000149012,
+          73.5,
+          118.60000000149012,
+          78.10000000149012,
+          81.60000000149012,
+          94,
+          93.79999999701977,
+          95.40000000596046,
+          95.19999999552965
+        ],
+        "p95": 163
+      },
+      "repeat": {
+        "ms": [
+          124.69999999552965,
+          95.19999999552965,
+          104.69999999552965,
+          110.39999999850988,
+          193.69999999552965,
+          129.60000000149012,
+          185.80000000447035,
+          128.10000000149012,
+          138.60000000149012,
+          105.5,
+          103.90000000596046,
+          148.5,
+          97.20000000298023,
+          109.39999999850988,
+          114.20000000298023,
+          94.70000000298023,
+          120.90000000596046,
+          177.10000000149012,
+          93.80000000447035,
+          146.10000000149012,
+          94.30000000447035,
+          96.10000000149012,
+          81,
+          133,
+          95,
+          90.39999999850988,
+          82.60000000149012,
+          91.5,
+          95.5,
+          95.79999999701977
+        ],
+        "p95": 185.80000000447035
+      }
+    },
+    "early/meeting.pptx": {
+      "first": {
+        "ms": [
+          114.79999999701977,
+          110.30000000447035,
+          110.39999999850988,
+          108.69999999552965,
+          137.59999999403954,
+          91.5,
+          105.40000000596046,
+          94.10000000149012,
+          110.60000000149012,
+          108.79999999701977,
+          126.79999999701977,
+          109.60000000149012,
+          109,
+          109.70000000298023,
+          138.5,
+          127.39999999850988,
+          95.10000000149012,
+          93.89999999850988,
+          160.10000000149012,
+          176.69999999552965,
+          118.40000000596046,
+          104.70000000298023,
+          158.89999999850988,
+          124.69999999552965,
+          108,
+          108.39999999850988,
+          109.69999999552965,
+          111,
+          157.79999999701977,
+          123.19999999552965
+        ],
+        "p95": 160.10000000149012
+      },
+      "repeat": {
+        "ms": [
+          110.29999999701977,
+          176.89999999850988,
+          95.10000000149012,
+          125.70000000298023,
+          127.29999999701977,
+          109.20000000298023,
+          109.5,
+          126.90000000596046,
+          111.70000000298023,
+          127.10000000149012,
+          113.19999999552965,
+          92.70000000298023,
+          108.89999999850988,
+          143.5,
+          124.89999999850988,
+          126.09999999403954,
+          106.5,
+          93.19999999552965,
+          93.5,
+          124.29999999701977,
+          124.59999999403954,
+          111.89999999850988,
+          110.20000000298023,
+          113.20000000298023,
+          109,
+          91.20000000298023,
+          121.20000000298023,
+          96.69999999552965,
+          109.60000000149012,
+          113.19999999552965
+        ],
+        "p95": 143.5
+      }
+    }
+  },
+  "browser": "156.0.8078.79",
+  "platformFont": {
+    "familyName": "Liberation Sans",
+    "postScriptName": "LiberationSans",
+    "isCustomFont": false,
+    "glyphCount": 9
+  },
+  "early": {
+    "N": 5,
+    "D": 5,
+    "S": 5,
+    "V": 5,
+    "Q": 5,
+    "E": 100.0,
+    "F": 100.0,
+    "excluded": 0,
+    "unchecked": 0,
+    "extra": 0,
+    "duplicates": 0,
+    "forbidden": 0
+  },
+  "compact": {
+    "N": 10,
+    "D": 10,
+    "S": 10,
+    "V": 10,
+    "Q": 10,
+    "E": 100.0,
+    "F": 100.0,
+    "excluded": 0,
+    "unchecked": 0,
+    "extra": 0,
+    "duplicates": 0,
+    "forbidden": 0
+  },
+  "requests": {
+    "responses": 189,
+    "blocked": 0,
+    "paths": {
+      "/": 1,
+      "/view.js": 190,
+      "/worker.js": 189,
+      "/wasm.wasm": 189
+    }
+  }
+}

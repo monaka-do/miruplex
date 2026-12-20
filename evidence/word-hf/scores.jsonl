@@ -1,0 +1,5 @@
+{"id":"3aee7857ab4f4fe3af80d74558d69f5b","expected":74,"actual":86,"delta":12,"retrospective":false,"critical":null,"recommendation":"採用候補"}
+{"id":"59e5943a64f341fdb6f2690208337679","expected":74,"actual":82,"delta":8,"retrospective":false,"critical":null,"recommendation":"採用候補"}
+{"id":"d838b726b13249d189445ceaededd6fb","expected":77,"actual":85,"delta":8,"retrospective":false,"critical":null,"recommendation":"採用候補"}
+{"id":"3d6f2c2472cf42e38db2e5a15b45fd2c","expected":74,"actual":82,"delta":8,"retrospective":false,"critical":null,"recommendation":"採用候補"}
+{"id":"6fff45c50f54414ab4980d0ff2b4404b","expected":72,"actual":76,"delta":4,"retrospective":false,"critical":null,"recommendation":"採用候補"}

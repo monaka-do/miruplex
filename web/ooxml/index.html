@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; style-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+  <title>文書プレビュー | Miruplex 検証版</title>
+  <link rel="stylesheet" integrity="__STYLE_SRI__" href="./view.css">
+  <script type="module" integrity="__APP_SRI__" src="./app.js"></script>
+</head>
+<body>
+<header><div class="bar">
+  <strong class="brand"><i aria-hidden="true"></i>Miruplex</strong>
+  <span class="edition">検証版</span>
+  <span class="privacy">端末内で処理</span>
+</div></header>
+<main>
+  <h1>文書プレビュー</h1>
+  <div class="formats" id="formats">
+    <p class="notice"><strong>Word</strong> 明示の改ページと節で区切り、自動改ページは再現しません。本文とヘッダー・フッターに埋め込まれた PNG と一部の JPEG に対応。上下の浮動画像は文中に表示し、位置固定と回り込みを省略します。文字色や表の配色は一部対応です。未対応の画像で文書を開けない場合があります。</p>
+    <p><strong>Excel</strong> 文字列の数式結果を含む保存値を表示し、再計算しません。配色・罫線・行高・列幅は近似です。隠したシートや条件付き書式、未対応書式は開けません。隠した行・列が範囲外でも、そのシートは開けません。</p>
+    <p><strong>PowerPoint</strong> 矩形内の文字、埋め込み PNG、集合縦棒グラフの一部に対応。文字位置は近似で、画像やグラフは枠と数値のみになり、軸・単位・凡例を省略する場合があります。枠をまたぐ図形は未対応です。</p>
+  </div>
+  <section class="panel" aria-label="ファイルの操作">
+    <div class="actions">
+      <label class="choose">ファイルを選択<input id="file" disabled type="file" accept=".docx,.xlsx,.pptx" aria-describedby="limits formats"></label>
+      <div class="selection">
+        <bdi id="name">ファイル未選択</bdi>
+        <span id="limits">DOCX・XLSX・PPTX ／ 最大 16 MiB</span>
+      </div>
+      <button id="clear" disabled>クリア</button>
+    </div>
+    <div id="options" hidden>
+      <label><span id="unit">シート番号</span><input id="index" type="number" min="1" max="2147483647" step="1" value="1" inputmode="numeric"></label>
+      <label id="area">表示範囲<input id="range" type="text" value="A1:H20" maxlength="32" spellcheck="false" autocomplete="off" aria-describedby="hint"></label>
+      <button id="apply">再読込</button>
+      <span id="hint">例 B2:D8 ／ 最大 50 列 × 200 行</span>
+    </div>
+  </section>
+  <p id="status" role="status" aria-atomic="true" data-state="idle">準備中です。選択できない場合はページを再読み込みしてください。</p>
+  <div id="empty">
+    <div class="papers" aria-hidden="true"><i>DOCX</i><i>XLSX</i><i>PPTX</i></div>
+    <h2>ここに文書を表示します</h2>
+    <p>ファイルの内容は外部に送信されません。</p>
+  </div>
+  <section id="preview" aria-label="表示結果" tabindex="0" hidden></section>
+  <footer>Excel は 1 回につき 50 列 × 200 行まで。シート内の明示セルは 65,536 件、結合は 512 件、読み込む部品は各 8 MiB まで。</footer>
+</main>
+</body>
+</html>

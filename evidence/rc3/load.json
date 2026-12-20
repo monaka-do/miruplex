@@ -1,0 +1,1354 @@
+{
+  "loader": "87eb7c4327e1be3f97d0d1d5a80384bf81ad69fa26605585dab68e9c6a6b8ad5",
+  "early": 3,
+  "compact": 6,
+  "mce": 6,
+  "negative": 83,
+  "recovered": 83,
+  "selected": 2,
+  "initial": {
+    "T": 8,
+    "A": 0,
+    "B": 0,
+    "P": 0,
+    "X": 8,
+    "U": 0,
+    "expected_reject": 2,
+    "confirmed": 0
+  },
+  "measurements": {
+    "Strict/w/implicit": {
+      "sha256": "09b850bb4ef5f2695438e0f58b1d88971c50f901d44a0faedaf99fa78f516737",
+      "expected": "strict",
+      "status": "strict"
+    },
+    "Strict/s/implicit": {
+      "sha256": "5b8365e010cef2f5fd50a7c159962a248e876305dfbbe7c9a751f770e01e29ac",
+      "expected": "strict",
+      "status": "strict"
+    },
+    "Strict/p/inherit": {
+      "sha256": "b7c718e7a5528b1d00c633bb19a4bb385ded16cf3eec82171f12f71cbb4f305d",
+      "expected": "strict",
+      "status": "strict"
+    },
+    "Transitional/w/implicit": {
+      "sha256": "3d5410703483fa40e81bf3b84ad7f221117cd73b570164d3b88b28f104ac152a",
+      "expected": "strict",
+      "status": "strict"
+    },
+    "early/plan.docx": {
+      "sha256": "b712a30048ea1b7e5cf81e10926f6a9737eaeab8024e40dc9665b3e636dccc20",
+      "expected": "strict",
+      "status": "strict"
+    },
+    "Transitional/s/implicit": {
+      "sha256": "376ee4cb4f4920f8066f2ea9e885035d9e842f34a6aa6d6bd66aee8f7513a7cd",
+      "expected": "strict",
+      "status": "strict"
+    },
+    "early/tracker.xlsx": {
+      "sha256": "c4a42aaa00f9cdf3a6bd5a088588cd6b05c598acb70ededa8fedae5e57ea4d54",
+      "expected": "strict",
+      "status": "strict"
+    },
+    "Transitional/p/inherit": {
+      "sha256": "8e63f8457029931c2884d8c68d1ba9eeeaa52df34de2c2c1888936ce580b16cd",
+      "expected": "strict",
+      "status": "strict"
+    },
+    "early/meeting.pptx": {
+      "sha256": "4d0430350ed453b76aa6a8e004f6f4e8255e1cf1d823d22375a65b89926df1e9",
+      "expected": "strict",
+      "status": "strict"
+    },
+    "early/meeting.pptx/selected-7": {
+      "sha256": "47d30d0e903be68b10d3d43838bcfa8c094dec098069f82c73b29605ce4b958b",
+      "expected": "strict",
+      "status": "strict",
+      "layout": "b3d189e68a50f281614c8811a907a7166ffbe3547b21b935f344e4504a6a82ac"
+    },
+    "early/meeting.pptx/selected-11": {
+      "sha256": "c85c8989e7de1c523a9b3ad5f05f59f5d64a34e214742577e8ec146909600281",
+      "expected": "strict",
+      "status": "strict",
+      "layout": "34ea6b4f7bf6af629f3f0aed0d13ebd3f59092f08c124d8c1a8bbdec2dbc82ea"
+    },
+    "Strict/w/implicit/fallback": {
+      "sha256": "773af9719fb37275d139ff43802b212214907c2cae45e13b22c723c29cdda9a0",
+      "expected": "strict",
+      "status": "strict"
+    },
+    "Strict/w/implicit/unbound": {
+      "sha256": "2be2dbdf18890e68cc59dd36a889d88db69754ab41fd8dcdc501fdf84a77cdaf",
+      "expected": "invalid",
+      "status": "invalid",
+      "stage": "MCE",
+      "part": 2,
+      "byte": 204,
+      "expected_stage": "MCE"
+    },
+    "Strict/w/implicit/unbound/retry": {
+      "sha256": "09b850bb4ef5f2695438e0f58b1d88971c50f901d44a0faedaf99fa78f516737",
+      "expected": "strict",
+      "status": "strict"
+    },
+    "Strict/w/implicit/broken-skipped": {
+      "sha256": "28242f29ad95d9774984e334f4bc5f84758b4f5b2b55e2ec95cf15049a4cb70c",
+      "expected": "invalid",
+      "status": "invalid",
+      "stage": "XML",
+      "part": 2,
+      "byte": 228,
+      "expected_stage": "XML"
+    },
+    "Strict/w/implicit/broken-skipped/retry": {
+      "sha256": "09b850bb4ef5f2695438e0f58b1d88971c50f901d44a0faedaf99fa78f516737",
+      "expected": "strict",
+      "status": "strict"
+    },
+    "Strict/w/implicit/broken-selected": {
+      "sha256": "f37a3004cd2ae04f9e20d8ba88d6fbbc48fd47d7cfd2740cf6063d0351018b6d",
+      "expected": "invalid",
+      "status": "invalid",
+      "stage": "XSD",
+      "part": 2,
+      "byte": 261,
+      "expected_stage": "XSD"
+    },
+    "Strict/w/implicit/broken-selected/retry": {
+      "sha256": "09b850bb4ef5f2695438e0f58b1d88971c50f901d44a0faedaf99fa78f516737",
+      "expected": "strict",
+      "status": "strict"
+    },
+    "Strict/w/implicit/unselectable": {
+      "sha256": "4e5d7fa039894e295696c8be509363ea3cdc1bf2685ff1568ca2e92f84cb4c57",
+      "expected": "unsupported",
+      "status": "unsupported",
+      "stage": "MCE",
+      "part": 2,
+      "byte": 241,
+      "expected_stage": "MCE"
+    },
+    "Strict/w/implicit/unselectable/retry": {
+      "sha256": "09b850bb4ef5f2695438e0f58b1d88971c50f901d44a0faedaf99fa78f516737",
+      "expected": "strict",
+      "status": "strict"
+    },
+    "Strict/w/implicit/must-understand": {
+      "sha256": "e97a39273888002d16eb97fa17a5d264ce9245f11a22912ab99f063fcd5230b7",
+      "expected": "unsupported",
+      "status": "unsupported",
+      "stage": "MCE",
+      "part": 2,
+      "byte": 179,
+      "expected_stage": "MCE"
+    },
+    "Strict/w/implicit/must-understand/retry": {
+      "sha256": "09b850bb4ef5f2695438e0f58b1d88971c50f901d44a0faedaf99fa78f516737",
+      "expected": "strict",
+      "status": "strict"
+    },
+    "Strict/s/implicit/fallback": {
+      "sha256": "816e5a4bd8f7d383354dab259877c85afbe3bdaec3014507fea335b8f3a62370",
+      "expected": "strict",
+      "status": "strict"
+    },
+    "Strict/s/implicit/unbound": {
+      "sha256": "6a0101b64e5e7b6dfa34bd88b7548e04bc666dece3ec0049467c3cb78fa95473",
+      "expected": "invalid",
+      "status": "invalid",
+      "stage": "MCE",
+      "part": 3,
+      "byte": 190,
+      "expected_stage": "MCE"
+    },
+    "Strict/s/implicit/unbound/retry": {
+      "sha256": "5b8365e010cef2f5fd50a7c159962a248e876305dfbbe7c9a751f770e01e29ac",
+      "expected": "strict",
+      "status": "strict"
+    },
+    "Strict/s/implicit/broken-skipped": {
+      "sha256": "c67d4e5fddc82879df198af613f241bc1366ae8a8c772b9a5b8038b3e68e2564",
+      "expected": "invalid",
+      "status": "invalid",
+      "stage": "XML",
+      "part": 3,
+      "byte": 214,
+      "expected_stage": "XML"
+    },
+    "Strict/s/implicit/broken-skipped/retry": {
+      "sha256": "5b8365e010cef2f5fd50a7c159962a248e876305dfbbe7c9a751f770e01e29ac",
+      "expected": "strict",
+      "status": "strict"
+    },
+    "Strict/s/implicit/broken-selected": {
+      "sha256": "930567aab8ee0e94855689738da6af037e2cdce15aea059f1007763df100c339",
+      "expected": "invalid",
+      "status": "invalid",
+      "stage": "XSD",
+      "part": 3,
+      "byte": 251,
+      "expected_stage": "XSD"
+    },
+    "Strict/s/implicit/broken-selected/retry": {
+      "sha256": "5b8365e010cef2f5fd50a7c159962a248e876305dfbbe7c9a751f770e01e29ac",
+      "expected": "strict",
+      "status": "strict"
+    },
+    "Strict/s/implicit/unselectable": {
+      "sha256": "5f8bcf1194d2a3f93ab3a41fff538869df174481914b047c23853059392db41e",
+      "expected": "unsupported",
+      "status": "unsupported",
+      "stage": "MCE",
+      "part": 3,
+      "byte": 227,
+      "expected_stage": "MCE"
+    },
+    "Strict/s/implicit/unselectable/retry": {
+      "sha256": "5b8365e010cef2f5fd50a7c159962a248e876305dfbbe7c9a751f770e01e29ac",
+      "expected": "strict",
+      "status": "strict"
+    },
+    "Strict/s/implicit/must-understand": {
+      "sha256": "4d48c3c28f8f6b28acf028a5ff470209fa7f3296e930bbb408a992abd406ee5c",
+      "expected": "unsupported",
+      "status": "unsupported",
+      "stage": "MCE",
+      "part": 3,
+      "byte": 169,
+      "expected_stage": "MCE"
+    },
+    "Strict/s/implicit/must-understand/retry": {
+      "sha256": "5b8365e010cef2f5fd50a7c159962a248e876305dfbbe7c9a751f770e01e29ac",
+      "expected": "strict",
+      "status": "strict"
+    },
+    "Strict/p/inherit/fallback": {
+      "sha256": "fd5a80b0ad86c1b06ea68eabb87062d4739cc8612f27180ec126a977edb58a2f",
+      "expected": "strict",
+      "status": "strict"
+    },
+    "Strict/p/inherit/unbound": {
+      "sha256": "022b5c06c0c326483d02cf431650599f2c62e63be7d5f8ca064d1e08486cd155",
+      "expected": "invalid",
+      "status": "invalid",
+      "stage": "MCE",
+      "part": 4,
+      "byte": 241,
+      "expected_stage": "MCE"
+    },
+    "Strict/p/inherit/unbound/retry": {
+      "sha256": "b7c718e7a5528b1d00c633bb19a4bb385ded16cf3eec82171f12f71cbb4f305d",
+      "expected": "strict",
+      "status": "strict"
+    },
+    "Strict/p/inherit/broken-skipped": {
+      "sha256": "8b014ee3edfe188b83e71e8b7d57afadaa11015dc4074ad97dac2d2cd8f47f0e",
+      "expected": "invalid",
+      "status": "invalid",
+      "stage": "XML",
+      "part": 4,
+      "byte": 265,
+      "expected_stage": "XML"
+    },
+    "Strict/p/inherit/broken-skipped/retry": {
+      "sha256": "b7c718e7a5528b1d00c633bb19a4bb385ded16cf3eec82171f12f71cbb4f305d",
+      "expected": "strict",
+      "status": "strict"
+    },
+    "Strict/p/inherit/broken-selected": {
+      "sha256": "bbc24b05a4660c2e4a7dbbb3b6fac513f125ba67916a521eb363952c8d94b1de",
+      "expected": "invalid",
+      "status": "invalid",
+      "stage": "XSD",
+      "part": 4,
+      "byte": 299,
+      "expected_stage": "XSD"
+    },
+    "Strict/p/inherit/broken-selected/retry": {
+      "sha256": "b7c718e7a5528b1d00c633bb19a4bb385ded16cf3eec82171f12f71cbb4f305d",
+      "expected": "strict",
+      "status": "strict"
+    },
+    "Strict/p/inherit/unselectable": {
+      "sha256": "fb509beced1a4d1485ef5c594958ffce1ff986eb0fe41364b67d97b2f1cc6d6c",
+      "expected": "unsupported",
+      "status": "unsupported",
+      "stage": "MCE",
+      "part": 4,
+      "byte": 278,
+      "expected_stage": "MCE"
+    },
+    "Strict/p/inherit/unselectable/retry": {
+      "sha256": "b7c718e7a5528b1d00c633bb19a4bb385ded16cf3eec82171f12f71cbb4f305d",
+      "expected": "strict",
+      "status": "strict"
+    },
+    "Strict/p/inherit/must-understand": {
+      "sha256": "fa3a8bed4d981e8007478a2279dcb5ecd9253636ac2bf578a53a6ab38f4319b3",
+      "expected": "unsupported",
+      "status": "unsupported",
+      "stage": "MCE",
+      "part": 4,
+      "byte": 217,
+      "expected_stage": "MCE"
+    },
+    "Strict/p/inherit/must-understand/retry": {
+      "sha256": "b7c718e7a5528b1d00c633bb19a4bb385ded16cf3eec82171f12f71cbb4f305d",
+      "expected": "strict",
+      "status": "strict"
+    },
+    "Transitional/w/implicit/fallback": {
+      "sha256": "a45028b8a1fdbb6af25a6592b20d3a9c15444e730dbb5e83f092371e9ab12dc3",
+      "expected": "strict",
+      "status": "strict"
+    },
+    "Transitional/w/implicit/unbound": {
+      "sha256": "527fb6718c6054d10a3fb8f8e9544730ef81aba76c9d69b58b26f0a7ca16dd0a",
+      "expected": "invalid",
+      "status": "invalid",
+      "stage": "MCE",
+      "part": 2,
+      "byte": 216,
+      "expected_stage": "MCE"
+    },
+    "Transitional/w/implicit/unbound/retry": {
+      "sha256": "3d5410703483fa40e81bf3b84ad7f221117cd73b570164d3b88b28f104ac152a",
+      "expected": "strict",
+      "status": "strict"
+    },
+    "Transitional/w/implicit/broken-skipped": {
+      "sha256": "5b74d667b2a6f9c86e615b8e1d7231ec5f0b34c30cb238e2df3396ab740cae90",
+      "expected": "invalid",
+      "status": "invalid",
+      "stage": "XML",
+      "part": 2,
+      "byte": 240,
+      "expected_stage": "XML"
+    },
+    "Transitional/w/implicit/broken-skipped/retry": {
+      "sha256": "3d5410703483fa40e81bf3b84ad7f221117cd73b570164d3b88b28f104ac152a",
+      "expected": "strict",
+      "status": "strict"
+    },
+    "Transitional/w/implicit/broken-selected": {
+      "sha256": "bae3c5ea6b62027c9b2a33994b9b096ed31f839ca219ee95d81e26f3c6a3088a",
+      "expected": "invalid",
+      "status": "invalid",
+      "stage": "XSD",
+      "part": 2,
+      "byte": 273,
+      "expected_stage": "XSD"
+    },
+    "Transitional/w/implicit/broken-selected/retry": {
+      "sha256": "3d5410703483fa40e81bf3b84ad7f221117cd73b570164d3b88b28f104ac152a",
+      "expected": "strict",
+      "status": "strict"
+    },
+    "Transitional/w/implicit/unselectable": {
+      "sha256": "5f2238729a8b0d1b43d44691cfef930c95ca2b4e6663d2c5aa0498a30b4c47b7",
+      "expected": "unsupported",
+      "status": "unsupported",
+      "stage": "MCE",
+      "part": 2,
+      "byte": 253,
+      "expected_stage": "MCE"
+    },
+    "Transitional/w/implicit/unselectable/retry": {
+      "sha256": "3d5410703483fa40e81bf3b84ad7f221117cd73b570164d3b88b28f104ac152a",
+      "expected": "strict",
+      "status": "strict"
+    },
+    "Transitional/w/implicit/must-understand": {
+      "sha256": "35a93c324dfd793dc2c35bbd1d332ff1313828b68e6d57fc78a4552b545f4ed8",
+      "expected": "unsupported",
+      "status": "unsupported",
+      "stage": "MCE",
+      "part": 2,
+      "byte": 191,
+      "expected_stage": "MCE"
+    },
+    "Transitional/w/implicit/must-understand/retry": {
+      "sha256": "3d5410703483fa40e81bf3b84ad7f221117cd73b570164d3b88b28f104ac152a",
+      "expected": "strict",
+      "status": "strict"
+    },
+    "Transitional/s/implicit/fallback": {
+      "sha256": "457710d862b5a342bc32a4949c3e531c16a5e382bc933ed073b52aab956ff96d",
+      "expected": "strict",
+      "status": "strict"
+    },
+    "Transitional/s/implicit/unbound": {
+      "sha256": "7b9927af6064de0e981250bded1c3974853cc5ced1f686c56508d2d82409df56",
+      "expected": "invalid",
+      "status": "invalid",
+      "stage": "MCE",
+      "part": 3,
+      "byte": 202,
+      "expected_stage": "MCE"
+    },
+    "Transitional/s/implicit/unbound/retry": {
+      "sha256": "376ee4cb4f4920f8066f2ea9e885035d9e842f34a6aa6d6bd66aee8f7513a7cd",
+      "expected": "strict",
+      "status": "strict"
+    },
+    "Transitional/s/implicit/broken-skipped": {
+      "sha256": "9524b90d44da871a4d2036405255e53424902d182a3ca29574a7d059a1478ab0",
+      "expected": "invalid",
+      "status": "invalid",
+      "stage": "XML",
+      "part": 3,
+      "byte": 226,
+      "expected_stage": "XML"
+    },
+    "Transitional/s/implicit/broken-skipped/retry": {
+      "sha256": "376ee4cb4f4920f8066f2ea9e885035d9e842f34a6aa6d6bd66aee8f7513a7cd",
+      "expected": "strict",
+      "status": "strict"
+    },
+    "Transitional/s/implicit/broken-selected": {
+      "sha256": "416c97b27234e4468289b7024d12f158b197ca6f75b6eb94539502272df68be1",
+      "expected": "invalid",
+      "status": "invalid",
+      "stage": "XSD",
+      "part": 3,
+      "byte": 263,
+      "expected_stage": "XSD"
+    },
+    "Transitional/s/implicit/broken-selected/retry": {
+      "sha256": "376ee4cb4f4920f8066f2ea9e885035d9e842f34a6aa6d6bd66aee8f7513a7cd",
+      "expected": "strict",
+      "status": "strict"
+    },
+    "Transitional/s/implicit/unselectable": {
+      "sha256": "f9cddec28ddc32f31e310762b495646841cc1561ea6149f46adad19cb80be595",
+      "expected": "unsupported",
+      "status": "unsupported",
+      "stage": "MCE",
+      "part": 3,
+      "byte": 239,
+      "expected_stage": "MCE"
+    },
+    "Transitional/s/implicit/unselectable/retry": {
+      "sha256": "376ee4cb4f4920f8066f2ea9e885035d9e842f34a6aa6d6bd66aee8f7513a7cd",
+      "expected": "strict",
+      "status": "strict"
+    },
+    "Transitional/s/implicit/must-understand": {
+      "sha256": "d7c2fe41a1c9aa9632c519e3012bdf42eb889b1e958b543fe6f7b5c5cd597a7b",
+      "expected": "unsupported",
+      "status": "unsupported",
+      "stage": "MCE",
+      "part": 3,
+      "byte": 181,
+      "expected_stage": "MCE"
+    },
+    "Transitional/s/implicit/must-understand/retry": {
+      "sha256": "376ee4cb4f4920f8066f2ea9e885035d9e842f34a6aa6d6bd66aee8f7513a7cd",
+      "expected": "strict",
+      "status": "strict"
+    },
+    "Transitional/p/inherit/fallback": {
+      "sha256": "f0b1327dc0e7f33c394528be0f7e43184095739882cc296d1c406cf6ff47492d",
+      "expected": "strict",
+      "status": "strict"
+    },
+    "Transitional/p/inherit/unbound": {
+      "sha256": "7a6fb07e28aba5aa30f9a38e6802d3ec2809a24a2c3445602b18ecf049fb141b",
+      "expected": "invalid",
+      "status": "invalid",
+      "stage": "MCE",
+      "part": 4,
+      "byte": 265,
+      "expected_stage": "MCE"
+    },
+    "Transitional/p/inherit/unbound/retry": {
+      "sha256": "8e63f8457029931c2884d8c68d1ba9eeeaa52df34de2c2c1888936ce580b16cd",
+      "expected": "strict",
+      "status": "strict"
+    },
+    "Transitional/p/inherit/broken-skipped": {
+      "sha256": "4d1a11755aaa45e8bb70564fa034456ec829739b3dffd7aae8cd7d867e85e3a2",
+      "expected": "invalid",
+      "status": "invalid",
+      "stage": "XML",
+      "part": 4,
+      "byte": 289,
+      "expected_stage": "XML"
+    },
+    "Transitional/p/inherit/broken-skipped/retry": {
+      "sha256": "8e63f8457029931c2884d8c68d1ba9eeeaa52df34de2c2c1888936ce580b16cd",
+      "expected": "strict",
+      "status": "strict"
+    },
+    "Transitional/p/inherit/broken-selected": {
+      "sha256": "74540b6af72119576d439e6387819573ebe889763b0c2d7bc08bface73133ac1",
+      "expected": "invalid",
+      "status": "invalid",
+      "stage": "XSD",
+      "part": 4,
+      "byte": 323,
+      "expected_stage": "XSD"
+    },
+    "Transitional/p/inherit/broken-selected/retry": {
+      "sha256": "8e63f8457029931c2884d8c68d1ba9eeeaa52df34de2c2c1888936ce580b16cd",
+      "expected": "strict",
+      "status": "strict"
+    },
+    "Transitional/p/inherit/unselectable": {
+      "sha256": "1962432caaaf39927431e5adc23772d478eb3a49434940000fa7a61d7d274c89",
+      "expected": "unsupported",
+      "status": "unsupported",
+      "stage": "MCE",
+      "part": 4,
+      "byte": 302,
+      "expected_stage": "MCE"
+    },
+    "Transitional/p/inherit/unselectable/retry": {
+      "sha256": "8e63f8457029931c2884d8c68d1ba9eeeaa52df34de2c2c1888936ce580b16cd",
+      "expected": "strict",
+      "status": "strict"
+    },
+    "Transitional/p/inherit/must-understand": {
+      "sha256": "073565dfab7e92b005560b3ee644ebe7d63ba1849f94f6917cb565b09bf73801",
+      "expected": "unsupported",
+      "status": "unsupported",
+      "stage": "MCE",
+      "part": 4,
+      "byte": 241,
+      "expected_stage": "MCE"
+    },
+    "Transitional/p/inherit/must-understand/retry": {
+      "sha256": "8e63f8457029931c2884d8c68d1ba9eeeaa52df34de2c2c1888936ce580b16cd",
+      "expected": "strict",
+      "status": "strict"
+    },
+    "early/plan.docx/malformed": {
+      "sha256": "8b8e8f71eb452b1a770505638612b067656f8b49056313188c913ffd84b990c5",
+      "expected": "invalid",
+      "status": "invalid",
+      "stage": "XML",
+      "part": 10,
+      "byte": 358,
+      "expected_stage": "XML"
+    },
+    "early/plan.docx/malformed/retry": {
+      "sha256": "b712a30048ea1b7e5cf81e10926f6a9737eaeab8024e40dc9665b3e636dccc20",
+      "expected": "strict",
+      "status": "strict"
+    },
+    "early/plan.docx/dtd": {
+      "sha256": "ab6b2be124a77e21a99027a2241f29f9efe48d125c89b622a91f45117bb1cc7a",
+      "expected": "forbidden",
+      "status": "forbidden",
+      "stage": "XML",
+      "part": 10,
+      "byte": 0,
+      "expected_stage": "XML"
+    },
+    "early/plan.docx/dtd/retry": {
+      "sha256": "b712a30048ea1b7e5cf81e10926f6a9737eaeab8024e40dc9665b3e636dccc20",
+      "expected": "strict",
+      "status": "strict"
+    },
+    "early/tracker.xlsx/malformed": {
+      "sha256": "440be770b446de19b4496c6ce68dd4735067327d376001265680bc2609722511",
+      "expected": "invalid",
+      "status": "invalid",
+      "stage": "XML",
+      "part": 10,
+      "byte": 181,
+      "expected_stage": "XML"
+    },
+    "early/tracker.xlsx/malformed/retry": {
+      "sha256": "c4a42aaa00f9cdf3a6bd5a088588cd6b05c598acb70ededa8fedae5e57ea4d54",
+      "expected": "strict",
+      "status": "strict"
+    },
+    "early/tracker.xlsx/dtd": {
+      "sha256": "bf7cef7c10ae34f88a4b587ab730938cf02e36a93486c62b61ea09535df1df35",
+      "expected": "forbidden",
+      "status": "forbidden",
+      "stage": "XML",
+      "part": 10,
+      "byte": 0,
+      "expected_stage": "XML"
+    },
+    "early/tracker.xlsx/dtd/retry": {
+      "sha256": "c4a42aaa00f9cdf3a6bd5a088588cd6b05c598acb70ededa8fedae5e57ea4d54",
+      "expected": "strict",
+      "status": "strict"
+    },
+    "early/meeting.pptx/malformed": {
+      "sha256": "83d87ca92ace3688bd22c41ed2e11f05cc5bc73c569d4425aa9e1511168f52fa",
+      "expected": "invalid",
+      "status": "invalid",
+      "stage": "XML",
+      "part": 35,
+      "byte": 495,
+      "expected_stage": "XML"
+    },
+    "early/meeting.pptx/malformed/retry": {
+      "sha256": "4d0430350ed453b76aa6a8e004f6f4e8255e1cf1d823d22375a65b89926df1e9",
+      "expected": "strict",
+      "status": "strict"
+    },
+    "early/meeting.pptx/dtd": {
+      "sha256": "59aa7fe813e901f6cef6f2ae3988326f12d52994884eff4eab85b2a7c84aadc5",
+      "expected": "forbidden",
+      "status": "forbidden",
+      "stage": "XML",
+      "part": 35,
+      "byte": 0,
+      "expected_stage": "XML"
+    },
+    "early/meeting.pptx/dtd/retry": {
+      "sha256": "4d0430350ed453b76aa6a8e004f6f4e8255e1cf1d823d22375a65b89926df1e9",
+      "expected": "strict",
+      "status": "strict"
+    },
+    "Strict/w/implicit/malformed": {
+      "sha256": "6fea9774c5d9cceb24497c202f8221e886a88addbf51d64f9c1b15792180b6e0",
+      "expected": "invalid",
+      "status": "invalid",
+      "stage": "XML",
+      "part": 2,
+      "byte": 346,
+      "expected_stage": "XML"
+    },
+    "Strict/w/implicit/malformed/retry": {
+      "sha256": "09b850bb4ef5f2695438e0f58b1d88971c50f901d44a0faedaf99fa78f516737",
+      "expected": "strict",
+      "status": "strict"
+    },
+    "Strict/w/implicit/dtd": {
+      "sha256": "a7295cbdc9130d6dc215715cc063560cf901ef9c39e37c90e92f41a11b838782",
+      "expected": "forbidden",
+      "status": "forbidden",
+      "stage": "XML",
+      "part": 2,
+      "byte": 0,
+      "expected_stage": "XML"
+    },
+    "Strict/w/implicit/dtd/retry": {
+      "sha256": "09b850bb4ef5f2695438e0f58b1d88971c50f901d44a0faedaf99fa78f516737",
+      "expected": "strict",
+      "status": "strict"
+    },
+    "Strict/s/implicit/malformed": {
+      "sha256": "423f7dee4e918926dc0d1f024bca7086e8beca746c738292038cc77998a8be2d",
+      "expected": "invalid",
+      "status": "invalid",
+      "stage": "XML",
+      "part": 3,
+      "byte": 169,
+      "expected_stage": "XML"
+    },
+    "Strict/s/implicit/malformed/retry": {
+      "sha256": "5b8365e010cef2f5fd50a7c159962a248e876305dfbbe7c9a751f770e01e29ac",
+      "expected": "strict",
+      "status": "strict"
+    },
+    "Strict/s/implicit/dtd": {
+      "sha256": "6946b408f10cbb15ed69cec9a9bacd70a3a1a0b9b279b47b835bbbb506d43eda",
+      "expected": "forbidden",
+      "status": "forbidden",
+      "stage": "XML",
+      "part": 3,
+      "byte": 0,
+      "expected_stage": "XML"
+    },
+    "Strict/s/implicit/dtd/retry": {
+      "sha256": "5b8365e010cef2f5fd50a7c159962a248e876305dfbbe7c9a751f770e01e29ac",
+      "expected": "strict",
+      "status": "strict"
+    },
+    "Strict/p/inherit/malformed": {
+      "sha256": "952f07feb99a7e5ffdd9b7332e4182a924f01af87588111ddf3aa105b983a439",
+      "expected": "invalid",
+      "status": "invalid",
+      "stage": "XML",
+      "part": 4,
+      "byte": 471,
+      "expected_stage": "XML"
+    },
+    "Strict/p/inherit/malformed/retry": {
+      "sha256": "b7c718e7a5528b1d00c633bb19a4bb385ded16cf3eec82171f12f71cbb4f305d",
+      "expected": "strict",
+      "status": "strict"
+    },
+    "Strict/p/inherit/dtd": {
+      "sha256": "615cd85124a7b8f55134aa4d0eb5f4967b7ed52bcdccdb2a273114203c008d4b",
+      "expected": "forbidden",
+      "status": "forbidden",
+      "stage": "XML",
+      "part": 4,
+      "byte": 0,
+      "expected_stage": "XML"
+    },
+    "Strict/p/inherit/dtd/retry": {
+      "sha256": "b7c718e7a5528b1d00c633bb19a4bb385ded16cf3eec82171f12f71cbb4f305d",
+      "expected": "strict",
+      "status": "strict"
+    },
+    "Transitional/w/implicit/malformed": {
+      "sha256": "aa2d924659b39fb2e390ae68652e932ce88b2b9a90855f4d4824f85388d7f90b",
+      "expected": "invalid",
+      "status": "invalid",
+      "stage": "XML",
+      "part": 2,
+      "byte": 358,
+      "expected_stage": "XML"
+    },
+    "Transitional/w/implicit/malformed/retry": {
+      "sha256": "3d5410703483fa40e81bf3b84ad7f221117cd73b570164d3b88b28f104ac152a",
+      "expected": "strict",
+      "status": "strict"
+    },
+    "Transitional/w/implicit/dtd": {
+      "sha256": "3dc213be022bf813a1c0ff8853d0fa089f580899285121c86e52f55253085f1b",
+      "expected": "forbidden",
+      "status": "forbidden",
+      "stage": "XML",
+      "part": 2,
+      "byte": 0,
+      "expected_stage": "XML"
+    },
+    "Transitional/w/implicit/dtd/retry": {
+      "sha256": "3d5410703483fa40e81bf3b84ad7f221117cd73b570164d3b88b28f104ac152a",
+      "expected": "strict",
+      "status": "strict"
+    },
+    "Transitional/s/implicit/malformed": {
+      "sha256": "e029854de743613559c487648bd0be46af8256986d1c17fdd652954c192c43d4",
+      "expected": "invalid",
+      "status": "invalid",
+      "stage": "XML",
+      "part": 3,
+      "byte": 181,
+      "expected_stage": "XML"
+    },
+    "Transitional/s/implicit/malformed/retry": {
+      "sha256": "376ee4cb4f4920f8066f2ea9e885035d9e842f34a6aa6d6bd66aee8f7513a7cd",
+      "expected": "strict",
+      "status": "strict"
+    },
+    "Transitional/s/implicit/dtd": {
+      "sha256": "7ae3fcbb86d0be72ddabd05e7441b58406e7ec1599ab881ac24bae6bf12df8d5",
+      "expected": "forbidden",
+      "status": "forbidden",
+      "stage": "XML",
+      "part": 3,
+      "byte": 0,
+      "expected_stage": "XML"
+    },
+    "Transitional/s/implicit/dtd/retry": {
+      "sha256": "376ee4cb4f4920f8066f2ea9e885035d9e842f34a6aa6d6bd66aee8f7513a7cd",
+      "expected": "strict",
+      "status": "strict"
+    },
+    "Transitional/p/inherit/malformed": {
+      "sha256": "474093974d27f490cfc09bf9af2478ab6e3aed05d8f067aca334331e9416b87f",
+      "expected": "invalid",
+      "status": "invalid",
+      "stage": "XML",
+      "part": 4,
+      "byte": 495,
+      "expected_stage": "XML"
+    },
+    "Transitional/p/inherit/malformed/retry": {
+      "sha256": "8e63f8457029931c2884d8c68d1ba9eeeaa52df34de2c2c1888936ce580b16cd",
+      "expected": "strict",
+      "status": "strict"
+    },
+    "Transitional/p/inherit/dtd": {
+      "sha256": "f688a8a92b61892e4777832d1740e4fe986b361a18136323195671dc8c6a488b",
+      "expected": "forbidden",
+      "status": "forbidden",
+      "stage": "XML",
+      "part": 4,
+      "byte": 0,
+      "expected_stage": "XML"
+    },
+    "Transitional/p/inherit/dtd/retry": {
+      "sha256": "8e63f8457029931c2884d8c68d1ba9eeeaa52df34de2c2c1888936ce580b16cd",
+      "expected": "strict",
+      "status": "strict"
+    },
+    "Strict/w/implicit/mixed-vocabulary": {
+      "sha256": "94c0115df1fb0f6e19edf988a33a906a9412f72a1bf94c2e82675f092b27c68f",
+      "expected": "invalid",
+      "status": "invalid",
+      "stage": "XSD",
+      "part": 2,
+      "byte": 0,
+      "expected_stage": "XSD"
+    },
+    "Strict/w/implicit/mixed-vocabulary/retry": {
+      "sha256": "09b850bb4ef5f2695438e0f58b1d88971c50f901d44a0faedaf99fa78f516737",
+      "expected": "strict",
+      "status": "strict"
+    },
+    "Strict/w/implicit/external": {
+      "sha256": "b094cafdccd30a7efbe35b4e9df2cc3bf90551a31b7316ed7d4ba22c4e739fb1",
+      "expected": "forbidden",
+      "status": "forbidden",
+      "stage": "OPC",
+      "part": 1,
+      "byte": 84,
+      "expected_stage": "OPC"
+    },
+    "Strict/w/implicit/external/retry": {
+      "sha256": "09b850bb4ef5f2695438e0f58b1d88971c50f901d44a0faedaf99fa78f516737",
+      "expected": "strict",
+      "status": "strict"
+    },
+    "Strict/w/implicit/mime": {
+      "sha256": "66f7082f294b51439c75f22ef7a966c7c59419ccdff9fc206d39e46391768fbf",
+      "expected": "invalid",
+      "status": "invalid",
+      "stage": "OPC",
+      "part": 0,
+      "byte": 0,
+      "expected_stage": "OPC"
+    },
+    "Strict/w/implicit/mime/retry": {
+      "sha256": "09b850bb4ef5f2695438e0f58b1d88971c50f901d44a0faedaf99fa78f516737",
+      "expected": "strict",
+      "status": "strict"
+    },
+    "Strict/s/implicit/missing-part": {
+      "sha256": "70771f801e9084d3fad075afe6c9bbf6c3cb606bea9556a31e473e075df08cb0",
+      "expected": "invalid",
+      "status": "invalid",
+      "stage": "OPC",
+      "part": 0,
+      "byte": 0,
+      "expected_stage": "OPC"
+    },
+    "Strict/s/implicit/missing-part/retry": {
+      "sha256": "5b8365e010cef2f5fd50a7c159962a248e876305dfbbe7c9a751f770e01e29ac",
+      "expected": "strict",
+      "status": "strict"
+    },
+    "Strict/s/implicit/dangling-id": {
+      "sha256": "0cf4ece316a4cc8da2a758d601e1a234c8f83ac9f17be3d49c792d92918a235c",
+      "expected": "invalid",
+      "status": "invalid",
+      "stage": "structure",
+      "part": 2,
+      "byte": 171,
+      "expected_stage": "structure"
+    },
+    "Strict/s/implicit/dangling-id/retry": {
+      "sha256": "5b8365e010cef2f5fd50a7c159962a248e876305dfbbe7c9a751f770e01e29ac",
+      "expected": "strict",
+      "status": "strict"
+    },
+    "Strict/s/implicit/relation-role": {
+      "sha256": "67cb4f8cac27ce403d277bb96a9d1d0862139437944a3c10ff298ef2ada61d49",
+      "expected": "invalid",
+      "status": "invalid",
+      "stage": "OPC",
+      "part": 0,
+      "byte": 0,
+      "expected_stage": "OPC"
+    },
+    "Strict/s/implicit/relation-role/retry": {
+      "sha256": "5b8365e010cef2f5fd50a7c159962a248e876305dfbbe7c9a751f770e01e29ac",
+      "expected": "strict",
+      "status": "strict"
+    },
+    "Strict/p/inherit/duplicate-id": {
+      "sha256": "21b56984c7bb647760264f121be5614bb14464c4db5d18aefe74d705514968e8",
+      "expected": "invalid",
+      "status": "invalid",
+      "stage": "OPC",
+      "part": 0,
+      "byte": 0,
+      "expected_stage": "OPC"
+    },
+    "Strict/p/inherit/duplicate-id/retry": {
+      "sha256": "b7c718e7a5528b1d00c633bb19a4bb385ded16cf3eec82171f12f71cbb4f305d",
+      "expected": "strict",
+      "status": "strict"
+    },
+    "Strict/p/inherit/wrong-owner-role": {
+      "sha256": "f1eeb9ebccf9e261723ba5a1380d8509ad154393c94dd93530e079f4387d37fc",
+      "expected": "invalid",
+      "status": "invalid",
+      "stage": "structure",
+      "part": 2,
+      "byte": 250,
+      "expected_stage": "structure"
+    },
+    "Strict/p/inherit/wrong-owner-role/retry": {
+      "sha256": "b7c718e7a5528b1d00c633bb19a4bb385ded16cf3eec82171f12f71cbb4f305d",
+      "expected": "strict",
+      "status": "strict"
+    },
+    "Strict/p/inherit/master-cycle-broken": {
+      "sha256": "64cc8f228ca22593876731e01cd34d0eef1d216e2efaccda5258954a8c700daf",
+      "expected": "invalid",
+      "status": "invalid",
+      "stage": "structure",
+      "part": 8,
+      "byte": 0,
+      "expected_stage": "structure"
+    },
+    "Strict/p/inherit/master-cycle-broken/retry": {
+      "sha256": "b7c718e7a5528b1d00c633bb19a4bb385ded16cf3eec82171f12f71cbb4f305d",
+      "expected": "strict",
+      "status": "strict"
+    },
+    "Strict/p/inherit/layout-root": {
+      "sha256": "4996506a4509f962550b063cdd9f1107504d48bdb4dcc345166a1fb80454384e",
+      "expected": "invalid",
+      "status": "invalid",
+      "stage": "XSD",
+      "part": 6,
+      "byte": 0,
+      "expected_stage": "XSD"
+    },
+    "Strict/p/inherit/layout-root/retry": {
+      "sha256": "b7c718e7a5528b1d00c633bb19a4bb385ded16cf3eec82171f12f71cbb4f305d",
+      "expected": "strict",
+      "status": "strict"
+    },
+    "Transitional/w/implicit/mixed-vocabulary": {
+      "sha256": "2fbce91c6cd50a80fc53215a21829ee5c77724641cd585deaf91746008bf4669",
+      "expected": "invalid",
+      "status": "invalid",
+      "stage": "XSD",
+      "part": 2,
+      "byte": 0,
+      "expected_stage": "XSD"
+    },
+    "Transitional/w/implicit/mixed-vocabulary/retry": {
+      "sha256": "3d5410703483fa40e81bf3b84ad7f221117cd73b570164d3b88b28f104ac152a",
+      "expected": "strict",
+      "status": "strict"
+    },
+    "Transitional/w/implicit/external": {
+      "sha256": "a7cfb86ad918dc3193c767a2b1dcfed292ff7f8b4842cbde3483f3defe8e76e3",
+      "expected": "forbidden",
+      "status": "forbidden",
+      "stage": "OPC",
+      "part": 1,
+      "byte": 84,
+      "expected_stage": "OPC"
+    },
+    "Transitional/w/implicit/external/retry": {
+      "sha256": "3d5410703483fa40e81bf3b84ad7f221117cd73b570164d3b88b28f104ac152a",
+      "expected": "strict",
+      "status": "strict"
+    },
+    "Transitional/w/implicit/mime": {
+      "sha256": "9e7fc7fffd78edaf50c8c8a94e736ebef256f2bfed131bf21680f760f7832b7f",
+      "expected": "invalid",
+      "status": "invalid",
+      "stage": "OPC",
+      "part": 0,
+      "byte": 0,
+      "expected_stage": "OPC"
+    },
+    "Transitional/w/implicit/mime/retry": {
+      "sha256": "3d5410703483fa40e81bf3b84ad7f221117cd73b570164d3b88b28f104ac152a",
+      "expected": "strict",
+      "status": "strict"
+    },
+    "Transitional/s/implicit/missing-part": {
+      "sha256": "fca1196e34854e954f1ae25f1743ce0d813379accc93782b5be591d56efd495c",
+      "expected": "invalid",
+      "status": "invalid",
+      "stage": "OPC",
+      "part": 0,
+      "byte": 0,
+      "expected_stage": "OPC"
+    },
+    "Transitional/s/implicit/missing-part/retry": {
+      "sha256": "376ee4cb4f4920f8066f2ea9e885035d9e842f34a6aa6d6bd66aee8f7513a7cd",
+      "expected": "strict",
+      "status": "strict"
+    },
+    "Transitional/s/implicit/dangling-id": {
+      "sha256": "72d84f8923235cd9d4ed4a5d2558416546fca49de4a3f1b0d21da2c1531e1e53",
+      "expected": "invalid",
+      "status": "invalid",
+      "stage": "structure",
+      "part": 2,
+      "byte": 195,
+      "expected_stage": "structure"
+    },
+    "Transitional/s/implicit/dangling-id/retry": {
+      "sha256": "376ee4cb4f4920f8066f2ea9e885035d9e842f34a6aa6d6bd66aee8f7513a7cd",
+      "expected": "strict",
+      "status": "strict"
+    },
+    "Transitional/s/implicit/relation-role": {
+      "sha256": "99da2bf01668d3a8273c580b80c521c613376703f76c3483213d75c27da390c0",
+      "expected": "invalid",
+      "status": "invalid",
+      "stage": "OPC",
+      "part": 0,
+      "byte": 0,
+      "expected_stage": "OPC"
+    },
+    "Transitional/s/implicit/relation-role/retry": {
+      "sha256": "376ee4cb4f4920f8066f2ea9e885035d9e842f34a6aa6d6bd66aee8f7513a7cd",
+      "expected": "strict",
+      "status": "strict"
+    },
+    "Transitional/p/inherit/duplicate-id": {
+      "sha256": "de8d851187b9c53b6623d19b781b60d491425001f72906aaf497fa23b3977142",
+      "expected": "invalid",
+      "status": "invalid",
+      "stage": "OPC",
+      "part": 0,
+      "byte": 0,
+      "expected_stage": "OPC"
+    },
+    "Transitional/p/inherit/duplicate-id/retry": {
+      "sha256": "8e63f8457029931c2884d8c68d1ba9eeeaa52df34de2c2c1888936ce580b16cd",
+      "expected": "strict",
+      "status": "strict"
+    },
+    "Transitional/p/inherit/wrong-owner-role": {
+      "sha256": "b52ea16548fb070ccb667391795e20a7b2d42eb52062f5cfcff3c63d0034b9a5",
+      "expected": "invalid",
+      "status": "invalid",
+      "stage": "structure",
+      "part": 2,
+      "byte": 274,
+      "expected_stage": "structure"
+    },
+    "Transitional/p/inherit/wrong-owner-role/retry": {
+      "sha256": "8e63f8457029931c2884d8c68d1ba9eeeaa52df34de2c2c1888936ce580b16cd",
+      "expected": "strict",
+      "status": "strict"
+    },
+    "Transitional/p/inherit/master-cycle-broken": {
+      "sha256": "c09b73504b31b4dd2f291a4ba4976024df0a253e31c27b75e72dbb600a69b31c",
+      "expected": "invalid",
+      "status": "invalid",
+      "stage": "structure",
+      "part": 8,
+      "byte": 0,
+      "expected_stage": "structure"
+    },
+    "Transitional/p/inherit/master-cycle-broken/retry": {
+      "sha256": "8e63f8457029931c2884d8c68d1ba9eeeaa52df34de2c2c1888936ce580b16cd",
+      "expected": "strict",
+      "status": "strict"
+    },
+    "Transitional/p/inherit/layout-root": {
+      "sha256": "5cd5b848876978dac7eca64bd413da65b9b838bb4e06c283be425f6727d38321",
+      "expected": "invalid",
+      "status": "invalid",
+      "stage": "XSD",
+      "part": 6,
+      "byte": 0,
+      "expected_stage": "XSD"
+    },
+    "Transitional/p/inherit/layout-root/retry": {
+      "sha256": "8e63f8457029931c2884d8c68d1ba9eeeaa52df34de2c2c1888936ce580b16cd",
+      "expected": "strict",
+      "status": "strict"
+    },
+    "early/meeting.pptx/ambiguous-layout": {
+      "sha256": "cd963eafd7445488546f2a8186a0287efb089c92b776acac9c282eb968fc4688",
+      "expected": "invalid",
+      "status": "invalid",
+      "stage": "OPC",
+      "part": 0,
+      "byte": 0,
+      "expected_stage": "OPC"
+    },
+    "early/meeting.pptx/ambiguous-layout/retry": {
+      "sha256": "4d0430350ed453b76aa6a8e004f6f4e8255e1cf1d823d22375a65b89926df1e9",
+      "expected": "strict",
+      "status": "strict"
+    },
+    "early/meeting.pptx/unused-layout-structure": {
+      "sha256": "de0a35da68a220603fb6e25f941f15de8415e0f3e98a8347e22c36925ec344d8",
+      "expected": "invalid",
+      "status": "invalid",
+      "stage": "XSD",
+      "part": 23,
+      "byte": 154,
+      "expected_stage": "XSD"
+    },
+    "early/meeting.pptx/unused-layout-structure/retry": {
+      "sha256": "4d0430350ed453b76aa6a8e004f6f4e8255e1cf1d823d22375a65b89926df1e9",
+      "expected": "strict",
+      "status": "strict"
+    },
+    "early/meeting.pptx/unused-layout-edge": {
+      "sha256": "211504f9267bbb1823bfa5de731e722e23b196bf5d32988522dc3f3759202bc2",
+      "expected": "invalid",
+      "status": "invalid",
+      "stage": "OPC",
+      "part": 0,
+      "byte": 0,
+      "expected_stage": "OPC"
+    },
+    "early/meeting.pptx/unused-layout-edge/retry": {
+      "sha256": "4d0430350ed453b76aa6a8e004f6f4e8255e1cf1d823d22375a65b89926df1e9",
+      "expected": "strict",
+      "status": "strict"
+    },
+    "early/meeting.pptx/late-external": {
+      "sha256": "c89b4ae7dfbf570b02ad142af720a9282d36674b8bfdc990d810ff290a1941ff",
+      "expected": "forbidden",
+      "status": "forbidden",
+      "stage": "OPC",
+      "part": 12,
+      "byte": 140,
+      "expected_stage": "OPC"
+    },
+    "early/meeting.pptx/late-external/retry": {
+      "sha256": "4d0430350ed453b76aa6a8e004f6f4e8255e1cf1d823d22375a65b89926df1e9",
+      "expected": "strict",
+      "status": "strict"
+    },
+    "early/meeting.pptx/duplicate-shape-id": {
+      "sha256": "364e829647b94446c01193904a5d35601d5cefa8bc53d2c5d91c1cd3f810ba1f",
+      "expected": "invalid",
+      "status": "invalid",
+      "stage": "structure",
+      "part": 35,
+      "byte": 269,
+      "expected_stage": "structure"
+    },
+    "early/meeting.pptx/duplicate-shape-id/retry": {
+      "sha256": "4d0430350ed453b76aa6a8e004f6f4e8255e1cf1d823d22375a65b89926df1e9",
+      "expected": "strict",
+      "status": "strict"
+    },
+    "early/meeting.pptx/empty-printer-settings": {
+      "sha256": "2e0ac89797bcea354c1d93c9bceaff5be715e72fd1c8cfa0e2906eca901123cd",
+      "expected": "invalid",
+      "status": "invalid",
+      "stage": "structure",
+      "part": 9,
+      "byte": 0,
+      "expected_stage": "structure"
+    },
+    "early/meeting.pptx/empty-printer-settings/retry": {
+      "sha256": "4d0430350ed453b76aa6a8e004f6f4e8255e1cf1d823d22375a65b89926df1e9",
+      "expected": "strict",
+      "status": "strict"
+    },
+    "early/tracker.xlsx/duplicate-cell": {
+      "sha256": "d219d0e2f150f93a17477096a0bb88824c7fbecf7b794c7d886980f4f479dbcb",
+      "expected": "invalid",
+      "status": "invalid",
+      "stage": "structure",
+      "part": 10,
+      "byte": 113,
+      "expected_stage": "structure"
+    },
+    "early/tracker.xlsx/duplicate-cell/retry": {
+      "sha256": "c4a42aaa00f9cdf3a6bd5a088588cd6b05c598acb70ededa8fedae5e57ea4d54",
+      "expected": "strict",
+      "status": "strict"
+    },
+    "early/tracker.xlsx/wrong-row": {
+      "sha256": "578e194d7d0e4ed511aefde706d9528d088143beb292857323425760e6077b78",
+      "expected": "invalid",
+      "status": "invalid",
+      "stage": "structure",
+      "part": 10,
+      "byte": 102,
+      "expected_stage": "structure"
+    },
+    "early/tracker.xlsx/wrong-row/retry": {
+      "sha256": "c4a42aaa00f9cdf3a6bd5a088588cd6b05c598acb70ededa8fedae5e57ea4d54",
+      "expected": "strict",
+      "status": "strict"
+    },
+    "early/tracker.xlsx/invalid-cell-reference": {
+      "sha256": "db5c9d83e4cb79412661ba177291609edf67939f12fbd7f0d2ba408b89585630",
+      "expected": "invalid",
+      "status": "invalid",
+      "stage": "structure",
+      "part": 10,
+      "byte": 102,
+      "expected_stage": "structure"
+    },
+    "early/tracker.xlsx/invalid-cell-reference/retry": {
+      "sha256": "c4a42aaa00f9cdf3a6bd5a088588cd6b05c598acb70ededa8fedae5e57ea4d54",
+      "expected": "strict",
+      "status": "strict"
+    },
+    "early/tracker.xlsx/duplicate-row": {
+      "sha256": "804d1374b01567ceb0094633be604db24b2b32891c3cee28ad3bdfb008781f51",
+      "expected": "invalid",
+      "status": "invalid",
+      "stage": "structure",
+      "part": 10,
+      "byte": 136,
+      "expected_stage": "structure"
+    },
+    "early/tracker.xlsx/duplicate-row/retry": {
+      "sha256": "c4a42aaa00f9cdf3a6bd5a088588cd6b05c598acb70ededa8fedae5e57ea4d54",
+      "expected": "strict",
+      "status": "strict"
+    },
+    "early/tracker.xlsx/sheet-refers-to-style": {
+      "sha256": "1963cffa166816943c9cd981ff9e35e871e86316ed24526ac13c45513aa1c161",
+      "expected": "invalid",
+      "status": "invalid",
+      "stage": "structure",
+      "part": 9,
+      "byte": 195,
+      "expected_stage": "structure"
+    },
+    "early/tracker.xlsx/sheet-refers-to-style/retry": {
+      "sha256": "c4a42aaa00f9cdf3a6bd5a088588cd6b05c598acb70ededa8fedae5e57ea4d54",
+      "expected": "strict",
+      "status": "strict"
+    },
+    "early/plan.docx/bad-jpeg-start": {
+      "sha256": "f487d4c65d3083246070a18336571ffc90a884dc2fb9458dcd5679eb0e90e224",
+      "expected": "invalid",
+      "status": "invalid",
+      "stage": "structure",
+      "part": 8,
+      "byte": 0,
+      "expected_stage": "structure"
+    },
+    "early/plan.docx/bad-jpeg-start/retry": {
+      "sha256": "b712a30048ea1b7e5cf81e10926f6a9737eaeab8024e40dc9665b3e636dccc20",
+      "expected": "strict",
+      "status": "strict"
+    },
+    "early/plan.docx/bad-jpeg-end": {
+      "sha256": "61e12f13aed535106a2dea4a603c03afe7f8be2368734a811e8bdbec81a8241f",
+      "expected": "invalid",
+      "status": "invalid",
+      "stage": "structure",
+      "part": 8,
+      "byte": 0,
+      "expected_stage": "structure"
+    },
+    "early/plan.docx/bad-jpeg-end/retry": {
+      "sha256": "b712a30048ea1b7e5cf81e10926f6a9737eaeab8024e40dc9665b3e636dccc20",
+      "expected": "strict",
+      "status": "strict"
+    },
+    "early/plan.docx/retained-xml": {
+      "sha256": "e407d2276c94a8b924dc4ffeae0cff5a28f3441559df84d1551ef5923396feb3",
+      "expected": "invalid",
+      "status": "invalid",
+      "stage": "XML",
+      "part": 4,
+      "byte": 8,
+      "expected_stage": "XML"
+    },
+    "early/plan.docx/retained-xml/retry": {
+      "sha256": "b712a30048ea1b7e5cf81e10926f6a9737eaeab8024e40dc9665b3e636dccc20",
+      "expected": "strict",
+      "status": "strict"
+    },
+    "early/plan.docx/wrong-styles-target": {
+      "sha256": "125e066defdabf3f26fff2b1d283c0ee23ef2a2c27fc84a329147995487e84e0",
+      "expected": "invalid",
+      "status": "invalid",
+      "stage": "OPC",
+      "part": 0,
+      "byte": 0,
+      "expected_stage": "OPC"
+    },
+    "early/plan.docx/wrong-styles-target/retry": {
+      "sha256": "b712a30048ea1b7e5cf81e10926f6a9737eaeab8024e40dc9665b3e636dccc20",
+      "expected": "strict",
+      "status": "strict"
+    },
+    "quarter/sample.docx": {
+      "sha256": "204e4d2578395a86829176409975f27fbcb727ccbdbaac01ff53fb888e0c631c",
+      "expected": "strict",
+      "status": "unsupported",
+      "stage": "ZIP",
+      "part": 0,
+      "byte": 0
+    },
+    "quarter/variant.docx": {
+      "sha256": "9d2afe60fb453f3db5ec1abeee29683af01d1e305b6076b26de76df538e94a2c",
+      "expected": "strict",
+      "status": "unsupported",
+      "stage": "ZIP",
+      "part": 0,
+      "byte": 0
+    },
+    "quarter/sample.xlsx": {
+      "sha256": "595038d12ca5f8a50e5019910eedb9a199c33d91c5c8b24b084140a2028b9252",
+      "expected": "strict",
+      "status": "unsupported",
+      "stage": "OPC",
+      "part": 0,
+      "byte": 0
+    },
+    "quarter/variant.xlsx": {
+      "sha256": "affa8e790f5e9350f987f01d438023b4b179623bd3ccf1c120a5345d291396f6",
+      "expected": "strict",
+      "status": "unsupported",
+      "stage": "OPC",
+      "part": 0,
+      "byte": 0
+    },
+    "quarter/sample.pptx": {
+      "sha256": "33455845953440256c84d3224cd5a9e61d5875a39834bd0a08bddfbdf7969f5b",
+      "expected": "reject",
+      "status": "unsupported",
+      "stage": "ZIP",
+      "part": 0,
+      "byte": 0,
+      "reason": "chart1.xml axId outside unsignedInt; no approved rule",
+      "confirmed": false
+    },
+    "quarter/variant.pptx": {
+      "sha256": "fc79017837f38b3d47bbc8df699452957d3f81a388a6f2fd702487bf07d23b28",
+      "expected": "reject",
+      "status": "unsupported",
+      "stage": "ZIP",
+      "part": 0,
+      "byte": 0,
+      "reason": "chart1.xml axId outside unsignedInt; no approved rule",
+      "confirmed": false
+    },
+    "examples/plan.docx": {
+      "sha256": "b271bd8f62ff7f3e9506c9208bd0b9e6aaacbdf9c9b720e6e1734a5706793fbc",
+      "expected": "strict",
+      "status": "unsupported",
+      "stage": "MCE",
+      "part": 10,
+      "byte": 1214
+    },
+    "examples/tracker.xlsx": {
+      "sha256": "9460c0c5ea1dfc6f3896137d41a8ec42707d8f1802c24ca56e5c762dcbbd2b24",
+      "expected": "strict",
+      "status": "unsupported",
+      "stage": "structure",
+      "part": 9,
+      "byte": 0
+    },
+    "examples/meeting.pptx": {
+      "sha256": "cdb9188e2920673e41d877c95d3223610e0964b6677cbe2d8cb880b9e53045f6",
+      "expected": "strict",
+      "status": "unsupported",
+      "stage": "structure",
+      "part": 8,
+      "byte": 0
+    },
+    "CT-176/title.pptx": {
+      "sha256": "f79ce78d8af0596d467d0778c0069575b29b80787632d3cf833be236e72c5ef6",
+      "expected": "strict",
+      "status": "unsupported",
+      "stage": "OPC",
+      "part": 0,
+      "byte": 0
+    }
+  }
+}

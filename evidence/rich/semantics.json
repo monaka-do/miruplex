@@ -1,0 +1,2051 @@
+{
+  "baseline": "0ad48c9b2544d21d555aa5d46c2e99bc4da5b26f3e73be496e3f60314a969272",
+  "controls": {
+    "CT-176": {
+      "items": [
+        {
+          "color": null,
+          "ink": {
+            "align": "ctr",
+            "anchor": "ctr",
+            "bold": false,
+            "bottom": 45720,
+            "color": "000000",
+            "ea": "pgothic",
+            "italic": false,
+            "latin": "calibri",
+            "left": 91440,
+            "right": 91440,
+            "size": 4400,
+            "top": 45720
+          },
+          "points": [
+            [
+              685800.0,
+              2130425.0
+            ],
+            [
+              8458200.0,
+              2130425.0
+            ],
+            [
+              8458200.0,
+              3600450.0
+            ],
+            [
+              685800.0,
+              3600450.0
+            ]
+          ],
+          "text": "月次報告",
+          "type": "rect"
+        },
+        {
+          "color": null,
+          "ink": {
+            "align": "ctr",
+            "anchor": "t",
+            "bold": false,
+            "bottom": 45720,
+            "color": "898989",
+            "ea": "pgothic",
+            "italic": false,
+            "latin": "calibri",
+            "left": 91440,
+            "right": 91440,
+            "size": 3200,
+            "top": 45720
+          },
+          "points": [
+            [
+              1371600.0,
+              3886200.0
+            ],
+            [
+              7772400.0,
+              3886200.0
+            ],
+            [
+              7772400.0,
+              5638800.0
+            ],
+            [
+              1371600.0,
+              5638800.0
+            ]
+          ],
+          "text": "営業チーム",
+          "type": "rect"
+        }
+      ],
+      "kind": 3,
+      "size": [
+        9144000.0,
+        6858000.0
+      ]
+    },
+    "slide": {
+      "items": [
+        {
+          "color": "3366CC",
+          "points": [
+            [
+              0.0,
+              0.0
+            ],
+            [
+              1333500.0,
+              0.0
+            ],
+            [
+              1333500.0,
+              857250.0
+            ],
+            [
+              0.0,
+              857250.0
+            ]
+          ],
+          "type": "rect"
+        },
+        {
+          "points": [
+            [
+              571500.0,
+              381000.0
+            ],
+            [
+              2381250.0,
+              381000.0
+            ],
+            [
+              2381250.0,
+              1333500.0
+            ],
+            [
+              571500.0,
+              1333500.0
+            ]
+          ],
+          "series": [
+            [
+              12.0
+            ],
+            [
+              -2.5
+            ]
+          ],
+          "type": "chart"
+        },
+        {
+          "color": "22AA66",
+          "points": [
+            [
+              2190750.0,
+              1047750.0
+            ],
+            [
+              2914650.0,
+              1047750.0
+            ],
+            [
+              2914650.0,
+              1600200.0
+            ],
+            [
+              2190750.0,
+              1600200.0
+            ]
+          ],
+          "type": "rect"
+        }
+      ],
+      "kind": 3,
+      "size": [
+        3810000.0,
+        2857500.0
+      ]
+    },
+    "strict-explicit": {
+      "bounds": [
+        0,
+        0,
+        2,
+        1
+      ],
+      "cells": [
+        {
+          "rect": [
+            0,
+            0,
+            1,
+            1
+          ],
+          "text": "1"
+        },
+        {
+          "rect": [
+            1,
+            0,
+            2,
+            1
+          ],
+          "text": "2"
+        }
+      ],
+      "kind": 2
+    },
+    "strict-grid1": {
+      "blocks": [
+        {
+          "rows": [
+            [
+              {
+                "colspan": 2,
+                "rowspan": 1,
+                "text": "AB"
+              }
+            ]
+          ]
+        }
+      ],
+      "kind": 1
+    },
+    "strict-grid2": {
+      "blocks": [
+        {
+          "rows": [
+            [
+              {
+                "colspan": 2,
+                "rowspan": 1,
+                "text": "AB"
+              }
+            ]
+          ]
+        }
+      ],
+      "kind": 1
+    },
+    "strict-omitted": {
+      "bounds": [
+        0,
+        0,
+        2,
+        1
+      ],
+      "cells": [
+        {
+          "rect": [
+            0,
+            0,
+            1,
+            1
+          ],
+          "text": "1"
+        },
+        {
+          "rect": [
+            1,
+            0,
+            2,
+            1
+          ],
+          "text": "2"
+        }
+      ],
+      "kind": 2
+    },
+    "trans-explicit": {
+      "bounds": [
+        0,
+        0,
+        2,
+        1
+      ],
+      "cells": [
+        {
+          "rect": [
+            0,
+            0,
+            1,
+            1
+          ],
+          "text": "1"
+        },
+        {
+          "rect": [
+            1,
+            0,
+            2,
+            1
+          ],
+          "text": "2"
+        }
+      ],
+      "kind": 2
+    },
+    "trans-grid1": {
+      "blocks": [
+        {
+          "rows": [
+            [
+              {
+                "colspan": 2,
+                "rowspan": 1,
+                "text": "AB"
+              }
+            ]
+          ]
+        }
+      ],
+      "kind": 1
+    },
+    "trans-grid2": {
+      "blocks": [
+        {
+          "rows": [
+            [
+              {
+                "colspan": 2,
+                "rowspan": 1,
+                "text": "AB"
+              }
+            ]
+          ]
+        }
+      ],
+      "kind": 1
+    },
+    "trans-omitted": {
+      "bounds": [
+        0,
+        0,
+        2,
+        1
+      ],
+      "cells": [
+        {
+          "rect": [
+            0,
+            0,
+            1,
+            1
+          ],
+          "text": "1"
+        },
+        {
+          "rect": [
+            1,
+            0,
+            2,
+            1
+          ],
+          "text": "2"
+        }
+      ],
+      "kind": 2
+    }
+  },
+  "log": "a13bec001b4c5f5ad3167b07e8b0d2220cfb10ddea59599c79722d87c2de139a",
+  "matrix": {
+    "assets": {
+      "_headers": "73eb20ebf74b77acdfc0f2236c34420ae70e4beca4a57c20d870419d7ebb7f96",
+      "app.js": "3958ae34c33d83f0a5113adb2a48ea1b50ccf5b89310466c46ba8154a1d5d7bd",
+      "engine.wasm": "be1deff4c58cc033591e5cc21d7959ca376945ab0b4b6653d17cd6dd561d4032",
+      "index.html": "3d5a25243487a2230ad9ac85e219fcbb632d29eefccf9280bc54c8a4f78350d8",
+      "view.css": "e68f405513fd3cfc3fd0adcfa4a7aff284592ef39ef30598da88f2038d8b9114",
+      "worker.js": "afacae2d1ba8b209fc43cfd6da438679b132ab974435bcd88daba47a2eff737d"
+    },
+    "runs": {
+      "1100": {
+        "docx-strict-continue": {
+          "error": null,
+          "observed": [
+            [
+              [
+                "AB",
+                2,
+                2
+              ]
+            ],
+            []
+          ],
+          "ok": true,
+          "source": "44baa8847807f28404488d6c4519a14a40340930020bc96eb25d94fcc04266c9"
+        },
+        "docx-strict-default": {
+          "error": null,
+          "observed": [
+            [
+              [
+                "A",
+                1,
+                1
+              ]
+            ]
+          ],
+          "ok": true,
+          "source": "40b06068cdd9623bec5afd3fc32dcd30ed9f2d69c8519d9b7adfcec01ed647ad"
+        },
+        "docx-strict-expand": {
+          "error": null,
+          "observed": [
+            [
+              [
+                "AB",
+                2,
+                1
+              ]
+            ]
+          ],
+          "ok": true,
+          "source": "5479aecee2dcd84442ef142c1fe903ad26b7c9b49868c860a7be354dd0d165f9"
+        },
+        "docx-strict-explicit": {
+          "error": null,
+          "observed": [
+            [
+              [
+                "AB",
+                2,
+                1
+              ]
+            ]
+          ],
+          "ok": true,
+          "source": "806420daf9e521e4d0a6d30c07b0139b392543ad637bc5863d8e591e61a138fe"
+        },
+        "docx-strict-later": {
+          "error": null,
+          "observed": [
+            [
+              [
+                "A",
+                1,
+                1
+              ],
+              [
+                "",
+                1,
+                1
+              ]
+            ],
+            [
+              [
+                "AB",
+                2,
+                1
+              ]
+            ],
+            [
+              [
+                "C",
+                1,
+                1
+              ],
+              [
+                "D",
+                1,
+                1
+              ]
+            ]
+          ],
+          "ok": true,
+          "source": "dfac73948ea0c925a9332dc10018a5d6d35ce32a79d5f505194f053518735eaa"
+        },
+        "docx-strict-over": {
+          "error": "limit",
+          "ok": false,
+          "source": "e9aede42058cc7da6729816e1ff3e394ea3a410094b1c61f5888d58d450438f6"
+        },
+        "docx-strict-unit": {
+          "error": null,
+          "observed": [
+            [
+              [
+                "A",
+                1,
+                1
+              ]
+            ]
+          ],
+          "ok": true,
+          "source": "5d476eec7895b62e3ad7294ebed0d3ebb3c6fcb339ae0d4b0672c35d1922b246"
+        },
+        "docx-strict-vertical": {
+          "error": null,
+          "observed": [
+            [
+              [
+                "AB",
+                2,
+                2
+              ]
+            ],
+            []
+          ],
+          "ok": true,
+          "source": "c35b27ea6def27acdde3d3380c318789b501b6885a97e680b361c918d9960cac"
+        },
+        "docx-trans-continue": {
+          "error": null,
+          "observed": [
+            [
+              [
+                "AB",
+                2,
+                2
+              ]
+            ],
+            []
+          ],
+          "ok": true,
+          "source": "58f0540772ac1ccffb43bcf2d50cfbc8bdebc51a8361b9c60a6dee14724af110"
+        },
+        "docx-trans-default": {
+          "error": null,
+          "observed": [
+            [
+              [
+                "A",
+                1,
+                1
+              ]
+            ]
+          ],
+          "ok": true,
+          "source": "52496ee3142fad704dae66a1b6b99eeb06e138352243190c20c3203dca7f7a39"
+        },
+        "docx-trans-expand": {
+          "error": null,
+          "observed": [
+            [
+              [
+                "AB",
+                2,
+                1
+              ]
+            ]
+          ],
+          "ok": true,
+          "source": "a445d57ac544575ac1b225b9d73be23816198f517b7f09b2120fadb7a99a7abc"
+        },
+        "docx-trans-explicit": {
+          "error": null,
+          "observed": [
+            [
+              [
+                "AB",
+                2,
+                1
+              ]
+            ]
+          ],
+          "ok": true,
+          "source": "9758125c4a33ef80daf82ffed1e66e19e11599218d5a7a3f7aa855fb085a910d"
+        },
+        "docx-trans-later": {
+          "error": null,
+          "observed": [
+            [
+              [
+                "A",
+                1,
+                1
+              ],
+              [
+                "",
+                1,
+                1
+              ]
+            ],
+            [
+              [
+                "AB",
+                2,
+                1
+              ]
+            ],
+            [
+              [
+                "C",
+                1,
+                1
+              ],
+              [
+                "D",
+                1,
+                1
+              ]
+            ]
+          ],
+          "ok": true,
+          "source": "c1fc72a7dfabd8c10d7804df932654ee205666a17bb0a2c24710fc3e713dff56"
+        },
+        "docx-trans-over": {
+          "error": "limit",
+          "ok": false,
+          "source": "4701b09ac035e775bc4eabad13dcb0eb4b7ad1047d7ba67365740061c6e519f7"
+        },
+        "docx-trans-unit": {
+          "error": null,
+          "observed": [
+            [
+              [
+                "A",
+                1,
+                1
+              ]
+            ]
+          ],
+          "ok": true,
+          "source": "ea30f4b02d76b4d07c548e3ee6a8e503b617c5efb47cd59fdef50ac88ceb95fb"
+        },
+        "docx-trans-vertical": {
+          "error": null,
+          "observed": [
+            [
+              [
+                "AB",
+                2,
+                2
+              ]
+            ],
+            []
+          ],
+          "ok": true,
+          "source": "ab4bf09aeae7ba7628309d5e5b60386a623e26ccdb89b9985996d8b4dbcd3bb5"
+        },
+        "pptx-strict-duplicate": {
+          "error": "broken",
+          "ok": false,
+          "source": "58d28be078d7c70ec5891d3e84d9ee316d10ac097e9342ec19483d402a223a48"
+        },
+        "pptx-strict-fill": {
+          "error": null,
+          "observed": [
+            "月次報告",
+            "営業チーム"
+          ],
+          "ok": true,
+          "source": "f76ab368214a7fc92d50e8cfc532f0271cd39aa1f2d326eb5bfe9f0ab352e699"
+        },
+        "pptx-strict-invisible": {
+          "error": "unsupported",
+          "ok": false,
+          "source": "4c0c2b07510fc67e2bbe7676d7434129b9a8564cba270798702943e7dacf175a"
+        },
+        "pptx-strict-normal": {
+          "error": null,
+          "observed": [
+            "月次報告",
+            "営業チーム"
+          ],
+          "ok": true,
+          "source": "6c6cdf18a50b6e728341b0c830c40f0610b71bfbdb0a47c2031416957374434d"
+        },
+        "pptx-strict-opacity": {
+          "error": "unsupported",
+          "ok": false,
+          "source": "02fba98b75b9c6fdbd756c4c99e268a97d456727be0621774f0da8c243e462c8"
+        },
+        "pptx-strict-override": {
+          "error": null,
+          "observed": [
+            "月次報告",
+            "営業チーム"
+          ],
+          "ok": true,
+          "source": "4ad481773ff081f09cd3f9a4b0530ae84c029bab81f27e238384abb7bbb53403"
+        },
+        "pptx-strict-second": {
+          "error": null,
+          "observed": [
+            "今後の計画",
+            "第 2 四半期"
+          ],
+          "ok": true,
+          "source": "6c6cdf18a50b6e728341b0c830c40f0610b71bfbdb0a47c2031416957374434d"
+        },
+        "pptx-strict-theme": {
+          "error": null,
+          "observed": [
+            "月次報告",
+            "営業チーム"
+          ],
+          "ok": true,
+          "source": "3c31b1198134756419310952465ec2f71946ec80db5f70478c0fda11a37dfb86"
+        },
+        "pptx-strict-unmatched": {
+          "error": "broken",
+          "ok": false,
+          "source": "f398992f02a37a21f5e80b5eeeb6408d2e4980633b34b438ed9f7d88811ce226"
+        },
+        "pptx-strict-wrong-layout": {
+          "error": "broken",
+          "ok": false,
+          "source": "50c0426311a09baacbe0d5afb16bc70275b1a81dd04cbc627bb0849412ecf944"
+        },
+        "pptx-strict-wrong-master": {
+          "error": "broken",
+          "ok": false,
+          "source": "5599260ba1621a2c28c27437f47239aa97a2441a092950f074830f4127f6f3b2"
+        },
+        "pptx-strict-wrong-slide": {
+          "error": "broken",
+          "ok": false,
+          "source": "dd47910cbd409e887b5be6ab968b7fc54f915bf9027ce8679585ba1621cdece8"
+        },
+        "pptx-strict-wrong-theme": {
+          "error": "broken",
+          "ok": false,
+          "source": "801415fd23199c4eafe72677937be34af73055f06787a3878289007f6c25ea0b"
+        },
+        "pptx-strict-zero": {
+          "error": null,
+          "observed": [
+            "月次報告",
+            "営業チーム"
+          ],
+          "ok": true,
+          "source": "4dd7f95eb9c24a0fbd09394e0115f26802bfcacb8576d4a92db8abf47c46ebe3"
+        },
+        "pptx-trans-duplicate": {
+          "error": "broken",
+          "ok": false,
+          "source": "15f63c0f1642b3aed7c6937d0b0d52dabbf10fdcf684786b7228f40f7cfcc5fe"
+        },
+        "pptx-trans-fill": {
+          "error": null,
+          "observed": [
+            "月次報告",
+            "営業チーム"
+          ],
+          "ok": true,
+          "source": "1286d1f35a53fcef8640f7f3bf82ecadddda2f8f1c88cd6c91b7e99550e4e149"
+        },
+        "pptx-trans-invisible": {
+          "error": "unsupported",
+          "ok": false,
+          "source": "9c2b2f23421b0e92a31c9663375057cb96e78dc9dea8b22f01942cb9fc7b3b66"
+        },
+        "pptx-trans-normal": {
+          "error": null,
+          "observed": [
+            "月次報告",
+            "営業チーム"
+          ],
+          "ok": true,
+          "source": "89616bf323c164648906c123fec097d35e14e20e8f128a2fcba4488324d4ec4a"
+        },
+        "pptx-trans-opacity": {
+          "error": "unsupported",
+          "ok": false,
+          "source": "cebf8de32d1eaad9a612b19163cc13636a742f4fcd88a543828d055e4293fa6a"
+        },
+        "pptx-trans-override": {
+          "error": null,
+          "observed": [
+            "月次報告",
+            "営業チーム"
+          ],
+          "ok": true,
+          "source": "4122ae9954b77769a3df4116357ad32d30a7474e5dd8ed911a6d400cd984da4c"
+        },
+        "pptx-trans-second": {
+          "error": null,
+          "observed": [
+            "今後の計画",
+            "第 2 四半期"
+          ],
+          "ok": true,
+          "source": "89616bf323c164648906c123fec097d35e14e20e8f128a2fcba4488324d4ec4a"
+        },
+        "pptx-trans-theme": {
+          "error": null,
+          "observed": [
+            "月次報告",
+            "営業チーム"
+          ],
+          "ok": true,
+          "source": "b593840833588ae03542919204d637daa3133fb09fd8759d59c433dff492c9fe"
+        },
+        "pptx-trans-unmatched": {
+          "error": "broken",
+          "ok": false,
+          "source": "3e3b2ac2a2e455639661c6afe959dd55e305197d1f54f93c01f92fab04488346"
+        },
+        "pptx-trans-wrong-layout": {
+          "error": "broken",
+          "ok": false,
+          "source": "460bf7a221078cda5ee4825aa254cad850078e2b5c73666d3f3001865da0afb1"
+        },
+        "pptx-trans-wrong-master": {
+          "error": "broken",
+          "ok": false,
+          "source": "33e6836bc8c186c2f50a1764b6dcf23080771b73c9377b995bdb7e790b5e7149"
+        },
+        "pptx-trans-wrong-slide": {
+          "error": "broken",
+          "ok": false,
+          "source": "6591f6e102d40daaf7481045a9214a1bf2ce8cb43438f8b072c77aa72e01e1f6"
+        },
+        "pptx-trans-wrong-theme": {
+          "error": "broken",
+          "ok": false,
+          "source": "1fd8b0589afa1caec0540e59602cf05b1bc1a390914c5804f265385a7d045b29"
+        },
+        "pptx-trans-zero": {
+          "error": null,
+          "observed": [
+            "月次報告",
+            "営業チーム"
+          ],
+          "ok": true,
+          "source": "6968b3fe4a422b91314397574768f457e65c53cd10252be9d801482081bf685a"
+        },
+        "xlsx-strict-cells": {
+          "error": null,
+          "observed": [
+            [
+              "1",
+              "",
+              "",
+              "4",
+              "5"
+            ],
+            [
+              "7",
+              "",
+              "",
+              "",
+              ""
+            ]
+          ],
+          "ok": true,
+          "source": "da780688a30b560c55f5bbad6b300c31a21b59c60e36553912b32321ac311a81"
+        },
+        "xlsx-strict-explicit": {
+          "error": null,
+          "observed": [
+            [
+              "1",
+              "",
+              "",
+              "4",
+              "5"
+            ],
+            [
+              "7",
+              "",
+              "",
+              "",
+              ""
+            ]
+          ],
+          "ok": true,
+          "source": "741d3f5892e1a3e00f7360646f67c06f628677d0a80ac3e388313c3a31424c51"
+        },
+        "xlsx-strict-hidden": {
+          "error": "unsupported",
+          "ok": false,
+          "source": "a7d413731cdc5a54f45ead5920b435f0e40cb40f488d62712928b6ed0c54ffbe"
+        },
+        "xlsx-strict-omitted": {
+          "error": null,
+          "observed": [
+            [
+              "1",
+              "",
+              "",
+              "4",
+              "5"
+            ],
+            [
+              "7",
+              "",
+              "",
+              "",
+              ""
+            ]
+          ],
+          "ok": true,
+          "source": "2f6ebfb6bf8a7a968c94e2e789e311e352c6a8e7a19762ddf9c437bb0669ecc2"
+        },
+        "xlsx-strict-over": {
+          "error": "broken",
+          "ok": false,
+          "source": "ac07eb0b75a4b1d6073631a1a020c43396e4ff888f900e5a1556f5129850ff8e"
+        },
+        "xlsx-trans-cells": {
+          "error": null,
+          "observed": [
+            [
+              "1",
+              "",
+              "",
+              "4",
+              "5"
+            ],
+            [
+              "7",
+              "",
+              "",
+              "",
+              ""
+            ]
+          ],
+          "ok": true,
+          "source": "aa642c899f9b8c9d95feab8bf4cb38380dc7343ecf7b12a5bf777977bf0bf36a"
+        },
+        "xlsx-trans-explicit": {
+          "error": null,
+          "observed": [
+            [
+              "1",
+              "",
+              "",
+              "4",
+              "5"
+            ],
+            [
+              "7",
+              "",
+              "",
+              "",
+              ""
+            ]
+          ],
+          "ok": true,
+          "source": "14aa8538329ed8b8ef796d362040db7b7b2aa82d9412432e6a32a9fa6d2e7219"
+        },
+        "xlsx-trans-hidden": {
+          "error": "unsupported",
+          "ok": false,
+          "source": "f74b957d8686969e3a18e64b5d990aba616afd3e0b6333cadabe7fe7e8470712"
+        },
+        "xlsx-trans-omitted": {
+          "error": null,
+          "observed": [
+            [
+              "1",
+              "",
+              "",
+              "4",
+              "5"
+            ],
+            [
+              "7",
+              "",
+              "",
+              "",
+              ""
+            ]
+          ],
+          "ok": true,
+          "source": "5e997b7e54d3e87b4b6b9d337f1647481851e8998bfbc5d7ece78d6e76acd575"
+        },
+        "xlsx-trans-over": {
+          "error": "broken",
+          "ok": false,
+          "source": "c8b70be3a18b4af3d24eed7d4337bd80af66ca9e07d5bfe08b720986eb2081dd"
+        }
+      },
+      "390": {
+        "docx-strict-continue": {
+          "error": null,
+          "observed": [
+            [
+              [
+                "AB",
+                2,
+                2
+              ]
+            ],
+            []
+          ],
+          "ok": true,
+          "source": "44baa8847807f28404488d6c4519a14a40340930020bc96eb25d94fcc04266c9"
+        },
+        "docx-strict-default": {
+          "error": null,
+          "observed": [
+            [
+              [
+                "A",
+                1,
+                1
+              ]
+            ]
+          ],
+          "ok": true,
+          "source": "40b06068cdd9623bec5afd3fc32dcd30ed9f2d69c8519d9b7adfcec01ed647ad"
+        },
+        "docx-strict-expand": {
+          "error": null,
+          "observed": [
+            [
+              [
+                "AB",
+                2,
+                1
+              ]
+            ]
+          ],
+          "ok": true,
+          "source": "5479aecee2dcd84442ef142c1fe903ad26b7c9b49868c860a7be354dd0d165f9"
+        },
+        "docx-strict-explicit": {
+          "error": null,
+          "observed": [
+            [
+              [
+                "AB",
+                2,
+                1
+              ]
+            ]
+          ],
+          "ok": true,
+          "source": "806420daf9e521e4d0a6d30c07b0139b392543ad637bc5863d8e591e61a138fe"
+        },
+        "docx-strict-later": {
+          "error": null,
+          "observed": [
+            [
+              [
+                "A",
+                1,
+                1
+              ],
+              [
+                "",
+                1,
+                1
+              ]
+            ],
+            [
+              [
+                "AB",
+                2,
+                1
+              ]
+            ],
+            [
+              [
+                "C",
+                1,
+                1
+              ],
+              [
+                "D",
+                1,
+                1
+              ]
+            ]
+          ],
+          "ok": true,
+          "source": "dfac73948ea0c925a9332dc10018a5d6d35ce32a79d5f505194f053518735eaa"
+        },
+        "docx-strict-over": {
+          "error": "limit",
+          "ok": false,
+          "source": "e9aede42058cc7da6729816e1ff3e394ea3a410094b1c61f5888d58d450438f6"
+        },
+        "docx-strict-unit": {
+          "error": null,
+          "observed": [
+            [
+              [
+                "A",
+                1,
+                1
+              ]
+            ]
+          ],
+          "ok": true,
+          "source": "5d476eec7895b62e3ad7294ebed0d3ebb3c6fcb339ae0d4b0672c35d1922b246"
+        },
+        "docx-strict-vertical": {
+          "error": null,
+          "observed": [
+            [
+              [
+                "AB",
+                2,
+                2
+              ]
+            ],
+            []
+          ],
+          "ok": true,
+          "source": "c35b27ea6def27acdde3d3380c318789b501b6885a97e680b361c918d9960cac"
+        },
+        "docx-trans-continue": {
+          "error": null,
+          "observed": [
+            [
+              [
+                "AB",
+                2,
+                2
+              ]
+            ],
+            []
+          ],
+          "ok": true,
+          "source": "58f0540772ac1ccffb43bcf2d50cfbc8bdebc51a8361b9c60a6dee14724af110"
+        },
+        "docx-trans-default": {
+          "error": null,
+          "observed": [
+            [
+              [
+                "A",
+                1,
+                1
+              ]
+            ]
+          ],
+          "ok": true,
+          "source": "52496ee3142fad704dae66a1b6b99eeb06e138352243190c20c3203dca7f7a39"
+        },
+        "docx-trans-expand": {
+          "error": null,
+          "observed": [
+            [
+              [
+                "AB",
+                2,
+                1
+              ]
+            ]
+          ],
+          "ok": true,
+          "source": "a445d57ac544575ac1b225b9d73be23816198f517b7f09b2120fadb7a99a7abc"
+        },
+        "docx-trans-explicit": {
+          "error": null,
+          "observed": [
+            [
+              [
+                "AB",
+                2,
+                1
+              ]
+            ]
+          ],
+          "ok": true,
+          "source": "9758125c4a33ef80daf82ffed1e66e19e11599218d5a7a3f7aa855fb085a910d"
+        },
+        "docx-trans-later": {
+          "error": null,
+          "observed": [
+            [
+              [
+                "A",
+                1,
+                1
+              ],
+              [
+                "",
+                1,
+                1
+              ]
+            ],
+            [
+              [
+                "AB",
+                2,
+                1
+              ]
+            ],
+            [
+              [
+                "C",
+                1,
+                1
+              ],
+              [
+                "D",
+                1,
+                1
+              ]
+            ]
+          ],
+          "ok": true,
+          "source": "c1fc72a7dfabd8c10d7804df932654ee205666a17bb0a2c24710fc3e713dff56"
+        },
+        "docx-trans-over": {
+          "error": "limit",
+          "ok": false,
+          "source": "4701b09ac035e775bc4eabad13dcb0eb4b7ad1047d7ba67365740061c6e519f7"
+        },
+        "docx-trans-unit": {
+          "error": null,
+          "observed": [
+            [
+              [
+                "A",
+                1,
+                1
+              ]
+            ]
+          ],
+          "ok": true,
+          "source": "ea30f4b02d76b4d07c548e3ee6a8e503b617c5efb47cd59fdef50ac88ceb95fb"
+        },
+        "docx-trans-vertical": {
+          "error": null,
+          "observed": [
+            [
+              [
+                "AB",
+                2,
+                2
+              ]
+            ],
+            []
+          ],
+          "ok": true,
+          "source": "ab4bf09aeae7ba7628309d5e5b60386a623e26ccdb89b9985996d8b4dbcd3bb5"
+        },
+        "pptx-strict-duplicate": {
+          "error": "broken",
+          "ok": false,
+          "source": "58d28be078d7c70ec5891d3e84d9ee316d10ac097e9342ec19483d402a223a48"
+        },
+        "pptx-strict-fill": {
+          "error": null,
+          "observed": [
+            "月次報告",
+            "営業チーム"
+          ],
+          "ok": true,
+          "source": "f76ab368214a7fc92d50e8cfc532f0271cd39aa1f2d326eb5bfe9f0ab352e699"
+        },
+        "pptx-strict-invisible": {
+          "error": "unsupported",
+          "ok": false,
+          "source": "4c0c2b07510fc67e2bbe7676d7434129b9a8564cba270798702943e7dacf175a"
+        },
+        "pptx-strict-normal": {
+          "error": null,
+          "observed": [
+            "月次報告",
+            "営業チーム"
+          ],
+          "ok": true,
+          "source": "6c6cdf18a50b6e728341b0c830c40f0610b71bfbdb0a47c2031416957374434d"
+        },
+        "pptx-strict-opacity": {
+          "error": "unsupported",
+          "ok": false,
+          "source": "02fba98b75b9c6fdbd756c4c99e268a97d456727be0621774f0da8c243e462c8"
+        },
+        "pptx-strict-override": {
+          "error": null,
+          "observed": [
+            "月次報告",
+            "営業チーム"
+          ],
+          "ok": true,
+          "source": "4ad481773ff081f09cd3f9a4b0530ae84c029bab81f27e238384abb7bbb53403"
+        },
+        "pptx-strict-second": {
+          "error": null,
+          "observed": [
+            "今後の計画",
+            "第 2 四半期"
+          ],
+          "ok": true,
+          "source": "6c6cdf18a50b6e728341b0c830c40f0610b71bfbdb0a47c2031416957374434d"
+        },
+        "pptx-strict-theme": {
+          "error": null,
+          "observed": [
+            "月次報告",
+            "営業チーム"
+          ],
+          "ok": true,
+          "source": "3c31b1198134756419310952465ec2f71946ec80db5f70478c0fda11a37dfb86"
+        },
+        "pptx-strict-unmatched": {
+          "error": "broken",
+          "ok": false,
+          "source": "f398992f02a37a21f5e80b5eeeb6408d2e4980633b34b438ed9f7d88811ce226"
+        },
+        "pptx-strict-wrong-layout": {
+          "error": "broken",
+          "ok": false,
+          "source": "50c0426311a09baacbe0d5afb16bc70275b1a81dd04cbc627bb0849412ecf944"
+        },
+        "pptx-strict-wrong-master": {
+          "error": "broken",
+          "ok": false,
+          "source": "5599260ba1621a2c28c27437f47239aa97a2441a092950f074830f4127f6f3b2"
+        },
+        "pptx-strict-wrong-slide": {
+          "error": "broken",
+          "ok": false,
+          "source": "dd47910cbd409e887b5be6ab968b7fc54f915bf9027ce8679585ba1621cdece8"
+        },
+        "pptx-strict-wrong-theme": {
+          "error": "broken",
+          "ok": false,
+          "source": "801415fd23199c4eafe72677937be34af73055f06787a3878289007f6c25ea0b"
+        },
+        "pptx-strict-zero": {
+          "error": null,
+          "observed": [
+            "月次報告",
+            "営業チーム"
+          ],
+          "ok": true,
+          "source": "4dd7f95eb9c24a0fbd09394e0115f26802bfcacb8576d4a92db8abf47c46ebe3"
+        },
+        "pptx-trans-duplicate": {
+          "error": "broken",
+          "ok": false,
+          "source": "15f63c0f1642b3aed7c6937d0b0d52dabbf10fdcf684786b7228f40f7cfcc5fe"
+        },
+        "pptx-trans-fill": {
+          "error": null,
+          "observed": [
+            "月次報告",
+            "営業チーム"
+          ],
+          "ok": true,
+          "source": "1286d1f35a53fcef8640f7f3bf82ecadddda2f8f1c88cd6c91b7e99550e4e149"
+        },
+        "pptx-trans-invisible": {
+          "error": "unsupported",
+          "ok": false,
+          "source": "9c2b2f23421b0e92a31c9663375057cb96e78dc9dea8b22f01942cb9fc7b3b66"
+        },
+        "pptx-trans-normal": {
+          "error": null,
+          "observed": [
+            "月次報告",
+            "営業チーム"
+          ],
+          "ok": true,
+          "source": "89616bf323c164648906c123fec097d35e14e20e8f128a2fcba4488324d4ec4a"
+        },
+        "pptx-trans-opacity": {
+          "error": "unsupported",
+          "ok": false,
+          "source": "cebf8de32d1eaad9a612b19163cc13636a742f4fcd88a543828d055e4293fa6a"
+        },
+        "pptx-trans-override": {
+          "error": null,
+          "observed": [
+            "月次報告",
+            "営業チーム"
+          ],
+          "ok": true,
+          "source": "4122ae9954b77769a3df4116357ad32d30a7474e5dd8ed911a6d400cd984da4c"
+        },
+        "pptx-trans-second": {
+          "error": null,
+          "observed": [
+            "今後の計画",
+            "第 2 四半期"
+          ],
+          "ok": true,
+          "source": "89616bf323c164648906c123fec097d35e14e20e8f128a2fcba4488324d4ec4a"
+        },
+        "pptx-trans-theme": {
+          "error": null,
+          "observed": [
+            "月次報告",
+            "営業チーム"
+          ],
+          "ok": true,
+          "source": "b593840833588ae03542919204d637daa3133fb09fd8759d59c433dff492c9fe"
+        },
+        "pptx-trans-unmatched": {
+          "error": "broken",
+          "ok": false,
+          "source": "3e3b2ac2a2e455639661c6afe959dd55e305197d1f54f93c01f92fab04488346"
+        },
+        "pptx-trans-wrong-layout": {
+          "error": "broken",
+          "ok": false,
+          "source": "460bf7a221078cda5ee4825aa254cad850078e2b5c73666d3f3001865da0afb1"
+        },
+        "pptx-trans-wrong-master": {
+          "error": "broken",
+          "ok": false,
+          "source": "33e6836bc8c186c2f50a1764b6dcf23080771b73c9377b995bdb7e790b5e7149"
+        },
+        "pptx-trans-wrong-slide": {
+          "error": "broken",
+          "ok": false,
+          "source": "6591f6e102d40daaf7481045a9214a1bf2ce8cb43438f8b072c77aa72e01e1f6"
+        },
+        "pptx-trans-wrong-theme": {
+          "error": "broken",
+          "ok": false,
+          "source": "1fd8b0589afa1caec0540e59602cf05b1bc1a390914c5804f265385a7d045b29"
+        },
+        "pptx-trans-zero": {
+          "error": null,
+          "observed": [
+            "月次報告",
+            "営業チーム"
+          ],
+          "ok": true,
+          "source": "6968b3fe4a422b91314397574768f457e65c53cd10252be9d801482081bf685a"
+        },
+        "xlsx-strict-cells": {
+          "error": null,
+          "observed": [
+            [
+              "1",
+              "",
+              "",
+              "4",
+              "5"
+            ],
+            [
+              "7",
+              "",
+              "",
+              "",
+              ""
+            ]
+          ],
+          "ok": true,
+          "source": "da780688a30b560c55f5bbad6b300c31a21b59c60e36553912b32321ac311a81"
+        },
+        "xlsx-strict-explicit": {
+          "error": null,
+          "observed": [
+            [
+              "1",
+              "",
+              "",
+              "4",
+              "5"
+            ],
+            [
+              "7",
+              "",
+              "",
+              "",
+              ""
+            ]
+          ],
+          "ok": true,
+          "source": "741d3f5892e1a3e00f7360646f67c06f628677d0a80ac3e388313c3a31424c51"
+        },
+        "xlsx-strict-hidden": {
+          "error": "unsupported",
+          "ok": false,
+          "source": "a7d413731cdc5a54f45ead5920b435f0e40cb40f488d62712928b6ed0c54ffbe"
+        },
+        "xlsx-strict-omitted": {
+          "error": null,
+          "observed": [
+            [
+              "1",
+              "",
+              "",
+              "4",
+              "5"
+            ],
+            [
+              "7",
+              "",
+              "",
+              "",
+              ""
+            ]
+          ],
+          "ok": true,
+          "source": "2f6ebfb6bf8a7a968c94e2e789e311e352c6a8e7a19762ddf9c437bb0669ecc2"
+        },
+        "xlsx-strict-over": {
+          "error": "broken",
+          "ok": false,
+          "source": "ac07eb0b75a4b1d6073631a1a020c43396e4ff888f900e5a1556f5129850ff8e"
+        },
+        "xlsx-trans-cells": {
+          "error": null,
+          "observed": [
+            [
+              "1",
+              "",
+              "",
+              "4",
+              "5"
+            ],
+            [
+              "7",
+              "",
+              "",
+              "",
+              ""
+            ]
+          ],
+          "ok": true,
+          "source": "aa642c899f9b8c9d95feab8bf4cb38380dc7343ecf7b12a5bf777977bf0bf36a"
+        },
+        "xlsx-trans-explicit": {
+          "error": null,
+          "observed": [
+            [
+              "1",
+              "",
+              "",
+              "4",
+              "5"
+            ],
+            [
+              "7",
+              "",
+              "",
+              "",
+              ""
+            ]
+          ],
+          "ok": true,
+          "source": "14aa8538329ed8b8ef796d362040db7b7b2aa82d9412432e6a32a9fa6d2e7219"
+        },
+        "xlsx-trans-hidden": {
+          "error": "unsupported",
+          "ok": false,
+          "source": "f74b957d8686969e3a18e64b5d990aba616afd3e0b6333cadabe7fe7e8470712"
+        },
+        "xlsx-trans-omitted": {
+          "error": null,
+          "observed": [
+            [
+              "1",
+              "",
+              "",
+              "4",
+              "5"
+            ],
+            [
+              "7",
+              "",
+              "",
+              "",
+              ""
+            ]
+          ],
+          "ok": true,
+          "source": "5e997b7e54d3e87b4b6b9d337f1647481851e8998bfbc5d7ece78d6e76acd575"
+        },
+        "xlsx-trans-over": {
+          "error": "broken",
+          "ok": false,
+          "source": "c8b70be3a18b4af3d24eed7d4337bd80af66ca9e07d5bfe08b720986eb2081dd"
+        }
+      }
+    }
+  },
+  "reached": [
+    "rust:c01_source_local_ids_external_and_budget",
+    "rust:c01_three_main_types_both_classes",
+    "rust:ct178_clipped_inferred_merge_and_limits",
+    "rust:ct178_omitted_coordinates_match_explicit_sparse_rows",
+    "rust:ct178_row_heights_follow_omitted_row_numbers",
+    "rust:ct178_unordered_explicit_coordinates_reset_the_cursor",
+    "rust:ct_160_horizontal_span_keeps_third_column",
+    "rust:ct_177_deleted_rows_do_not_define_the_grid",
+    "rust:ct_177_expansion_limits_and_malformed_grids",
+    "rust:ct_177_grid_expansion",
+    "rust:ct_177_grid_order_and_omitted_unit_span",
+    "rust:ct_177_vertical_merge_is_not_a_padding_cell",
+    "rust:excel_formats_guard_implicit_and_clipped_merge_origins",
+    "rust:excel_sheet_view_zero_and_clipped_formula",
+    "rust:hf_section_attributes_and_filtered_page_breaks",
+    "rust:implicit_ok_arbitrary_id",
+    "rust:implicit_reject_ambiguous_external_missing_and_mime",
+    "rust:interop_slide_ok_simple_and_empty",
+    "rust:interop_slide_reject_unsafe_or_unknown_text",
+    "rust:jointexcel_ok_clipped_values",
+    "rust:jointslides_ok_ordered_scene",
+    "rust:jointslides_reject_broken_selected_frame",
+    "rust:lists_decimal_suffix_and_default",
+    "rust:nextexcel_ok_sparse_shared_index_and_reuse",
+    "rust:nextexcel_reject_invalid_unselected_structure",
+    "rust:nextexcel_reject_remote_index_only_when_requested",
+    "rust:nextpart_ok_optional_is_source_scoped_and_required_stays_required",
+    "rust:nextpart_reject_damaged_ambiguous_or_foreign_dependency",
+    "rust:numbering_instances_and_rejections",
+    "rust:office_excel_logical_and_physical_border_directions",
+    "rust:office_excel_styles_project_only_visible_merged_origins",
+    "rust:office_slide_bold_visibility_and_color",
+    "rust:office_word_visible_color_cascade_and_table",
+    "rust:p01_reject_split_numeric_sources_and_truncated_png",
+    "rust:p02_ok_scene",
+    "rust:preview_excel_reject_hidden",
+    "rust:preview_slides_reject_hidden",
+    "rust:ready_emphasis_toggle_hierarchy_and_hidden_text",
+    "rust:ready_outline_explicit_inherited_reset_and_invalid",
+    "rust:refresh_excel_boolean_only_and_cached",
+    "rust:refresh_excel_italic_wrap_inheritance_and_reset",
+    "rust:refresh_excel_reject_malformed_boolean",
+    "rust:refresh_slides_reject_unsafe_or_mixed",
+    "rust:refresh_slides_uniform_font_size",
+    "rust:refresh_word_body_paragraph_properties_preserve_visible_content",
+    "rust:refresh_word_break_before_boundaries",
+    "rust:semantic_title_inheritance",
+    "rust:semantic_title_pages",
+    "rust:semantic_title_rejects_unsafe",
+    "rust:w01_ok_controls_and_merged_grid",
+    "rust:w01_reject_duplicate_wrong_context_or_invalid_merge",
+    "rust:w02_ok_toggle_levels",
+    "rust:x02_ok_saved_display_and_formula",
+    "rust:x02_reject_bad_indices_duplicates_and_nonfinite",
+    "tests/ooxml/headers.py:191",
+    "tests/ooxml/headers.py:204",
+    "tests/ooxml/headers.py:213",
+    "tests/ooxml/headers.py:221",
+    "tests/ooxml/meaning.py:197",
+    "tests/ooxml/meaning.py:220",
+    "tests/ooxml/office.py:188",
+    "tests/ooxml/office.py:190",
+    "tests/ooxml/office.py:192",
+    "tests/ooxml/office.py:200",
+    "tests/ooxml/office.py:203",
+    "tests/ooxml/office.py:209",
+    "tests/ooxml/office.py:212",
+    "tests/ooxml/office.py:213",
+    "tests/ooxml/office.py:214",
+    "tests/ooxml/office.py:216",
+    "tests/ooxml/office.py:228",
+    "tests/ooxml/office.py:236",
+    "tests/ooxml/office.py:238",
+    "tests/ooxml/prepub.py:216",
+    "tests/ooxml/preview.py:181",
+    "tests/ooxml/preview.py:186",
+    "tests/ooxml/refresh.py:148",
+    "tests/ooxml/refresh.py:149",
+    "tests/ooxml/refresh.py:150",
+    "tests/ooxml/refresh.py:151",
+    "tests/ooxml/refresh.py:152",
+    "tests/ooxml/refresh.py:153",
+    "tests/ooxml/refresh.py:155",
+    "tests/ooxml/refresh.py:159",
+    "tests/ooxml/refresh.py:161",
+    "tests/ooxml/refresh.py:162",
+    "tests/ooxml/refresh.py:170",
+    "tests/ooxml/refresh.py:171",
+    "tests/ooxml/refresh.py:174",
+    "tests/ooxml/refresh.py:176",
+    "tests/ooxml/refresh.py:177",
+    "tests/ooxml/refresh.py:179",
+    "tests/ooxml/refresh.py:180",
+    "tests/ooxml/refresh.py:181",
+    "tests/ooxml/semantic_fix.py:136",
+    "tests/ooxml/semantic_fix.py:138",
+    "tests/ooxml/semantic_fix.py:140",
+    "tests/ooxml/semantic_fix.py:142",
+    "tests/ooxml/semantic_fix.py:143",
+    "tests/ooxml/semantic_fix.py:151",
+    "tests/ooxml/semantic_fix.py:152",
+    "tests/ooxml/semantic_fix.py:153",
+    "tests/ooxml/semantic_fix.py:154",
+    "tests/ooxml/semantic_fix.py:162",
+    "tests/ooxml/semantic_fix.py:163",
+    "tests/ooxml/semantic_fix.py:167",
+    "tests/ooxml/semantic_fix.py:168",
+    "tests/ooxml/semantic_fix.py:170",
+    "tests/ooxml/semantic_fix.py:172",
+    "tests/ooxml/semantic_fix.py:174",
+    "tests/ooxml/semantic_fix.py:176",
+    "tests/ooxml/semantic_fix.py:177",
+    "tests/ooxml/semantic_fix.py:178",
+    "tests/ooxml/semantic_fix.py:179",
+    "tests/ooxml/semantic_fix.py:180",
+    "tests/ooxml/semantic_fix.py:181",
+    "tests/ooxml/semantic_fix.py:186",
+    "tests/ooxml/semantic_fix.py:229",
+    "tests/ooxml/semantic_fix.py:233",
+    "tests/ooxml/semantic_fix.py:234",
+    "tests/ooxml/semantic_fix.py:236"
+  ],
+  "rules": 183,
+  "suites": [
+    "build",
+    "design",
+    "effects_browser",
+    "excel",
+    "links_browser",
+    "node",
+    "pptx_browser",
+    "preview",
+    "rebuild",
+    "regressions",
+    "rust",
+    "spec",
+    "word",
+    "work"
+  ],
+  "summary": {
+    "all": {
+      "D": {
+        "implemented": 23,
+        "total": 26,
+        "verified": 16
+      },
+      "I": {
+        "implemented": 21,
+        "total": 32,
+        "verified": 14
+      },
+      "R": {
+        "implemented": 17,
+        "total": 25,
+        "verified": 16
+      },
+      "S": {
+        "implemented": 26,
+        "total": 32,
+        "verified": 20
+      },
+      "V": {
+        "implemented": 34,
+        "total": 68,
+        "verified": 29
+      },
+      "all": {
+        "implemented": 121,
+        "total": 183,
+        "verified": 95
+      },
+      "iso": {
+        "implemented": 71,
+        "total": 121,
+        "verified": 59
+      },
+      "meaning": {
+        "implemented": 95,
+        "total": 151,
+        "verified": 75
+      },
+      "other": {
+        "implemented": 0,
+        "total": 3,
+        "verified": 0
+      },
+      "part1_scope": {
+        "implemented": 95,
+        "total": 149,
+        "verified": 75
+      }
+    },
+    "excel": {
+      "D": {
+        "implemented": 7,
+        "total": 8,
+        "verified": 4
+      },
+      "I": {
+        "implemented": 8,
+        "total": 9,
+        "verified": 6
+      },
+      "R": {
+        "implemented": 5,
+        "total": 7,
+        "verified": 4
+      },
+      "S": {
+        "implemented": 7,
+        "total": 9,
+        "verified": 5
+      },
+      "V": {
+        "implemented": 12,
+        "total": 22,
+        "verified": 10
+      },
+      "all": {
+        "implemented": 39,
+        "total": 55,
+        "verified": 29
+      },
+      "iso": {
+        "implemented": 21,
+        "total": 34,
+        "verified": 17
+      },
+      "meaning": {
+        "implemented": 32,
+        "total": 46,
+        "verified": 24
+      },
+      "other": {
+        "implemented": 0,
+        "total": 0,
+        "verified": 0
+      },
+      "part1_scope": {
+        "implemented": 32,
+        "total": 46,
+        "verified": 24
+      }
+    },
+    "pptx": {
+      "D": {
+        "implemented": 6,
+        "total": 7,
+        "verified": 4
+      },
+      "I": {
+        "implemented": 5,
+        "total": 9,
+        "verified": 2
+      },
+      "R": {
+        "implemented": 6,
+        "total": 8,
+        "verified": 6
+      },
+      "S": {
+        "implemented": 12,
+        "total": 13,
+        "verified": 9
+      },
+      "V": {
+        "implemented": 8,
+        "total": 23,
+        "verified": 6
+      },
+      "all": {
+        "implemented": 37,
+        "total": 60,
+        "verified": 27
+      },
+      "iso": {
+        "implemented": 18,
+        "total": 39,
+        "verified": 14
+      },
+      "meaning": {
+        "implemented": 25,
+        "total": 47,
+        "verified": 18
+      },
+      "other": {
+        "implemented": 0,
+        "total": 0,
+        "verified": 0
+      },
+      "part1_scope": {
+        "implemented": 25,
+        "total": 47,
+        "verified": 18
+      }
+    },
+    "shared": {
+      "D": {
+        "implemented": 1,
+        "total": 2,
+        "verified": 1
+      },
+      "I": {
+        "implemented": 0,
+        "total": 2,
+        "verified": 0
+      },
+      "R": {
+        "implemented": 3,
+        "total": 5,
+        "verified": 3
+      },
+      "S": {
+        "implemented": 1,
+        "total": 3,
+        "verified": 1
+      },
+      "V": {
+        "implemented": 0,
+        "total": 1,
+        "verified": 0
+      },
+      "all": {
+        "implemented": 5,
+        "total": 13,
+        "verified": 5
+      },
+      "iso": {
+        "implemented": 2,
+        "total": 5,
+        "verified": 2
+      },
+      "meaning": {
+        "implemented": 4,
+        "total": 10,
+        "verified": 4
+      },
+      "other": {
+        "implemented": 0,
+        "total": 3,
+        "verified": 0
+      },
+      "part1_scope": {
+        "implemented": 4,
+        "total": 8,
+        "verified": 4
+      }
+    },
+    "word": {
+      "D": {
+        "implemented": 9,
+        "total": 9,
+        "verified": 7
+      },
+      "I": {
+        "implemented": 8,
+        "total": 12,
+        "verified": 6
+      },
+      "R": {
+        "implemented": 3,
+        "total": 5,
+        "verified": 3
+      },
+      "S": {
+        "implemented": 6,
+        "total": 7,
+        "verified": 5
+      },
+      "V": {
+        "implemented": 14,
+        "total": 22,
+        "verified": 13
+      },
+      "all": {
+        "implemented": 40,
+        "total": 55,
+        "verified": 34
+      },
+      "iso": {
+        "implemented": 30,
+        "total": 43,
+        "verified": 26
+      },
+      "meaning": {
+        "implemented": 34,
+        "total": 48,
+        "verified": 29
+      },
+      "other": {
+        "implemented": 0,
+        "total": 0,
+        "verified": 0
+      },
+      "part1_scope": {
+        "implemented": 34,
+        "total": 48,
+        "verified": 29
+      }
+    }
+  },
+  "verified": [
+    "C01",
+    "C05",
+    "C06",
+    "C07",
+    "C10",
+    "P02",
+    "P04",
+    "P09",
+    "P14",
+    "P15",
+    "P16",
+    "P18",
+    "P19",
+    "P20",
+    "P21",
+    "P26",
+    "P27",
+    "P35",
+    "P36",
+    "P37",
+    "P38",
+    "P39",
+    "P43",
+    "P44",
+    "P47",
+    "P48",
+    "P49",
+    "P50",
+    "P51",
+    "P52",
+    "P55",
+    "P56",
+    "W01",
+    "W03",
+    "W04",
+    "W05",
+    "W06",
+    "W07",
+    "W08",
+    "W09",
+    "W10",
+    "W11",
+    "W12",
+    "W14",
+    "W18",
+    "W19",
+    "W20",
+    "W23",
+    "W26",
+    "W27",
+    "W29",
+    "W30",
+    "W31",
+    "W33",
+    "W34",
+    "W35",
+    "W38",
+    "W39",
+    "W40",
+    "W42",
+    "W43",
+    "W46",
+    "W47",
+    "W53",
+    "W54",
+    "W55",
+    "X01",
+    "X02",
+    "X03",
+    "X05",
+    "X06",
+    "X07",
+    "X08",
+    "X09",
+    "X11",
+    "X17",
+    "X20",
+    "X22",
+    "X23",
+    "X26",
+    "X27",
+    "X30",
+    "X34",
+    "X35",
+    "X38",
+    "X39",
+    "X40",
+    "X41",
+    "X44",
+    "X46",
+    "X47",
+    "X49",
+    "X50",
+    "X51",
+    "X55"
+  ],
+  "wasm": "be1deff4c58cc033591e5cc21d7959ca376945ab0b4b6653d17cd6dd561d4032"
+}

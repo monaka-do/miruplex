@@ -1,0 +1,6 @@
+- id: rebuild-render-plan
+  priority: 1
+  goal: 3形式の公開計画に要素表示率と描画忠実度の独立評価、情報・構造・視覚の段階、R0から一般判定までの受入条件を反映する
+  files: [docs/rebuild/release/README.md, docs/rebuild/release/formats.md, docs/rebuild/release/backlog.json, docs/rebuild/release/first.yaml, docs/rebuild/release/rendering.md]
+  checks: [spec, work, design]
+  acceptance: 分母・対応付け・失敗・欠測・除外・許容差・実画面証拠・集計・停止条件と3形式の違いを具体化し数例で検算。旧95条件と22作業依存、W6保留を維持。独立レビューで反例と仕様・運用整合を確認。実装・配信変更なし

@@ -1,0 +1,58 @@
+{
+  "src/ooxml/slides.rs": {
+    "before": "47c88f7607ba0addb1b0aef4bf89d2c6818299bb9166e097e64f58f619c45455",
+    "after": "1a1240b2c38b6059aa5dab2ac4d00df45b09916e06103d0d2431362b87142826"
+  },
+  "src/ooxml/word.rs": {
+    "before": "825e4e4a9a49d47a401a0fd89a1f07c80f5a6c52a994d259863b43349cab02b8",
+    "after": "35d4f7ed9673fad38c8b4a28e1d373ca75a6fca988a0feded7a482362cce03d7"
+  },
+  "src/ooxml/word/stories.rs": {
+    "before": null,
+    "after": "7873f121bd111cda85f1b5506d05f8ee8143020ab11b4c589879c72ec77bb2ac"
+  },
+  "src/ooxml/word/media.rs": {
+    "before": null,
+    "after": "0f1b198f515a30d3a300e8b9c1f00f49e7fcef73eb091364c39276320e18bf37"
+  },
+  "src/ooxml/visibility.rs": {
+    "before": "c9117ed0042a83205807da7eba9cf8074e345448ea0739b954d6a8b6d1afccc6",
+    "after": "77800927c1edc9f7426c52d4fbb0947f72546d066512fe5fad07f744283011cd"
+  },
+  "src/ooxml/preview.rs": {
+    "before": "5dac606acab9285d9c6556da8d34b84200702acc7a4f7366376c9c8d951fced1",
+    "after": "e33550b3181f6d3dd0106f9889ad6260d8b39bb2231f373ff060f47df67df207"
+  },
+  "web/ooxml/app.js": {
+    "before": "57867f7be30547a44ad56f98038a3af30a1e19a4189c09d915b52f3da409d998",
+    "after": "2cfea8bcc4340ad28a6d3856e982e8b781ea229adba1fd034682e9a615f700c3"
+  },
+  "web/ooxml/worker.js": {
+    "before": "394ee681262ac01c3626b51ce4aa59be2005ad1f6872ddec0de6eaa923c798ef",
+    "after": "8e36a0799573f54d8bea6652049cf43b71bb446b54dd57d242412efe1de5b670"
+  },
+  "web/ooxml/view.css": {
+    "before": "b12ccc42d57b1fd33701125e7d3ec1024762c5dc6a51c4abbd6e582f88506217",
+    "after": "c2bcd07b8b57ce863bbda47d3d611ea5d4c3d13b5a5a599d277768d130b975b5"
+  },
+  "web/ooxml/index.html": {
+    "before": "6a5395f4384d5480e0b9efede03896c235c5a84cf5adaf8cb64910c44d45ccb9",
+    "after": "ba4e95058c804b128fddcc3b547a66d2d0404d58417890d845c376555dcca40f"
+  },
+  "tests/ooxml/headers.py": {
+    "before": null,
+    "after": "9181a8287983f4e467dd8649e5f325dbdaddf653eab44869ff66b83097ed73f6"
+  },
+  "tests/ooxml/readiness.py": {
+    "before": "d148b273e48431dd4f14d28af294e267d747b068ecde91d7c8ad2c173fa5db84",
+    "after": "3348f5013d71f50d640e979e4772d6ec962d06fc8e822695eddd01e984d53c38"
+  },
+  "tests/ooxml/meaning.py": {
+    "before": "e8532d8de23b5bac04c3f9bdd7dce02beedb6240c3e898a22f97de024710f8b2",
+    "after": "092d3236e43e9a4be1872d7190ddadbd3d55d6e54178be301da035e07bb93fbc"
+  },
+  "tests/ooxml/preview.py": {
+    "before": "00ae930bbfc1988fdd45a3a938823cbf7943f846edfdaeb9b46682381c4643a5",
+    "after": "9126447d568912fd3117ee784152d90e6b2f79f8e7afbf1a38edeedbef0f2c3f"
+  }
+}

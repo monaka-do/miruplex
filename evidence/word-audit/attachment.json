@@ -1,0 +1,36 @@
+{
+  "source": {
+    "texts": 55,
+    "nonempty": 53,
+    "paragraphs": 25,
+    "drawings": 1,
+    "footer_page_field": true
+  },
+  "pdf": {
+    "pages": 2,
+    "images_by_page": [
+      1,
+      0
+    ],
+    "last_page_number_matches": true,
+    "body_with_bullets_matches_after_normalization": true,
+    "normalized_length_with_bullets": 389
+  },
+  "legacy": {
+    "blocks": 14,
+    "paragraphs_matched": 25,
+    "cells_matched": 12,
+    "empty_cells": 4,
+    "bullets_at": [
+      7,
+      8
+    ],
+    "partial": true,
+    "omissions": {
+      "format": 14,
+      "image": 1
+    },
+    "output_matches_body_only": true
+  },
+  "common_unsupported": true
+}

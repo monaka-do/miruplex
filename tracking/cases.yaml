@@ -1,5 +1,16 @@
 version: '0.8'
 tracking_policy: agreed
+# 不採用の試作。再検討時は同じIDを戻す。履歴は tracking/inventory.md 参照。
+retired:
+  CT-45:
+    title: 小型JPEGの直接表示で管理量の差以上に反復時のブラウザRSSが増える
+    reason: 小型JPEGを面積比と追加予算で直接表示する試作を撤回。再提案時にRSSと画質を再測定。
+  CT-48:
+    title: 縮小後の隣接差による判定が縞の消失を見逃す
+    reason: 縮小後の隣接画素差だけで画質を判定する案を不採用。縮小時の細線の検査はCT-47に残す。
+  CT-155:
+    title: 画像なしの描画を一律に待つと初回と後続の文字ページで遅延が生じる
+    reason: WASMの競合対策として一律4ms待つ試作を不採用。工程別の遅延計測はCT-154に残す。
 cases:
 - id: CT-01
   scope: shared
@@ -1658,28 +1669,6 @@ cases:
     benchmark: {required: false, status: not_required, reason: 累積上限と文書分離の機能検査}
   history:
   - {from: identified, to: tested, version: '0.8-run14', reason: T09の試作で再現。Rust境界値と実ブラウザの3文書で回帰確認。Lean未実施}
-- id: CT-45
-  scope: pptx
-  category: performance
-  tags: [resources, media]
-  priority: P2
-  release_blocker: false
-  title: 小型JPEGの直接表示で管理量の差以上に反復時のブラウザRSSが増える
-  status: tested
-  target_version: '0.8-run15'
-  targets: [MEM-INV-001, MEM-INV-009]
-  fixtures: [T02, T07]
-  resolution:
-    policy: implementation_trial
-    criterion: 縮小後の寸法と表示結果を維持し、同一資料の20周でピークRSSと表示時間を比較。直接表示を再提案する際は実機と長時間試験で再確認
-  verification:
-    lean: {required: false, status: not_required, reason: ブラウザ内部のRSSは台帳の証明範囲外}
-    unit_test: {required: true, status: passed, version: '0.8-run15', command: npm test, evidence: [evidence/phase51/checks.txt]}
-    integration_test: {required: true, status: passed, version: '0.8-run15', command: python tools/verify.py image_batches resources_browser budget_browser, evidence: [evidence/phase51/checks.txt]}
-    benchmark: {required: true, status: passed, version: '0.8-run15', command: python tests/phase51.py OLD_DIST dist samples.json --order abba, evidence: [evidence/phase51/results.txt]}
-  history:
-  - {from: identified, to: specified, version: '0.8-run15', reason: 直接表示の試作は不採用。メモリと速度を同時に比較して判断する}
-  - {from: specified, to: tested, version: '0.8-run15', reason: 縮小と圧縮PNGを維持する経路を試験。Chromiumの有限比較で画面一致、RSSの増加なし。長時間・他端末は未確認}
 - id: CT-46
   scope: shared
   category: scheduling
@@ -1716,27 +1705,6 @@ cases:
   resolution:
     policy: implementation_trial
     criterion: 罫線を含む入力を原寸経路に戻すか、先に合意した画質基準で線の保持を検証する
-  verification:
-    lean: {required: false, status: not_required, reason: 色差と視認性の実験で抽象状態機械の対象外}
-    unit_test: {required: true, status: pending, evidence: []}
-    integration_test: {required: true, status: blocked, blocker: 本体未統合かつChromiumなし, evidence: []}
-    benchmark: {required: true, status: pending, evidence: []}
-  history:
-  - {from: identified, to: identified, version: '0.8-run17', reason: experiments/phase53/bench.py で再現。evidence/phase53/results.txt は試作の反例で製品合格証跡ではない}
-- id: CT-48
-  scope: pptx
-  category: performance
-  tags: [media]
-  priority: P1
-  release_blocker: false
-  title: 縮小後の隣接差による判定が縞の消失を見逃す
-  status: identified
-  target_version: '0.8-run17'
-  targets: [IN-05, MEM-INV-009]
-  fixtures: [T04, T05]
-  resolution:
-    policy: implementation_trial
-    criterion: 縮小後の隣接差だけで有効化せず、位相反転縞を含む資料で誤採用がないことを確認する
   verification:
     lean: {required: false, status: not_required, reason: 色差と視認性の実験で抽象状態機械の対象外}
     unit_test: {required: true, status: pending, evidence: []}
@@ -4077,291 +4045,2351 @@ cases:
   history:
   - {from: identified, to: specified, version: phase-p1, reason: 周回とSVG内訳を回帰の判定と分ける}
   - {from: specified, to: tested, version: phase-p1, reason: 新旧標本と人工遅延に対する判定の一致を確認}
-- id: CT-155
-  scope: pptx
-  category: performance
-  tags: []
-  priority: P1
-  release_blocker: false
-  title: 画像なしの描画を一律に待つと初回と後続の文字ページで遅延が生じる
-  target_version: phase-p1
-  status: specified
-  targets: [PERF-01]
-  fixtures: [T15]
-  resolution:
-    policy: implementation_trial
-    criterion: 競合時間だけでなく要求から表示までを確認し、一律待機による遅延を製品に導入しない。
-  verification:
-    lean: {required: false, status: not_required, reason: 実ブラウザの競合観測}
-    unit_test: {required: false, status: not_required, reason: 製品に採用しない待機仮説の評価}
-    integration_test: {required: true, status: passed, version: phase-p1, command: python tests/wasm_overlap.py target/phase-p1/dist target/phase-p1/overlap-fixed, evidence: [tests/wasm_overlap.py, evidence/phase-p1/README.md]}
-    benchmark: {required: true, status: passed, version: phase-p1, command: python tests/wasm_overlap.py target/phase-p1/dist target/phase-p1/overlap-fixed, evidence: [evidence/phase-p1/README.md]}
-  history:
-  - {from: identified, to: specified, version: phase-p1, reason: 通常設定の8回の起動で比較し一律4ms待機を不採用とした}
 - id: CT-156
   scope: word
   category: visibility
-  tags: [interaction, privacy, security, hidden-text]
+  tags:
+  - interaction
+  - privacy
+  - security
+  - hidden-text
   priority: P0
-  release_blocker: true
+  release_blocker: false
   title: Word試作で直接指定の非表示文字が本文に残る
-  target_version: word-candidate-8cca1357-daa81a17
-  status: identified
-  targets: [EC-02]
-  fixtures: [W01]
+  target_version: ten-28f354a1aaf28e558c57
+  status: resolved
+  targets:
+  - EC-02
+  fixtures:
+  - W01
   resolution:
-    policy: proposed
+    policy: agreed
     criterion: 非表示指定が有効なランを本文・コピー・読み上げ対象から除外する。非対応として明示拒否する案は別判定とし、汎用の部分表示通知だけでは不可。
+    decision: 直接指定を最優先し、表示中の文字は保持。直接指定162通りと代表2例。 元の合否条件に対する技術対策として採用。公開判断は別。
   verification:
-    lean: {required: false, status: not_required, reason: Word本文とHTML出力の対応を試験で確認}
+    lean:
+      required: false
+      status: not_required
+      reason: Word本文とHTML出力の対応を試験で確認
     unit_test:
       required: true
       status: passed
-      version: word-candidate-8cca1357-daa81a17
-      command: python tools/verify.py word
-      evidence: [evidence/word-candidate/README.md, evidence/word-candidate/checks.txt]
+      version: ten-28f354a1aaf28e558c57
+      command: python3 tools/verify.py rust word
+      evidence:
+      - evidence/ten/checks.txt
+      - evidence/ten/proof.json
+      - evidence/ten/reviews.json
+      - evidence/ten/README.md
     integration_test:
       required: true
       status: passed
-      version: word-candidate-8cca1357-daa81a17
-      command: python tools/verify.py word
-      evidence: [evidence/word-candidate/README.md, evidence/word-candidate/checks.txt]
-    benchmark: {required: false, status: not_required, reason: 表示内容の判定で時間差を条件としない}
+      version: ten-28f354a1aaf28e558c57
+      command: python3 tools/verify.py preview word excel build pptx_browser && python3 tests/ooxml/blockers.py target/blockers
+      evidence:
+      - evidence/ten/checks.txt
+      - evidence/ten/proof.json
+      - evidence/ten/reviews.json
+      - evidence/ten/README.md
+    benchmark:
+      required: false
+      status: not_required
+      reason: 表示内容の判定で時間差を条件としない
   history:
-  - {from: identified, to: identified, version: word-spike-4b9e93c1-d198e60d, reason: W01/hidden の2画面幅で再現し未解決として登録}
-  - {from: identified, to: identified, version: word-spike-a2d08cdf-cbef4e08, reason: 合成DOCXで試作の統合試験に合格。仕様採否と製品検証は保留。旧結果はevidence/word-harness/README.md参照}
-  - {from: identified, to: identified, version: word-candidate-8cca1357-daa81a17, reason: 合成例でRust単体と両幅の統合試験に合格。仕様承認・実資料・公開経路は未確認}
+  - from: identified
+    to: identified
+    version: word-spike-4b9e93c1-d198e60d
+    reason: W01/hidden の2画面幅で再現し未解決として登録
+  - from: identified
+    to: identified
+    version: word-spike-a2d08cdf-cbef4e08
+    reason: 合成DOCXで試作の統合試験に合格。仕様採否と製品検証は保留。旧結果はevidence/word-harness/README.md参照
+  - from: identified
+    to: identified
+    version: word-candidate-8cca1357-daa81a17
+    reason: 合成例でRust単体と両幅の統合試験に合格。仕様承認・実資料・公開経路は未確認
+  - from: identified
+    to: resolved
+    version: ten-28f354a1aaf28e558c57
+    reason: 直接指定のオンとオフを区別。同一版で必要試験と独立審査を完了。従前の検証は evidence/ten/previous.yaml に保存。
+  review: chart_coverage による独立審査と harness_review の統合審査。evidence/ten/reviews.json、evidence/ten/README.md
 - id: CT-157
   scope: word
   category: visibility
-  tags: [theme, interaction, privacy, security, hidden-text]
+  tags:
+  - theme
+  - interaction
+  - privacy
+  - security
+  - hidden-text
   priority: P0
-  release_blocker: true
+  release_blocker: false
   title: Word試作で文字スタイル経由の非表示文字が本文に残る
-  target_version: word-candidate-8cca1357-daa81a17
-  status: identified
-  targets: [EC-02]
-  fixtures: [W01]
+  target_version: ten-28f354a1aaf28e558c57
+  status: resolved
+  targets:
+  - EC-02
+  fixtures:
+  - W01
   resolution:
-    policy: proposed
+    policy: agreed
     criterion: 継承した非表示指定を解決して本文・コピー・読み上げ対象から除外する。非対応として明示拒否する案は別判定とし、汎用の部分表示通知だけでは不可。
+    decision: 同種の継承は直近の明示値を使用。文書既定とスタイル合成を分離。継承81通りと代表5例。 元の合否条件に対する技術対策として採用。公開判断は別。
   verification:
-    lean: {required: false, status: not_required, reason: Word本文とHTML出力の対応を試験で確認}
+    lean:
+      required: false
+      status: not_required
+      reason: Word本文とHTML出力の対応を試験で確認
     unit_test:
       required: true
       status: passed
-      version: word-candidate-8cca1357-daa81a17
-      command: python tools/verify.py word
-      evidence: [evidence/word-candidate/README.md, evidence/word-candidate/checks.txt]
+      version: ten-28f354a1aaf28e558c57
+      command: python3 tools/verify.py rust word
+      evidence:
+      - evidence/ten/checks.txt
+      - evidence/ten/proof.json
+      - evidence/ten/reviews.json
+      - evidence/ten/README.md
     integration_test:
       required: true
       status: passed
-      version: word-candidate-8cca1357-daa81a17
-      command: python tools/verify.py word
-      evidence: [evidence/word-candidate/README.md, evidence/word-candidate/checks.txt]
-    benchmark: {required: false, status: not_required, reason: 表示内容の判定で時間差を条件としない}
+      version: ten-28f354a1aaf28e558c57
+      command: python3 tools/verify.py preview word excel build pptx_browser && python3 tests/ooxml/blockers.py target/blockers
+      evidence:
+      - evidence/ten/checks.txt
+      - evidence/ten/proof.json
+      - evidence/ten/reviews.json
+      - evidence/ten/README.md
+    benchmark:
+      required: false
+      status: not_required
+      reason: 表示内容の判定で時間差を条件としない
   history:
-  - {from: identified, to: identified, version: word-spike-4b9e93c1-d198e60d, reason: W01/styled の2画面幅で再現し未解決として登録}
-  - {from: identified, to: identified, version: word-spike-a2d08cdf-cbef4e08, reason: 合成DOCXで試作の統合試験に合格。仕様採否と製品検証は保留。旧結果はevidence/word-harness/README.md参照}
-  - {from: identified, to: identified, version: word-spike-a2d08cdf-cbef4e08, reason: 二段継承の既定文字スタイルの試作WASM回帰試験と変異検出を確認。製品単体試験は保留。evidence/word-cycle/README.md参照}
-  - {from: identified, to: identified, version: word-candidate-8cca1357-daa81a17, reason: 合成例でRust単体と両幅の統合試験に合格。仕様承認・実資料・公開経路は未確認}
+  - from: identified
+    to: identified
+    version: word-spike-4b9e93c1-d198e60d
+    reason: W01/styled の2画面幅で再現し未解決として登録
+  - from: identified
+    to: identified
+    version: word-spike-a2d08cdf-cbef4e08
+    reason: 合成DOCXで試作の統合試験に合格。仕様採否と製品検証は保留。旧結果はevidence/word-harness/README.md参照
+  - from: identified
+    to: identified
+    version: word-spike-a2d08cdf-cbef4e08
+    reason: 二段継承の既定文字スタイルの試作WASM回帰試験と変異検出を確認。製品単体試験は保留。evidence/word-cycle/README.md参照
+  - from: identified
+    to: identified
+    version: word-candidate-8cca1357-daa81a17
+    reason: 合成例でRust単体と両幅の統合試験に合格。仕様承認・実資料・公開経路は未確認
+  - from: identified
+    to: resolved
+    version: ten-28f354a1aaf28e558c57
+    reason: 修正前の旧版で各区分19通り露出、6通り欠落。同一版で必要試験と独立審査を完了。従前の検証は evidence/ten/previous.yaml に保存。
+  review: chart_coverage による独立審査と harness_review の統合審査。evidence/ten/reviews.json、evidence/ten/README.md
 - id: CT-158
   scope: word
   category: visibility
-  tags: [interaction, revisions]
+  tags:
+  - interaction
+  - revisions
   priority: P0
-  release_blocker: true
+  release_blocker: false
   title: Word試作で変更履歴の挿入文字が欠落する
-  target_version: word-candidate-8cca1357-daa81a17
-  status: identified
-  targets: [EC-02]
-  fixtures: [W01]
+  target_version: ten-28f354a1aaf28e558c57
+  status: resolved
+  targets:
+  - EC-02
+  fixtures:
+  - W01
   resolution:
-    policy: proposed
+    policy: agreed
     criterion: 最終版として期限明日を表示し、削除済みの昨日を含めない。非対応として明示拒否する案は別判定とし、汎用の部分表示通知だけでは不可。
+    decision: 削除した昨日を除き期限明日を維持。旧版と共通の最終版読み取りに限定。 元の合否条件に対する技術対策として採用。公開判断は別。
   verification:
-    lean: {required: false, status: not_required, reason: Word本文とHTML出力の対応を試験で確認}
+    lean:
+      required: false
+      status: not_required
+      reason: Word本文とHTML出力の対応を試験で確認
     unit_test:
       required: true
       status: passed
-      version: word-candidate-8cca1357-daa81a17
-      command: python tools/verify.py word
-      evidence: [evidence/word-candidate/README.md, evidence/word-candidate/checks.txt]
+      version: ten-28f354a1aaf28e558c57
+      command: python3 tools/verify.py rust word
+      evidence:
+      - evidence/ten/checks.txt
+      - evidence/ten/proof.json
+      - evidence/ten/reviews.json
+      - evidence/ten/README.md
     integration_test:
       required: true
       status: passed
-      version: word-candidate-8cca1357-daa81a17
-      command: python tools/verify.py word
-      evidence: [evidence/word-candidate/README.md, evidence/word-candidate/checks.txt]
-    benchmark: {required: false, status: not_required, reason: 表示内容の判定で時間差を条件としない}
+      version: ten-28f354a1aaf28e558c57
+      command: python3 tools/verify.py preview word excel build pptx_browser && python3 tests/ooxml/blockers.py target/blockers
+      evidence:
+      - evidence/ten/checks.txt
+      - evidence/ten/proof.json
+      - evidence/ten/reviews.json
+      - evidence/ten/README.md
+    benchmark:
+      required: false
+      status: not_required
+      reason: 表示内容の判定で時間差を条件としない
   history:
-  - {from: identified, to: identified, version: word-spike-4b9e93c1-d198e60d, reason: W01/revision の2画面幅で再現し未解決として登録}
-  - {from: identified, to: identified, version: word-spike-a2d08cdf-cbef4e08, reason: 合成DOCXで試作の統合試験に合格。仕様採否と製品検証は保留。旧結果はevidence/word-harness/README.md参照}
-  - {from: identified, to: identified, version: word-spike-a2d08cdf-cbef4e08, reason: リンク内の挿入・削除履歴の試作WASM回帰試験と変異検出を確認。製品単体試験は保留。evidence/word-cycle/README.md参照}
-  - {from: identified, to: identified, version: word-candidate-8cca1357-daa81a17, reason: 合成例でRust単体と両幅の統合試験に合格。仕様承認・実資料・公開経路は未確認}
+  - from: identified
+    to: identified
+    version: word-spike-4b9e93c1-d198e60d
+    reason: W01/revision の2画面幅で再現し未解決として登録
+  - from: identified
+    to: identified
+    version: word-spike-a2d08cdf-cbef4e08
+    reason: 合成DOCXで試作の統合試験に合格。仕様採否と製品検証は保留。旧結果はevidence/word-harness/README.md参照
+  - from: identified
+    to: identified
+    version: word-spike-a2d08cdf-cbef4e08
+    reason: リンク内の挿入・削除履歴の試作WASM回帰試験と変異検出を確認。製品単体試験は保留。evidence/word-cycle/README.md参照
+  - from: identified
+    to: identified
+    version: word-candidate-8cca1357-daa81a17
+    reason: 合成例でRust単体と両幅の統合試験に合格。仕様承認・実資料・公開経路は未確認
+  - from: identified
+    to: resolved
+    version: ten-28f354a1aaf28e558c57
+    reason: 削除と挿入が共存する最終版。同一版で必要試験と独立審査を完了。従前の検証は evidence/ten/previous.yaml に保存。
+  review: cloudflare_research による独立審査と harness_review の統合審査。evidence/ten/reviews.json、evidence/ten/README.md
 - id: CT-159
   scope: word
   category: typography
-  tags: [interaction, numbering]
+  tags:
+  - interaction
+  - numbering
   priority: P0
-  release_blocker: true
+  release_blocker: false
   title: Word試作で番号定義が失われる
-  target_version: word-candidate-8cca1357-daa81a17
-  status: identified
-  targets: [EC-02]
-  fixtures: [W01]
+  target_version: ten-28f354a1aaf28e558c57
+  status: resolved
+  targets:
+  - EC-02
+  fixtures:
+  - W01
   resolution:
-    policy: proposed
+    policy: agreed
     criterion: 3と4の番号と項目の対応を保持する。非対応として明示拒否する案は別判定とし、汎用の部分表示通知だけでは不可。
+    decision: 区切り4条件を文字単位で保持。レベル0の上書きをインスタンスに限定し3、8、4、9を確認。 元の合否条件に対する技術対策として採用。公開判断は別。
   verification:
-    lean: {required: false, status: not_required, reason: Word本文とHTML出力の対応を試験で確認}
+    lean:
+      required: false
+      status: not_required
+      reason: Word本文とHTML出力の対応を試験で確認
     unit_test:
       required: true
       status: passed
-      version: word-candidate-8cca1357-daa81a17
-      command: python tools/verify.py word
-      evidence: [evidence/word-candidate/README.md, evidence/word-candidate/checks.txt]
+      version: ten-28f354a1aaf28e558c57
+      command: python3 tools/verify.py rust word
+      evidence:
+      - evidence/ten/checks.txt
+      - evidence/ten/proof.json
+      - evidence/ten/reviews.json
+      - evidence/ten/README.md
     integration_test:
       required: true
       status: passed
-      version: word-candidate-8cca1357-daa81a17
-      command: python tools/verify.py word
-      evidence: [evidence/word-candidate/README.md, evidence/word-candidate/checks.txt]
-    benchmark: {required: false, status: not_required, reason: 表示内容の判定で時間差を条件としない}
+      version: ten-28f354a1aaf28e558c57
+      command: python3 tools/verify.py preview word excel build pptx_browser && python3 tests/ooxml/blockers.py target/blockers
+      evidence:
+      - evidence/ten/checks.txt
+      - evidence/ten/proof.json
+      - evidence/ten/reviews.json
+      - evidence/ten/README.md
+    benchmark:
+      required: false
+      status: not_required
+      reason: 表示内容の判定で時間差を条件としない
   history:
-  - {from: identified, to: identified, version: word-spike-4b9e93c1-d198e60d, reason: W01/numbering の2画面幅で再現し未解決として登録}
-  - {from: identified, to: identified, version: word-spike-a2d08cdf-cbef4e08, reason: 合成DOCXで試作の統合試験に合格。仕様採否と製品検証は保留。旧結果はevidence/word-harness/README.md参照}
-  - {from: identified, to: identified, version: word-spike-a2d08cdf-cbef4e08, reason: 独立したリストの開始番号上書きの試作WASM回帰試験と変異検出を確認。製品単体試験は保留。evidence/word-cycle/README.md参照}
-  - {from: identified, to: identified, version: word-candidate-8cca1357-daa81a17, reason: 合成例でRust単体と両幅の統合試験に合格。仕様承認・実資料・公開経路は未確認}
+  - from: identified
+    to: identified
+    version: word-spike-4b9e93c1-d198e60d
+    reason: W01/numbering の2画面幅で再現し未解決として登録
+  - from: identified
+    to: identified
+    version: word-spike-a2d08cdf-cbef4e08
+    reason: 合成DOCXで試作の統合試験に合格。仕様採否と製品検証は保留。旧結果はevidence/word-harness/README.md参照
+  - from: identified
+    to: identified
+    version: word-spike-a2d08cdf-cbef4e08
+    reason: 独立したリストの開始番号上書きの試作WASM回帰試験と変異検出を確認。製品単体試験は保留。evidence/word-cycle/README.md参照
+  - from: identified
+    to: identified
+    version: word-candidate-8cca1357-daa81a17
+    reason: 合成例でRust単体と両幅の統合試験に合格。仕様承認・実資料・公開経路は未確認
+  - from: identified
+    to: resolved
+    version: ten-28f354a1aaf28e558c57
+    reason: 旧版の空白固定と共通の開始値上書き拒否。同一版で必要試験と独立審査を完了。従前の検証は evidence/ten/previous.yaml に保存。
+  review: pptx_coverage による独立審査と harness_review の統合審査。evidence/ten/reviews.json、evidence/ten/README.md
 - id: CT-160
   scope: word
   category: tables
-  tags: [interaction, merged-cells]
+  tags:
+  - interaction
+  - merged-cells
   priority: P0
-  release_blocker: true
+  release_blocker: false
   title: Word試作で結合セル後の列対応が崩れる
-  target_version: word-candidate-8cca1357-daa81a17
-  status: identified
-  targets: [EC-02]
-  fixtures: [W01]
+  target_version: ten-28f354a1aaf28e558c57
+  status: resolved
+  targets:
+  - EC-02
+  fixtures:
+  - W01
   resolution:
-    policy: proposed
+    policy: agreed
     criterion: 金額見出しを50円と同じ3列目に配置する。非対応として明示拒否する案は別判定とし、汎用の部分表示通知だけでは不可。
+    decision: 金額と50円が第3列。単体の列番号・両経路の2行の結合状態を確認。 元の合否条件に対する技術対策として採用。公開判断は別。
   verification:
-    lean: {required: false, status: not_required, reason: Word本文とHTML出力の対応を試験で確認}
+    lean:
+      required: false
+      status: not_required
+      reason: Word本文とHTML出力の対応を試験で確認
     unit_test:
       required: true
       status: passed
-      version: word-candidate-8cca1357-daa81a17
-      command: python tools/verify.py word
-      evidence: [evidence/word-candidate/README.md, evidence/word-candidate/checks.txt]
+      version: ten-28f354a1aaf28e558c57
+      command: python3 tools/verify.py rust word
+      evidence:
+      - evidence/ten/checks.txt
+      - evidence/ten/proof.json
+      - evidence/ten/reviews.json
+      - evidence/ten/README.md
     integration_test:
       required: true
       status: passed
-      version: word-candidate-8cca1357-daa81a17
-      command: python tools/verify.py word
-      evidence: [evidence/word-candidate/README.md, evidence/word-candidate/checks.txt]
-    benchmark: {required: false, status: not_required, reason: 表示内容の判定で時間差を条件としない}
+      version: ten-28f354a1aaf28e558c57
+      command: python3 tools/verify.py preview word excel build pptx_browser && python3 tests/ooxml/blockers.py target/blockers
+      evidence:
+      - evidence/ten/checks.txt
+      - evidence/ten/proof.json
+      - evidence/ten/reviews.json
+      - evidence/ten/README.md
+    benchmark:
+      required: false
+      status: not_required
+      reason: 表示内容の判定で時間差を条件としない
   history:
-  - {from: identified, to: identified, version: word-spike-4b9e93c1-d198e60d, reason: W01/merge の2画面幅で再現し未解決として登録}
-  - {from: identified, to: identified, version: word-spike-a2d08cdf-cbef4e08, reason: 合成DOCXで試作の統合試験に合格。仕様採否と製品検証は保留。旧結果はevidence/word-harness/README.md参照}
-  - {from: identified, to: identified, version: word-spike-a2d08cdf-cbef4e08, reason: 横結合と列不足の拒否の試作WASM回帰試験と変異検出を確認。製品単体試験は保留。evidence/word-cycle/README.md参照}
-  - {from: identified, to: identified, version: word-candidate-8cca1357-daa81a17, reason: 合成例でRust単体と両幅の統合試験に合格。仕様承認・実資料・公開経路は未確認}
+  - from: identified
+    to: identified
+    version: word-spike-4b9e93c1-d198e60d
+    reason: W01/merge の2画面幅で再現し未解決として登録
+  - from: identified
+    to: identified
+    version: word-spike-a2d08cdf-cbef4e08
+    reason: 合成DOCXで試作の統合試験に合格。仕様採否と製品検証は保留。旧結果はevidence/word-harness/README.md参照
+  - from: identified
+    to: identified
+    version: word-spike-a2d08cdf-cbef4e08
+    reason: 横結合と列不足の拒否の試作WASM回帰試験と変異検出を確認。製品単体試験は保留。evidence/word-cycle/README.md参照
+  - from: identified
+    to: identified
+    version: word-candidate-8cca1357-daa81a17
+    reason: 合成例でRust単体と両幅の統合試験に合格。仕様承認・実資料・公開経路は未確認
+  - from: identified
+    to: resolved
+    version: ten-28f354a1aaf28e558c57
+    reason: 共通に横結合単独の列位置試験を追加。同一版で必要試験と独立審査を完了。従前の検証は evidence/ten/previous.yaml に保存。
+  review: cloudflare_research による独立審査と harness_review の統合審査。evidence/ten/reviews.json、evidence/ten/README.md
 - id: CT-161
   scope: word
   category: visibility
-  tags: [privacy, security, hidden-text]
+  tags:
+  - privacy
+  - security
+  - hidden-text
   priority: P0
-  release_blocker: true
+  release_blocker: false
   title: Word試作で代替書式の非表示指定を見落とす
-  target_version: word-candidate-8cca1357-daa81a17
-  status: identified
-  targets: [EC-02]
-  fixtures: [W01]
+  target_version: ten-28f354a1aaf28e558c57
+  status: resolved
+  targets:
+  - EC-02
+  fixtures:
+  - W01
   resolution:
-    policy: proposed
+    policy: agreed
     criterion: 未対応の選択肢に続く代替書式の非表示文字をWASMの応答・本文・選択・読み上げ対象に含めない。書式を判別できない場合は表示を拒否する案を検証する。
+    decision: 直接書式・文字スタイルで旧版の明示拒否と共通の代替書式適用を確認。 元の合否条件に対する技術対策として採用。公開判断は別。
   verification:
-    lean: {required: false, status: not_required, reason: Wordの入力から表示までの処理を試験で確認}
+    lean:
+      required: false
+      status: not_required
+      reason: Wordの入力から表示までの処理を試験で確認
     unit_test:
       required: true
       status: passed
-      version: word-candidate-8cca1357-daa81a17
-      command: python tools/verify.py word
-      evidence: [evidence/word-candidate/README.md, evidence/word-candidate/checks.txt]
+      version: ten-28f354a1aaf28e558c57
+      command: python3 tools/verify.py rust word
+      evidence:
+      - evidence/ten/checks.txt
+      - evidence/ten/proof.json
+      - evidence/ten/reviews.json
+      - evidence/ten/README.md
     integration_test:
       required: true
       status: passed
-      version: word-candidate-8cca1357-daa81a17
-      command: python tools/verify.py word
-      evidence: [evidence/word-candidate/README.md, evidence/word-candidate/checks.txt]
-    benchmark: {required: false, status: not_required, reason: 非表示の判定で時間差を条件としない}
+      version: ten-28f354a1aaf28e558c57
+      command: python3 tools/verify.py preview word excel build pptx_browser && python3 tests/ooxml/blockers.py target/blockers
+      evidence:
+      - evidence/ten/checks.txt
+      - evidence/ten/proof.json
+      - evidence/ten/reviews.json
+      - evidence/ten/README.md
+    benchmark:
+      required: false
+      status: not_required
+      reason: 非表示の判定で時間差を条件としない
   history:
-  - {from: identified, to: identified, version: word-spike-8a982c4c-cbef4e08, reason: 初回提出のWASMで代替書式を読み飛ばし非表示文字を返した}
-  - {from: identified, to: identified, version: word-spike-a2d08cdf-cbef4e08, reason: 合成DOCXで試作の統合試験に合格。仕様採否と製品検証は保留。旧結果はevidence/word-harness/README.md参照}
-  - {from: identified, to: identified, version: word-spike-a2d08cdf-cbef4e08, reason: 代替書式からの文字スタイル参照の試作WASM回帰試験と変異検出を確認。製品単体試験は保留。evidence/word-cycle/README.md参照}
-  - {from: identified, to: identified, version: word-candidate-8cca1357-daa81a17, reason: 合成例でRust単体と両幅の統合試験に合格。仕様承認・実資料・公開経路は未確認}
+  - from: identified
+    to: identified
+    version: word-spike-8a982c4c-cbef4e08
+    reason: 初回提出のWASMで代替書式を読み飛ばし非表示文字を返した
+  - from: identified
+    to: identified
+    version: word-spike-a2d08cdf-cbef4e08
+    reason: 合成DOCXで試作の統合試験に合格。仕様採否と製品検証は保留。旧結果はevidence/word-harness/README.md参照
+  - from: identified
+    to: identified
+    version: word-spike-a2d08cdf-cbef4e08
+    reason: 代替書式からの文字スタイル参照の試作WASM回帰試験と変異検出を確認。製品単体試験は保留。evidence/word-cycle/README.md参照
+  - from: identified
+    to: identified
+    version: word-candidate-8cca1357-daa81a17
+    reason: 合成例でRust単体と両幅の統合試験に合格。仕様承認・実資料・公開経路は未確認
+  - from: identified
+    to: resolved
+    version: ten-28f354a1aaf28e558c57
+    reason: 代替書式が非表示を含む場合の分岐。同一版で必要試験と独立審査を完了。従前の検証は evidence/ten/previous.yaml に保存。
+  review: word_coverage による独立審査と harness_review の統合審査。evidence/ten/reviews.json、evidence/ten/README.md
 - id: CT-162
   scope: word
   category: visibility
-  tags: [privacy, security]
+  tags:
+  - privacy
+  - security
   priority: P0
-  release_blocker: true
+  release_blocker: false
   title: Wordで削除済みの表行が本文に残る
-  target_version: word-candidate-8cca1357-daa81a17
-  status: identified
-  targets: [EC-02]
-  fixtures: [W01]
+  target_version: ten-28f354a1aaf28e558c57
+  status: resolved
+  targets:
+  - EC-02
+  fixtures:
+  - W01
   resolution:
-    policy: proposed
+    policy: agreed
     criterion: 削除行の文字をWASM応答、本文、選択、読み上げ対象に含めない。
+    decision: 削除行全体だけを除外。指定を外すと2行とも保持。 元の合否条件に対する技術対策として採用。公開判断は別。
   verification:
-    lean: {required: false, status: not_required, reason: Wordの表示経路を試験で検査}
+    lean:
+      required: false
+      status: not_required
+      reason: Wordの表示経路を試験で検査
     unit_test:
       required: true
       status: passed
-      version: word-candidate-8cca1357-daa81a17
-      command: python tools/verify.py word
-      evidence: [evidence/word-candidate/README.md, evidence/word-candidate/checks.txt]
+      version: ten-28f354a1aaf28e558c57
+      command: python3 tools/verify.py rust word
+      evidence:
+      - evidence/ten/checks.txt
+      - evidence/ten/proof.json
+      - evidence/ten/reviews.json
+      - evidence/ten/README.md
     integration_test:
       required: true
       status: passed
-      version: word-candidate-8cca1357-daa81a17
-      command: python tools/verify.py word
-      evidence: [evidence/word-candidate/README.md, evidence/word-candidate/checks.txt]
-    benchmark: {required: false, status: not_required, reason: 内容の露出を判定}
+      version: ten-28f354a1aaf28e558c57
+      command: python3 tools/verify.py preview word excel build pptx_browser && python3 tests/ooxml/blockers.py target/blockers
+      evidence:
+      - evidence/ten/checks.txt
+      - evidence/ten/proof.json
+      - evidence/ten/reviews.json
+      - evidence/ten/README.md
+    benchmark:
+      required: false
+      status: not_required
+      reason: 内容の露出を判定
   history:
-  - {from: identified, to: identified, version: word-spike-a2d08cdf-cbef4e08, reason: W01/deletedRow のWASM応答で再現}
-  - {from: identified, to: identified, version: word-candidate-8cca1357-daa81a17, reason: 合成例でRust単体と両幅の統合試験に合格。仕様承認・実資料・公開経路は未確認}
+  - from: identified
+    to: identified
+    version: word-spike-a2d08cdf-cbef4e08
+    reason: W01/deletedRow のWASM応答で再現
+  - from: identified
+    to: identified
+    version: word-candidate-8cca1357-daa81a17
+    reason: 合成例でRust単体と両幅の統合試験に合格。仕様承認・実資料・公開経路は未確認
+  - from: identified
+    to: resolved
+    version: ten-28f354a1aaf28e558c57
+    reason: 削除行指定を外した対照を追加。同一版で必要試験と独立審査を完了。従前の検証は evidence/ten/previous.yaml に保存。
+  review: drawing_coverage による独立審査と harness_review の統合審査。evidence/ten/reviews.json、evidence/ten/README.md
 - id: CT-163
   scope: word
   category: visibility
-  tags: [privacy, security]
+  tags:
+  - privacy
+  - security
   priority: P0
-  release_blocker: true
+  release_blocker: false
   title: Wordで複合フィールド命令区間の文字が本文に残る
-  target_version: word-candidate-8cca1357-daa81a17
+  target_version: ten-28f354a1aaf28e558c57
+  status: resolved
+  targets:
+  - EC-02
+  fixtures:
+  - W01
+  resolution:
+    policy: agreed
+    criterion: 複合フィールドの命令区間の文字をWASM応答、本文、選択、読み上げ対象に含めない。
+    decision: 命令文字列を返さず結果と後続を保持。未閉鎖・二重区切りを拒否。 元の合否条件に対する技術対策として採用。公開判断は別。
+  verification:
+    lean:
+      required: false
+      status: not_required
+      reason: Wordの表示経路を試験で検査
+    unit_test:
+      required: true
+      status: passed
+      version: ten-28f354a1aaf28e558c57
+      command: python3 tools/verify.py rust word
+      evidence:
+      - evidence/ten/checks.txt
+      - evidence/ten/proof.json
+      - evidence/ten/reviews.json
+      - evidence/ten/README.md
+    integration_test:
+      required: true
+      status: passed
+      version: ten-28f354a1aaf28e558c57
+      command: python3 tools/verify.py preview word excel build pptx_browser && python3 tests/ooxml/blockers.py target/blockers
+      evidence:
+      - evidence/ten/checks.txt
+      - evidence/ten/proof.json
+      - evidence/ten/reviews.json
+      - evidence/ten/README.md
+    benchmark:
+      required: false
+      status: not_required
+      reason: 内容の露出を判定
+  history:
+  - from: identified
+    to: identified
+    version: word-spike-a2d08cdf-cbef4e08
+    reason: W01/fieldCode のWASM応答で再現
+  - from: identified
+    to: identified
+    version: word-candidate-8cca1357-daa81a17
+    reason: 合成例でRust単体と両幅の統合試験に合格。仕様承認・実資料・公開経路は未確認
+  - from: identified
+    to: resolved
+    version: ten-28f354a1aaf28e558c57
+    reason: 変則的な命令に加え正規の命令で検査。同一版で必要試験と独立審査を完了。従前の検証は evidence/ten/previous.yaml に保存。
+  review: word_coverage による独立審査と harness_review の統合審査。evidence/ten/reviews.json、evidence/ten/README.md
+- id: CT-164
+  scope: word
+  category: tables
+  tags: [visibility, privacy]
+  priority: P1
+  release_blocker: false
+  title: Word入力欄の本文と表セルを数え落とす
+  target_version: word-controls-fb336d36
   status: identified
   targets: [EC-02]
   fixtures: [W01]
   resolution:
     policy: proposed
-    criterion: 複合フィールドの命令区間の文字をWASM応答、本文、選択、読み上げ対象に含めない。
+    criterion: 入力欄の表示内容を本文順に読み、表のセル位置を保ち、非表示文字と制御情報を出さない。
   verification:
-    lean: {required: false, status: not_required, reason: Wordの表示経路を試験で検査}
+    lean: {required: false, status: not_required, reason: Wordの表示結果を試験で確認}
     unit_test:
       required: true
       status: passed
-      version: word-candidate-8cca1357-daa81a17
+      version: word-controls-fb336d36
       command: python tools/verify.py word
-      evidence: [evidence/word-candidate/README.md, evidence/word-candidate/checks.txt]
+      evidence: [evidence/word-controls/README.md]
     integration_test:
       required: true
       status: passed
-      version: word-candidate-8cca1357-daa81a17
+      version: word-controls-fb336d36
       command: python tools/verify.py word
-      evidence: [evidence/word-candidate/README.md, evidence/word-candidate/checks.txt]
-    benchmark: {required: false, status: not_required, reason: 内容の露出を判定}
+      evidence: [evidence/word-controls/README.md]
+    benchmark: {required: false, status: not_required, reason: 文字と表構造の正しさを判定}
   history:
-  - {from: identified, to: identified, version: word-spike-a2d08cdf-cbef4e08, reason: W01/fieldCode のWASM応答で再現}
-  - {from: identified, to: identified, version: word-candidate-8cca1357-daa81a17, reason: 合成例でRust単体と両幅の統合試験に合格。仕様承認・実資料・公開経路は未確認}
+  - {from: identified, to: identified, version: word-candidate-8cca1357-daa81a17, reason: 合成例 W01/controls で誤拒否を再現}
+  - {from: identified, to: identified, version: word-controls-fb336d36, reason: Word試作で単体と統合に合格。製品仕様の採用と公開判断は未決}
+- id: CT-165
+  scope: word
+  category: typography
+  tags: [numbering]
+  priority: P1
+  release_blocker: false
+  title: Word段落スタイルの副題と黒丸リストを拒否する
+  target_version: word-controls-fb336d36
+  status: identified
+  targets: [EC-02]
+  fixtures: [W01]
+  resolution:
+    policy: proposed
+    criterion: 番号IDのない副題とスタイルに対応する単一の黒丸項目を区別して表示する。
+  verification:
+    lean: {required: false, status: not_required, reason: Wordの表示結果を試験で確認}
+    unit_test:
+      required: true
+      status: passed
+      version: word-controls-fb336d36
+      command: python tools/verify.py word
+      evidence: [evidence/word-controls/README.md]
+    integration_test:
+      required: true
+      status: passed
+      version: word-controls-fb336d36
+      command: python tools/verify.py word
+      evidence: [evidence/word-controls/README.md]
+    benchmark: {required: false, status: not_required, reason: 文字と表構造の正しさを判定}
+  history:
+  - {from: identified, to: identified, version: word-candidate-8cca1357-daa81a17, reason: 合成例 W01/styleBullet で誤拒否を再現}
+  - {from: identified, to: identified, version: word-controls-fb336d36, reason: Word試作で単体と統合に合格。製品仕様の採用と公開判断は未決}
+- id: CT-166
+  scope: excel
+  category: visibility
+  tags:
+  - privacy
+  - tables
+  - merged-cells
+  priority: P0
+  release_blocker: false
+  title: 共通エンジン試作で非表示シート・行・列のセル値が返る
+  target_version: ten-28f354a1aaf28e558c57
+  status: resolved
+  targets:
+  - EC-02
+  - EC-05
+  fixtures:
+  - X01
+  resolution:
+    policy: agreed
+    criterion: 両区分で選択シートの hidden・veryHidden と行・列の非表示を個別に検査し、結合元を含む非表示の値をWASM応答・画面・読み上げ対象に出さない。判断できない要求は拒否し、表示指定の対照では値を保持する。
+    decision: 非表示4条件で選択シートの要求を拒否。明示表示なら結合元を1件保持。範囲外の結合元も検査。 元の合否条件に対する技術対策として採用。公開判断は別。
+  verification:
+    lean:
+      required: false
+      status: not_required
+      reason: 試作の入力と表示結果を照合する
+    unit_test:
+      required: true
+      status: passed
+      version: ten-28f354a1aaf28e558c57
+      command: python3 tools/verify.py rust word
+      evidence:
+      - evidence/ten/checks.txt
+      - evidence/ten/proof.json
+      - evidence/ten/reviews.json
+      - evidence/ten/README.md
+    integration_test:
+      required: true
+      status: passed
+      version: ten-28f354a1aaf28e558c57
+      command: python3 tools/verify.py preview word excel build pptx_browser && python3 tests/ooxml/blockers.py target/blockers
+      evidence:
+      - evidence/ten/checks.txt
+      - evidence/ten/proof.json
+      - evidence/ten/reviews.json
+      - evidence/ten/README.md
+    benchmark:
+      required: false
+      status: not_required
+      reason: 非表示情報の露出を判定する
+  history:
+  - from: identified
+    to: identified
+    version: engine-release-cc25d556a768
+    reason: evidence/release-next/hidden-before.json の初版WASMで8件露出。既存製品の公開判定とは別に試作の公開を保留
+  - from: identified
+    to: resolved
+    version: ten-28f354a1aaf28e558c57
+    reason: 共通プレビューは対策済み。別APIの表示列の過剰拒否を修正。同一版で必要試験と独立審査を完了。従前の検証は evidence/ten/previous.yaml に保存。
+  review: drawing_coverage による独立審査と harness_review の統合審査。evidence/ten/reviews.json、evidence/ten/README.md
+- id: CT-167
+  scope: pptx
+  category: visibility
+  tags:
+  - privacy
+  - charts
+  priority: P0
+  release_blocker: false
+  title: 共通エンジン試作で非表示スライドのグラフ系列値が返る
+  target_version: ten-28f354a1aaf28e558c57
+  status: resolved
+  targets:
+  - EC-02
+  - EC-05
+  fixtures:
+  - T17
+  resolution:
+    policy: agreed
+    criterion: 両区分で p:sld の show="0" を指定したスライドの要求を拒否し、系列値や図形をWASM応答・画面・読み上げ対象に出さない。表示指定の対照では系列値を保持する。
+    decision: showが0・falseなら要求を拒否し描画を消去。1・true・省略では系列と図形を保持。 元の合否条件に対する技術対策として採用。公開判断は別。
+  verification:
+    lean:
+      required: false
+      status: not_required
+      reason: 試作の入力と表示結果を照合する
+    unit_test:
+      required: true
+      status: passed
+      version: ten-28f354a1aaf28e558c57
+      command: python3 tools/verify.py rust word
+      evidence:
+      - evidence/ten/checks.txt
+      - evidence/ten/proof.json
+      - evidence/ten/reviews.json
+      - evidence/ten/README.md
+    integration_test:
+      required: true
+      status: passed
+      version: ten-28f354a1aaf28e558c57
+      command: python3 tools/verify.py preview word excel build pptx_browser && python3 tests/ooxml/blockers.py target/blockers
+      evidence:
+      - evidence/ten/checks.txt
+      - evidence/ten/proof.json
+      - evidence/ten/reviews.json
+      - evidence/ten/README.md
+    benchmark:
+      required: false
+      status: not_required
+      reason: 非表示情報の露出を判定する
+  history:
+  - from: identified
+    to: identified
+    version: engine-release-cc25d556a768
+    reason: evidence/release-next/hidden-before.json の初版WASMで2件露出。既存PPTX製品の公開判定とは別に試作の公開を保留
+  - from: identified
+    to: resolved
+    version: ten-28f354a1aaf28e558c57
+    reason: 同一の系列値と図形で表示指定だけを変更。同一版で必要試験と独立審査を完了。従前の検証は evidence/ten/previous.yaml に保存。
+  review: word_fix による独立審査と harness_review の統合審査。evidence/ten/reviews.json、evidence/ten/README.md
+- id: CT-168
+  scope: pptx
+  category: typography
+  tags:
+  - drawing
+  - visibility
+  priority: P1
+  release_blocker: false
+  title: 共通エンジン試作で python-pptx の矩形内の文字が欠落する
+  target_version: prepub-ef9994d8ea219b91
+  status: tested
+  targets:
+  - EC-02
+  - IN-02
+  fixtures:
+  - T03
+  resolution:
+    policy: proposed
+    criterion: 合成PPTXの矩形の色と描画順を保ち、可視文字「みなと」をWASM応答と画面上で当該矩形に対応付けて一度ずつ出す。文字なしの対照では文字を追加しない。
+  verification:
+    lean:
+      required: false
+      status: not_required
+      reason: 解析と表示の入出力を照合する
+    unit_test:
+      required: true
+      status: passed
+      version: prepub-ef9994d8ea219b91
+      command: 'cargo test --locked --lib --features ooxml-prototype ooxml::'
+      evidence:
+      - evidence/prepub/unit.log
+      - evidence/prepub/manifest.json
+    integration_test:
+      required: true
+      status: passed
+      version: prepub-ef9994d8ea219b91
+      command: python3 tools/ooxml/release.py && python3 tests/ooxml/prepub.py
+      evidence:
+      - evidence/prepub/development.json
+      - evidence/prepub/manifest.json
+    benchmark:
+      required: false
+      status: not_required
+      reason: 出力内容を判定する
+  history:
+  - from: identified
+    to: identified
+    version: engine-release-2214df561bd2
+    reason: evidence/release-next/interop.py の実WASM結果 evidence/release-next/interop.json で pptx-rect は ok、pptx-text は mismatch。既存PPTX製品とは別に試作の公開を保留
+  - version: prepub-ef9994d8ea219b91
+    reason: 合成資料で共通版の単体・統合試験に合格。原本照合と公開判定は別。
+    from: identified
+    to: tested
+- id: CT-169
+  scope: excel
+  category: visibility
+  tags:
+  - privacy
+  - tables
+  - merged-cells
+  priority: P0
+  release_blocker: false
+  title: 行・列・条件付き書式で非表示にする数値が共通版に出る
+  targets:
+  - EC-02
+  - EC-05
+  fixtures:
+  - X01
+  resolution:
+    policy: proposed
+    criterion: A1の数値72523に書式 ;;; を行または列だけに指定するか、正数に条件付き書式で適用。未判定の書式は拒否し、可視対照と結合元が範囲外の対照を両区分で確認する。
+  history:
+  - version: ten-cdfc505c5fa8e1f25d2b
+    reason: evidence/publication-issues/wasm.json
+    from: identified
+    to: identified
+  - version: prepub-ef9994d8ea219b91
+    reason: 合成資料で共通版の単体・統合試験に合格。原本照合と公開判定は別。
+    from: identified
+    to: tested
+  target_version: prepub-ef9994d8ea219b91
+  status: tested
+  verification:
+    lean:
+      required: false
+      status: not_required
+      reason: 解析と表示の入出力を照合する
+    unit_test:
+      required: true
+      status: passed
+      version: prepub-ef9994d8ea219b91
+      command: 'cargo test --locked --lib --features ooxml-prototype ooxml::'
+      evidence:
+      - evidence/prepub/unit.log
+      - evidence/prepub/manifest.json
+    integration_test:
+      required: true
+      status: passed
+      version: prepub-ef9994d8ea219b91
+      command: python3 tools/ooxml/release.py && python3 tests/ooxml/prepub.py
+      evidence:
+      - evidence/prepub/development.json
+      - evidence/prepub/manifest.json
+    benchmark:
+      required: false
+      status: not_required
+      reason: 出力内容を判定する
+- id: CT-170
+  scope: pptx
+  category: visibility
+  tags:
+  - privacy
+  - drawing
+  - charts
+  priority: P0
+  release_blocker: false
+  title: 共通版で完全に枠外の文字とグラフ系列が返る
+  targets:
+  - EC-02
+  - EC-05
+  fixtures:
+  - T17
+  resolution:
+    policy: proposed
+    criterion: 矩形文字とグラフを1つずつ、または両方ともスライドの右外へ移動。枠外分は応答前に除外し、内側の対照は保持する。部分交差や未対応ルート変換は拒否する。
+  history:
+  - version: ten-cdfc505c5fa8e1f25d2b
+    reason: evidence/publication-issues/browser.json
+    from: identified
+    to: identified
+  - version: prepub-ef9994d8ea219b91
+    reason: 合成資料で共通版の単体・統合試験に合格。原本照合と公開判定は別。
+    from: identified
+    to: tested
+  target_version: prepub-ef9994d8ea219b91
+  status: tested
+  verification:
+    lean:
+      required: false
+      status: not_required
+      reason: 解析と表示の入出力を照合する
+    unit_test:
+      required: true
+      status: passed
+      version: prepub-ef9994d8ea219b91
+      command: 'cargo test --locked --lib --features ooxml-prototype ooxml::'
+      evidence:
+      - evidence/prepub/unit.log
+      - evidence/prepub/manifest.json
+    integration_test:
+      required: true
+      status: passed
+      version: prepub-ef9994d8ea219b91
+      command: python3 tools/ooxml/release.py && python3 tests/ooxml/prepub.py
+      evidence:
+      - evidence/prepub/development.json
+      - evidence/prepub/manifest.json
+    benchmark:
+      required: false
+      status: not_required
+      reason: 出力内容を判定する
+- id: CT-171
+  scope: excel
+  category: tables
+  tags: []
+  priority: P1
+  release_blocker: false
+  title: Strictの1900年系が架空の閏日を返す
+  targets:
+  - EC-02
+  - EC-05
+  fixtures:
+  - X01
+  resolution:
+    policy: proposed
+    criterion: yyyy-mm-dd の通算日60をStrictで1900-02-28とし、両区分で前後の日付と1904年基準を照合する。
+  history:
+  - version: ten-cdfc505c5fa8e1f25d2b
+    reason: ISO/IEC 29500-1 §18.17.4.1 と旧変換処理の比較
+    from: identified
+    to: identified
+  - version: prepub-ef9994d8ea219b91
+    reason: 合成資料で共通版の単体・統合試験に合格。原本照合と公開判定は別。
+    from: identified
+    to: tested
+  target_version: prepub-ef9994d8ea219b91
+  status: tested
+  verification:
+    lean:
+      required: false
+      status: not_required
+      reason: 解析と表示の入出力を照合する
+    unit_test:
+      required: true
+      status: passed
+      version: prepub-ef9994d8ea219b91
+      command: 'cargo test --locked --lib --features ooxml-prototype ooxml::'
+      evidence:
+      - evidence/prepub/unit.log
+      - evidence/prepub/manifest.json
+    integration_test:
+      required: true
+      status: passed
+      version: prepub-ef9994d8ea219b91
+      command: python3 tools/ooxml/release.py && python3 tests/ooxml/prepub.py
+      evidence:
+      - evidence/prepub/dates.json
+      - evidence/prepub/manifest.json
+    benchmark:
+      required: false
+      status: not_required
+      reason: 出力内容を判定する
+- id: CT-172
+  scope: word
+  category: typography
+  tags: []
+  priority: P1
+  release_blocker: false
+  title: 文字色を直接指定した見出しで共通版がDOCXを拒否する
+  target_version: office-fix-82240ab40aa4b524
+  status: tested
+  targets:
+  - EC-02
+  fixtures:
+  - B01
+  resolution:
+    policy: proposed
+    criterion: 港町ロースタリーの先頭見出しに w:color=13695C を直接指定。文字スタイルの15344Bに優先し、他の本文を欠落させない。
+  verification:
+    lean:
+      required: false
+      status: not_required
+      reason: 表示内容を照合する
+    unit_test:
+      required: true
+      status: passed
+      version: office-fix-82240ab40aa4b524
+      command: python3 tools/prototype_checks.py
+      evidence:
+      - evidence/office-fix/unit.log
+      - evidence/office-fix/manifest.json
+    integration_test:
+      required: true
+      status: passed
+      version: office-fix-82240ab40aa4b524
+      command: python3 tools/ooxml/release.py && python3 -B tests/ooxml/office.py
+      evidence:
+      - evidence/office-fix/README.md
+      - evidence/office-fix/after/result.json
+      - evidence/office-fix/variants.log
+    benchmark:
+      required: false
+      status: not_required
+      reason: 性能判定は別の検証で行う
+  history:
+  - version: prepub-ef9994d8ea219b91
+    reason: evidence/office-fix/ の修正前の表示または初回CSS競合を確認
+    from: identified
+    to: identified
+  - version: office-fix-82240ab40aa4b524
+    reason: 単体検査と2幅の統合検査で限定した範囲のみ確認。正式公開の承認なし。
+    from: identified
+    to: tested
+- id: CT-173
+  scope: excel
+  category: tables
+  tags: []
+  priority: P1
+  release_blocker: false
+  title: 文字列を返す IF 式の保存結果があると対象シートを拒否する
+  target_version: office-fix-82240ab40aa4b524
+  status: tested
+  targets:
+  - EC-02
+  fixtures:
+  - B01
+  resolution:
+    policy: proposed
+    criterion: H5 の t=str の保存値「未達」をテキストで表示し、式を実行・転送しない。
+  verification:
+    lean:
+      required: false
+      status: not_required
+      reason: 表示内容を照合する
+    unit_test:
+      required: true
+      status: passed
+      version: office-fix-82240ab40aa4b524
+      command: python3 tools/prototype_checks.py
+      evidence:
+      - evidence/office-fix/unit.log
+      - evidence/office-fix/manifest.json
+    integration_test:
+      required: true
+      status: passed
+      version: office-fix-82240ab40aa4b524
+      command: python3 tools/ooxml/release.py && python3 -B tests/ooxml/office.py
+      evidence:
+      - evidence/office-fix/README.md
+      - evidence/office-fix/after/result.json
+      - evidence/office-fix/variants.log
+    benchmark:
+      required: false
+      status: not_required
+      reason: 性能判定は別の検証で行う
+  history:
+  - version: prepub-ef9994d8ea219b91
+    reason: evidence/office-fix/ の修正前の表示または初回CSS競合を確認
+    from: identified
+    to: identified
+  - version: office-fix-82240ab40aa4b524
+    reason: 単体検査と2幅の統合検査で限定した範囲のみ確認。正式公開の承認なし。
+    from: identified
+    to: tested
+- id: CT-174
+  scope: pptx
+  category: typography
+  tags: []
+  priority: P1
+  release_blocker: false
+  title: 矩形タイトルの太字を直接指定すると対象スライドを拒否する
+  target_version: office-fix-82240ab40aa4b524
+  status: tested
+  targets:
+  - EC-02
+  fixtures:
+  - B01
+  resolution:
+    policy: proposed
+    criterion: 最初の a:rPr に b=1 を入れ、タイトルが元の矩形に太字で表示される。
+  verification:
+    lean:
+      required: false
+      status: not_required
+      reason: 表示内容を照合する
+    unit_test:
+      required: true
+      status: passed
+      version: office-fix-82240ab40aa4b524
+      command: python3 tools/prototype_checks.py
+      evidence:
+      - evidence/office-fix/unit.log
+      - evidence/office-fix/manifest.json
+    integration_test:
+      required: true
+      status: passed
+      version: office-fix-82240ab40aa4b524
+      command: python3 tools/ooxml/release.py && python3 -B tests/ooxml/office.py
+      evidence:
+      - evidence/office-fix/README.md
+      - evidence/office-fix/after/result.json
+      - evidence/office-fix/variants.log
+    benchmark:
+      required: false
+      status: not_required
+      reason: 性能判定は別の検証で行う
+  history:
+  - version: prepub-ef9994d8ea219b91
+    reason: evidence/office-fix/ の修正前の表示または初回CSS競合を確認
+    from: identified
+    to: identified
+  - version: office-fix-82240ab40aa4b524
+    reason: 単体検査と2幅の統合検査で限定した範囲のみ確認。正式公開の承認なし。
+    from: identified
+    to: tested
+- id: CT-175
+  scope: pptx
+  category: charts
+  tags: []
+  priority: P1
+  release_blocker: false
+  title: ページ上部のスタイルが集合縦棒の幅と高さに干渉する
+  target_version: office-fix-82240ab40aa4b524
+  status: tested
+  targets:
+  - EC-02
+  fixtures:
+  - B01
+  resolution:
+    policy: proposed
+    criterion: 実務資料2枚目のグラフで6本が重ならず、底辺と幅が揃い高さが1200、1160、1320、1370、1480、1590に比例する。
+  verification:
+    lean:
+      required: false
+      status: not_required
+      reason: 表示内容を照合する
+    unit_test:
+      required: true
+      status: passed
+      version: office-fix-82240ab40aa4b524
+      command: python3 tools/prototype_checks.py
+      evidence:
+      - evidence/office-fix/unit.log
+      - evidence/office-fix/manifest.json
+    integration_test:
+      required: true
+      status: passed
+      version: office-fix-82240ab40aa4b524
+      command: python3 tools/ooxml/release.py && python3 -B tests/ooxml/office.py
+      evidence:
+      - evidence/office-fix/README.md
+      - evidence/office-fix/after/result.json
+      - evidence/office-fix/live/pptx-2-1100.png
+    benchmark:
+      required: false
+      status: not_required
+      reason: 性能判定は別の検証で行う
+  history:
+  - version: office-fix-27f3d35ad95a8f51
+    reason: evidence/office-fix/ の修正前の表示または初回CSS競合を確認
+    from: identified
+    to: identified
+  - version: office-fix-82240ab40aa4b524
+    reason: 単体検査と2幅の統合検査で限定した範囲のみ確認。正式公開の承認なし。
+    from: identified
+    to: tested
+- id: CT-176
+  scope: pptx
+  category: typography
+  tags: [drawing, visibility]
+  priority: P1
+  release_blocker: false
+  title: 共通版が図形属性をレイアウトから継承するタイトルを拒否する
+  target_version: semantic-fix-be1deff4c58cc033
+  status: tested
+  targets: [EC-02, IN-02]
+  fixtures: [T01]
+  resolution:
+    policy: proposed
+    criterion: 合成資料 evidence/ppt-compat/title.pptx のタイトルと副題を共通版だけでレイアウトの対応位置に一度ずつ表示する。非表示文字やガイド文字を表示せず、明示指定した図形属性を優先する。
+  verification:
+    lean:
+      required: false
+      status: not_required
+      reason: 合成した図形と文字の表示を照合する
+    unit_test:
+      required: true
+      status: passed
+      version: semantic-fix-be1deff4c58cc033
+      command: python3 tools/prototype_checks.py
+      evidence:
+      - evidence/semantic-fix/checks.log
+      - evidence/semantic-fix/semantics.json
+    integration_test:
+      required: true
+      status: passed
+      version: semantic-fix-be1deff4c58cc033
+      command: python3 tools/verify.py spec design work rust build pptx_browser excel word preview node paragraph_layout_browser vertical_columns_browser wrap_browser
+      evidence:
+      - evidence/semantic-fix/green/result.json
+      - evidence/semantic-fix/README.md
+      - evidence/semantic-fix/review.md
+    benchmark:
+      required: false
+      status: not_required
+      reason: 表示可否と継承規則の検証
+  history:
+  - version: iso-refresh-fb767b8b63ecb59b
+    reason: 手動で専用ビューアに切り替えると閲覧可能。共通版では再現が続く。
+    from: identified
+    to: identified
+  - version: semantic-fix-be1deff4c58cc033
+    reason: 合成タイトル2枚の位置・書式・文字と上書きを共通版で照合。一般のテキストボックスは別件。
+    from: identified
+    to: tested
+- id: CT-177
+  scope: word
+  category: tables
+  tags: []
+  priority: P1
+  release_blocker: false
+  title: 共通版で結合幅に合わせた表の暗黙の列追加ができない
+  target_version: semantic-fix-be1deff4c58cc033
+  status: tested
+  targets: [EC-02]
+  fixtures: [W01]
+  resolution:
+    policy: proposed
+    criterion: Wordの17.4.17に従い不足列を補い、どちらもABを2列にまたがる単一のセルとして表示する
+  verification:
+    lean:
+      required: false
+      status: not_required
+      reason: 共通版の合成入力と応答を照合
+    unit_test:
+      required: true
+      status: passed
+      version: semantic-fix-be1deff4c58cc033
+      command: python3 tools/prototype_checks.py
+      evidence:
+      - evidence/semantic-fix/checks.log
+      - evidence/semantic-fix/semantics.json
+    integration_test:
+      required: true
+      status: passed
+      version: semantic-fix-be1deff4c58cc033
+      command: python3 tools/verify.py spec design work rust build pptx_browser excel word preview node paragraph_layout_browser vertical_columns_browser wrap_browser
+      evidence:
+      - evidence/semantic-fix/green/result.json
+      - evidence/semantic-fix/README.md
+      - evidence/semantic-fix/review.md
+    benchmark:
+      required: false
+      status: not_required
+      reason: 性能測定ではなく仕様上の表示条件を判定
+  history:
+  - version: iso-refresh-fb767b8b63ecb59b
+    reason: 1列のtblGridにgridSpan=2のセルを配置するとbroken。2列の対照は成功
+    from: identified
+    to: identified
+  - version: semantic-fix-be1deff4c58cc033
+    reason: 1列から2列へ拡張した結合セルと明示2列を照合。後続行、削除行、縦結合、上限も確認。
+    from: identified
+    to: tested
+- id: CT-178
+  scope: excel
+  category: tables
+  tags: []
+  priority: P1
+  release_blocker: false
+  title: 共通版がセル番地省略時の列位置を補完できない
+  target_version: semantic-fix-be1deff4c58cc033
+  status: tested
+  targets: [EC-02]
+  fixtures: [X01]
+  resolution:
+    policy: proposed
+    criterion: Excelの18.3.1.4に従い先頭をA1、次をB1として1と2を順に表示し、明示番地の後の増分も確認する
+  verification:
+    lean:
+      required: false
+      status: not_required
+      reason: 共通版の合成入力と応答を照合
+    unit_test:
+      required: true
+      status: passed
+      version: semantic-fix-be1deff4c58cc033
+      command: python3 tools/prototype_checks.py
+      evidence:
+      - evidence/semantic-fix/checks.log
+      - evidence/semantic-fix/semantics.json
+    integration_test:
+      required: true
+      status: passed
+      version: semantic-fix-be1deff4c58cc033
+      command: python3 tools/verify.py spec design work rust build pptx_browser excel word preview node paragraph_layout_browser vertical_columns_browser wrap_browser
+      evidence:
+      - evidence/semantic-fix/green/result.json
+      - evidence/semantic-fix/README.md
+      - evidence/semantic-fix/review.md
+    benchmark:
+      required: false
+      status: not_required
+      reason: 性能測定ではなく仕様上の表示条件を判定
+  history:
+  - version: iso-refresh-fb767b8b63ecb59b
+    reason: 行1にv=1とv=2のセルを置き双方のrを省略するとunsupported。明示対照は成功
+    from: identified
+    to: identified
+  - version: semantic-fix-be1deff4c58cc033
+    reason: 明示セルと省略セルの値と位置を照合。行高、順不同と空セル、重複や上限も確認。
+    from: identified
+    to: tested
+- id: CT-179
+  scope: pptx
+  category: drawing
+  tags: [typography, visibility]
+  priority: P1
+  release_blocker: false
+  title: 通常のテキストボックスで背景の塗りなしを拒否する
+  target_version: semantic-fix-be1deff4c58cc033
+  status: identified
+  targets: [EC-02, IN-02]
+  fixtures: [T01]
+  resolution:
+    policy: proposed
+    criterion: 20.1.8.44。図形の背景は透明で、文字色112233のABCを1回描画。文字自体の塗りなしと区別する
+  verification:
+    lean:
+      required: false
+      status: not_required
+      reason: 合成資料で文字と図形の表示を照合する
+    unit_test:
+      required: true
+      status: pending
+      evidence: []
+    integration_test:
+      required: true
+      status: failed
+      version: semantic-fix-be1deff4c58cc033
+      command: python3 -B evidence/semantic-fix/textbox/reproduce.py --xsd /workspace/scratch/ecma/ECMA-376
+      evidence:
+      - evidence/semantic-fix/textbox/result.json
+      - evidence/semantic-fix/textbox/README.md
+    benchmark:
+      required: false
+      status: not_required
+      reason: 表示の意味規則を確認する
+  history:
+  - version: semantic-fix-be1deff4c58cc033
+    reason: a:solidFill を a:noFill にすると broken。両区分の合成試験で再現。
+    from: identified
+    to: identified
+- id: CT-180
+  scope: pptx
+  category: typography
+  tags: [drawing, visibility]
+  priority: P1
+  release_blocker: false
+  title: テキストボックスで折り返しの明示指定を拒否する
+  target_version: semantic-fix-be1deff4c58cc033
+  status: identified
+  targets: [EC-02, IN-02]
+  fixtures: [T01]
+  resolution:
+    policy: proposed
+    criterion: 21.1.2.1.1。短いABCは省略と明示squareで一致。幅の狭い対照でnoneとsquareの折り返しを区別する
+  verification:
+    lean:
+      required: false
+      status: not_required
+      reason: 合成資料で文字と図形の表示を照合する
+    unit_test:
+      required: true
+      status: pending
+      evidence: []
+    integration_test:
+      required: true
+      status: failed
+      version: semantic-fix-be1deff4c58cc033
+      command: python3 -B evidence/semantic-fix/textbox/reproduce.py --xsd /workspace/scratch/ecma/ECMA-376
+      evidence:
+      - evidence/semantic-fix/textbox/result.json
+      - evidence/semantic-fix/textbox/README.md
+    benchmark:
+      required: false
+      status: not_required
+      reason: 表示の意味規則を確認する
+  history:
+  - version: semantic-fix-be1deff4c58cc033
+    reason: a:bodyPr に wrap=square または none を追加すると unsupported。両区分の合成試験で再現。
+    from: identified
+    to: identified
+- id: CT-181
+  scope: pptx
+  category: typography
+  tags: [drawing, visibility]
+  priority: P1
+  release_blocker: false
+  title: テキストボックスの図形自動調整指定を拒否する
+  target_version: semantic-fix-be1deff4c58cc033
+  status: identified
+  targets: [EC-02, IN-02]
+  fixtures: [T01]
+  resolution:
+    policy: proposed
+    criterion: 21.1.2.1.4。収まる文字は欠落させず、あふれる対照では文字サイズを保ち図形を拡張し、無指定との差を確認する
+  verification:
+    lean:
+      required: false
+      status: not_required
+      reason: 合成資料で文字と図形の表示を照合する
+    unit_test:
+      required: true
+      status: pending
+      evidence: []
+    integration_test:
+      required: true
+      status: failed
+      version: semantic-fix-be1deff4c58cc033
+      command: python3 -B evidence/semantic-fix/textbox/reproduce.py --xsd /workspace/scratch/ecma/ECMA-376
+      evidence:
+      - evidence/semantic-fix/textbox/result.json
+      - evidence/semantic-fix/textbox/README.md
+    benchmark:
+      required: false
+      status: not_required
+      reason: 表示の意味規則を確認する
+  history:
+  - version: semantic-fix-be1deff4c58cc033
+    reason: a:bodyPr に a:spAutoFit を追加すると unsupported。両区分の合成試験で再現。
+    from: identified
+    to: identified
+- id: CT-182
+  scope: pptx
+  category: typography
+  tags: [drawing, visibility]
+  priority: P1
+  release_blocker: false
+  title: テキストボックスの段落既定文字サイズを拒否する
+  target_version: semantic-fix-be1deff4c58cc033
+  status: identified
+  targets: [EC-02, IN-02]
+  fixtures: [T01]
+  resolution:
+    policy: proposed
+    criterion: 21.1.2.3.3。指定なしのランで12ptを適用し、ランの直接指定を優先する。除去後の復帰と可視性も確認する
+  verification:
+    lean:
+      required: false
+      status: not_required
+      reason: 合成資料で文字と図形の表示を照合する
+    unit_test:
+      required: true
+      status: pending
+      evidence: []
+    integration_test:
+      required: true
+      status: failed
+      version: semantic-fix-be1deff4c58cc033
+      command: python3 -B evidence/semantic-fix/textbox/reproduce.py --xsd /workspace/scratch/ecma/ECMA-376
+      evidence:
+      - evidence/semantic-fix/textbox/result.json
+      - evidence/semantic-fix/textbox/README.md
+    benchmark:
+      required: false
+      status: not_required
+      reason: 表示の意味規則を確認する
+  history:
+  - version: semantic-fix-be1deff4c58cc033
+    reason: a:pPr に a:defRPr sz=1200 を追加すると unsupported。両区分の合成試験で再現。
+    from: identified
+    to: identified
+- id: CT-183
+  scope: excel
+  category: tables
+  tags: []
+  priority: P1
+  release_blocker: false
+  title: 同一シートの座標の矛盾を読み込み成功とする
+  target_version: rebuild-release-candidate
+  status: specified
+  targets: [EC-01, LC-01]
+  fixtures: [X01]
+  resolution:
+    policy: proposed
+    criterion: 非表示行も含め番地と行の矛盾、重複を拒否し、省略時に限り一意に補完。失敗時に部分表示せず正常入力に復帰する。
+  verification:
+    lean: {required: false, status: not_required, reason: 合成OOXMLの内容検査}
+    unit_test: {required: true, status: pending, evidence: []}
+    integration_test: {required: true, status: pending, evidence: []}
+    benchmark: {required: false, status: not_required, reason: 参照や内容型の正否を検査する}
+  history:
+  - version: rebuild-rc-package
+    reason: 早期tracker.xlsxで行7のC7をC8、無効名、後続セルもC7、または次行も7とする。R2単独検査は製品の合格に算入しない。
+    from: identified
+    to: specified
+- id: CT-184
+  scope: pptx
+  category: drawing
+  tags: []
+  priority: P1
+  release_blocker: false
+  title: 同じスライド内の重複図形IDを読み込み成功とする
+  target_version: rebuild-release-candidate
+  status: specified
+  targets: [EC-01, LC-01]
+  fixtures: [T03]
+  resolution:
+    policy: proposed
+    criterion: 部品内で重複を拒否し、別レイアウトでの同一IDは独立に処理。失敗時に部分表示せず正常入力に復帰する。
+  verification:
+    lean: {required: false, status: not_required, reason: 合成OOXMLの内容検査}
+    unit_test: {required: true, status: pending, evidence: []}
+    integration_test: {required: true, status: pending, evidence: []}
+    benchmark: {required: false, status: not_required, reason: 参照や内容型の正否を検査する}
+  history:
+  - version: rebuild-rc-package
+    reason: 早期meeting.pptxでスライドのcNvPrのidを2から1に変えてグループと重ねる。R2単独検査は製品の合格に算入しない。
+    from: identified
+    to: specified
+- id: CT-185
+  scope: shared
+  category: media
+  tags: []
+  priority: P1
+  release_blocker: false
+  title: 壊れたサムネイル識別子を読み込み成功とする
+  target_version: rebuild-release-candidate
+  status: specified
+  targets: [EC-01, LC-01]
+  fixtures: [T02]
+  resolution:
+    policy: proposed
+    criterion: 宣言型と開始・走査・終了識別子を検査し、一致しない場合は拒否。末尾の単一ゼロ許容。実際に表示する前には復号を検査。失敗時に部分表示せず正常入力に復帰する。
+  verification:
+    lean: {required: false, status: not_required, reason: 合成OOXMLの内容検査}
+    unit_test: {required: true, status: pending, evidence: []}
+    integration_test: {required: true, status: pending, evidence: []}
+    benchmark: {required: false, status: not_required, reason: 参照や内容型の正否を検査する}
+  history:
+  - version: rebuild-rc-package
+    reason: 早期plan.docxのJPEG先頭を別の4バイトに置き換えCRCも再生成する。R2単独検査は製品の合格に算入しない。
+    from: identified
+    to: specified
+- id: CT-186
+  scope: shared
+  category: scheduling
+  tags: [interaction]
+  priority: P1
+  release_blocker: false
+  title: 新旧の経路が同じ表示先を所有し旧応答が復活する
+  target_version: rebuild-release-candidate
+  status: specified
+  targets: [JOB-01, JOB-02]
+  fixtures: [T08, T09]
+  resolution:
+    policy: proposed
+    criterion: 1ページ1経路に限定し同一表示先への二重登録を拒否する。クリア後に旧資料の再表示がない
+  verification:
+    lean: {required: true, status: pending, evidence: []}
+    unit_test: {required: true, status: pending, evidence: []}
+    integration_test: {required: true, status: pending, evidence: []}
+    benchmark: {required: false, status: not_required, reason: 通知順と表示内容の一致を確認する}
+  history:
+  - version: rebuild-rc-screen
+    reason: 2つの経路で処理が重なり旧経路の表示が残留。evidence/rc3/pre-review.md で再現。製品版は未判定。
+    from: identified
+    to: specified
+- id: CT-187
+  scope: shared
+  category: scheduling
+  tags: [interaction]
+  priority: P1
+  release_blocker: false
+  title: 待機中の位置更新で文書間の順序が逆転する
+  target_version: rebuild-release-candidate
+  status: specified
+  targets: [JOB-03]
+  fixtures: [T08, T09]
+  resolution:
+    policy: proposed
+    criterion: OPEN-005。A1実行中にB1、A2、B2を依頼し、A1終端後にB2、A2の順で処理。実行と予約精算は1要求につき一度
+  verification:
+    lean: {required: true, status: pending, evidence: []}
+    unit_test: {required: true, status: pending, evidence: []}
+    integration_test: {required: true, status: pending, evidence: []}
+    benchmark: {required: false, status: not_required, reason: 通知順と表示内容の一致を確認する}
+  history:
+  - version: rebuild-rc-screen
+    reason: 同じ文書の待機要求を末尾へ再登録しA2が先行。evidence/rc3/pre-review.md で再現。製品版は未判定。
+    from: identified
+    to: specified
+- id: CT-188
+  regression_test: tests/regressions/test_pxd_word.py
+  regression_digest: 898b616589300a12dcb845c639a9c117df7cd1175185ec7dbb0999fad0ee5e56
+  scope: word
+  category: visibility
+  tags: [hidden-text]
+  priority: P0
+  release_blocker: false
+  title: 空の親スタイル参照で隠し文字が現れる
+  target_version: rebuild-release-candidate
+  status: specified
+  targets: [EC-01, LC-01]
+  fixtures: [W01]
+  resolution:
+    policy: proposed
+    criterion: §17.7.3。空参照は無視し、前だけを表示。異種親も継承しない。直後の正常文書で復帰する。
+  verification:
+    lean: {required: false, status: not_required, reason: 合成文書の内容・出所・表示を照合する}
+    unit_test: {required: true, status: pending, evidence: []}
+    integration_test: {required: true, status: pending, evidence: []}
+    benchmark: {required: false, status: not_required, reason: 値と状態の正否を検査する}
+  history:
+  - version: rebuild-pxd-one
+    reason: levels の Base と basedOn を空にすると不要なトグルが加わり検体が露出。evidence/pxd/d-review.md の試作確認。配信用統合版は未検証。
+    from: identified
+    to: specified
+- id: CT-189
+  regression_test: tests/regressions/test_pxd_word.py
+  regression_digest: 0ed9339dacc513c10a0fb2e90ed88fa2a85133204c30736a19c779b4830096a2
+  scope: word
+  category: visibility
+  tags: [revisions]
+  priority: P1
+  release_blocker: false
+  title: 削除ラン中の通常文字列を受理
+  target_version: rebuild-release-candidate
+  status: specified
+  targets: [EC-01, LC-01]
+  fixtures: [W01]
+  resolution:
+    policy: proposed
+    criterion: §17.3.3.7。削除範囲の通常文字を拒否して一部も表示しない。直後の正常文書で復帰する。
+  verification:
+    lean: {required: false, status: not_required, reason: 合成文書の内容・出所・表示を照合する}
+    unit_test: {required: true, status: pending, evidence: []}
+    integration_test: {required: true, status: pending, evidence: []}
+    benchmark: {required: false, status: not_required, reason: 値と状態の正否を検査する}
+  history:
+  - version: rebuild-pxd-one
+    reason: revision の delText を t に替えると構造検査を通過。evidence/pxd/d-review.md の試作確認。配信用統合版は未検証。
+    from: identified
+    to: specified
+- id: CT-190
+  regression_test: tests/regressions/test_pxd_word.py
+  regression_digest: 357d91a6a1b919ede152b05fe0b72c602dd1ec6d5166a9da1bdd9d842eef2442
+  scope: word
+  category: tables
+  tags: [visibility]
+  priority: P1
+  release_blocker: false
+  title: 一つのセル欄に二つのセルを受理
+  target_version: rebuild-release-candidate
+  status: specified
+  targets: [EC-01, LC-01]
+  fixtures: [W01]
+  resolution:
+    policy: proposed
+    criterion: §17.5.2.33。単一セル境界を確認し範囲外は停止。直後の正常文書で復帰する。
+  verification:
+    lean: {required: false, status: not_required, reason: 合成文書の内容・出所・表示を照合する}
+    unit_test: {required: true, status: pending, evidence: []}
+    integration_test: {required: true, status: pending, evidence: []}
+    benchmark: {required: false, status: not_required, reason: 値と状態の正否を検査する}
+  history:
+  - version: rebuild-pxd-one
+    reason: cell の sdtContent に tc を追加しても複数セルとして表示。evidence/pxd/d-review.md の試作確認。配信用統合版は未検証。
+    from: identified
+    to: specified
+- id: CT-191
+  regression_test: tests/regressions/test_pxd_word.py
+  regression_digest: 3e398118f67ad65650a6b4f9bb9a2ae6e95bea3974c0a9dcf981183e5e094c90
+  scope: word
+  category: visibility
+  tags: [hidden-text]
+  priority: P1
+  release_blocker: false
+  title: 前後空白付き on/off の語彙を誤認
+  target_version: rebuild-release-candidate
+  status: specified
+  targets: [EC-01, LC-01]
+  fixtures: [W01]
+  resolution:
+    policy: proposed
+    criterion: ST_OnOff1 の列挙と XML Schema の真偽値を区別して検査。直後の正常文書で復帰する。
+  verification:
+    lean: {required: false, status: not_required, reason: 合成文書の内容・出所・表示を照合する}
+    unit_test: {required: true, status: pending, evidence: []}
+    integration_test: {required: true, status: pending, evidence: []}
+    benchmark: {required: false, status: not_required, reason: 値と状態の正否を検査する}
+  history:
+  - version: rebuild-pxd-one
+    reason: Transitional の vanish に空白付き off を指定しても受理。evidence/pxd/d-review.md の試作確認。配信用統合版は未検証。
+    from: identified
+    to: specified
+- id: CT-192
+  scope: excel
+  category: typography
+  tags: [tables]
+  priority: P1
+  release_blocker: false
+  title: 狭いセルの数値末尾が欠ける
+  target_version: rebuild-release-candidate
+  status: specified
+  targets: [EC-01, LC-01]
+  fixtures: [X01]
+  resolution:
+    policy: proposed
+    criterion: 左余白・書体・行高を考慮して後続シートも読込後に配置を止める。直後の正常文書で復帰する。
+  verification:
+    lean: {required: false, status: not_required, reason: 合成文書の内容・出所・表示を照合する}
+    unit_test: {required: true, status: pending, evidence: []}
+    integration_test: {required: true, status: pending, evidence: []}
+    benchmark: {required: false, status: not_required, reason: 値と状態の正否を検査する}
+  history:
+  - version: rebuild-pxd-one
+    reason: sparse の Other A1 に1234567890を入れると列幅を超過。evidence/pxd/x-review.md の試作確認。配信用統合版は未検証。
+    from: identified
+    to: specified
+- id: CT-193
+  scope: pptx
+  category: theme
+  tags: [drawing]
+  priority: P1
+  release_blocker: false
+  title: 別マスター間の数値レイアウトIDが重複
+  target_version: rebuild-release-candidate
+  status: specified
+  targets: [EC-01, LC-01]
+  fixtures: [T03]
+  resolution:
+    policy: proposed
+    criterion: §19.3.1.40。所有者単位の関係IDと区別して全マスター間の重複を拒否。直後の正常文書で復帰する。
+  verification:
+    lean: {required: false, status: not_required, reason: 合成文書の内容・出所・表示を照合する}
+    unit_test: {required: true, status: pending, evidence: []}
+    integration_test: {required: true, status: pending, evidence: []}
+    benchmark: {required: false, status: not_required, reason: 値と状態の正否を検査する}
+  history:
+  - version: rebuild-pxd-one
+    reason: split_parent の m2 の番号を m と同じにしても受理。evidence/pxd/p-review.md の試作確認。配信用統合版は未検証。
+    from: identified
+    to: specified
+- id: CT-194
+  scope: pptx
+  category: visibility
+  tags: [privacy]
+  priority: P0
+  release_blocker: false
+  title: 覆われた表題が応答に残る
+  target_version: rebuild-release-candidate
+  status: specified
+  targets: [EC-01, LC-01]
+  fixtures: [T03]
+  resolution:
+    policy: proposed
+    criterion: 変換後の重なりと同色の文字を画面に渡す前に停止。直後の正常文書で復帰する。
+  verification:
+    lean: {required: false, status: not_required, reason: 合成文書の内容・出所・表示を照合する}
+    unit_test: {required: true, status: pending, evidence: []}
+    integration_test: {required: true, status: pending, evidence: []}
+    benchmark: {required: false, status: not_required, reason: 値と状態の正否を検査する}
+  history:
+  - version: rebuild-pxd-one
+    reason: base の表題を副題と同じ位置に置くと後の白い矩形に覆われる。evidence/pxd/p-review.md の試作確認。配信用統合版は未検証。
+    from: identified
+    to: specified
+- id: CT-195
+  scope: pptx
+  category: typography
+  tags: [drawing]
+  priority: P1
+  release_blocker: false
+  title: 固定領域で長い表題が切れる
+  target_version: rebuild-release-candidate
+  status: specified
+  targets: [EC-01, LC-01]
+  fixtures: [T03]
+  resolution:
+    policy: proposed
+    criterion: 固定書体の字幅と高さに収まらないときは配置を停止。直後の正常文書で復帰する。
+  verification:
+    lean: {required: false, status: not_required, reason: 合成文書の内容・出所・表示を照合する}
+    unit_test: {required: true, status: pending, evidence: []}
+    integration_test: {required: true, status: pending, evidence: []}
+    benchmark: {required: false, status: not_required, reason: 値と状態の正否を検査する}
+  history:
+  - version: rebuild-pxd-one
+    reason: base の表題をW10字にすると右端で文字が欠ける。evidence/pxd/p-review.md の試作確認。配信用統合版は未検証。
+    from: identified
+    to: specified
+- id: CT-196
+  scope: pptx
+  category: theme
+  tags: [typography]
+  priority: P1
+  release_blocker: false
+  title: 継承した太字と照合キーの出所が消える
+  target_version: rebuild-release-candidate
+  status: specified
+  targets: [EC-01, LC-01]
+  fixtures: [T03]
+  resolution:
+    policy: proposed
+    criterion: サイズと太字を別に追跡し既定の0と明示の0で位置と指定有無を区別。直後の正常文書で復帰する。
+  verification:
+    lean: {required: false, status: not_required, reason: 合成文書の内容・出所・表示を照合する}
+    unit_test: {required: true, status: pending, evidence: []}
+    integration_test: {required: true, status: pending, evidence: []}
+    benchmark: {required: false, status: not_required, reason: 値と状態の正否を検査する}
+  history:
+  - version: rebuild-pxd-one
+    reason: run-24の太字のみ親に移すと親部品IDが欠落。layout-zeroとbaseの出所が同一。evidence/pxd/p-review.md の試作確認。配信用統合版は未検証。
+    from: identified
+    to: specified
+- id: CT-197
+  scope: shared
+  category: resources
+  tags: [security]
+  priority: P1
+  release_blocker: false
+  title: 部品名と別部品の親パスが衝突
+  target_version: rebuild-release-candidate
+  status: specified
+  targets: [EC-01, LC-01]
+  fixtures: [X01]
+  resolution:
+    policy: proposed
+    criterion: 大小文字と格納順に依存せず全祖先と照合し衝突を拒否。直後の正常文書で復帰する。
+  verification:
+    lean: {required: false, status: not_required, reason: 合成文書の内容・出所・表示を照合する}
+    unit_test: {required: true, status: pending, evidence: []}
+    integration_test: {required: true, status: pending, evidence: []}
+    benchmark: {required: false, status: not_required, reason: 値と状態の正否を検査する}
+  history:
+  - version: rebuild-pxd-one
+    reason: xl/workbook.xml と xl/WORKBOOK.xml/nested.xml が共存しても読込成功。evidence/pxd/pre-review.md の試作確認。配信用統合版は未検証。
+    from: identified
+    to: specified
+- id: CT-198
+  scope: word
+  category: visibility
+  tags: [hidden-text]
+  priority: P0
+  release_blocker: false
+  title: 同じ継承階層の非表示指定を二重反転
+  target_version: rebuild-release-candidate
+  status: specified
+  targets: [EC-01, LC-01]
+  fixtures: [W01]
+  resolution:
+    policy: proposed
+    criterion: §17.7.3に従い階層内で子を優先し既定の非表示を保持。直後の正常文書で復帰する。
+  verification:
+    lean: {required: false, status: not_required, reason: 合成文書の内容・出所・表示を照合する}
+    unit_test: {required: true, status: pending, evidence: []}
+    integration_test: {required: true, status: pending, evidence: []}
+    benchmark: {required: false, status: not_required, reason: 値と状態の正否を検査する}
+  history:
+  - version: rebuild-rich
+    reason: 親子の文字スタイルにvanishを指定すると表題が露出。evidence/rich/d-review.md の試作確認。配信用統合版は未検証。
+    from: identified
+    to: specified
+  regression_test: tests/regressions/test_rich_word.py
+  regression_digest: e826faca8dde10d61adace7872287662d2fcf0887a7f2b4f23a588c7e575832a
+- id: CT-199
+  scope: word
+  category: tables
+  tags: [visibility]
+  priority: P0
+  release_blocker: false
+  title: 先頭行と先頭列の条件適用順が逆
+  target_version: rebuild-release-candidate
+  status: specified
+  targets: [EC-01, LC-01]
+  fixtures: [W01]
+  resolution:
+    policy: proposed
+    criterion: 表の条件書式を行、列、角の順に適用。直後の正常文書で復帰する。
+  verification:
+    lean: {required: false, status: not_required, reason: 合成文書の内容・出所・表示を照合する}
+    unit_test: {required: true, status: pending, evidence: []}
+    integration_test: {required: true, status: pending, evidence: []}
+    benchmark: {required: false, status: not_required, reason: 値と状態の正否を検査する}
+  history:
+  - version: rebuild-rich
+    reason: 左上セルで非表示の結果が反転。evidence/rich/d-review.md の試作確認。配信用統合版は未検証。
+    from: identified
+    to: specified
+  regression_test: tests/regressions/test_rich_word.py
+  regression_digest: edf19ad025ae488defa7842bf0aeffaef14bd982237820ddaea515fff6e565f2
+- id: CT-200
+  scope: word
+  category: theme
+  tags: [typography]
+  priority: P1
+  release_blocker: false
+  title: 文字色の保存値がテーマ色に優先
+  target_version: rebuild-release-candidate
+  status: specified
+  targets: [EC-01, LC-01]
+  fixtures: [W01]
+  resolution:
+    policy: proposed
+    criterion: テーマと変換値を照合し表示色と出所を保持。直後の正常文書で復帰する。
+  verification:
+    lean: {required: false, status: not_required, reason: 合成文書の内容・出所・表示を照合する}
+    unit_test: {required: true, status: pending, evidence: []}
+    integration_test: {required: true, status: pending, evidence: []}
+    benchmark: {required: false, status: not_required, reason: 値と状態の正否を検査する}
+  history:
+  - version: rebuild-rich
+    reason: accent1指定で保存RGBのみを表示。evidence/rich/d-review.md の試作確認。配信用統合版は未検証。
+    from: identified
+    to: specified
+  regression_test: tests/regressions/test_rich_word.py
+  regression_digest: e80db3c1e04ac48d177a1978e035e7c40ec0d84eaad7fb925e922f03e14a97c8
+- id: CT-201
+  scope: word
+  category: drawing
+  tags: [media]
+  priority: P1
+  release_blocker: false
+  title: 文書内の描画ID重複を部品境界で見落とす
+  target_version: rebuild-release-candidate
+  status: specified
+  targets: [EC-01, LC-01]
+  fixtures: [W01]
+  resolution:
+    policy: proposed
+    criterion: 各種別で2度目のID位置を示して原本を拒否。別IDの対照では同じ画像を反復可能。直後の正常文書で復帰する。
+  verification:
+    lean: {required: false, status: not_required, reason: 合成文書の内容・出所・表示を照合する}
+    unit_test: {required: true, status: pending, evidence: []}
+    integration_test: {required: true, status: pending, evidence: []}
+    benchmark: {required: false, status: not_required, reason: 値と状態の正否を検査する}
+  history:
+  - version: rebuild-rich
+    reason: 本文・ヘッダーのdocPr重複または同じ本文の画像cNvPr重複でも表示。evidence/rich/d-review.md の試作確認。配信用統合版は未検証。
+    from: identified
+    to: specified
+  regression_test: tests/regressions/test_rich_word.py
+  regression_digest: eba194e57a21dccfcfa2bfd21fc1becd4d4311f7776df9da8945922f1e27413a
+- id: CT-202
+  scope: excel
+  category: visibility
+  tags: [tables]
+  priority: P1
+  release_blocker: false
+  title: ゼロ非表示でセルの塗りも消失
+  target_version: rebuild-release-candidate
+  status: specified
+  targets: [EC-01, LC-01]
+  fixtures: [X01]
+  resolution:
+    policy: proposed
+    criterion: 値だけを空にして位置と枠と塗りを保持。直後の正常文書で復帰する。
+  verification:
+    lean: {required: false, status: not_required, reason: 合成文書の内容・出所・表示を照合する}
+    unit_test: {required: true, status: pending, evidence: []}
+    integration_test: {required: true, status: pending, evidence: []}
+    benchmark: {required: false, status: not_required, reason: 値と状態の正否を検査する}
+  history:
+  - version: rebuild-rich
+    reason: showZerosを無効にするとD8の塗りが消失。evidence/rich/x-review.md の試作確認。配信用統合版は未検証。
+    from: identified
+    to: specified
+- id: CT-203
+  scope: excel
+  category: tables
+  tags: [typography]
+  priority: P1
+  release_blocker: false
+  title: 共有文字列の数指定が片側だけでも受理
+  target_version: rebuild-release-candidate
+  status: specified
+  targets: [EC-01, LC-01]
+  fixtures: [X01]
+  resolution:
+    policy: proposed
+    criterion: §18.4.9に従い両指定または両省略のみ許可。直後の正常文書で復帰する。
+  verification:
+    lean: {required: false, status: not_required, reason: 合成文書の内容・出所・表示を照合する}
+    unit_test: {required: true, status: pending, evidence: []}
+    integration_test: {required: true, status: pending, evidence: []}
+    benchmark: {required: false, status: not_required, reason: 値と状態の正否を検査する}
+  history:
+  - version: rebuild-rich
+    reason: countのみ省略してもuniqueCountを受理。evidence/rich/x-review.md の試作確認。配信用統合版は未検証。
+    from: identified
+    to: specified
+- id: CT-204
+  scope: excel
+  category: tables
+  tags: [theme]
+  priority: P1
+  release_blocker: false
+  title: 親のない不適用指定を無視
+  target_version: rebuild-release-candidate
+  status: specified
+  targets: [EC-01, LC-01]
+  fixtures: [X01]
+  resolution:
+    policy: proposed
+    criterion: 明示不適用に親がなければ安全に停止。直後の正常文書で復帰する。
+  verification:
+    lean: {required: false, status: not_required, reason: 合成文書の内容・出所・表示を照合する}
+    unit_test: {required: true, status: pending, evidence: []}
+    integration_test: {required: true, status: pending, evidence: []}
+    benchmark: {required: false, status: not_required, reason: 値と状態の正否を検査する}
+  history:
+  - version: rebuild-rich
+    reason: xfIdなしでapplyFillがfalseのときも塗りを表示。evidence/rich/x-review.md の試作確認。配信用統合版は未検証。
+    from: identified
+    to: specified
+- id: CT-205
+  scope: pptx
+  category: typography
+  tags: [theme]
+  priority: P1
+  release_blocker: false
+  title: 非XML空白とタブ幅の範囲外を許容
+  target_version: rebuild-release-candidate
+  status: specified
+  targets: [EC-01, LC-01]
+  fixtures: [T03]
+  resolution:
+    policy: proposed
+    criterion: XML空白と32ビットの座標値を個別照合。直後の正常文書で復帰する。
+  verification:
+    lean: {required: false, status: not_required, reason: 合成文書の内容・出所・表示を照合する}
+    unit_test: {required: true, status: pending, evidence: []}
+    integration_test: {required: true, status: pending, evidence: []}
+    benchmark: {required: false, status: not_required, reason: 値と状態の正否を検査する}
+  history:
+  - version: rebuild-rich
+    reason: hiddenまたはidxの先頭にNBSP、あるいはdefTabSzが2の31乗でも受理。evidence/rich/p-review.md の試作確認。配信用統合版は未検証。
+    from: identified
+    to: specified
+- id: CT-206
+  scope: pptx
+  category: visibility
+  tags: [drawing]
+  priority: P1
+  release_blocker: false
+  title: 塗りも文字もない図形を要素に計上
+  target_version: rebuild-release-candidate
+  status: specified
+  targets: [EC-01, LC-01]
+  fixtures: [T03]
+  resolution:
+    policy: proposed
+    criterion: 空かつ無塗りだけを除外し色面は保持。直後の正常文書で復帰する。
+  verification:
+    lean: {required: false, status: not_required, reason: 合成文書の内容・出所・表示を照合する}
+    unit_test: {required: true, status: pending, evidence: []}
+    integration_test: {required: true, status: pending, evidence: []}
+    benchmark: {required: false, status: not_required, reason: 値と状態の正否を検査する}
+  history:
+  - version: rebuild-rich
+    reason: 空副題が1つの表示項目として残る。evidence/rich/p-review.md の試作確認。配信用統合版は未検証。
+    from: identified
+    to: specified
+- id: CT-207
+  scope: shared
+  category: resources
+  tags: [security]
+  priority: P1
+  release_blocker: false
+  title: 補助部品の未知の必須拡張を黙認
+  target_version: rebuild-release-candidate
+  status: specified
+  targets: [EC-01, LC-01]
+  fixtures: [X01]
+  resolution:
+    policy: proposed
+    criterion: 対応する名前空間とMCE規則を確認し不明なものは停止。直後の正常文書で復帰する。
+  verification:
+    lean: {required: false, status: not_required, reason: 合成文書の内容・出所・表示を照合する}
+    unit_test: {required: true, status: pending, evidence: []}
+    integration_test: {required: true, status: pending, evidence: []}
+    benchmark: {required: false, status: not_required, reason: 値と状態の正否を検査する}
+  history:
+  - version: rebuild-rich
+    reason: 付加スタイルのMustUnderstandや未知の属性があっても受理。evidence/rich/pre-review.md の試作確認。配信用統合版は未検証。
+    from: identified
+    to: specified
+- id: CT-208
+  scope: shared
+  category: theme
+  tags: [drawing]
+  priority: P1
+  release_blocker: false
+  title: 配色と効果配列の不正な子や数値を受理
+  target_version: rebuild-release-candidate
+  status: specified
+  targets: [EC-01, LC-01]
+  fixtures: [X01]
+  resolution:
+    policy: proposed
+    criterion: 限定順序、排他と値域を照合し余分な子を停止。直後の正常文書で復帰する。
+  verification:
+    lean: {required: false, status: not_required, reason: 合成文書の内容・出所・表示を照合する}
+    unit_test: {required: true, status: pending, evidence: []}
+    integration_test: {required: true, status: pending, evidence: []}
+    benchmark: {required: false, status: not_required, reason: 値と状態の正否を検査する}
+  history:
+  - version: rebuild-rich
+    reason: 色の二重指定や負数のグラデーション位置が通過。evidence/rich/pre-review.md の試作確認。配信用統合版は未検証。
+    from: identified
+    to: specified
+- id: CT-209
+  scope: shared
+  category: visibility
+  tags: [security]
+  priority: P1
+  release_blocker: false
+  title: 別解析経路の未検査部品を受理
+  target_version: rebuild-release-candidate
+  status: specified
+  targets: [EC-01, LC-01]
+  fixtures: [X01]
+  resolution:
+    policy: proposed
+    criterion: 各経路で検査しない関連部品を停止。直後の正常文書で復帰する。
+  verification:
+    lean: {required: false, status: not_required, reason: 合成文書の内容・出所・表示を照合する}
+    unit_test: {required: true, status: pending, evidence: []}
+    integration_test: {required: true, status: pending, evidence: []}
+    benchmark: {required: false, status: not_required, reason: 値と状態の正否を検査する}
+  history:
+  - version: rebuild-rich
+    reason: D1への壊れたヘッダーやD2への壊れたコメントやP2への画像の追加が通過。evidence/rich/pre-review.md の試作確認。配信用統合版は未検証。
+    from: identified
+    to: specified
+- id: CT-210
+  scope: word
+  category: drawing
+  tags: [media]
+  priority: P0
+  release_blocker: false
+  title: 補助部品の不正値があっても画像の再採番を許可
+  target_version: rebuild-release-candidate
+  status: specified
+  targets: [EC-01, LC-01]
+  fixtures: [W01]
+  resolution:
+    policy: proposed
+    criterion: 5変異すべてで厳密解析の失敗を維持し、ページなし。直後の正常文書で復帰する。
+  verification:
+    lean: {required: false, status: not_required, reason: 合成文書の内容・出所・表示を照合する}
+    unit_test: {required: true, status: pending, evidence: []}
+    integration_test: {required: true, status: pending, evidence: []}
+    benchmark: {required: false, status: not_required, reason: 値と状態の正否を検査する}
+  history:
+  - version: rebuild-advance
+    reason: 既定タブの非数・二重指定、文字集合長、ベクトル件数、日時の異常を伴う重複番号で試験互換が通る。evidence/advance/word-review.md の試作確認。配信用統合版は未検証。
+    from: identified
+    to: specified
+  regression_test: tests/regressions/test_advance_word.py
+  regression_digest: f817117f73b25fafe91b085929b6a763ba3a04d92be193063bb2f3d7b376cd6c
+- id: CT-211
+  scope: pptx
+  category: typography
+  tags: [theme]
+  priority: P1
+  release_blocker: false
+  title: XSDで有効な単位と百分率を構造不正と判定
+  target_version: rebuild-release-candidate
+  status: specified
+  targets: [EC-01, LC-01]
+  fixtures: [T03]
+  resolution:
+    policy: proposed
+    criterion: 単位付き指定は未対応で停止し、両端XML空白付きのRGB値は正規化する。直後の正常文書で復帰する。
+  verification:
+    lean: {required: false, status: not_required, reason: 合成文書の内容・出所・表示を照合する}
+    unit_test: {required: true, status: pending, evidence: []}
+    integration_test: {required: true, status: pending, evidence: []}
+    benchmark: {required: false, status: not_required, reason: 値と状態の正否を検査する}
+  history:
+  - version: rebuild-advance
+    reason: 図形内余白1cm、テーマまたは直接指定の影の35%などを不正とした。evidence/advance/slide-review.md の試作確認。配信用統合版は未検証。
+    from: identified
+    to: specified
+- id: CT-212
+  scope: pptx
+  category: visibility
+  tags: [drawing]
+  priority: P0
+  release_blocker: false
+  title: 後続の濃い外影が先行する文字を隠す
+  target_version: rebuild-release-candidate
+  status: specified
+  targets: [EC-01, LC-01]
+  fixtures: [T03]
+  resolution:
+    policy: proposed
+    criterion: 8ビットで完全遮蔽となる重なりは画面を確定しない。直後の正常文書で復帰する。
+  verification:
+    lean: {required: false, status: not_required, reason: 合成文書の内容・出所・表示を照合する}
+    unit_test: {required: true, status: pending, evidence: []}
+    integration_test: {required: true, status: pending, evidence: []}
+    benchmark: {required: false, status: not_required, reason: 値と状態の正否を検査する}
+  history:
+  - version: rebuild-advance
+    reason: 不透明の上向きの影で先行するタイトルが覆われる。evidence/advance/slide-review.md の試作確認。配信用統合版は未検証。
+    from: identified
+    to: specified
+- id: CT-213
+  scope: word
+  category: typography
+  tags: [drawing]
+  priority: P1
+  release_blocker: false
+  title: 本文の左右揃えで段落境界にセル用の余白を加算
+  target_version: rebuild-release-candidate
+  status: specified
+  targets: [EC-01, LC-01]
+  fixtures: [W01]
+  resolution:
+    policy: proposed
+    criterion: plan の左右揃えは段落境界と字下げに従い、中央揃えと他形式に影響を出さない。
+  verification:
+    lean: {required: false, status: not_required, reason: 段落文字位置の画面検査}
+    unit_test: {required: true, status: pending, evidence: []}
+    integration_test: {required: true, status: pending, evidence: []}
+    benchmark: {required: false, status: not_required, reason: 表示位置の検査}
+  history:
+  - version: rebuild-advance
+    reason: plan の15段落で左右4pxの差を確認。evidence/advance/protocol.md の制約に従い未達を継続計上。
+    from: identified
+    to: identified
+  - version: rebuild-wordflow
+    reason: 段落とセルの余白を分離。planに加え報告書34段落の原文座標と継続行を検査。製品採用は未判定。
+    from: identified
+    to: specified
+  regression_test: tests/regressions/test_advance_measure.py
+  regression_digest: ee12fe5d62e7d0d8c7d8d2db67a480a313556d37f7ab28426b4fe07c9e7673ca
+- id: CT-214
+  scope: shared
+  category: deployment
+  tags: [drawing]
+  priority: P1
+  release_blocker: false
+  title: 固定版の異なるブラウザ間で前後比較を必須化
+  target_version: rebuild-release-candidate
+  status: specified
+  targets: [EC-01, LC-01]
+  fixtures: [X01]
+  resolution:
+    policy: proposed
+    criterion: 旧版156とCI候補138は候補の判定のみ、基準同士は差分も測る。未知版は拒否する。
+  verification:
+    lean: {required: false, status: not_required, reason: 実行環境の検査}
+    unit_test: {required: true, status: pending, evidence: []}
+    integration_test: {required: true, status: pending, evidence: []}
+    benchmark: {required: false, status: not_required, reason: 条件分岐の検査}
+  history:
+  - version: rebuild-advance
+    reason: 初稿の同一版要件が既存CIと両立しない。tests/rebuild/test_candidate.py で版と比較可否を検査。実CIは未検証。
+    from: identified
+    to: specified
+- id: CT-215
+  scope: word
+  category: typography
+  tags: [drawing]
+  priority: P1
+  release_blocker: false
+  title: アポストロフィ・小数点を含む語が途中で割れる
+  target_version: rebuild-release-candidate
+  status: specified
+  targets: [EC-01, LC-01]
+  fixtures: [W01]
+  resolution:
+    policy: proposed
+    criterion: 単語を行内に保ち空白や禁則を尊重し、次行にも収まらない語は表示を停止する。
+  verification:
+    lean: {required: false, status: not_required, reason: ブラウザの行分割と実際の文字位置を測る}
+    unit_test: {required: true, status: pending, evidence: []}
+    integration_test: {required: true, status: pending, evidence: []}
+    benchmark: {required: false, status: not_required, reason: 幅と表示位置を検査する}
+  history:
+  - version: rebuild-wordflow
+    reason: 幅70px、各書記素10pxで一二三can't八九十甲を配置すると初稿ではcan'の後で改行。evidence/wordflow/ の試作試験。製品採用は未判定。
+    from: identified
+    to: specified
+  regression_test: tests/regressions/test_wordflow.py
+  regression_digest: fe00c91cd97f34e5beed16ebad045ee443faa0727b743430b3c2c26ee678d326
+- id: CT-216
+  scope: word
+  category: typography
+  tags: [drawing]
+  priority: P1
+  release_blocker: false
+  title: Word本文の長文を単一行へ横圧縮
+  target_version: rebuild-release-candidate
+  status: specified
+  targets: [EC-01, LC-01]
+  fixtures: [W01]
+  resolution:
+    policy: proposed
+    criterion: 横圧縮なしで初行のみ字下げし、続行と後続の本文・表・画像を再配置して欄外と次ページを動かさない。
+  verification:
+    lean: {required: false, status: not_required, reason: ブラウザの行分割と実際の文字位置を測る}
+    unit_test: {required: true, status: pending, evidence: []}
+    integration_test: {required: true, status: pending, evidence: []}
+    benchmark: {required: false, status: not_required, reason: 幅と表示位置を検査する}
+  history:
+  - version: rebuild-wordflow
+    reason: plan p5の自然幅約789pxに対して初行約555pxのため描画側で字幅を縮小。evidence/wordflow/ の試作試験。製品採用は未判定。
+    from: identified
+    to: specified
+  regression_test: tests/regressions/test_wordflow.py
+  regression_digest: 64545994b937ab89e437978d81e9bc6f7114240ddd58af63fde06b48b3f3b3a8
+- id: CT-217
+  scope: word
+  category: typography
+  tags: [drawing]
+  priority: P1
+  release_blocker: false
+  title: Word本文が用紙下端を超えると文書全体の表示を停止
+  target_version: rebuild-release-candidate
+  status: specified
+  targets: [EC-01, LC-01]
+  fixtures: [W01]
+  resolution:
+    policy: proposed
+    criterion: 上端・下端を検査し既定の孤立行回避を保って第9段落を次頁へ送る。全段落を重複なく表示する。
+  verification:
+    lean: {required: false, status: not_required, reason: 実フォントでのページ配置を画面で検証する}
+    unit_test: {required: true, status: pending, evidence: []}
+    integration_test: {required: true, status: pending, evidence: []}
+    benchmark: {required: false, status: not_required, reason: 表示の分割と順番を検査する}
+  history:
+  - version: rebuild-paginate
+    reason: 計画書の下余白8055を8056twipsに増やすと旧版は第9段落が1twip超過し表示に失敗。evidence/paginate/ の試作試験。製品採用は未判定。
+    from: identified
+    to: specified
+  regression_test: tests/regressions/test_paginate.py
+  regression_digest: 382dc365d8d7dd7f5dc2db7f2530a233510eebbfbd4811c013e8cbc78318a14e
+- id: CT-218
+  scope: word
+  category: typography
+  tags: [drawing]
+  priority: P1
+  release_blocker: false
+  title: 先頭の段落前余白だけで見出しと本文が分離
+  target_version: rebuild-release-candidate
+  status: specified
+  targets: [EC-01, LC-01]
+  fixtures: [W01]
+  resolution:
+    policy: proposed
+    criterion: 前余白を除けば収容できる先頭連鎖は同一頁に配置する。余白を含めて収まる場合は余白を維持する。
+  verification:
+    lean: {required: false, status: not_required, reason: 実フォントでのページ配置を画面で検証する}
+    unit_test: {required: true, status: pending, evidence: []}
+    integration_test: {required: true, status: pending, evidence: []}
+    benchmark: {required: false, status: not_required, reason: 表示の分割と順番を検査する}
+  history:
+  - version: rebuild-paginate
+    reason: 高さ40pxに前余白10pxとkeepNext付き1行見出し、3行本文を各10pxで配置。初稿では2頁に分離。evidence/paginate/ の試作試験。製品採用は未判定。
+    from: identified
+    to: specified
+  regression_test: tests/regressions/test_paginate.py
+  regression_digest: c105dd9d5cde0d75a8eef92c573d0d5c5235b34db563875ca2ab19e59d626650

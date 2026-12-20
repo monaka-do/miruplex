@@ -1,0 +1,2452 @@
+{
+  "Strict/map-0-0": {
+    "status": "ok",
+    "display": {
+      "items": [
+        {
+          "order": 0,
+          "row": 0,
+          "col": 0,
+          "box": [
+            96,
+            48,
+            384,
+            96
+          ],
+          "fill": "#B32435",
+          "text": "TITLE",
+          "glyph": [
+            100,
+            87,
+            43.5625,
+            17
+          ]
+        }
+      ],
+      "selected": "TITLE",
+      "history": 1,
+      "text": "TITLE",
+      "children": 1,
+      "guide": false,
+      "ax": [
+        "TITLE"
+      ],
+      "png": "4fe0edd0dafdddd4265cb9ca077a8b1e111aa9a614ee9e93f98288e6e87122ab"
+    }
+  },
+  "Strict/map-0-1": {
+    "status": "ok",
+    "display": {
+      "items": [
+        {
+          "order": 0,
+          "row": 0,
+          "col": 0,
+          "box": [
+            96,
+            48,
+            384,
+            96
+          ],
+          "fill": "#B32435",
+          "text": "TITLE",
+          "glyph": [
+            100,
+            87,
+            43.5625,
+            17
+          ]
+        }
+      ],
+      "selected": "TITLE",
+      "history": 2,
+      "text": "TITLE",
+      "children": 1,
+      "guide": false,
+      "ax": [
+        "TITLE"
+      ],
+      "png": "4fe0edd0dafdddd4265cb9ca077a8b1e111aa9a614ee9e93f98288e6e87122ab"
+    }
+  },
+  "Strict/map-0-2": {
+    "status": "ok",
+    "display": {
+      "items": [
+        {
+          "order": 0,
+          "row": 0,
+          "col": 0,
+          "box": [
+            96,
+            48,
+            384,
+            96
+          ],
+          "fill": "#1859AE",
+          "text": "TITLE",
+          "glyph": [
+            100,
+            87,
+            43.5625,
+            17
+          ]
+        }
+      ],
+      "selected": "TITLE",
+      "history": 3,
+      "text": "TITLE",
+      "children": 1,
+      "guide": false,
+      "ax": [
+        "TITLE"
+      ],
+      "png": "8997f6933ce09d4e61da2fc457b49a11c0e71dd9a7ed38ef23784497ec0786f1"
+    }
+  },
+  "Strict/map-1-0": {
+    "status": "ok",
+    "display": {
+      "items": [
+        {
+          "order": 0,
+          "row": 0,
+          "col": 0,
+          "box": [
+            96,
+            48,
+            384,
+            96
+          ],
+          "fill": "#B32435",
+          "text": "TITLE",
+          "glyph": [
+            100,
+            87,
+            43.5625,
+            17
+          ]
+        }
+      ],
+      "selected": "TITLE",
+      "history": 4,
+      "text": "TITLE",
+      "children": 1,
+      "guide": false,
+      "ax": [
+        "TITLE"
+      ],
+      "png": "4fe0edd0dafdddd4265cb9ca077a8b1e111aa9a614ee9e93f98288e6e87122ab"
+    }
+  },
+  "Strict/map-1-1": {
+    "status": "ok",
+    "display": {
+      "items": [
+        {
+          "order": 0,
+          "row": 0,
+          "col": 0,
+          "box": [
+            96,
+            48,
+            384,
+            96
+          ],
+          "fill": "#B32435",
+          "text": "TITLE",
+          "glyph": [
+            100,
+            87,
+            43.5625,
+            17
+          ]
+        }
+      ],
+      "selected": "TITLE",
+      "history": 5,
+      "text": "TITLE",
+      "children": 1,
+      "guide": false,
+      "ax": [
+        "TITLE"
+      ],
+      "png": "4fe0edd0dafdddd4265cb9ca077a8b1e111aa9a614ee9e93f98288e6e87122ab"
+    }
+  },
+  "Strict/map-1-2": {
+    "status": "ok",
+    "display": {
+      "items": [
+        {
+          "order": 0,
+          "row": 0,
+          "col": 0,
+          "box": [
+            96,
+            48,
+            384,
+            96
+          ],
+          "fill": "#B32435",
+          "text": "TITLE",
+          "glyph": [
+            100,
+            87,
+            43.5625,
+            17
+          ]
+        }
+      ],
+      "selected": "TITLE",
+      "history": 6,
+      "text": "TITLE",
+      "children": 1,
+      "guide": false,
+      "ax": [
+        "TITLE"
+      ],
+      "png": "4fe0edd0dafdddd4265cb9ca077a8b1e111aa9a614ee9e93f98288e6e87122ab"
+    }
+  },
+  "Strict/map-2-0": {
+    "status": "ok",
+    "display": {
+      "items": [
+        {
+          "order": 0,
+          "row": 0,
+          "col": 0,
+          "box": [
+            96,
+            48,
+            384,
+            96
+          ],
+          "fill": "#008060",
+          "text": "TITLE",
+          "glyph": [
+            100,
+            87,
+            43.5625,
+            17
+          ]
+        }
+      ],
+      "selected": "TITLE",
+      "history": 7,
+      "text": "TITLE",
+      "children": 1,
+      "guide": false,
+      "ax": [
+        "TITLE"
+      ],
+      "png": "dabecd6cd1c37d5de5e438d637515348426006ff393e48b2f19e023332e2c784"
+    }
+  },
+  "Strict/map-2-1": {
+    "status": "ok",
+    "display": {
+      "items": [
+        {
+          "order": 0,
+          "row": 0,
+          "col": 0,
+          "box": [
+            96,
+            48,
+            384,
+            96
+          ],
+          "fill": "#008060",
+          "text": "TITLE",
+          "glyph": [
+            100,
+            87,
+            43.5625,
+            17
+          ]
+        }
+      ],
+      "selected": "TITLE",
+      "history": 8,
+      "text": "TITLE",
+      "children": 1,
+      "guide": false,
+      "ax": [
+        "TITLE"
+      ],
+      "png": "dabecd6cd1c37d5de5e438d637515348426006ff393e48b2f19e023332e2c784"
+    }
+  },
+  "Strict/map-2-2": {
+    "status": "ok",
+    "display": {
+      "items": [
+        {
+          "order": 0,
+          "row": 0,
+          "col": 0,
+          "box": [
+            96,
+            48,
+            384,
+            96
+          ],
+          "fill": "#008060",
+          "text": "TITLE",
+          "glyph": [
+            100,
+            87,
+            43.5625,
+            17
+          ]
+        }
+      ],
+      "selected": "TITLE",
+      "history": 9,
+      "text": "TITLE",
+      "children": 1,
+      "guide": false,
+      "ax": [
+        "TITLE"
+      ],
+      "png": "dabecd6cd1c37d5de5e438d637515348426006ff393e48b2f19e023332e2c784"
+    }
+  },
+  "Strict/changed-theme": {
+    "status": "ok",
+    "display": {
+      "items": [
+        {
+          "order": 0,
+          "row": 0,
+          "col": 0,
+          "box": [
+            96,
+            48,
+            384,
+            96
+          ],
+          "fill": "#69419F",
+          "text": "TITLE",
+          "glyph": [
+            100,
+            87,
+            43.5625,
+            17
+          ]
+        }
+      ],
+      "selected": "TITLE",
+      "history": 10,
+      "text": "TITLE",
+      "children": 1,
+      "guide": false,
+      "ax": [
+        "TITLE"
+      ],
+      "png": "90df002f72f15bf4ea7476ddccdae616814d7555cf512dcf9599da2368191704"
+    }
+  },
+  "Strict/master-remap": {
+    "status": "ok",
+    "display": {
+      "items": [
+        {
+          "order": 0,
+          "row": 0,
+          "col": 0,
+          "box": [
+            96,
+            48,
+            384,
+            96
+          ],
+          "fill": "#1859AE",
+          "text": "TITLE",
+          "glyph": [
+            100,
+            87,
+            43.5625,
+            17
+          ]
+        }
+      ],
+      "selected": "TITLE",
+      "history": 11,
+      "text": "TITLE",
+      "children": 1,
+      "guide": false,
+      "ax": [
+        "TITLE"
+      ],
+      "png": "8997f6933ce09d4e61da2fc457b49a11c0e71dd9a7ed38ef23784497ec0786f1"
+    }
+  },
+  "Strict/explicit-master": {
+    "status": "ok",
+    "display": {
+      "items": [
+        {
+          "order": 0,
+          "row": 0,
+          "col": 0,
+          "box": [
+            96,
+            48,
+            384,
+            96
+          ],
+          "fill": "#1859AE",
+          "text": "TITLE",
+          "glyph": [
+            100,
+            87,
+            43.5625,
+            17
+          ]
+        }
+      ],
+      "selected": "TITLE",
+      "history": 12,
+      "text": "TITLE",
+      "children": 1,
+      "guide": false,
+      "ax": [
+        "TITLE"
+      ],
+      "png": "8997f6933ce09d4e61da2fc457b49a11c0e71dd9a7ed38ef23784497ec0786f1"
+    }
+  },
+  "Strict/layout-fill": {
+    "status": "ok",
+    "display": {
+      "items": [
+        {
+          "order": 0,
+          "row": 0,
+          "col": 0,
+          "box": [
+            96,
+            48,
+            384,
+            96
+          ],
+          "fill": "#1859AE",
+          "text": "TITLE",
+          "glyph": [
+            100,
+            87,
+            43.5625,
+            17
+          ]
+        }
+      ],
+      "selected": "TITLE",
+      "history": 13,
+      "text": "TITLE",
+      "children": 1,
+      "guide": false,
+      "ax": [
+        "TITLE"
+      ],
+      "png": "8997f6933ce09d4e61da2fc457b49a11c0e71dd9a7ed38ef23784497ec0786f1"
+    }
+  },
+  "Strict/explicit-slide": {
+    "status": "ok",
+    "display": {
+      "items": [
+        {
+          "order": 0,
+          "row": 0,
+          "col": 0,
+          "box": [
+            96,
+            48,
+            384,
+            96
+          ],
+          "fill": "#B32435",
+          "text": "TITLE",
+          "glyph": [
+            100,
+            87,
+            43.5625,
+            17
+          ]
+        }
+      ],
+      "selected": "TITLE",
+      "history": 14,
+      "text": "TITLE",
+      "children": 1,
+      "guide": false,
+      "ax": [
+        "TITLE"
+      ],
+      "png": "4fe0edd0dafdddd4265cb9ca077a8b1e111aa9a614ee9e93f98288e6e87122ab"
+    }
+  },
+  "Strict/no-theme-direct": {
+    "status": "ok",
+    "display": {
+      "items": [
+        {
+          "order": 0,
+          "row": 0,
+          "col": 0,
+          "box": [
+            96,
+            48,
+            384,
+            96
+          ],
+          "fill": "#1859AE",
+          "text": "TITLE",
+          "glyph": [
+            100,
+            87,
+            43.5625,
+            17
+          ]
+        }
+      ],
+      "selected": "TITLE",
+      "history": 15,
+      "text": "TITLE",
+      "children": 1,
+      "guide": false,
+      "ax": [
+        "TITLE"
+      ],
+      "png": "8997f6933ce09d4e61da2fc457b49a11c0e71dd9a7ed38ef23784497ec0786f1"
+    }
+  },
+  "Strict/no-theme-clear": {
+    "status": "ok",
+    "display": {
+      "items": [
+        {
+          "order": 0,
+          "row": 0,
+          "col": 0,
+          "box": [
+            96,
+            48,
+            384,
+            96
+          ],
+          "fill": "none",
+          "text": "TITLE",
+          "glyph": [
+            100,
+            87,
+            43.5625,
+            17
+          ]
+        }
+      ],
+      "selected": "TITLE",
+      "history": 16,
+      "text": "TITLE",
+      "children": 1,
+      "guide": false,
+      "ax": [
+        "TITLE"
+      ],
+      "png": "300744c1a9f6e78e6ddb8e1272662c439ccda916397d0dac42a814c912ca78fa"
+    }
+  },
+  "Strict/centered": {
+    "status": "ok",
+    "display": {
+      "items": [
+        {
+          "order": 0,
+          "row": 0,
+          "col": 0,
+          "box": [
+            96,
+            48,
+            384,
+            96
+          ],
+          "fill": "#B32435",
+          "text": "TITLE",
+          "glyph": [
+            100,
+            87,
+            43.5625,
+            17
+          ]
+        }
+      ],
+      "selected": "TITLE",
+      "history": 17,
+      "text": "TITLE",
+      "children": 1,
+      "guide": false,
+      "ax": [
+        "TITLE"
+      ],
+      "png": "4fe0edd0dafdddd4265cb9ca077a8b1e111aa9a614ee9e93f98288e6e87122ab"
+    }
+  },
+  "Strict/matching-index": {
+    "status": "ok",
+    "display": {
+      "items": [
+        {
+          "order": 0,
+          "row": 0,
+          "col": 0,
+          "box": [
+            96,
+            48,
+            384,
+            96
+          ],
+          "fill": "#B32435",
+          "text": "TITLE",
+          "glyph": [
+            100,
+            87,
+            43.5625,
+            17
+          ]
+        }
+      ],
+      "selected": "TITLE",
+      "history": 18,
+      "text": "TITLE",
+      "children": 1,
+      "guide": false,
+      "ax": [
+        "TITLE"
+      ],
+      "png": "4fe0edd0dafdddd4265cb9ca077a8b1e111aa9a614ee9e93f98288e6e87122ab"
+    }
+  },
+  "Strict/direct-slot": {
+    "status": "ok",
+    "display": {
+      "items": [
+        {
+          "order": 0,
+          "row": 0,
+          "col": 0,
+          "box": [
+            96,
+            48,
+            384,
+            96
+          ],
+          "fill": "#223344",
+          "text": "TITLE",
+          "glyph": [
+            100,
+            87,
+            43.5625,
+            17
+          ]
+        }
+      ],
+      "selected": "TITLE",
+      "history": 19,
+      "text": "TITLE",
+      "children": 1,
+      "guide": false,
+      "ax": [
+        "TITLE"
+      ],
+      "png": "6a9112f598154f54814c9f8684bd0593b5d6812e008f241f393bf6e82cee5986"
+    }
+  },
+  "Strict/text-slot": {
+    "status": "ok",
+    "display": {
+      "items": [
+        {
+          "order": 0,
+          "row": 0,
+          "col": 0,
+          "box": [
+            96,
+            48,
+            384,
+            96
+          ],
+          "fill": "#008060",
+          "text": "TITLE",
+          "glyph": [
+            100,
+            87,
+            43.5625,
+            17
+          ]
+        }
+      ],
+      "selected": "TITLE",
+      "history": 20,
+      "text": "TITLE",
+      "children": 1,
+      "guide": false,
+      "ax": [
+        "TITLE"
+      ],
+      "png": "dabecd6cd1c37d5de5e438d637515348426006ff393e48b2f19e023332e2c784"
+    }
+  },
+  "Strict/partial": {
+    "status": "ok",
+    "display": {
+      "items": [
+        {
+          "order": 0,
+          "row": 0,
+          "col": 0,
+          "box": [
+            0,
+            100,
+            300,
+            80
+          ],
+          "fill": "#B32435",
+          "text": "TITLE",
+          "glyph": [
+            4,
+            131,
+            43.5625,
+            17
+          ]
+        }
+      ],
+      "selected": "TITLE",
+      "history": 21,
+      "text": "TITLE",
+      "children": 1,
+      "guide": false,
+      "ax": [
+        "TITLE"
+      ],
+      "png": "2adc2c44b894e2043175aee00dd33536ce65698e132fe53d008d5c17c58a9eb3"
+    }
+  },
+  "Strict/master-move": {
+    "status": "ok",
+    "display": {
+      "items": [
+        {
+          "order": 0,
+          "row": 0,
+          "col": 0,
+          "box": [
+            200,
+            120,
+            384,
+            96
+          ],
+          "fill": "#B32435",
+          "text": "TITLE",
+          "glyph": [
+            204,
+            159,
+            43.5625,
+            17
+          ]
+        }
+      ],
+      "selected": "TITLE",
+      "history": 22,
+      "text": "TITLE",
+      "children": 1,
+      "guide": false,
+      "ax": [
+        "TITLE"
+      ],
+      "png": "d7dab34e653e131dada4cf40ea8f28cf5141fb46fcbaf7ce2528e7ec3a896387"
+    }
+  },
+  "Strict/no-theme": {
+    "status": "meaning:unsupported",
+    "display": {
+      "items": [
+        {
+          "order": 0,
+          "row": 0,
+          "col": 0,
+          "box": [
+            200,
+            120,
+            384,
+            96
+          ],
+          "fill": "#B32435",
+          "text": "TITLE",
+          "glyph": [
+            204,
+            159,
+            43.5625,
+            17
+          ]
+        }
+      ],
+      "selected": "TITLE",
+      "history": 22,
+      "text": "TITLE",
+      "children": 1,
+      "guide": false,
+      "ax": [
+        "TITLE"
+      ],
+      "png": "d7dab34e653e131dada4cf40ea8f28cf5141fb46fcbaf7ce2528e7ec3a896387"
+    }
+  },
+  "Strict/master-centered": {
+    "status": "meaning:invalid",
+    "display": {
+      "items": [
+        {
+          "order": 0,
+          "row": 0,
+          "col": 0,
+          "box": [
+            200,
+            120,
+            384,
+            96
+          ],
+          "fill": "#B32435",
+          "text": "TITLE",
+          "glyph": [
+            204,
+            159,
+            43.5625,
+            17
+          ]
+        }
+      ],
+      "selected": "TITLE",
+      "history": 22,
+      "text": "TITLE",
+      "children": 1,
+      "guide": false,
+      "ax": [
+        "TITLE"
+      ],
+      "png": "d7dab34e653e131dada4cf40ea8f28cf5141fb46fcbaf7ce2528e7ec3a896387"
+    }
+  },
+  "Strict/master-implicit-obj": {
+    "status": "meaning:invalid",
+    "display": {
+      "items": [
+        {
+          "order": 0,
+          "row": 0,
+          "col": 0,
+          "box": [
+            200,
+            120,
+            384,
+            96
+          ],
+          "fill": "#B32435",
+          "text": "TITLE",
+          "glyph": [
+            204,
+            159,
+            43.5625,
+            17
+          ]
+        }
+      ],
+      "selected": "TITLE",
+      "history": 22,
+      "text": "TITLE",
+      "children": 1,
+      "guide": false,
+      "ax": [
+        "TITLE"
+      ],
+      "png": "d7dab34e653e131dada4cf40ea8f28cf5141fb46fcbaf7ce2528e7ec3a896387"
+    }
+  },
+  "Strict/master-obj": {
+    "status": "meaning:invalid",
+    "display": {
+      "items": [
+        {
+          "order": 0,
+          "row": 0,
+          "col": 0,
+          "box": [
+            200,
+            120,
+            384,
+            96
+          ],
+          "fill": "#B32435",
+          "text": "TITLE",
+          "glyph": [
+            204,
+            159,
+            43.5625,
+            17
+          ]
+        }
+      ],
+      "selected": "TITLE",
+      "history": 22,
+      "text": "TITLE",
+      "children": 1,
+      "guide": false,
+      "ax": [
+        "TITLE"
+      ],
+      "png": "d7dab34e653e131dada4cf40ea8f28cf5141fb46fcbaf7ce2528e7ec3a896387"
+    }
+  },
+  "Strict/master-mismatch": {
+    "status": "meaning:unsupported",
+    "display": {
+      "items": [
+        {
+          "order": 0,
+          "row": 0,
+          "col": 0,
+          "box": [
+            200,
+            120,
+            384,
+            96
+          ],
+          "fill": "#B32435",
+          "text": "TITLE",
+          "glyph": [
+            204,
+            159,
+            43.5625,
+            17
+          ]
+        }
+      ],
+      "selected": "TITLE",
+      "history": 22,
+      "text": "TITLE",
+      "children": 1,
+      "guide": false,
+      "ax": [
+        "TITLE"
+      ],
+      "png": "d7dab34e653e131dada4cf40ea8f28cf5141fb46fcbaf7ce2528e7ec3a896387"
+    }
+  },
+  "Strict/style-color": {
+    "status": "meaning:unsupported",
+    "display": {
+      "items": [
+        {
+          "order": 0,
+          "row": 0,
+          "col": 0,
+          "box": [
+            200,
+            120,
+            384,
+            96
+          ],
+          "fill": "#B32435",
+          "text": "TITLE",
+          "glyph": [
+            204,
+            159,
+            43.5625,
+            17
+          ]
+        }
+      ],
+      "selected": "TITLE",
+      "history": 22,
+      "text": "TITLE",
+      "children": 1,
+      "guide": false,
+      "ax": [
+        "TITLE"
+      ],
+      "png": "d7dab34e653e131dada4cf40ea8f28cf5141fb46fcbaf7ce2528e7ec3a896387"
+    }
+  },
+  "Strict/hidden": {
+    "status": "meaning:suppressed",
+    "display": {
+      "items": [
+        {
+          "order": 0,
+          "row": 0,
+          "col": 0,
+          "box": [
+            200,
+            120,
+            384,
+            96
+          ],
+          "fill": "#B32435",
+          "text": "TITLE",
+          "glyph": [
+            204,
+            159,
+            43.5625,
+            17
+          ]
+        }
+      ],
+      "selected": "TITLE",
+      "history": 22,
+      "text": "TITLE",
+      "children": 1,
+      "guide": false,
+      "ax": [
+        "TITLE"
+      ],
+      "png": "d7dab34e653e131dada4cf40ea8f28cf5141fb46fcbaf7ce2528e7ec3a896387"
+    }
+  },
+  "Strict/wrong-order": {
+    "status": "structure:invalid",
+    "display": {
+      "items": [
+        {
+          "order": 0,
+          "row": 0,
+          "col": 0,
+          "box": [
+            200,
+            120,
+            384,
+            96
+          ],
+          "fill": "#B32435",
+          "text": "TITLE",
+          "glyph": [
+            204,
+            159,
+            43.5625,
+            17
+          ]
+        }
+      ],
+      "selected": "TITLE",
+      "history": 22,
+      "text": "TITLE",
+      "children": 1,
+      "guide": false,
+      "ax": [
+        "TITLE"
+      ],
+      "png": "d7dab34e653e131dada4cf40ea8f28cf5141fb46fcbaf7ce2528e7ec3a896387"
+    }
+  },
+  "Strict/missing-map": {
+    "status": "structure:invalid",
+    "display": {
+      "items": [
+        {
+          "order": 0,
+          "row": 0,
+          "col": 0,
+          "box": [
+            200,
+            120,
+            384,
+            96
+          ],
+          "fill": "#B32435",
+          "text": "TITLE",
+          "glyph": [
+            204,
+            159,
+            43.5625,
+            17
+          ]
+        }
+      ],
+      "selected": "TITLE",
+      "history": 22,
+      "text": "TITLE",
+      "children": 1,
+      "guide": false,
+      "ax": [
+        "TITLE"
+      ],
+      "png": "d7dab34e653e131dada4cf40ea8f28cf5141fb46fcbaf7ce2528e7ec3a896387"
+    }
+  },
+  "Strict/empty-choice": {
+    "status": "structure:invalid",
+    "display": {
+      "items": [
+        {
+          "order": 0,
+          "row": 0,
+          "col": 0,
+          "box": [
+            200,
+            120,
+            384,
+            96
+          ],
+          "fill": "#B32435",
+          "text": "TITLE",
+          "glyph": [
+            204,
+            159,
+            43.5625,
+            17
+          ]
+        }
+      ],
+      "selected": "TITLE",
+      "history": 22,
+      "text": "TITLE",
+      "children": 1,
+      "guide": false,
+      "ax": [
+        "TITLE"
+      ],
+      "png": "d7dab34e653e131dada4cf40ea8f28cf5141fb46fcbaf7ce2528e7ec3a896387"
+    }
+  },
+  "Strict/external": {
+    "status": "package:forbidden",
+    "display": {
+      "items": [
+        {
+          "order": 0,
+          "row": 0,
+          "col": 0,
+          "box": [
+            200,
+            120,
+            384,
+            96
+          ],
+          "fill": "#B32435",
+          "text": "TITLE",
+          "glyph": [
+            204,
+            159,
+            43.5625,
+            17
+          ]
+        }
+      ],
+      "selected": "TITLE",
+      "history": 22,
+      "text": "TITLE",
+      "children": 1,
+      "guide": false,
+      "ax": [
+        "TITLE"
+      ],
+      "png": "d7dab34e653e131dada4cf40ea8f28cf5141fb46fcbaf7ce2528e7ec3a896387"
+    }
+  },
+  "Strict/missing-target": {
+    "status": "package:invalid",
+    "display": {
+      "items": [
+        {
+          "order": 0,
+          "row": 0,
+          "col": 0,
+          "box": [
+            200,
+            120,
+            384,
+            96
+          ],
+          "fill": "#B32435",
+          "text": "TITLE",
+          "glyph": [
+            204,
+            159,
+            43.5625,
+            17
+          ]
+        }
+      ],
+      "selected": "TITLE",
+      "history": 22,
+      "text": "TITLE",
+      "children": 1,
+      "guide": false,
+      "ax": [
+        "TITLE"
+      ],
+      "png": "d7dab34e653e131dada4cf40ea8f28cf5141fb46fcbaf7ce2528e7ec3a896387"
+    }
+  },
+  "Strict/theme-truncated": {
+    "status": "xml:invalid",
+    "display": {
+      "items": [
+        {
+          "order": 0,
+          "row": 0,
+          "col": 0,
+          "box": [
+            200,
+            120,
+            384,
+            96
+          ],
+          "fill": "#B32435",
+          "text": "TITLE",
+          "glyph": [
+            204,
+            159,
+            43.5625,
+            17
+          ]
+        }
+      ],
+      "selected": "TITLE",
+      "history": 22,
+      "text": "TITLE",
+      "children": 1,
+      "guide": false,
+      "ax": [
+        "TITLE"
+      ],
+      "png": "d7dab34e653e131dada4cf40ea8f28cf5141fb46fcbaf7ce2528e7ec3a896387"
+    }
+  },
+  "Transitional/map-0-0": {
+    "status": "ok",
+    "display": {
+      "items": [
+        {
+          "order": 0,
+          "row": 0,
+          "col": 0,
+          "box": [
+            96,
+            48,
+            384,
+            96
+          ],
+          "fill": "#B32435",
+          "text": "TITLE",
+          "glyph": [
+            100,
+            87,
+            43.5625,
+            17
+          ]
+        }
+      ],
+      "selected": "TITLE",
+      "history": 23,
+      "text": "TITLE",
+      "children": 1,
+      "guide": false,
+      "ax": [
+        "TITLE"
+      ],
+      "png": "4fe0edd0dafdddd4265cb9ca077a8b1e111aa9a614ee9e93f98288e6e87122ab"
+    }
+  },
+  "Transitional/map-0-1": {
+    "status": "ok",
+    "display": {
+      "items": [
+        {
+          "order": 0,
+          "row": 0,
+          "col": 0,
+          "box": [
+            96,
+            48,
+            384,
+            96
+          ],
+          "fill": "#B32435",
+          "text": "TITLE",
+          "glyph": [
+            100,
+            87,
+            43.5625,
+            17
+          ]
+        }
+      ],
+      "selected": "TITLE",
+      "history": 24,
+      "text": "TITLE",
+      "children": 1,
+      "guide": false,
+      "ax": [
+        "TITLE"
+      ],
+      "png": "4fe0edd0dafdddd4265cb9ca077a8b1e111aa9a614ee9e93f98288e6e87122ab"
+    }
+  },
+  "Transitional/map-0-2": {
+    "status": "ok",
+    "display": {
+      "items": [
+        {
+          "order": 0,
+          "row": 0,
+          "col": 0,
+          "box": [
+            96,
+            48,
+            384,
+            96
+          ],
+          "fill": "#1859AE",
+          "text": "TITLE",
+          "glyph": [
+            100,
+            87,
+            43.5625,
+            17
+          ]
+        }
+      ],
+      "selected": "TITLE",
+      "history": 25,
+      "text": "TITLE",
+      "children": 1,
+      "guide": false,
+      "ax": [
+        "TITLE"
+      ],
+      "png": "8997f6933ce09d4e61da2fc457b49a11c0e71dd9a7ed38ef23784497ec0786f1"
+    }
+  },
+  "Transitional/map-1-0": {
+    "status": "ok",
+    "display": {
+      "items": [
+        {
+          "order": 0,
+          "row": 0,
+          "col": 0,
+          "box": [
+            96,
+            48,
+            384,
+            96
+          ],
+          "fill": "#B32435",
+          "text": "TITLE",
+          "glyph": [
+            100,
+            87,
+            43.5625,
+            17
+          ]
+        }
+      ],
+      "selected": "TITLE",
+      "history": 26,
+      "text": "TITLE",
+      "children": 1,
+      "guide": false,
+      "ax": [
+        "TITLE"
+      ],
+      "png": "4fe0edd0dafdddd4265cb9ca077a8b1e111aa9a614ee9e93f98288e6e87122ab"
+    }
+  },
+  "Transitional/map-1-1": {
+    "status": "ok",
+    "display": {
+      "items": [
+        {
+          "order": 0,
+          "row": 0,
+          "col": 0,
+          "box": [
+            96,
+            48,
+            384,
+            96
+          ],
+          "fill": "#B32435",
+          "text": "TITLE",
+          "glyph": [
+            100,
+            87,
+            43.5625,
+            17
+          ]
+        }
+      ],
+      "selected": "TITLE",
+      "history": 27,
+      "text": "TITLE",
+      "children": 1,
+      "guide": false,
+      "ax": [
+        "TITLE"
+      ],
+      "png": "4fe0edd0dafdddd4265cb9ca077a8b1e111aa9a614ee9e93f98288e6e87122ab"
+    }
+  },
+  "Transitional/map-1-2": {
+    "status": "ok",
+    "display": {
+      "items": [
+        {
+          "order": 0,
+          "row": 0,
+          "col": 0,
+          "box": [
+            96,
+            48,
+            384,
+            96
+          ],
+          "fill": "#B32435",
+          "text": "TITLE",
+          "glyph": [
+            100,
+            87,
+            43.5625,
+            17
+          ]
+        }
+      ],
+      "selected": "TITLE",
+      "history": 28,
+      "text": "TITLE",
+      "children": 1,
+      "guide": false,
+      "ax": [
+        "TITLE"
+      ],
+      "png": "4fe0edd0dafdddd4265cb9ca077a8b1e111aa9a614ee9e93f98288e6e87122ab"
+    }
+  },
+  "Transitional/map-2-0": {
+    "status": "ok",
+    "display": {
+      "items": [
+        {
+          "order": 0,
+          "row": 0,
+          "col": 0,
+          "box": [
+            96,
+            48,
+            384,
+            96
+          ],
+          "fill": "#008060",
+          "text": "TITLE",
+          "glyph": [
+            100,
+            87,
+            43.5625,
+            17
+          ]
+        }
+      ],
+      "selected": "TITLE",
+      "history": 29,
+      "text": "TITLE",
+      "children": 1,
+      "guide": false,
+      "ax": [
+        "TITLE"
+      ],
+      "png": "dabecd6cd1c37d5de5e438d637515348426006ff393e48b2f19e023332e2c784"
+    }
+  },
+  "Transitional/map-2-1": {
+    "status": "ok",
+    "display": {
+      "items": [
+        {
+          "order": 0,
+          "row": 0,
+          "col": 0,
+          "box": [
+            96,
+            48,
+            384,
+            96
+          ],
+          "fill": "#008060",
+          "text": "TITLE",
+          "glyph": [
+            100,
+            87,
+            43.5625,
+            17
+          ]
+        }
+      ],
+      "selected": "TITLE",
+      "history": 30,
+      "text": "TITLE",
+      "children": 1,
+      "guide": false,
+      "ax": [
+        "TITLE"
+      ],
+      "png": "dabecd6cd1c37d5de5e438d637515348426006ff393e48b2f19e023332e2c784"
+    }
+  },
+  "Transitional/map-2-2": {
+    "status": "ok",
+    "display": {
+      "items": [
+        {
+          "order": 0,
+          "row": 0,
+          "col": 0,
+          "box": [
+            96,
+            48,
+            384,
+            96
+          ],
+          "fill": "#008060",
+          "text": "TITLE",
+          "glyph": [
+            100,
+            87,
+            43.5625,
+            17
+          ]
+        }
+      ],
+      "selected": "TITLE",
+      "history": 31,
+      "text": "TITLE",
+      "children": 1,
+      "guide": false,
+      "ax": [
+        "TITLE"
+      ],
+      "png": "dabecd6cd1c37d5de5e438d637515348426006ff393e48b2f19e023332e2c784"
+    }
+  },
+  "Transitional/changed-theme": {
+    "status": "ok",
+    "display": {
+      "items": [
+        {
+          "order": 0,
+          "row": 0,
+          "col": 0,
+          "box": [
+            96,
+            48,
+            384,
+            96
+          ],
+          "fill": "#69419F",
+          "text": "TITLE",
+          "glyph": [
+            100,
+            87,
+            43.5625,
+            17
+          ]
+        }
+      ],
+      "selected": "TITLE",
+      "history": 32,
+      "text": "TITLE",
+      "children": 1,
+      "guide": false,
+      "ax": [
+        "TITLE"
+      ],
+      "png": "90df002f72f15bf4ea7476ddccdae616814d7555cf512dcf9599da2368191704"
+    }
+  },
+  "Transitional/master-remap": {
+    "status": "ok",
+    "display": {
+      "items": [
+        {
+          "order": 0,
+          "row": 0,
+          "col": 0,
+          "box": [
+            96,
+            48,
+            384,
+            96
+          ],
+          "fill": "#1859AE",
+          "text": "TITLE",
+          "glyph": [
+            100,
+            87,
+            43.5625,
+            17
+          ]
+        }
+      ],
+      "selected": "TITLE",
+      "history": 33,
+      "text": "TITLE",
+      "children": 1,
+      "guide": false,
+      "ax": [
+        "TITLE"
+      ],
+      "png": "8997f6933ce09d4e61da2fc457b49a11c0e71dd9a7ed38ef23784497ec0786f1"
+    }
+  },
+  "Transitional/explicit-master": {
+    "status": "ok",
+    "display": {
+      "items": [
+        {
+          "order": 0,
+          "row": 0,
+          "col": 0,
+          "box": [
+            96,
+            48,
+            384,
+            96
+          ],
+          "fill": "#1859AE",
+          "text": "TITLE",
+          "glyph": [
+            100,
+            87,
+            43.5625,
+            17
+          ]
+        }
+      ],
+      "selected": "TITLE",
+      "history": 34,
+      "text": "TITLE",
+      "children": 1,
+      "guide": false,
+      "ax": [
+        "TITLE"
+      ],
+      "png": "8997f6933ce09d4e61da2fc457b49a11c0e71dd9a7ed38ef23784497ec0786f1"
+    }
+  },
+  "Transitional/layout-fill": {
+    "status": "ok",
+    "display": {
+      "items": [
+        {
+          "order": 0,
+          "row": 0,
+          "col": 0,
+          "box": [
+            96,
+            48,
+            384,
+            96
+          ],
+          "fill": "#1859AE",
+          "text": "TITLE",
+          "glyph": [
+            100,
+            87,
+            43.5625,
+            17
+          ]
+        }
+      ],
+      "selected": "TITLE",
+      "history": 35,
+      "text": "TITLE",
+      "children": 1,
+      "guide": false,
+      "ax": [
+        "TITLE"
+      ],
+      "png": "8997f6933ce09d4e61da2fc457b49a11c0e71dd9a7ed38ef23784497ec0786f1"
+    }
+  },
+  "Transitional/explicit-slide": {
+    "status": "ok",
+    "display": {
+      "items": [
+        {
+          "order": 0,
+          "row": 0,
+          "col": 0,
+          "box": [
+            96,
+            48,
+            384,
+            96
+          ],
+          "fill": "#B32435",
+          "text": "TITLE",
+          "glyph": [
+            100,
+            87,
+            43.5625,
+            17
+          ]
+        }
+      ],
+      "selected": "TITLE",
+      "history": 36,
+      "text": "TITLE",
+      "children": 1,
+      "guide": false,
+      "ax": [
+        "TITLE"
+      ],
+      "png": "4fe0edd0dafdddd4265cb9ca077a8b1e111aa9a614ee9e93f98288e6e87122ab"
+    }
+  },
+  "Transitional/no-theme-direct": {
+    "status": "ok",
+    "display": {
+      "items": [
+        {
+          "order": 0,
+          "row": 0,
+          "col": 0,
+          "box": [
+            96,
+            48,
+            384,
+            96
+          ],
+          "fill": "#1859AE",
+          "text": "TITLE",
+          "glyph": [
+            100,
+            87,
+            43.5625,
+            17
+          ]
+        }
+      ],
+      "selected": "TITLE",
+      "history": 37,
+      "text": "TITLE",
+      "children": 1,
+      "guide": false,
+      "ax": [
+        "TITLE"
+      ],
+      "png": "8997f6933ce09d4e61da2fc457b49a11c0e71dd9a7ed38ef23784497ec0786f1"
+    }
+  },
+  "Transitional/no-theme-clear": {
+    "status": "ok",
+    "display": {
+      "items": [
+        {
+          "order": 0,
+          "row": 0,
+          "col": 0,
+          "box": [
+            96,
+            48,
+            384,
+            96
+          ],
+          "fill": "none",
+          "text": "TITLE",
+          "glyph": [
+            100,
+            87,
+            43.5625,
+            17
+          ]
+        }
+      ],
+      "selected": "TITLE",
+      "history": 38,
+      "text": "TITLE",
+      "children": 1,
+      "guide": false,
+      "ax": [
+        "TITLE"
+      ],
+      "png": "300744c1a9f6e78e6ddb8e1272662c439ccda916397d0dac42a814c912ca78fa"
+    }
+  },
+  "Transitional/centered": {
+    "status": "ok",
+    "display": {
+      "items": [
+        {
+          "order": 0,
+          "row": 0,
+          "col": 0,
+          "box": [
+            96,
+            48,
+            384,
+            96
+          ],
+          "fill": "#B32435",
+          "text": "TITLE",
+          "glyph": [
+            100,
+            87,
+            43.5625,
+            17
+          ]
+        }
+      ],
+      "selected": "TITLE",
+      "history": 39,
+      "text": "TITLE",
+      "children": 1,
+      "guide": false,
+      "ax": [
+        "TITLE"
+      ],
+      "png": "4fe0edd0dafdddd4265cb9ca077a8b1e111aa9a614ee9e93f98288e6e87122ab"
+    }
+  },
+  "Transitional/matching-index": {
+    "status": "ok",
+    "display": {
+      "items": [
+        {
+          "order": 0,
+          "row": 0,
+          "col": 0,
+          "box": [
+            96,
+            48,
+            384,
+            96
+          ],
+          "fill": "#B32435",
+          "text": "TITLE",
+          "glyph": [
+            100,
+            87,
+            43.5625,
+            17
+          ]
+        }
+      ],
+      "selected": "TITLE",
+      "history": 40,
+      "text": "TITLE",
+      "children": 1,
+      "guide": false,
+      "ax": [
+        "TITLE"
+      ],
+      "png": "4fe0edd0dafdddd4265cb9ca077a8b1e111aa9a614ee9e93f98288e6e87122ab"
+    }
+  },
+  "Transitional/direct-slot": {
+    "status": "ok",
+    "display": {
+      "items": [
+        {
+          "order": 0,
+          "row": 0,
+          "col": 0,
+          "box": [
+            96,
+            48,
+            384,
+            96
+          ],
+          "fill": "#223344",
+          "text": "TITLE",
+          "glyph": [
+            100,
+            87,
+            43.5625,
+            17
+          ]
+        }
+      ],
+      "selected": "TITLE",
+      "history": 41,
+      "text": "TITLE",
+      "children": 1,
+      "guide": false,
+      "ax": [
+        "TITLE"
+      ],
+      "png": "6a9112f598154f54814c9f8684bd0593b5d6812e008f241f393bf6e82cee5986"
+    }
+  },
+  "Transitional/text-slot": {
+    "status": "ok",
+    "display": {
+      "items": [
+        {
+          "order": 0,
+          "row": 0,
+          "col": 0,
+          "box": [
+            96,
+            48,
+            384,
+            96
+          ],
+          "fill": "#008060",
+          "text": "TITLE",
+          "glyph": [
+            100,
+            87,
+            43.5625,
+            17
+          ]
+        }
+      ],
+      "selected": "TITLE",
+      "history": 42,
+      "text": "TITLE",
+      "children": 1,
+      "guide": false,
+      "ax": [
+        "TITLE"
+      ],
+      "png": "dabecd6cd1c37d5de5e438d637515348426006ff393e48b2f19e023332e2c784"
+    }
+  },
+  "Transitional/partial": {
+    "status": "ok",
+    "display": {
+      "items": [
+        {
+          "order": 0,
+          "row": 0,
+          "col": 0,
+          "box": [
+            0,
+            100,
+            300,
+            80
+          ],
+          "fill": "#B32435",
+          "text": "TITLE",
+          "glyph": [
+            4,
+            131,
+            43.5625,
+            17
+          ]
+        }
+      ],
+      "selected": "TITLE",
+      "history": 43,
+      "text": "TITLE",
+      "children": 1,
+      "guide": false,
+      "ax": [
+        "TITLE"
+      ],
+      "png": "2adc2c44b894e2043175aee00dd33536ce65698e132fe53d008d5c17c58a9eb3"
+    }
+  },
+  "Transitional/master-move": {
+    "status": "ok",
+    "display": {
+      "items": [
+        {
+          "order": 0,
+          "row": 0,
+          "col": 0,
+          "box": [
+            200,
+            120,
+            384,
+            96
+          ],
+          "fill": "#B32435",
+          "text": "TITLE",
+          "glyph": [
+            204,
+            159,
+            43.5625,
+            17
+          ]
+        }
+      ],
+      "selected": "TITLE",
+      "history": 44,
+      "text": "TITLE",
+      "children": 1,
+      "guide": false,
+      "ax": [
+        "TITLE"
+      ],
+      "png": "d7dab34e653e131dada4cf40ea8f28cf5141fb46fcbaf7ce2528e7ec3a896387"
+    }
+  },
+  "Transitional/no-theme": {
+    "status": "meaning:unsupported",
+    "display": {
+      "items": [
+        {
+          "order": 0,
+          "row": 0,
+          "col": 0,
+          "box": [
+            200,
+            120,
+            384,
+            96
+          ],
+          "fill": "#B32435",
+          "text": "TITLE",
+          "glyph": [
+            204,
+            159,
+            43.5625,
+            17
+          ]
+        }
+      ],
+      "selected": "TITLE",
+      "history": 44,
+      "text": "TITLE",
+      "children": 1,
+      "guide": false,
+      "ax": [
+        "TITLE"
+      ],
+      "png": "d7dab34e653e131dada4cf40ea8f28cf5141fb46fcbaf7ce2528e7ec3a896387"
+    }
+  },
+  "Transitional/master-centered": {
+    "status": "meaning:invalid",
+    "display": {
+      "items": [
+        {
+          "order": 0,
+          "row": 0,
+          "col": 0,
+          "box": [
+            200,
+            120,
+            384,
+            96
+          ],
+          "fill": "#B32435",
+          "text": "TITLE",
+          "glyph": [
+            204,
+            159,
+            43.5625,
+            17
+          ]
+        }
+      ],
+      "selected": "TITLE",
+      "history": 44,
+      "text": "TITLE",
+      "children": 1,
+      "guide": false,
+      "ax": [
+        "TITLE"
+      ],
+      "png": "d7dab34e653e131dada4cf40ea8f28cf5141fb46fcbaf7ce2528e7ec3a896387"
+    }
+  },
+  "Transitional/master-implicit-obj": {
+    "status": "meaning:invalid",
+    "display": {
+      "items": [
+        {
+          "order": 0,
+          "row": 0,
+          "col": 0,
+          "box": [
+            200,
+            120,
+            384,
+            96
+          ],
+          "fill": "#B32435",
+          "text": "TITLE",
+          "glyph": [
+            204,
+            159,
+            43.5625,
+            17
+          ]
+        }
+      ],
+      "selected": "TITLE",
+      "history": 44,
+      "text": "TITLE",
+      "children": 1,
+      "guide": false,
+      "ax": [
+        "TITLE"
+      ],
+      "png": "d7dab34e653e131dada4cf40ea8f28cf5141fb46fcbaf7ce2528e7ec3a896387"
+    }
+  },
+  "Transitional/master-obj": {
+    "status": "meaning:invalid",
+    "display": {
+      "items": [
+        {
+          "order": 0,
+          "row": 0,
+          "col": 0,
+          "box": [
+            200,
+            120,
+            384,
+            96
+          ],
+          "fill": "#B32435",
+          "text": "TITLE",
+          "glyph": [
+            204,
+            159,
+            43.5625,
+            17
+          ]
+        }
+      ],
+      "selected": "TITLE",
+      "history": 44,
+      "text": "TITLE",
+      "children": 1,
+      "guide": false,
+      "ax": [
+        "TITLE"
+      ],
+      "png": "d7dab34e653e131dada4cf40ea8f28cf5141fb46fcbaf7ce2528e7ec3a896387"
+    }
+  },
+  "Transitional/master-mismatch": {
+    "status": "meaning:unsupported",
+    "display": {
+      "items": [
+        {
+          "order": 0,
+          "row": 0,
+          "col": 0,
+          "box": [
+            200,
+            120,
+            384,
+            96
+          ],
+          "fill": "#B32435",
+          "text": "TITLE",
+          "glyph": [
+            204,
+            159,
+            43.5625,
+            17
+          ]
+        }
+      ],
+      "selected": "TITLE",
+      "history": 44,
+      "text": "TITLE",
+      "children": 1,
+      "guide": false,
+      "ax": [
+        "TITLE"
+      ],
+      "png": "d7dab34e653e131dada4cf40ea8f28cf5141fb46fcbaf7ce2528e7ec3a896387"
+    }
+  },
+  "Transitional/style-color": {
+    "status": "meaning:unsupported",
+    "display": {
+      "items": [
+        {
+          "order": 0,
+          "row": 0,
+          "col": 0,
+          "box": [
+            200,
+            120,
+            384,
+            96
+          ],
+          "fill": "#B32435",
+          "text": "TITLE",
+          "glyph": [
+            204,
+            159,
+            43.5625,
+            17
+          ]
+        }
+      ],
+      "selected": "TITLE",
+      "history": 44,
+      "text": "TITLE",
+      "children": 1,
+      "guide": false,
+      "ax": [
+        "TITLE"
+      ],
+      "png": "d7dab34e653e131dada4cf40ea8f28cf5141fb46fcbaf7ce2528e7ec3a896387"
+    }
+  },
+  "Transitional/hidden": {
+    "status": "meaning:suppressed",
+    "display": {
+      "items": [
+        {
+          "order": 0,
+          "row": 0,
+          "col": 0,
+          "box": [
+            200,
+            120,
+            384,
+            96
+          ],
+          "fill": "#B32435",
+          "text": "TITLE",
+          "glyph": [
+            204,
+            159,
+            43.5625,
+            17
+          ]
+        }
+      ],
+      "selected": "TITLE",
+      "history": 44,
+      "text": "TITLE",
+      "children": 1,
+      "guide": false,
+      "ax": [
+        "TITLE"
+      ],
+      "png": "d7dab34e653e131dada4cf40ea8f28cf5141fb46fcbaf7ce2528e7ec3a896387"
+    }
+  },
+  "Transitional/wrong-order": {
+    "status": "structure:invalid",
+    "display": {
+      "items": [
+        {
+          "order": 0,
+          "row": 0,
+          "col": 0,
+          "box": [
+            200,
+            120,
+            384,
+            96
+          ],
+          "fill": "#B32435",
+          "text": "TITLE",
+          "glyph": [
+            204,
+            159,
+            43.5625,
+            17
+          ]
+        }
+      ],
+      "selected": "TITLE",
+      "history": 44,
+      "text": "TITLE",
+      "children": 1,
+      "guide": false,
+      "ax": [
+        "TITLE"
+      ],
+      "png": "d7dab34e653e131dada4cf40ea8f28cf5141fb46fcbaf7ce2528e7ec3a896387"
+    }
+  },
+  "Transitional/missing-map": {
+    "status": "structure:invalid",
+    "display": {
+      "items": [
+        {
+          "order": 0,
+          "row": 0,
+          "col": 0,
+          "box": [
+            200,
+            120,
+            384,
+            96
+          ],
+          "fill": "#B32435",
+          "text": "TITLE",
+          "glyph": [
+            204,
+            159,
+            43.5625,
+            17
+          ]
+        }
+      ],
+      "selected": "TITLE",
+      "history": 44,
+      "text": "TITLE",
+      "children": 1,
+      "guide": false,
+      "ax": [
+        "TITLE"
+      ],
+      "png": "d7dab34e653e131dada4cf40ea8f28cf5141fb46fcbaf7ce2528e7ec3a896387"
+    }
+  },
+  "Transitional/empty-choice": {
+    "status": "structure:invalid",
+    "display": {
+      "items": [
+        {
+          "order": 0,
+          "row": 0,
+          "col": 0,
+          "box": [
+            200,
+            120,
+            384,
+            96
+          ],
+          "fill": "#B32435",
+          "text": "TITLE",
+          "glyph": [
+            204,
+            159,
+            43.5625,
+            17
+          ]
+        }
+      ],
+      "selected": "TITLE",
+      "history": 44,
+      "text": "TITLE",
+      "children": 1,
+      "guide": false,
+      "ax": [
+        "TITLE"
+      ],
+      "png": "d7dab34e653e131dada4cf40ea8f28cf5141fb46fcbaf7ce2528e7ec3a896387"
+    }
+  },
+  "Transitional/external": {
+    "status": "package:forbidden",
+    "display": {
+      "items": [
+        {
+          "order": 0,
+          "row": 0,
+          "col": 0,
+          "box": [
+            200,
+            120,
+            384,
+            96
+          ],
+          "fill": "#B32435",
+          "text": "TITLE",
+          "glyph": [
+            204,
+            159,
+            43.5625,
+            17
+          ]
+        }
+      ],
+      "selected": "TITLE",
+      "history": 44,
+      "text": "TITLE",
+      "children": 1,
+      "guide": false,
+      "ax": [
+        "TITLE"
+      ],
+      "png": "d7dab34e653e131dada4cf40ea8f28cf5141fb46fcbaf7ce2528e7ec3a896387"
+    }
+  },
+  "Transitional/missing-target": {
+    "status": "package:invalid",
+    "display": {
+      "items": [
+        {
+          "order": 0,
+          "row": 0,
+          "col": 0,
+          "box": [
+            200,
+            120,
+            384,
+            96
+          ],
+          "fill": "#B32435",
+          "text": "TITLE",
+          "glyph": [
+            204,
+            159,
+            43.5625,
+            17
+          ]
+        }
+      ],
+      "selected": "TITLE",
+      "history": 44,
+      "text": "TITLE",
+      "children": 1,
+      "guide": false,
+      "ax": [
+        "TITLE"
+      ],
+      "png": "d7dab34e653e131dada4cf40ea8f28cf5141fb46fcbaf7ce2528e7ec3a896387"
+    }
+  },
+  "Transitional/theme-truncated": {
+    "status": "xml:invalid",
+    "display": {
+      "items": [
+        {
+          "order": 0,
+          "row": 0,
+          "col": 0,
+          "box": [
+            200,
+            120,
+            384,
+            96
+          ],
+          "fill": "#B32435",
+          "text": "TITLE",
+          "glyph": [
+            204,
+            159,
+            43.5625,
+            17
+          ]
+        }
+      ],
+      "selected": "TITLE",
+      "history": 44,
+      "text": "TITLE",
+      "children": 1,
+      "guide": false,
+      "ax": [
+        "TITLE"
+      ],
+      "png": "d7dab34e653e131dada4cf40ea8f28cf5141fb46fcbaf7ce2528e7ec3a896387"
+    }
+  }
+}

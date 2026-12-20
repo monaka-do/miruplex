@@ -1,0 +1,6 @@
+- id: rebuild-rich
+  priority: 1
+  goal: 合成初版10件に対する新読込経路の改善。非表示部品・画像の隔離と保持、三形式の参照・書式・複数画面と停止理由の検査
+  files: [src/rebuild/src/package.rs, src/rebuild/src/package/archive.rs, src/rebuild/src/package/document.rs, src/rebuild/src/package/relationships.rs, src/rebuild/src/package/office.rs, src/rebuild/src/package/office/extended.rs, src/rebuild/src/package/office/book.rs, src/rebuild/src/package/office/deck.rs, src/rebuild/src/package/office/story.rs, src/rebuild/src/package/office/media.rs, web/rebuild/view.ts, web/rebuild/worker.ts, tests/rebuild/rich.py, tests/rebuild/rich_screen.py, tools/rebuild/check_candidate.py, docs/rebuild/release/rich.md]
+  checks: [spec, work, design, rust, build, preview, word, excel, pptx_browser, rebuild]
+  acceptance: 既存140+17を維持。初版10の期待を固定し成功8・拒否2と要素577に対し未達を分離。読み込みの保持・出所、安全な停止と可視性の各独立審査。公開と実資料は対象外

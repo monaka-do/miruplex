@@ -1,0 +1,808 @@
+{
+  "Strict/w/implicit": {
+    "parts": [
+      "<w:document xmlns:w=\"http://purl.oclc.org/ooxml/wordprocessingml/main\"><w:body><w:tbl>\n<w:tblPr/><w:tblGrid><w:gridCol w:w=\"1000\"/><w:gridCol w:w=\"1000\"/><w:gridCol w:w=\"1000\"/></w:tblGrid><w:tr>\n<w:tc><w:tcPr></w:tcPr><w:p><w:r><w:t>L</w:t></w:r></w:p></w:tc>\n<w:tc><w:p><w:r><w:t>R</w:t></w:r></w:p></w:tc>\n</w:tr></w:tbl></w:body></w:document>"
+    ],
+    "observed": [
+      "ok",
+      "ok"
+    ],
+    "expected": {
+      "xml": "ok",
+      "structure": "ok",
+      "meaning": {
+        "span": 1,
+        "source": "default"
+      },
+      "layout": {
+        "leftWidth": 1,
+        "rightColumn": 2
+      },
+      "drawing": {
+        "text": [
+          "L",
+          "R"
+        ],
+        "rightColumn": 2
+      }
+    }
+  },
+  "Strict/w/explicit": {
+    "parts": [
+      "<w:document xmlns:w=\"http://purl.oclc.org/ooxml/wordprocessingml/main\"><w:body><w:tbl>\n<w:tblPr/><w:tblGrid><w:gridCol w:w=\"1000\"/><w:gridCol w:w=\"1000\"/><w:gridCol w:w=\"1000\"/></w:tblGrid><w:tr>\n<w:tc><w:tcPr><w:gridSpan w:val=\"1\"/></w:tcPr><w:p><w:r><w:t>L</w:t></w:r></w:p></w:tc>\n<w:tc><w:p><w:r><w:t>R</w:t></w:r></w:p></w:tc>\n</w:tr></w:tbl></w:body></w:document>"
+    ],
+    "observed": [
+      "ok",
+      "ok"
+    ],
+    "expected": {
+      "xml": "ok",
+      "structure": "ok",
+      "meaning": {
+        "span": 1,
+        "source": "cell"
+      },
+      "layout": {
+        "leftWidth": 1,
+        "rightColumn": 2
+      },
+      "drawing": {
+        "text": [
+          "L",
+          "R"
+        ],
+        "rightColumn": 2
+      }
+    }
+  },
+  "Strict/w/double": {
+    "parts": [
+      "<w:document xmlns:w=\"http://purl.oclc.org/ooxml/wordprocessingml/main\"><w:body><w:tbl>\n<w:tblPr/><w:tblGrid><w:gridCol w:w=\"1000\"/><w:gridCol w:w=\"1000\"/><w:gridCol w:w=\"1000\"/></w:tblGrid><w:tr>\n<w:tc><w:tcPr><w:gridSpan w:val=\"2\"/></w:tcPr><w:p><w:r><w:t>L</w:t></w:r></w:p></w:tc>\n<w:tc><w:p><w:r><w:t>R</w:t></w:r></w:p></w:tc>\n</w:tr></w:tbl></w:body></w:document>"
+    ],
+    "observed": [
+      "ok",
+      "ok"
+    ],
+    "expected": {
+      "xml": "ok",
+      "structure": "ok",
+      "meaning": {
+        "span": 2,
+        "source": "cell"
+      },
+      "layout": {
+        "leftWidth": 2,
+        "rightColumn": 3
+      },
+      "drawing": {
+        "text": [
+          "L",
+          "R"
+        ],
+        "rightColumn": 3
+      }
+    }
+  },
+  "Strict/w/bad-child": {
+    "parts": [
+      "<w:document xmlns:w=\"http://purl.oclc.org/ooxml/wordprocessingml/main\"><w:body><w:tbl>\n<w:tblPr/><w:tblGrid><w:gridCol w:w=\"1000\"/><w:gridCol w:w=\"1000\"/><w:gridCol w:w=\"1000\"/></w:tblGrid><w:tr>\n<w:tc><w:tcPr><w:p/></w:tcPr><w:p><w:r><w:t>L</w:t></w:r></w:p></w:tc>\n<w:tc><w:p><w:r><w:t>R</w:t></w:r></w:p></w:tc>\n</w:tr></w:tbl></w:body></w:document>"
+    ],
+    "observed": [
+      "ok",
+      "invalid"
+    ],
+    "expected": {
+      "xml": "ok",
+      "structure": "invalid"
+    }
+  },
+  "Strict/w/truncated": {
+    "parts": [
+      "<w:document xmlns:w=\"http://purl.oclc.org/ooxml/wordprocessingml/main\"><w:body><w:tbl>\n<w:tblPr/><w:tblGrid><w:gridCol w:w=\"1000\"/><w:gridCol w:w=\"1000\"/><w:gridCol w:w=\"1000\"/></w:tblGrid><w:tr>\n<w:tc><w:tcPr></w:tcPr><w:p><w:r><w:t>L</w:t></w:r></w:p></w:tc>\n<w:tc><w:p><w:r><w:t>R</w:t></w:r></w:p></w:tc>\n</w:tr></w:tbl></w:body>"
+    ],
+    "observed": [
+      "invalid"
+    ],
+    "expected": {
+      "xml": "invalid"
+    }
+  },
+  "Strict/s/implicit": {
+    "parts": [
+      "<worksheet xmlns=\"http://purl.oclc.org/ooxml/spreadsheetml/main\"><sheetData><row r=\"7\"><c r=\"C7\"/><c><v>0</v></c></row><row><c><v>9</v></c></row></sheetData></worksheet>"
+    ],
+    "observed": [
+      "ok",
+      "ok"
+    ],
+    "expected": {
+      "xml": "ok",
+      "structure": "ok",
+      "meaning": {
+        "addresses": [
+          "D7",
+          "A8"
+        ],
+        "sources": [
+          "previous-column",
+          "previous-row",
+          "first-column"
+        ]
+      },
+      "layout": {
+        "positions": [
+          [
+            4,
+            7
+          ],
+          [
+            1,
+            8
+          ]
+        ]
+      },
+      "drawing": {
+        "textAt": {
+          "D7": "0",
+          "A8": "9"
+        }
+      }
+    }
+  },
+  "Strict/s/explicit": {
+    "parts": [
+      "<worksheet xmlns=\"http://purl.oclc.org/ooxml/spreadsheetml/main\"><sheetData><row r=\"7\"><c r=\"C7\"/><c r=\"D7\"><v>0</v></c></row><row r=\"8\"><c r=\"A8\"><v>9</v></c></row></sheetData></worksheet>"
+    ],
+    "observed": [
+      "ok",
+      "ok"
+    ],
+    "expected": {
+      "xml": "ok",
+      "structure": "ok",
+      "meaning": {
+        "addresses": [
+          "D7",
+          "A8"
+        ],
+        "sources": [
+          "cell",
+          "row",
+          "cell"
+        ]
+      },
+      "layout": {
+        "positions": [
+          [
+            4,
+            7
+          ],
+          [
+            1,
+            8
+          ]
+        ]
+      },
+      "drawing": {
+        "textAt": {
+          "D7": "0",
+          "A8": "9"
+        }
+      }
+    }
+  },
+  "Strict/s/bad-address": {
+    "parts": [
+      "<worksheet xmlns=\"http://purl.oclc.org/ooxml/spreadsheetml/main\"><sheetData><row r=\"1\"><c r=\"A0\"><v>5</v></c></row></sheetData></worksheet>"
+    ],
+    "observed": [
+      "ok",
+      "ok"
+    ],
+    "expected": {
+      "xml": "ok",
+      "structure": "ok",
+      "meaning": "invalid-reference"
+    }
+  },
+  "Strict/s/bad-child": {
+    "parts": [
+      "<worksheet xmlns=\"http://purl.oclc.org/ooxml/spreadsheetml/main\"><sheetData><c/></sheetData></worksheet>"
+    ],
+    "observed": [
+      "ok",
+      "invalid"
+    ],
+    "expected": {
+      "xml": "ok",
+      "structure": "invalid"
+    }
+  },
+  "Strict/s/unbound": {
+    "parts": [
+      "<worksheet xmlns=\"http://purl.oclc.org/ooxml/spreadsheetml/main\"><sheetData><z:row/></sheetData></worksheet>"
+    ],
+    "observed": [
+      "invalid"
+    ],
+    "expected": {
+      "xml": "invalid"
+    }
+  },
+  "Strict/p/inherit": {
+    "parts": [
+      "<p:sld xmlns:p=\"http://purl.oclc.org/ooxml/presentationml/main\" xmlns:a=\"http://purl.oclc.org/ooxml/drawingml/main\"><p:cSld><p:spTree>\n<p:nvGrpSpPr><p:cNvPr id=\"1\" name=\"group\"/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr/>\n<p:sp><p:nvSpPr><p:cNvPr id=\"2\" name=\"shape\"/><p:cNvSpPr/><p:nvPr>\n<p:ph type=\"ctrTitle\" idx=\"4\"/></p:nvPr></p:nvSpPr>\n<p:spPr></p:spPr><p:txBody><a:bodyPr/><a:p><a:r><a:t>TITLE</a:t></a:r></a:p></p:txBody>\n</p:sp></p:spTree></p:cSld></p:sld>",
+      "<p:sldLayout xmlns:p=\"http://purl.oclc.org/ooxml/presentationml/main\" xmlns:a=\"http://purl.oclc.org/ooxml/drawingml/main\"><p:cSld><p:spTree>\n<p:nvGrpSpPr><p:cNvPr id=\"1\" name=\"group\"/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr/>\n<p:sp><p:nvSpPr><p:cNvPr id=\"2\" name=\"shape\"/><p:cNvSpPr/><p:nvPr>\n<p:ph type=\"ctrTitle\" idx=\"4\"/></p:nvPr></p:nvSpPr>\n<p:spPr><a:xfrm><a:off x=\"914400\" y=\"457200\"/><a:ext cx=\"3657600\" cy=\"914400\"/></a:xfrm><a:prstGeom prst=\"rect\"><a:avLst/></a:prstGeom><a:solidFill><a:srgbClr val=\"CC0000\"/></a:solidFill></p:spPr><p:txBody><a:bodyPr/><a:p><a:r><a:t>GUIDE</a:t></a:r></a:p></p:txBody>\n</p:sp></p:spTree></p:cSld></p:sldLayout>"
+    ],
+    "observed": [
+      "ok",
+      "ok"
+    ],
+    "expected": {
+      "xml": "ok",
+      "structure": "ok",
+      "meaning": {
+        "fill": "CC0000",
+        "source": "layout",
+        "geometry": "layout"
+      },
+      "layout": {
+        "boxEmu": [
+          914400,
+          457200,
+          3657600,
+          914400
+        ]
+      },
+      "drawing": {
+        "text": [
+          "TITLE"
+        ],
+        "fill": "CC0000"
+      }
+    }
+  },
+  "Strict/p/explicit": {
+    "parts": [
+      "<p:sld xmlns:p=\"http://purl.oclc.org/ooxml/presentationml/main\" xmlns:a=\"http://purl.oclc.org/ooxml/drawingml/main\"><p:cSld><p:spTree>\n<p:nvGrpSpPr><p:cNvPr id=\"1\" name=\"group\"/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr/>\n<p:sp><p:nvSpPr><p:cNvPr id=\"2\" name=\"shape\"/><p:cNvSpPr/><p:nvPr>\n<p:ph type=\"ctrTitle\" idx=\"4\"/></p:nvPr></p:nvSpPr>\n<p:spPr><a:solidFill><a:srgbClr val=\"CC0000\"/></a:solidFill></p:spPr><p:txBody><a:bodyPr/><a:p><a:r><a:t>TITLE</a:t></a:r></a:p></p:txBody>\n</p:sp></p:spTree></p:cSld></p:sld>",
+      "<p:sldLayout xmlns:p=\"http://purl.oclc.org/ooxml/presentationml/main\" xmlns:a=\"http://purl.oclc.org/ooxml/drawingml/main\"><p:cSld><p:spTree>\n<p:nvGrpSpPr><p:cNvPr id=\"1\" name=\"group\"/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr/>\n<p:sp><p:nvSpPr><p:cNvPr id=\"2\" name=\"shape\"/><p:cNvSpPr/><p:nvPr>\n<p:ph type=\"ctrTitle\" idx=\"4\"/></p:nvPr></p:nvSpPr>\n<p:spPr><a:xfrm><a:off x=\"914400\" y=\"457200\"/><a:ext cx=\"3657600\" cy=\"914400\"/></a:xfrm><a:prstGeom prst=\"rect\"><a:avLst/></a:prstGeom><a:solidFill><a:srgbClr val=\"CC0000\"/></a:solidFill></p:spPr><p:txBody><a:bodyPr/><a:p><a:r><a:t>GUIDE</a:t></a:r></a:p></p:txBody>\n</p:sp></p:spTree></p:cSld></p:sldLayout>"
+    ],
+    "observed": [
+      "ok",
+      "ok"
+    ],
+    "expected": {
+      "xml": "ok",
+      "structure": "ok",
+      "meaning": {
+        "fill": "CC0000",
+        "source": "slide",
+        "geometry": "layout"
+      },
+      "layout": {
+        "boxEmu": [
+          914400,
+          457200,
+          3657600,
+          914400
+        ]
+      },
+      "drawing": {
+        "text": [
+          "TITLE"
+        ],
+        "fill": "CC0000"
+      }
+    }
+  },
+  "Strict/p/changed-parent": {
+    "parts": [
+      "<p:sld xmlns:p=\"http://purl.oclc.org/ooxml/presentationml/main\" xmlns:a=\"http://purl.oclc.org/ooxml/drawingml/main\"><p:cSld><p:spTree>\n<p:nvGrpSpPr><p:cNvPr id=\"1\" name=\"group\"/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr/>\n<p:sp><p:nvSpPr><p:cNvPr id=\"2\" name=\"shape\"/><p:cNvSpPr/><p:nvPr>\n<p:ph type=\"ctrTitle\" idx=\"4\"/></p:nvPr></p:nvSpPr>\n<p:spPr></p:spPr><p:txBody><a:bodyPr/><a:p><a:r><a:t>TITLE</a:t></a:r></a:p></p:txBody>\n</p:sp></p:spTree></p:cSld></p:sld>",
+      "<p:sldLayout xmlns:p=\"http://purl.oclc.org/ooxml/presentationml/main\" xmlns:a=\"http://purl.oclc.org/ooxml/drawingml/main\"><p:cSld><p:spTree>\n<p:nvGrpSpPr><p:cNvPr id=\"1\" name=\"group\"/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr/>\n<p:sp><p:nvSpPr><p:cNvPr id=\"2\" name=\"shape\"/><p:cNvSpPr/><p:nvPr>\n<p:ph type=\"ctrTitle\" idx=\"4\"/></p:nvPr></p:nvSpPr>\n<p:spPr><a:xfrm><a:off x=\"914400\" y=\"457200\"/><a:ext cx=\"3657600\" cy=\"914400\"/></a:xfrm><a:prstGeom prst=\"rect\"><a:avLst/></a:prstGeom><a:solidFill><a:srgbClr val=\"0000CC\"/></a:solidFill></p:spPr><p:txBody><a:bodyPr/><a:p><a:r><a:t>GUIDE</a:t></a:r></a:p></p:txBody>\n</p:sp></p:spTree></p:cSld></p:sldLayout>"
+    ],
+    "observed": [
+      "ok",
+      "ok"
+    ],
+    "expected": {
+      "xml": "ok",
+      "structure": "ok",
+      "meaning": {
+        "fill": "0000CC",
+        "source": "layout",
+        "geometry": "layout"
+      },
+      "layout": {
+        "boxEmu": [
+          914400,
+          457200,
+          3657600,
+          914400
+        ]
+      },
+      "drawing": {
+        "text": [
+          "TITLE"
+        ],
+        "fill": "0000CC"
+      }
+    }
+  },
+  "Strict/p/overridden": {
+    "parts": [
+      "<p:sld xmlns:p=\"http://purl.oclc.org/ooxml/presentationml/main\" xmlns:a=\"http://purl.oclc.org/ooxml/drawingml/main\"><p:cSld><p:spTree>\n<p:nvGrpSpPr><p:cNvPr id=\"1\" name=\"group\"/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr/>\n<p:sp><p:nvSpPr><p:cNvPr id=\"2\" name=\"shape\"/><p:cNvSpPr/><p:nvPr>\n<p:ph type=\"ctrTitle\" idx=\"4\"/></p:nvPr></p:nvSpPr>\n<p:spPr><a:solidFill><a:srgbClr val=\"CC0000\"/></a:solidFill></p:spPr><p:txBody><a:bodyPr/><a:p><a:r><a:t>TITLE</a:t></a:r></a:p></p:txBody>\n</p:sp></p:spTree></p:cSld></p:sld>",
+      "<p:sldLayout xmlns:p=\"http://purl.oclc.org/ooxml/presentationml/main\" xmlns:a=\"http://purl.oclc.org/ooxml/drawingml/main\"><p:cSld><p:spTree>\n<p:nvGrpSpPr><p:cNvPr id=\"1\" name=\"group\"/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr/>\n<p:sp><p:nvSpPr><p:cNvPr id=\"2\" name=\"shape\"/><p:cNvSpPr/><p:nvPr>\n<p:ph type=\"ctrTitle\" idx=\"4\"/></p:nvPr></p:nvSpPr>\n<p:spPr><a:xfrm><a:off x=\"914400\" y=\"457200\"/><a:ext cx=\"3657600\" cy=\"914400\"/></a:xfrm><a:prstGeom prst=\"rect\"><a:avLst/></a:prstGeom><a:solidFill><a:srgbClr val=\"0000CC\"/></a:solidFill></p:spPr><p:txBody><a:bodyPr/><a:p><a:r><a:t>GUIDE</a:t></a:r></a:p></p:txBody>\n</p:sp></p:spTree></p:cSld></p:sldLayout>"
+    ],
+    "observed": [
+      "ok",
+      "ok"
+    ],
+    "expected": {
+      "xml": "ok",
+      "structure": "ok",
+      "meaning": {
+        "fill": "CC0000",
+        "source": "slide",
+        "geometry": "layout"
+      },
+      "layout": {
+        "boxEmu": [
+          914400,
+          457200,
+          3657600,
+          914400
+        ]
+      },
+      "drawing": {
+        "text": [
+          "TITLE"
+        ],
+        "fill": "CC0000"
+      }
+    }
+  },
+  "Strict/p/hidden": {
+    "parts": [
+      "<p:sld xmlns:p=\"http://purl.oclc.org/ooxml/presentationml/main\" xmlns:a=\"http://purl.oclc.org/ooxml/drawingml/main\" show=\"0\"><p:cSld><p:spTree>\n<p:nvGrpSpPr><p:cNvPr id=\"1\" name=\"group\"/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr/>\n<p:sp><p:nvSpPr><p:cNvPr id=\"2\" name=\"shape\"/><p:cNvSpPr/><p:nvPr>\n<p:ph type=\"ctrTitle\" idx=\"4\"/></p:nvPr></p:nvSpPr>\n<p:spPr></p:spPr><p:txBody><a:bodyPr/><a:p><a:r><a:t>SECRET</a:t></a:r></a:p></p:txBody>\n</p:sp></p:spTree></p:cSld></p:sld>",
+      "<p:sldLayout xmlns:p=\"http://purl.oclc.org/ooxml/presentationml/main\" xmlns:a=\"http://purl.oclc.org/ooxml/drawingml/main\"><p:cSld><p:spTree>\n<p:nvGrpSpPr><p:cNvPr id=\"1\" name=\"group\"/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr/>\n<p:sp><p:nvSpPr><p:cNvPr id=\"2\" name=\"shape\"/><p:cNvSpPr/><p:nvPr>\n<p:ph type=\"ctrTitle\" idx=\"4\"/></p:nvPr></p:nvSpPr>\n<p:spPr><a:xfrm><a:off x=\"914400\" y=\"457200\"/><a:ext cx=\"3657600\" cy=\"914400\"/></a:xfrm><a:prstGeom prst=\"rect\"><a:avLst/></a:prstGeom><a:solidFill><a:srgbClr val=\"CC0000\"/></a:solidFill></p:spPr><p:txBody><a:bodyPr/><a:p><a:r><a:t>GUIDE</a:t></a:r></a:p></p:txBody>\n</p:sp></p:spTree></p:cSld></p:sldLayout>"
+    ],
+    "observed": [
+      "ok",
+      "ok"
+    ],
+    "expected": {
+      "xml": "ok",
+      "structure": "ok",
+      "meaning": "suppressed"
+    }
+  },
+  "Strict/p/bad-index": {
+    "parts": [
+      "<p:sld xmlns:p=\"http://purl.oclc.org/ooxml/presentationml/main\" xmlns:a=\"http://purl.oclc.org/ooxml/drawingml/main\"><p:cSld><p:spTree>\n<p:nvGrpSpPr><p:cNvPr id=\"1\" name=\"group\"/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr/>\n<p:sp><p:nvSpPr><p:cNvPr id=\"2\" name=\"shape\"/><p:cNvSpPr/><p:nvPr>\n<p:ph type=\"ctrTitle\" idx=\"-1\"/></p:nvPr></p:nvSpPr>\n<p:spPr></p:spPr><p:txBody><a:bodyPr/><a:p><a:r><a:t>TITLE</a:t></a:r></a:p></p:txBody>\n</p:sp></p:spTree></p:cSld></p:sld>",
+      "<p:sldLayout xmlns:p=\"http://purl.oclc.org/ooxml/presentationml/main\" xmlns:a=\"http://purl.oclc.org/ooxml/drawingml/main\"><p:cSld><p:spTree>\n<p:nvGrpSpPr><p:cNvPr id=\"1\" name=\"group\"/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr/>\n<p:sp><p:nvSpPr><p:cNvPr id=\"2\" name=\"shape\"/><p:cNvSpPr/><p:nvPr>\n<p:ph type=\"ctrTitle\" idx=\"4\"/></p:nvPr></p:nvSpPr>\n<p:spPr><a:xfrm><a:off x=\"914400\" y=\"457200\"/><a:ext cx=\"3657600\" cy=\"914400\"/></a:xfrm><a:prstGeom prst=\"rect\"><a:avLst/></a:prstGeom><a:solidFill><a:srgbClr val=\"CC0000\"/></a:solidFill></p:spPr><p:txBody><a:bodyPr/><a:p><a:r><a:t>GUIDE</a:t></a:r></a:p></p:txBody>\n</p:sp></p:spTree></p:cSld></p:sldLayout>"
+    ],
+    "observed": [
+      "ok",
+      "invalid"
+    ],
+    "expected": {
+      "xml": "ok",
+      "structure": "invalid"
+    }
+  },
+  "Strict/p/truncated": {
+    "parts": [
+      "<p:sld xmlns:p=\"http://purl.oclc.org/ooxml/presentationml/main\" xmlns:a=\"http://purl.oclc.org/ooxml/drawingml/main\"><p:cSld><p:spTree>\n<p:nvGrpSpPr><p:cNvPr id=\"1\" name=\"group\"/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr/>\n<p:sp><p:nvSpPr><p:cNvPr id=\"2\" name=\"shape\"/><p:cNvSpPr/><p:nvPr>\n<p:ph type=\"ctrTitle\" idx=\"4\"/></p:nvPr></p:nvSpPr>\n<p:spPr></p:spPr><p:txBody><a:bodyPr/><a:p><a:r><a:t>TITLE</a:t></a:r></a:p></p:txBody>\n</p:sp></p:spTree></p:cSld>",
+      "<p:sldLayout xmlns:p=\"http://purl.oclc.org/ooxml/presentationml/main\" xmlns:a=\"http://purl.oclc.org/ooxml/drawingml/main\"><p:cSld><p:spTree>\n<p:nvGrpSpPr><p:cNvPr id=\"1\" name=\"group\"/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr/>\n<p:sp><p:nvSpPr><p:cNvPr id=\"2\" name=\"shape\"/><p:cNvSpPr/><p:nvPr>\n<p:ph type=\"ctrTitle\" idx=\"4\"/></p:nvPr></p:nvSpPr>\n<p:spPr><a:xfrm><a:off x=\"914400\" y=\"457200\"/><a:ext cx=\"3657600\" cy=\"914400\"/></a:xfrm><a:prstGeom prst=\"rect\"><a:avLst/></a:prstGeom><a:solidFill><a:srgbClr val=\"CC0000\"/></a:solidFill></p:spPr><p:txBody><a:bodyPr/><a:p><a:r><a:t>GUIDE</a:t></a:r></a:p></p:txBody>\n</p:sp></p:spTree></p:cSld></p:sldLayout>"
+    ],
+    "observed": [
+      "invalid"
+    ],
+    "expected": {
+      "xml": "invalid"
+    }
+  },
+  "Transitional/w/implicit": {
+    "parts": [
+      "<w:document xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\"><w:body><w:tbl>\n<w:tblPr/><w:tblGrid><w:gridCol w:w=\"1000\"/><w:gridCol w:w=\"1000\"/><w:gridCol w:w=\"1000\"/></w:tblGrid><w:tr>\n<w:tc><w:tcPr></w:tcPr><w:p><w:r><w:t>L</w:t></w:r></w:p></w:tc>\n<w:tc><w:p><w:r><w:t>R</w:t></w:r></w:p></w:tc>\n</w:tr></w:tbl></w:body></w:document>"
+    ],
+    "observed": [
+      "ok",
+      "ok"
+    ],
+    "expected": {
+      "xml": "ok",
+      "structure": "ok",
+      "meaning": {
+        "span": 1,
+        "source": "default"
+      },
+      "layout": {
+        "leftWidth": 1,
+        "rightColumn": 2
+      },
+      "drawing": {
+        "text": [
+          "L",
+          "R"
+        ],
+        "rightColumn": 2
+      }
+    }
+  },
+  "Transitional/w/explicit": {
+    "parts": [
+      "<w:document xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\"><w:body><w:tbl>\n<w:tblPr/><w:tblGrid><w:gridCol w:w=\"1000\"/><w:gridCol w:w=\"1000\"/><w:gridCol w:w=\"1000\"/></w:tblGrid><w:tr>\n<w:tc><w:tcPr><w:gridSpan w:val=\"1\"/></w:tcPr><w:p><w:r><w:t>L</w:t></w:r></w:p></w:tc>\n<w:tc><w:p><w:r><w:t>R</w:t></w:r></w:p></w:tc>\n</w:tr></w:tbl></w:body></w:document>"
+    ],
+    "observed": [
+      "ok",
+      "ok"
+    ],
+    "expected": {
+      "xml": "ok",
+      "structure": "ok",
+      "meaning": {
+        "span": 1,
+        "source": "cell"
+      },
+      "layout": {
+        "leftWidth": 1,
+        "rightColumn": 2
+      },
+      "drawing": {
+        "text": [
+          "L",
+          "R"
+        ],
+        "rightColumn": 2
+      }
+    }
+  },
+  "Transitional/w/double": {
+    "parts": [
+      "<w:document xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\"><w:body><w:tbl>\n<w:tblPr/><w:tblGrid><w:gridCol w:w=\"1000\"/><w:gridCol w:w=\"1000\"/><w:gridCol w:w=\"1000\"/></w:tblGrid><w:tr>\n<w:tc><w:tcPr><w:gridSpan w:val=\"2\"/></w:tcPr><w:p><w:r><w:t>L</w:t></w:r></w:p></w:tc>\n<w:tc><w:p><w:r><w:t>R</w:t></w:r></w:p></w:tc>\n</w:tr></w:tbl></w:body></w:document>"
+    ],
+    "observed": [
+      "ok",
+      "ok"
+    ],
+    "expected": {
+      "xml": "ok",
+      "structure": "ok",
+      "meaning": {
+        "span": 2,
+        "source": "cell"
+      },
+      "layout": {
+        "leftWidth": 2,
+        "rightColumn": 3
+      },
+      "drawing": {
+        "text": [
+          "L",
+          "R"
+        ],
+        "rightColumn": 3
+      }
+    }
+  },
+  "Transitional/w/bad-child": {
+    "parts": [
+      "<w:document xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\"><w:body><w:tbl>\n<w:tblPr/><w:tblGrid><w:gridCol w:w=\"1000\"/><w:gridCol w:w=\"1000\"/><w:gridCol w:w=\"1000\"/></w:tblGrid><w:tr>\n<w:tc><w:tcPr><w:p/></w:tcPr><w:p><w:r><w:t>L</w:t></w:r></w:p></w:tc>\n<w:tc><w:p><w:r><w:t>R</w:t></w:r></w:p></w:tc>\n</w:tr></w:tbl></w:body></w:document>"
+    ],
+    "observed": [
+      "ok",
+      "invalid"
+    ],
+    "expected": {
+      "xml": "ok",
+      "structure": "invalid"
+    }
+  },
+  "Transitional/w/truncated": {
+    "parts": [
+      "<w:document xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\"><w:body><w:tbl>\n<w:tblPr/><w:tblGrid><w:gridCol w:w=\"1000\"/><w:gridCol w:w=\"1000\"/><w:gridCol w:w=\"1000\"/></w:tblGrid><w:tr>\n<w:tc><w:tcPr></w:tcPr><w:p><w:r><w:t>L</w:t></w:r></w:p></w:tc>\n<w:tc><w:p><w:r><w:t>R</w:t></w:r></w:p></w:tc>\n</w:tr></w:tbl></w:body>"
+    ],
+    "observed": [
+      "invalid"
+    ],
+    "expected": {
+      "xml": "invalid"
+    }
+  },
+  "Transitional/s/implicit": {
+    "parts": [
+      "<worksheet xmlns=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\"><sheetData><row r=\"7\"><c r=\"C7\"/><c><v>0</v></c></row><row><c><v>9</v></c></row></sheetData></worksheet>"
+    ],
+    "observed": [
+      "ok",
+      "ok"
+    ],
+    "expected": {
+      "xml": "ok",
+      "structure": "ok",
+      "meaning": {
+        "addresses": [
+          "D7",
+          "A8"
+        ],
+        "sources": [
+          "previous-column",
+          "previous-row",
+          "first-column"
+        ]
+      },
+      "layout": {
+        "positions": [
+          [
+            4,
+            7
+          ],
+          [
+            1,
+            8
+          ]
+        ]
+      },
+      "drawing": {
+        "textAt": {
+          "D7": "0",
+          "A8": "9"
+        }
+      }
+    }
+  },
+  "Transitional/s/explicit": {
+    "parts": [
+      "<worksheet xmlns=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\"><sheetData><row r=\"7\"><c r=\"C7\"/><c r=\"D7\"><v>0</v></c></row><row r=\"8\"><c r=\"A8\"><v>9</v></c></row></sheetData></worksheet>"
+    ],
+    "observed": [
+      "ok",
+      "ok"
+    ],
+    "expected": {
+      "xml": "ok",
+      "structure": "ok",
+      "meaning": {
+        "addresses": [
+          "D7",
+          "A8"
+        ],
+        "sources": [
+          "cell",
+          "row",
+          "cell"
+        ]
+      },
+      "layout": {
+        "positions": [
+          [
+            4,
+            7
+          ],
+          [
+            1,
+            8
+          ]
+        ]
+      },
+      "drawing": {
+        "textAt": {
+          "D7": "0",
+          "A8": "9"
+        }
+      }
+    }
+  },
+  "Transitional/s/bad-address": {
+    "parts": [
+      "<worksheet xmlns=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\"><sheetData><row r=\"1\"><c r=\"A0\"><v>5</v></c></row></sheetData></worksheet>"
+    ],
+    "observed": [
+      "ok",
+      "ok"
+    ],
+    "expected": {
+      "xml": "ok",
+      "structure": "ok",
+      "meaning": "invalid-reference"
+    }
+  },
+  "Transitional/s/bad-child": {
+    "parts": [
+      "<worksheet xmlns=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\"><sheetData><c/></sheetData></worksheet>"
+    ],
+    "observed": [
+      "ok",
+      "invalid"
+    ],
+    "expected": {
+      "xml": "ok",
+      "structure": "invalid"
+    }
+  },
+  "Transitional/s/unbound": {
+    "parts": [
+      "<worksheet xmlns=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\"><sheetData><z:row/></sheetData></worksheet>"
+    ],
+    "observed": [
+      "invalid"
+    ],
+    "expected": {
+      "xml": "invalid"
+    }
+  },
+  "Transitional/p/inherit": {
+    "parts": [
+      "<p:sld xmlns:p=\"http://schemas.openxmlformats.org/presentationml/2006/main\" xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\"><p:cSld><p:spTree>\n<p:nvGrpSpPr><p:cNvPr id=\"1\" name=\"group\"/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr/>\n<p:sp><p:nvSpPr><p:cNvPr id=\"2\" name=\"shape\"/><p:cNvSpPr/><p:nvPr>\n<p:ph type=\"ctrTitle\" idx=\"4\"/></p:nvPr></p:nvSpPr>\n<p:spPr></p:spPr><p:txBody><a:bodyPr/><a:p><a:r><a:t>TITLE</a:t></a:r></a:p></p:txBody>\n</p:sp></p:spTree></p:cSld></p:sld>",
+      "<p:sldLayout xmlns:p=\"http://schemas.openxmlformats.org/presentationml/2006/main\" xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\"><p:cSld><p:spTree>\n<p:nvGrpSpPr><p:cNvPr id=\"1\" name=\"group\"/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr/>\n<p:sp><p:nvSpPr><p:cNvPr id=\"2\" name=\"shape\"/><p:cNvSpPr/><p:nvPr>\n<p:ph type=\"ctrTitle\" idx=\"4\"/></p:nvPr></p:nvSpPr>\n<p:spPr><a:xfrm><a:off x=\"914400\" y=\"457200\"/><a:ext cx=\"3657600\" cy=\"914400\"/></a:xfrm><a:prstGeom prst=\"rect\"><a:avLst/></a:prstGeom><a:solidFill><a:srgbClr val=\"CC0000\"/></a:solidFill></p:spPr><p:txBody><a:bodyPr/><a:p><a:r><a:t>GUIDE</a:t></a:r></a:p></p:txBody>\n</p:sp></p:spTree></p:cSld></p:sldLayout>"
+    ],
+    "observed": [
+      "ok",
+      "ok"
+    ],
+    "expected": {
+      "xml": "ok",
+      "structure": "ok",
+      "meaning": {
+        "fill": "CC0000",
+        "source": "layout",
+        "geometry": "layout"
+      },
+      "layout": {
+        "boxEmu": [
+          914400,
+          457200,
+          3657600,
+          914400
+        ]
+      },
+      "drawing": {
+        "text": [
+          "TITLE"
+        ],
+        "fill": "CC0000"
+      }
+    }
+  },
+  "Transitional/p/explicit": {
+    "parts": [
+      "<p:sld xmlns:p=\"http://schemas.openxmlformats.org/presentationml/2006/main\" xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\"><p:cSld><p:spTree>\n<p:nvGrpSpPr><p:cNvPr id=\"1\" name=\"group\"/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr/>\n<p:sp><p:nvSpPr><p:cNvPr id=\"2\" name=\"shape\"/><p:cNvSpPr/><p:nvPr>\n<p:ph type=\"ctrTitle\" idx=\"4\"/></p:nvPr></p:nvSpPr>\n<p:spPr><a:solidFill><a:srgbClr val=\"CC0000\"/></a:solidFill></p:spPr><p:txBody><a:bodyPr/><a:p><a:r><a:t>TITLE</a:t></a:r></a:p></p:txBody>\n</p:sp></p:spTree></p:cSld></p:sld>",
+      "<p:sldLayout xmlns:p=\"http://schemas.openxmlformats.org/presentationml/2006/main\" xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\"><p:cSld><p:spTree>\n<p:nvGrpSpPr><p:cNvPr id=\"1\" name=\"group\"/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr/>\n<p:sp><p:nvSpPr><p:cNvPr id=\"2\" name=\"shape\"/><p:cNvSpPr/><p:nvPr>\n<p:ph type=\"ctrTitle\" idx=\"4\"/></p:nvPr></p:nvSpPr>\n<p:spPr><a:xfrm><a:off x=\"914400\" y=\"457200\"/><a:ext cx=\"3657600\" cy=\"914400\"/></a:xfrm><a:prstGeom prst=\"rect\"><a:avLst/></a:prstGeom><a:solidFill><a:srgbClr val=\"CC0000\"/></a:solidFill></p:spPr><p:txBody><a:bodyPr/><a:p><a:r><a:t>GUIDE</a:t></a:r></a:p></p:txBody>\n</p:sp></p:spTree></p:cSld></p:sldLayout>"
+    ],
+    "observed": [
+      "ok",
+      "ok"
+    ],
+    "expected": {
+      "xml": "ok",
+      "structure": "ok",
+      "meaning": {
+        "fill": "CC0000",
+        "source": "slide",
+        "geometry": "layout"
+      },
+      "layout": {
+        "boxEmu": [
+          914400,
+          457200,
+          3657600,
+          914400
+        ]
+      },
+      "drawing": {
+        "text": [
+          "TITLE"
+        ],
+        "fill": "CC0000"
+      }
+    }
+  },
+  "Transitional/p/changed-parent": {
+    "parts": [
+      "<p:sld xmlns:p=\"http://schemas.openxmlformats.org/presentationml/2006/main\" xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\"><p:cSld><p:spTree>\n<p:nvGrpSpPr><p:cNvPr id=\"1\" name=\"group\"/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr/>\n<p:sp><p:nvSpPr><p:cNvPr id=\"2\" name=\"shape\"/><p:cNvSpPr/><p:nvPr>\n<p:ph type=\"ctrTitle\" idx=\"4\"/></p:nvPr></p:nvSpPr>\n<p:spPr></p:spPr><p:txBody><a:bodyPr/><a:p><a:r><a:t>TITLE</a:t></a:r></a:p></p:txBody>\n</p:sp></p:spTree></p:cSld></p:sld>",
+      "<p:sldLayout xmlns:p=\"http://schemas.openxmlformats.org/presentationml/2006/main\" xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\"><p:cSld><p:spTree>\n<p:nvGrpSpPr><p:cNvPr id=\"1\" name=\"group\"/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr/>\n<p:sp><p:nvSpPr><p:cNvPr id=\"2\" name=\"shape\"/><p:cNvSpPr/><p:nvPr>\n<p:ph type=\"ctrTitle\" idx=\"4\"/></p:nvPr></p:nvSpPr>\n<p:spPr><a:xfrm><a:off x=\"914400\" y=\"457200\"/><a:ext cx=\"3657600\" cy=\"914400\"/></a:xfrm><a:prstGeom prst=\"rect\"><a:avLst/></a:prstGeom><a:solidFill><a:srgbClr val=\"0000CC\"/></a:solidFill></p:spPr><p:txBody><a:bodyPr/><a:p><a:r><a:t>GUIDE</a:t></a:r></a:p></p:txBody>\n</p:sp></p:spTree></p:cSld></p:sldLayout>"
+    ],
+    "observed": [
+      "ok",
+      "ok"
+    ],
+    "expected": {
+      "xml": "ok",
+      "structure": "ok",
+      "meaning": {
+        "fill": "0000CC",
+        "source": "layout",
+        "geometry": "layout"
+      },
+      "layout": {
+        "boxEmu": [
+          914400,
+          457200,
+          3657600,
+          914400
+        ]
+      },
+      "drawing": {
+        "text": [
+          "TITLE"
+        ],
+        "fill": "0000CC"
+      }
+    }
+  },
+  "Transitional/p/overridden": {
+    "parts": [
+      "<p:sld xmlns:p=\"http://schemas.openxmlformats.org/presentationml/2006/main\" xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\"><p:cSld><p:spTree>\n<p:nvGrpSpPr><p:cNvPr id=\"1\" name=\"group\"/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr/>\n<p:sp><p:nvSpPr><p:cNvPr id=\"2\" name=\"shape\"/><p:cNvSpPr/><p:nvPr>\n<p:ph type=\"ctrTitle\" idx=\"4\"/></p:nvPr></p:nvSpPr>\n<p:spPr><a:solidFill><a:srgbClr val=\"CC0000\"/></a:solidFill></p:spPr><p:txBody><a:bodyPr/><a:p><a:r><a:t>TITLE</a:t></a:r></a:p></p:txBody>\n</p:sp></p:spTree></p:cSld></p:sld>",
+      "<p:sldLayout xmlns:p=\"http://schemas.openxmlformats.org/presentationml/2006/main\" xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\"><p:cSld><p:spTree>\n<p:nvGrpSpPr><p:cNvPr id=\"1\" name=\"group\"/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr/>\n<p:sp><p:nvSpPr><p:cNvPr id=\"2\" name=\"shape\"/><p:cNvSpPr/><p:nvPr>\n<p:ph type=\"ctrTitle\" idx=\"4\"/></p:nvPr></p:nvSpPr>\n<p:spPr><a:xfrm><a:off x=\"914400\" y=\"457200\"/><a:ext cx=\"3657600\" cy=\"914400\"/></a:xfrm><a:prstGeom prst=\"rect\"><a:avLst/></a:prstGeom><a:solidFill><a:srgbClr val=\"0000CC\"/></a:solidFill></p:spPr><p:txBody><a:bodyPr/><a:p><a:r><a:t>GUIDE</a:t></a:r></a:p></p:txBody>\n</p:sp></p:spTree></p:cSld></p:sldLayout>"
+    ],
+    "observed": [
+      "ok",
+      "ok"
+    ],
+    "expected": {
+      "xml": "ok",
+      "structure": "ok",
+      "meaning": {
+        "fill": "CC0000",
+        "source": "slide",
+        "geometry": "layout"
+      },
+      "layout": {
+        "boxEmu": [
+          914400,
+          457200,
+          3657600,
+          914400
+        ]
+      },
+      "drawing": {
+        "text": [
+          "TITLE"
+        ],
+        "fill": "CC0000"
+      }
+    }
+  },
+  "Transitional/p/hidden": {
+    "parts": [
+      "<p:sld xmlns:p=\"http://schemas.openxmlformats.org/presentationml/2006/main\" xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\" show=\"0\"><p:cSld><p:spTree>\n<p:nvGrpSpPr><p:cNvPr id=\"1\" name=\"group\"/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr/>\n<p:sp><p:nvSpPr><p:cNvPr id=\"2\" name=\"shape\"/><p:cNvSpPr/><p:nvPr>\n<p:ph type=\"ctrTitle\" idx=\"4\"/></p:nvPr></p:nvSpPr>\n<p:spPr></p:spPr><p:txBody><a:bodyPr/><a:p><a:r><a:t>SECRET</a:t></a:r></a:p></p:txBody>\n</p:sp></p:spTree></p:cSld></p:sld>",
+      "<p:sldLayout xmlns:p=\"http://schemas.openxmlformats.org/presentationml/2006/main\" xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\"><p:cSld><p:spTree>\n<p:nvGrpSpPr><p:cNvPr id=\"1\" name=\"group\"/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr/>\n<p:sp><p:nvSpPr><p:cNvPr id=\"2\" name=\"shape\"/><p:cNvSpPr/><p:nvPr>\n<p:ph type=\"ctrTitle\" idx=\"4\"/></p:nvPr></p:nvSpPr>\n<p:spPr><a:xfrm><a:off x=\"914400\" y=\"457200\"/><a:ext cx=\"3657600\" cy=\"914400\"/></a:xfrm><a:prstGeom prst=\"rect\"><a:avLst/></a:prstGeom><a:solidFill><a:srgbClr val=\"CC0000\"/></a:solidFill></p:spPr><p:txBody><a:bodyPr/><a:p><a:r><a:t>GUIDE</a:t></a:r></a:p></p:txBody>\n</p:sp></p:spTree></p:cSld></p:sldLayout>"
+    ],
+    "observed": [
+      "ok",
+      "ok"
+    ],
+    "expected": {
+      "xml": "ok",
+      "structure": "ok",
+      "meaning": "suppressed"
+    }
+  },
+  "Transitional/p/bad-index": {
+    "parts": [
+      "<p:sld xmlns:p=\"http://schemas.openxmlformats.org/presentationml/2006/main\" xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\"><p:cSld><p:spTree>\n<p:nvGrpSpPr><p:cNvPr id=\"1\" name=\"group\"/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr/>\n<p:sp><p:nvSpPr><p:cNvPr id=\"2\" name=\"shape\"/><p:cNvSpPr/><p:nvPr>\n<p:ph type=\"ctrTitle\" idx=\"-1\"/></p:nvPr></p:nvSpPr>\n<p:spPr></p:spPr><p:txBody><a:bodyPr/><a:p><a:r><a:t>TITLE</a:t></a:r></a:p></p:txBody>\n</p:sp></p:spTree></p:cSld></p:sld>",
+      "<p:sldLayout xmlns:p=\"http://schemas.openxmlformats.org/presentationml/2006/main\" xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\"><p:cSld><p:spTree>\n<p:nvGrpSpPr><p:cNvPr id=\"1\" name=\"group\"/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr/>\n<p:sp><p:nvSpPr><p:cNvPr id=\"2\" name=\"shape\"/><p:cNvSpPr/><p:nvPr>\n<p:ph type=\"ctrTitle\" idx=\"4\"/></p:nvPr></p:nvSpPr>\n<p:spPr><a:xfrm><a:off x=\"914400\" y=\"457200\"/><a:ext cx=\"3657600\" cy=\"914400\"/></a:xfrm><a:prstGeom prst=\"rect\"><a:avLst/></a:prstGeom><a:solidFill><a:srgbClr val=\"CC0000\"/></a:solidFill></p:spPr><p:txBody><a:bodyPr/><a:p><a:r><a:t>GUIDE</a:t></a:r></a:p></p:txBody>\n</p:sp></p:spTree></p:cSld></p:sldLayout>"
+    ],
+    "observed": [
+      "ok",
+      "invalid"
+    ],
+    "expected": {
+      "xml": "ok",
+      "structure": "invalid"
+    }
+  },
+  "Transitional/p/truncated": {
+    "parts": [
+      "<p:sld xmlns:p=\"http://schemas.openxmlformats.org/presentationml/2006/main\" xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\"><p:cSld><p:spTree>\n<p:nvGrpSpPr><p:cNvPr id=\"1\" name=\"group\"/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr/>\n<p:sp><p:nvSpPr><p:cNvPr id=\"2\" name=\"shape\"/><p:cNvSpPr/><p:nvPr>\n<p:ph type=\"ctrTitle\" idx=\"4\"/></p:nvPr></p:nvSpPr>\n<p:spPr></p:spPr><p:txBody><a:bodyPr/><a:p><a:r><a:t>TITLE</a:t></a:r></a:p></p:txBody>\n</p:sp></p:spTree></p:cSld>",
+      "<p:sldLayout xmlns:p=\"http://schemas.openxmlformats.org/presentationml/2006/main\" xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\"><p:cSld><p:spTree>\n<p:nvGrpSpPr><p:cNvPr id=\"1\" name=\"group\"/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr/>\n<p:sp><p:nvSpPr><p:cNvPr id=\"2\" name=\"shape\"/><p:cNvSpPr/><p:nvPr>\n<p:ph type=\"ctrTitle\" idx=\"4\"/></p:nvPr></p:nvSpPr>\n<p:spPr><a:xfrm><a:off x=\"914400\" y=\"457200\"/><a:ext cx=\"3657600\" cy=\"914400\"/></a:xfrm><a:prstGeom prst=\"rect\"><a:avLst/></a:prstGeom><a:solidFill><a:srgbClr val=\"CC0000\"/></a:solidFill></p:spPr><p:txBody><a:bodyPr/><a:p><a:r><a:t>GUIDE</a:t></a:r></a:p></p:txBody>\n</p:sp></p:spTree></p:cSld></p:sldLayout>"
+    ],
+    "observed": [
+      "invalid"
+    ],
+    "expected": {
+      "xml": "invalid"
+    }
+  }
+}

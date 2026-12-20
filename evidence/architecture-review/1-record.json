@@ -1,0 +1,55 @@
+{
+  "task": {
+    "id": "reset-1",
+    "priority": 1,
+    "goal": "利用目的と要求を確定度別に整理",
+    "files": [
+      "docs/architecture-review/01-requirements.md"
+    ],
+    "checks": [
+      "spec",
+      "design",
+      "work"
+    ],
+    "acceptance": "仕様IDと出典、3形式の境界、非目標、安全性と管理量、未決値、評価条件を特定"
+  },
+  "dev": "semword",
+  "reviewer": "revexcel",
+  "history": [
+    {
+      "action": "submit",
+      "actor": "semword",
+      "note": "semword が利用目的・v0.8・3形式の依頼・仮定・保留を区分。18参照を確認。"
+    },
+    {
+      "action": "changes",
+      "actor": "revexcel",
+      "note": "A09の一時・恒久区分の合意を明示し個別表の未決と分離。A02・03・12と明示要求の公平性を退避後の反例で観測可能にする。"
+    },
+    {
+      "action": "submit",
+      "actor": "semword",
+      "note": "指摘4点を適用。退避・再先読み・表示確定の対照を追加しA09と個別分類の未決を分離。"
+    },
+    {
+      "action": "approve",
+      "actor": "revexcel",
+      "note": "revexcel 再審査承認。A09とOPEN-004を分離、退避後の履歴保持・採用と回収の独立・公平性を明文化。v0.8と仮定を分けて監査へ。"
+    }
+  ],
+  "executed": [
+    "spec",
+    "design",
+    "work"
+  ],
+  "checks": "PASS checks=19 browser=0 png=0 | target/verify/tmp2u7b49yd/checks.log",
+  "changed": [
+    "docs/architecture-review/01-requirements.md"
+  ],
+  "submitted": {
+    "docs/architecture-review/01-requirements.md": "91d7da6de985da5295dcde19102cad6a1f831add567ba5c7b0444890ddcc53e4"
+  },
+  "files": {
+    "docs/architecture-review/01-requirements.md": "91d7da6de985da5295dcde19102cad6a1f831add567ba5c7b0444890ddcc53e4"
+  }
+}

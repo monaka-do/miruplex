@@ -1,0 +1,14 @@
+{
+  "wasm": "64b451ca15757dfa32869a09318eb838445d5945151c0fccea2116ba74902fcb",
+  "files": {
+    "target/sample-tabs/reference/pptx.pptx": {
+      "input": "33455845953440256c84d3224cd5a9e61d5875a39834bd0a08bddfbdf7969f5b",
+      "output": "e360f245e60ccf50ba07d9b96772b720d2b01c631ad8b899e54d676dc35247b7"
+    },
+    "target/office-fix/unsigned.pptx": {
+      "input": "3f0ee596b98ea68a34d831ff6a327847ef813b19cad1b05be6df880e6c168806",
+      "output": "e360f245e60ccf50ba07d9b96772b720d2b01c631ad8b899e54d676dc35247b7"
+    }
+  },
+  "identical": true
+}

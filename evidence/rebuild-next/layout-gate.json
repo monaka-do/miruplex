@@ -1,0 +1,12 @@
+{
+  "stage": "layout",
+  "developer": "layout",
+  "reviewer": "layoutreview",
+  "accepted": "再審査104件と部分要求34件。Word両端の丸め修正。単一ページのセル・表題に限定。",
+  "utc": "2026-12-20T11:07:29.810325+00:00",
+  "sha256": {
+    "src/rebuild/src/layout.rs": "4b5d45630cfcd642ef56e8c5f66a35898e1560418c189c71f49c79a2e8b92303",
+    "src/rebuild/tests/layout.rs": "d6a58dc658a206ce5d176bc2f4dfbdb269c4b8a909660b0d94dd671ecc7d5729",
+    "evidence/rebuild-next/layout_checks.py": "1b34bd08fa03d5a33cf694a3b33d081824c2e9e1659136896e9dcd572c444077"
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "digest": "ac3fc93c391a7323a24ca8872c8352d0d97d32b6aa1a9ef1c875129cf09392f8",
+  "counts": {
+    "single": 2204,
+    "impossible": 84,
+    "chain": 546
+  },
+  "bad": [],
+  "lead": [
+    [
+      [
+        1,
+        1,
+        20
+      ]
+    ],
+    [
+      [
+        2,
+        3,
+        10
+      ]
+    ]
+  ],
+  "errors": 0
+}

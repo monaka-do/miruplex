@@ -1,0 +1,567 @@
+[
+  {
+    "id": "d345beee3d7647d49b996f81015b08d6",
+    "created": "2026-12-20T04:02:38+00:00",
+    "status": "implemented",
+    "peer": "harness_review",
+    "category": "ドキュメント",
+    "files": [
+      "docs/OOXML-PUBLICATION-ISSUES.md"
+    ],
+    "cases": [],
+    "history": [
+      {
+        "actor": "harness_review",
+        "decision": "candidate",
+        "reason": "画像の対応箇所と案内の矛盾を小変更で解消",
+        "at": "2026-12-20T04:04:27+00:00"
+      },
+      {
+        "actor": "harness_review",
+        "decision": "implemented",
+        "reason": "本文画像の省略と上下の埋込画像対応を案内に反映。76操作と一致。",
+        "at": "2026-12-20T04:42:52+00:00"
+      }
+    ],
+    "task": "publication-issues",
+    "author": "root",
+    "idea": "原案 word_coverage｜OOXML-PREVIEW.mdの画像本体・フッター未対応記述を更新",
+    "basis": "最新の画面およびWord検査結果と矛盾する",
+    "check": "evidence/word-hf の76操作と照合",
+    "scores": {
+      "expected": {
+        "version": 1,
+        "actor": "harness_review",
+        "at": "2026-12-20T04:04:27+00:00",
+        "retrospective": false,
+        "ratings": {
+          "impact": 3,
+          "evidence": 5,
+          "reach": 2,
+          "efficiency": 5,
+          "safety": 5,
+          "testability": 4
+        },
+        "total": 77,
+        "critical": null,
+        "reason": "画像の対応箇所と案内の矛盾を小変更で解消",
+        "source": "publication-issues 各担当の初回提出と独立採点（再現結果を反映する前）",
+        "cost_basis": "estimate"
+      },
+      "actual": {
+        "version": 1,
+        "actor": "harness_review",
+        "at": "2026-12-20T04:42:52+00:00",
+        "retrospective": false,
+        "ratings": {
+          "impact": 3,
+          "evidence": 5,
+          "reach": 2,
+          "efficiency": 5,
+          "safety": 5,
+          "testability": 4
+        },
+        "total": 77,
+        "critical": null,
+        "reason": "本文画像の省略と上下の埋込画像対応を案内に反映。76操作と一致。",
+        "source": "evidence/prepub/preview.json",
+        "cost_basis": "estimate"
+      }
+    }
+  },
+  {
+    "id": "4d2fda9e8ded4a5b83c6afe9bc8cbcf3",
+    "created": "2026-12-20T04:03:00+00:00",
+    "status": "implemented",
+    "peer": "harness_review",
+    "category": "安全性",
+    "files": [
+      "docs/OOXML-PUBLICATION-ISSUES.md"
+    ],
+    "cases": [],
+    "history": [
+      {
+        "actor": "harness_review",
+        "decision": "candidate",
+        "reason": "値を隠す複数経路を対照で検査。実装範囲は要検討",
+        "at": "2026-12-20T04:04:27+00:00"
+      },
+      {
+        "actor": "harness_review",
+        "decision": "implemented",
+        "reason": "行・列・条件付き書式と範囲外の結合元を検査し、拒否と通常値保持を確認。Excel本体照合は別。",
+        "at": "2026-12-20T04:42:52+00:00"
+      }
+    ],
+    "task": "publication-issues",
+    "author": "root",
+    "idea": "原案 chart_coverage｜行列書式・条件付き書式の非表示値を対照に追加",
+    "basis": "セル以外の書式経路による表示を未検査",
+    "check": "行列の非表示書式、条件付き書式、通常対照でWorker/DOM/選択/AXを比較",
+    "scores": {
+      "expected": {
+        "version": 1,
+        "actor": "harness_review",
+        "at": "2026-12-20T04:04:27+00:00",
+        "retrospective": false,
+        "ratings": {
+          "impact": 5,
+          "evidence": 3,
+          "reach": 3,
+          "efficiency": 4,
+          "safety": 5,
+          "testability": 5
+        },
+        "total": 83,
+        "critical": null,
+        "reason": "値を隠す複数経路を対照で検査。実装範囲は要検討",
+        "source": "publication-issues 各担当の初回提出と独立採点（再現結果を反映する前）",
+        "cost_basis": "estimate"
+      },
+      "actual": {
+        "version": 1,
+        "actor": "harness_review",
+        "at": "2026-12-20T04:42:53+00:00",
+        "retrospective": false,
+        "ratings": {
+          "impact": 5,
+          "evidence": 5,
+          "reach": 3,
+          "efficiency": 4,
+          "safety": 5,
+          "testability": 5
+        },
+        "total": 91,
+        "critical": null,
+        "reason": "行・列・条件付き書式と範囲外の結合元を検査し、拒否と通常値保持を確認。Excel本体照合は別。",
+        "source": "evidence/prepub/prepub.json",
+        "cost_basis": "estimate"
+      }
+    }
+  },
+  {
+    "id": "b4a8e3ec928f44738149570a4159de58",
+    "created": "2026-12-20T04:03:26+00:00",
+    "status": "implemented",
+    "peer": "harness_review",
+    "category": "安全性",
+    "files": [
+      "docs/OOXML-PUBLICATION-ISSUES.md"
+    ],
+    "cases": [],
+    "history": [
+      {
+        "actor": "harness_review",
+        "decision": "candidate",
+        "reason": "枠外情報の表示リスクを抑制。部分交差や座標変換後の境界に注意",
+        "at": "2026-12-20T04:04:28+00:00"
+      },
+      {
+        "actor": "harness_review",
+        "decision": "implemented",
+        "reason": "枠外の文字・系列を個別に除外し枠内の片方を保持。部分交差は拒否。",
+        "at": "2026-12-20T04:42:53+00:00"
+      }
+    ],
+    "task": "publication-issues",
+    "author": "root",
+    "idea": "原案 pptx_coverage｜スライド枠外図形の文字と系列を応答前に除外または拒否",
+    "basis": "スライド寸法を考慮しない座標処理と全図形を囲む表示",
+    "check": "両区分で枠内外を比較し応答/DOM/選択/AXを確認",
+    "scores": {
+      "expected": {
+        "version": 1,
+        "actor": "harness_review",
+        "at": "2026-12-20T04:04:28+00:00",
+        "retrospective": false,
+        "ratings": {
+          "impact": 5,
+          "evidence": 3,
+          "reach": 3,
+          "efficiency": 3,
+          "safety": 3,
+          "testability": 5
+        },
+        "total": 76,
+        "critical": null,
+        "reason": "枠外情報の表示リスクを抑制。部分交差や座標変換後の境界に注意",
+        "source": "publication-issues 各担当の初回提出と独立採点（再現結果を反映する前）",
+        "cost_basis": "estimate"
+      },
+      "actual": {
+        "version": 1,
+        "actor": "harness_review",
+        "at": "2026-12-20T04:42:53+00:00",
+        "retrospective": false,
+        "ratings": {
+          "impact": 5,
+          "evidence": 5,
+          "reach": 3,
+          "efficiency": 3,
+          "safety": 4,
+          "testability": 5
+        },
+        "total": 86,
+        "critical": null,
+        "reason": "枠外の文字・系列を個別に除外し枠内の片方を保持。部分交差は拒否。",
+        "source": "evidence/prepub/prepub.json",
+        "cost_basis": "estimate"
+      }
+    }
+  },
+  {
+    "id": "f81320028b664abf887f9ccf3a0229d0",
+    "created": "2026-12-20T04:13:40+00:00",
+    "status": "implemented",
+    "peer": "harness_review",
+    "category": "仕様準拠",
+    "files": [
+      "src/ooxml/values.rs"
+    ],
+    "cases": [],
+    "history": [
+      {
+        "actor": "harness_review",
+        "decision": "candidate",
+        "reason": "表示設定を両区分で検証",
+        "at": "2026-12-20T04:14:22+00:00"
+      },
+      {
+        "actor": "harness_review",
+        "decision": "implemented",
+        "reason": "両区分で省略・1・0を比較。数値ゼロと保存結果ゼロの式を隠し文字列は保持。",
+        "at": "2026-12-20T04:42:53+00:00"
+      }
+    ],
+    "task": "prepub",
+    "author": "root",
+    "idea": "原案 cloudflare_research｜sheetViewのshowZerosによるゼロ非表示を考慮",
+    "basis": "ISO/IEC 29500-1 表示設定が無視される",
+    "check": "両区分で省略/1/0のWASM応答とDOMを比較",
+    "file_scoped": true,
+    "scores": {
+      "expected": {
+        "version": 1,
+        "actor": "harness_review",
+        "at": "2026-12-20T04:14:22+00:00",
+        "retrospective": false,
+        "ratings": {
+          "impact": 4,
+          "evidence": 3,
+          "reach": 3,
+          "efficiency": 4,
+          "safety": 4,
+          "testability": 5
+        },
+        "total": 75,
+        "critical": null,
+        "reason": "表示設定を数値と保存値の双方で検査できる",
+        "source": "prepub 初審 ISO §18.3.1.88",
+        "cost_basis": "estimate"
+      },
+      "actual": {
+        "version": 1,
+        "actor": "harness_review",
+        "at": "2026-12-20T04:42:53+00:00",
+        "retrospective": false,
+        "ratings": {
+          "impact": 4,
+          "evidence": 5,
+          "reach": 3,
+          "efficiency": 4,
+          "safety": 4,
+          "testability": 5
+        },
+        "total": 83,
+        "critical": null,
+        "reason": "両区分で省略・1・0を比較。数値ゼロと保存結果ゼロの式を隠し文字列は保持。",
+        "source": "evidence/prepub/prepub.json",
+        "cost_basis": "estimate"
+      }
+    }
+  },
+  {
+    "id": "d6f5ca160d7849dba5da2de9268ffb37",
+    "created": "2026-12-20T04:14:13+00:00",
+    "status": "implemented",
+    "peer": "root",
+    "category": "テスト",
+    "files": [
+      "tests/ooxml/prepub.py"
+    ],
+    "cases": [],
+    "history": [
+      {
+        "actor": "root",
+        "decision": "candidate",
+        "reason": "片側移動検査を追加",
+        "at": "2026-12-20T04:14:23+00:00"
+      },
+      {
+        "actor": "root",
+        "decision": "implemented",
+        "reason": "両区分で矩形と系列を独立して移動。全除外と片方の露出を4経路で区別。矩形と対応グラフに限定。",
+        "at": "2026-12-20T04:42:54+00:00"
+      }
+    ],
+    "task": "prepub",
+    "author": "harness_review",
+    "idea": "枠外対照で図形と系列を片方ずつ移す",
+    "basis": "同時移動のみでは両方消す誤実装を見逃す",
+    "check": "両区分で残す側のみ4経路に表示",
+    "file_scoped": true,
+    "scores": {
+      "expected": {
+        "version": 1,
+        "actor": "root",
+        "at": "2026-12-20T04:14:22+00:00",
+        "retrospective": false,
+        "ratings": {
+          "impact": 4,
+          "evidence": 4,
+          "reach": 3,
+          "efficiency": 5,
+          "safety": 5,
+          "testability": 5
+        },
+        "total": 84,
+        "critical": null,
+        "reason": "枠外以外の欠落を簡単な対照で検出可能",
+        "source": "tests/ooxml/prepub.py 初版の対照",
+        "cost_basis": "estimate"
+      },
+      "actual": {
+        "version": 1,
+        "actor": "root",
+        "at": "2026-12-20T04:42:54+00:00",
+        "retrospective": false,
+        "ratings": {
+          "impact": 4,
+          "evidence": 5,
+          "reach": 3,
+          "efficiency": 5,
+          "safety": 5,
+          "testability": 5
+        },
+        "total": 88,
+        "critical": null,
+        "reason": "両区分で矩形と系列を独立して移動。全除外と片方の露出を4経路で区別。矩形と対応グラフに限定。",
+        "source": "evidence/prepub/prepub.json",
+        "cost_basis": "estimate"
+      }
+    }
+  },
+  {
+    "id": "dbd5fc55b8ef4ec2b53fe0f496c6fb0a",
+    "created": "2026-12-20T04:18:53+00:00",
+    "status": "implemented",
+    "peer": "harness_review",
+    "category": "使いやすさ",
+    "files": [
+      "web/ooxml/index.html"
+    ],
+    "cases": [],
+    "history": [
+      {
+        "actor": "harness_review",
+        "decision": "candidate",
+        "reason": "Wordの案内修正と併せて検査",
+        "at": "2026-12-20T04:19:20+00:00"
+      },
+      {
+        "actor": "harness_review",
+        "decision": "implemented",
+        "reason": "埋込と自動改ページの扱いを選択前の文言とアクセシブルな説明で2幅確認。利用者の理解は未測定。",
+        "at": "2026-12-20T04:42:54+00:00"
+      }
+    ],
+    "task": "prepub",
+    "author": "root",
+    "idea": "原案 word_coverage｜Wordの埋込画像限定と自動改ページ非再現を明記",
+    "basis": "外部参照や紙面再現への誤解を軽減",
+    "check": "2幅で選択前とaria-describedbyの説明を照合",
+    "file_scoped": true,
+    "scores": {
+      "expected": {
+        "version": 1,
+        "actor": "harness_review",
+        "at": "2026-12-20T04:19:20+00:00",
+        "retrospective": false,
+        "ratings": {
+          "impact": 3,
+          "evidence": 3,
+          "reach": 3,
+          "efficiency": 5,
+          "safety": 5,
+          "testability": 4
+        },
+        "total": 72,
+        "critical": null,
+        "reason": "外部参照と自動改ページの誤解を小変更で軽減。2幅の選択前説明を検査可能。利用者の理解は未測定",
+        "source": "web/ooxml/index.html",
+        "cost_basis": "estimate"
+      },
+      "actual": {
+        "version": 1,
+        "actor": "harness_review",
+        "at": "2026-12-20T04:42:55+00:00",
+        "retrospective": false,
+        "ratings": {
+          "impact": 3,
+          "evidence": 5,
+          "reach": 3,
+          "efficiency": 5,
+          "safety": 5,
+          "testability": 4
+        },
+        "total": 80,
+        "critical": null,
+        "reason": "埋込と自動改ページの扱いを選択前の文言とアクセシブルな説明で2幅確認。利用者の理解は未測定。",
+        "source": "evidence/prepub/prepub.json",
+        "cost_basis": "estimate"
+      }
+    }
+  },
+  {
+    "id": "653d5c5b1f544ebe804f24ba1f37bdcf",
+    "created": "2026-12-20T04:19:47+00:00",
+    "status": "implemented",
+    "peer": "root",
+    "category": "テスト",
+    "files": [
+      "tests/ooxml/prepub.py"
+    ],
+    "cases": [],
+    "history": [
+      {
+        "actor": "root",
+        "decision": "candidate",
+        "reason": "画面での可視対照を追加",
+        "at": "2026-12-20T04:19:57+00:00"
+      },
+      {
+        "actor": "root",
+        "decision": "implemented",
+        "reason": "両区分で3条件を2幅で検査。セルの表示とAXの名前で数値・数式結果・文字列を区別。",
+        "at": "2026-12-20T04:42:55+00:00"
+      }
+    ],
+    "task": "prepub",
+    "author": "harness_review",
+    "idea": "ゼロ省略・表示の対照をWASMとブラウザで追加",
+    "basis": "常時ゼロを隠す回帰を区別する",
+    "check": "両区分でshowZeros省略・1・0と文字ゼロを照合",
+    "file_scoped": true,
+    "scores": {
+      "expected": {
+        "version": 1,
+        "actor": "root",
+        "at": "2026-12-20T04:19:57+00:00",
+        "retrospective": false,
+        "ratings": {
+          "impact": 3,
+          "evidence": 4,
+          "reach": 3,
+          "efficiency": 5,
+          "safety": 5,
+          "testability": 5
+        },
+        "total": 78,
+        "critical": null,
+        "reason": "既存の単体試験を表示経路まで拡張。文字列との区別を低負担で検査できる",
+        "source": "tests/ooxml/prepub.py",
+        "cost_basis": "estimate"
+      },
+      "actual": {
+        "version": 1,
+        "actor": "root",
+        "at": "2026-12-20T04:42:55+00:00",
+        "retrospective": false,
+        "ratings": {
+          "impact": 3,
+          "evidence": 5,
+          "reach": 3,
+          "efficiency": 5,
+          "safety": 5,
+          "testability": 5
+        },
+        "total": 82,
+        "critical": null,
+        "reason": "両区分で3条件を2幅で検査。セルの表示とAXの名前で数値・数式結果・文字列を区別。",
+        "source": "evidence/prepub/prepub.json",
+        "cost_basis": "estimate"
+      }
+    }
+  },
+  {
+    "id": "406570d9f7c647daa0b8bd6b4edb1ac8",
+    "created": "2026-12-20T04:24:13+00:00",
+    "status": "implemented",
+    "peer": "root",
+    "category": "ドキュメント",
+    "files": [
+      "docs/OOXML-PREPUB.md"
+    ],
+    "cases": [],
+    "history": [
+      {
+        "actor": "root",
+        "decision": "candidate",
+        "reason": "結果の注意と説明を合わせる",
+        "at": "2026-12-20T04:24:22+00:00"
+      },
+      {
+        "actor": "root",
+        "decision": "implemented",
+        "reason": "計算値と異なる保存結果17を保持し鮮度を判定しない点を明記。原本との比較は未実施。",
+        "at": "2026-12-20T04:42:55+00:00"
+      }
+    ],
+    "task": "prepub",
+    "author": "harness_review",
+    "idea": "保存済み数値の鮮度は判定しないと説明",
+    "basis": "古い保存値と認識できると誤読し得る",
+    "check": "E1の17と表示通知と資料を照合",
+    "file_scoped": true,
+    "scores": {
+      "expected": {
+        "version": 1,
+        "actor": "root",
+        "at": "2026-12-20T04:24:22+00:00",
+        "retrospective": false,
+        "ratings": {
+          "impact": 3,
+          "evidence": 4,
+          "reach": 2,
+          "efficiency": 5,
+          "safety": 5,
+          "testability": 5
+        },
+        "total": 75,
+        "critical": null,
+        "reason": "古い結果を特定する機能と誤読するリスクを文言だけで軽減できる",
+        "source": "docs/OOXML-PREPUB.md",
+        "cost_basis": "estimate"
+      },
+      "actual": {
+        "version": 1,
+        "actor": "root",
+        "at": "2026-12-20T04:42:55+00:00",
+        "retrospective": false,
+        "ratings": {
+          "impact": 3,
+          "evidence": 5,
+          "reach": 2,
+          "efficiency": 5,
+          "safety": 5,
+          "testability": 4
+        },
+        "total": 77,
+        "critical": null,
+        "reason": "計算値と異なる保存結果17を保持し鮮度を判定しない点を明記。原本との比較は未実施。",
+        "source": "evidence/prepub/prepub.json",
+        "cost_basis": "estimate"
+      }
+    }
+  }
+]

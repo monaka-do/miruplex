@@ -1,0 +1,44 @@
+   Compiling miruplex v0.0.0 (/workspace/ooxml-docs)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 5.39s
+     Running unittests src/lib.rs (target/debug/deps/miruplex-d915f5f75633ae7d)
+
+running 5 tests
+test ooxml::scene::tests::refresh_slides_line_breaks ... FAILED
+test ooxml::scene::tests::refresh_slides_combined ... FAILED
+test ooxml::scene::tests::refresh_slides_left_inset ... FAILED
+test ooxml::scene::tests::refresh_slides_uniform_font_size ... FAILED
+test ooxml::scene::tests::refresh_slides_reject_unsafe_or_mixed ... ok
+
+failures:
+
+---- ooxml::scene::tests::refresh_slides_line_breaks stdout ----
+
+thread 'ooxml::scene::tests::refresh_slides_line_breaks' panicked at src/ooxml/scene.rs:1465:53:
+called `Result::unwrap()` on an `Err` value: Unsupported
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- ooxml::scene::tests::refresh_slides_combined stdout ----
+
+thread 'ooxml::scene::tests::refresh_slides_combined' panicked at src/ooxml/scene.rs:1511:72:
+called `Result::unwrap()` on an `Err` value: Unsupported
+
+---- ooxml::scene::tests::refresh_slides_left_inset stdout ----
+
+thread 'ooxml::scene::tests::refresh_slides_left_inset' panicked at src/ooxml/scene.rs:1498:82:
+called `Result::unwrap()` on an `Err` value: Unsupported
+
+---- ooxml::scene::tests::refresh_slides_uniform_font_size stdout ----
+
+thread 'ooxml::scene::tests::refresh_slides_uniform_font_size' panicked at src/ooxml/scene.rs:1484:66:
+called `Result::unwrap()` on an `Err` value: Unsupported
+
+
+failures:
+    ooxml::scene::tests::refresh_slides_combined
+    ooxml::scene::tests::refresh_slides_left_inset
+    ooxml::scene::tests::refresh_slides_line_breaks
+    ooxml::scene::tests::refresh_slides_uniform_font_size
+
+test result: FAILED. 1 passed; 4 failed; 0 ignored; 0 measured; 239 filtered out; finished in 0.18s
+
+error: test failed, to rerun pass `--lib`

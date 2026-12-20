@@ -1,0 +1,6 @@
+baseline passed
+detected integration_mistyped_selected_relationship
+detected c04_generation_change_and_cancel_after_crc
+detected c01_reject_wrong_types_missing_duplicate_and_escape
+detected c02_first_choice_all_requires_and_fallback
+detected c03_order_and_bounds

@@ -1,0 +1,6 @@
+- id: rebuild-release-plan
+  priority: 1
+  goal: 新エンジンによる3形式の一般公開までのロードマップを作成し、技術面と配信面を独立審査
+  files: [docs/rebuild/release/README.md, docs/rebuild/release/formats.md, docs/rebuild/release/backlog.json, docs/rebuild/release/first.yaml, docs/rebuild/README.md]
+  checks: [spec, work, design]
+  acceptance: 旧版と新試作の区別、形式別スコープと非対象、検証根拠、依存関係、実資料保留時の進行限界、限定・一般公開の条件、停止復旧と承認を記載。技術と配信を別担当が審査。実装・配信を変更しない

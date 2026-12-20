@@ -1,0 +1,73 @@
+{
+  "browser": "156.0.8078.79",
+  "assets": {
+    "index.html": "926430ad121b3b089a7b3186012076e5d9bccccc068de058834efc3249209ce7",
+    "reference.json": "14fc3f1779737930b56fbb10f8256b63ac89323be6304b6468f1c4ee453a53a2",
+    "worker.js": "0c1d974fc1d9ff036bee31696328781e0df8f8d4fcad3905f8b28b58b6da958a",
+    "engine.wasm": "d8c8b7d8933bfabf71538735e1b9bfa478b82bee38fa00a99fd40e8ae2f41d5e",
+    "view.css": "e68f405513fd3cfc3fd0adcfa4a7aff284592ef39ef30598da88f2038d8b9114",
+    "tabs.css": "d67859532ad514133b88a7f3617e1994f19d5408dcc6587cd0f444d4ac8e8420",
+    "app.js": "0ddea5a188c66adfef0ee7db6d13fe8f051727ed36680e3522890ac9e97e9bb2",
+    "tabs.js": "b2b5137fa4a2e94fdf9100301f33023ecd9e3878afc40182811c04869b7a1e03"
+  },
+  "runs": [
+    {
+      "width": 390,
+      "sequence": [
+        "docx",
+        "xlsx",
+        "pptx",
+        "docx",
+        "pptx",
+        "xlsx",
+        "docx",
+        "xlsx",
+        "pptx",
+        "docx"
+      ],
+      "references": 7,
+      "downloads": 3,
+      "sheets": 2,
+      "slides": 3,
+      "description": true,
+      "guide": true,
+      "custom": true,
+      "clear": true,
+      "worker": {
+        "start": 18,
+        "stop": 18,
+        "peak": 1
+      },
+      "errors": []
+    },
+    {
+      "width": 1100,
+      "sequence": [
+        "docx",
+        "xlsx",
+        "pptx",
+        "docx",
+        "pptx",
+        "xlsx",
+        "docx",
+        "xlsx",
+        "pptx",
+        "docx"
+      ],
+      "references": 7,
+      "downloads": 3,
+      "sheets": 2,
+      "slides": 3,
+      "description": true,
+      "guide": true,
+      "custom": true,
+      "clear": true,
+      "worker": {
+        "start": 18,
+        "stop": 18,
+        "peak": 1
+      },
+      "errors": []
+    }
+  ]
+}

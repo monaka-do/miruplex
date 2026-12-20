@@ -1,0 +1,12 @@
+common plain 本文を表示しました。 本文の表示テスト 0 []
+common header この文書には検証版で扱えない形式や機能があります。  0 unsupported
+common footer 本文を部分表示しています。フッターを省略しました。 本文の表示テスト 0 [{'block': 0, 'kind': 'footer'}]
+common both この文書には検証版で扱えない形式や機能があります。  0 unsupported
+common header-text この文書には検証版で扱えない形式や機能があります。  0 unsupported
+common footer-text 本文を部分表示しています。フッターを省略しました。 本文の表示テスト 0 [{'block': 0, 'kind': 'footer'}]
+legacy plain 簡易表示 ・ 画面幅に合わせて文字を折り返します。 本文の表示テスト 0 []
+legacy header 部分表示 ・ 省略した項目は 文書全体の書式 です。 本文の表示テスト 0 [{'block': 0, 'kind': 'format'}]
+legacy footer 部分表示 ・ 省略した項目は 文書全体の書式 です。 本文の表示テスト 0 [{'block': 0, 'kind': 'format'}]
+legacy both 部分表示 ・ 省略した項目は 文書全体の書式 です。 本文の表示テスト 0 [{'block': 0, 'kind': 'format'}]
+legacy header-text 部分表示 ・ 省略した項目は 文書全体の書式 です。 本文の表示テスト 0 [{'block': 0, 'kind': 'format'}]
+legacy footer-text 部分表示 ・ 省略した項目は 文書全体の書式 です。 本文の表示テスト 0 [{'block': 0, 'kind': 'format'}]

@@ -1,0 +1,864 @@
+{
+  "commonWasmSha256": "be1deff4c58cc033591e5cc21d7959ca376945ab0b4b6653d17cd6dd561d4032",
+  "unchanged": true,
+  "passed": 36,
+  "tested": 36,
+  "cases": [
+    {
+      "profile": "Strict",
+      "case": "W28+W51:one",
+      "input_sha256": "dcaa60afb3c141273333277a2b8cacb2dc637d254b1341b99513e50ab17653ac",
+      "expected": [
+        [
+          "HA",
+          "FA"
+        ]
+      ],
+      "actual": [
+        [
+          "HA",
+          "FA"
+        ]
+      ],
+      "pass": true
+    },
+    {
+      "profile": "Strict",
+      "case": "W28+W51:inherit",
+      "input_sha256": "76d58fee0006e6b812e4f494c203ee14471222180dd5d9af8965ce48c3942e3b",
+      "expected": [
+        [
+          "HA",
+          "FA"
+        ],
+        [
+          "HA",
+          "FA"
+        ]
+      ],
+      "actual": [
+        [
+          "HA",
+          "FA"
+        ],
+        [
+          "HA",
+          "FA"
+        ]
+      ],
+      "pass": true
+    },
+    {
+      "profile": "Strict",
+      "case": "W28:header-only",
+      "input_sha256": "d9ba7446b16cd49ee669e3183d2b2377017128d93b67f290b2c1d49c84dab290",
+      "expected": [
+        [
+          "HA",
+          "FA"
+        ],
+        [
+          "HB",
+          "FA"
+        ]
+      ],
+      "actual": [
+        [
+          "HA",
+          "FA"
+        ],
+        [
+          "HB",
+          "FA"
+        ]
+      ],
+      "pass": true
+    },
+    {
+      "profile": "Strict",
+      "case": "W51:footer-only",
+      "input_sha256": "90ece15b8d0181966616c82999e9bf5ac7d0ccead8d858f3b4c65b78d6d0455d",
+      "expected": [
+        [
+          "HA",
+          "FA"
+        ],
+        [
+          "HA",
+          "FB"
+        ]
+      ],
+      "actual": [
+        [
+          "HA",
+          "FA"
+        ],
+        [
+          "HA",
+          "FB"
+        ]
+      ],
+      "pass": true
+    },
+    {
+      "profile": "Strict",
+      "case": "W28+W51:both",
+      "input_sha256": "8886bf56e6d0a17c37109dfa2476caa8d6b1e76664765726258bff8da3763cf3",
+      "expected": [
+        [
+          "HA",
+          "FA"
+        ],
+        [
+          "HB",
+          "FB"
+        ]
+      ],
+      "actual": [
+        [
+          "HA",
+          "FA"
+        ],
+        [
+          "HB",
+          "FB"
+        ]
+      ],
+      "pass": true
+    },
+    {
+      "profile": "Strict",
+      "case": "W28+W51:nearest",
+      "input_sha256": "8670129da725d1381acf9ec0fbac49c975e9989869ba260a51fc56c3d194cb70",
+      "expected": [
+        [
+          "HA",
+          "FA"
+        ],
+        [
+          "HB",
+          "FB"
+        ],
+        [
+          "HB",
+          "FB"
+        ]
+      ],
+      "actual": [
+        [
+          "HA",
+          "FA"
+        ],
+        [
+          "HB",
+          "FB"
+        ],
+        [
+          "HB",
+          "FB"
+        ]
+      ],
+      "pass": true
+    },
+    {
+      "profile": "Strict",
+      "case": "W28+W51:reset-one",
+      "input_sha256": "d1e2b1f557d828fde90ca8ba1a530c0af850bb61b8b636cd079138305b3db6d5",
+      "expected": [
+        [
+          "HA",
+          "FA"
+        ],
+        [
+          "HB",
+          "FB"
+        ],
+        [
+          "HA",
+          "FB"
+        ]
+      ],
+      "actual": [
+        [
+          "HA",
+          "FA"
+        ],
+        [
+          "HB",
+          "FB"
+        ],
+        [
+          "HA",
+          "FB"
+        ]
+      ],
+      "pass": true
+    },
+    {
+      "profile": "Strict",
+      "case": "W52:absent",
+      "input_sha256": "8e7a184563389f2c1b08a75ab152a4ead7d7512ab13dae097b971ca6df04d4f1",
+      "expected": [
+        [
+          "HA",
+          "FA"
+        ]
+      ],
+      "actual": [
+        [
+          "HA",
+          "FA"
+        ]
+      ],
+      "pass": true
+    },
+    {
+      "profile": "Strict",
+      "case": "W52:false",
+      "input_sha256": "0fe774d2a8d9ecd62639ea984a81f2771e2c0507c0e3357380b5fbfe1d16274b",
+      "expected": [
+        [
+          "HA",
+          "FA"
+        ]
+      ],
+      "actual": [
+        [
+          "HA",
+          "FA"
+        ]
+      ],
+      "pass": true
+    },
+    {
+      "profile": "Strict",
+      "case": "W52:zero",
+      "input_sha256": "07d833d01cb366d3c372931561091ca9406c4b29d6638691d7af9ca180b911b6",
+      "expected": [
+        [
+          "HA",
+          "FA"
+        ]
+      ],
+      "actual": [
+        [
+          "HA",
+          "FA"
+        ]
+      ],
+      "pass": true
+    },
+    {
+      "profile": "Strict",
+      "case": "W52:present",
+      "input_sha256": "a916b2f9064728a346cabc743e47890a17b3f7b31841959f61f3e40cc2d6cceb",
+      "expected": [
+        [
+          "HX",
+          "FX"
+        ]
+      ],
+      "actual": [
+        [
+          "HX",
+          "FX"
+        ]
+      ],
+      "pass": true
+    },
+    {
+      "profile": "Strict",
+      "case": "W52:true",
+      "input_sha256": "181e690d18a8d2476523c13fc46ba6a1b97ebc28442c4266a083b13e2981fcd0",
+      "expected": [
+        [
+          "HX",
+          "FX"
+        ]
+      ],
+      "actual": [
+        [
+          "HX",
+          "FX"
+        ]
+      ],
+      "pass": true
+    },
+    {
+      "profile": "Strict",
+      "case": "W52:one",
+      "input_sha256": "b7a56e8cd860e964965c969ef908aa66cfe32c3e70388da12788e513d0e99fcb",
+      "expected": [
+        [
+          "HX",
+          "FX"
+        ]
+      ],
+      "actual": [
+        [
+          "HX",
+          "FX"
+        ]
+      ],
+      "pass": true
+    },
+    {
+      "profile": "Strict",
+      "case": "W52:prior-true-then-absent",
+      "input_sha256": "0dbe054176ecd041ad8f1b5adca830473d773a556903aba901ef4c15c7bf9651",
+      "expected": [
+        [
+          "HX",
+          "FX"
+        ],
+        [
+          "HA",
+          "FA"
+        ]
+      ],
+      "actual": [
+        [
+          "HX",
+          "FX"
+        ],
+        [
+          "HA",
+          "FA"
+        ]
+      ],
+      "pass": true
+    },
+    {
+      "profile": "Strict",
+      "case": "W52:prior-true-then-false",
+      "input_sha256": "6e66151e8b5b8dcfe06889fc1233b8ce6db4e1114f2e146ea3d1433c0f013efe",
+      "expected": [
+        [
+          "HX",
+          "FX"
+        ],
+        [
+          "HA",
+          "FA"
+        ]
+      ],
+      "actual": [
+        [
+          "HX",
+          "FX"
+        ],
+        [
+          "HA",
+          "FA"
+        ]
+      ],
+      "pass": true
+    },
+    {
+      "profile": "Strict",
+      "case": "W52:first-inherited",
+      "input_sha256": "4ef930293ffb73d5733fc35b022679e477b4a9ffe6c2c1297c10cc3f63b722da",
+      "expected": [
+        [
+          "HA",
+          "FA"
+        ],
+        [
+          "HX",
+          "FX"
+        ]
+      ],
+      "actual": [
+        [
+          "HA",
+          "FA"
+        ],
+        [
+          "HX",
+          "FX"
+        ]
+      ],
+      "pass": true
+    },
+    {
+      "profile": "Strict",
+      "case": "W52:first-override",
+      "input_sha256": "9421a805b6b0064f0b5535ee0384489c4714c5ae5eeee0c7f0e43852fc9eb891",
+      "expected": [
+        [
+          "HX",
+          "FX"
+        ],
+        [
+          "HY",
+          "FX"
+        ]
+      ],
+      "actual": [
+        [
+          "HX",
+          "FX"
+        ],
+        [
+          "HY",
+          "FX"
+        ]
+      ],
+      "pass": true
+    },
+    {
+      "profile": "Strict",
+      "case": "W52:missing-first",
+      "input_sha256": "53f4200e526bf7f445310d43e72d2a4a21eeca8f90b159483cc6fcdec93b77e1",
+      "expected": [
+        [
+          null,
+          null
+        ],
+        [
+          "HA",
+          "FA"
+        ]
+      ],
+      "actual": [
+        [
+          null,
+          null
+        ],
+        [
+          "HA",
+          "FA"
+        ]
+      ],
+      "pass": true
+    },
+    {
+      "profile": "Transitional",
+      "case": "W28+W51:one",
+      "input_sha256": "66f22e79e6398c73d6f323546c1a0e01918cbefb73b4b4863a20ed9eb8100e38",
+      "expected": [
+        [
+          "HA",
+          "FA"
+        ]
+      ],
+      "actual": [
+        [
+          "HA",
+          "FA"
+        ]
+      ],
+      "pass": true
+    },
+    {
+      "profile": "Transitional",
+      "case": "W28+W51:inherit",
+      "input_sha256": "c805bb2e4cd1d6b35e401eaef6ded17fe7ed1d344169696486bd75a2f0a09ae6",
+      "expected": [
+        [
+          "HA",
+          "FA"
+        ],
+        [
+          "HA",
+          "FA"
+        ]
+      ],
+      "actual": [
+        [
+          "HA",
+          "FA"
+        ],
+        [
+          "HA",
+          "FA"
+        ]
+      ],
+      "pass": true
+    },
+    {
+      "profile": "Transitional",
+      "case": "W28:header-only",
+      "input_sha256": "5538b21096b0f214400f2a62592913d65af4cbcd45b29b84547053d4e1b7d8c8",
+      "expected": [
+        [
+          "HA",
+          "FA"
+        ],
+        [
+          "HB",
+          "FA"
+        ]
+      ],
+      "actual": [
+        [
+          "HA",
+          "FA"
+        ],
+        [
+          "HB",
+          "FA"
+        ]
+      ],
+      "pass": true
+    },
+    {
+      "profile": "Transitional",
+      "case": "W51:footer-only",
+      "input_sha256": "f7e00481a4110cb666043af3eb6315df91823acfb4c05297b5954d728427e226",
+      "expected": [
+        [
+          "HA",
+          "FA"
+        ],
+        [
+          "HA",
+          "FB"
+        ]
+      ],
+      "actual": [
+        [
+          "HA",
+          "FA"
+        ],
+        [
+          "HA",
+          "FB"
+        ]
+      ],
+      "pass": true
+    },
+    {
+      "profile": "Transitional",
+      "case": "W28+W51:both",
+      "input_sha256": "22112dd4290b1faed9123ac3c4638af28aa64d321647ecbe456d4f09d251d74f",
+      "expected": [
+        [
+          "HA",
+          "FA"
+        ],
+        [
+          "HB",
+          "FB"
+        ]
+      ],
+      "actual": [
+        [
+          "HA",
+          "FA"
+        ],
+        [
+          "HB",
+          "FB"
+        ]
+      ],
+      "pass": true
+    },
+    {
+      "profile": "Transitional",
+      "case": "W28+W51:nearest",
+      "input_sha256": "bcf9bcc5239802ac0708bb6ec24209279582e46fe0171b11480c759ec1901c83",
+      "expected": [
+        [
+          "HA",
+          "FA"
+        ],
+        [
+          "HB",
+          "FB"
+        ],
+        [
+          "HB",
+          "FB"
+        ]
+      ],
+      "actual": [
+        [
+          "HA",
+          "FA"
+        ],
+        [
+          "HB",
+          "FB"
+        ],
+        [
+          "HB",
+          "FB"
+        ]
+      ],
+      "pass": true
+    },
+    {
+      "profile": "Transitional",
+      "case": "W28+W51:reset-one",
+      "input_sha256": "1465eb4fac7f90cb8be9fc39cc855a6bcf2bcd7c71a52e89339b59e25732ec51",
+      "expected": [
+        [
+          "HA",
+          "FA"
+        ],
+        [
+          "HB",
+          "FB"
+        ],
+        [
+          "HA",
+          "FB"
+        ]
+      ],
+      "actual": [
+        [
+          "HA",
+          "FA"
+        ],
+        [
+          "HB",
+          "FB"
+        ],
+        [
+          "HA",
+          "FB"
+        ]
+      ],
+      "pass": true
+    },
+    {
+      "profile": "Transitional",
+      "case": "W52:absent",
+      "input_sha256": "304328db2cbee7732c6cfe1917ccaede3da3e16455e5176de489e6e9234f88a8",
+      "expected": [
+        [
+          "HA",
+          "FA"
+        ]
+      ],
+      "actual": [
+        [
+          "HA",
+          "FA"
+        ]
+      ],
+      "pass": true
+    },
+    {
+      "profile": "Transitional",
+      "case": "W52:false",
+      "input_sha256": "9a8fd5ec811ad99e19baf6b1a6c0ccf27f05a5078c4e136fb0e28d9d30f9fdb1",
+      "expected": [
+        [
+          "HA",
+          "FA"
+        ]
+      ],
+      "actual": [
+        [
+          "HA",
+          "FA"
+        ]
+      ],
+      "pass": true
+    },
+    {
+      "profile": "Transitional",
+      "case": "W52:zero",
+      "input_sha256": "9e3a9201c861845e04bf34b61a4f9050dfe6c04efba17b9c23193b0afe69bddd",
+      "expected": [
+        [
+          "HA",
+          "FA"
+        ]
+      ],
+      "actual": [
+        [
+          "HA",
+          "FA"
+        ]
+      ],
+      "pass": true
+    },
+    {
+      "profile": "Transitional",
+      "case": "W52:present",
+      "input_sha256": "5a9028944843a406f8bc2fb9e15dd06ea960e8ca7c8fed477dff391a43b7ba6d",
+      "expected": [
+        [
+          "HX",
+          "FX"
+        ]
+      ],
+      "actual": [
+        [
+          "HX",
+          "FX"
+        ]
+      ],
+      "pass": true
+    },
+    {
+      "profile": "Transitional",
+      "case": "W52:true",
+      "input_sha256": "73a45c3452fc394ea0ec2f40fcf68c094f68ca0d52b855e234fd8304b19325fd",
+      "expected": [
+        [
+          "HX",
+          "FX"
+        ]
+      ],
+      "actual": [
+        [
+          "HX",
+          "FX"
+        ]
+      ],
+      "pass": true
+    },
+    {
+      "profile": "Transitional",
+      "case": "W52:one",
+      "input_sha256": "e42eb3655e599e0edd91b86c245bfb4122a634fffe9647bf1e4ffc0cde942f6c",
+      "expected": [
+        [
+          "HX",
+          "FX"
+        ]
+      ],
+      "actual": [
+        [
+          "HX",
+          "FX"
+        ]
+      ],
+      "pass": true
+    },
+    {
+      "profile": "Transitional",
+      "case": "W52:prior-true-then-absent",
+      "input_sha256": "fe685a7700c0b2e6908bda513e570b10ea51a421288b1ba7ea12fabe8e3926df",
+      "expected": [
+        [
+          "HX",
+          "FX"
+        ],
+        [
+          "HA",
+          "FA"
+        ]
+      ],
+      "actual": [
+        [
+          "HX",
+          "FX"
+        ],
+        [
+          "HA",
+          "FA"
+        ]
+      ],
+      "pass": true
+    },
+    {
+      "profile": "Transitional",
+      "case": "W52:prior-true-then-false",
+      "input_sha256": "7c2379cfcee12c0185e06927e879aad98eab53f088171cdde2e7c2990ef8ba0b",
+      "expected": [
+        [
+          "HX",
+          "FX"
+        ],
+        [
+          "HA",
+          "FA"
+        ]
+      ],
+      "actual": [
+        [
+          "HX",
+          "FX"
+        ],
+        [
+          "HA",
+          "FA"
+        ]
+      ],
+      "pass": true
+    },
+    {
+      "profile": "Transitional",
+      "case": "W52:first-inherited",
+      "input_sha256": "900764ac2ea3601c6f3ceb0a8c1293533798d1c4e2f50b2b5d72756a8eecad78",
+      "expected": [
+        [
+          "HA",
+          "FA"
+        ],
+        [
+          "HX",
+          "FX"
+        ]
+      ],
+      "actual": [
+        [
+          "HA",
+          "FA"
+        ],
+        [
+          "HX",
+          "FX"
+        ]
+      ],
+      "pass": true
+    },
+    {
+      "profile": "Transitional",
+      "case": "W52:first-override",
+      "input_sha256": "cdc267e62674d19ca50822e27362f27875762f9058c951f2eb4c43bd2bc5f8e7",
+      "expected": [
+        [
+          "HX",
+          "FX"
+        ],
+        [
+          "HY",
+          "FX"
+        ]
+      ],
+      "actual": [
+        [
+          "HX",
+          "FX"
+        ],
+        [
+          "HY",
+          "FX"
+        ]
+      ],
+      "pass": true
+    },
+    {
+      "profile": "Transitional",
+      "case": "W52:missing-first",
+      "input_sha256": "11434fa2c2c9667a9f7385e5b06fa51735ab789325876551b98476a0d73fc087",
+      "expected": [
+        [
+          null,
+          null
+        ],
+        [
+          "HA",
+          "FA"
+        ]
+      ],
+      "actual": [
+        [
+          null,
+          null
+        ],
+        [
+          "HA",
+          "FA"
+        ]
+      ],
+      "pass": true
+    }
+  ]
+}

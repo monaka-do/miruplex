@@ -1,0 +1,6 @@
+- id: rebuild-rc-entry
+  priority: 1
+  goal: R3後のP1・X1・D1の基準・追加参照を事前に審査し、個別の実装可否を判断
+  files: [docs/rebuild/release/entry.md]
+  checks: [spec, work, design]
+  acceptance: 早期群の成功を初版に加算せず、合成両語彙で継承・非表示・変更履歴の最小正負対照を固定。P1の親照合等で規格上決められない部分と仮説を分離し次段条件を記録。原本は使わない

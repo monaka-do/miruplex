@@ -1,0 +1,55 @@
+{
+  "status": "pass",
+  "proof": "/workspace/ooxml-docs/target/verify/tmpbr8i4_vh/rebuild.json",
+  "wasm": "089a9e11452302960b00f0999baaf670361cbb53060bf1c4ba7f529fd5e72846",
+  "assets": {
+    "index.html": "1edd72cef581d3bc469d73f9865929b6eeec4326a970e72d606fa7ee2facbde0",
+    "view.js": "edb8fe0652fe92b3cbbc98c1e2e76a8e3d5c3d7eb31c032d728cce2694d7545e",
+    "worker.js": "e4c0b52ee30fc51ca80df33bb6b7fdec7aecc5f09ba0c0facb74d3497a8bb072",
+    "wasm.wasm": "089a9e11452302960b00f0999baaf670361cbb53060bf1c4ba7f529fd5e72846"
+  },
+  "pins": "a9dc1f8b47b5a65ee422d55f5c485ab5757f36844a694d43d40f49cbd7b8dd2f",
+  "groups": [
+    34,
+    70
+  ],
+  "browser": {
+    "environment": "R0",
+    "playwright": "1.53.0",
+    "wasm": "089a9e11452302960b00f0999baaf670361cbb53060bf1c4ba7f529fd5e72846",
+    "font": {
+      "family": "Liberation Sans",
+      "style": "Regular",
+      "file": "LiberationSans-Regular.ttf",
+      "sha256": "bade59d822652f76e6941aa87b40a87c13d1cc70db98ededb5011127efafd1d3"
+    },
+    "groups": {
+      "vertical": {
+        "total": 34,
+        "displayed": 18,
+        "font": {
+          "familyName": "Liberation Sans",
+          "postScriptName": "LiberationSans",
+          "isCustomFont": false,
+          "glyphCount": 9
+        },
+        "responses": 41,
+        "sha256": "b51ea2bb7e84c4281023f917de8805f07ff81f7ba2229b179d6fcf75e7f9fd3b"
+      },
+      "inheritance": {
+        "total": 70,
+        "displayed": 44,
+        "font": {
+          "familyName": "Liberation Sans",
+          "postScriptName": "LiberationSans",
+          "isCustomFont": false,
+          "glyphCount": 9
+        },
+        "responses": 70,
+        "sha256": "461b8d6862b74f9dfda9aee0667e98dfef8fafa21a07c6817812bab671d1ed0a"
+      }
+    },
+    "browser": "156.0.8078.79"
+  },
+  "xsd": 47
+}

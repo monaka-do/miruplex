@@ -1,0 +1,12 @@
+{
+  "stage": "mce",
+  "developer": "mce",
+  "reviewer": "boundaryreview",
+  "accepted": "到達したAlternateContentのChoiceとFallback。10試験と3456独立対照。Part3本文と未選択内容内の分岐は保留。",
+  "utc": "2026-12-20T10:53:44.547582+00:00",
+  "sha256": {
+    "src/rebuild/src/mce.rs": "e3a2ba3f8f4d1eb01c228b7726f95060aa050905e7449f7f3307f92333687a3e",
+    "src/rebuild/tests/mce.rs": "6cf18c444cef85145d29ac3ee49fe84302da9537f3991666bbc70bce8045cdc6",
+    "evidence/rebuild-next/mce-check.rs": "295a8254a6bf54654dadecff26d441ad4bef26ba0f8723b6e84c147011fd89f6"
+  }
+}

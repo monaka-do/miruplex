@@ -1,0 +1,69 @@
+{
+  "wasm": "466d93b087e67b3299c548df54d185285e53f926519a7259ca37089e19ae7162",
+  "binary": "ec841de358dfe0803bba84454d392684e655eec17d6a1fc4efee79834c12e885",
+  "checks": {
+    "original": {
+      "sha256": "ef323b57c66a741fcbc89917c843be1f3561634e2f2d973e5c34e39164b78d22",
+      "native": "strict",
+      "load": "strict",
+      "result": "ok",
+      "visible": true
+    },
+    "widow": {
+      "sha256": "28f1bcadf2dbc7bbf015686934740dcd67874c0816f5ab1d634c3ef8f7ca3401",
+      "native": "strict",
+      "load": "strict",
+      "result": "viewer:invalid",
+      "visible": false
+    },
+    "off": {
+      "sha256": "c76a0796884dce1b5e0df41f781d1443aed68abe16df2ce3041cf805f86b4a97",
+      "native": "unsupported",
+      "load": "rejected",
+      "result": "structure:unsupported",
+      "visible": false
+    },
+    "keepLines": {
+      "sha256": "f37c97bf0182cf84d967b76e6aa9264b909ce177a3406c53ad10fecf14f322bd",
+      "native": "unsupported",
+      "load": "rejected",
+      "result": "structure:unsupported",
+      "visible": false
+    },
+    "keepNext": {
+      "sha256": "7d9f6a0200558ab10e8c23ba839b43c4a0261c4c0649e022b9e23c8dd52716e2",
+      "native": "unsupported",
+      "load": "rejected",
+      "result": "structure:unsupported",
+      "visible": false
+    },
+    "loose": {
+      "sha256": "8d901102d932578326f4dfa56841836f9302e35e8ccea2680e3ab55e59dd52a4",
+      "native": "strict",
+      "load": "strict",
+      "result": "viewer:invalid",
+      "visible": false
+    },
+    "table": {
+      "sha256": "7d998e142fd2730cc7e822e9b0bf0e03a4dc293c306823d8c7fe41ece73d0f43",
+      "native": "strict",
+      "load": "strict",
+      "result": "viewer:invalid",
+      "visible": false
+    },
+    "many": {
+      "sha256": "08e1217a1b176f524a771e2f2842311f4a3c411e9247fa6df1b1095775271a88",
+      "native": "unsupported",
+      "load": "strict",
+      "result": "layout:unsupported",
+      "visible": false
+    }
+  },
+  "browser": "156.0.8078.79",
+  "font": {
+    "familyName": "Liberation Sans",
+    "postScriptName": "LiberationSans",
+    "isCustomFont": false,
+    "glyphCount": 9
+  }
+}

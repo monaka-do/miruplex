@@ -1,0 +1,393 @@
+{
+  "assets": {
+    "index.html": "1c90a5d9f1fad3034f68a181dbf5ac54ac79c1dacbb727e5365f5b23d24a71e9",
+    "worker.js": "34c923db7f26b152fae13efe144b5965520f745437c437d43bd73376584d188d",
+    "engine.wasm": "977aec288b5310d05795a3adeb071f1f55441c3426cb1a6ca0613ebfe2427702",
+    "view.css": "c2bcd07b8b57ce863bbda47d3d611ea5d4c3d13b5a5a599d277768d130b975b5",
+    "_headers": "73eb20ebf74b77acdfc0f2236c34420ae70e4beca4a57c20d870419d7ebb7f96",
+    "app.js": "55e59711b18466c57581e05c132fb938da62a9e5a4f8f7abe1368fb2e12191fd"
+  },
+  "results": [
+    {
+      "width": 390,
+      "case": "xls-plain",
+      "status": "ready",
+      "token": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "chart": [
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "width": 390,
+      "case": "xls-direct",
+      "status": "error",
+      "token": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "chart": [
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "width": 390,
+      "case": "xls-row",
+      "status": "ready",
+      "token": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "chart": [
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "width": 390,
+      "case": "xls-column",
+      "status": "ready",
+      "token": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "chart": [
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "width": 390,
+      "case": "xls-conditional",
+      "status": "ready",
+      "token": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "chart": [
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "width": 390,
+      "case": "ppt-lib-inside",
+      "status": "ready",
+      "token": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "chart": [
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "width": 390,
+      "case": "ppt-trans-inside",
+      "status": "ready",
+      "token": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "chart": [
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "width": 390,
+      "case": "ppt-strict-inside",
+      "status": "ready",
+      "token": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "chart": [
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "width": 390,
+      "case": "ppt-lib-outside",
+      "status": "ready",
+      "token": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "chart": [
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "width": 390,
+      "case": "ppt-trans-outside",
+      "status": "ready",
+      "token": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "chart": [
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "width": 390,
+      "case": "ppt-strict-outside",
+      "status": "ready",
+      "token": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "chart": [
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "width": 1100,
+      "case": "xls-plain",
+      "status": "ready",
+      "token": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "chart": [
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "width": 1100,
+      "case": "xls-direct",
+      "status": "error",
+      "token": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "chart": [
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "width": 1100,
+      "case": "xls-row",
+      "status": "ready",
+      "token": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "chart": [
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "width": 1100,
+      "case": "xls-column",
+      "status": "ready",
+      "token": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "chart": [
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "width": 1100,
+      "case": "xls-conditional",
+      "status": "ready",
+      "token": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "chart": [
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "width": 1100,
+      "case": "ppt-lib-inside",
+      "status": "ready",
+      "token": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "chart": [
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "width": 1100,
+      "case": "ppt-trans-inside",
+      "status": "ready",
+      "token": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "chart": [
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "width": 1100,
+      "case": "ppt-strict-inside",
+      "status": "ready",
+      "token": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "chart": [
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "width": 1100,
+      "case": "ppt-lib-outside",
+      "status": "ready",
+      "token": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "chart": [
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "width": 1100,
+      "case": "ppt-trans-outside",
+      "status": "ready",
+      "token": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "chart": [
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "width": 1100,
+      "case": "ppt-strict-outside",
+      "status": "ready",
+      "token": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "chart": [
+        true,
+        true,
+        true,
+        true
+      ]
+    }
+  ],
+  "chromium": "156.0.8078.79",
+  "channels": [
+    "worker",
+    "visible",
+    "selection",
+    "aria_snapshot"
+  ]
+}

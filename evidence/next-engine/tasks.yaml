@@ -1,0 +1,11 @@
+- id: engine-next
+  priority: 1
+  goal: 共通OOXML試作の任意部品と検査済みXML再利用、Wordの可視性、Excelの必要索引だけの復号、PPTXのMCE二重解析解消
+  acceptance: 両区分の正常・拒否、可視性、交差範囲、採用分岐、既存出力維持、実績の引き継ぎと評価
+  files: [src/opc.rs, src/ooxml/parts.rs, src/ooxml/word.rs, src/ooxml/visibility.rs, src/ooxml/values.rs, src/ooxml/mce.rs, src/ooxml/scene.rs, tools/second_browser.py]
+  checks: [work, spec, design, rust, build, excel, word, pptx_browser]
+  subtasks:
+    - {id: optional, dev: root, reviewer: harness_review, files: [src/opc.rs, src/ooxml/parts.rs, tools/second_browser.py]}
+    - {id: word, dev: word_fix, reviewer: word_coverage, files: [src/ooxml/word.rs, src/ooxml/visibility.rs]}
+    - {id: excel, dev: drawing_coverage, reviewer: cloudflare_research, files: [src/ooxml/values.rs]}
+    - {id: pptx, dev: pptx_coverage, reviewer: chart_coverage, files: [src/ooxml/mce.rs, src/ooxml/scene.rs]}

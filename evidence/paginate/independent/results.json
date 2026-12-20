@@ -1,0 +1,27 @@
+{
+  "digest": "1c032ed3d40022df617a48a3215b08f73036dfddb816462c7532e33d43f42613",
+  "counts": {
+    "single": 2204,
+    "impossible": 84,
+    "chain": 546,
+    "leadingGap": 378,
+    "mixed": 350
+  },
+  "bad": [],
+  "lead": [
+    [
+      [
+        1,
+        1,
+        10
+      ],
+      [
+        2,
+        3,
+        20
+      ]
+    ]
+  ],
+  "errors": 0,
+  "gapErrors": 0
+}

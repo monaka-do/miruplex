@@ -1,0 +1,23 @@
+[package]
+name = "rebuild-xml"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[workspace]
+
+[dependencies]
+xmlparser = "=0.13.6"
+serde_json = "=1.0.140"
+flate2 = { version = "=1.1.11", default-features = false, features = ["rust_backend"] }
+crc32fast = "=1.5.6"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dev-dependencies]
+zip = { version = "=0.6.6", default-features = false, features = ["deflate"] }
+
+[[example]]
+name = "wasm"
+crate-type = ["cdylib"]

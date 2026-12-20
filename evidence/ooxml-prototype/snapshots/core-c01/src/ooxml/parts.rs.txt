@@ -1,0 +1,426 @@
+use crate::{
+    error::PreviewError,
+    opc::{self, OfficeDocument, Relationship},
+    package::{parse, Package},
+};
+use std::{collections::BTreeMap, rc::Rc};
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Error {
+    Broken,
+    Unsupported,
+    Limit,
+    Cycle,
+}
+
+pub type Result<T> = std::result::Result<T, Error>;
+
+impl From<PreviewError> for Error {
+    fn from(e: PreviewError) -> Self {
+        match e {
+            PreviewError::LimitExceeded => Self::Limit,
+            PreviewError::UnsupportedDocument => Self::Unsupported,
+            _ => Self::Broken,
+        }
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Conformance {
+    Transitional,
+    Strict,
+}
+
+impl Conformance {
+    pub fn relationships(self) -> &'static str {
+        opc::OFFICE[self as usize]
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Format {
+    Word,
+    Excel,
+    PowerPoint,
+}
+
+impl Format {
+    pub fn namespace(self, class: Conformance) -> &'static str {
+        use Conformance::*;
+        match (self, class) {
+            (Self::Word, Transitional) => {
+                "http://schemas.openxmlformats.org/wordprocessingml/2006/main"
+            }
+            (Self::Word, Strict) => "http://purl.oclc.org/ooxml/wordprocessingml/main",
+            (Self::Excel, Transitional) => {
+                "http://schemas.openxmlformats.org/spreadsheetml/2006/main"
+            }
+            (Self::Excel, Strict) => "http://purl.oclc.org/ooxml/spreadsheetml/main",
+            (Self::PowerPoint, Transitional) => {
+                "http://schemas.openxmlformats.org/presentationml/2006/main"
+            }
+            (Self::PowerPoint, Strict) => "http://purl.oclc.org/ooxml/presentationml/main",
+        }
+    }
+
+    pub fn root(self) -> &'static str {
+        match self {
+            Self::Word => "document",
+            Self::Excel => "workbook",
+            Self::PowerPoint => "presentation",
+        }
+    }
+
+    pub fn mime(self) -> &'static str {
+        match self {
+            Self::Word => {
+                "application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"
+            }
+            Self::Excel => {
+                "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"
+            }
+            Self::PowerPoint => crate::pptx::MAIN,
+        }
+    }
+}
+
+/// Only a Document can mint handles. Equal names in two sessions are distinct.
+#[derive(Clone, Debug)]
+pub struct Part {
+    owner: Rc<()>,
+    name: Rc<str>,
+}
+
+impl Part {
+    pub fn name(&self) -> &str {
+        &self.name
+    }
+}
+
+impl PartialEq for Part {
+    fn eq(&self, other: &Self) -> bool {
+        Rc::ptr_eq(&self.owner, &other.owner) && self.name == other.name
+    }
+}
+impl Eq for Part {}
+
+#[derive(Debug, PartialEq, Eq)]
+pub enum Target {
+    Internal(Part),
+    External,
+}
+
+pub struct Document {
+    package: Package,
+    types: OfficeDocument,
+    main: Part,
+    xml: String,
+    format: Format,
+    class: Conformance,
+    links: BTreeMap<Rc<str>, BTreeMap<String, Relationship>>,
+    path: Vec<(&'static str, Part)>,
+}
+
+impl Document {
+    pub fn open(input: Vec<u8>) -> Result<Self> {
+        let mut package = Package::resume(input, 0)?;
+        let types = OfficeDocument::read(&mut package)?;
+        let mime = types.content_type(&types.main).ok_or(Error::Broken)?;
+        let format = [Format::Word, Format::Excel, Format::PowerPoint]
+            .into_iter()
+            .find(|f| f.mime() == mime)
+            .ok_or(Error::Unsupported)?;
+        let xml = package.xml(&types.main)?;
+        let class = {
+            let doc = parse(&xml)?;
+            let root = doc.root_element();
+            [Conformance::Transitional, Conformance::Strict]
+                .into_iter()
+                .find(|&c| root.has_tag_name((format.namespace(c), format.root())))
+                .ok_or(Error::Broken)?
+        };
+        let main = Part {
+            owner: Rc::new(()),
+            name: Rc::from(types.main.as_str()),
+        };
+        Ok(Self {
+            package,
+            types,
+            main,
+            xml,
+            format,
+            class,
+            links: BTreeMap::new(),
+            path: Vec::new(),
+        })
+    }
+
+    pub fn main(&self) -> &Part {
+        &self.main
+    }
+    pub fn main_xml(&self) -> &str {
+        &self.xml
+    }
+    pub fn format(&self) -> Format {
+        self.format
+    }
+    pub fn conformance(&self) -> Conformance {
+        self.class
+    }
+    pub fn expanded_bytes(&self) -> u64 {
+        self.package.read_bytes
+    }
+
+    fn check(&self, part: &Part) -> Result<()> {
+        if !Rc::ptr_eq(&self.main.owner, &part.owner) {
+            return Err(Error::Broken);
+        }
+        Ok(())
+    }
+
+    pub fn bytes(&mut self, part: &Part, limit: usize) -> Result<Vec<u8>> {
+        self.check(part)?;
+        Ok(self.package.bounded_bytes(part.name(), limit)?)
+    }
+
+    /// Relationship IDs and relative targets are scoped to their source.
+    /// OPC discards external URLs and returns only the external marker.
+    pub fn resolve(&mut self, source: &Part, id: &str, kind: &str, mime: &str) -> Result<Target> {
+        self.check(source)?;
+        if kind.is_empty() || mime.is_empty() {
+            return Err(Error::Broken);
+        }
+        if !self.links.contains_key(source.name()) {
+            let links = opc::relationships(&mut self.package, source.name(), false)?;
+            self.links.insert(source.name.clone(), links);
+        }
+        let rel = self.links[source.name()].get(id).ok_or(Error::Broken)?;
+        if rel.kind != kind {
+            return Err(Error::Broken);
+        }
+        let Some(name) = rel.target.as_deref() else {
+            return Ok(Target::External);
+        };
+        if !self.package.names.contains(name) || self.types.content_type(name) != Some(mime) {
+            return Err(Error::Broken);
+        }
+        Ok(Target::Internal(Part {
+            owner: source.owner.clone(),
+            name: Rc::from(name),
+        }))
+    }
+
+    /// Enter only dependencies that require acyclic traversal. Sibling paths
+    /// may reuse the same part, even after a failed visit.
+    pub fn visit<T>(
+        &mut self,
+        role: &'static str,
+        part: &Part,
+        body: impl FnOnce(&mut Self) -> Result<T>,
+    ) -> Result<T> {
+        self.check(part)?;
+        if self.path.iter().any(|(r, p)| *r == role && p == part) {
+            return Err(Error::Cycle);
+        }
+        if self.path.len() >= 128 {
+            return Err(Error::Limit);
+        }
+        self.path.push((role, part.clone()));
+        let result = body(self);
+        self.path.pop();
+        result
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::io::{Cursor, Write};
+    use zip::{write::FileOptions, ZipWriter};
+
+    const BOTH: [Conformance; 2] = [Conformance::Transitional, Conformance::Strict];
+    const SLIDE: &str = "application/vnd.openxmlformats-officedocument.presentationml.slide+xml";
+
+    fn fixture(class: Conformance, mime: &str, root: &str, extra: &str) -> Vec<u8> {
+        let ns = class.relationships();
+        let rels = |s: &str| format!("<Relationships xmlns='{}'>{s}</Relationships>", opc::REL);
+        let mut zip = ZipWriter::new(Cursor::new(Vec::new()));
+        let mut write = |path: &str, xml: &str| {
+            zip.start_file(path, FileOptions::default()).unwrap();
+            zip.write_all(xml.as_bytes()).unwrap();
+        };
+        write("[Content_Types].xml",&format!("<Types xmlns='http://schemas.openxmlformats.org/package/2006/content-types'><Override PartName='/doc/start.xml' ContentType='{mime}'/><Default Extension='xml' ContentType='{SLIDE}'/><Default Extension='png' ContentType='image/png'/></Types>"));
+        write(
+            "_rels/.rels",
+            &rels(&format!(
+                "<Relationship Id='rId1' Type='{ns}/officeDocument' Target='doc/start.xml'/>"
+            )),
+        );
+        write("doc/start.xml", root);
+        write("doc/_rels/start.xml.rels", &rels(&format!("<Relationship Id='s' Type='{ns}/slide' Target='slides/a.xml'/><Relationship Id='rId1' Type='{ns}/image' Target='a.png'/><Relationship Id='ext' Type='{ns}/image' TargetMode='External' Target='https://example.invalid/x'/>{extra}")));
+        write("doc/slides/a.xml", "<sld/>");
+        write("doc/slides/_rels/a.xml.rels",&rels(&format!("<Relationship Id='rId1' Type='{ns}/image' Target='../b.png'/><Relationship Id='same' Type='{ns}/image' Target='../a.png'/><Relationship Id='back' Type='{ns}/officeDocument' Target='../start.xml'/>")));
+        write("doc/a.png", "a");
+        write("doc/b.png", "bb");
+        zip.finish().unwrap().into_inner()
+    }
+
+    fn deck(class: Conformance, extra: &str) -> Document {
+        let f = Format::PowerPoint;
+        Document::open(fixture(
+            class,
+            f.mime(),
+            &format!("<presentation xmlns='{}'/>", f.namespace(class)),
+            extra,
+        ))
+        .unwrap()
+    }
+
+    fn internal(target: Result<Target>) -> Part {
+        let Target::Internal(p) = target.unwrap() else {
+            panic!("internal part expected")
+        };
+        p
+    }
+
+    #[test]
+    fn c01_three_main_types_both_classes() {
+        for (format, name, stem, mime) in [
+            (
+                Format::Word,
+                "document",
+                "wordprocessingml",
+                "wordprocessingml.document",
+            ),
+            (
+                Format::Excel,
+                "workbook",
+                "spreadsheetml",
+                "spreadsheetml.sheet",
+            ),
+            (
+                Format::PowerPoint,
+                "presentation",
+                "presentationml",
+                "presentationml.presentation",
+            ),
+        ] {
+            for class in BOTH {
+                let ns = match class {
+                    Conformance::Strict => format!("http://purl.oclc.org/ooxml/{stem}/main"),
+                    Conformance::Transitional => {
+                        format!("http://schemas.openxmlformats.org/{stem}/2006/main")
+                    }
+                };
+                let mime = format!("application/vnd.openxmlformats-officedocument.{mime}.main+xml");
+                let xml = format!("<z:{name} xmlns:z='{ns}'/>");
+                let d = Document::open(fixture(class, &mime, &xml, "")).unwrap();
+                assert_eq!((d.format(), d.conformance()), (format, class));
+                assert_eq!(d.main_xml(), xml);
+                assert_eq!(d.main().name(), "doc/start.xml");
+                assert!(d.expanded_bytes() > xml.len() as u64);
+                for bad in [
+                    xml.replace(&ns, "urn:wrong"),
+                    xml.replace(&format!("z:{name}"), "z:wrong"),
+                ] {
+                    assert!(matches!(
+                        Document::open(fixture(class, &mime, &bad, "")),
+                        Err(Error::Broken)
+                    ));
+                }
+                assert!(matches!(
+                    Document::open(fixture(class, "application/xml", &xml, "")),
+                    Err(Error::Unsupported)
+                ));
+            }
+        }
+    }
+
+    #[test]
+    fn c01_source_local_ids_external_and_budget() {
+        for class in BOTH {
+            let mut d = deck(class, "");
+            let main = d.main().clone();
+            let slide = internal(d.resolve(&main, "s", "slide", SLIDE));
+            let a = internal(d.resolve(&main, "rId1", "image", "image/png"));
+            let b = internal(d.resolve(&slide, "rId1", "image", "image/png"));
+            assert_ne!(a, b);
+            let before = d.expanded_bytes();
+            assert_eq!(
+                d.resolve(&main, "ext", "image", "image/png"),
+                Ok(Target::External)
+            );
+            assert_eq!(d.bytes(&b, 1), Err(Error::Limit));
+            assert_eq!(d.expanded_bytes(), before);
+            assert_eq!(d.bytes(&a, 1).unwrap(), b"a");
+            assert_eq!(d.bytes(&b, 2).unwrap(), b"bb");
+            assert_eq!(d.expanded_bytes(), before + 3);
+            let mut other = deck(class, "");
+            assert_ne!(other.main(), &main);
+            assert_eq!(
+                other.resolve(&main, "s", "slide", SLIDE),
+                Err(Error::Broken)
+            );
+            assert_eq!(other.bytes(&a, 1), Err(Error::Broken));
+        }
+    }
+
+    #[test]
+    fn c01_reject_wrong_types_missing_duplicate_and_escape() {
+        for class in BOTH {
+            let mut d = deck(class, "");
+            let main = d.main().clone();
+            assert_eq!(d.resolve(&main, "s", "image", SLIDE), Err(Error::Broken));
+            assert_eq!(
+                d.resolve(&main, "s", "slide", "image/png"),
+                Err(Error::Broken)
+            );
+            for (id, name) in [
+                ("s", "a.png"),
+                ("bad", "missing.png"),
+                ("bad", "../../escape.png"),
+            ] {
+                let mut d = deck(
+                    class,
+                    &format!(
+                        "<Relationship Id='{id}' Type='{}/image' Target='{name}'/>",
+                        class.relationships()
+                    ),
+                );
+                let main = d.main().clone();
+                assert_eq!(
+                    d.resolve(&main, id, "image", "image/png"),
+                    Err(Error::Broken)
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn c01_path_cycle_and_shared_descendant() {
+        for class in BOTH {
+            let mut d = deck(class, "");
+            let main = d.main().clone();
+            let slide = internal(d.resolve(&main, "s", "slide", SLIDE));
+            let back =
+                internal(d.resolve(&slide, "back", "officeDocument", Format::PowerPoint.mime()));
+            let image = internal(d.resolve(&main, "rId1", "image", "image/png"));
+            let same = internal(d.resolve(&slide, "same", "image", "image/png"));
+            assert_eq!(image, same);
+            assert_eq!(
+                d.visit("tree", &main, |d| d.visit("tree", &slide, |d| d.visit(
+                    "tree",
+                    &back,
+                    |_| Ok(())
+                ))),
+                Err(Error::Cycle)
+            );
+            d.visit("tree", &main, |d| {
+                d.visit("metadata", &back, |_| Ok(()))?;
+                d.visit("tree", &image, |_| Ok(()))?;
+                d.visit("tree", &slide, |d| d.visit("tree", &same, |_| Ok(())))
+            })
+            .unwrap();
+        }
+    }
+}

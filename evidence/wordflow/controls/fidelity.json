@@ -1,0 +1,2172 @@
+{
+  "comparable": true,
+  "before": {
+    "wasm": "649447684dfa919322f8b93258b530e16280fa97841878c2261613e5eddfbe18",
+    "browser": "156.0.8078.79",
+    "font": {
+      "familyName": "Liberation Sans",
+      "postScriptName": "LiberationSans",
+      "isCustomFont": false,
+      "glyphCount": 9
+    },
+    "rows": [
+      {
+        "id": "1/body/p1",
+        "kind": "word",
+        "position": 0,
+        "page": 1,
+        "D": true,
+        "S": true,
+        "V": false,
+        "Q": false,
+        "structure": [],
+        "visual": [
+          "横位置"
+        ],
+        "lines": 1,
+        "yScale": [
+          0.877193033695221
+        ],
+        "shadowPixels": null
+      },
+      {
+        "id": "1/body/p2",
+        "kind": "word",
+        "position": 1,
+        "page": 1,
+        "D": true,
+        "S": true,
+        "V": true,
+        "Q": true,
+        "structure": [],
+        "visual": [],
+        "lines": 1,
+        "yScale": [
+          0.8547008633613586
+        ],
+        "shadowPixels": null
+      },
+      {
+        "id": "1/body/p3",
+        "kind": "word",
+        "position": 2,
+        "page": 1,
+        "D": true,
+        "S": true,
+        "V": false,
+        "Q": false,
+        "structure": [],
+        "visual": [
+          "横位置"
+        ],
+        "lines": 1,
+        "yScale": [
+          0.877193033695221
+        ],
+        "shadowPixels": null
+      },
+      {
+        "id": "1/body/p4",
+        "kind": "word",
+        "position": 3,
+        "page": 1,
+        "D": true,
+        "S": true,
+        "V": false,
+        "Q": false,
+        "structure": [],
+        "visual": [
+          "横位置"
+        ],
+        "lines": 1,
+        "yScale": [
+          0.8641975522041321
+        ],
+        "shadowPixels": null
+      },
+      {
+        "id": "1/body/p5",
+        "kind": "word",
+        "position": 4,
+        "page": 1,
+        "D": true,
+        "S": false,
+        "V": false,
+        "Q": false,
+        "structure": [
+          "折り返し行数"
+        ],
+        "visual": [
+          "横位置",
+          "横圧縮"
+        ],
+        "lines": 1,
+        "yScale": [
+          0.8730158805847168
+        ],
+        "shadowPixels": null
+      },
+      {
+        "id": "1/body/p6",
+        "kind": "word",
+        "position": 5,
+        "page": 1,
+        "D": true,
+        "S": true,
+        "V": false,
+        "Q": false,
+        "structure": [],
+        "visual": [
+          "横位置"
+        ],
+        "lines": 1,
+        "yScale": [
+          0.8641975522041321
+        ],
+        "shadowPixels": null
+      },
+      {
+        "id": "1/body/p7",
+        "kind": "word",
+        "position": 6,
+        "page": 1,
+        "D": true,
+        "S": false,
+        "V": false,
+        "Q": false,
+        "structure": [
+          "折り返し行数"
+        ],
+        "visual": [
+          "横位置",
+          "横圧縮"
+        ],
+        "lines": 1,
+        "yScale": [
+          0.8730158805847168
+        ],
+        "shadowPixels": null
+      },
+      {
+        "id": "1/body/p8",
+        "kind": "word",
+        "position": 7,
+        "page": 1,
+        "D": true,
+        "S": true,
+        "V": false,
+        "Q": false,
+        "structure": [],
+        "visual": [
+          "横位置"
+        ],
+        "lines": 1,
+        "yScale": [
+          0.8641975522041321
+        ],
+        "shadowPixels": null
+      },
+      {
+        "id": "1/body/p9",
+        "kind": "word",
+        "position": 8,
+        "page": 1,
+        "D": true,
+        "S": false,
+        "V": false,
+        "Q": false,
+        "structure": [
+          "折り返し行数"
+        ],
+        "visual": [
+          "横位置",
+          "横圧縮"
+        ],
+        "lines": 1,
+        "yScale": [
+          0.8730158805847168
+        ],
+        "shadowPixels": null
+      },
+      {
+        "id": "2/body/p10",
+        "kind": "word",
+        "position": 0,
+        "page": 2,
+        "D": true,
+        "S": true,
+        "V": false,
+        "Q": false,
+        "structure": [],
+        "visual": [
+          "横位置"
+        ],
+        "lines": 1,
+        "yScale": [
+          0.8571429252624512
+        ],
+        "shadowPixels": null
+      },
+      {
+        "id": "2/body/p11",
+        "kind": "word",
+        "position": 1,
+        "page": 2,
+        "D": true,
+        "S": true,
+        "V": false,
+        "Q": false,
+        "structure": [],
+        "visual": [
+          "横位置"
+        ],
+        "lines": 1,
+        "yScale": [
+          0.8666666746139526
+        ],
+        "shadowPixels": null
+      },
+      {
+        "id": "2/body/p12",
+        "kind": "word",
+        "position": 2,
+        "page": 2,
+        "D": true,
+        "S": true,
+        "V": false,
+        "Q": false,
+        "structure": [],
+        "visual": [
+          "横位置"
+        ],
+        "lines": 1,
+        "yScale": [
+          0.8730158805847168
+        ],
+        "shadowPixels": null
+      },
+      {
+        "id": "2/body/p13",
+        "kind": "word",
+        "position": 3,
+        "page": 2,
+        "D": true,
+        "S": true,
+        "V": false,
+        "Q": false,
+        "structure": [],
+        "visual": [
+          "横位置"
+        ],
+        "lines": 1,
+        "yScale": [
+          0.8666666746139526
+        ],
+        "shadowPixels": null
+      },
+      {
+        "id": "2/body/p14",
+        "kind": "word",
+        "position": 4,
+        "page": 2,
+        "D": true,
+        "S": true,
+        "V": false,
+        "Q": false,
+        "structure": [],
+        "visual": [
+          "横位置"
+        ],
+        "lines": 1,
+        "yScale": [
+          0.8730158805847168
+        ],
+        "shadowPixels": null
+      },
+      {
+        "id": "2/body/p15",
+        "kind": "word",
+        "position": 5,
+        "page": 2,
+        "D": true,
+        "S": true,
+        "V": false,
+        "Q": false,
+        "structure": [],
+        "visual": [
+          "横位置"
+        ],
+        "lines": 1,
+        "yScale": [
+          0.8666666746139526
+        ],
+        "shadowPixels": null
+      },
+      {
+        "id": "2/body/p16",
+        "kind": "word",
+        "position": 6,
+        "page": 2,
+        "D": true,
+        "S": true,
+        "V": false,
+        "Q": false,
+        "structure": [],
+        "visual": [
+          "横位置"
+        ],
+        "lines": 1,
+        "yScale": [
+          0.8730158805847168
+        ],
+        "shadowPixels": null
+      },
+      {
+        "id": "準備状況/B3",
+        "kind": "excel",
+        "position": 8,
+        "page": 1,
+        "D": true,
+        "S": false,
+        "V": false,
+        "Q": false,
+        "structure": [
+          "折り返し行数"
+        ],
+        "visual": [
+          "横圧縮"
+        ],
+        "lines": 1,
+        "yScale": [
+          0.8729928610706623
+        ],
+        "shadowPixels": null
+      },
+      {
+        "id": "準備状況/B4",
+        "kind": "excel",
+        "position": 14,
+        "page": 1,
+        "D": true,
+        "S": false,
+        "V": false,
+        "Q": false,
+        "structure": [
+          "折り返し行数"
+        ],
+        "visual": [
+          "横圧縮"
+        ],
+        "lines": 1,
+        "yScale": [
+          0.8729928610706623
+        ],
+        "shadowPixels": null
+      },
+      {
+        "id": "準備状況/B5",
+        "kind": "excel",
+        "position": 20,
+        "page": 1,
+        "D": true,
+        "S": false,
+        "V": false,
+        "Q": false,
+        "structure": [
+          "折り返し行数"
+        ],
+        "visual": [
+          "横圧縮"
+        ],
+        "lines": 1,
+        "yScale": [
+          0.8729928610706623
+        ],
+        "shadowPixels": null
+      },
+      {
+        "id": "準備状況/B6",
+        "kind": "excel",
+        "position": 26,
+        "page": 1,
+        "D": true,
+        "S": false,
+        "V": false,
+        "Q": false,
+        "structure": [
+          "折り返し行数"
+        ],
+        "visual": [
+          "横圧縮"
+        ],
+        "lines": 1,
+        "yScale": [
+          0.8729928610706623
+        ],
+        "shadowPixels": null
+      },
+      {
+        "id": "準備状況/B7",
+        "kind": "excel",
+        "position": 32,
+        "page": 1,
+        "D": true,
+        "S": false,
+        "V": false,
+        "Q": false,
+        "structure": [
+          "折り返し行数"
+        ],
+        "visual": [
+          "横圧縮"
+        ],
+        "lines": 1,
+        "yScale": [
+          0.8729928610706623
+        ],
+        "shadowPixels": null
+      },
+      {
+        "id": "準備状況/E8",
+        "kind": "excel",
+        "position": 39,
+        "page": 1,
+        "D": true,
+        "S": true,
+        "V": true,
+        "Q": true,
+        "structure": [],
+        "visual": [],
+        "lines": 1,
+        "yScale": [
+          0.8729928610706623
+        ],
+        "shadowPixels": null
+      },
+      {
+        "id": "1/shape2",
+        "kind": "pptx",
+        "position": 0,
+        "page": 1,
+        "D": true,
+        "S": true,
+        "V": false,
+        "Q": false,
+        "structure": [],
+        "visual": [
+          "外影"
+        ],
+        "lines": 0,
+        "yScale": [],
+        "shadowPixels": null
+      },
+      {
+        "id": "1/shape3",
+        "kind": "pptx",
+        "position": 1,
+        "page": 1,
+        "D": true,
+        "S": true,
+        "V": false,
+        "Q": false,
+        "structure": [],
+        "visual": [
+          "内余白・垂直基準",
+          "外影",
+          "横位置"
+        ],
+        "lines": 1,
+        "yScale": [
+          0.8641975522041321
+        ],
+        "shadowPixels": null
+      },
+      {
+        "id": "1/shape4",
+        "kind": "pptx",
+        "position": 2,
+        "page": 1,
+        "D": true,
+        "S": true,
+        "V": false,
+        "Q": false,
+        "structure": [],
+        "visual": [
+          "外影"
+        ],
+        "lines": 0,
+        "yScale": [],
+        "shadowPixels": null
+      },
+      {
+        "id": "1/shape5",
+        "kind": "pptx",
+        "position": 3,
+        "page": 1,
+        "D": true,
+        "S": true,
+        "V": false,
+        "Q": false,
+        "structure": [],
+        "visual": [
+          "内余白・垂直基準",
+          "外影",
+          "横位置"
+        ],
+        "lines": 1,
+        "yScale": [
+          0.8602150678634644
+        ],
+        "shadowPixels": null
+      },
+      {
+        "id": "1/shape6",
+        "kind": "pptx",
+        "position": 4,
+        "page": 1,
+        "D": true,
+        "S": true,
+        "V": false,
+        "Q": false,
+        "structure": [],
+        "visual": [
+          "内余白・垂直基準",
+          "外影",
+          "横位置"
+        ],
+        "lines": 1,
+        "yScale": [
+          0.8620689511299133
+        ],
+        "shadowPixels": null
+      },
+      {
+        "id": "1/shape7",
+        "kind": "pptx",
+        "position": 5,
+        "page": 1,
+        "D": true,
+        "S": true,
+        "V": false,
+        "Q": false,
+        "structure": [],
+        "visual": [
+          "内余白・垂直基準",
+          "外影",
+          "横位置"
+        ],
+        "lines": 1,
+        "yScale": [
+          0.8602150678634644
+        ],
+        "shadowPixels": null
+      },
+      {
+        "id": "1/shape8",
+        "kind": "pptx",
+        "position": 6,
+        "page": 1,
+        "D": true,
+        "S": true,
+        "V": false,
+        "Q": false,
+        "structure": [],
+        "visual": [
+          "内余白・垂直基準",
+          "外影",
+          "横位置"
+        ],
+        "lines": 1,
+        "yScale": [
+          0.8620689511299133
+        ],
+        "shadowPixels": null
+      },
+      {
+        "id": "1/shape9",
+        "kind": "pptx",
+        "position": 7,
+        "page": 1,
+        "D": true,
+        "S": true,
+        "V": false,
+        "Q": false,
+        "structure": [],
+        "visual": [
+          "内余白・垂直基準",
+          "外影",
+          "横位置"
+        ],
+        "lines": 1,
+        "yScale": [
+          0.8602150678634644
+        ],
+        "shadowPixels": null
+      },
+      {
+        "id": "1/shape10",
+        "kind": "pptx",
+        "position": 8,
+        "page": 1,
+        "D": true,
+        "S": true,
+        "V": false,
+        "Q": false,
+        "structure": [],
+        "visual": [
+          "内余白・垂直基準",
+          "外影",
+          "横位置"
+        ],
+        "lines": 1,
+        "yScale": [
+          0.8620689511299133
+        ],
+        "shadowPixels": null
+      },
+      {
+        "id": "1/shape11",
+        "kind": "pptx",
+        "position": 9,
+        "page": 1,
+        "D": true,
+        "S": true,
+        "V": false,
+        "Q": false,
+        "structure": [],
+        "visual": [
+          "内余白・垂直基準",
+          "外影",
+          "横位置"
+        ],
+        "lines": 2,
+        "yScale": [
+          0.8571429252624512,
+          0.8571429252624512
+        ],
+        "shadowPixels": null
+      },
+      {
+        "id": "1/shape12",
+        "kind": "pptx",
+        "position": 10,
+        "page": 1,
+        "D": true,
+        "S": true,
+        "V": false,
+        "Q": false,
+        "structure": [],
+        "visual": [
+          "内余白・垂直基準",
+          "外影",
+          "横位置"
+        ],
+        "lines": 2,
+        "yScale": [
+          0.875,
+          0.875
+        ],
+        "shadowPixels": null
+      },
+      {
+        "id": "1/shape13",
+        "kind": "pptx",
+        "position": 11,
+        "page": 1,
+        "D": true,
+        "S": true,
+        "V": false,
+        "Q": false,
+        "structure": [],
+        "visual": [
+          "内余白・垂直基準",
+          "外影",
+          "横位置"
+        ],
+        "lines": 1,
+        "yScale": [
+          0.8666666746139526
+        ],
+        "shadowPixels": null
+      }
+    ],
+    "groups": {
+      "word": {
+        "N": 16,
+        "D": 16,
+        "S": 13,
+        "V": 1,
+        "Q": 1,
+        "F": 6.25
+      },
+      "excel": {
+        "N": 6,
+        "D": 6,
+        "S": 1,
+        "V": 1,
+        "Q": 1,
+        "F": 16.666666666666668
+      },
+      "pptx": {
+        "N": 12,
+        "D": 12,
+        "S": 12,
+        "V": 0,
+        "Q": 0,
+        "F": 0.0
+      }
+    },
+    "total": {
+      "N": 34,
+      "D": 34,
+      "S": 26,
+      "V": 2,
+      "Q": 2,
+      "F": 5.882352941176471
+    },
+    "screen": "15592cf9862388fa7cb74dc934c695c8e76ba74eb4d7ae0744372834cbdfb12a",
+    "rc0": {
+      "N": 577,
+      "D": 439,
+      "E": 76.08318890814559,
+      "Q": null,
+      "F": null,
+      "S": null,
+      "V": null,
+      "fidelityUnchecked": 577,
+      "images": 0,
+      "loads": {
+        "rejected": 4,
+        "strict": 6
+      },
+      "visiblePages": 10,
+      "recoveries": 4
+    }
+  },
+  "after": {
+    "wasm": "466d93b087e67b3299c548df54d185285e53f926519a7259ca37089e19ae7162",
+    "browser": "156.0.8078.79",
+    "font": {
+      "familyName": "Liberation Sans",
+      "postScriptName": "LiberationSans",
+      "isCustomFont": false,
+      "glyphCount": 9
+    },
+    "rows": [
+      {
+        "id": "1/body/p1",
+        "kind": "word",
+        "position": 0,
+        "page": 1,
+        "D": true,
+        "S": true,
+        "V": true,
+        "Q": true,
+        "structure": [],
+        "visual": [],
+        "lines": 1,
+        "yScale": [
+          0.877193033695221
+        ],
+        "shadowPixels": null
+      },
+      {
+        "id": "1/body/p2",
+        "kind": "word",
+        "position": 1,
+        "page": 1,
+        "D": true,
+        "S": true,
+        "V": true,
+        "Q": true,
+        "structure": [],
+        "visual": [],
+        "lines": 1,
+        "yScale": [
+          0.8547008633613586
+        ],
+        "shadowPixels": null
+      },
+      {
+        "id": "1/body/p3",
+        "kind": "word",
+        "position": 2,
+        "page": 1,
+        "D": true,
+        "S": true,
+        "V": true,
+        "Q": true,
+        "structure": [],
+        "visual": [],
+        "lines": 1,
+        "yScale": [
+          0.877193033695221
+        ],
+        "shadowPixels": null
+      },
+      {
+        "id": "1/body/p4",
+        "kind": "word",
+        "position": 3,
+        "page": 1,
+        "D": true,
+        "S": true,
+        "V": true,
+        "Q": true,
+        "structure": [],
+        "visual": [],
+        "lines": 1,
+        "yScale": [
+          0.8641975522041321
+        ],
+        "shadowPixels": null
+      },
+      {
+        "id": "1/body/p5",
+        "kind": "word",
+        "position": 4,
+        "page": 1,
+        "D": true,
+        "S": true,
+        "V": true,
+        "Q": true,
+        "structure": [],
+        "visual": [],
+        "lines": 2,
+        "yScale": [
+          0.8730158805847168,
+          0.8730158805847168
+        ],
+        "shadowPixels": null
+      },
+      {
+        "id": "1/body/p6",
+        "kind": "word",
+        "position": 5,
+        "page": 1,
+        "D": true,
+        "S": true,
+        "V": true,
+        "Q": true,
+        "structure": [],
+        "visual": [],
+        "lines": 1,
+        "yScale": [
+          0.8641975522041321
+        ],
+        "shadowPixels": null
+      },
+      {
+        "id": "1/body/p7",
+        "kind": "word",
+        "position": 6,
+        "page": 1,
+        "D": true,
+        "S": true,
+        "V": true,
+        "Q": true,
+        "structure": [],
+        "visual": [],
+        "lines": 2,
+        "yScale": [
+          0.8730158805847168,
+          0.8730158805847168
+        ],
+        "shadowPixels": null
+      },
+      {
+        "id": "1/body/p8",
+        "kind": "word",
+        "position": 7,
+        "page": 1,
+        "D": true,
+        "S": true,
+        "V": true,
+        "Q": true,
+        "structure": [],
+        "visual": [],
+        "lines": 1,
+        "yScale": [
+          0.8641975522041321
+        ],
+        "shadowPixels": null
+      },
+      {
+        "id": "1/body/p9",
+        "kind": "word",
+        "position": 8,
+        "page": 1,
+        "D": true,
+        "S": true,
+        "V": true,
+        "Q": true,
+        "structure": [],
+        "visual": [],
+        "lines": 2,
+        "yScale": [
+          0.8730158805847168,
+          0.8730158805847168
+        ],
+        "shadowPixels": null
+      },
+      {
+        "id": "2/body/p10",
+        "kind": "word",
+        "position": 0,
+        "page": 2,
+        "D": true,
+        "S": true,
+        "V": true,
+        "Q": true,
+        "structure": [],
+        "visual": [],
+        "lines": 1,
+        "yScale": [
+          0.8571429252624512
+        ],
+        "shadowPixels": null
+      },
+      {
+        "id": "2/body/p11",
+        "kind": "word",
+        "position": 1,
+        "page": 2,
+        "D": true,
+        "S": true,
+        "V": true,
+        "Q": true,
+        "structure": [],
+        "visual": [],
+        "lines": 1,
+        "yScale": [
+          0.8666666746139526
+        ],
+        "shadowPixels": null
+      },
+      {
+        "id": "2/body/p12",
+        "kind": "word",
+        "position": 2,
+        "page": 2,
+        "D": true,
+        "S": true,
+        "V": true,
+        "Q": true,
+        "structure": [],
+        "visual": [],
+        "lines": 1,
+        "yScale": [
+          0.8730158805847168
+        ],
+        "shadowPixels": null
+      },
+      {
+        "id": "2/body/p13",
+        "kind": "word",
+        "position": 3,
+        "page": 2,
+        "D": true,
+        "S": true,
+        "V": true,
+        "Q": true,
+        "structure": [],
+        "visual": [],
+        "lines": 1,
+        "yScale": [
+          0.8666666746139526
+        ],
+        "shadowPixels": null
+      },
+      {
+        "id": "2/body/p14",
+        "kind": "word",
+        "position": 4,
+        "page": 2,
+        "D": true,
+        "S": true,
+        "V": true,
+        "Q": true,
+        "structure": [],
+        "visual": [],
+        "lines": 1,
+        "yScale": [
+          0.8730158805847168
+        ],
+        "shadowPixels": null
+      },
+      {
+        "id": "2/body/p15",
+        "kind": "word",
+        "position": 5,
+        "page": 2,
+        "D": true,
+        "S": true,
+        "V": true,
+        "Q": true,
+        "structure": [],
+        "visual": [],
+        "lines": 1,
+        "yScale": [
+          0.8666666746139526
+        ],
+        "shadowPixels": null
+      },
+      {
+        "id": "2/body/p16",
+        "kind": "word",
+        "position": 6,
+        "page": 2,
+        "D": true,
+        "S": true,
+        "V": true,
+        "Q": true,
+        "structure": [],
+        "visual": [],
+        "lines": 1,
+        "yScale": [
+          0.8730158805847168
+        ],
+        "shadowPixels": null
+      },
+      {
+        "id": "準備状況/B3",
+        "kind": "excel",
+        "position": 8,
+        "page": 1,
+        "D": true,
+        "S": true,
+        "V": true,
+        "Q": true,
+        "structure": [],
+        "visual": [],
+        "lines": 2,
+        "yScale": [
+          0.8729928610706623,
+          0.8729928610706623
+        ],
+        "shadowPixels": null
+      },
+      {
+        "id": "準備状況/B4",
+        "kind": "excel",
+        "position": 14,
+        "page": 1,
+        "D": true,
+        "S": true,
+        "V": true,
+        "Q": true,
+        "structure": [],
+        "visual": [],
+        "lines": 2,
+        "yScale": [
+          0.8729928610706623,
+          0.8729928610706623
+        ],
+        "shadowPixels": null
+      },
+      {
+        "id": "準備状況/B5",
+        "kind": "excel",
+        "position": 20,
+        "page": 1,
+        "D": true,
+        "S": true,
+        "V": true,
+        "Q": true,
+        "structure": [],
+        "visual": [],
+        "lines": 2,
+        "yScale": [
+          0.8729928610706623,
+          0.8729928610706623
+        ],
+        "shadowPixels": null
+      },
+      {
+        "id": "準備状況/B6",
+        "kind": "excel",
+        "position": 26,
+        "page": 1,
+        "D": true,
+        "S": true,
+        "V": true,
+        "Q": true,
+        "structure": [],
+        "visual": [],
+        "lines": 2,
+        "yScale": [
+          0.8729928610706623,
+          0.8729928610706623
+        ],
+        "shadowPixels": null
+      },
+      {
+        "id": "準備状況/B7",
+        "kind": "excel",
+        "position": 32,
+        "page": 1,
+        "D": true,
+        "S": true,
+        "V": true,
+        "Q": true,
+        "structure": [],
+        "visual": [],
+        "lines": 2,
+        "yScale": [
+          0.8729928610706623,
+          0.8729928610706623
+        ],
+        "shadowPixels": null
+      },
+      {
+        "id": "準備状況/E8",
+        "kind": "excel",
+        "position": 39,
+        "page": 1,
+        "D": true,
+        "S": true,
+        "V": true,
+        "Q": true,
+        "structure": [],
+        "visual": [],
+        "lines": 1,
+        "yScale": [
+          0.8729928610706623
+        ],
+        "shadowPixels": null
+      },
+      {
+        "id": "1/shape2",
+        "kind": "pptx",
+        "position": 0,
+        "page": 1,
+        "D": true,
+        "S": true,
+        "V": true,
+        "Q": true,
+        "structure": [],
+        "visual": [],
+        "lines": 0,
+        "yScale": [],
+        "shadowPixels": 0
+      },
+      {
+        "id": "1/shape3",
+        "kind": "pptx",
+        "position": 1,
+        "page": 1,
+        "D": true,
+        "S": true,
+        "V": true,
+        "Q": true,
+        "structure": [],
+        "visual": [],
+        "lines": 1,
+        "yScale": [
+          0.8641975522041321
+        ],
+        "shadowPixels": 0
+      },
+      {
+        "id": "1/shape4",
+        "kind": "pptx",
+        "position": 2,
+        "page": 1,
+        "D": true,
+        "S": true,
+        "V": true,
+        "Q": true,
+        "structure": [],
+        "visual": [],
+        "lines": 0,
+        "yScale": [],
+        "shadowPixels": 6396
+      },
+      {
+        "id": "1/shape5",
+        "kind": "pptx",
+        "position": 3,
+        "page": 1,
+        "D": true,
+        "S": true,
+        "V": true,
+        "Q": true,
+        "structure": [],
+        "visual": [],
+        "lines": 1,
+        "yScale": [
+          0.8602150678634644
+        ],
+        "shadowPixels": 736
+      },
+      {
+        "id": "1/shape6",
+        "kind": "pptx",
+        "position": 4,
+        "page": 1,
+        "D": true,
+        "S": true,
+        "V": true,
+        "Q": true,
+        "structure": [],
+        "visual": [],
+        "lines": 1,
+        "yScale": [
+          0.8620689511299133
+        ],
+        "shadowPixels": 2528
+      },
+      {
+        "id": "1/shape7",
+        "kind": "pptx",
+        "position": 5,
+        "page": 1,
+        "D": true,
+        "S": true,
+        "V": true,
+        "Q": true,
+        "structure": [],
+        "visual": [],
+        "lines": 1,
+        "yScale": [
+          0.8602150678634644
+        ],
+        "shadowPixels": 736
+      },
+      {
+        "id": "1/shape8",
+        "kind": "pptx",
+        "position": 6,
+        "page": 1,
+        "D": true,
+        "S": true,
+        "V": true,
+        "Q": true,
+        "structure": [],
+        "visual": [],
+        "lines": 1,
+        "yScale": [
+          0.8620689511299133
+        ],
+        "shadowPixels": 2528
+      },
+      {
+        "id": "1/shape9",
+        "kind": "pptx",
+        "position": 7,
+        "page": 1,
+        "D": true,
+        "S": true,
+        "V": true,
+        "Q": true,
+        "structure": [],
+        "visual": [],
+        "lines": 1,
+        "yScale": [
+          0.8602150678634644
+        ],
+        "shadowPixels": 736
+      },
+      {
+        "id": "1/shape10",
+        "kind": "pptx",
+        "position": 8,
+        "page": 1,
+        "D": true,
+        "S": true,
+        "V": true,
+        "Q": true,
+        "structure": [],
+        "visual": [],
+        "lines": 1,
+        "yScale": [
+          0.8620689511299133
+        ],
+        "shadowPixels": 2894
+      },
+      {
+        "id": "1/shape11",
+        "kind": "pptx",
+        "position": 9,
+        "page": 1,
+        "D": true,
+        "S": true,
+        "V": true,
+        "Q": true,
+        "structure": [],
+        "visual": [],
+        "lines": 2,
+        "yScale": [
+          0.8571429252624512,
+          0.8571429252624512
+        ],
+        "shadowPixels": 5814
+      },
+      {
+        "id": "1/shape12",
+        "kind": "pptx",
+        "position": 10,
+        "page": 1,
+        "D": true,
+        "S": true,
+        "V": true,
+        "Q": true,
+        "structure": [],
+        "visual": [],
+        "lines": 2,
+        "yScale": [
+          0.875,
+          0.875
+        ],
+        "shadowPixels": 3414
+      },
+      {
+        "id": "1/shape13",
+        "kind": "pptx",
+        "position": 11,
+        "page": 1,
+        "D": true,
+        "S": true,
+        "V": true,
+        "Q": true,
+        "structure": [],
+        "visual": [],
+        "lines": 1,
+        "yScale": [
+          0.8666666746139526
+        ],
+        "shadowPixels": 2556
+      }
+    ],
+    "groups": {
+      "word": {
+        "N": 16,
+        "D": 16,
+        "S": 16,
+        "V": 16,
+        "Q": 16,
+        "F": 100.0
+      },
+      "excel": {
+        "N": 6,
+        "D": 6,
+        "S": 6,
+        "V": 6,
+        "Q": 6,
+        "F": 100.0
+      },
+      "pptx": {
+        "N": 12,
+        "D": 12,
+        "S": 12,
+        "V": 12,
+        "Q": 12,
+        "F": 100.0
+      }
+    },
+    "total": {
+      "N": 34,
+      "D": 34,
+      "S": 34,
+      "V": 34,
+      "Q": 34,
+      "F": 100.0
+    },
+    "screen": "9311dfe4e5a7d04bfe09c024b521ccafdc3a6398b52c09db3bb31540bf1b8605",
+    "rc0": {
+      "N": 577,
+      "D": 439,
+      "E": 76.08318890814559,
+      "Q": null,
+      "F": null,
+      "S": null,
+      "V": null,
+      "fidelityUnchecked": 577,
+      "images": 0,
+      "loads": {
+        "rejected": 4,
+        "strict": 6
+      },
+      "visiblePages": 10,
+      "recoveries": 4
+    }
+  },
+  "beforeWordflow": {
+    "wasm": "a896090a9070f4610cbf55cd6c9ff4e4bb8a79b420e90d983c70cd69e28bd705",
+    "browser": "156.0.8078.79",
+    "font": {
+      "familyName": "Liberation Sans",
+      "postScriptName": "LiberationSans",
+      "isCustomFont": false,
+      "glyphCount": 9
+    },
+    "rows": [
+      {
+        "id": "1/body/p1",
+        "kind": "word",
+        "position": 0,
+        "page": 1,
+        "D": true,
+        "S": true,
+        "V": false,
+        "Q": false,
+        "structure": [],
+        "visual": [
+          "横位置"
+        ],
+        "lines": 1,
+        "yScale": [
+          0.877193033695221
+        ],
+        "shadowPixels": null
+      },
+      {
+        "id": "1/body/p2",
+        "kind": "word",
+        "position": 1,
+        "page": 1,
+        "D": true,
+        "S": true,
+        "V": true,
+        "Q": true,
+        "structure": [],
+        "visual": [],
+        "lines": 1,
+        "yScale": [
+          0.8547008633613586
+        ],
+        "shadowPixels": null
+      },
+      {
+        "id": "1/body/p3",
+        "kind": "word",
+        "position": 2,
+        "page": 1,
+        "D": true,
+        "S": true,
+        "V": false,
+        "Q": false,
+        "structure": [],
+        "visual": [
+          "横位置"
+        ],
+        "lines": 1,
+        "yScale": [
+          0.877193033695221
+        ],
+        "shadowPixels": null
+      },
+      {
+        "id": "1/body/p4",
+        "kind": "word",
+        "position": 3,
+        "page": 1,
+        "D": true,
+        "S": true,
+        "V": false,
+        "Q": false,
+        "structure": [],
+        "visual": [
+          "横位置"
+        ],
+        "lines": 1,
+        "yScale": [
+          0.8641975522041321
+        ],
+        "shadowPixels": null
+      },
+      {
+        "id": "1/body/p5",
+        "kind": "word",
+        "position": 4,
+        "page": 1,
+        "D": true,
+        "S": false,
+        "V": false,
+        "Q": false,
+        "structure": [
+          "折り返し行数"
+        ],
+        "visual": [
+          "横位置",
+          "横圧縮"
+        ],
+        "lines": 1,
+        "yScale": [
+          0.8730158805847168
+        ],
+        "shadowPixels": null
+      },
+      {
+        "id": "1/body/p6",
+        "kind": "word",
+        "position": 5,
+        "page": 1,
+        "D": true,
+        "S": true,
+        "V": false,
+        "Q": false,
+        "structure": [],
+        "visual": [
+          "横位置"
+        ],
+        "lines": 1,
+        "yScale": [
+          0.8641975522041321
+        ],
+        "shadowPixels": null
+      },
+      {
+        "id": "1/body/p7",
+        "kind": "word",
+        "position": 6,
+        "page": 1,
+        "D": true,
+        "S": false,
+        "V": false,
+        "Q": false,
+        "structure": [
+          "折り返し行数"
+        ],
+        "visual": [
+          "横位置",
+          "横圧縮"
+        ],
+        "lines": 1,
+        "yScale": [
+          0.8730158805847168
+        ],
+        "shadowPixels": null
+      },
+      {
+        "id": "1/body/p8",
+        "kind": "word",
+        "position": 7,
+        "page": 1,
+        "D": true,
+        "S": true,
+        "V": false,
+        "Q": false,
+        "structure": [],
+        "visual": [
+          "横位置"
+        ],
+        "lines": 1,
+        "yScale": [
+          0.8641975522041321
+        ],
+        "shadowPixels": null
+      },
+      {
+        "id": "1/body/p9",
+        "kind": "word",
+        "position": 8,
+        "page": 1,
+        "D": true,
+        "S": false,
+        "V": false,
+        "Q": false,
+        "structure": [
+          "折り返し行数"
+        ],
+        "visual": [
+          "横位置",
+          "横圧縮"
+        ],
+        "lines": 1,
+        "yScale": [
+          0.8730158805847168
+        ],
+        "shadowPixels": null
+      },
+      {
+        "id": "2/body/p10",
+        "kind": "word",
+        "position": 0,
+        "page": 2,
+        "D": true,
+        "S": true,
+        "V": false,
+        "Q": false,
+        "structure": [],
+        "visual": [
+          "横位置"
+        ],
+        "lines": 1,
+        "yScale": [
+          0.8571429252624512
+        ],
+        "shadowPixels": null
+      },
+      {
+        "id": "2/body/p11",
+        "kind": "word",
+        "position": 1,
+        "page": 2,
+        "D": true,
+        "S": true,
+        "V": false,
+        "Q": false,
+        "structure": [],
+        "visual": [
+          "横位置"
+        ],
+        "lines": 1,
+        "yScale": [
+          0.8666666746139526
+        ],
+        "shadowPixels": null
+      },
+      {
+        "id": "2/body/p12",
+        "kind": "word",
+        "position": 2,
+        "page": 2,
+        "D": true,
+        "S": true,
+        "V": false,
+        "Q": false,
+        "structure": [],
+        "visual": [
+          "横位置"
+        ],
+        "lines": 1,
+        "yScale": [
+          0.8730158805847168
+        ],
+        "shadowPixels": null
+      },
+      {
+        "id": "2/body/p13",
+        "kind": "word",
+        "position": 3,
+        "page": 2,
+        "D": true,
+        "S": true,
+        "V": false,
+        "Q": false,
+        "structure": [],
+        "visual": [
+          "横位置"
+        ],
+        "lines": 1,
+        "yScale": [
+          0.8666666746139526
+        ],
+        "shadowPixels": null
+      },
+      {
+        "id": "2/body/p14",
+        "kind": "word",
+        "position": 4,
+        "page": 2,
+        "D": true,
+        "S": true,
+        "V": false,
+        "Q": false,
+        "structure": [],
+        "visual": [
+          "横位置"
+        ],
+        "lines": 1,
+        "yScale": [
+          0.8730158805847168
+        ],
+        "shadowPixels": null
+      },
+      {
+        "id": "2/body/p15",
+        "kind": "word",
+        "position": 5,
+        "page": 2,
+        "D": true,
+        "S": true,
+        "V": false,
+        "Q": false,
+        "structure": [],
+        "visual": [
+          "横位置"
+        ],
+        "lines": 1,
+        "yScale": [
+          0.8666666746139526
+        ],
+        "shadowPixels": null
+      },
+      {
+        "id": "2/body/p16",
+        "kind": "word",
+        "position": 6,
+        "page": 2,
+        "D": true,
+        "S": true,
+        "V": false,
+        "Q": false,
+        "structure": [],
+        "visual": [
+          "横位置"
+        ],
+        "lines": 1,
+        "yScale": [
+          0.8730158805847168
+        ],
+        "shadowPixels": null
+      },
+      {
+        "id": "準備状況/B3",
+        "kind": "excel",
+        "position": 8,
+        "page": 1,
+        "D": true,
+        "S": true,
+        "V": true,
+        "Q": true,
+        "structure": [],
+        "visual": [],
+        "lines": 2,
+        "yScale": [
+          0.8729928610706623,
+          0.8729928610706623
+        ],
+        "shadowPixels": null
+      },
+      {
+        "id": "準備状況/B4",
+        "kind": "excel",
+        "position": 14,
+        "page": 1,
+        "D": true,
+        "S": true,
+        "V": true,
+        "Q": true,
+        "structure": [],
+        "visual": [],
+        "lines": 2,
+        "yScale": [
+          0.8729928610706623,
+          0.8729928610706623
+        ],
+        "shadowPixels": null
+      },
+      {
+        "id": "準備状況/B5",
+        "kind": "excel",
+        "position": 20,
+        "page": 1,
+        "D": true,
+        "S": true,
+        "V": true,
+        "Q": true,
+        "structure": [],
+        "visual": [],
+        "lines": 2,
+        "yScale": [
+          0.8729928610706623,
+          0.8729928610706623
+        ],
+        "shadowPixels": null
+      },
+      {
+        "id": "準備状況/B6",
+        "kind": "excel",
+        "position": 26,
+        "page": 1,
+        "D": true,
+        "S": true,
+        "V": true,
+        "Q": true,
+        "structure": [],
+        "visual": [],
+        "lines": 2,
+        "yScale": [
+          0.8729928610706623,
+          0.8729928610706623
+        ],
+        "shadowPixels": null
+      },
+      {
+        "id": "準備状況/B7",
+        "kind": "excel",
+        "position": 32,
+        "page": 1,
+        "D": true,
+        "S": true,
+        "V": true,
+        "Q": true,
+        "structure": [],
+        "visual": [],
+        "lines": 2,
+        "yScale": [
+          0.8729928610706623,
+          0.8729928610706623
+        ],
+        "shadowPixels": null
+      },
+      {
+        "id": "準備状況/E8",
+        "kind": "excel",
+        "position": 39,
+        "page": 1,
+        "D": true,
+        "S": true,
+        "V": true,
+        "Q": true,
+        "structure": [],
+        "visual": [],
+        "lines": 1,
+        "yScale": [
+          0.8729928610706623
+        ],
+        "shadowPixels": null
+      },
+      {
+        "id": "1/shape2",
+        "kind": "pptx",
+        "position": 0,
+        "page": 1,
+        "D": true,
+        "S": true,
+        "V": true,
+        "Q": true,
+        "structure": [],
+        "visual": [],
+        "lines": 0,
+        "yScale": [],
+        "shadowPixels": 0
+      },
+      {
+        "id": "1/shape3",
+        "kind": "pptx",
+        "position": 1,
+        "page": 1,
+        "D": true,
+        "S": true,
+        "V": true,
+        "Q": true,
+        "structure": [],
+        "visual": [],
+        "lines": 1,
+        "yScale": [
+          0.8641975522041321
+        ],
+        "shadowPixels": 0
+      },
+      {
+        "id": "1/shape4",
+        "kind": "pptx",
+        "position": 2,
+        "page": 1,
+        "D": true,
+        "S": true,
+        "V": true,
+        "Q": true,
+        "structure": [],
+        "visual": [],
+        "lines": 0,
+        "yScale": [],
+        "shadowPixels": 6396
+      },
+      {
+        "id": "1/shape5",
+        "kind": "pptx",
+        "position": 3,
+        "page": 1,
+        "D": true,
+        "S": true,
+        "V": true,
+        "Q": true,
+        "structure": [],
+        "visual": [],
+        "lines": 1,
+        "yScale": [
+          0.8602150678634644
+        ],
+        "shadowPixels": 736
+      },
+      {
+        "id": "1/shape6",
+        "kind": "pptx",
+        "position": 4,
+        "page": 1,
+        "D": true,
+        "S": true,
+        "V": true,
+        "Q": true,
+        "structure": [],
+        "visual": [],
+        "lines": 1,
+        "yScale": [
+          0.8620689511299133
+        ],
+        "shadowPixels": 2528
+      },
+      {
+        "id": "1/shape7",
+        "kind": "pptx",
+        "position": 5,
+        "page": 1,
+        "D": true,
+        "S": true,
+        "V": true,
+        "Q": true,
+        "structure": [],
+        "visual": [],
+        "lines": 1,
+        "yScale": [
+          0.8602150678634644
+        ],
+        "shadowPixels": 736
+      },
+      {
+        "id": "1/shape8",
+        "kind": "pptx",
+        "position": 6,
+        "page": 1,
+        "D": true,
+        "S": true,
+        "V": true,
+        "Q": true,
+        "structure": [],
+        "visual": [],
+        "lines": 1,
+        "yScale": [
+          0.8620689511299133
+        ],
+        "shadowPixels": 2528
+      },
+      {
+        "id": "1/shape9",
+        "kind": "pptx",
+        "position": 7,
+        "page": 1,
+        "D": true,
+        "S": true,
+        "V": true,
+        "Q": true,
+        "structure": [],
+        "visual": [],
+        "lines": 1,
+        "yScale": [
+          0.8602150678634644
+        ],
+        "shadowPixels": 736
+      },
+      {
+        "id": "1/shape10",
+        "kind": "pptx",
+        "position": 8,
+        "page": 1,
+        "D": true,
+        "S": true,
+        "V": true,
+        "Q": true,
+        "structure": [],
+        "visual": [],
+        "lines": 1,
+        "yScale": [
+          0.8620689511299133
+        ],
+        "shadowPixels": 2894
+      },
+      {
+        "id": "1/shape11",
+        "kind": "pptx",
+        "position": 9,
+        "page": 1,
+        "D": true,
+        "S": true,
+        "V": true,
+        "Q": true,
+        "structure": [],
+        "visual": [],
+        "lines": 2,
+        "yScale": [
+          0.8571429252624512,
+          0.8571429252624512
+        ],
+        "shadowPixels": 5814
+      },
+      {
+        "id": "1/shape12",
+        "kind": "pptx",
+        "position": 10,
+        "page": 1,
+        "D": true,
+        "S": true,
+        "V": true,
+        "Q": true,
+        "structure": [],
+        "visual": [],
+        "lines": 2,
+        "yScale": [
+          0.875,
+          0.875
+        ],
+        "shadowPixels": 3414
+      },
+      {
+        "id": "1/shape13",
+        "kind": "pptx",
+        "position": 11,
+        "page": 1,
+        "D": true,
+        "S": true,
+        "V": true,
+        "Q": true,
+        "structure": [],
+        "visual": [],
+        "lines": 1,
+        "yScale": [
+          0.8666666746139526
+        ],
+        "shadowPixels": 2556
+      }
+    ],
+    "groups": {
+      "word": {
+        "N": 16,
+        "D": 16,
+        "S": 13,
+        "V": 1,
+        "Q": 1,
+        "F": 6.25
+      },
+      "excel": {
+        "N": 6,
+        "D": 6,
+        "S": 6,
+        "V": 6,
+        "Q": 6,
+        "F": 100.0
+      },
+      "pptx": {
+        "N": 12,
+        "D": 12,
+        "S": 12,
+        "V": 12,
+        "Q": 12,
+        "F": 100.0
+      }
+    },
+    "total": {
+      "N": 34,
+      "D": 34,
+      "S": 31,
+      "V": 19,
+      "Q": 19,
+      "F": 55.88235294117647
+    },
+    "screen": "aaa748c182336bf9b12d6b323e9164e19ff3c072df81639673e92cd6f5843d3d",
+    "rc0": {
+      "N": 577,
+      "D": 439,
+      "E": 76.08318890814559,
+      "Q": null,
+      "F": null,
+      "S": null,
+      "V": null,
+      "fidelityUnchecked": 577,
+      "images": 0,
+      "loads": {
+        "rejected": 4,
+        "strict": 6
+      },
+      "visiblePages": 10,
+      "recoveries": 4
+    }
+  },
+  "checks": [
+    {
+      "id": "W1",
+      "name": "描画番号の重複拒否",
+      "before": true,
+      "after": true,
+      "basis": "原本2件の厳密解析で重複箇所を検査。試験互換での調整は加点外。"
+    },
+    {
+      "id": "W2",
+      "name": "所有部品ごとの画像解決",
+      "before": true,
+      "after": true,
+      "basis": "別番号対照2件の画像10出現。ヘッダーとフッターの同名 rId1 を所有部品・参照先・RGBで照合。"
+    },
+    {
+      "id": "P1",
+      "name": "図形の矩形",
+      "before": true,
+      "after": true,
+      "basis": "原本12図形の位置と寸法をEMUから換算し、各値1 px以内で照合。"
+    },
+    {
+      "id": "P2",
+      "name": "明示した左内余白",
+      "before": false,
+      "after": true,
+      "basis": "文字のある原本10図形で左端から文字アンカーまでを照合。"
+    },
+    {
+      "id": "P3",
+      "name": "余白の省略と明示ゼロ",
+      "before": false,
+      "after": true,
+      "basis": "図形6の四辺の既定値と0を区別し、左上の文字位置を照合。"
+    },
+    {
+      "id": "P4",
+      "name": "上・中央・下の配置",
+      "before": false,
+      "after": true,
+      "basis": "図形6で明示したアンカーと上下余白から算出した行中心を照合。"
+    },
+    {
+      "id": "P5",
+      "name": "テーマ効果と上書き",
+      "before": false,
+      "after": true,
+      "basis": "第2・第1効果と直接指定の空 effectLst を比較。idx=0 の解釈は加点外。"
+    },
+    {
+      "id": "P6",
+      "name": "外側の影の指定",
+      "before": false,
+      "after": true,
+      "basis": "色・不透明度・距離・方向・ぼかしの指定と可視部を照合。ぼかしの換算は試作条件。"
+    },
+    {
+      "id": "X1",
+      "name": "保存結果の保持",
+      "before": true,
+      "after": true,
+      "basis": "原本 E8 の保存値18とセル位置を照合。再計算は行わない。"
+    },
+    {
+      "id": "X2",
+      "name": "欠落と空文字の識別",
+      "before": true,
+      "after": true,
+      "basis": "E8の未保存と別原本 H5 の保存済み空文字を同一変異で比較。出所の区別を採点し、注記は加点外。"
+    },
+    {
+      "id": "X3",
+      "name": "折り返しの適用",
+      "before": false,
+      "after": true,
+      "basis": "B3〜B7 の番地・矩形・文字列を保ち、173 px幅で各2行。"
+    },
+    {
+      "id": "X4",
+      "name": "列幅変更時の再分割",
+      "before": false,
+      "after": true,
+      "basis": "同じ5セルを103 px幅で3・3・2・3・3行に再分割。旧版の表示停止も分母に含める。"
+    },
+    {
+      "id": "X5",
+      "name": "折り返し無効",
+      "before": true,
+      "after": true,
+      "basis": "wrapText=0 で各1行。横圧縮の有無は忠実度側で評価。"
+    }
+  ],
+  "reference": "d108295f752ae469e9eee6519a1657f8f6a25209303dbe8327379dc6d58e4615"
+}

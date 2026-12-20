@@ -1,0 +1,1 @@
+{"path": "src/ooxml/xml.rs", "executed": ["build", "excel", "pptx_browser", "rust", "word"], "output": "PASS checks=17 browser=1 png=0 | target/verify/tmpssvj7rms/checks.log\n", "code": 0}

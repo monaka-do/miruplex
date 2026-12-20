@@ -1,11 +1,15 @@
 """Missing observations, criterion drift and false positive reports must fail."""
 import unittest
 
-from word_contract import CONTRACT, check_criteria, check_results
+from word_contract import COMMON, CONTRACT, check_criteria, check_native_result, check_results
 
 
 def results():
     for width in (390, 1100):
+        yield dict(width=width, key="controls", visible=True, text="企画読書会会場図書室",
+                   cells=[[["会場", 1], ["図書室", 1]]], selection="読書会", aria="読書会",
+                   reply={"blocks": ["読書会"]})
+        yield dict(width=width, key="styleBullet", visible=True, text="持ち物• 筆記用具")
         for key in ("fieldCode", "deletedRow"):
             yield dict(width=width, key=key, visible=True, text="公開", aria="公開", selection="公開",
                        cells=[[["公開", 1]]], notice="フィールド",
@@ -24,7 +28,7 @@ def results():
 class WordContractTest(unittest.TestCase):
     def test_drift(self):
         rows = [dict(id=k, scope="word", resolution={"criterion": criterion})
-                for k, (_, criterion) in CONTRACT.items()]
+                for k, (_, criterion) in (CONTRACT | COMMON).items()]
         check_criteria(rows)
         with self.assertRaises(ValueError):
             check_criteria(rows + [dict(rows[0], id="CT-999")])
@@ -33,6 +37,23 @@ class WordContractTest(unittest.TestCase):
         rows[0]["resolution"]["criterion"] = "要変更"
         with self.assertRaises(ValueError):
             check_criteria(rows)
+
+    def test_common_criterion(self):
+        rows = [dict(id=k, scope="word", resolution={"criterion": c})
+                for k, (_, c) in (CONTRACT | COMMON).items()]
+        with self.assertRaises(ValueError):
+            check_criteria([r for r in rows if r["id"] != "CT-172"])
+        next(r for r in rows if r["id"] == "CT-172")["resolution"]["criterion"] = "色なし"
+        with self.assertRaises(ValueError):
+            check_criteria(rows)
+
+    def test_native_result(self):
+        name = COMMON["CT-172"][0]
+        line = f"test {name} ... ok"
+        check_native_result("CT-172", line)
+        for output in ("", "test other ... ok", f"test {name} ... ignored", line+"\n"+line):
+            with self.assertRaises(ValueError):
+                check_native_result("CT-172", output)
 
     def test_coverage(self):
         good = list(results())
@@ -43,6 +64,8 @@ class WordContractTest(unittest.TestCase):
 
     def test_false_success(self):
         for key, change in [
+            ("controls", {"reply": {"blocks": ["読書会SECRET"]}}),
+            ("styleBullet", {"text": "持ち物筆記用具"}),
             ("deletedRow", {"aria": "公開 DELETED"}),
             ("fieldCode", {"selection": "公開 HIDDEN"}),
             ("hidden", {"reply": {"blocks": ["公開非表示"]}}),

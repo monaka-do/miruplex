@@ -1,0 +1,134 @@
+{
+  "task": {
+    "id": "rebuild-inheritance",
+    "priority": 1,
+    "goal": "合成PPTXの表題プレースホルダーについてマスター・テーマと色マップに継承範囲を広げる",
+    "files": [
+      "docs/rebuild/inheritance.md",
+      "src/rebuild/src/lib.rs",
+      "src/rebuild/src/structure.rs",
+      "src/rebuild/src/schema.rs",
+      "tools/rebuild/schema.py",
+      "src/rebuild/src/package.rs",
+      "src/rebuild/src/meaning.rs",
+      "src/rebuild/src/bridge.rs",
+      "src/rebuild/tests/inheritance.rs",
+      "src/rebuild/tests/package.rs",
+      "tools/rebuild/inheritance.py"
+    ],
+    "checks": [
+      "spec",
+      "work",
+      "design",
+      "build",
+      "excel",
+      "pptx_browser",
+      "rust",
+      "word"
+    ],
+    "acceptance": "設計1.2と規格原文を照合し各工程で独立レビュー。StrictとTransitionalで値・出所・停止・画面を検査。従来の34組を維持し3形式の回帰を統合後1回実施。実資料・公開は除外"
+  },
+  "dev": "root",
+  "reviewer": "finalcheck",
+  "stage": "done",
+  "snapshot": "target/work/rebuild-inheritance-kogts22s",
+  "initial": {
+    "docs/rebuild/inheritance.md": null,
+    "src/rebuild/src/lib.rs": "846aeadde16d2a3e393fda8710e1880db04f781b7b6919aba1977bf85e675461",
+    "src/rebuild/src/structure.rs": "ab0cf48fc5b823467fb00c4184b7292b13743b62f68bd77c0b8e6f9648bf59ec",
+    "src/rebuild/src/schema.rs": "fe4a8881534c7a1e98cde0b0deb04cddde92270d20073099742616ba94bf3e4c",
+    "tools/rebuild/schema.py": "92d5e991b984b907a86c862953efe50b8bfe6e15476da8295cda851f893afb70",
+    "src/rebuild/src/package.rs": "9fcd38c6514651dab4593a4da83ee7d11fe494ede18faa3078e49a6f7396b0b1",
+    "src/rebuild/src/meaning.rs": "192eca33a7a4c2b9d86dc38532b4fbdb378d00a29b6bdd32446aec1e497f210e",
+    "src/rebuild/src/bridge.rs": "9778d4e45f82b0f4ae20253bd93ec30254467d0396a9f27521598a5659272e85",
+    "src/rebuild/tests/inheritance.rs": null,
+    "src/rebuild/tests/package.rs": "f5ea3b1be5ee0b9314d722b6cedb3415258897b516650c7d80582c0727becfe1",
+    "tools/rebuild/inheritance.py": null
+  },
+  "history": [
+    {
+      "action": "check_failed",
+      "actor": "root",
+      "suites": [
+        "spec",
+        "work",
+        "design",
+        "build",
+        "excel",
+        "pptx_browser",
+        "rust",
+        "word"
+      ],
+      "reason": "failed"
+    },
+    {
+      "action": "check_failed",
+      "actor": "root",
+      "suites": [
+        "spec",
+        "work",
+        "design",
+        "build",
+        "excel",
+        "pptx_browser",
+        "rust",
+        "word"
+      ],
+      "reason": "failed"
+    },
+    {
+      "action": "submit",
+      "actor": "root",
+      "note": "従来のWord撮影タイムアウト2回。該当試験を同一構成で分離実行し全13画面の旧版一致を確認後、同じ全項目を再提出。H1〜H4限定承認。根拠はevidence/heritage/の各審査記録。両語彙で基盤434・意味188・画面70組。旧34組不変。引継ぎc1bfa1cb8f9e4a9baceab09c8bb400e2のViewer試験でも残存0。"
+    },
+    {
+      "action": "approve",
+      "actor": "finalcheck",
+      "note": "独立審査により限定承認。提出15件と8区分38チェック、13画像不変を確認。表示70組、旧34組、c1bfa1cb8f9e4a9baceab09c8bb400e2の残存0。撮影2回のタイムアウト原因は未特定。実資料・公開は保留。"
+    }
+  ],
+  "telemetry": 1,
+  "hints": [],
+  "submitted": {
+    "docs/rebuild/inheritance.md": "f98456090962bf84bcf3e72120c7d31b85f7dbbb66dd43d4b7937be4ab8dada0",
+    "src/rebuild/src/lib.rs": "4609fba8392bb11910cf9f264cd57d55c6476fe306fa40c5341d10d4d0580c1e",
+    "src/rebuild/src/structure.rs": "57d78fea7f498932f787064071e4b43438a29ccb23e814d10191c3a1ea8f011a",
+    "src/rebuild/src/schema.rs": "1bf0cd66759343ddfd063a9c468d349d351675934818c13207ad6bded1c171be",
+    "tools/rebuild/schema.py": "6af0664b48eb7d49302b9981abf7dbcb51500beb4cbf6f5f61c4704f89a3f750",
+    "src/rebuild/src/package.rs": "6a9d23f39f86bdd45bcfd4b6767f3307ee178088e1f774a720a454860bed50fd",
+    "src/rebuild/src/meaning.rs": "7679afe46d2984a193213acecacdcdb05fbab999bfab65b1a06aa43150afc4cf",
+    "src/rebuild/src/bridge.rs": "13a6ca3da45f46aec9755bbf3561ae43c7e7492115ee43bc5c6fbff51916c9a3",
+    "src/rebuild/tests/inheritance.rs": "6476358332868c24edc25902ce7c69789700b6fccf8d056d7503760603c9f1f3",
+    "src/rebuild/tests/package.rs": "88fe54852a7b22ce4b19eda8dd5ef1412b62ea69195adb4168f80d6e72a5ab23",
+    "tools/rebuild/inheritance.py": "512fc06554cf7cc2d55500da66fb89173acea168969511e9fc6e5bf408e6f5c7"
+  },
+  "inputs": "fc7c4dbcbbbe88a0a84d921c27c51fef27b2770fedd83346c8b89afa801e1d37",
+  "changed": [
+    "docs/rebuild/README.md",
+    "docs/rebuild/inheritance.md",
+    "src/rebuild/examples/inspect.rs",
+    "src/rebuild/src/bridge.rs",
+    "src/rebuild/src/lib.rs",
+    "src/rebuild/src/meaning.rs",
+    "src/rebuild/src/package.rs",
+    "src/rebuild/src/schema.rs",
+    "src/rebuild/src/structure.rs",
+    "src/rebuild/tests/ancestry_structure.rs",
+    "src/rebuild/tests/inheritance.rs",
+    "src/rebuild/tests/layout.rs",
+    "src/rebuild/tests/package.rs",
+    "tools/rebuild/inheritance.py",
+    "tools/rebuild/schema.py"
+  ],
+  "executed": [
+    "spec",
+    "work",
+    "design",
+    "build",
+    "excel",
+    "pptx_browser",
+    "rust",
+    "word"
+  ],
+  "checks": "PASS checks=38 browser=2 png=13 | target/verify/tmpn6rwsgne/checks.log"
+}

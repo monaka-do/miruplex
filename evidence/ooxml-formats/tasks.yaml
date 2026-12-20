@@ -1,0 +1,24 @@
+- id: format-w01
+  priority: 1
+  goal: Wordの本文・行・セル・段落内の入力欄を展開するFlow試作
+  acceptance: 両区分で直接・単一・二重を比較し文字順・行・列占有・結合と破損拒否を確認
+  files: [src/ooxml/word.rs]
+  checks: [work]
+- id: format-x01
+  priority: 2
+  goal: Excelの指定範囲の疎なセルと範囲外結合元のGrid試作
+  acceptance: 両区分でA2・D2・遠隔セル、保持量、範囲外交差の一回表示と重複拒否を確認
+  files: [src/ooxml/excel.rs]
+  checks: [work]
+- id: format-p01
+  priority: 3
+  goal: PPTXグラフの参照と実体または代替画像の選択
+  acceptance: 両区分で参照先ID・系列数・一回描画の指示と不正採用枝の拒否を確認
+  files: [src/ooxml/slides.rs]
+  checks: [work]
+- id: format-checks
+  priority: 4
+  goal: 形式別試作の組込みと検証ハーネスの改善
+  acceptance: 形式ごとに正常・拒否の試験が欠ければ失敗し既存試験も維持する
+  files: [src/ooxml/mod.rs, tools/prototype_checks.py, tools/test_prototype_checks.py]
+  checks: [work]

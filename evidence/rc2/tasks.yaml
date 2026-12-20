@@ -1,0 +1,6 @@
+- id: rebuild-rc-package
+  priority: 1
+  goal: R2 厳密読込のための安全なZIPとOPC・関連部品・構造の照合を新エンジンに実装し、早期群と初版群を分けて測る
+  files: [src/rebuild/src/structure.rs, src/rebuild/examples/wasm.rs, tests/rebuild/limits.py, tests/rebuild/limits.mjs, src/rebuild/src/package.rs, src/rebuild/src/package/archive.rs, src/rebuild/src/package/relationships.rs, src/rebuild/src/package/document.rs, src/rebuild/src/bridge.rs, src/rebuild/examples/load.rs, src/rebuild/tests/expanded.rs, tests/rebuild/load.py, tools/rebuild/check_candidate.py, docs/rebuild/release/package.md]
+  checks: [spec, work, design, build, rust, preview, word, excel, pptx_browser, rebuild]
+  acceptance: 早期3と語彙対照6を全件厳密読込。必須部品の構造・出所と参照・原文保持を照合。境界と拒否後復帰、外部・曖昧・破損・未対応、既存の安全条件と3形式の対照を維持。初版10件の最初の停止理由を測定し、実資料・製品配信に接続しない

@@ -1,0 +1,122 @@
+{
+  "docx": {
+    "file": "Miruplex-Advance.docx",
+    "sha256": "c940f5b551bd5267b8487a0664aa86f5a63865486886915d7195f2eb1014792a",
+    "reference": "49fe6564c1bc981d8ac9d6d0ab606251f981c400e1e75ce7d1a7a6f2005767f1",
+    "pages": [
+      {
+        "position": 1,
+        "displayed": 42,
+        "compressed": [],
+        "wrapped": [],
+        "bodyCount": 15,
+        "leftPx": 83.13333333333334,
+        "offsets": [
+          3.998396610352799,
+          3.998396610352799,
+          3.998396610352799,
+          3.998396610352799,
+          3.998396610352799,
+          3.998396610352799,
+          3.998396610352799,
+          3.998396610352799,
+          3.998396610352799,
+          3.998396610352799,
+          3.998396610352799,
+          3.998396610352799,
+          3.998396610352799,
+          3.998396610352799,
+          3.998396610352799
+        ]
+      },
+      {
+        "position": 2,
+        "displayed": 21,
+        "compressed": [],
+        "wrapped": [],
+        "bodyCount": 19,
+        "leftPx": 83.13333333333334,
+        "offsets": [
+          3.998396610352799,
+          3.998396610352799,
+          3.998396610352799,
+          3.998396610352799,
+          3.998396610352799,
+          3.998396610352799,
+          3.998396610352799,
+          3.998396610352799,
+          3.998396610352799,
+          3.998396610352799,
+          3.998396610352799,
+          3.998396610352799,
+          3.998396610352799,
+          3.998396610352799,
+          3.998396610352799,
+          3.998396610352799,
+          3.998396610352799,
+          3.998396610352799,
+          3.998396610352799
+        ]
+      }
+    ]
+  },
+  "xlsx": {
+    "file": "Miruplex-Advance.xlsx",
+    "sha256": "bc96d0bec11982469eefaa2ca1899edbe02df8c0868e20b159c3a2a4b8cf085e",
+    "reference": "c8b022a0b5b02e4c0222203523a0a883051ee222b5641b1bcedffb26ebd335ee",
+    "pages": [
+      {
+        "position": 1,
+        "displayed": 77,
+        "compressed": [],
+        "wrapped": []
+      },
+      {
+        "position": 2,
+        "displayed": 89,
+        "compressed": [],
+        "wrapped": [
+          "仕様対照/F4",
+          "仕様対照/F12"
+        ]
+      },
+      {
+        "position": 3,
+        "displayed": 324,
+        "compressed": [],
+        "wrapped": []
+      }
+    ]
+  },
+  "pptx": {
+    "file": "Miruplex-Advance.pptx",
+    "sha256": "6d08805b6d6a2cea230a74ae1fbdccce4e897b60e9ef7f6fdae44d4fc14333da",
+    "reference": "cbc000007f3bce4d4509c643654263647e012bfddfa45cfa9d40ff8769662ee7",
+    "pages": [
+      {
+        "position": 1,
+        "displayed": 14,
+        "compressed": [],
+        "wrapped": []
+      },
+      {
+        "position": 2,
+        "displayed": 13,
+        "compressed": [],
+        "wrapped": []
+      },
+      {
+        "position": 3,
+        "displayed": 18,
+        "compressed": [],
+        "wrapped": []
+      },
+      {
+        "position": 4,
+        "displayed": 9,
+        "compressed": [],
+        "wrapped": []
+      }
+    ]
+  }
+}

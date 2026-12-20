@@ -1,0 +1,216 @@
+{
+  "assets": {
+    "_headers": "73eb20ebf74b77acdfc0f2236c34420ae70e4beca4a57c20d870419d7ebb7f96",
+    "app.js": "0ddea5a188c66adfef0ee7db6d13fe8f051727ed36680e3522890ac9e97e9bb2",
+    "engine.wasm": "d8c8b7d8933bfabf71538735e1b9bfa478b82bee38fa00a99fd40e8ae2f41d5e",
+    "index.html": "caec62037cdbed47b9b52002d55797421dee3d6189e28def16099443c2f74e08",
+    "view.css": "e68f405513fd3cfc3fd0adcfa4a7aff284592ef39ef30598da88f2038d8b9114",
+    "worker.js": "0c1d974fc1d9ff036bee31696328781e0df8f8d4fcad3905f8b28b58b6da958a"
+  },
+  "chromium": "156.0.8078.79",
+  "cases": [
+    {
+      "width": 390,
+      "strict": false,
+      "case": "unicode",
+      "state": "ready",
+      "notices": 0
+    },
+    {
+      "width": 390,
+      "strict": false,
+      "case": "cells",
+      "state": "ready",
+      "notices": 0
+    },
+    {
+      "width": 390,
+      "strict": false,
+      "case": "field",
+      "state": "ready",
+      "notices": 2
+    },
+    {
+      "width": 390,
+      "strict": false,
+      "case": "media",
+      "state": "ready",
+      "notices": 1
+    },
+    {
+      "width": 390,
+      "strict": false,
+      "case": "comments",
+      "state": "refused",
+      "notices": 0,
+      "error": "unsupported",
+      "recovered_with": "unicode"
+    },
+    {
+      "width": 390,
+      "strict": false,
+      "case": "unknown",
+      "state": "refused",
+      "notices": 0,
+      "error": "broken",
+      "recovered_with": "unicode"
+    },
+    {
+      "width": 390,
+      "strict": true,
+      "case": "unicode",
+      "state": "ready",
+      "notices": 0
+    },
+    {
+      "width": 390,
+      "strict": true,
+      "case": "cells",
+      "state": "ready",
+      "notices": 0
+    },
+    {
+      "width": 390,
+      "strict": true,
+      "case": "field",
+      "state": "ready",
+      "notices": 2
+    },
+    {
+      "width": 390,
+      "strict": true,
+      "case": "media",
+      "state": "ready",
+      "notices": 1
+    },
+    {
+      "width": 390,
+      "strict": true,
+      "case": "comments",
+      "state": "refused",
+      "notices": 0,
+      "error": "unsupported",
+      "recovered_with": "unicode"
+    },
+    {
+      "width": 390,
+      "strict": true,
+      "case": "unknown",
+      "state": "refused",
+      "notices": 0,
+      "error": "broken",
+      "recovered_with": "unicode"
+    },
+    {
+      "width": 1100,
+      "strict": false,
+      "case": "unicode",
+      "state": "ready",
+      "notices": 0
+    },
+    {
+      "width": 1100,
+      "strict": false,
+      "case": "cells",
+      "state": "ready",
+      "notices": 0
+    },
+    {
+      "width": 1100,
+      "strict": false,
+      "case": "field",
+      "state": "ready",
+      "notices": 2
+    },
+    {
+      "width": 1100,
+      "strict": false,
+      "case": "media",
+      "state": "ready",
+      "notices": 1
+    },
+    {
+      "width": 1100,
+      "strict": false,
+      "case": "comments",
+      "state": "refused",
+      "notices": 0,
+      "error": "unsupported",
+      "recovered_with": "unicode"
+    },
+    {
+      "width": 1100,
+      "strict": false,
+      "case": "unknown",
+      "state": "refused",
+      "notices": 0,
+      "error": "broken",
+      "recovered_with": "unicode"
+    },
+    {
+      "width": 1100,
+      "strict": true,
+      "case": "unicode",
+      "state": "ready",
+      "notices": 0
+    },
+    {
+      "width": 1100,
+      "strict": true,
+      "case": "cells",
+      "state": "ready",
+      "notices": 0
+    },
+    {
+      "width": 1100,
+      "strict": true,
+      "case": "field",
+      "state": "ready",
+      "notices": 2
+    },
+    {
+      "width": 1100,
+      "strict": true,
+      "case": "media",
+      "state": "ready",
+      "notices": 1
+    },
+    {
+      "width": 1100,
+      "strict": true,
+      "case": "comments",
+      "state": "refused",
+      "notices": 0,
+      "error": "unsupported",
+      "recovered_with": "unicode"
+    },
+    {
+      "width": 1100,
+      "strict": true,
+      "case": "unknown",
+      "state": "refused",
+      "notices": 0,
+      "error": "broken",
+      "recovered_with": "unicode"
+    }
+  ],
+  "synthetic": true,
+  "checks": [
+    "worker",
+    "dom_text",
+    "computed_marks_utf16",
+    "outline",
+    "spans",
+    "omission_links"
+  ],
+  "marker_checks": [
+    "worker",
+    "dom",
+    "mutation",
+    "selection",
+    "cdp_ax",
+    "console",
+    "cdp_log"
+  ],
+  "unexpected_events": 0
+}

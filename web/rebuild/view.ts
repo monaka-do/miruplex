@@ -1,0 +1,1411 @@
+// L5 合成試作。drawing::render の閉じた書式だけを認める。画像・URL・参照はない。
+const svgNS = "http://www.w3.org/2000/svg";
+const mib = 1 << 20;
+const page = "0.0000 0.0000 960.0000 720.0000";
+const root = '<svg xmlns="' + svgNS + '" width="960.0000" height="720.0000" viewBox="' + page + '">';
+const decimal = String.raw`(-?(?:0|[1-9][0-9]{0,12})\.[0-9]{4})`;
+const integer = "(0|[1-9][0-9]{0,9})";
+const box = ` x="${decimal}" y="${decimal}" width="${decimal}" height="${decimal}"`;
+const clipTag = new RegExp('<svg' + box + ' viewBox="\\1 \\2 \\3 \\4" overflow="hidden" data-order="' + integer + '" ', "y");
+const originTag = new RegExp(
+    'data-kind="(word|excel|pptx)"(?: data-row="' + integer + '" data-column="' + integer +
+    '"(?: data-span="' + integer + '")?)?>', "y");
+const rectTag = new RegExp('<rect' + box + ' fill="(none|#[0-9A-F]{6})"/>', "y");
+const textTag = new RegExp(
+    `<text x="${decimal}" y="${decimal}" font-size="16\\.0000" font-family="Liberation Sans" ` +
+    'fill="(#FFFFFF|#000000)" xml:space="preserve">', "y");
+
+function requireValid(valid: boolean): asserts valid {
+    if (!valid) throw new Error("invalid svg");
+}
+
+function element<K extends "svg" | "text" | "rect" | "g" | "path">(name: K, attributes: Record<string, string>) {
+    const node = document.createElementNS(svgNS, name);
+    for (const [key, value] of Object.entries(attributes)) node.setAttribute(key, value);
+    return node;
+}
+
+function decodeText(value: string): string {
+    requireValid(value.length > 0 && !/[<>\x00-\x08\x0B-\x1F\uD800-\uDFFF\uFFFE\uFFFF]/u.test(value));
+    return value.replace(/&(?:amp;|lt;|gt;|quot;|apos;|#13;)?/g, token => {
+        switch (token) {
+            case "&amp;": return "&";
+            case "&lt;": return "<";
+            case "&gt;": return ">";
+            case "&quot;": return '"';
+            case "&apos;": return "'";
+            case "&#13;": return "\r";
+            default: throw new Error("invalid escape");
+        }
+    });
+}
+
+function coordinate(raw: string): number {
+    const value = Number(raw);
+    requireValid(Math.abs(value) <= 1e12);
+    return value;
+}
+
+function uint(raw: string, min = 1, max = 0xffffffff): number {
+    const value = Number(raw);
+    requireValid(value >= min && value <= max);
+    return value;
+}
+
+function geometry(tag: RegExpExecArray) {
+    const [, x, y, width, height] = tag;
+    requireValid(coordinate(width) > 0 && coordinate(height) > 0);
+    return { x, y, width, height };
+}
+
+function validateAxis(pos: string, size: string, start: string, extent: string, limit: number) {
+    const a = coordinate(pos), b = a + Number(size);
+    const c = coordinate(start), d = c + Number(extent);
+    // 各値を小数4桁へ丸めた後で、ページと枠の交差を照合。
+    requireValid(a >= 0 && b <= limit + 0.0002 && c < limit && d > 0 &&
+        Math.abs(a - Math.max(c, 0)) <= 0.0002 && Math.abs(b - Math.min(d, limit)) <= 0.0002);
+}
+
+export function parseSvg(source: string): SVGSVGElement {
+    return scanSvg(source, true)!;
+}
+
+// 生成側でも同じ閉じた書式を検査。Worker では DOM を作らない。
+export function validateSvg(source: string): void {
+    scanSvg(source, false);
+}
+
+function scanSvg(source: string, build: boolean) {
+    const utf8 = new TextEncoder();
+    requireValid(typeof source === "string" && source.length <= mib &&
+        utf8.encode(source).length <= mib && source.startsWith(root));
+    let offset = root.length;
+    function read(tag: RegExp) {
+        tag.lastIndex = offset;
+        const match = tag.exec(source);
+        requireValid(match !== null);
+        offset = tag.lastIndex;
+        return match;
+    }
+    function consume(literal: string) {
+        requireValid(source.startsWith(literal, offset));
+        offset += literal.length;
+    }
+
+    const svg = build ? element("svg", { width: "960.0000", height: "720.0000", viewBox: page }) : null;
+    svg?.setAttributeNS("http://www.w3.org/2000/xmlns/", "xmlns", svgNS);
+    let previous = -1, count = 0, textBytes = 0;
+    while (source.startsWith("<svg ", offset)) {
+        requireValid(++count <= 4096);
+        const clip = read(clipTag);
+        const bounds = geometry(clip);
+        const order = uint(clip[5], 0);
+        requireValid(order > previous);
+        previous = order;
+        const [, kind, row, col, span] = read(originTag);
+        const item = build ? element("svg", {
+            ...bounds, viewBox: clip.slice(1, 5).join(" "), overflow: "hidden",
+            "data-order": clip[5], "data-kind": kind,
+        }) : null;
+        if (kind === "pptx") {
+            requireValid(row === undefined);
+        } else {
+            uint(row, 1, kind === "excel" ? 1048576 : 0xffffffff);
+            const column = uint(col, 1, kind === "excel" ? 16384 : 0xffffffff);
+            item?.setAttribute("data-row", row);
+            item?.setAttribute("data-column", col);
+            if (kind === "word") {
+                requireValid(column - 1 + uint(span) <= 0xffffffff);
+                item?.setAttribute("data-span", span);
+            } else {
+                requireValid(span === undefined);
+            }
+        }
+        const rect = read(rectTag);
+        const frame = geometry(rect);
+        validateAxis(bounds.x, bounds.width, frame.x, frame.width, 960);
+        validateAxis(bounds.y, bounds.height, frame.y, frame.height, 720);
+        item?.append(element("rect", { ...frame, fill: rect[5] }));
+        if (source.startsWith("<text ", offset)) {
+            const [, x, y, fill] = read(textTag);
+            // layout::Request::default() の固定余白・基準線。丸め前の比較は生成側。
+            const left = Number(frame.x), top = Number(frame.y), height = Number(frame.height);
+            const tx = coordinate(x), baseline = coordinate(y);
+            requireValid(height >= 16 && tx <= left + Number(frame.width) + 0.0002 &&
+                Math.abs(tx - (left + 4)) <= 0.0002 &&
+                Math.abs(baseline - (top + height / 2 + 5)) <= 0.0002);
+            const end = source.indexOf("<", offset);
+            requireValid(end > offset);
+            const value = decodeText(source.slice(offset, end));
+            textBytes += utf8.encode(value).length;
+            requireValid(textBytes <= 256 * 1024);
+            offset = end;
+            consume("</text>");
+            if (item) {
+                const text = element("text", { x, y, fill, "font-size": "16.0000", "font-family": "Liberation Sans" });
+                text.setAttributeNS("http://www.w3.org/XML/1998/namespace", "xml:space", "preserve");
+                text.textContent = value;
+                item.append(text);
+            }
+        }
+        consume("</svg>");
+        if (item) svg?.append(item);
+    }
+    consume("</svg>");
+    requireValid(offset === source.length);
+    return svg;
+}
+
+// RB-01〜06 合成用の共有予約。WASM の強制上限64、モジュール8、入力1、
+// 転送・検査等15 MiB。別に DOM の推計32、完成テンプレート2 MiB。
+// 実際のブラウザの物理メモリ使用量を制限・計測するものではない。
+const budget = 256 * mib;
+const display = 32 * mib;
+const template = 2 * mib;
+const reservation = 88 * mib + display + template;
+let reserved = 0;
+const font = '16px "Liberation Sans"';
+const failure = /^(?:(?:package|xml|structure|meaning|layout|drawing):(?:invalid|unsupported|forbidden|limit|suppressed|invalid-reference)|worker:(?:limit|invalid|failed))$/;
+
+interface Request {
+    worker?: Worker;
+    timer?: number;
+    svg?: SVGSVGElement;
+    source?: string;
+    resolve: (status: string) => void;
+}
+
+function terminate(request: Request) {
+    const worker = request.worker;
+    if (!worker) return;
+    request.worker = undefined;
+    worker.terminate();
+}
+
+// LC-01〜05。1回の open が新文書・新描画・専用 Worker と一対一。
+// 要求オブジェクトの同一性が3世代と実行権を兼ねる。位置は常に第1ページ。
+// R3 と過去の合成対照は別ページで実行。破棄後の旧要求の終端までも経路を混在させない。
+const owners = new WeakSet<HTMLElement>();
+let route: "document" | "legacy" | undefined;
+function claim(host: HTMLElement, mode: "document" | "legacy") {
+    if ((route && route !== mode) || owners.has(host)) throw new Error("viewer ownership");
+    owners.add(host);
+    route = mode;
+}
+
+export class Viewer {
+    readonly #host: HTMLElement;
+    #active?: Request;
+    #destroyed = false;
+    #history = 0;
+    #shown?: SVGSVGElement;
+    #template?: string;
+
+    constructor(host: HTMLElement) {
+        claim(host, "legacy");
+        this.#host = host;
+    }
+
+    get historyLength(): number { return this.#history; }
+
+    #alive(): boolean {
+        return !this.#destroyed && this.#host.isConnected && this.#host.ownerDocument === document;
+    }
+
+    open(bytes: Uint8Array): Promise<string> {
+        this.cancel();
+        if (!this.#alive()) return Promise.resolve("cancelled");
+        if (!(bytes instanceof Uint8Array) || !bytes.byteLength) return Promise.resolve("package:invalid");
+        if (bytes.byteLength > mib) return Promise.resolve("package:limit");
+        if (reservation > budget - reserved) return Promise.resolve("viewer:busy");
+        return new Promise(resolve => {
+            const request: Request = { resolve };
+            reserved += reservation;
+            this.#active = request;
+            try {
+                const worker = new Worker(new URL("./worker.js", import.meta.url), { type: "module" });
+                request.worker = worker;
+                request.timer = window.setTimeout(() => {
+                    this.#finish(request, request.worker ? "worker:timeout" : "viewer:timeout");
+                }, 30000);
+                worker.onerror = worker.onmessageerror = () => {
+                    if (request.worker === worker) this.#finish(request, "worker:failed");
+                };
+                worker.onmessage = event => {
+                    if (request.worker !== worker || request !== this.#active) return;
+                    terminate(request);
+                    this.#receive(request, event.data);
+                };
+                const copy = new Uint8Array(bytes).buffer;
+                worker.postMessage(copy, [copy]);
+            } catch {
+                this.#finish(request, "worker:failed");
+            }
+        });
+    }
+
+    #receive(request: Request, source: unknown) {
+        if (!this.#alive()) return this.#finish(request, "cancelled");
+        if (typeof source !== "string") return this.#finish(request, "worker:invalid");
+        if (failure.test(source)) return this.#finish(request, source);
+        try {
+            request.svg = parseSvg(source);
+            request.source = source;
+        } catch {
+            return this.#finish(request, "viewer:invalid");
+        }
+        void this.#prepare(request);
+    }
+
+    async #prepare(request: Request) {
+        try {
+            await document.fonts.load(font);
+            if (request !== this.#active) return;
+            await document.fonts.ready;
+            if (request !== this.#active) return;
+            if (!document.fonts.check(font)) return this.#finish(request, "viewer:font");
+        } catch {
+            return this.#finish(request, "viewer:font");
+        }
+        if (request !== this.#active || !this.#alive() || !request.svg) return this.#finish(request, "cancelled");
+        try {
+            this.#host.replaceChildren(request.svg);
+        } catch {
+            return this.#finish(request, "viewer:failed");
+        }
+        this.#history++;
+        this.#finish(request, "ok");
+    }
+
+    #finish(request: Request, status: string) {
+        if (this.#active !== request) return;
+        this.#active = undefined;
+        window.clearTimeout(request.timer);
+        terminate(request);
+        // 返却の前に確定済みの枠と正常テンプレートの所有権を移す。
+        let release = reservation;
+        if (status === "ok") {
+            if (!this.#shown) release -= display;
+            this.#shown = request.svg;
+        }
+        if (request.source && status !== "cancelled") {
+            if (!this.#template) release -= template;
+            this.#template = request.source;
+        }
+        request.svg = undefined;
+        request.source = undefined;
+        reserved -= release;
+        request.resolve(status);
+    }
+
+    cancel(): void {
+        if (this.#active) this.#finish(this.#active, "cancelled");
+    }
+
+    destroy(): void {
+        if (this.#destroyed) return;
+        this.#destroyed = true;
+        owners.delete(this.#host);
+        this.cancel();
+        if (this.#shown) {
+            this.#shown.remove();
+            this.#shown = undefined;
+            reserved -= display;
+        }
+        if (this.#template) {
+            this.#template = undefined;
+            reserved -= template;
+        }
+    }
+}
+
+// P1・X1・D1。WASM からは描画命令や SVG を受け取らず、選択した1面の値だけを渡す。
+interface SectionItem {
+    text: string;
+    rect: [number, number, number, number];
+    px: number;
+    bold: boolean;
+    fill: string | null;
+    ink: string;
+    row: number;
+    col: number;
+    span: number;
+    turn: number;
+}
+interface RichItem extends SectionItem {
+    align: 0 | 1 | 2;
+    italic: boolean;
+    border: boolean;
+    rowSpan: number;
+    line: number;
+    image: string | null;
+}
+interface WordItem extends RichItem {
+    // header, body paragraph, body fixed block (inline drawing or table), footer
+    flow: [0 | 1 | 2 | 3, number, number];
+    // Body start, logical block, unpaginated y/height, paragraph flags, spacing before.
+    paging: [number, number, number, number, number, number];
+}
+interface SheetItem extends RichItem {
+    wrap: boolean;
+    missing: boolean;
+}
+interface SlideItem extends RichItem {
+    insets: [number, number, number, number];
+    anchor: 0 | 1 | 2;
+    shadow: [number, number, number, string, number] | null;
+}
+const trialVersion = "W-DRAW-ID-01/0.2";
+const trialMessage = "描画番号の重複を閲覧中だけ調整しました。原本は変更していません";
+interface Adjustment {
+    rule: typeof trialVersion;
+    count: number;
+}
+interface TrialReport extends Adjustment {
+    sourceSha256: string;
+}
+
+export async function sourceHash(input: ArrayBuffer) {
+    const digest = await crypto.subtle.digest("SHA-256", input);
+    requireValid(digest.byteLength === 32);
+    return Array.from(new Uint8Array(digest), n => n.toString(16).padStart(2,"0")).join("");
+}
+
+interface Section {
+    trial?: Adjustment;
+    size?: [number, number];
+    kind: "pptx" | "excel" | "word";
+    position: number;
+    items: SectionItem[];
+}
+const sectionKeys = ["kind", "position", "items"];
+const itemKeys = ["text", "rect", "px", "bold", "fill", "ink", "row", "col", "span", "turn"];
+const richKeys = [...itemKeys, "align", "italic", "border", "rowSpan", "line", "image"];
+const wordKeys = [...richKeys, "flow", "paging"];
+const sheetKeys = [...richKeys, "wrap", "missing"];
+const slideKeys = [...richKeys, "insets", "anchor", "shadow"];
+const itemLimit = 4096;
+const latin = "Liberation Sans";
+const japanese = "Noto Sans CJK JP, Noto Color Emoji";
+
+function exactFields(value: object, keys: string[]) {
+    requireValid(value !== null && typeof value === "object" && !Array.isArray(value) &&
+        Object.keys(value).length === keys.length && keys.every(k => Object.hasOwn(value, k)));
+}
+
+// JSON.parse で重複キーが上書きされる前に全フィールド数を取得。
+// 文字列内の記号は数えない。深い入れ子や過大な配列も解析前に止める。
+function fieldCount(source: string) {
+    let fields = 0, commas = 0, depth = 0, quoted = false;
+    for (let i = 0; i < source.length; i++) {
+        const c = source[i];
+        if (c === '"') quoted = !quoted;
+        else if (quoted) { if (c === "\\") i++; }
+        else if (c === "{" || c === "[") requireValid(++depth <= 4);
+        else if (c === "}" || c === "]") requireValid(--depth >= 0);
+        else if (c === ":") fields++;
+        else if (c === ",") requireValid(++commas <= 6 + itemLimit * (slideKeys.length + 10));
+    }
+    return fields;
+}
+
+function color(value: unknown) {
+    return typeof value === "string" && /^[A-F0-9]{6}$/.test(value);
+}
+
+// Worker・表示側とも、画像の種類・符号化・寸法を PNG 本体から検査する。
+// 圧縮列の展開とフィルタの検証は WASM、実画素の取得は Worker のみ。
+export interface Raster {
+    bytes: Uint8Array<ArrayBuffer>;
+    width: number;
+    height: number;
+}
+
+function png(base64: string): Raster {
+    requireValid(typeof base64 === "string" && base64.length <= 4 * Math.ceil(mib / 6));
+    const data = atob(base64);
+    requireValid(data.length <= mib / 2 && btoa(data) === base64 && data.startsWith("\x89PNG\r\n\x1a\n"));
+    const bytes = Uint8Array.from(data, c => c.charCodeAt(0));
+    const view = new DataView(bytes.buffer);
+    let offset = 8;
+    function chunk(type: string) {
+        const length = view.getUint32(offset);
+        const start = offset + 4;
+        const end = start + 4 + length;
+        requireValid(end + 4 <= bytes.length && data.startsWith(type, start));
+        let crc = -1;
+        for (let i = start; i < end; i++) {
+            crc ^= bytes[i];
+            for (let bit = 0; bit < 8; bit++) crc = (crc >>> 1) ^ (crc & 1 ? 0xedb88320 : 0);
+        }
+        requireValid(view.getUint32(end) === (~crc >>> 0));
+        offset = end + 4;
+        return length;
+    }
+    requireValid(chunk("IHDR") === 13 && data.startsWith("\x08\x02\0\0\0", 24));
+    const width = view.getUint32(16), height = view.getUint32(20);
+    requireValid(width > 0 && width <= 4096 && height > 0 && height <= 4096 && width * height <= mib);
+    let compressed = 0;
+    do { compressed += chunk("IDAT"); } while (data.startsWith("IDAT", offset + 4));
+    requireValid(compressed > 0 && chunk("IEND") === 0 && offset === bytes.length);
+    return { bytes, width, height };
+}
+
+export function validateSection(source: string, position: number, images: Raster[] = [], trial = false): Section {
+    const utf8 = new TextEncoder();
+    requireValid(typeof source === "string" && source.length <= mib && utf8.encode(source).length <= mib);
+    const fields = fieldCount(source);
+    const section: Section = JSON.parse(source);
+    const rich = Object.hasOwn(section, "size");
+    const keys = rich ? [...sectionKeys, "size"] : sectionKeys;
+    const slide = rich && section.kind === "pptx";
+    const sheet = rich && section.kind === "excel";
+    const word = rich && section.kind === "word";
+    const fieldsPerItem = slide ? slideKeys : sheet ? sheetKeys : word ? wordKeys : itemKeys;
+    const adjusted = Object.hasOwn(section, "trial");
+    if (adjusted) {
+        const info = section.trial;
+        requireValid(trial && rich && section.kind === "word" && !!info);
+        exactFields(info, ["rule", "count"]);
+        requireValid(info.rule === trialVersion && Number.isSafeInteger(info.count) &&
+            info.count >= 1 && info.count <= 4);
+        keys.push("trial");
+    }
+    exactFields(section, keys);
+    if (rich) {
+        const size = section.size;
+        requireValid(Array.isArray(size) && size.length === 2 &&
+            size.every(n => Number.isFinite(n) && n >= 24 && n <= 4096) && size[0] * size[1] <= 8 * mib);
+    }
+    const [width, height] = section.size ?? [960, 720];
+    const { kind, items } = section;
+    requireValid(kind === "pptx" || kind === "excel" || kind === "word");
+    requireValid(Number.isSafeInteger(position) && position > 0 && position <= 0xffffffff &&
+        section.position === position && Array.isArray(items) && items.length <= itemLimit &&
+        fields === keys.length + (adjusted ? 2 : 0) + fieldsPerItem.length * items.length);
+    let bytes = 0, lines = 0, imageBytes = 0, pixels = 0;
+    let shadows = 0, shadowArea = 0;
+    let bodyEnd: number | undefined;
+    let region = 0;
+    let bodyStart: number | undefined;
+    let block: WordItem | undefined;
+    for (const item of items) {
+        exactFields(item, fieldsPerItem);
+        const { text, rect, px, bold, fill, ink, row, col, span, turn } = item;
+        requireValid(typeof text === "string" && !/[\x00-\x08\x0B-\x1F\uD800-\uDFFF\uFFFE\uFFFF]/u.test(text));
+        const length = utf8.encode(text).length;
+        bytes += length;
+        requireValid(bytes <= 256 * 1024 && typeof bold === "boolean" && color(ink) &&
+            (fill === null || color(fill)));
+        requireValid([row, col, span, turn].every(n => Number.isSafeInteger(n) && n >= 0 && n <= 0xffffffff));
+        requireValid(turn <= 3 && (kind === "pptx" || turn === 0));
+        if (kind === "excel") {
+            requireValid(row >= 1 && row <= 1048576 && col >= 1 && col <= 16384 &&
+                (rich ? span >= 1 && col - 1 + span <= 16384 : span === 0));
+        } else if (kind === "word" && row > 0) {
+            requireValid(col >= 1 && span >= 1 && col - 1 + span <= 0xffffffff);
+        } else {
+            requireValid(row === 0 && col === 0 && span === 0);
+        }
+        requireValid(Array.isArray(rect) && rect.length === 4 && rect.every(Number.isFinite));
+        const [x, y, w, h] = rect;
+        const cx = x + w / 2, cy = y + h / 2;
+        const halfW = (turn % 2 ? h : w) / 2, halfH = (turn % 2 ? w : h) / 2;
+        const tolerance = rich ? 1e-7 : 0;
+        requireValid(w > 0 && h > 0 && cx >= halfW && cx + halfW <= width + tolerance &&
+            cy >= halfH && cy + halfH <= height * (word ? 64 : 1) + tolerance);
+        requireValid(Number.isFinite(px) && px > 0 && px <= h && (!text || w > 4));
+        let count = text ? 1 : 0;
+        for (const c of text) if (c === "\n") count++;
+        if (sheet) {
+            const { wrap, missing } = item as SheetItem;
+            requireValid(typeof wrap === "boolean" && typeof missing === "boolean" &&
+                (!missing || (!text && w > 8)));
+            if (missing) count++;
+        }
+        lines += count;
+        requireValid(lines <= itemLimit);
+        if (!rich) {
+            requireValid(count <= 1 || (kind === "word" && h >= count * 24 && px <= 24));
+            continue;
+        }
+        const { align, italic, border, rowSpan, line, image } = item as RichItem;
+        requireValid(px >= 1 && px <= 512 && (slide || !text || w > 8) && [0,1,2].includes(align) &&
+            typeof italic === "boolean" && typeof border === "boolean" &&
+            Number.isFinite(line) && (line === 0 || (line >= px && line <= 4096)) &&
+            (count <= 1 || (count - 1) * (line || px * 1.25) + px <= h + tolerance));
+        requireValid(Number.isSafeInteger(rowSpan) && rowSpan >= 0 && (row > 0 ?
+            row - 1 + rowSpan <= (kind === "excel" ? 1048576 : 0xffffffff) : rowSpan === 0));
+        if (word) {
+            const current = item as WordItem;
+            const { flow, paging } = current;
+            requireValid(length <= 16384 && Array.isArray(flow) && flow.length === 3 && flow.every(Number.isFinite));
+            requireValid(Array.isArray(paging) && paging.length === 6 && paging.every(Number.isFinite));
+            const [role, indent, limit] = flow;
+            const [top, id, by, bh, flags, before] = paging;
+            const next = role === 2 ? 1 : role;
+            requireValid([0,1,2,3].includes(role) && next >= region &&
+                indent >= 0 && indent <= x && (role === 1 || indent === 0) &&
+                top >= 0 && top < limit && limit <= height &&
+                (bodyStart === undefined || top === bodyStart) && (bodyEnd === undefined || limit === bodyEnd));
+            bodyStart = top;
+            bodyEnd = limit;
+            region = next;
+            requireValid(!row || role === 2);
+            if (role === 0 || role === 3) {
+                requireValid(id === 0 && by === 0 && bh === 0 && flags === 0 && before === 0 &&
+                    (role === 0 ? y + h <= top + tolerance :
+                        y + tolerance >= limit && y + h <= height + tolerance));
+            } else {
+                // Only virtual body coordinates may extend beyond the physical sheet.
+                requireValid(Number.isSafeInteger(id) && id > 0 && id <= itemLimit &&
+                    Number.isSafeInteger(flags) && flags >= 0 && flags <= 7 &&
+                    before >= 0 && by + tolerance >= top + before &&
+                    bh > 0 && bh <= limit - top + tolerance && by + bh <= 64 * height + tolerance &&
+                    by <= y + tolerance && y + h <= by + bh + tolerance);
+                if (role === 1) {
+                    requireValid(!!text && count === 1 && image === null && !border && line === 0 &&
+                        y === by && h === bh);
+                } else if (row) {
+                    requireValid(flags === 0 && before === 0);
+                }
+                if (block) {
+                    const [,last,prevY,prevH] = block.paging;
+                    if (id === last) {
+                        requireValid(role === 2 && block.flow[0] === 2 && !!row === !!block.row &&
+                            paging.every((v,i) => v === block!.paging[i]));
+                    } else {
+                        requireValid(id > last && by + tolerance >= prevY + prevH + before);
+                    }
+                }
+                block = current;
+            }
+        }
+        if (slide) {
+            const { insets, anchor, shadow } = item as SlideItem;
+            requireValid(turn === 0 && !border && line === 0 && [0,1,2].includes(anchor) &&
+                Array.isArray(insets) && insets.length === 4 &&
+                insets.every(n => Number.isFinite(n) && n >= 0 && n <= 4096));
+            const [left, top, right, bottom] = insets;
+            requireValid(!text || (w > left + right && h - top - bottom + tolerance >= px * 1.25 * count));
+            if (shadow !== null) {
+                requireValid(fill !== null && Array.isArray(shadow) && shadow.length === 5);
+                const [dx, dy, radius, rgb, opacity] = shadow;
+                requireValid([dx, dy, radius, opacity].every(Number.isFinite) &&
+                    Math.abs(dx) <= 256 && Math.abs(dy) <= 256 && radius >= 0 && radius <= 64 &&
+                    color(rgb) && opacity >= 0 && opacity <= 1);
+                shadowArea += (w + 4 * radius + Math.abs(dx)) * (h + 4 * radius + Math.abs(dy));
+                requireValid(++shadows <= 64 && shadowArea <= 16 * mib);
+            }
+        }
+        if (image !== null) {
+            requireValid(kind === "word" && !text && !row && images.length < 32);
+            const raster = png(image);
+            imageBytes += raster.bytes.length;
+            pixels += raster.width * raster.height;
+            requireValid(imageBytes <= mib / 2 && pixels <= mib);
+            images.push(raster);
+        }
+    }
+    return section;
+}
+
+// 画素は RGB24 の転送バッファだけを許可。色ごとに横一列の区間をまとめる。
+// URL・外部参照・入力に由来する SVG 命令は一切用いない。
+export function imagePaths(images: Raster[], pixels: unknown) {
+    if (!images.length) {
+        requireValid(pixels === undefined);
+        return [];
+    }
+    requireValid(Array.isArray(pixels) && pixels.length === images.length);
+    let runs = 0, colors = 0;
+    return images.map(({ width, height }, index) => {
+        const rgb = pixels[index];
+        requireValid(rgb instanceof Uint8Array && rgb.buffer instanceof ArrayBuffer &&
+            rgb.byteLength === rgb.buffer.byteLength && rgb.byteLength === 3 * width * height);
+        const paths = new Map<number, string>();
+        let offset = 0;
+        for (let y = 0; y < height; y++) {
+            for (let x = 0; x < width;) {
+                const start = x;
+                const r = rgb[offset], g = rgb[offset+1], b = rgb[offset+2];
+                do { x++; offset += 3; }
+                while (x < width && r === rgb[offset] && g === rgb[offset+1] && b === rgb[offset+2]);
+                const color = (r << 16) + (g << 8) + b;
+                const path = paths.get(color);
+                if (++runs > 32768 || (!path && ++colors > 4096)) throw new RangeError("image limit");
+                paths.set(color, (path ?? "") + "M" + start + " " + y + "h" + (x-start) + "v1H" + start + "z");
+            }
+        }
+        return { width, height, paths };
+    });
+}
+
+// ISO/IEC 29500-1 §18.8.1 は折返し指定を定義する。分割位置は当ビューアの
+// 描画方針。明示改行を優先し、空白を含むすべての書記素を順に残す。
+class SheetLines {
+    #remaining = itemLimit;
+    #segmenter?: Intl.Segmenter;
+
+    layout(ctx: CanvasRenderingContext2D, item: SheetItem, width: number, line: number) {
+        const lines: string[] = [];
+        const add = (value: string) => {
+            requireValid(--this.#remaining >= 0 && lines.length * line + item.px <= item.rect[3] + 1e-7);
+            lines.push(value);
+        };
+        if (item.missing) {
+            add("未計算");
+            return lines;
+        }
+        for (const part of item.text.split("\n")) {
+            if (!item.wrap || ctx.measureText(part).width <= width) {
+                add(part);
+                continue;
+            }
+            this.#segmenter ??= new Intl.Segmenter("ja", {granularity:"grapheme"});
+            // 位置だけを確保する。文字列全体の上限は UTF-8 で 256 KiB。
+            const ends = new Uint32Array(part.length + 1);
+            let count = 0;
+            for (const {index, segment} of this.#segmenter.segment(part)) {
+                ends[++count] = index + segment.length;
+            }
+            for (let begin = 0; begin < count;) {
+                // 1行分だけ倍増探索→二分探索。長い残り全体の反復計測を避ける。
+                const fits = (end: number) => ctx.measureText(part.slice(ends[begin], ends[end])).width <= width;
+                let lo = begin, hi = begin + 1;
+                while (hi <= count && fits(hi)) {
+                    lo = hi;
+                    hi = Math.min(count + 1, begin + 2 * (hi - begin));
+                }
+                requireValid(lo > begin);
+                while (hi - lo > 1) {
+                    const mid = (lo + hi) >>> 1;
+                    if (fits(mid)) lo = mid;
+                    else hi = mid;
+                }
+                add(part.slice(ends[begin], ends[lo]));
+                begin = lo;
+            }
+        }
+        return lines;
+    }
+}
+
+// 保存値なしの注記は元の文字色や下線に依存せず、背景とのコントラストを確保する。
+function markerInk(fill: string | null) {
+    const n = Number.parseInt(fill ?? "FFFFFF", 16);
+    const luminance = [0.2126, 0.7152, 0.0722].reduce((sum, weight, i) => {
+        const c = ((n >> (16 - i * 8)) & 255) / 255;
+        return sum + weight * (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
+    }, 0);
+    return luminance > 0.179 ? "000000" : "FFFFFF";
+}
+
+// ISO/IEC 29500-1 §§17.3.1.16, 17.3.1.45. Default Japanese restrictions.
+// Keep Latin words, digit sequences, and grapheme clusters together. No hanging punctuation.
+const noStart = "!%),.:;?]}¢°’”‰′″℃、。々〉》」』】〕゛゜ゝゞ・ヽヾ！％），．：；？］｝｡｣､･ﾞﾟ￠";
+const noEnd = "$([\\{£¥‘“〈《「『【〔＄（［｛｢￡￥";
+const eastAsian = /[\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Han}]/u;
+const glued = /^[\u00a0\u2011\u202f\u2060\ufeff]/u;
+
+function wordStops(part: string, segmenter: Intl.Segmenter, words: Intl.Segmenter) {
+    // Mark word interiors once. This also binds apostrophes and numeric
+    // separators, without treating a whole Japanese token as indivisible.
+    const inside = new Uint8Array(part.length);
+    for (const {index, segment, isWordLike} of words.segment(part)) {
+        if (isWordLike && !eastAsian.test(segment)) inside.fill(1, index + 1, index + segment.length);
+    }
+    const stops = new Uint32Array(part.length + 1);
+    let count = 0, prev = "";
+    for (const {index, segment} of segmenter.segment(part)) {
+        if (index > 0 && !noStart.includes(segment[0]) && !noEnd.includes(prev[0]) &&
+            !inside[index] && !glued.test(prev) && !glued.test(segment)) {
+            stops[++count] = index;
+        }
+        prev = segment;
+    }
+    stops[++count] = part.length;
+    return stops.subarray(0, count + 1);
+}
+
+interface WordBox {
+    rect: number[];
+    values: string[];
+    first: number;
+    pitch: number;
+}
+
+function setFont(ctx: CanvasRenderingContext2D, {italic,bold,px}: RichItem) {
+    ctx.font = (italic ? "italic " : "") + (bold ? "bold " : "") + px + "px " + japanese;
+}
+
+// Only the Reader has the actual fonts. The worker rect describes a single
+// first line. Each extra line advances subsequent body blocks on this page.
+class WordLines {
+    #remaining = itemLimit;
+    #shift = 0;
+    #words?: Intl.Segmenter;
+    #segmenter?: Intl.Segmenter;
+
+    layout(ctx: CanvasRenderingContext2D, item: WordItem): WordBox {
+        const [role, indent] = item.flow;
+        const [x, y, w, h] = item.rect;
+        const top = y + (role === 1 || role === 2 ? this.#shift : 0);
+        const values: string[] = [];
+        const add = (text: string) => {
+            requireValid(--this.#remaining >= 0);
+            values.push(text);
+        };
+        if (item.text) setFont(ctx, item);
+        if (role !== 1) {
+            // Fixed blocks cannot wrap. Validate them even on unselected pages.
+            if (item.text) for (const part of item.text.split("\n")) {
+                requireValid(ctx.measureText(part).width <= w - (item.row ? 8 : 0) + 1e-7);
+                add(part);
+            }
+            return {rect:[x, top, w, h], values, first:0, pitch:item.line || item.px * 1.25};
+        }
+        const text = item.text;
+        if (ctx.measureText(text).width <= w) {
+            add(text);
+        } else {
+            this.#segmenter ??= new Intl.Segmenter("ja", {granularity:"grapheme"});
+            this.#words ??= new Intl.Segmenter("ja", {granularity:"word"});
+            const stops = wordStops(text, this.#segmenter, this.#words);
+            for (let start = 0; start < stops.length - 1;) {
+                const width = start ? w + indent : w;
+                const fits = (end: number) => ctx.measureText(text.slice(stops[start], stops[end])).width <= width;
+                // Exponential search avoids measuring the full suffix for every line.
+                let lo = start, hi = start + 1;
+                while (hi < stops.length && fits(hi)) {
+                    lo = hi;
+                    hi = Math.min(stops.length, start + 2 * (hi - start));
+                }
+                requireValid(lo > start);
+                while (hi - lo > 1) {
+                    const mid = (lo + hi) >>> 1;
+                    if (fits(mid)) lo = mid;
+                    else hi = mid;
+                }
+                add(text.slice(stops[start], stops[lo]));
+                start = lo;
+            }
+        }
+        const height = h * values.length;
+        this.#shift += height - h;
+        const first = values.length > 1 ? indent : 0;
+        return {rect:[x - first, top, w + first, height], values, first, pitch:h};
+    }
+
+    // One pass over the logical page. These y positions include all measured
+    // advances, but not yet any space skipped at physical page boundaries.
+    paginate(ctx: CanvasRenderingContext2D, items: WordItem[], fragment: number) {
+        const visible = new Map<number, WordBox>();
+        const blocks: WordBlock[] = [];
+        const boxes = items.map((item, index) => {
+            const advance = this.#shift;
+            const box = this.layout(ctx, item);
+            const [, id, start, height, flags] = item.paging;
+            if (!id) {
+                // Section headers and footers repeat independently of body flow.
+                visible.set(index, box);
+            } else {
+                const last = blocks.at(-1);
+                if (last?.id === id) last.end = index + 1;
+                else blocks.push({
+                    id, begin:index, end:index + 1, flags, y:start + advance,
+                    height:item.flow[0] === 1 ? box.rect[3] : height,
+                });
+            }
+            return box;
+        });
+        let page = 1, skipped = 0, occupied = false;
+        if (!blocks.length) return {visible, fragments:page};
+        const top = items[0].paging[0], bottom = items[0].flow[2];
+        const fresh = (at: number) => {
+            // Avoid manufacturing empty pages when a leading gap alone overflows.
+            if (occupied) {
+                page++;
+                requireValid(page <= 64);
+            }
+            skipped = at - top;
+            occupied = false;
+        };
+        let chainEnd = -1;
+        for (let i = 0; i < blocks.length; ++i) {
+            const block = blocks[i], item = items[block.begin];
+            const { y, height, begin, end, flags } = block;
+            // ISO/IEC 29500-1 §§17.3.1.14–15. Start an oversized chain (or
+            // keepLines paragraph) on a fresh page, then split it as necessary.
+            if (i > chainEnd) {
+                chainEnd = i;
+                while ((blocks[chainEnd].flags & 4) && chainEnd + 1 < blocks.length &&
+                    blocks[chainEnd + 1].id === blocks[chainEnd].id + 1) ++chainEnd;
+                const last = blocks[chainEnd];
+                const endY = last.y + last.height;
+                // A leading gap must not split a chain that fits at the top.
+                if (chainEnd > i && (occupied || endY - y <= bottom - top + 1e-7) &&
+                    endY - skipped > bottom + 1e-7) fresh(y);
+            }
+            if (item.flow[0] === 2) {
+                // Move a whole grid or inline picture with its adjacent text.
+                if (y + height - skipped > bottom + 1e-7) fresh(y);
+                requireValid(y + height - skipped <= bottom + 1e-7);
+                if (page === fragment) for (let j = begin; j < end; ++j) {
+                    const box = boxes[j];
+                    box.rect[1] -= skipped;
+                    visible.set(j, box);
+                }
+                occupied = true;
+                continue;
+            }
+            if ((flags & 2) && (occupied || height <= bottom - top + 1e-7) &&
+                y + height - skipped > bottom + 1e-7) fresh(y);
+            const paragraph = boxes[begin];
+            const { values, pitch, first } = paragraph;
+            const [x, , width] = paragraph.rect;
+            // §17.3.1.44. Reserve at least two lines on both sides of
+            // a split unless widow control has explicitly been disabled.
+            const minimum = (flags & 1) && values.length > 1 ? 2 : 1;
+            for (let offset = 0; offset < values.length;) {
+                const at = y + offset * pitch, remaining = values.length - offset;
+                const take = () => {
+                    const fit = Math.floor((bottom - (at - skipped) + 1e-7) / pitch);
+                    return fit >= remaining ? remaining : Math.min(fit, remaining - minimum);
+                };
+                let count = take();
+                if (count < minimum) {
+                    fresh(at);
+                    count = take();
+                    requireValid(count >= minimum);
+                }
+                if (page === fragment) visible.set(begin, {
+                    rect:[x, at - skipped, width, count * pitch],
+                    values:values.slice(offset, offset + count), first:offset ? 0 : first, pitch,
+                });
+                occupied = true;
+                offset += count;
+                if (offset < values.length) fresh(y + offset * pitch);
+            }
+        }
+        return {visible, fragments:page};
+    }
+}
+
+interface WordBlock {
+    id: number;
+    begin: number;
+    end: number;
+    flags: number;
+    y: number;
+    height: number;
+}
+
+function richText(box: SVGSVGElement, item: RichItem, ctx: CanvasRenderingContext2D,
+                  sheet?: SheetLines, word?: WordBox) {
+    const { text, align, bold, italic, ink, px } = item;
+    const [, , w, h] = word?.rect ?? item.rect;
+    const line = word?.pitch ?? (item.line || px * 1.25);
+    const slide = Object.hasOwn(item, "insets") ? item as SlideItem : undefined;
+    const pad = word && !item.row ? 0 : 4;
+    const [left, top, right, bottom] = slide?.insets ?? [pad, 0, pad, 0];
+    const available = w - (left + right);
+    setFont(ctx, item);
+    const cell = sheet ? item as SheetItem : undefined;
+    const values = word?.values ?? (sheet && cell ? sheet.layout(ctx, cell, available, line) : text.split("\n"));
+    if (cell?.missing) {
+        box.setAttribute("data-missing", "true");
+        box.setAttribute("role", "group");
+        box.setAttribute("aria-label", "未計算（保存値なし）");
+    }
+    const inner = h - top - bottom;
+    const room = Math.min(item.line || px * 1.25, inner - line * (values.length - 1));
+    const half = line * values.length / 2;
+    const center = top + [half, inner / 2, inner - half][slide?.anchor ?? 1];
+    values.forEach((value, i) => {
+        const inset = left + (i === 0 && word ? word.first : 0);
+        const x = [inset, (w + (inset - right)) / 2, w - right][align];
+        const metrics = ctx.measureText(value);
+        const ascent = metrics.fontBoundingBoxAscent;
+        const descent = metrics.fontBoundingBoxDescent;
+        const scale = Math.min(1, room / (ascent + descent));
+        const middle = center + line * (i - (values.length - 1) / 2);
+        const node = element("text", {
+            x: String(x), y: String(middle / scale + (ascent - descent) / 2),
+            "text-anchor": ["start", "middle", "end"][align],
+            "font-size": String(px), "font-weight": bold ? "700" : "400",
+            "font-style": italic ? "italic" : "normal", "font-family": japanese,
+            "white-space": "pre", fill: "#" + (cell?.missing ? markerInk(item.fill) : ink),
+        });
+        if (scale < 1) node.setAttribute("transform", "scale(1 " + scale + ")");
+        if (cell?.missing) node.setAttribute("text-decoration", "underline");
+        if (word) {
+            requireValid(metrics.width <= w - (inset + right) + 1e-7);
+        } else if (metrics.width > available) {
+            requireValid(!cell?.wrap && !cell?.missing);
+            // 元の文字と選択順は保つ。極端な圧縮で読めなくなる場合は未対応。
+            requireValid(metrics.width <= available * 2);
+            node.setAttribute("textLength", String(available));
+            node.setAttribute("lengthAdjust", "spacingAndGlyphs");
+        }
+        node.setAttributeNS("http://www.w3.org/XML/1998/namespace", "xml:space", "preserve");
+        node.textContent = value;
+        box.append(node);
+    });
+}
+
+function drawSection({ kind, items, size: dimensions }: Section, rasters: ReturnType<typeof imagePaths>, fragment = 1) {
+    const [width, height] = dimensions ?? [960, 720];
+    const svg = element("svg", { width: String(width), height: String(height),
+        viewBox: dimensions ? "0 0 " + width + " " + height : page });
+    const sheet = dimensions && kind === "excel" ? new SheetLines() : undefined;
+    if (sheet) {
+        svg.setAttribute("aria-description", "数式は再計算していません。保存値の鮮度は不明です。未保存の計算結果は「未計算」と表示します。");
+    }
+    const ctx = dimensions ? document.createElement("canvas").getContext("2d") : null;
+    let plan: ReturnType<WordLines["paginate"]> | undefined;
+    if (dimensions && kind === "word") {
+        requireValid(!!ctx);
+        plan = new WordLines().paginate(ctx, items as WordItem[], fragment);
+    }
+    const fragments = plan?.fragments ?? 1;
+    requireValid(Number.isSafeInteger(fragment) && fragment >= 1 && fragment <= fragments);
+    let imageIndex = 0;
+    svg.setAttributeNS("http://www.w3.org/2000/xmlns/", "xmlns", svgNS);
+    items.forEach(({ text, rect, px, bold, fill, ink, row, col, span, turn }, i) => {
+        // Raster indices belong to the original item order, including images
+        // from earlier and later fragments that have no SVG on this page.
+        const raster = dimensions && (items[i] as RichItem).image !== null ? imageIndex++ : -1;
+        const word = plan?.visible.get(i);
+        if (plan && !word) return;
+        const [x, y, w, h] = word?.rect ?? rect;
+        const size = { width: String(w), height: String(h) };
+        const box = element("svg", {
+            x: String(x), y: String(y), ...size, overflow: "hidden",
+            "data-order": String(i), "data-kind": kind, "data-row": String(row),
+            "data-column": String(col), "data-span": String(span),
+        });
+        if (turn) box.setAttribute("transform", "rotate(" + turn * 90 + " " + (x+w/2) + " " + (y+h/2) + ")");
+        const background = element("rect", { x: "0", y: "0", ...size, fill: fill ? "#" + fill : "none" });
+        box.append(background);
+        if (dimensions) {
+            const item = items[i] as RichItem;
+            box.setAttribute("data-row-span", String(item.rowSpan));
+            if (kind === "pptx") {
+                const { shadow } = item as SlideItem;
+                if (shadow) {
+                    const [dx, dy, radius, rgb, opacity] = shadow;
+                    const n = Number.parseInt(rgb, 16);
+                    // DrawingML のぼかし半径を CSS の標準偏差へ近似。
+                    const rgba = "rgba(" + [n >> 16, (n >> 8) & 255, n & 255, opacity].join(",") + ")";
+                    box.setAttribute("filter", "drop-shadow(" + dx + "px " + dy + "px " + radius / 2 + "px " + rgba + ")");
+                }
+            }
+            if (item.border) {
+                background.setAttribute("stroke", "#64748B");
+                background.setAttribute("stroke-width", "1");
+            }
+            if (item.image !== null) {
+                const raw = rasters[raster];
+                const group = element("g", {
+                    role: "img", "aria-label": "画像", "shape-rendering": "crispEdges",
+                    transform: "scale(" + w/raw.width + " " + h/raw.height + ")",
+                });
+                for (const [color, d] of raw.paths) {
+                    group.append(element("path", { fill: "#" + color.toString(16).padStart(6, "0").toUpperCase(), d }));
+                }
+                box.append(group);
+            } else if (text || (sheet && (item as SheetItem).missing)) {
+                requireValid(!!ctx);
+                richText(box, item, ctx, sheet, word);
+            }
+        } else if (text) {
+            const values = text.split("\n");
+            // D1 の固定環境で Noto Sans CJK JP 16px の文字枠は基線の上19px・下5px。
+            const baseline = (h - 24 * (values.length - 1)) / 2 + (kind === "word" ? 7 : px * 0.32);
+            values.forEach((value, line) => {
+                const node = element("text", {
+                    x: "4", y: String(baseline + 24 * line), fill: "#" + ink,
+                    "font-size": String(px), "font-weight": bold ? "700" : "400",
+                    "font-family": kind === "word" ? japanese : latin, "white-space": "pre",
+                });
+                node.setAttributeNS("http://www.w3.org/XML/1998/namespace", "xml:space", "preserve");
+                node.textContent = value;
+                box.append(node);
+            });
+        }
+        svg.append(box);
+    });
+    return {svg, fragments};
+}
+
+// R3 用。読み込みと描画を同じ一回限りの Worker で行う。
+// 1 Reader につき最新の明示要求だけが待つ。全 Reader 間で FIFO に交替する。
+type Load = "none" | "strict" | "trial" | "rejected";
+interface Ticket extends Request {
+    mode: "document" | "section" | "trial";
+    trial?: TrialReport;
+    digest?: Promise<string>;
+    fonts?: string[];
+    draw?: () => {svg: SVGSVGElement; fragments: number};
+    fragment: number;
+    fragments: number;
+    generation: number;
+    position: number;
+    cancelled: boolean;
+    input?: ArrayBuffer;
+    start(): void;
+}
+const waiting: Ticket[] = [];
+let running: Ticket | undefined;
+let managed = 0;
+let peak = 0;
+let executions = 0, releases = 0;
+
+function adjust(amount: number) {
+    managed += amount;
+    peak = Math.max(peak, managed);
+}
+
+function dispatch() {
+    if (running) return;
+    const next = waiting.shift();
+    if (!next) return;
+    running = next;
+    next.start();
+}
+
+export class Reader {
+    readonly #host: HTMLElement;
+    #current?: Ticket;
+    #disposed = false;
+    #documentId: number | null = null;
+    #requested: number | null = null;
+    #position: number | null = null;
+    #fragment = 0;
+    #fragments = 0;
+    #generation = 0;
+    #committed = 0;
+    #load: Load = "none";
+    #experimental = false;
+    #notice?: HTMLDivElement;
+    #report?: TrialReport;
+    #history = 0;
+    #shown?: SVGSVGElement;
+    #template?: string;
+    #capacity = 0;
+
+    constructor(host: HTMLElement) { claim(host, "document"); this.#host = host; }
+
+    get historyLength() { return this.#history; }
+
+    snapshot() {
+        return {
+            ...(this.#report ? { trial: { ...this.#report } } : {}),
+            ...(this.#shown?.getAttribute("aria-description") ? { notice: "cached-values" } : {}),
+            documentId: this.#documentId, position: this.#position, requested: this.#requested,
+            fragment: this.#fragment, fragments: this.#fragments,
+            generation: this.#generation, committed: this.#committed, load: this.#load,
+            history: this.#history, live: Number(!!running), queue: waiting.length,
+            reserved: managed, budget, peak, executions, releases, lastWasmBytes: this.#capacity,
+        };
+    }
+
+    #alive() {
+        return !this.#disposed && this.#host.isConnected && this.#host.ownerDocument === document;
+    }
+
+    open(bytes: Uint8Array, documentId: number, position: number): Promise<string> {
+        return this.#open("document", bytes, documentId, position);
+    }
+
+    openSection(bytes: Uint8Array, documentId: number, position: number, fragment = 1): Promise<string> {
+        return this.#open("section", bytes, documentId, position, fragment);
+    }
+
+    // 試験専用。明示的な要求の間だけ許可。通常の失敗からは移行しない。
+    openTrial(bytes: Uint8Array, documentId: number, position: number, fragment = 1): Promise<string> {
+        return this.#open("trial", bytes, documentId, position, fragment);
+    }
+
+    #open(mode: Ticket["mode"], bytes: Uint8Array, documentId: number, position: number, fragment = 1): Promise<string> {
+        if (this.#disposed) return Promise.resolve("cancelled");
+        // OPEN-005。同じ文書の待機中の更新では順番を継承する。
+        const place = documentId === this.#documentId && this.#current ?
+            waiting.indexOf(this.#current) : -1;
+        const experimental = mode === "trial";
+        if (documentId !== this.#documentId || experimental !== this.#experimental) this.clear();
+        else this.cancel();
+        this.#experimental = experimental;
+        if (!this.#alive()) return Promise.resolve("cancelled");
+        this.#load = "none";
+        this.#capacity = 0;
+        this.#generation++;
+        if (!Number.isSafeInteger(fragment) || fragment < 1 || fragment > 64 ||
+            ![documentId, position].every(n => Number.isSafeInteger(n) && n >= 0) ||
+            (mode !== "document" && (position === 0 || position > 0xffffffff))) {
+            return Promise.resolve("viewer:invalid");
+        }
+        this.#documentId = documentId;
+        this.#requested = position;
+        if (!(bytes instanceof Uint8Array) || !bytes.byteLength || bytes.byteLength > mib) {
+            this.#load = "rejected";
+            return Promise.resolve(bytes?.byteLength > mib ? "package:limit" : "package:invalid");
+        }
+        // 待機入力はコピー前に予約。実行時に同じ領域を再計上しない。
+        if (managed + mib > budget) return Promise.resolve("viewer:busy");
+        adjust(mib);
+        let input: ArrayBuffer;
+        try { input = new Uint8Array(bytes).buffer; }
+        catch {
+            adjust(-mib);
+            return Promise.resolve("viewer:failed");
+        }
+        return new Promise(resolve => {
+            const ticket: Ticket = {
+                mode, generation: this.#generation, position, fragment, fragments: 1, cancelled: false, input, resolve,
+                start: () => this.#start(ticket),
+            };
+            this.#current = ticket;
+            if (place < 0) waiting.push(ticket);
+            else waiting.splice(place, 0, ticket);
+            dispatch();
+        });
+    }
+
+    #start(t: Ticket) {
+        if (managed + reservation - mib > budget || !this.#alive()) {
+            running = undefined;
+            this.#current = undefined;
+            t.input = undefined;
+            adjust(-mib);
+            t.resolve(this.#alive() ? "viewer:busy" : "cancelled");
+            dispatch();
+            return;
+        }
+        // 起動前に Worker と新しい表示の共存ピーク分を一括確保。
+        adjust(reservation - mib);
+        executions++;
+        try {
+            const w = new Worker(new URL("./worker.js", import.meta.url), { type: "module" });
+            t.worker = w;
+            t.timer = window.setTimeout(() => this.#finish(t, t.worker ? "worker:timeout" : "viewer:timeout"), 30000);
+            w.onerror = w.onmessageerror = () => {
+                if (t.worker === w) this.#finish(t, "worker:failed");
+            };
+            w.onmessage = event => {
+                if (t.worker !== w || running !== t) return;
+                terminate(t);
+                if (t.cancelled || !this.#alive()) return this.#finish(t, "cancelled");
+                const data = event.data;
+                if (!data || data.generation !== t.generation ||
+                    !["none","strict","rejected","trial"].includes(data.load) ||
+                    typeof data.source !== "string" || !Number.isSafeInteger(data.capacity) ||
+                    data.capacity < 0 || data.capacity > 64 * mib ||
+                    (data.load !== "none" && !data.capacity)) return this.#finish(t, "worker:invalid");
+                const hasPixels = Object.hasOwn(data, "pixels");
+                const adjusted = data.load === "trial";
+                if (adjusted && (t.mode !== "trial" || typeof data.sourceSha256 !== "string" ||
+                        !/^[a-f0-9]{64}$/.test(data.sourceSha256) || failure.test(data.source)) ||
+                    !adjusted && Object.hasOwn(data,"sourceSha256") ||
+                    Array.isArray(data) || Object.keys(data).length !== (hasPixels ? 5 : 4) + Number(adjusted) ||
+                    (hasPixels && (t.mode === "document" || !Array.isArray(data.pixels) || failure.test(data.source)))) {
+                    return this.#finish(t, "worker:invalid");
+                }
+                this.#capacity = data.capacity;
+                // 互換の表示・通知は出所照合と明示的な確定の両方が必要。
+                this.#load = adjusted ? "rejected" : data.load;
+                if (failure.test(data.source)) return this.#finish(t, data.source);
+                if (!adjusted && this.#load !== "strict") return this.#finish(t, "worker:invalid");
+                try {
+                    if (t.mode !== "document") {
+                        const images: Raster[] = [];
+                        const section = validateSection(data.source, t.position, images, adjusted);
+                        requireValid(!!section.trial === adjusted);
+                        if (section.trial) t.trial = { ...section.trial, sourceSha256: data.sourceSha256 };
+                        const paths = imagePaths(images, data.pixels);
+                        t.draw = () => drawSection(section, paths, t.fragment);
+                        t.fonts = section.size || section.kind === "word" ? ['16px "Noto Sans CJK JP"', '16px "Noto Color Emoji"'] :
+                            section.items.some(item => item.bold) ? [font, "bold " + font] : [font];
+                    } else {
+                        t.svg = parseSvg(data.source);
+                    }
+                    t.source = data.source;
+                } catch {
+                    return this.#finish(t, "viewer:invalid");
+                }
+                void this.#prepare(t);
+            };
+            const input = t.input!;
+            t.input = undefined;
+            const message = { mode: t.mode, input, generation: t.generation };
+            // 転送前のコピーを WebCrypto が取り込む。待機中の複製は作らない。
+            if (t.mode === "trial") t.digest = sourceHash(input).catch(() => "");
+            w.postMessage(t.mode !== "document" ? { ...message, position: t.position } : message, [input]);
+        } catch {
+            this.#finish(t, "worker:failed");
+        }
+    }
+
+    #visible(notice: HTMLDivElement) {
+        requireValid(notice.isConnected && !notice.closest('[inert],[aria-hidden="true" i]') &&
+            notice.checkVisibility({opacityProperty:true,visibilityProperty:true}) &&
+            notice.clientWidth > 0 && notice.clientHeight > 0 &&
+            notice.scrollHeight <= notice.clientHeight && notice.scrollWidth <= notice.clientWidth);
+    }
+
+    async #prepare(t: Ticket) {
+        if (t.trial) {
+            const expected = await t.digest;
+            if (running !== t) return;
+            if (expected !== t.trial.sourceSha256) return this.#finish(t, "worker:invalid");
+        }
+        try {
+            const fonts = t.fonts ?? [font];
+            await Promise.all(fonts.map(f => document.fonts.load(f)));
+            if (running !== t) return;
+            await document.fonts.ready;
+            if (running !== t) return;
+            if (!fonts.every(f => document.fonts.check(f))) return this.#finish(t, "viewer:font");
+        } catch {
+            return this.#finish(t, "viewer:font");
+        }
+        if (t !== this.#current || !this.#alive()) return this.#finish(t, "cancelled");
+        if (t.draw) {
+            try {
+                const drawn = t.draw();
+                requireValid(t.fragment <= drawn.fragments && drawn.fragments <= 64);
+                t.svg = drawn.svg;
+                t.fragments = drawn.fragments;
+            }
+            catch { return this.#finish(t, "viewer:invalid"); }
+        }
+        if (!t.svg) return this.#finish(t, "viewer:invalid");
+        let notice: HTMLDivElement | undefined;
+        if (t.trial) {
+            // 見える通知を確立してから文書を出す。画像や選択領域とは分ける。
+            try {
+                notice = document.createElement("div");
+                notice.setAttribute("role", "status");
+                notice.setAttribute("aria-live", "polite");
+                notice.setAttribute("aria-atomic", "true");
+                notice.style.cssText = "box-sizing:border-box;padding:4px 8px;min-height:32px;" +
+                    "font:14px/24px sans-serif;color:#15344b;background:#fef3d4;white-space:normal";
+                notice.textContent = trialMessage;
+                this.#host.prepend(notice);
+                this.#visible(notice);
+            } catch {
+                notice?.remove();
+                return this.#finish(t, "viewer:invalid");
+            }
+            if (running !== t || t !== this.#current || !this.#alive()) {
+                notice.remove();
+                return this.#finish(t, "cancelled");
+            }
+        }
+        try {
+            if (notice) this.#host.replaceChildren(notice,t.svg);
+            else this.#host.replaceChildren(t.svg);
+        } catch {
+            notice?.remove();
+            return this.#finish(t, "viewer:failed");
+        }
+        if (notice) {
+            // 兄弟要素に依存する CSS も確定前に再検査。同一タスク内で差し戻す。
+            try {
+                this.#visible(notice);
+                requireValid(notice.getBoundingClientRect().bottom <= t.svg.getBoundingClientRect().top);
+            } catch {
+                t.svg.remove();
+                notice.remove();
+                try {
+                    if (this.#shown && this.#notice) this.#host.replaceChildren(this.#notice,this.#shown);
+                    else if (this.#shown) this.#host.replaceChildren(this.#shown);
+                    else this.#host.replaceChildren();
+                } catch { return this.#finish(t, "viewer:failed"); }
+                return this.#finish(t, "viewer:invalid");
+            }
+        }
+        this.#report = t.trial;
+        this.#notice = notice;
+        if (notice) this.#load = "trial";
+        this.#position = t.position;
+        this.#fragment = t.fragment;
+        this.#fragments = t.fragments;
+        this.#committed = t.generation;
+        this.#history++;
+        this.#finish(t, "ok");
+    }
+
+    #finish(t: Ticket, status: string) {
+        if (running !== t) return;
+        window.clearTimeout(t.timer);
+        terminate(t);
+        if (t.cancelled) status = "cancelled";
+        let credit = reservation;
+        if (status === "ok") {
+            if (!this.#shown) credit -= display;
+            this.#shown = t.svg;
+        }
+        if (t.source && status === "ok") {
+            if (!this.#template) credit -= template;
+            this.#template = t.source;
+        }
+        t.input = undefined;
+        t.draw = undefined;
+        t.source = undefined;
+        t.svg = undefined;
+        if (this.#current === t) this.#current = undefined;
+        adjust(-credit);
+        releases++;
+        running = undefined;
+        t.resolve(status);
+        dispatch();
+    }
+
+    cancel() {
+        const t = this.#current;
+        if (!t) return;
+        t.cancelled = true;
+        this.#current = undefined;
+        const index = waiting.indexOf(t);
+        if (index !== -1) {
+            waiting.splice(index, 1);
+            t.input = undefined;
+            adjust(-mib);
+            t.resolve("cancelled");
+        } else if (!t.worker) {
+            this.#finish(t, "cancelled");
+        }
+        // 開始済みの同期 WASM は終端通知まで実行枠・予約を返さない。
+    }
+
+    clear() {
+        this.cancel();
+        if (this.#shown) {
+            const selection = this.#host.ownerDocument.getSelection?.();
+            if (selection?.containsNode(this.#shown, true)) selection.removeAllRanges();
+            this.#shown.remove();
+            this.#shown = undefined;
+            adjust(-display);
+        }
+        if (this.#template) {
+            this.#template = undefined;
+            adjust(-template);
+        }
+        this.#notice?.remove();
+        this.#notice = this.#report = undefined;
+        this.#experimental = false;
+        this.#requested = this.#position = this.#documentId = null;
+        this.#fragment = this.#fragments = 0;
+        this.#load = "none";
+        this.#capacity = this.#committed = this.#history = 0;
+    }
+
+    destroy() {
+        if (this.#disposed) return;
+        this.#disposed = true;
+        this.clear();
+        owners.delete(this.#host);
+    }
+}

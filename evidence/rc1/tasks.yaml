@@ -1,0 +1,6 @@
+- id: rebuild-rc-checks
+  priority: 1
+  goal: R1 新エンジンの必須試験をローカルとCIの自動選択へ追加し、機械入力や旧WASM、XSD未照合の取り違えを検出する
+  files: [tools/verify.py, tools/test_check_policy.py, tools/check_policy.py, tools/rebuild/check_candidate.py, tests/rebuild/candidate_browser.py, tests/rebuild/test_candidate.py, tests/rebuild/inputs.json, docs/rebuild/release/checks.md, docs/semantics/baseline.json]
+  checks: [spec, work, design, build, rust, preview, word, excel, pptx_browser, rebuild]
+  acceptance: 新層・機械入力・試験定義の変更で新専用試験と既存3形式の和集合。allで一度のみ選択。XSD欠落、証拠すり替え、未実行、古いWASM、分母変更・同率の経路退行を検出し、3形式と新経路の対照を実行。配信は変更しない

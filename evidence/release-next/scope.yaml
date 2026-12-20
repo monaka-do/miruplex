@@ -1,0 +1,9 @@
+- id: scope-advice
+  priority: 1
+  goal: 分担IDと対象ファイルを保存し、親作業の別形式への誤通知を防ぐ
+  acceptance: 台帳の履歴・スコア・承認権限・試験を保ち、実績と未完提案の両方を判別、範囲外・曖昧入力の拒否
+  files: [tools/harness/proposals.py, tools/harness/output.py, tools/harness/__main__.py, tools/test_work.py, tools/test_foundation.py, docs/agent-workflow.md, tools/starter/README.md]
+  checks: [work, spec, design]
+  subtasks:
+    - {id: scope, dev: drawing_coverage, reviewer: cloudflare_research, files: [tools/harness/proposals.py, tools/harness/output.py, tools/test_work.py]}
+    - {id: portable, dev: root, reviewer: harness_review, files: [tools/harness/__main__.py, tools/test_foundation.py, docs/agent-workflow.md, tools/starter/README.md]}

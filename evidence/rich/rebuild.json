@@ -1,0 +1,73 @@
+{
+  "status": "pass",
+  "proof": "/workspace/ooxml-docs/target/verify/tmp5sxk8hrf/rebuild.json",
+  "wasm": "649447684dfa919322f8b93258b530e16280fa97841878c2261613e5eddfbe18",
+  "assets": {
+    "index.html": "4c2ceae3f41f278a442107dd9d8c68b23f5634097908b9d9c44c29b12197a888",
+    "view.js": "29e5ada48dd21f7e1862c0bf167bf4266c588114e193f7c9c6347e66a6d0f8e6",
+    "worker.js": "f03c3762f0c87fb7b20b793b63bafeafa2e6ad1ecc58257e19222acc00793bc0",
+    "wasm.wasm": "649447684dfa919322f8b93258b530e16280fa97841878c2261613e5eddfbe18"
+  },
+  "pins": "a9dc1f8b47b5a65ee422d55f5c485ab5757f36844a694d43d40f49cbd7b8dd2f",
+  "groups": [
+    34,
+    70
+  ],
+  "reading": {
+    "load": "06eeabb9f201d3f4f1fe639a4c6c382ea4d8ca57809d33b464b5b3f0990f16d1",
+    "limits": "b63da3bbda63c81a1d9cffbf0c2bb05ce4de651bd6cf5ca1e5e2b78a4eda55ad"
+  },
+  "display": {
+    "origins": "a5714aef3c5cc8a4e02628ec1397f713c3d8102c8949654d91e900fc7a486b9a",
+    "screen": "3d097686f9f8ba40f6466c6698fba7a50caa29a446ccf0d9492f3e9762637039",
+    "recovery": "a5ee9fa789e7e09424a80289213e097cf109536e59efc1a84dd44fbf351b50f3"
+  },
+  "formats": {
+    "native": "b31fab43d6790efb9d0a362e2a96b7660279472e1fc4e252457a57627cbca47c",
+    "screen": "e224fe79150de95fcfd491ba31c4b721a9862be399e41631ac92013ce80a796d",
+    "pins": "ff27e38172e2711cf7f6b7af659f8951559561a3e992145678765aafbd32ecd9"
+  },
+  "rich": {
+    "native": "c48efc4c56ab50063e76a4154c815556463cf89a462880a2eec85e51263e8a5d",
+    "screen": "15592cf9862388fa7cb74dc934c695c8e76ba74eb4d7ae0744372834cbdfb12a"
+  },
+  "browser": {
+    "environment": "R0",
+    "playwright": "1.53.0",
+    "wasm": "649447684dfa919322f8b93258b530e16280fa97841878c2261613e5eddfbe18",
+    "font": {
+      "family": "Liberation Sans",
+      "style": "Regular",
+      "file": "LiberationSans-Regular.ttf",
+      "sha256": "bade59d822652f76e6941aa87b40a87c13d1cc70db98ededb5011127efafd1d3"
+    },
+    "groups": {
+      "vertical": {
+        "total": 34,
+        "displayed": 18,
+        "font": {
+          "familyName": "Liberation Sans",
+          "postScriptName": "LiberationSans",
+          "isCustomFont": false,
+          "glyphCount": 9
+        },
+        "responses": 41,
+        "sha256": "b51ea2bb7e84c4281023f917de8805f07ff81f7ba2229b179d6fcf75e7f9fd3b"
+      },
+      "inheritance": {
+        "total": 70,
+        "displayed": 44,
+        "font": {
+          "familyName": "Liberation Sans",
+          "postScriptName": "LiberationSans",
+          "isCustomFont": false,
+          "glyphCount": 9
+        },
+        "responses": 70,
+        "sha256": "461b8d6862b74f9dfda9aee0667e98dfef8fafa21a07c6817812bab671d1ed0a"
+      }
+    },
+    "browser": "156.0.8078.79"
+  },
+  "xsd": 47
+}

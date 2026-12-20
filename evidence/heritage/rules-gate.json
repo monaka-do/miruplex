@@ -1,0 +1,12 @@
+{
+  "stage": "rules",
+  "developer": "rules",
+  "reviewer": "rulereview",
+  "accepted": "§19.7.10に合わせて親種別と省略の扱いを修正後、H1〜4限定承認",
+  "utc": "2026-12-20T11:19:56.719050+00:00",
+  "sha256": {
+    "docs/rebuild/layers.md": "f41aef709a4895964b754aef0241b61200df28b5abe32e40de9a43176c582da4",
+    "docs/rebuild/inheritance.md": "f98456090962bf84bcf3e72120c7d31b85f7dbbb66dd43d4b7937be4ab8dada0",
+    "evidence/heritage/rules-review.md": "11f3b11530a5f0eb910fc5cd600dadaac0ac03538e4aafa0b8aaa86b4aa3d6d4"
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "docs/OOXML-BLOCKERS.md": "4abbe1a13e2eb9f1ddf21b734a203639ce9b7cf20524a3e7a0fb0b36894f0d81",
+  "src/ooxml/excel.rs": "c54461d700fab7c163ade1fdadaff95f44f459ca5b5866c7b8f016f1c3a0af79",
+  "src/ooxml/numbering.rs": "38ae2571ecb039c05bb4a18ba17b80c2d1e393a488cba54df70912b567b12a8a",
+  "src/ooxml/preview.rs": "0660b1013321b385907370cfb64a723cd7bf5e9ade9cdabadeb453c58c94165c",
+  "src/ooxml/scene.rs": "aa6b42811fbaa67fb92fac34039e74f321e9f67cd3c0154ddeeae714560e197c",
+  "src/ooxml/values.rs": "9aeae7122fb86236e5b8a01d91b50364fed309d59856d8c6f0378745d94ab46e",
+  "src/ooxml/visibility.rs": "c9117ed0042a83205807da7eba9cf8074e345448ea0739b954d6a8b6d1afccc6",
+  "src/ooxml/word.rs": "57b53419e0230404e5fc79038e53e2304d1858b6f97c147c818f2345b64b85cd",
+  "tests/ooxml/blockers.py": "1fc6ecbe72040ca25e8eb1e9259fe176e46679a4eddd2363cc97180e4ecf8758",
+  "tests/ooxml/fixtures.py": "13958c804f9eb6f22db496d4924a48faa1091ae2a3aa39a613e907d104176256",
+  "tests/ooxml/readiness.py": "d148b273e48431dd4f14d28af294e267d747b068ecde91d7c8ad2c173fa5db84",
+  "tests/ooxml/word_gate.py": "0cc4b48ea562bb72b4b533b98e57fe72ba47b004e5dfb256405427ff7e775aad",
+  "tests/word/boundaries.py": "4fdd8119735eb5c50905f12a5c278a5305a6f54dd2625e5f657efb92946bb1df",
+  "tests/word/reader.rs": "0be467bc676387b1da4ec347be6b96d6d3433de44a6ae120319a5648ea38deed",
+  "tests/word/unit.rs": "aecd497d63faabc3d62b57e1c6f78167e1174b4694bde1e06748a918f001e222",
+  "tools/word_contract.py": "741789af8213dc3728ed9439b8dcd309d37704d8387db3abaacda83a78c64fb0"
+}

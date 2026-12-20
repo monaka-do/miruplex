@@ -1,0 +1,9 @@
+- id: iso-refresh
+  priority: 0
+  goal: ISO/IEC 29500に沿い現行共通エンジンの実装を再調査、優先課題、合成対照、改善、実資料準備の順に審査
+  files: [src/ooxml/word.rs, src/ooxml/word/paint.rs, src/ooxml/word/stories.rs, src/ooxml/word/media.rs, src/ooxml/visibility.rs, src/ooxml/numbering.rs, src/ooxml/excel.rs, src/ooxml/values.rs, src/ooxml/values/paint.rs, src/ooxml/scene.rs, src/ooxml/slides.rs, src/ooxml/scene/paint.rs, src/ooxml/preview.rs, src/ooxml/schema.rs, src/ooxml/parts.rs, src/ooxml/mod.rs, web/ooxml/app.js, web/ooxml/view.css, web/ooxml/worker.js, web/ooxml/index.html, tests/ooxml/refresh.py, tests/ooxml/office.py, tests/ooxml/headers.py, tests/ooxml/preview.py, tests/ooxml/meaning.py, tests/ooxml/word_gate.py, tests/ooxml/fixtures.py, tests/ooxml/interaction.py, tests/ooxml/isolation.py, tests/ooxml/candidate.py, tests/ooxml/prepub.py, tools/ooxml/coverage.py, docs/OOXML-REFRESH.md, docs/OOXML-PREVIEW.md]
+  acceptance: 3形式の要素・属性・親子・入れ子の分母と確認範囲を明記。優先課題を仕様・合成対照で裏付けて改善し、各段階独立審査・統合試験後に実資料の可否を判定。一般公開はしない。
+  subtasks:
+    - {id: word, dev: wdev, reviewer: wrev, files: [src/ooxml/word.rs, src/ooxml/word/paint.rs, src/ooxml/visibility.rs]}
+    - {id: excel, dev: xdev, reviewer: xrev, files: [src/ooxml/values.rs, src/ooxml/values/paint.rs, src/ooxml/excel.rs]}
+    - {id: pptx, dev: pdev, reviewer: prev, files: [src/ooxml/slides.rs, src/ooxml/scene.rs, src/ooxml/scene/paint.rs]}

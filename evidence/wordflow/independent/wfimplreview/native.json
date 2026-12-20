@@ -1,0 +1,59 @@
+{
+  "binary": "ec841de358dfe0803bba84454d392684e655eec17d6a1fc4efee79834c12e885",
+  "totals": {
+    "strict": 72,
+    "reject": 10
+  },
+  "denied": [
+    [
+      "w:firstLine=\"320\"",
+      "w:firstLine=\"-1\"",
+      "invalid"
+    ],
+    [
+      "w:firstLine=\"320\"",
+      "w:firstLine=\"9000\"",
+      "unsupported"
+    ],
+    [
+      "w:firstLine=\"320\"",
+      "w:firstLine=\"0px\"",
+      "invalid"
+    ],
+    [
+      "w:firstLine=\"320\"",
+      "w:firstLine=\"4294967296\"",
+      "limit"
+    ],
+    [
+      "w:firstLine=\"320\"",
+      "w:firstLine=\"8640\"",
+      "unsupported"
+    ],
+    [
+      "w:firstLine=\"320\"",
+      "w:firstLine=\"8520\"",
+      "unsupported"
+    ],
+    [
+      "w:bottom=\"1440\"",
+      "w:bottom=\"15840\"",
+      "unsupported"
+    ],
+    [
+      "w:bottom=\"1440\"",
+      "w:bottom=\"15841\"",
+      "unsupported"
+    ],
+    [
+      "w:bottom=\"1440\"",
+      "w:bottom=\"14400\"",
+      "unsupported"
+    ],
+    [
+      "w:bottom=\"1440\"",
+      "w:bottom=\"9999999\"",
+      "unsupported"
+    ]
+  ]
+}

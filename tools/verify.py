@@ -1,5 +1,7 @@
 """Keep detailed Miruplex check output on disk. Print one result or a short failure."""
 import argparse
+from hashlib import sha256
+import json
 import os
 import re
 from contextlib import contextmanager
@@ -20,7 +22,10 @@ BROWSER = ("build_browser", "pptx_browser", "typography_browser", "screenshots",
            "transform_browser", "effects_browser", "strokes_browser", "paragraph_layout_browser")
 WORD_CRATE = ["--manifest-path", "target/word/Cargo.toml", "--locked", "--offline",
               "--target-dir", "target/word/build", "--lib"]
+REBUILD = [PY, "-B", "tools/rebuild/check_candidate.py"]
 SUITES = {
+    "excel": [[PY, "tests/excel/contract.py"]],
+    "design": [[PY, "tools/check_design.py"], [PY, "tools/test_design.py"]],
     "word": [
         [PY, "tests/word/build.py"],
         ["cargo", "test", *WORD_CRATE],
@@ -38,9 +43,14 @@ SUITES = {
     "word_timing": [[PY, "tests/word/test_timing.py"], [PY, "tests/word/timing.py"]],
     "spec": [[PY, "tools/"+name+".py"] for name in ("check", "check_tracking", "test_tracking", "test_cases", "test_dashboard", "check_phase41")],
     "investigation": [[PY, "tools/test_investigate.py"]],
-    "work": [[PY, "tools/test_"+name+".py"] for name in ("work", "check_policy", "word_contract", "plan_work", "review_finding", "regressions", "review_memory", "work_metrics", "foundation")],
-    "rust": [["cargo", "fmt", "--check"], ["cargo", "test", "--locked"]],
+    "work": [[PY, "tools/test_"+name+".py"] for name in ("work", "semantics", "check_policy", "prototype_checks", "word_contract", "plan_work", "review_finding", "regressions", "review_memory", "work_metrics", "foundation")],
+    "rust": [["cargo", "fmt", "--check"], ["cargo", "test", "--locked"],
+             [PY, "tools/prototype_checks.py"],
+             ["cargo", "check", "--locked", "--target", "wasm32-unknown-unknown", "--features", "ooxml-prototype"]],
     "build": [["npm", "run", "build"]],
+    "preview": [[PY, "tools/ooxml/release.py"], [PY, "tests/ooxml/preview.py"],
+                [PY, "tests/ooxml/word_gate.py"]],
+    "rebuild": [REBUILD],
     "demo": [[PY, "tools/demo.py"], [PY, "tests/demo_browser.py"]],
     "regressions": [[PY, "tools/regressions.py"]],
     "node": [["npm", "test"], ["node","tests/phase52-cancel.mjs","dist"]],
@@ -82,10 +92,23 @@ def failure_excerpt(log):
     return "\n".join(line[:300] for line in lines[index:index + 10])[:900]
 
 
+def verify_rebuild(proof):
+    """Require evidence from this invocation and the tested isolated WASM."""
+    wasm = ROOT/"target/rebuild-next/site/wasm.wasm"
+    if proof.is_symlink() or wasm.is_symlink() or not proof.is_file() or not wasm.is_file():
+        raise ValueError("missing or redirected rebuild evidence")
+    report = json.loads(proof.read_text(encoding="utf-8"))
+    if (not isinstance(report, dict) or report.get("status") != "pass"
+            or report.get("proof") != str(proof.resolve())
+            or report.get("groups") != [34, 70]
+            or report.get("wasm") != sha256(wasm.read_bytes()).hexdigest()):
+        raise ValueError("incomplete or stale rebuild evidence")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("suites", nargs="*", metavar="SUITE",
-                        help="all (default), spec, rust, build, node, investigation, work, word, word_timing, browser, visual, perf or a browser test name")
+                        help="all (default), spec, rust, build, node, investigation, work, design, excel, preview, rebuild, word, word_timing, browser, visual, perf or a browser test name")
     parser.add_argument("--perf-base", type=Path, help="comparison dist directory for perf")
     parser.add_argument("--perf-browser", action="store_true", help="include paired Chromium runs")
     args = parser.parse_args()
@@ -112,6 +135,9 @@ def main():
                for r in load("tracking/cases.yaml")["cases"]):
             names.add("word")
     checks = [c for name, commands in SUITES.items() if name in names for c in commands]
+    # Requires all three outputs. Keep the standalone preview suite independent.
+    if {"preview", "word", "build"} <= names:
+        checks.append([PY, "tests/ooxml/candidate.py"])
     if "visual" in names:
         checks.append([PY, "tools/test_visual_diff.py"])
     selected = [n for n in BROWSER if "browser" in names or n in names]
@@ -119,6 +145,7 @@ def main():
     base.mkdir(parents=True, exist_ok=True)
     run = Path(mkdtemp(dir=base))
     log = run/"checks.log"
+    proof = run/"rebuild.json"
     if "perf" in names:
         checks.append([PY, "tests/test_perf.py"])
         checks.append([PY, "tests/test_perf_stages.py"])
@@ -129,21 +156,47 @@ def main():
                 "MIRUPLEX_3D_TIMINGS", "PYTHONOPTIMIZE"):
         env.pop(key, None)
 
+    env.pop("MIRUPLEX_PROBE_DIR", None)
+    compare = "rust" in names and "pptx_browser" in selected
+    probe = run/"projection"
+    if compare:
+        probe.mkdir()
+
+    audit = {"preview","rust","word","excel","build"} <= names and "pptx_browser" in selected
+    if audit:
+        from harness import semantics
+        try:
+            stamp = semantics.prepare(run)
+        except (ValueError, OSError) as error:
+            print(f"FAIL semantics: {error}")
+            return 1
+
     def execute(command):
         with log.open("ab") as f:
             f.write(("\n+ "+" ".join(command)+"\n").encode())
             f.flush()
-            subprocess.run(command, cwd=ROOT, env=env, stdout=f,
+            current = env
+            if compare and command == [PY, "tools/prototype_checks.py"]:
+                current = dict(env, MIRUPLEX_PROBE_DIR=str(probe))
+            if audit and command[0] == PY and command[1].startswith("tests/ooxml/"):
+                current = dict(env, PYTHONPATH=os.pathsep.join(filter(None, (str(run), env.get("PYTHONPATH")))))
+            subprocess.run(command, cwd=ROOT, env=current, stdout=f,
                            stderr=subprocess.STDOUT, check=True)
 
     try:
         for command in checks:
+            if command == REBUILD:
+                command = [*command, "--proof", str(proof.resolve())]
             execute(command)
+        if "rebuild" in names:
+            verify_rebuild(proof)
         if selected:
             with browser_tests(run):
+                if compare:
+                    execute([PY, "tools/second_browser.py", str(probe)])
                 for name in selected:
                     execute([PY, "-u", str(run/"tests"/(name+".py"))])
-    except (OSError, subprocess.CalledProcessError) as error:
+    except (OSError, ValueError, subprocess.CalledProcessError) as error:
         print(f"FAIL {str(error)[:300]} | {log.relative_to(ROOT)}")
         if log.exists():
             print(failure_excerpt(log))
@@ -158,8 +211,14 @@ def main():
         print(f"Visual report: {report.relative_to(ROOT)}/index.html")
         if result.returncode:
             return 1
-    count = len(list((run/"evidence/screenshots").glob("*.png")))
-    print(f"PASS checks={len(checks)} browser={len(selected)} png={count} | {log.relative_to(ROOT)}")
+    if audit:
+        try:
+            semantics.finish(run,stamp,names | set(selected))
+        except (ValueError, OSError, subprocess.SubprocessError) as error:
+            print(f"FAIL semantics: {error} | {log.relative_to(ROOT)}")
+            return 1
+    count = len(list((run/"evidence/screenshots").rglob("*.png")))
+    print(f"PASS checks={len(checks)} browser={len(selected) + int(compare)} png={count} | {log.relative_to(ROOT)}")
     return 0
 
 

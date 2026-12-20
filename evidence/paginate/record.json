@@ -1,0 +1,109 @@
+{
+  "task": {
+    "id": "rebuild-paginate",
+    "priority": 1,
+    "goal": "Wordリッチ文書の自然改ページとページ選択。ISO/IEC 29500-1の原文、前回報告書および変異版を用いて独立審査する",
+    "files": [
+      "src/rebuild/src/package/office/story.rs",
+      "web/rebuild/view.ts",
+      "tests/rebuild/wordflow.py",
+      "tools/rebuild/check_candidate.py",
+      "docs/rebuild/release/paginate.md"
+    ],
+    "checks": [
+      "spec",
+      "work",
+      "design",
+      "rust",
+      "build",
+      "preview",
+      "word",
+      "excel",
+      "pptx_browser",
+      "rebuild",
+      "effects_browser",
+      "links_browser",
+      "node"
+    ],
+    "acceptance": "既存原本を維持し、折返し・段落・表・明示改ページ・ヘッダーフッターの順序と位置を検査。失敗時に誤確定しない。3形式必須試験。公開と実資料12件を除外"
+  },
+  "dev": "root",
+  "reviewer": "pgaccept",
+  "stage": "done",
+  "snapshot": "target/work/rebuild-paginate-ysdfbter",
+  "initial": {
+    "src/rebuild/src/package/office/story.rs": "db90432606c4af4afc400ff087c42a823fd0ad9c16c177f5aae4aedc680982f7",
+    "web/rebuild/view.ts": "061ff6646d58473d0fff4ed151b92e13ca0d48eba27735e5350bcbf71f14f5f7",
+    "tests/rebuild/wordflow.py": "e46e86e0df869d8a5b6ddc13272e44402dbc12ee0867d3dc0cc44bf5a0ad2416",
+    "tools/rebuild/check_candidate.py": "ee88ab46a4775c692d837b317b1a7c70eacb14e15bcec517e98e68a5859e52e6",
+    "docs/rebuild/release/paginate.md": null
+  },
+  "history": [
+    {
+      "action": "submit",
+      "actor": "root",
+      "note": "ISO/IEC 29500-1、単一節の自動改ページ。仕様・設計・Rust・描画・実測の独立審査。CT-217とCT-218、今回のWordレポート原本と7変異、両幅UIと3形式を統合確認。配信と実資料は除く。"
+    },
+    {
+      "action": "approve",
+      "actor": "pgaccept",
+      "note": "仕様・設計・Rust・Reader・画面および統合の独立審査を確認し、単一節の試作を承認。実資料、Office実機、配信、製品採用、巨大な表の分割は対象外。"
+    }
+  ],
+  "telemetry": 1,
+  "hints": [
+    {
+      "source": "rebuild-rc-checks",
+      "match": "file",
+      "untrusted_note": "旧出力なしの環境でtarget/rc0未作成、ビルド前WASM読込みの2点を修正。空ディレクトリ対照を追加。"
+    }
+  ],
+  "submitted": {
+    "src/rebuild/src/package/office/story.rs": "06fcbfc79302e579621cdf98ba703926e30be5190549373b3c6f96a0c41345d0",
+    "web/rebuild/view.ts": "1c032ed3d40022df617a48a3215b08f73036dfddb816462c7532e33d43f42613",
+    "tests/rebuild/wordflow.py": "cf1f0f249765b2027cceabce0bd4c210d8127a38d8bcb847f8a01500a8b8ae0b",
+    "tools/rebuild/check_candidate.py": "5ae789a24b6a84282cec8daf06e69b9a0db97eab092d62cc91afa96542b98e43",
+    "docs/rebuild/release/paginate.md": "3b20cda7ac2c6fc3b7966f7e3a7406f14f0c97894881082be280e88953ee6d5e"
+  },
+  "inputs": "defe59674596dcb4deefba9dd7d6673fa3e61b8fb4798173955ff89d0cc6ee9e",
+  "changed": [
+    "counterexamples.md",
+    "demo/private/next/build.py",
+    "demo/private/next/check.py",
+    "demo/private/next/index.html",
+    "demo/private/next/ui.js",
+    "docs/rebuild/release/paginate.md",
+    "src/rebuild/src/package/office.rs",
+    "src/rebuild/src/package/office/story.rs",
+    "src/rebuild/src/package/office/story/styles.rs",
+    "src/rebuild/src/package/office/story/table.rs",
+    "src/rebuild/src/package/office/story/tests.rs",
+    "tests/rebuild/paginate.py",
+    "tests/rebuild/paginate_ui.py",
+    "tests/rebuild/requests.mjs",
+    "tests/rebuild/rich_screen.py",
+    "tests/rebuild/wordflow.py",
+    "tests/regressions/test_paginate.py",
+    "tools/rebuild/check_candidate.py",
+    "tracking/cases.yaml",
+    "web/rebuild/view.ts"
+  ],
+  "executed": [
+    "spec",
+    "work",
+    "design",
+    "rust",
+    "build",
+    "preview",
+    "word",
+    "excel",
+    "pptx_browser",
+    "rebuild",
+    "effects_browser",
+    "links_browser",
+    "node",
+    "demo",
+    "regressions"
+  ],
+  "checks": "OOXML audit evidence 95 / 183 passed CT-176 CT-177 CT-178\nPASS checks=47 browser=4 png=13 | target/verify/tmpl7cndog2/checks.log"
+}

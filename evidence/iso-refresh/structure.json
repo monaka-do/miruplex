@@ -1,0 +1,351 @@
+{
+  "Strict": {
+    "files": {
+      "dml-chart": "24e46776ff0952d396ff67c81741281a6b40cc3e765c51ddbbb140c233793bff",
+      "dml-chartDrawing": "1943abd37970b25b355890f183c19a3b1a9b67a1420633030eb50ed5b278bec7",
+      "dml-diagram": "3aab6f060e5cfc75638f3450bb1a82a0804a6506c125512690a4dc9f1397cc48",
+      "dml-lockedCanvas": "9c3038dd6ccc3472378be0e7c4e3e34013ee7a5619555e7463dd6d7e1d9bde1e",
+      "dml-main": "8164d3c08cf298be5e7b01cff5c3132e6aff750eaccfad44ebb514c80a7d856b",
+      "dml-picture": "d36c91b21f80ec504cd05d40737e7e2104713d8ed7c6c8af51e5c6b778fd667c",
+      "dml-spreadsheetDrawing": "1135493946a4d86773f1421e3453fa94bdebe575f6746e0b09a716360b44b925",
+      "dml-wordprocessingDrawing": "12f8e47e1e162785d4f15b6894f569f014d217019e141629ac4c440c4d90d2a1",
+      "pml": "7037e78d79a86a16c0bc9f6ffe42e650031980bbdac23f45dd1843b31151fa9c",
+      "shared-additionalCharacteristics": "2642f009105af888c2374aa550593d7bccc0a953579a4ff70b9a2fbbb76757b2",
+      "shared-bibliography": "380653d1a4e9760717c33c4d643a042d7f22d070ef012fac51d3fced3ffe36dd",
+      "shared-commonSimpleTypes": "b235908879c1d74a41256ff91eb3b3e896ac16d984125a30bd9e09b6b2abf119",
+      "shared-customXmlDataProperties": "d46b0322887289eb3467a097fcbbb7de04255cbd724632e489373345802a8750",
+      "shared-customXmlSchemaProperties": "32034ef469e73047751ca00f88c4b6e62dd47a7a655b72daf7f95a1c5015f228",
+      "shared-documentPropertiesCustom": "e04e42fb42404c6e9025fe235b67b0f726b5735d62ac799ec4dca0fa67e99b04",
+      "shared-documentPropertiesExtended": "62fbc970cd9f08faad142e59085c3656b5248fd97039d9bc35d24c31f032fb62",
+      "shared-documentPropertiesVariantTypes": "105b7556e4d40ff808410764b4e31193fceb0f5b73191517c45166e0403d8cf6",
+      "shared-math": "33c9f11fb56b85e34d399ea04ea614c27c02dad75cfe95d938d270ce82490353",
+      "shared-relationshipReference": "82409aacec09c8672eec2f8d7e44bec10c450649f31603659a8229b122a01163",
+      "sml": "0c9553a542df72cffe67040167f8bb870a6063c12695dec5e53c86618388b9c2",
+      "wml": "7f77424d1ea08b4bda0d432c00a090a0dbd406231fd57905b46f630f81bd8d2b"
+    },
+    "inputs": 7,
+    "counts": {
+      "w": {
+        "elements": [
+          14,
+          546
+        ],
+        "attrs": [
+          4,
+          912
+        ],
+        "edges": [
+          14,
+          1468
+        ],
+        "triples": [
+          16,
+          11942
+        ]
+      },
+      "x": {
+        "elements": [
+          20,
+          385
+        ],
+        "attrs": [
+          17,
+          1576
+        ],
+        "edges": [
+          18,
+          601
+        ],
+        "triples": [
+          13,
+          721
+        ]
+      },
+      "p": {
+        "elements": [
+          59,
+          211
+        ],
+        "attrs": [
+          49,
+          317
+        ],
+        "edges": [
+          119,
+          520
+        ],
+        "triples": [
+          199,
+          3035
+        ]
+      },
+      "a": {
+        "elements": [
+          108,
+          321
+        ],
+        "attrs": [
+          160,
+          663
+        ],
+        "edges": [
+          171,
+          1267
+        ],
+        "triples": [
+          167,
+          8939
+        ]
+      },
+      "c": {
+        "elements": [
+          59,
+          220
+        ],
+        "attrs": [
+          36,
+          160
+        ],
+        "edges": [
+          79,
+          538
+        ],
+        "triples": [
+          84,
+          1772
+        ]
+      },
+      "wp": {
+        "elements": [
+          3,
+          43
+        ],
+        "attrs": [
+          4,
+          85
+        ],
+        "edges": [
+          3,
+          178
+        ],
+        "triples": [
+          1,
+          912
+        ]
+      },
+      "pic": {
+        "elements": [
+          6,
+          6
+        ],
+        "attrs": [
+          2,
+          9
+        ],
+        "edges": [
+          9,
+          29
+        ],
+        "triples": [
+          10,
+          137
+        ]
+      },
+      "xdr": {
+        "elements": [
+          0,
+          36
+        ],
+        "attrs": [
+          0,
+          32
+        ],
+        "edges": [
+          0,
+          123
+        ],
+        "triples": [
+          0,
+          468
+        ]
+      }
+    }
+  },
+  "Transitional": {
+    "files": {
+      "dml-chart": "41b93bd8857cc68b1e43be2806a872d736a9bdd6566900062d8fdb57d7bbb354",
+      "dml-chartDrawing": "3fd0586f2637b98bb9886f0e0b67d89e1cc987c2d158cc7deb5f5b9890ced412",
+      "dml-diagram": "29b254ee0d10414a8504b5a08149c7baec35a60d5ff607d6b3f492aa36815f40",
+      "dml-lockedCanvas": "5cb76dabd8b97d1e9308a1700b90c20139be4d50792d21a7f09789f5cccd6026",
+      "dml-main": "5375417f0f5394b8dd1a7035b9679151f19a6b65df309dec10cfb4a420cb00e9",
+      "dml-picture": "5d389d42befbebd91945d620242347caecd3367f9a3a7cf8d97949507ae1f53c",
+      "dml-spreadsheetDrawing": "b4532b6d258832953fbb3ee4c711f4fe25d3faf46a10644b2505f17010d01e88",
+      "dml-wordprocessingDrawing": "bdad416b096b61d37b71603b2c949484f9070c830bdaeba93bf35e15c8900614",
+      "pml": "d173c3e5d61e42e2e3a97226c632fd2ab7cc481fc4e492365b87024ab546daff",
+      "shared-additionalCharacteristics": "3c6709101c6aaa82888df5d8795c33f9e857196790eb320d9194e64be2b6bdd8",
+      "shared-bibliography": "0b364451dc36a48dd6dae0f3b6ada05fd9b71e5208211f8ee5537d7e51a587e2",
+      "shared-commonSimpleTypes": "8df6a1d927bbefb091a5233bd4e872f7992f62b4065fe1f129caf4fa5da68ad7",
+      "shared-customXmlDataProperties": "0ef4bb354ff44b923564c4ddbdda5987919d220225129ec94614a618ceafc281",
+      "shared-customXmlSchemaProperties": "0d103b99a4a8652f8871552a69d42d2a3760ac6a5e3ef02d979c4273257ff6a4",
+      "shared-documentPropertiesCustom": "9c085407751b9061c1f996f6c39ce58451be22a8d334f09175f0e89e42736285",
+      "shared-documentPropertiesExtended": "bc92e36ccd233722d4c5869bec71ddc7b12e2df56059942cce5a39065cc9c368",
+      "shared-documentPropertiesVariantTypes": "7b5b7413e2c895b1e148e82e292a117d53c7ec65b0696c992edca57b61b4a74b",
+      "shared-math": "1e1e49c96aa5faab9d72301151044c09556182adc95c00506605ff62b24e4cb8",
+      "shared-relationshipReference": "12264f3c03d738311cd9237d212f1c07479e70f0cbe1ae725d29b36539aef637",
+      "sml": "beffeed56945c22a77440122c8bdc426f3fcbe7f3b12ea0976c770d1f8d54578",
+      "vml-main": "f5ee623b08b6a66935e5aced2f5d8ad0fc71bf9e8e833cd490150c0fa94b8763",
+      "vml-officeDrawing": "585bedc1313b40888dcc544cb74cd939a105ee674f3b1d3aa1cc6d34f70ff155",
+      "vml-presentationDrawing": "133c9f64a5c5d573b78d0a474122b22506d8eadb5e063f67cdbbb8fa2f161d0e",
+      "vml-spreadsheetDrawing": "6bdeb169c3717eb01108853bd9fc5a3750fb1fa5b82abbdd854d49855a40f519",
+      "vml-wordprocessingDrawing": "475dcae1e7d1ea46232db6f8481040c15e53a52a3c256831d3df204212b0e831",
+      "wml": "4112072b459b7a4b9fe31562223945124102185d1ad113178c4a642d11e97153"
+    },
+    "inputs": 13,
+    "counts": {
+      "w": {
+        "elements": [
+          115,
+          613
+        ],
+        "attrs": [
+          173,
+          1016
+        ],
+        "edges": [
+          135,
+          1577
+        ],
+        "triples": [
+          152,
+          12407
+        ]
+      },
+      "x": {
+        "elements": [
+          65,
+          389
+        ],
+        "attrs": [
+          95,
+          1594
+        ],
+        "edges": [
+          66,
+          611
+        ],
+        "triples": [
+          40,
+          731
+        ]
+      },
+      "p": {
+        "elements": [
+          59,
+          213
+        ],
+        "attrs": [
+          49,
+          344
+        ],
+        "edges": [
+          119,
+          527
+        ],
+        "triples": [
+          199,
+          3042
+        ]
+      },
+      "a": {
+        "elements": [
+          108,
+          321
+        ],
+        "attrs": [
+          162,
+          663
+        ],
+        "edges": [
+          171,
+          1267
+        ],
+        "triples": [
+          167,
+          8939
+        ]
+      },
+      "c": {
+        "elements": [
+          59,
+          221
+        ],
+        "attrs": [
+          36,
+          161
+        ],
+        "edges": [
+          79,
+          539
+        ],
+        "triples": [
+          84,
+          1773
+        ]
+      },
+      "wp": {
+        "elements": [
+          4,
+          43
+        ],
+        "attrs": [
+          4,
+          85
+        ],
+        "edges": [
+          5,
+          178
+        ],
+        "triples": [
+          2,
+          912
+        ]
+      },
+      "pic": {
+        "elements": [
+          6,
+          6
+        ],
+        "attrs": [
+          2,
+          9
+        ],
+        "edges": [
+          9,
+          29
+        ],
+        "triples": [
+          10,
+          137
+        ]
+      },
+      "xdr": {
+        "elements": [
+          0,
+          36
+        ],
+        "attrs": [
+          0,
+          32
+        ],
+        "edges": [
+          0,
+          123
+        ],
+        "triples": [
+          0,
+          468
+        ]
+      }
+    }
+  }
+}

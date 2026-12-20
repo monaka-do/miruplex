@@ -1,0 +1,21 @@
+{
+  "tokens": {
+    "full": 43354,
+    "compact": 36468,
+    "brief": 4243,
+    "detail": 2718,
+    "compact_review": 924,
+    "pretty_review": 1218
+  },
+  "phase": "review",
+  "task": "lean-feedback",
+  "omitted": 310,
+  "sha256": {
+    "full": "ba1ee7a1408875fe94b8917420986aa5b4717210964b0b8b108272d1de9e19d7",
+    "compact": "cf760fe735e2306898c2c130946f6f33a3f13450933c283646033f12e8f09488",
+    "brief": "4bfbc56d69d782447bd2b986fa52e80a3d09baa97f2d14b00e42299c4c723b50",
+    "detail": "7008b5f6dd2428f0ea5d972bcf192adf4e33a68ddce15016fed9ee8b1d811856",
+    "compact_review": "0aa6b41b883c435973276f647706b33825c512ea8235d178aa3215fa7a11eb53",
+    "pretty_review": "3711cb8643af9b1cda5c76a30b5167b0b4855f5d62e5bfba1324b73cf54adb0a"
+  }
+}

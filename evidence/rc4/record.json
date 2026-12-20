@@ -1,0 +1,50 @@
+{
+  "task": {
+    "id": "rebuild-rc-entry",
+    "priority": 1,
+    "goal": "R3後のP1・X1・D1の基準・追加参照を事前に審査し、個別の実装可否を判断",
+    "files": [
+      "docs/rebuild/release/entry.md"
+    ],
+    "checks": [
+      "spec",
+      "work",
+      "design"
+    ],
+    "acceptance": "早期群の成功を初版に加算せず、合成両語彙で継承・非表示・変更履歴の最小正負対照を固定。P1の親照合等で規格上決められない部分と仮説を分離し次段条件を記録。原本は使わない"
+  },
+  "dev": "root",
+  "reviewer": "entryreview",
+  "stage": "done",
+  "snapshot": "target/work/rebuild-rc-entry-jb3_43as",
+  "initial": {
+    "docs/rebuild/release/entry.md": null
+  },
+  "history": [
+    {
+      "action": "submit",
+      "actor": "root",
+      "note": "次工程の入力・正負期待と試作用の出現位置を独立審査。140組を再生成して一致、R3の停止層と切り分け対照も実測。合格数に算入しない。"
+    },
+    {
+      "action": "approve",
+      "actor": "entryreview",
+      "note": "19検査、組別の出現ID、180対象と空段落2件、全6出力と初版候補の未対応を確認。限定試作に着手可。製品・公開未判定"
+    }
+  ],
+  "telemetry": 1,
+  "hints": [],
+  "submitted": {
+    "docs/rebuild/release/entry.md": "41cb89faa3d0bed612a291e54b249bf8666c8c7c5f7527c8c8033fc11d860539"
+  },
+  "inputs": "c85dcf42d41a605109a0cadd0dcb93149a94b74b783550589f2fc58ade720a0c",
+  "changed": [
+    "docs/rebuild/release/entry.md"
+  ],
+  "executed": [
+    "spec",
+    "work",
+    "design"
+  ],
+  "checks": "PASS checks=19 browser=0 png=0 | target/verify/tmpg73sjs1p/checks.log"
+}

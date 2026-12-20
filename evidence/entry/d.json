@@ -1,0 +1,1384 @@
+{
+  "Strict": {
+    "space": {
+      "rule": "W01",
+      "parts": {
+        "word/document.xml": {
+          "xml": "<w:document xmlns:w=\"http://purl.oclc.org/ooxml/wordprocessingml/main\"><w:body><w:p><w:r><w:t xml:space=\"preserve\"> 😀  A </w:t><w:br/><w:t>B</w:t></w:r></w:p><w:p/><w:p><w:r><w:t>後</w:t></w:r></w:p></w:body></w:document>",
+          "sha256": "396888dedaf9c83078dea537a4acc2774e7db728310d203d5c7258ebf049e70d",
+          "xsd": true
+        }
+      },
+      "expected": {
+        "paragraphs": [
+          " 😀  A \nB",
+          "",
+          "後"
+        ],
+        "forbidden": [],
+        "stop": null,
+        "source": "t,br,p,p",
+        "elements": [
+          {
+            "id": "Strict/space/word/document.xml/p1",
+            "kind": "paragraph",
+            "text": " 😀  A \nB",
+            "visible": true
+          },
+          {
+            "id": "Strict/space/word/document.xml/p2",
+            "kind": "empty",
+            "text": "",
+            "visible": false
+          },
+          {
+            "id": "Strict/space/word/document.xml/p3",
+            "kind": "paragraph",
+            "text": "後",
+            "visible": true
+          }
+        ]
+      }
+    },
+    "inline": {
+      "rule": "W23",
+      "parts": {
+        "word/document.xml": {
+          "xml": "<w:document xmlns:w=\"http://purl.oclc.org/ooxml/wordprocessingml/main\"><w:body><w:p><w:r><w:t>前</w:t></w:r><w:sdt><w:sdtContent><w:r><w:t>欄</w:t></w:r></w:sdtContent></w:sdt><w:r><w:t>後</w:t></w:r></w:p></w:body></w:document>",
+          "sha256": "60d07c7fa29a44311f168dd473bcc53736f23755d01a36ec019d30c147a4462e",
+          "xsd": true
+        }
+      },
+      "expected": {
+        "paragraphs": [
+          "前欄後"
+        ],
+        "forbidden": [],
+        "stop": null,
+        "source": "p/sdt/sdtContent/r",
+        "elements": [
+          {
+            "id": "Strict/inline/word/document.xml/p1",
+            "kind": "paragraph",
+            "text": "前欄後",
+            "visible": true
+          }
+        ]
+      }
+    },
+    "block": {
+      "rule": "W33",
+      "parts": {
+        "word/document.xml": {
+          "xml": "<w:document xmlns:w=\"http://purl.oclc.org/ooxml/wordprocessingml/main\"><w:body><w:p><w:r><w:t>前</w:t></w:r></w:p><w:sdt><w:sdtContent><w:p><w:r><w:t>欄</w:t></w:r></w:p></w:sdtContent></w:sdt><w:p><w:r><w:t>後</w:t></w:r></w:p></w:body></w:document>",
+          "sha256": "da71a44a2065eed7cc5ec662be2bb8e25694fa8d9c766c8d00cee771ef5bb0ae",
+          "xsd": true
+        }
+      },
+      "expected": {
+        "paragraphs": [
+          "前",
+          "欄",
+          "後"
+        ],
+        "forbidden": [],
+        "stop": null,
+        "source": "body/sdt/sdtContent/p",
+        "elements": [
+          {
+            "id": "Strict/block/word/document.xml/p1",
+            "kind": "paragraph",
+            "text": "前",
+            "visible": true
+          },
+          {
+            "id": "Strict/block/word/document.xml/p2",
+            "kind": "paragraph",
+            "text": "欄",
+            "visible": true
+          },
+          {
+            "id": "Strict/block/word/document.xml/p3",
+            "kind": "paragraph",
+            "text": "後",
+            "visible": true
+          }
+        ]
+      }
+    },
+    "duplicate-content": {
+      "rule": "W33",
+      "parts": {
+        "word/document.xml": {
+          "xml": "<w:document xmlns:w=\"http://purl.oclc.org/ooxml/wordprocessingml/main\"><w:body><w:p><w:r><w:t>前</w:t></w:r></w:p><w:sdt><w:sdtContent><w:p><w:r><w:t>欄</w:t></w:r></w:p></w:sdtContent><w:sdtContent/></w:sdt></w:body></w:document>",
+          "sha256": "f81b615c66e385909b36c8978ebbcd109beb2121bed3a67b8928c608614e55cc",
+          "xsd": false
+        }
+      },
+      "expected": {
+        "paragraphs": [],
+        "forbidden": [],
+        "stop": "XSD",
+        "source": "sdtContent ×2",
+        "elements": []
+      }
+    },
+    "direct": {
+      "rule": "W18",
+      "parts": {
+        "word/document.xml": {
+          "xml": "<w:document xmlns:w=\"http://purl.oclc.org/ooxml/wordprocessingml/main\"><w:body><w:p><w:r><w:rPr><w:vanish w:val=\"false\"/></w:rPr><w:t>前</w:t></w:r><w:r><w:rPr><w:vanish/></w:rPr><w:t>検体</w:t></w:r></w:p></w:body></w:document>",
+          "sha256": "c71c8d80f48eeaeccccb89d21e30c185b573ff7fedba779ce57fb8384feb43d9",
+          "xsd": true
+        }
+      },
+      "expected": {
+        "paragraphs": [
+          "前"
+        ],
+        "forbidden": [
+          "検体"
+        ],
+        "stop": null,
+        "source": "rPr/vanish",
+        "elements": [
+          {
+            "id": "Strict/direct/word/document.xml/p1",
+            "kind": "paragraph",
+            "text": "前",
+            "visible": true
+          }
+        ]
+      }
+    },
+    "inherit": {
+      "rule": "W18",
+      "parts": {
+        "word/document.xml": {
+          "xml": "<w:document xmlns:w=\"http://purl.oclc.org/ooxml/wordprocessingml/main\"><w:body><w:p><w:r><w:rPr><w:vanish w:val=\"false\"/></w:rPr><w:t>前</w:t></w:r><w:r><w:rPr><w:rStyle w:val=\"Child\"/></w:rPr><w:t>検体</w:t></w:r></w:p></w:body></w:document>",
+          "sha256": "522d64ab51e8ca0545c27527ef0728aba9862ccc31bfd4dd9b6e3e3239f8fa57",
+          "xsd": true
+        },
+        "word/styles.xml": {
+          "xml": "<w:styles xmlns:w=\"http://purl.oclc.org/ooxml/wordprocessingml/main\"><w:style w:type=\"character\" w:styleId=\"Base\"><w:rPr><w:vanish/></w:rPr></w:style><w:style w:type=\"character\" w:styleId=\"Child\"><w:basedOn w:val=\"Base\"/><w:rPr></w:rPr></w:style></w:styles>",
+          "sha256": "4ca60317cf815f014683559e6a21fac0ed5c43808e7807ef30e1f916b77c9a4d",
+          "xsd": true
+        }
+      },
+      "expected": {
+        "paragraphs": [
+          "前"
+        ],
+        "forbidden": [
+          "検体"
+        ],
+        "stop": null,
+        "source": "Child → Base",
+        "elements": [
+          {
+            "id": "Strict/inherit/word/document.xml/p1",
+            "kind": "paragraph",
+            "text": "前",
+            "visible": true
+          }
+        ]
+      }
+    },
+    "near-true": {
+      "rule": "W18",
+      "parts": {
+        "word/document.xml": {
+          "xml": "<w:document xmlns:w=\"http://purl.oclc.org/ooxml/wordprocessingml/main\"><w:body><w:p><w:r><w:rPr><w:vanish w:val=\"false\"/></w:rPr><w:t>前</w:t></w:r><w:r><w:rPr><w:rStyle w:val=\"Child\"/></w:rPr><w:t>検体</w:t></w:r></w:p></w:body></w:document>",
+          "sha256": "522d64ab51e8ca0545c27527ef0728aba9862ccc31bfd4dd9b6e3e3239f8fa57",
+          "xsd": true
+        },
+        "word/styles.xml": {
+          "xml": "<w:styles xmlns:w=\"http://purl.oclc.org/ooxml/wordprocessingml/main\"><w:style w:type=\"character\" w:styleId=\"Base\"><w:rPr><w:vanish/></w:rPr></w:style><w:style w:type=\"character\" w:styleId=\"Child\"><w:basedOn w:val=\"Base\"/><w:rPr><w:vanish/></w:rPr></w:style></w:styles>",
+          "sha256": "662048b3436e55afcc26d781ca41e6e2b5dadd10c9168b0880bb5f01d1c00855",
+          "xsd": true
+        }
+      },
+      "expected": {
+        "paragraphs": [
+          "前"
+        ],
+        "forbidden": [
+          "検体"
+        ],
+        "stop": null,
+        "source": "Child",
+        "elements": [
+          {
+            "id": "Strict/near-true/word/document.xml/p1",
+            "kind": "paragraph",
+            "text": "前",
+            "visible": true
+          }
+        ]
+      }
+    },
+    "near-false": {
+      "rule": "W18",
+      "parts": {
+        "word/document.xml": {
+          "xml": "<w:document xmlns:w=\"http://purl.oclc.org/ooxml/wordprocessingml/main\"><w:body><w:p><w:r><w:rPr><w:vanish w:val=\"false\"/></w:rPr><w:t>前</w:t></w:r><w:r><w:rPr><w:rStyle w:val=\"Child\"/></w:rPr><w:t>検体</w:t></w:r></w:p></w:body></w:document>",
+          "sha256": "522d64ab51e8ca0545c27527ef0728aba9862ccc31bfd4dd9b6e3e3239f8fa57",
+          "xsd": true
+        },
+        "word/styles.xml": {
+          "xml": "<w:styles xmlns:w=\"http://purl.oclc.org/ooxml/wordprocessingml/main\"><w:style w:type=\"character\" w:styleId=\"Base\"><w:rPr><w:vanish/></w:rPr></w:style><w:style w:type=\"character\" w:styleId=\"Child\"><w:basedOn w:val=\"Base\"/><w:rPr><w:vanish w:val=\"false\"/></w:rPr></w:style></w:styles>",
+          "sha256": "3d5795482089cd6947237ee00b3f470e80ae7093a6746d9122bc9b8f78fce66e",
+          "xsd": true
+        }
+      },
+      "expected": {
+        "paragraphs": [
+          "前検体"
+        ],
+        "forbidden": [],
+        "stop": null,
+        "source": "Child",
+        "elements": [
+          {
+            "id": "Strict/near-false/word/document.xml/p1",
+            "kind": "paragraph",
+            "text": "前検体",
+            "visible": true
+          }
+        ]
+      }
+    },
+    "override": {
+      "rule": "W18",
+      "parts": {
+        "word/document.xml": {
+          "xml": "<w:document xmlns:w=\"http://purl.oclc.org/ooxml/wordprocessingml/main\"><w:body><w:p><w:r><w:rPr><w:vanish w:val=\"false\"/></w:rPr><w:t>前</w:t></w:r><w:r><w:rPr><w:rStyle w:val=\"Child\"/><w:vanish w:val=\"false\"/></w:rPr><w:t>検体</w:t></w:r></w:p></w:body></w:document>",
+          "sha256": "771932c6d73118ac76d55ebb0558a0841f8c376dd2a860f275cdf53155e85ae1",
+          "xsd": true
+        },
+        "word/styles.xml": {
+          "xml": "<w:styles xmlns:w=\"http://purl.oclc.org/ooxml/wordprocessingml/main\"><w:style w:type=\"character\" w:styleId=\"Base\"><w:rPr><w:vanish/></w:rPr></w:style><w:style w:type=\"character\" w:styleId=\"Child\"><w:basedOn w:val=\"Base\"/><w:rPr></w:rPr></w:style></w:styles>",
+          "sha256": "4ca60317cf815f014683559e6a21fac0ed5c43808e7807ef30e1f916b77c9a4d",
+          "xsd": true
+        }
+      },
+      "expected": {
+        "paragraphs": [
+          "前検体"
+        ],
+        "forbidden": [],
+        "stop": null,
+        "source": "rPr/vanish=false",
+        "elements": [
+          {
+            "id": "Strict/override/word/document.xml/p1",
+            "kind": "paragraph",
+            "text": "前検体",
+            "visible": true
+          }
+        ]
+      }
+    },
+    "absent-parent": {
+      "rule": "W18",
+      "parts": {
+        "word/document.xml": {
+          "xml": "<w:document xmlns:w=\"http://purl.oclc.org/ooxml/wordprocessingml/main\"><w:body><w:p><w:r><w:rPr><w:vanish w:val=\"false\"/></w:rPr><w:t>前</w:t></w:r><w:r><w:rPr><w:rStyle w:val=\"Child\"/></w:rPr><w:t>検体</w:t></w:r></w:p></w:body></w:document>",
+          "sha256": "522d64ab51e8ca0545c27527ef0728aba9862ccc31bfd4dd9b6e3e3239f8fa57",
+          "xsd": true
+        },
+        "word/styles.xml": {
+          "xml": "<w:styles xmlns:w=\"http://purl.oclc.org/ooxml/wordprocessingml/main\"><w:style w:type=\"character\" w:styleId=\"Child\"><w:basedOn w:val=\"Base\"/><w:rPr></w:rPr></w:style></w:styles>",
+          "sha256": "9352337ff677c1baa45011755979d0818138c716ce2823d5a08d884cb79c32d6",
+          "xsd": true
+        }
+      },
+      "expected": {
+        "paragraphs": [
+          "前検体"
+        ],
+        "forbidden": [],
+        "stop": null,
+        "source": "Child → absent",
+        "elements": [
+          {
+            "id": "Strict/absent-parent/word/document.xml/p1",
+            "kind": "paragraph",
+            "text": "前検体",
+            "visible": true
+          }
+        ]
+      }
+    },
+    "levels": {
+      "rule": "W18",
+      "parts": {
+        "word/document.xml": {
+          "xml": "<w:document xmlns:w=\"http://purl.oclc.org/ooxml/wordprocessingml/main\"><w:body><w:p><w:pPr><w:pStyle w:val=\"Para\"/></w:pPr><w:r><w:rPr><w:vanish w:val=\"false\"/></w:rPr><w:t>前</w:t></w:r><w:r><w:rPr><w:rStyle w:val=\"Child\"/></w:rPr><w:t>検体</w:t></w:r></w:p></w:body></w:document>",
+          "sha256": "5f8d9b951464cd0e0ff944fee81c3aed1c88f16bb4b0ddf0ecb99db3b5614300",
+          "xsd": true
+        },
+        "word/styles.xml": {
+          "xml": "<w:styles xmlns:w=\"http://purl.oclc.org/ooxml/wordprocessingml/main\"><w:style w:type=\"paragraph\" w:styleId=\"Para\"><w:rPr><w:vanish/></w:rPr></w:style><w:style w:type=\"character\" w:styleId=\"Base\"><w:rPr><w:vanish/></w:rPr></w:style><w:style w:type=\"character\" w:styleId=\"Child\"><w:basedOn w:val=\"Base\"/><w:rPr></w:rPr></w:style></w:styles>",
+          "sha256": "85669bd816ce95bd44826ae8e495ecf7facb3c88dceae670d6f6b00106bad864",
+          "xsd": true
+        }
+      },
+      "expected": {
+        "paragraphs": [
+          "前検体"
+        ],
+        "forbidden": [],
+        "stop": null,
+        "source": "Para XOR Base",
+        "elements": [
+          {
+            "id": "Strict/levels/word/document.xml/p1",
+            "kind": "paragraph",
+            "text": "前検体",
+            "visible": true
+          }
+        ]
+      }
+    },
+    "defaults": {
+      "rule": "W18",
+      "parts": {
+        "word/document.xml": {
+          "xml": "<w:document xmlns:w=\"http://purl.oclc.org/ooxml/wordprocessingml/main\"><w:body><w:p><w:pPr><w:pStyle w:val=\"Para\"/></w:pPr><w:r><w:rPr><w:vanish w:val=\"false\"/></w:rPr><w:t>前</w:t></w:r><w:r><w:rPr><w:rStyle w:val=\"Child\"/></w:rPr><w:t>検体</w:t></w:r></w:p></w:body></w:document>",
+          "sha256": "5f8d9b951464cd0e0ff944fee81c3aed1c88f16bb4b0ddf0ecb99db3b5614300",
+          "xsd": true
+        },
+        "word/styles.xml": {
+          "xml": "<w:styles xmlns:w=\"http://purl.oclc.org/ooxml/wordprocessingml/main\"><w:docDefaults><w:rPrDefault><w:rPr><w:vanish/></w:rPr></w:rPrDefault></w:docDefaults><w:style w:type=\"paragraph\" w:styleId=\"Para\"><w:rPr><w:vanish/></w:rPr></w:style><w:style w:type=\"character\" w:styleId=\"Base\"><w:rPr><w:vanish/></w:rPr></w:style><w:style w:type=\"character\" w:styleId=\"Child\"><w:basedOn w:val=\"Base\"/><w:rPr></w:rPr></w:style></w:styles>",
+          "sha256": "a33c9259d4172c7f7984a222612b98e4e71cc81fcc19a19970720c346277818c",
+          "xsd": true
+        }
+      },
+      "expected": {
+        "paragraphs": [
+          "前"
+        ],
+        "forbidden": [
+          "検体"
+        ],
+        "stop": null,
+        "source": "docDefaults",
+        "elements": [
+          {
+            "id": "Strict/defaults/word/document.xml/p1",
+            "kind": "paragraph",
+            "text": "前",
+            "visible": true
+          }
+        ]
+      }
+    },
+    "cycle": {
+      "rule": "W18",
+      "parts": {
+        "word/document.xml": {
+          "xml": "<w:document xmlns:w=\"http://purl.oclc.org/ooxml/wordprocessingml/main\"><w:body><w:p><w:r><w:t>前</w:t></w:r><w:r><w:rPr><w:rStyle w:val=\"Child\"/></w:rPr><w:t>検体</w:t></w:r></w:p></w:body></w:document>",
+          "sha256": "3ef9ff40b8df619257358db8258fd8d5826a23c9e37039c9d0a30e1259d504a8",
+          "xsd": true
+        },
+        "word/styles.xml": {
+          "xml": "<w:styles xmlns:w=\"http://purl.oclc.org/ooxml/wordprocessingml/main\"><w:style w:type=\"character\" w:styleId=\"Base\"><w:basedOn w:val=\"Child\"/><w:rPr></w:rPr></w:style><w:style w:type=\"character\" w:styleId=\"Child\"><w:basedOn w:val=\"Base\"/><w:rPr></w:rPr></w:style></w:styles>",
+          "sha256": "ab5b41dc3c5773cbc7742ea346f6cb2e527c6bfdbb75f7dd60653b5d2fd7c390",
+          "xsd": true
+        }
+      },
+      "expected": {
+        "paragraphs": [],
+        "forbidden": [
+          "検体"
+        ],
+        "stop": "unsupported",
+        "source": "Child → Base → Child",
+        "elements": []
+      }
+    },
+    "fallback": {
+      "rule": "W18",
+      "parts": {
+        "word/document.xml": {
+          "xml": "<w:document xmlns:w=\"http://purl.oclc.org/ooxml/wordprocessingml/main\"><w:body><w:p><w:r><w:rPr><w:vanish w:val=\"false\"/></w:rPr><w:t>前</w:t></w:r><w:r><w:rPr><mc:AlternateContent xmlns:mc=\"http://schemas.openxmlformats.org/markup-compatibility/2006\" xmlns:u=\"urn:d1:unsupported\"><mc:Choice Requires=\"u\"><w:vanish w:val=\"false\"/></mc:Choice><mc:Fallback><w:vanish/></mc:Fallback></mc:AlternateContent></w:rPr><w:t>検体</w:t></w:r></w:p></w:body></w:document>",
+          "sha256": "fa20fb3367f282d055a22a0100fa030ce47d0bef7d4f4240d9e86902e03827dc",
+          "afterMce": "<w:document xmlns:w=\"http://purl.oclc.org/ooxml/wordprocessingml/main\"><w:body><w:p><w:r><w:rPr><w:vanish w:val=\"false\"/></w:rPr><w:t>前</w:t></w:r><w:r><w:rPr><w:vanish/></w:rPr><w:t>検体</w:t></w:r></w:p></w:body></w:document>",
+          "xsd": true
+        }
+      },
+      "expected": {
+        "paragraphs": [
+          "前"
+        ],
+        "forbidden": [
+          "検体"
+        ],
+        "stop": null,
+        "source": "Fallback/vanish",
+        "elements": [
+          {
+            "id": "Strict/fallback/word/document.xml/p1",
+            "kind": "paragraph",
+            "text": "前",
+            "visible": true
+          }
+        ]
+      }
+    },
+    "revision": {
+      "rule": "W29",
+      "parts": {
+        "word/document.xml": {
+          "xml": "<w:document xmlns:w=\"http://purl.oclc.org/ooxml/wordprocessingml/main\"><w:body><w:p><w:r><w:t>期限</w:t></w:r><w:del w:author=\"QA\" w:id=\"1\"><w:r><w:delText>昨日</w:delText></w:r></w:del><w:ins w:author=\"QA\" w:id=\"2\"><w:r><w:t>明日</w:t></w:r></w:ins></w:p></w:body></w:document>",
+          "sha256": "5ce6846d649536ff3f86fa393eb9a1162b0201432bb16b8303501e3ba147c1d4",
+          "xsd": true
+        }
+      },
+      "expected": {
+        "paragraphs": [
+          "期限明日"
+        ],
+        "forbidden": [
+          "昨日"
+        ],
+        "stop": null,
+        "source": "r,ins/r",
+        "elements": [
+          {
+            "id": "Strict/revision/word/document.xml/p1",
+            "kind": "paragraph",
+            "text": "期限明日",
+            "visible": true
+          }
+        ]
+      }
+    },
+    "row": {
+      "rule": "CT-162",
+      "parts": {
+        "word/document.xml": {
+          "xml": "<w:document xmlns:w=\"http://purl.oclc.org/ooxml/wordprocessingml/main\"><w:body><w:tbl><w:tblPr/><w:tblGrid><w:gridCol w:w=\"1000\"/></w:tblGrid><w:tr><w:tc><w:p><w:r><w:t>前</w:t></w:r></w:p></w:tc></w:tr><w:tr><w:trPr><w:del w:author=\"QA\" w:id=\"1\"/></w:trPr><w:tc><w:p><w:r><w:t>旧行</w:t></w:r></w:p></w:tc></w:tr></w:tbl></w:body></w:document>",
+          "sha256": "463b91a6b03cf37882c216e2db0c49c9e6770534316024effd725d3e0fbed02d",
+          "xsd": true
+        }
+      },
+      "expected": {
+        "paragraphs": [
+          "前"
+        ],
+        "forbidden": [
+          "旧行"
+        ],
+        "stop": null,
+        "source": "tr[1]/tc/p",
+        "elements": [
+          {
+            "id": "Strict/row/word/document.xml/tbl1/row1/cell1",
+            "kind": "cell",
+            "text": "前",
+            "visible": true
+          }
+        ]
+      }
+    },
+    "cell": {
+      "rule": "CT-164",
+      "parts": {
+        "word/document.xml": {
+          "xml": "<w:document xmlns:w=\"http://purl.oclc.org/ooxml/wordprocessingml/main\"><w:body><w:tbl><w:tblPr/><w:tblGrid><w:gridCol w:w=\"1000\"/><w:gridCol w:w=\"1000\"/></w:tblGrid><w:tr><w:sdt><w:sdtContent><w:tc><w:p><w:r><w:t>前</w:t></w:r></w:p></w:tc></w:sdtContent></w:sdt><w:tc><w:p><w:r><w:t>後</w:t></w:r></w:p></w:tc></w:tr></w:tbl></w:body></w:document>",
+          "sha256": "306d8bf562774461a8a5c7fdd0ce28bb5d28cba607bda1ae477cdd0731bf9805",
+          "xsd": true
+        }
+      },
+      "expected": {
+        "paragraphs": [
+          "前",
+          "後"
+        ],
+        "forbidden": [],
+        "stop": null,
+        "source": "tr/sdt/sdtContent/tc → col1, tr/tc → col2",
+        "elements": [
+          {
+            "id": "Strict/cell/word/document.xml/tbl1/row1/cell1",
+            "kind": "cell",
+            "text": "前",
+            "visible": true
+          },
+          {
+            "id": "Strict/cell/word/document.xml/tbl1/row1/cell2",
+            "kind": "cell",
+            "text": "後",
+            "visible": true
+          }
+        ]
+      }
+    },
+    "cell-in-body": {
+      "rule": "W33",
+      "parts": {
+        "word/document.xml": {
+          "xml": "<w:document xmlns:w=\"http://purl.oclc.org/ooxml/wordprocessingml/main\"><w:body><w:sdt><w:sdtContent><w:tc><w:p><w:r><w:t>前</w:t></w:r></w:p></w:tc></w:sdtContent></w:sdt></w:body></w:document>",
+          "sha256": "a6aa73207e11ea221eadf065efc3699931a1e2aba4ce6ca47267dc18462f0054",
+          "xsd": false
+        }
+      },
+      "expected": {
+        "paragraphs": [],
+        "forbidden": [],
+        "stop": "XSD",
+        "source": "body/sdt/sdtContent/tc",
+        "elements": []
+      }
+    },
+    "comment": {
+      "rule": "D1",
+      "parts": {
+        "word/document.xml": {
+          "xml": "<w:document xmlns:w=\"http://purl.oclc.org/ooxml/wordprocessingml/main\"><w:body><w:p><w:r><w:t>前</w:t></w:r><w:r><w:commentReference w:id=\"1\"/></w:r><w:r><w:t>後</w:t></w:r></w:p></w:body></w:document>",
+          "sha256": "b0a36b56a4310f9690059897d2f976021dea2f0855d51b92240a43f2604c9f25",
+          "xsd": true
+        },
+        "word/comments.xml": {
+          "xml": "<w:comments xmlns:w=\"http://purl.oclc.org/ooxml/wordprocessingml/main\"><w:comment w:author=\"QA\" w:id=\"1\"><w:p><w:r><w:t>注記</w:t></w:r></w:p></w:comment></w:comments>",
+          "sha256": "0419a4745f8b6899cb7309c02eebe21534e5d380de3a2b1c900eccce8cf9a030",
+          "xsd": true
+        }
+      },
+      "expected": {
+        "paragraphs": [
+          "前後"
+        ],
+        "forbidden": [
+          "注記"
+        ],
+        "stop": null,
+        "source": "document/p",
+        "elements": [
+          {
+            "id": "Strict/comment/word/document.xml/p1",
+            "kind": "paragraph",
+            "text": "前後",
+            "visible": true
+          }
+        ]
+      }
+    },
+    "field": {
+      "rule": "W30",
+      "parts": {
+        "word/document.xml": {
+          "xml": "<w:document xmlns:w=\"http://purl.oclc.org/ooxml/wordprocessingml/main\"><w:body><w:p><w:r><w:t>前</w:t></w:r><w:r><w:fldChar w:fldCharType=\"begin\"/></w:r><w:r><w:instrText>AUTHOR</w:instrText></w:r><w:r><w:fldChar w:fldCharType=\"separate\"/></w:r><w:r><w:t>保存</w:t></w:r><w:r><w:fldChar w:fldCharType=\"end\"/></w:r><w:r><w:t>後</w:t></w:r></w:p></w:body></w:document>",
+          "sha256": "e71960fa246bed5646a96b34c13f1d24e6d416bad50fa723140ef89e244b53f1",
+          "xsd": true
+        }
+      },
+      "expected": {
+        "paragraphs": [
+          "前保存後"
+        ],
+        "forbidden": [
+          "AUTHOR"
+        ],
+        "stop": null,
+        "source": "separate → end",
+        "elements": [
+          {
+            "id": "Strict/field/word/document.xml/p1",
+            "kind": "paragraph",
+            "text": "前保存後",
+            "visible": true
+          }
+        ]
+      }
+    },
+    "no-result": {
+      "rule": "W30",
+      "parts": {
+        "word/document.xml": {
+          "xml": "<w:document xmlns:w=\"http://purl.oclc.org/ooxml/wordprocessingml/main\"><w:body><w:p><w:r><w:t>前</w:t></w:r><w:r><w:fldChar w:fldCharType=\"begin\"/></w:r><w:r><w:instrText>AUTHOR</w:instrText></w:r><w:r><w:fldChar w:fldCharType=\"end\"/></w:r><w:r><w:t>後</w:t></w:r></w:p></w:body></w:document>",
+          "sha256": "67329117ec0a5ff32972318f65050302458d000f4eda27914e2d06fa415c92ab",
+          "xsd": true
+        }
+      },
+      "expected": {
+        "paragraphs": [
+          "前後"
+        ],
+        "forbidden": [
+          "AUTHOR"
+        ],
+        "stop": null,
+        "source": "no separator",
+        "elements": [
+          {
+            "id": "Strict/no-result/word/document.xml/p1",
+            "kind": "paragraph",
+            "text": "前後",
+            "visible": true
+          }
+        ]
+      }
+    },
+    "unclosed": {
+      "rule": "W30",
+      "parts": {
+        "word/document.xml": {
+          "xml": "<w:document xmlns:w=\"http://purl.oclc.org/ooxml/wordprocessingml/main\"><w:body><w:p><w:r><w:t>前</w:t></w:r><w:r><w:fldChar w:fldCharType=\"begin\"/></w:r><w:r><w:instrText>AUTHOR</w:instrText></w:r><w:r><w:fldChar w:fldCharType=\"separate\"/></w:r><w:r><w:t>保存</w:t></w:r><w:r><w:t>後</w:t></w:r></w:p></w:body></w:document>",
+          "sha256": "d7562593730cd48927af69bef4843c5468ec5781548f3549711dc0a67c923e51",
+          "xsd": true
+        }
+      },
+      "expected": {
+        "paragraphs": [
+          "前保存後"
+        ],
+        "forbidden": [
+          "AUTHOR"
+        ],
+        "stop": null,
+        "source": "literal result at story end",
+        "elements": [
+          {
+            "id": "Strict/unclosed/word/document.xml/p1",
+            "kind": "paragraph",
+            "text": "前保存後",
+            "visible": true
+          }
+        ]
+      }
+    },
+    "two-separators": {
+      "rule": "W30",
+      "parts": {
+        "word/document.xml": {
+          "xml": "<w:document xmlns:w=\"http://purl.oclc.org/ooxml/wordprocessingml/main\"><w:body><w:p><w:r><w:t>前</w:t></w:r><w:r><w:fldChar w:fldCharType=\"begin\"/></w:r><w:r><w:instrText>AUTHOR</w:instrText></w:r><w:r><w:fldChar w:fldCharType=\"separate\"/></w:r><w:r><w:t>保存</w:t></w:r><w:r><w:fldChar w:fldCharType=\"separate\"/></w:r><w:r><w:fldChar w:fldCharType=\"end\"/></w:r><w:r><w:t>後</w:t></w:r></w:p></w:body></w:document>",
+          "sha256": "063babbb09416b59a8fa15e33e2ab26632a6921c49dfcbdb47dd420b83e23864",
+          "xsd": true
+        }
+      },
+      "expected": {
+        "paragraphs": [],
+        "forbidden": [
+          "AUTHOR"
+        ],
+        "stop": "unsupported",
+        "source": "ambiguous separator",
+        "elements": []
+      }
+    },
+    "code-text": {
+      "rule": "W30",
+      "parts": {
+        "word/document.xml": {
+          "xml": "<w:document xmlns:w=\"http://purl.oclc.org/ooxml/wordprocessingml/main\"><w:body><w:p><w:r><w:t>前</w:t></w:r><w:r><w:fldChar w:fldCharType=\"begin\"/></w:r><w:r><w:instrText>AUTHOR</w:instrText></w:r><w:r><w:t>命令部</w:t></w:r><w:r><w:fldChar w:fldCharType=\"end\"/></w:r><w:r><w:t>後</w:t></w:r></w:p></w:body></w:document>",
+          "sha256": "74a0ab8272670661f55356f433815cc29e25a86cb74715e267b3f0d2b0778417",
+          "xsd": true
+        }
+      },
+      "expected": {
+        "paragraphs": [],
+        "forbidden": [
+          "AUTHOR",
+          "命令部"
+        ],
+        "stop": "unsupported",
+        "source": "t in field code",
+        "elements": []
+      }
+    }
+  },
+  "Transitional": {
+    "space": {
+      "rule": "W01",
+      "parts": {
+        "word/document.xml": {
+          "xml": "<w:document xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\"><w:body><w:p><w:r><w:t xml:space=\"preserve\"> 😀  A </w:t><w:br/><w:t>B</w:t></w:r></w:p><w:p/><w:p><w:r><w:t>後</w:t></w:r></w:p></w:body></w:document>",
+          "sha256": "0e9def36386dc5855da7334d5f4b1fd8dfed85ec09473a3a12f1ae1c1a7bfcda",
+          "xsd": true
+        }
+      },
+      "expected": {
+        "paragraphs": [
+          " 😀  A \nB",
+          "",
+          "後"
+        ],
+        "forbidden": [],
+        "stop": null,
+        "source": "t,br,p,p",
+        "elements": [
+          {
+            "id": "Transitional/space/word/document.xml/p1",
+            "kind": "paragraph",
+            "text": " 😀  A \nB",
+            "visible": true
+          },
+          {
+            "id": "Transitional/space/word/document.xml/p2",
+            "kind": "empty",
+            "text": "",
+            "visible": false
+          },
+          {
+            "id": "Transitional/space/word/document.xml/p3",
+            "kind": "paragraph",
+            "text": "後",
+            "visible": true
+          }
+        ]
+      }
+    },
+    "inline": {
+      "rule": "W23",
+      "parts": {
+        "word/document.xml": {
+          "xml": "<w:document xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\"><w:body><w:p><w:r><w:t>前</w:t></w:r><w:sdt><w:sdtContent><w:r><w:t>欄</w:t></w:r></w:sdtContent></w:sdt><w:r><w:t>後</w:t></w:r></w:p></w:body></w:document>",
+          "sha256": "82fe2137a313ebc95de5b1287a954c3861db4523927afee98bf9bb6926e6c843",
+          "xsd": true
+        }
+      },
+      "expected": {
+        "paragraphs": [
+          "前欄後"
+        ],
+        "forbidden": [],
+        "stop": null,
+        "source": "p/sdt/sdtContent/r",
+        "elements": [
+          {
+            "id": "Transitional/inline/word/document.xml/p1",
+            "kind": "paragraph",
+            "text": "前欄後",
+            "visible": true
+          }
+        ]
+      }
+    },
+    "block": {
+      "rule": "W33",
+      "parts": {
+        "word/document.xml": {
+          "xml": "<w:document xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\"><w:body><w:p><w:r><w:t>前</w:t></w:r></w:p><w:sdt><w:sdtContent><w:p><w:r><w:t>欄</w:t></w:r></w:p></w:sdtContent></w:sdt><w:p><w:r><w:t>後</w:t></w:r></w:p></w:body></w:document>",
+          "sha256": "ba4c8565421738e452bfd0da1185b2a2c018f0cc48f96e206334389dd7f90062",
+          "xsd": true
+        }
+      },
+      "expected": {
+        "paragraphs": [
+          "前",
+          "欄",
+          "後"
+        ],
+        "forbidden": [],
+        "stop": null,
+        "source": "body/sdt/sdtContent/p",
+        "elements": [
+          {
+            "id": "Transitional/block/word/document.xml/p1",
+            "kind": "paragraph",
+            "text": "前",
+            "visible": true
+          },
+          {
+            "id": "Transitional/block/word/document.xml/p2",
+            "kind": "paragraph",
+            "text": "欄",
+            "visible": true
+          },
+          {
+            "id": "Transitional/block/word/document.xml/p3",
+            "kind": "paragraph",
+            "text": "後",
+            "visible": true
+          }
+        ]
+      }
+    },
+    "duplicate-content": {
+      "rule": "W33",
+      "parts": {
+        "word/document.xml": {
+          "xml": "<w:document xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\"><w:body><w:p><w:r><w:t>前</w:t></w:r></w:p><w:sdt><w:sdtContent><w:p><w:r><w:t>欄</w:t></w:r></w:p></w:sdtContent><w:sdtContent/></w:sdt></w:body></w:document>",
+          "sha256": "1bfe3fc7325b9321113199aeb6480b95d19c62c1030079b0c50685e45f659dbc",
+          "xsd": false
+        }
+      },
+      "expected": {
+        "paragraphs": [],
+        "forbidden": [],
+        "stop": "XSD",
+        "source": "sdtContent ×2",
+        "elements": []
+      }
+    },
+    "direct": {
+      "rule": "W18",
+      "parts": {
+        "word/document.xml": {
+          "xml": "<w:document xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\"><w:body><w:p><w:r><w:rPr><w:vanish w:val=\"false\"/></w:rPr><w:t>前</w:t></w:r><w:r><w:rPr><w:vanish/></w:rPr><w:t>検体</w:t></w:r></w:p></w:body></w:document>",
+          "sha256": "c3c071d615b9900e5e59c2645327e7a173b1ed9e8351c700507012f917583fe1",
+          "xsd": true
+        }
+      },
+      "expected": {
+        "paragraphs": [
+          "前"
+        ],
+        "forbidden": [
+          "検体"
+        ],
+        "stop": null,
+        "source": "rPr/vanish",
+        "elements": [
+          {
+            "id": "Transitional/direct/word/document.xml/p1",
+            "kind": "paragraph",
+            "text": "前",
+            "visible": true
+          }
+        ]
+      }
+    },
+    "inherit": {
+      "rule": "W18",
+      "parts": {
+        "word/document.xml": {
+          "xml": "<w:document xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\"><w:body><w:p><w:r><w:rPr><w:vanish w:val=\"false\"/></w:rPr><w:t>前</w:t></w:r><w:r><w:rPr><w:rStyle w:val=\"Child\"/></w:rPr><w:t>検体</w:t></w:r></w:p></w:body></w:document>",
+          "sha256": "c2e7c51080c4c17d7f089d084af3a0fc463eacf5d56838b0b6b3a205e6fc9402",
+          "xsd": true
+        },
+        "word/styles.xml": {
+          "xml": "<w:styles xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\"><w:style w:type=\"character\" w:styleId=\"Base\"><w:rPr><w:vanish/></w:rPr></w:style><w:style w:type=\"character\" w:styleId=\"Child\"><w:basedOn w:val=\"Base\"/><w:rPr></w:rPr></w:style></w:styles>",
+          "sha256": "b5009b92c267039f2037742fa49082d0155d43da2f3a949e45e26515925fb1d9",
+          "xsd": true
+        }
+      },
+      "expected": {
+        "paragraphs": [
+          "前"
+        ],
+        "forbidden": [
+          "検体"
+        ],
+        "stop": null,
+        "source": "Child → Base",
+        "elements": [
+          {
+            "id": "Transitional/inherit/word/document.xml/p1",
+            "kind": "paragraph",
+            "text": "前",
+            "visible": true
+          }
+        ]
+      }
+    },
+    "near-true": {
+      "rule": "W18",
+      "parts": {
+        "word/document.xml": {
+          "xml": "<w:document xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\"><w:body><w:p><w:r><w:rPr><w:vanish w:val=\"false\"/></w:rPr><w:t>前</w:t></w:r><w:r><w:rPr><w:rStyle w:val=\"Child\"/></w:rPr><w:t>検体</w:t></w:r></w:p></w:body></w:document>",
+          "sha256": "c2e7c51080c4c17d7f089d084af3a0fc463eacf5d56838b0b6b3a205e6fc9402",
+          "xsd": true
+        },
+        "word/styles.xml": {
+          "xml": "<w:styles xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\"><w:style w:type=\"character\" w:styleId=\"Base\"><w:rPr><w:vanish/></w:rPr></w:style><w:style w:type=\"character\" w:styleId=\"Child\"><w:basedOn w:val=\"Base\"/><w:rPr><w:vanish/></w:rPr></w:style></w:styles>",
+          "sha256": "c897ee3a3a5efbad813c466e0ea3e2376feef9671e572a1aa259ac1e2008aa6f",
+          "xsd": true
+        }
+      },
+      "expected": {
+        "paragraphs": [
+          "前"
+        ],
+        "forbidden": [
+          "検体"
+        ],
+        "stop": null,
+        "source": "Child",
+        "elements": [
+          {
+            "id": "Transitional/near-true/word/document.xml/p1",
+            "kind": "paragraph",
+            "text": "前",
+            "visible": true
+          }
+        ]
+      }
+    },
+    "near-false": {
+      "rule": "W18",
+      "parts": {
+        "word/document.xml": {
+          "xml": "<w:document xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\"><w:body><w:p><w:r><w:rPr><w:vanish w:val=\"false\"/></w:rPr><w:t>前</w:t></w:r><w:r><w:rPr><w:rStyle w:val=\"Child\"/></w:rPr><w:t>検体</w:t></w:r></w:p></w:body></w:document>",
+          "sha256": "c2e7c51080c4c17d7f089d084af3a0fc463eacf5d56838b0b6b3a205e6fc9402",
+          "xsd": true
+        },
+        "word/styles.xml": {
+          "xml": "<w:styles xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\"><w:style w:type=\"character\" w:styleId=\"Base\"><w:rPr><w:vanish/></w:rPr></w:style><w:style w:type=\"character\" w:styleId=\"Child\"><w:basedOn w:val=\"Base\"/><w:rPr><w:vanish w:val=\"false\"/></w:rPr></w:style></w:styles>",
+          "sha256": "6bc4614cde4ba61cfbb8c0134cbb835b4017b90686985776e042cadad7d7413f",
+          "xsd": true
+        }
+      },
+      "expected": {
+        "paragraphs": [
+          "前検体"
+        ],
+        "forbidden": [],
+        "stop": null,
+        "source": "Child",
+        "elements": [
+          {
+            "id": "Transitional/near-false/word/document.xml/p1",
+            "kind": "paragraph",
+            "text": "前検体",
+            "visible": true
+          }
+        ]
+      }
+    },
+    "override": {
+      "rule": "W18",
+      "parts": {
+        "word/document.xml": {
+          "xml": "<w:document xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\"><w:body><w:p><w:r><w:rPr><w:vanish w:val=\"false\"/></w:rPr><w:t>前</w:t></w:r><w:r><w:rPr><w:rStyle w:val=\"Child\"/><w:vanish w:val=\"false\"/></w:rPr><w:t>検体</w:t></w:r></w:p></w:body></w:document>",
+          "sha256": "b9756624688aa299ea29008f0bd25e7950332b7c08eb1b145eee07f99cc9c7b3",
+          "xsd": true
+        },
+        "word/styles.xml": {
+          "xml": "<w:styles xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\"><w:style w:type=\"character\" w:styleId=\"Base\"><w:rPr><w:vanish/></w:rPr></w:style><w:style w:type=\"character\" w:styleId=\"Child\"><w:basedOn w:val=\"Base\"/><w:rPr></w:rPr></w:style></w:styles>",
+          "sha256": "b5009b92c267039f2037742fa49082d0155d43da2f3a949e45e26515925fb1d9",
+          "xsd": true
+        }
+      },
+      "expected": {
+        "paragraphs": [
+          "前検体"
+        ],
+        "forbidden": [],
+        "stop": null,
+        "source": "rPr/vanish=false",
+        "elements": [
+          {
+            "id": "Transitional/override/word/document.xml/p1",
+            "kind": "paragraph",
+            "text": "前検体",
+            "visible": true
+          }
+        ]
+      }
+    },
+    "absent-parent": {
+      "rule": "W18",
+      "parts": {
+        "word/document.xml": {
+          "xml": "<w:document xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\"><w:body><w:p><w:r><w:rPr><w:vanish w:val=\"false\"/></w:rPr><w:t>前</w:t></w:r><w:r><w:rPr><w:rStyle w:val=\"Child\"/></w:rPr><w:t>検体</w:t></w:r></w:p></w:body></w:document>",
+          "sha256": "c2e7c51080c4c17d7f089d084af3a0fc463eacf5d56838b0b6b3a205e6fc9402",
+          "xsd": true
+        },
+        "word/styles.xml": {
+          "xml": "<w:styles xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\"><w:style w:type=\"character\" w:styleId=\"Child\"><w:basedOn w:val=\"Base\"/><w:rPr></w:rPr></w:style></w:styles>",
+          "sha256": "71ceeca4ad2b6931a07a928c51d207581f3ccd11ebc05c0144fe5bc3cd34bf79",
+          "xsd": true
+        }
+      },
+      "expected": {
+        "paragraphs": [
+          "前検体"
+        ],
+        "forbidden": [],
+        "stop": null,
+        "source": "Child → absent",
+        "elements": [
+          {
+            "id": "Transitional/absent-parent/word/document.xml/p1",
+            "kind": "paragraph",
+            "text": "前検体",
+            "visible": true
+          }
+        ]
+      }
+    },
+    "levels": {
+      "rule": "W18",
+      "parts": {
+        "word/document.xml": {
+          "xml": "<w:document xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\"><w:body><w:p><w:pPr><w:pStyle w:val=\"Para\"/></w:pPr><w:r><w:rPr><w:vanish w:val=\"false\"/></w:rPr><w:t>前</w:t></w:r><w:r><w:rPr><w:rStyle w:val=\"Child\"/></w:rPr><w:t>検体</w:t></w:r></w:p></w:body></w:document>",
+          "sha256": "d59c39858343f97cab131bdfa323e790ac5a647b82c167bae1f798fa15a86c98",
+          "xsd": true
+        },
+        "word/styles.xml": {
+          "xml": "<w:styles xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\"><w:style w:type=\"paragraph\" w:styleId=\"Para\"><w:rPr><w:vanish/></w:rPr></w:style><w:style w:type=\"character\" w:styleId=\"Base\"><w:rPr><w:vanish/></w:rPr></w:style><w:style w:type=\"character\" w:styleId=\"Child\"><w:basedOn w:val=\"Base\"/><w:rPr></w:rPr></w:style></w:styles>",
+          "sha256": "0998bb8688ce8c572b94a628ad1d38a493197c09bf0f8c827f9415b498cd967d",
+          "xsd": true
+        }
+      },
+      "expected": {
+        "paragraphs": [
+          "前検体"
+        ],
+        "forbidden": [],
+        "stop": null,
+        "source": "Para XOR Base",
+        "elements": [
+          {
+            "id": "Transitional/levels/word/document.xml/p1",
+            "kind": "paragraph",
+            "text": "前検体",
+            "visible": true
+          }
+        ]
+      }
+    },
+    "defaults": {
+      "rule": "W18",
+      "parts": {
+        "word/document.xml": {
+          "xml": "<w:document xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\"><w:body><w:p><w:pPr><w:pStyle w:val=\"Para\"/></w:pPr><w:r><w:rPr><w:vanish w:val=\"false\"/></w:rPr><w:t>前</w:t></w:r><w:r><w:rPr><w:rStyle w:val=\"Child\"/></w:rPr><w:t>検体</w:t></w:r></w:p></w:body></w:document>",
+          "sha256": "d59c39858343f97cab131bdfa323e790ac5a647b82c167bae1f798fa15a86c98",
+          "xsd": true
+        },
+        "word/styles.xml": {
+          "xml": "<w:styles xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\"><w:docDefaults><w:rPrDefault><w:rPr><w:vanish/></w:rPr></w:rPrDefault></w:docDefaults><w:style w:type=\"paragraph\" w:styleId=\"Para\"><w:rPr><w:vanish/></w:rPr></w:style><w:style w:type=\"character\" w:styleId=\"Base\"><w:rPr><w:vanish/></w:rPr></w:style><w:style w:type=\"character\" w:styleId=\"Child\"><w:basedOn w:val=\"Base\"/><w:rPr></w:rPr></w:style></w:styles>",
+          "sha256": "60e4e4e7d7e4f0335475ad5a1b42519751d4ebeaa955e6f8adabeaec65a6f8ed",
+          "xsd": true
+        }
+      },
+      "expected": {
+        "paragraphs": [
+          "前"
+        ],
+        "forbidden": [
+          "検体"
+        ],
+        "stop": null,
+        "source": "docDefaults",
+        "elements": [
+          {
+            "id": "Transitional/defaults/word/document.xml/p1",
+            "kind": "paragraph",
+            "text": "前",
+            "visible": true
+          }
+        ]
+      }
+    },
+    "cycle": {
+      "rule": "W18",
+      "parts": {
+        "word/document.xml": {
+          "xml": "<w:document xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\"><w:body><w:p><w:r><w:t>前</w:t></w:r><w:r><w:rPr><w:rStyle w:val=\"Child\"/></w:rPr><w:t>検体</w:t></w:r></w:p></w:body></w:document>",
+          "sha256": "ab752a516a394f9a02955014abcc3d857c0793652e26e50ce060a19ad0cf3c2a",
+          "xsd": true
+        },
+        "word/styles.xml": {
+          "xml": "<w:styles xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\"><w:style w:type=\"character\" w:styleId=\"Base\"><w:basedOn w:val=\"Child\"/><w:rPr></w:rPr></w:style><w:style w:type=\"character\" w:styleId=\"Child\"><w:basedOn w:val=\"Base\"/><w:rPr></w:rPr></w:style></w:styles>",
+          "sha256": "6e85207692d4b6b75c407fe5f96a1e991f725263eb6608bf05d9a536aee0716b",
+          "xsd": true
+        }
+      },
+      "expected": {
+        "paragraphs": [],
+        "forbidden": [
+          "検体"
+        ],
+        "stop": "unsupported",
+        "source": "Child → Base → Child",
+        "elements": []
+      }
+    },
+    "fallback": {
+      "rule": "W18",
+      "parts": {
+        "word/document.xml": {
+          "xml": "<w:document xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\"><w:body><w:p><w:r><w:rPr><w:vanish w:val=\"false\"/></w:rPr><w:t>前</w:t></w:r><w:r><w:rPr><mc:AlternateContent xmlns:mc=\"http://schemas.openxmlformats.org/markup-compatibility/2006\" xmlns:u=\"urn:d1:unsupported\"><mc:Choice Requires=\"u\"><w:vanish w:val=\"false\"/></mc:Choice><mc:Fallback><w:vanish/></mc:Fallback></mc:AlternateContent></w:rPr><w:t>検体</w:t></w:r></w:p></w:body></w:document>",
+          "sha256": "c8cf2e2e64cfebb0f6fc6ef95135fdc2d406783d00553315c829dbcf42acd23e",
+          "afterMce": "<w:document xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\"><w:body><w:p><w:r><w:rPr><w:vanish w:val=\"false\"/></w:rPr><w:t>前</w:t></w:r><w:r><w:rPr><w:vanish/></w:rPr><w:t>検体</w:t></w:r></w:p></w:body></w:document>",
+          "xsd": true
+        }
+      },
+      "expected": {
+        "paragraphs": [
+          "前"
+        ],
+        "forbidden": [
+          "検体"
+        ],
+        "stop": null,
+        "source": "Fallback/vanish",
+        "elements": [
+          {
+            "id": "Transitional/fallback/word/document.xml/p1",
+            "kind": "paragraph",
+            "text": "前",
+            "visible": true
+          }
+        ]
+      }
+    },
+    "revision": {
+      "rule": "W29",
+      "parts": {
+        "word/document.xml": {
+          "xml": "<w:document xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\"><w:body><w:p><w:r><w:t>期限</w:t></w:r><w:del w:author=\"QA\" w:id=\"1\"><w:r><w:delText>昨日</w:delText></w:r></w:del><w:ins w:author=\"QA\" w:id=\"2\"><w:r><w:t>明日</w:t></w:r></w:ins></w:p></w:body></w:document>",
+          "sha256": "dcfa2b0965a50d38187a62d92d28c60c4f99182e2b5fdbd99792b27d93febb9a",
+          "xsd": true
+        }
+      },
+      "expected": {
+        "paragraphs": [
+          "期限明日"
+        ],
+        "forbidden": [
+          "昨日"
+        ],
+        "stop": null,
+        "source": "r,ins/r",
+        "elements": [
+          {
+            "id": "Transitional/revision/word/document.xml/p1",
+            "kind": "paragraph",
+            "text": "期限明日",
+            "visible": true
+          }
+        ]
+      }
+    },
+    "row": {
+      "rule": "CT-162",
+      "parts": {
+        "word/document.xml": {
+          "xml": "<w:document xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\"><w:body><w:tbl><w:tblPr/><w:tblGrid><w:gridCol w:w=\"1000\"/></w:tblGrid><w:tr><w:tc><w:p><w:r><w:t>前</w:t></w:r></w:p></w:tc></w:tr><w:tr><w:trPr><w:del w:author=\"QA\" w:id=\"1\"/></w:trPr><w:tc><w:p><w:r><w:t>旧行</w:t></w:r></w:p></w:tc></w:tr></w:tbl></w:body></w:document>",
+          "sha256": "cb5af70562c533a03235d2d2b08ac93eff7b3a27cd1a1d6b5dd0380ea074cf07",
+          "xsd": true
+        }
+      },
+      "expected": {
+        "paragraphs": [
+          "前"
+        ],
+        "forbidden": [
+          "旧行"
+        ],
+        "stop": null,
+        "source": "tr[1]/tc/p",
+        "elements": [
+          {
+            "id": "Transitional/row/word/document.xml/tbl1/row1/cell1",
+            "kind": "cell",
+            "text": "前",
+            "visible": true
+          }
+        ]
+      }
+    },
+    "cell": {
+      "rule": "CT-164",
+      "parts": {
+        "word/document.xml": {
+          "xml": "<w:document xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\"><w:body><w:tbl><w:tblPr/><w:tblGrid><w:gridCol w:w=\"1000\"/><w:gridCol w:w=\"1000\"/></w:tblGrid><w:tr><w:sdt><w:sdtContent><w:tc><w:p><w:r><w:t>前</w:t></w:r></w:p></w:tc></w:sdtContent></w:sdt><w:tc><w:p><w:r><w:t>後</w:t></w:r></w:p></w:tc></w:tr></w:tbl></w:body></w:document>",
+          "sha256": "9a6fc93e1920810779f22573466a585a844be8e54ae658cc10790a29e83c9737",
+          "xsd": true
+        }
+      },
+      "expected": {
+        "paragraphs": [
+          "前",
+          "後"
+        ],
+        "forbidden": [],
+        "stop": null,
+        "source": "tr/sdt/sdtContent/tc → col1, tr/tc → col2",
+        "elements": [
+          {
+            "id": "Transitional/cell/word/document.xml/tbl1/row1/cell1",
+            "kind": "cell",
+            "text": "前",
+            "visible": true
+          },
+          {
+            "id": "Transitional/cell/word/document.xml/tbl1/row1/cell2",
+            "kind": "cell",
+            "text": "後",
+            "visible": true
+          }
+        ]
+      }
+    },
+    "cell-in-body": {
+      "rule": "W33",
+      "parts": {
+        "word/document.xml": {
+          "xml": "<w:document xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\"><w:body><w:sdt><w:sdtContent><w:tc><w:p><w:r><w:t>前</w:t></w:r></w:p></w:tc></w:sdtContent></w:sdt></w:body></w:document>",
+          "sha256": "a5c8cf7a320d95d9f3d76d003c75c63fd3ec76d9a6e4beae398f649c4aed0e4b",
+          "xsd": false
+        }
+      },
+      "expected": {
+        "paragraphs": [],
+        "forbidden": [],
+        "stop": "XSD",
+        "source": "body/sdt/sdtContent/tc",
+        "elements": []
+      }
+    },
+    "comment": {
+      "rule": "D1",
+      "parts": {
+        "word/document.xml": {
+          "xml": "<w:document xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\"><w:body><w:p><w:r><w:t>前</w:t></w:r><w:r><w:commentReference w:id=\"1\"/></w:r><w:r><w:t>後</w:t></w:r></w:p></w:body></w:document>",
+          "sha256": "38efd30e98670b4ea7121886b4b684163d94323f809a0b360eaa49ff81a70e3d",
+          "xsd": true
+        },
+        "word/comments.xml": {
+          "xml": "<w:comments xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\"><w:comment w:author=\"QA\" w:id=\"1\"><w:p><w:r><w:t>注記</w:t></w:r></w:p></w:comment></w:comments>",
+          "sha256": "d36114e30c8ad073d1478fda188f0f73b690eb609b5aeac5be2b70f8b9dfc232",
+          "xsd": true
+        }
+      },
+      "expected": {
+        "paragraphs": [
+          "前後"
+        ],
+        "forbidden": [
+          "注記"
+        ],
+        "stop": null,
+        "source": "document/p",
+        "elements": [
+          {
+            "id": "Transitional/comment/word/document.xml/p1",
+            "kind": "paragraph",
+            "text": "前後",
+            "visible": true
+          }
+        ]
+      }
+    },
+    "field": {
+      "rule": "W30",
+      "parts": {
+        "word/document.xml": {
+          "xml": "<w:document xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\"><w:body><w:p><w:r><w:t>前</w:t></w:r><w:r><w:fldChar w:fldCharType=\"begin\"/></w:r><w:r><w:instrText>AUTHOR</w:instrText></w:r><w:r><w:fldChar w:fldCharType=\"separate\"/></w:r><w:r><w:t>保存</w:t></w:r><w:r><w:fldChar w:fldCharType=\"end\"/></w:r><w:r><w:t>後</w:t></w:r></w:p></w:body></w:document>",
+          "sha256": "ac6109c90fc839daff03d0033a1024095d3852222639f163acc5376b5bc13528",
+          "xsd": true
+        }
+      },
+      "expected": {
+        "paragraphs": [
+          "前保存後"
+        ],
+        "forbidden": [
+          "AUTHOR"
+        ],
+        "stop": null,
+        "source": "separate → end",
+        "elements": [
+          {
+            "id": "Transitional/field/word/document.xml/p1",
+            "kind": "paragraph",
+            "text": "前保存後",
+            "visible": true
+          }
+        ]
+      }
+    },
+    "no-result": {
+      "rule": "W30",
+      "parts": {
+        "word/document.xml": {
+          "xml": "<w:document xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\"><w:body><w:p><w:r><w:t>前</w:t></w:r><w:r><w:fldChar w:fldCharType=\"begin\"/></w:r><w:r><w:instrText>AUTHOR</w:instrText></w:r><w:r><w:fldChar w:fldCharType=\"end\"/></w:r><w:r><w:t>後</w:t></w:r></w:p></w:body></w:document>",
+          "sha256": "bd8fa6480ce969c500e82252545b071e3e60243a367626a6cab52d6e07fa3967",
+          "xsd": true
+        }
+      },
+      "expected": {
+        "paragraphs": [
+          "前後"
+        ],
+        "forbidden": [
+          "AUTHOR"
+        ],
+        "stop": null,
+        "source": "no separator",
+        "elements": [
+          {
+            "id": "Transitional/no-result/word/document.xml/p1",
+            "kind": "paragraph",
+            "text": "前後",
+            "visible": true
+          }
+        ]
+      }
+    },
+    "unclosed": {
+      "rule": "W30",
+      "parts": {
+        "word/document.xml": {
+          "xml": "<w:document xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\"><w:body><w:p><w:r><w:t>前</w:t></w:r><w:r><w:fldChar w:fldCharType=\"begin\"/></w:r><w:r><w:instrText>AUTHOR</w:instrText></w:r><w:r><w:fldChar w:fldCharType=\"separate\"/></w:r><w:r><w:t>保存</w:t></w:r><w:r><w:t>後</w:t></w:r></w:p></w:body></w:document>",
+          "sha256": "b8e09c88e74e4eb40cc51d133b94d1ca9dc0f59f6e51da76b6539f242fb9312a",
+          "xsd": true
+        }
+      },
+      "expected": {
+        "paragraphs": [
+          "前保存後"
+        ],
+        "forbidden": [
+          "AUTHOR"
+        ],
+        "stop": null,
+        "source": "literal result at story end",
+        "elements": [
+          {
+            "id": "Transitional/unclosed/word/document.xml/p1",
+            "kind": "paragraph",
+            "text": "前保存後",
+            "visible": true
+          }
+        ]
+      }
+    },
+    "two-separators": {
+      "rule": "W30",
+      "parts": {
+        "word/document.xml": {
+          "xml": "<w:document xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\"><w:body><w:p><w:r><w:t>前</w:t></w:r><w:r><w:fldChar w:fldCharType=\"begin\"/></w:r><w:r><w:instrText>AUTHOR</w:instrText></w:r><w:r><w:fldChar w:fldCharType=\"separate\"/></w:r><w:r><w:t>保存</w:t></w:r><w:r><w:fldChar w:fldCharType=\"separate\"/></w:r><w:r><w:fldChar w:fldCharType=\"end\"/></w:r><w:r><w:t>後</w:t></w:r></w:p></w:body></w:document>",
+          "sha256": "5fe088d575f5ef6cb06e8706d1585fab6d2991f8e564a1ea5b6f486c54d161fb",
+          "xsd": true
+        }
+      },
+      "expected": {
+        "paragraphs": [],
+        "forbidden": [
+          "AUTHOR"
+        ],
+        "stop": "unsupported",
+        "source": "ambiguous separator",
+        "elements": []
+      }
+    },
+    "code-text": {
+      "rule": "W30",
+      "parts": {
+        "word/document.xml": {
+          "xml": "<w:document xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\"><w:body><w:p><w:r><w:t>前</w:t></w:r><w:r><w:fldChar w:fldCharType=\"begin\"/></w:r><w:r><w:instrText>AUTHOR</w:instrText></w:r><w:r><w:t>命令部</w:t></w:r><w:r><w:fldChar w:fldCharType=\"end\"/></w:r><w:r><w:t>後</w:t></w:r></w:p></w:body></w:document>",
+          "sha256": "98fe37439759490b7afcd2973ba776200b68c8f836bfdd4af558490112babafa",
+          "xsd": true
+        }
+      },
+      "expected": {
+        "paragraphs": [],
+        "forbidden": [
+          "AUTHOR",
+          "命令部"
+        ],
+        "stop": "unsupported",
+        "source": "t in field code",
+        "elements": []
+      }
+    }
+  }
+}

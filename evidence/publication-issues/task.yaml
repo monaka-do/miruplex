@@ -1,0 +1,5 @@
+- id: publication-issues
+  priority: 1
+  goal: 共通OOXML版の公開前課題をWord・Excel・PowerPoint担当から収集し優先度と完了条件を整理
+  files: [docs/OOXML-PUBLICATION-ISSUES.md]
+  acceptance: 最新実装・既存証跡で事実と提案を区別。3形式別の影響、根拠、完了条件、公開範囲と共通条件を明示。実資料保留、実装・公開作業なし。

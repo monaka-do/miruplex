@@ -1,0 +1,1 @@
+{"stage":"done","task":"reset-3","next":"assign","untrusted_proposals":[{"id":"9abd66c5c8184ca8a74edd608f48fbde","task":"reset-3","status":"candidate","category":"テスト","idea":"合成入力を明示・省略の対とし解決値と決定元を別々に照合する","assessment":{"expected":80,"actual":null,"delta":null,"retrospective":false,"critical":null,"recommendation":"採用候補"}}],"open_proposals":8}

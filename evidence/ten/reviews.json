@@ -1,0 +1,102 @@
+{
+  "CT-156": {
+    "reviewer": "chart_coverage",
+    "developer": "root",
+    "first": "直接指定のオンとオフを区別",
+    "remedy": "直接指定を最優先し、表示中の文字は保持。直接指定162通りと代表2例。",
+    "verdict": "approve",
+    "reviewed": "ten-28f354a1aaf28e558c57",
+    "conditions": "最終出力ハッシュ一致・必須検証合格、原条件の技術対策に限定。公開承認を含まない。",
+    "worker_requests": 16
+  },
+  "CT-157": {
+    "reviewer": "chart_coverage",
+    "developer": "root",
+    "first": "修正前の旧版で各区分19通り露出、6通り欠落",
+    "remedy": "同種の継承は直近の明示値を使用。文書既定とスタイル合成を分離。継承81通りと代表5例。",
+    "verdict": "approve",
+    "reviewed": "ten-28f354a1aaf28e558c57",
+    "conditions": "最終出力ハッシュ一致・必須検証合格、原条件の技術対策に限定。公開承認を含まない。",
+    "worker_requests": 40
+  },
+  "CT-158": {
+    "reviewer": "cloudflare_research",
+    "developer": "root",
+    "first": "削除と挿入が共存する最終版",
+    "remedy": "削除した昨日を除き期限明日を維持。旧版と共通の最終版読み取りに限定。",
+    "verdict": "approve",
+    "reviewed": "ten-28f354a1aaf28e558c57",
+    "conditions": "最終出力ハッシュ一致・必須検証合格、原条件の技術対策に限定。公開承認を含まない。",
+    "worker_requests": 8
+  },
+  "CT-159": {
+    "reviewer": "pptx_coverage",
+    "developer": "root",
+    "first": "旧版の空白固定と共通の開始値上書き拒否",
+    "remedy": "区切り4条件を文字単位で保持。レベル0の上書きをインスタンスに限定し3、8、4、9を確認。",
+    "verdict": "approve",
+    "reviewed": "ten-28f354a1aaf28e558c57",
+    "conditions": "最終出力ハッシュ一致・必須検証合格、原条件の技術対策に限定。公開承認を含まない。",
+    "worker_requests": 40
+  },
+  "CT-160": {
+    "reviewer": "cloudflare_research",
+    "developer": "root",
+    "first": "共通に横結合単独の列位置試験を追加",
+    "remedy": "金額と50円が第3列。単体の列番号・両経路の2行の結合状態を確認。",
+    "verdict": "approve",
+    "reviewed": "ten-28f354a1aaf28e558c57",
+    "conditions": "最終出力ハッシュ一致・必須検証合格、原条件の技術対策に限定。公開承認を含まない。",
+    "worker_requests": 8
+  },
+  "CT-161": {
+    "reviewer": "word_coverage",
+    "developer": "root",
+    "first": "代替書式が非表示を含む場合の分岐",
+    "remedy": "直接書式・文字スタイルで旧版の明示拒否と共通の代替書式適用を確認。",
+    "verdict": "approve",
+    "reviewed": "ten-28f354a1aaf28e558c57",
+    "conditions": "最終出力ハッシュ一致・必須検証合格、原条件の技術対策に限定。公開承認を含まない。",
+    "worker_requests": 16
+  },
+  "CT-162": {
+    "reviewer": "drawing_coverage",
+    "developer": "root",
+    "first": "削除行指定を外した対照を追加",
+    "remedy": "削除行全体だけを除外。指定を外すと2行とも保持。",
+    "verdict": "approve",
+    "reviewed": "ten-28f354a1aaf28e558c57",
+    "conditions": "最終出力ハッシュ一致・必須検証合格、原条件の技術対策に限定。公開承認を含まない。",
+    "worker_requests": 16
+  },
+  "CT-163": {
+    "reviewer": "word_coverage",
+    "developer": "root",
+    "first": "変則的な命令に加え正規の命令で検査",
+    "remedy": "命令文字列を返さず結果と後続を保持。未閉鎖・二重区切りを拒否。",
+    "verdict": "approve",
+    "reviewed": "ten-28f354a1aaf28e558c57",
+    "conditions": "最終出力ハッシュ一致・必須検証合格、原条件の技術対策に限定。公開承認を含まない。",
+    "worker_requests": 32
+  },
+  "CT-166": {
+    "reviewer": "drawing_coverage",
+    "developer": "root",
+    "first": "共通プレビューは対策済み。別APIの表示列の過剰拒否を修正",
+    "remedy": "非表示4条件で選択シートの要求を拒否。明示表示なら結合元を1件保持。範囲外の結合元も検査。",
+    "verdict": "approve",
+    "reviewed": "ten-28f354a1aaf28e558c57",
+    "conditions": "最終出力ハッシュ一致・必須検証合格、原条件の技術対策に限定。公開承認を含まない。",
+    "worker_requests": 64
+  },
+  "CT-167": {
+    "reviewer": "word_fix",
+    "developer": "root",
+    "first": "同一の系列値と図形で表示指定だけを変更",
+    "remedy": "showが0・falseなら要求を拒否し描画を消去。1・true・省略では系列と図形を保持。",
+    "verdict": "approve",
+    "reviewed": "ten-28f354a1aaf28e558c57",
+    "conditions": "最終出力ハッシュ一致・必須検証合格、原条件の技術対策に限定。公開承認を含まない。",
+    "worker_requests": 20
+  }
+}

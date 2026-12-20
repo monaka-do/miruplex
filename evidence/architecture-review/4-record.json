@@ -1,0 +1,43 @@
+{
+  "task": {
+    "id": "reset-4",
+    "priority": 4,
+    "goal": "現行改善・段階的再構築・全面再構築を比較",
+    "files": [
+      "docs/architecture-review/04-options.md"
+    ],
+    "acceptance": "同一の評価対象・判断条件、移行、撤退、各案に有利な条件",
+    "checks": [
+      "design",
+      "work"
+    ]
+  },
+  "dev": "root",
+  "reviewer": "revexcel",
+  "history": [
+    {
+      "action": "submit",
+      "actor": "root",
+      "note": "同一完成条件に対してA/B/Cの変更箇所・成立条件・撤退手順を比較。実行方式の効果と移行案の優劣を分離。"
+    },
+    {
+      "action": "approve",
+      "actor": "revexcel",
+      "note": "revexcel 承認。同一の必須条件、各案の有利な条件、撤退時の保護を確認。局所試作の費用と移行費用は別に評価する。"
+    }
+  ],
+  "executed": [
+    "design",
+    "work"
+  ],
+  "checks": "PASS checks=13 browser=0 png=0 | target/verify/tmpwaija0zn/checks.log",
+  "changed": [
+    "docs/architecture-review/04-options.md"
+  ],
+  "submitted": {
+    "docs/architecture-review/04-options.md": "b44ae5cf68d249684ad9ee50f253066bb301229aa61df7a68dbe8af110f6ed9a"
+  },
+  "files": {
+    "docs/architecture-review/04-options.md": "b44ae5cf68d249684ad9ee50f253066bb301229aa61df7a68dbe8af110f6ed9a"
+  }
+}

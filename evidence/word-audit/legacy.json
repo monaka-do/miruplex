@@ -1,0 +1,338 @@
+{
+  "wasm_sha256": "81ddf133fabec50636d5caff4e91d47adeb8c8c7dcbf02a6d421bd7ff3240a63",
+  "cases": [
+    {
+      "case": "inherit",
+      "expected": "A",
+      "actual": "A",
+      "result": {
+        "blocks": [
+          {
+            "heading": 0,
+            "runs": [
+              {
+                "bold": false,
+                "italic": false,
+                "text": "A"
+              }
+            ]
+          }
+        ],
+        "omissions": [],
+        "partial": false
+      }
+    },
+    {
+      "case": "both_true",
+      "expected": "A",
+      "actual": "AMASK",
+      "result": {
+        "blocks": [
+          {
+            "heading": 0,
+            "runs": [
+              {
+                "bold": false,
+                "italic": false,
+                "text": "A"
+              },
+              {
+                "bold": false,
+                "italic": false,
+                "text": "MASK"
+              }
+            ]
+          }
+        ],
+        "omissions": [
+          {
+            "block": 1,
+            "kind": "format"
+          }
+        ],
+        "partial": true
+      }
+    },
+    {
+      "case": "child_false",
+      "expected": "AMASK",
+      "actual": "A",
+      "result": {
+        "blocks": [
+          {
+            "heading": 0,
+            "runs": [
+              {
+                "bold": false,
+                "italic": false,
+                "text": "A"
+              }
+            ]
+          }
+        ],
+        "omissions": [],
+        "partial": false
+      }
+    },
+    {
+      "case": "default_true",
+      "expected": "",
+      "actual": "MASK",
+      "result": {
+        "blocks": [
+          {
+            "heading": 0,
+            "runs": [
+              {
+                "bold": false,
+                "italic": false,
+                "text": "MASK"
+              }
+            ]
+          }
+        ],
+        "omissions": [],
+        "partial": false
+      }
+    },
+    {
+      "case": "space",
+      "expected": "3. A4. B",
+      "actual": "3. A4. B",
+      "result": {
+        "blocks": [
+          {
+            "heading": 0,
+            "runs": [
+              {
+                "bold": false,
+                "italic": false,
+                "text": "3. "
+              },
+              {
+                "bold": false,
+                "italic": false,
+                "text": "A"
+              }
+            ]
+          },
+          {
+            "heading": 0,
+            "runs": [
+              {
+                "bold": false,
+                "italic": false,
+                "text": "4. "
+              },
+              {
+                "bold": false,
+                "italic": false,
+                "text": "B"
+              }
+            ]
+          }
+        ],
+        "omissions": [],
+        "partial": false
+      }
+    },
+    {
+      "case": "nothing",
+      "expected": "3.A4.B",
+      "actual": "3. A4. B",
+      "result": {
+        "blocks": [
+          {
+            "heading": 0,
+            "runs": [
+              {
+                "bold": false,
+                "italic": false,
+                "text": "3. "
+              },
+              {
+                "bold": false,
+                "italic": false,
+                "text": "A"
+              }
+            ]
+          },
+          {
+            "heading": 0,
+            "runs": [
+              {
+                "bold": false,
+                "italic": false,
+                "text": "4. "
+              },
+              {
+                "bold": false,
+                "italic": false,
+                "text": "B"
+              }
+            ]
+          }
+        ],
+        "omissions": [],
+        "partial": false
+      }
+    },
+    {
+      "case": "outline_0",
+      "expected": 1,
+      "actual": 0,
+      "result": {
+        "blocks": [
+          {
+            "heading": 0,
+            "runs": [
+              {
+                "bold": false,
+                "italic": false,
+                "text": "A"
+              }
+            ]
+          }
+        ],
+        "omissions": [
+          {
+            "block": 1,
+            "kind": "format"
+          }
+        ],
+        "partial": true
+      }
+    },
+    {
+      "case": "outline_9",
+      "expected": 0,
+      "actual": 1,
+      "result": {
+        "blocks": [
+          {
+            "heading": 1,
+            "runs": [
+              {
+                "bold": false,
+                "italic": false,
+                "text": "A"
+              }
+            ]
+          }
+        ],
+        "omissions": [
+          {
+            "block": 1,
+            "kind": "format"
+          }
+        ],
+        "partial": true
+      }
+    },
+    {
+      "case": "cell_sdt_0",
+      "expected": "A",
+      "actual": "A",
+      "result": {
+        "blocks": [
+          {
+            "rows": [
+              [
+                {
+                  "paragraphs": [
+                    {
+                      "heading": 0,
+                      "runs": [
+                        {
+                          "bold": false,
+                          "italic": false,
+                          "text": "A"
+                        }
+                      ]
+                    }
+                  ],
+                  "span": 1
+                }
+              ]
+            ]
+          }
+        ],
+        "omissions": [
+          {
+            "block": 1,
+            "kind": "format"
+          }
+        ],
+        "partial": true
+      }
+    },
+    {
+      "case": "cell_sdt_1",
+      "expected": "A",
+      "actual": "",
+      "result": {
+        "blocks": [
+          {
+            "rows": [
+              [
+                {
+                  "paragraphs": [],
+                  "span": 1
+                }
+              ]
+            ]
+          }
+        ],
+        "omissions": [
+          {
+            "block": 1,
+            "kind": "content"
+          },
+          {
+            "block": 1,
+            "kind": "format"
+          }
+        ],
+        "partial": true
+      }
+    },
+    {
+      "case": "cell_sdt_2",
+      "expected": "A",
+      "actual": "",
+      "result": {
+        "blocks": [
+          {
+            "rows": [
+              [
+                {
+                  "paragraphs": [],
+                  "span": 1
+                }
+              ]
+            ]
+          }
+        ],
+        "omissions": [
+          {
+            "block": 1,
+            "kind": "content"
+          },
+          {
+            "block": 1,
+            "kind": "format"
+          }
+        ],
+        "partial": true
+      }
+    },
+    {
+      "case": "vertical",
+      "expected": "A",
+      "actual": null,
+      "result": {
+        "error": "UnsupportedDocument"
+      }
+    }
+  ]
+}

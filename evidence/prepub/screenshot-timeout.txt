@@ -1,0 +1,27 @@
++ /workspace/.miruplex-tools/venv/bin/python3 tools/second_browser.py /workspace/ooxml-docs/target/verify/tmpe6wi2l7b/projection
+Traceback (most recent call last):
+  File "/workspace/ooxml-docs/tools/second_browser.py", line 221, in <module>
+    main(Path(sys.argv[1]).resolve())
+  File "/workspace/ooxml-docs/tools/second_browser.py", line 207, in main
+    word(browser, probe, output, stem)
+  File "/workspace/ooxml-docs/tools/second_browser.py", line 33, in word
+    page.screenshot(path=output / (stem + ".png"))
+  File "/workspace/.miruplex-tools/venv/lib/python3.12/site-packages/playwright/sync_api/_generated.py", line 9767, in screenshot
+    self._sync(
+  File "/workspace/.miruplex-tools/venv/lib/python3.12/site-packages/playwright/_impl/_sync_base.py", line 115, in _sync
+    return task.result()
+           ^^^^^^^^^^^^^
+  File "/workspace/.miruplex-tools/venv/lib/python3.12/site-packages/playwright/_impl/_page.py", line 819, in screenshot
+    encoded_binary = await self._channel.send(
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/.miruplex-tools/venv/lib/python3.12/site-packages/playwright/_impl/_connection.py", line 69, in send
+    return await self._connection.wrap_api_call(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/.miruplex-tools/venv/lib/python3.12/site-packages/playwright/_impl/_connection.py", line 558, in wrap_api_call
+    raise rewrite_error(error, f"{parsed_st['apiName']}: {error}") from None
+playwright._impl._errors.TimeoutError: Page.screenshot: Timeout 30000ms exceeded.
+Call log:
+  - taking page screenshot
+  - waiting for fonts to load...
+  - fonts loaded
+

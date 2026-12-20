@@ -1,0 +1,138 @@
+{
+  "Strict": {
+    "P1/2": {
+      "sha256": "aadb8027d97a97296bfa70342e1d38b3046346843549c80be2a6cf00d47517f2",
+      "expected": "contrast",
+      "status": "unsupported",
+      "stage": "OPC",
+      "part": 0,
+      "offset": 0
+    },
+    "P1/1": {
+      "sha256": "ee7e30bb9227a90770dbd9bd8aeaeb14d9f3f24e029ad9a793379380f1d15123",
+      "expected": "contrast",
+      "status": "unsupported",
+      "stage": "XSD",
+      "part": 4,
+      "offset": 635,
+      "path": "l1.xml"
+    },
+    "P1/Slide": {
+      "status": "unsupported"
+    },
+    "P1/Master": {
+      "status": "unsupported"
+    },
+    "P1/Layout": {
+      "status": "unsupported"
+    },
+    "X1/2": {
+      "sha256": "fe5ec7891a7d37ae182ca16c7a9c70dcd8ca2d77cc55880044620666e451b395",
+      "expected": "contrast",
+      "status": "unsupported",
+      "stage": "OPC",
+      "part": 0,
+      "offset": 0
+    },
+    "X1/1": {
+      "sha256": "867936d6a24226d72538386ee50695b266a0b71e75227b3f6bf4f53c2dcf598f",
+      "expected": "contrast",
+      "status": "unsupported",
+      "stage": "structure",
+      "part": 3,
+      "offset": 0,
+      "path": "xl/workbook.xml"
+    },
+    "X1/sheetView": {
+      "status": "unsupported"
+    },
+    "X1/1-no-views": {
+      "sha256": "9c60b21f806c59b4c4d47861dd6dc3651bbe7195990818abdad3b4c3a8e798ed",
+      "expected": "contrast",
+      "status": "strict",
+      "stage": null,
+      "part": null,
+      "offset": null
+    },
+    "D1/text": {
+      "status": "ok",
+      "sha256": "1abf3539d29c19914eda39da3f8ae20f16183a2e18b729eb53701fd77241637c"
+    },
+    "D1/break": {
+      "status": "unsupported",
+      "sha256": "bcacf62fd5537ef099151cee2adff54c7ffef56762845cbc203d70c73060239e"
+    },
+    "D1/hidden": {
+      "status": "unsupported",
+      "sha256": "b1af6598aa4c8532b87989831799446c7dafcd15a912c86b35219be5b31cc8d1"
+    }
+  },
+  "Transitional": {
+    "P1/2": {
+      "sha256": "0bcd35431d7aab2ced3344df5f69ad85f2ef38a58a2db16fad71dc5a17cb7c8c",
+      "expected": "contrast",
+      "status": "unsupported",
+      "stage": "OPC",
+      "part": 0,
+      "offset": 0
+    },
+    "P1/1": {
+      "sha256": "82c8ab9d6061cbb2b98ada99e18ee6ad8ac36a9d62fd39d22d36160f6d25baaf",
+      "expected": "contrast",
+      "status": "unsupported",
+      "stage": "XSD",
+      "part": 4,
+      "offset": 671,
+      "path": "l1.xml"
+    },
+    "P1/Slide": {
+      "status": "unsupported"
+    },
+    "P1/Master": {
+      "status": "unsupported"
+    },
+    "P1/Layout": {
+      "status": "unsupported"
+    },
+    "X1/2": {
+      "sha256": "f97ddbcf53fa6f2592aa3296d22007e9476d578f5da155e3c12f6bf2c9d73d2b",
+      "expected": "contrast",
+      "status": "unsupported",
+      "stage": "OPC",
+      "part": 0,
+      "offset": 0
+    },
+    "X1/1": {
+      "sha256": "2f394987cd7e34b27df0465af8aa711ee063adabc0f994fdb5abc1998a2dfe6c",
+      "expected": "contrast",
+      "status": "unsupported",
+      "stage": "structure",
+      "part": 3,
+      "offset": 0,
+      "path": "xl/workbook.xml"
+    },
+    "X1/sheetView": {
+      "status": "unsupported"
+    },
+    "X1/1-no-views": {
+      "sha256": "7b426f5db9312e7536d57b7be1e3c79fd5a1b825ebce3c50ff5afa7db4eb499e",
+      "expected": "contrast",
+      "status": "strict",
+      "stage": null,
+      "part": null,
+      "offset": null
+    },
+    "D1/text": {
+      "status": "ok",
+      "sha256": "95b0b06c4d11fc9b14a1cf60c6ecadebd1dbc9e53701c485da2b8124d2ebe134"
+    },
+    "D1/break": {
+      "status": "unsupported",
+      "sha256": "37d61afa6750ff9ebfa375dde54037740016a8ab4bc14122da45d2361741c8d4"
+    },
+    "D1/hidden": {
+      "status": "unsupported",
+      "sha256": "ee527c083c233e2ff474676dc31164722aa6c8d54c828bd7eb1e5276f9354971"
+    }
+  }
+}

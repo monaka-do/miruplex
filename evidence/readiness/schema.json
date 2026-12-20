@@ -1,0 +1,16 @@
+[
+  {
+    "variant": "Transitional",
+    "normalized_defaults": 0,
+    "documents": 248,
+    "validated_parts": 497,
+    "wml_sha256": "4112072b459b7a4b9fe31562223945124102185d1ad113178c4a642d11e97153"
+  },
+  {
+    "variant": "Strict",
+    "normalized_defaults": 3,
+    "documents": 247,
+    "validated_parts": 494,
+    "wml_sha256": "7f77424d1ea08b4bda0d432c00a090a0dbd406231fd57905b46f630f81bd8d2b"
+  }
+]

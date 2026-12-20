@@ -1,0 +1,1 @@
+PASS checks=0 browser=36 png=28 | target/verify/tmpyg3w91j1/checks.log

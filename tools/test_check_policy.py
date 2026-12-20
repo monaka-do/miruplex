@@ -1,4 +1,14 @@
+from contextlib import nullcontext, redirect_stdout
+from hashlib import sha256
+from io import StringIO
+import json
+from pathlib import Path
+import sys
+from tempfile import TemporaryDirectory
 import unittest
+from unittest.mock import patch
+
+import verify
 
 from check_policy import required_checks
 from verify import BROWSER, SUITES
@@ -9,7 +19,134 @@ class PolicyTest(unittest.TestCase):
         for path in ("tests/word/reader.rs", "tests/word/word.ts", "tests/word/preflight.py"):
             self.assertEqual(required_checks([path], []), ["word"])
         for path in ("src/error.rs", "src/package.rs", "src/opc.rs", "Cargo.toml", "Cargo.lock"):
-            self.assertEqual(set(required_checks([path], [])), {"rust", "build", "pptx_browser", "word"})
+            self.assertEqual(set(required_checks([path], [])), {"rust", "build", "pptx_browser", "word", "excel","work","preview"})
+
+    def test_h01_shared_changes(self):
+        # Independent expectations: never derive these from the selector constants.
+        minimum = {"build", "pptx_browser", "word", "excel"}
+        for path in ("src/ooxml/xml.rs", "src/ooxml.rs", "src/ooxml/generated/wml.rs",
+                     "src/session.rs", "src/drawing.rs", "src/lib.rs", "src/package.rs",
+                     "src/error.rs", "src/opc.rs", "src/new_core.rs", "build.rs",
+                     "Cargo.toml", "Cargo.lock", "rust-toolchain.toml", "web/protocol.ts", "web/engine.ts",
+                     "web/shared/a.ts", "tools/ooxml/generate.py", "spec/ooxml/types.yaml",
+                     "tests/ooxml/parts.py", "tests/shared/check.py"):
+            with self.subTest(path=path):
+                self.assertLessEqual(minimum, set(required_checks([path], [])))
+        self.assertLessEqual(minimum | {"spec"}, set(required_checks([], [{"scope": "shared"}])))
+        self.assertIn("pptx_browser", BROWSER)
+        for suite, script in (("word", "tools/word_contract.py"), ("excel", "tests/excel/contract.py")):
+            self.assertTrue(any(script in cmd for cmd in SUITES[suite]), suite)
+
+    def test_rebuild_inputs_require_isolated_and_existing_formats(self):
+        mandatory = {"rebuild", "rust", "build", "word", "excel", "pptx_browser", "preview"}
+        for path in ("src/rebuild/src/xml.rs", "src/rebuild/Cargo.lock",
+                     "src/rebuild/tests/package.rs", "web/rebuild/worker.ts", "web/rebuild/view.ts",
+                     "tools/rebuild/schema.py", "tools/rebuild/build.sh", "tools/rebuild/check_candidate.py",
+                     "tests/rebuild/inputs.json", "tests/rebuild/test_candidate.py",
+                     "docs/rebuild/xsd-sha256.json", "docs/rebuild/contracts.py",
+                     "docs/rebuild/release/backlog.json", "docs/rebuild/release/first.yaml",
+                     "rust-toolchain.toml", "package.json", "package-lock.json", "tsconfig.json",
+                     "tools/verify.py", "tools/check_policy.py", "tools/test_check_policy.py",
+                     "tools/work.py", "tools/harness/core.py"):
+            with self.subTest(path=path):
+                checks = required_checks([path], [])
+                self.assertLessEqual(mandatory, set(checks))
+                self.assertEqual(checks.count("rebuild"), 1)
+        self.assertLessEqual({"node", "effects_browser", "links_browser"},
+                             set(required_checks(["web/rebuild/view.ts"], [])))
+        self.assertEqual(required_checks(["docs/rebuild/release/checks.md"], []), ["design", "work"])
+        for path in ("src/ooxml/parts.rs", "tools/rebuild-other/check.py", "web/shared/view.ts"):
+            self.assertNotIn("rebuild", required_checks([path], []))
+
+    @staticmethod
+    def complete_candidate(args, **kwargs):
+        if "tools/rebuild/check_candidate.py" not in args:
+            return
+        wasm = kwargs["cwd"]/"target/rebuild-next/site/wasm.wasm"
+        wasm.parent.mkdir(parents=True, exist_ok=True)
+        wasm.write_bytes(b"\0asm\x01\0\0\0")
+        proof = Path(args[-1])
+        if (args[-2] != "--proof" or proof.name != "rebuild.json"
+                or proof.parent.parent != (kwargs["cwd"]/"target/verify").resolve()):
+            raise AssertionError("unexpected proof path")
+        proof.write_text(json.dumps(dict(status="pass", proof=str(proof.resolve()),
+                                         wasm=sha256(wasm.read_bytes()).hexdigest(), groups=[34, 70])))
+
+    def test_ci_dispatches_rebuild_once(self):
+        # Exercise actual CLI expansion and dispatch, without running any nested suites.
+        command = [sys.executable, "-B", "tools/rebuild/check_candidate.py"]
+        self.assertEqual(SUITES["rebuild"], [command])
+        for args in (["all"], ["all", "rebuild", "rebuild"], ["rebuild"]):
+            with (self.subTest(args=args), TemporaryDirectory() as folder,
+                  patch.object(verify, "ROOT", Path(folder)), patch.object(sys, "argv", ["verify.py", *args]),
+                  patch("check_tracking.load", return_value={"cases": []}),
+                  patch("harness.semantics.prepare"), patch("harness.semantics.finish"),
+                  patch.object(verify, "browser_tests", return_value=nullcontext()),
+                  patch.object(verify.subprocess, "run", side_effect=self.complete_candidate) as run,
+                  redirect_stdout(StringIO())):
+                self.assertEqual(verify.main(), 0)
+                commands = [call.args[0] for call in run.call_args_list]
+                proofs = list(verify.ROOT.glob("target/verify/*/rebuild.json"))
+                self.assertEqual(len(proofs), 1)
+                launched = [*command, "--proof", str(proofs[0].resolve())]
+                self.assertEqual(commands.count(launched), 1)
+                if "all" in args:
+                    self.assertIn([sys.executable, "tests/ooxml/candidate.py"], commands)
+                else:
+                    self.assertEqual(commands, [launched])
+
+    def test_rebuild_fails_closed_even_if_candidate_exits_zero(self):
+        for mutation in (None, {"proof": "another run"}, {"status": "skip"}, {"wasm": "old"},
+                         {"groups": [34]}, {"groups": [34, 69]}):
+            def incomplete(args, **kwargs):
+                if mutation is not None:
+                    self.complete_candidate(args, **kwargs)
+                    proof = Path(args[-1])
+                    proof.write_text(json.dumps(json.loads(proof.read_text()) | mutation))
+
+            with (self.subTest(mutation=mutation), TemporaryDirectory() as folder,
+                  patch.object(verify, "ROOT", Path(folder)), patch.object(sys, "argv", ["verify.py", "rebuild"]),
+                  patch.object(verify.subprocess, "run", side_effect=incomplete),
+                  redirect_stdout(StringIO()) as log):
+                self.assertEqual(verify.main(), 1)
+                self.assertIn("rebuild evidence", log.getvalue())
+
+    def test_common_semantics(self):
+        self.assertIn("tools/test_semantics.py",[cmd[1] for cmd in SUITES["work"]])
+        for item in ("src/lib.rs","tools/verify.py","docs/semantics/word.tsv", "tools/harness/semantics.py",
+                     "src/ooxml/scene.rs", "tests/ooxml/meaning.py", "web/ooxml/app.js"):
+            with self.subTest(item=item):
+                self.assertLessEqual({"rust","build","excel","word","preview","pptx_browser"},
+                                     set(required_checks([item], [])))
+
+    def test_preview_blockers(self):
+        from ooxml.release import blockers
+        p = dict(id="private", priority="P0", status="identified", release_blocker=False,
+                 target_version="engine-release-prototype")
+        self.assertEqual(blockers([p, dict(p, id="resolved", status="resolved"),
+                                   dict(p, id="other", target_version="another"),
+                                   dict(p, id="product", priority="P1", release_blocker=True)]),
+                         ["private", "product"])
+
+    def test_preview_uses_built_worker(self):
+        for path in ("src/ooxml/parts.rs", "web/ooxml/worker.js", "tests/ooxml/fixtures.py",
+                     "tools/ooxml/release.py"):
+            with self.subTest(path=path):
+                self.assertLessEqual({"preview", "build", "pptx_browser", "word", "excel"},
+                                     set(required_checks([path], [])))
+        self.assertEqual([cmd[1] for cmd in SUITES["preview"]],
+                         ["tools/ooxml/release.py", "tests/ooxml/preview.py", "tests/ooxml/word_gate.py"])
+
+    def test_h01_format_routes(self):
+        for path, scope, expected in [
+                ("tests/excel/contract.py", "excel", {"excel"}),
+                ("tests/word/reader.rs", "word", {"word"}),
+                ("src/pptx.rs", "pptx", {"build", "pptx_browser"})]:
+            self.assertEqual(set(required_checks([], [{"scope": scope}])), expected)
+            self.assertEqual(set(required_checks([path], [])) - {"rust"}, expected)
+        for path in ("src/sheet.rs", "src/excel/book.rs", "src/sheet/sheet.rs"):
+            self.assertEqual(set(required_checks([path], [])), {"excel", "rust"})
+        self.assertEqual(set(required_checks(["src/word/reader.rs"], [])), {"word", "rust"})
 
     def test_union_independent_of_order_and_duplicates(self):
         paths = ["tracking/cases.yaml", "tools/work.py", "web/main.ts", "web/main.ts"]
@@ -33,7 +170,7 @@ class PolicyTest(unittest.TestCase):
             self.assertTrue(set(checks) <= set(SUITES) | set(BROWSER))
 
     def test_unknown_scope_or_location(self):
-        for scope in ("excel", "unregistered", None):
+        for scope in ("unregistered", None):
             with self.assertRaises(ValueError):
                 required_checks(["tools/work.py"], [{"scope": scope}])
         for path in ("unknown/file", "/src/lib.rs", "tests/../web/main.ts"):

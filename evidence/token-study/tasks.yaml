@@ -1,0 +1,11 @@
+- id: token-study
+  priority: 1
+  goal: 履歴に基づき引き継ぎ・再読・独立レビュー・親の進捗管理のトークン削減余地を調査
+  acceptance: 4区分の母集団・条件と実測と想定を区別し、重複排除と品質条件を検証する
+  files: [docs/TOKEN-STUDY.md]
+  checks: [design, spec, work]
+  subtasks:
+    - {id: handoff, dev: word_fix}
+    - {id: reread, dev: drawing_coverage}
+    - {id: review, dev: chart_coverage}
+    - {id: progress, dev: pptx_coverage}

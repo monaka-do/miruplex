@@ -1,0 +1,1091 @@
+{
+  "binaries": {
+    "inspect": "58797bcad19d60d7401c2e8e6216a85ec0371df1d029e66d70d744da5aa03584",
+    "load": "87eb7c4327e1be3f97d0d1d5a80384bf81ad69fa26605585dab68e9c6a6b8ad5"
+  },
+  "counts": {
+    "P1": [
+      {
+        "expected": "hold",
+        "status": "unsupported",
+        "count": 2
+      },
+      {
+        "expected": "reject",
+        "status": "unsupported",
+        "count": 6
+      },
+      {
+        "expected": "stop",
+        "status": "unsupported",
+        "count": 6
+      },
+      {
+        "expected": "strict",
+        "status": "unsupported",
+        "count": 18
+      }
+    ],
+    "X1": [
+      {
+        "expected": "stop",
+        "status": "unsupported",
+        "count": 32
+      },
+      {
+        "expected": "strict",
+        "status": "unsupported",
+        "count": 28
+      }
+    ],
+    "D1": [
+      {
+        "expected": "XSD",
+        "status": "unsupported",
+        "count": 4
+      },
+      {
+        "expected": "unsupported",
+        "status": "unsupported",
+        "count": 6
+      },
+      {
+        "expected": "visible",
+        "status": "unsupported",
+        "count": 38
+      }
+    ]
+  },
+  "measurements": {
+    "P1": {
+      "Strict/base": {
+        "sha256": "aadb8027d97a97296bfa70342e1d38b3046346843549c80be2a6cf00d47517f2",
+        "expected": "strict",
+        "status": "unsupported",
+        "stage": "OPC",
+        "part": 0,
+        "offset": 0
+      },
+      "Strict/layout-zero": {
+        "sha256": "07fd791dfc47debcd917b7feda61c47401459e0a33121671a8a839721dad82ba",
+        "expected": "strict",
+        "status": "unsupported",
+        "stage": "OPC",
+        "part": 0,
+        "offset": 0
+      },
+      "Strict/master-one": {
+        "sha256": "7cb9dbd2fa8e7ad810e5670970d35767dadd751c75d9d7b973e2d92d0622c0bb",
+        "expected": "hold",
+        "status": "unsupported",
+        "stage": "OPC",
+        "part": 0,
+        "offset": 0
+      },
+      "Strict/master-duplicate": {
+        "sha256": "a236d15c7bf0a4a237fd5066c0fb8891de4305b9ce15c460454aeb3026cd406f",
+        "expected": "stop",
+        "status": "unsupported",
+        "stage": "OPC",
+        "part": 0,
+        "offset": 0
+      },
+      "Strict/master-type": {
+        "sha256": "a1c079e025209e903480fbf288047f8ab59b845972a46258dd5d0a94717d2cdb",
+        "expected": "reject",
+        "status": "unsupported",
+        "stage": "OPC",
+        "part": 0,
+        "offset": 0
+      },
+      "Strict/layout-duplicate": {
+        "sha256": "cf8f3f1be8746d76d18ee7b12438583086a03c0b7f534d200c7bcb11be94bc0f",
+        "expected": "stop",
+        "status": "unsupported",
+        "stage": "OPC",
+        "part": 0,
+        "offset": 0
+      },
+      "Strict/layout-wrong": {
+        "sha256": "0b13c3e828c153e32ea80d73ad43d0741730869063ca4ddbe92575bfebc4df60",
+        "expected": "stop",
+        "status": "unsupported",
+        "stage": "OPC",
+        "part": 0,
+        "offset": 0
+      },
+      "Strict/master-36": {
+        "sha256": "ca8c0dfa4f79f9c66d8c5ca4b15b14af3881fe5ec62e36f14fbe89f892d0bb76",
+        "expected": "strict",
+        "status": "unsupported",
+        "stage": "OPC",
+        "part": 0,
+        "offset": 0
+      },
+      "Strict/run-24": {
+        "sha256": "b5e4557d169d04d64f5f32e6db4e432d93674814386ee9fd7042aedbee27114d",
+        "expected": "strict",
+        "status": "unsupported",
+        "stage": "OPC",
+        "part": 0,
+        "offset": 0
+      },
+      "Strict/parent-color": {
+        "sha256": "2cbc9b7bbfc015824c6fcdddacdd416fc4cdcde3738ae1a827af568cd724f097",
+        "expected": "strict",
+        "status": "unsupported",
+        "stage": "OPC",
+        "part": 0,
+        "offset": 0
+      },
+      "Strict/direct-color": {
+        "sha256": "e22c439ffb388d3d574e110fc608dc39d1b7df4eb90ce16b9cdd33e7784719d7",
+        "expected": "strict",
+        "status": "unsupported",
+        "stage": "OPC",
+        "part": 0,
+        "offset": 0
+      },
+      "Strict/hide-slide": {
+        "sha256": "6ea31d864174292e1eb4ce7240ceb790a48a8d91e1914600e4858861dcef69f1",
+        "expected": "strict",
+        "status": "unsupported",
+        "stage": "OPC",
+        "part": 0,
+        "offset": 0
+      },
+      "Strict/hide-title": {
+        "sha256": "1e270b863ad88070217328b44b0c51b9df2fca7d09d9dc1b094ce22cc76dd910",
+        "expected": "strict",
+        "status": "unsupported",
+        "stage": "OPC",
+        "part": 0,
+        "offset": 0
+      },
+      "Strict/outside": {
+        "sha256": "1bd1b3ff541cb125bb1038e5d364ce6512b80d0274e2c89bb0120ce8a474c677",
+        "expected": "strict",
+        "status": "unsupported",
+        "stage": "OPC",
+        "part": 0,
+        "offset": 0
+      },
+      "Strict/missing-spPr": {
+        "sha256": "06c6f2b360c38a2b9638f064d1a5ea7014e65c93a5445c21d96d4e3544d0d705",
+        "expected": "reject",
+        "status": "unsupported",
+        "stage": "OPC",
+        "part": 0,
+        "offset": 0
+      },
+      "Strict/late-key": {
+        "sha256": "0642aabf4620e3558d8cc68a14b81d41d669a924f1833820458c14406c32ab88",
+        "expected": "reject",
+        "status": "unsupported",
+        "stage": "OPC",
+        "part": 0,
+        "offset": 0
+      },
+      "Transitional/base": {
+        "sha256": "0bcd35431d7aab2ced3344df5f69ad85f2ef38a58a2db16fad71dc5a17cb7c8c",
+        "expected": "strict",
+        "status": "unsupported",
+        "stage": "OPC",
+        "part": 0,
+        "offset": 0
+      },
+      "Transitional/layout-zero": {
+        "sha256": "1fbdf2fd23e14bc33f2d9f9f6eb25f67fcb3d4bb7b565feab9cba122e1206dd2",
+        "expected": "strict",
+        "status": "unsupported",
+        "stage": "OPC",
+        "part": 0,
+        "offset": 0
+      },
+      "Transitional/master-one": {
+        "sha256": "b259c5d79cd228a5d35b750a38598af7d36d425fb78d382b0d002e1b79639d6a",
+        "expected": "hold",
+        "status": "unsupported",
+        "stage": "OPC",
+        "part": 0,
+        "offset": 0
+      },
+      "Transitional/master-duplicate": {
+        "sha256": "a14c127fad76e446f621c09edcf7f957ea6d860182b038ef2087f2580ee0e0a8",
+        "expected": "stop",
+        "status": "unsupported",
+        "stage": "OPC",
+        "part": 0,
+        "offset": 0
+      },
+      "Transitional/master-type": {
+        "sha256": "64c3092aedac20f36f9243586058616c835214f212430e7cddc3102127ff81c5",
+        "expected": "reject",
+        "status": "unsupported",
+        "stage": "OPC",
+        "part": 0,
+        "offset": 0
+      },
+      "Transitional/layout-duplicate": {
+        "sha256": "57c805ac028bafa4a19bd8f12a97fb5697ba42d8dd37bdf842127e91faaffe3a",
+        "expected": "stop",
+        "status": "unsupported",
+        "stage": "OPC",
+        "part": 0,
+        "offset": 0
+      },
+      "Transitional/layout-wrong": {
+        "sha256": "fd6e73f725a536754bf7bfd2b3fec2ba6c1adc3d6c2af88f1d43ce4f8819a03e",
+        "expected": "stop",
+        "status": "unsupported",
+        "stage": "OPC",
+        "part": 0,
+        "offset": 0
+      },
+      "Transitional/master-36": {
+        "sha256": "dc54c0a083950c471801df2c55a5abfc8f385fc628719c3b2a2eb4127683cdd9",
+        "expected": "strict",
+        "status": "unsupported",
+        "stage": "OPC",
+        "part": 0,
+        "offset": 0
+      },
+      "Transitional/run-24": {
+        "sha256": "09d76329269b7b8995b5c4936a0aa92e19e7d6c75efcc8842b97d1b5e719db63",
+        "expected": "strict",
+        "status": "unsupported",
+        "stage": "OPC",
+        "part": 0,
+        "offset": 0
+      },
+      "Transitional/parent-color": {
+        "sha256": "697cbfff3368f2aaba9ed54b9cfc62dcc680866d1cd93b6a71a7c6291d515282",
+        "expected": "strict",
+        "status": "unsupported",
+        "stage": "OPC",
+        "part": 0,
+        "offset": 0
+      },
+      "Transitional/direct-color": {
+        "sha256": "d14a425a59cf6ee3500d40be242ecffc2e824798a1874bfaf5252fb64f027890",
+        "expected": "strict",
+        "status": "unsupported",
+        "stage": "OPC",
+        "part": 0,
+        "offset": 0
+      },
+      "Transitional/hide-slide": {
+        "sha256": "14cd296aee270416347769d9249e124d89a35782b43c35430f101200ffdda0fb",
+        "expected": "strict",
+        "status": "unsupported",
+        "stage": "OPC",
+        "part": 0,
+        "offset": 0
+      },
+      "Transitional/hide-title": {
+        "sha256": "c716878724bf7368600c2a996d51f30a8f502f35905c21ce5ad74e650a230ebb",
+        "expected": "strict",
+        "status": "unsupported",
+        "stage": "OPC",
+        "part": 0,
+        "offset": 0
+      },
+      "Transitional/outside": {
+        "sha256": "60e848934b448c2ea546170e8108c2d588d55c6ce392645032e222728248a722",
+        "expected": "strict",
+        "status": "unsupported",
+        "stage": "OPC",
+        "part": 0,
+        "offset": 0
+      },
+      "Transitional/missing-spPr": {
+        "sha256": "1ad2d61ead8ce94549dbda389cda073c7187027ac211b7e35b3f132be503613d",
+        "expected": "reject",
+        "status": "unsupported",
+        "stage": "OPC",
+        "part": 0,
+        "offset": 0
+      },
+      "Transitional/late-key": {
+        "sha256": "6fbee1d2ebb6a16614dc3b89e5c76a839407bdeced2494371025000a20409731",
+        "expected": "reject",
+        "status": "unsupported",
+        "stage": "OPC",
+        "part": 0,
+        "offset": 0
+      }
+    },
+    "X1": {
+      "Strict/sparse": {
+        "sha256": "fe5ec7891a7d37ae182ca16c7a9c70dcd8ca2d77cc55880044620666e451b395",
+        "expected": "strict",
+        "status": "unsupported",
+        "stage": "OPC",
+        "part": 0,
+        "offset": 0
+      },
+      "Strict/explicit-zero": {
+        "sha256": "57d4da135d35fe4857f048255b41abdfe7d928bac63319d64daee3586b41126d",
+        "expected": "strict",
+        "status": "unsupported",
+        "stage": "OPC",
+        "part": 0,
+        "offset": 0
+      },
+      "Strict/no-zero": {
+        "sha256": "613178073d3e52f9e22ef8832230c799c985dfb7788d410c56e41485ddb94338",
+        "expected": "strict",
+        "status": "unsupported",
+        "stage": "OPC",
+        "part": 0,
+        "offset": 0
+      },
+      "Strict/explicit-cell": {
+        "sha256": "1496f5145544559d8f3acfe3491daf16325a7722281e860a7c9f7a18c2f785af",
+        "expected": "strict",
+        "status": "unsupported",
+        "stage": "OPC",
+        "part": 0,
+        "offset": 0
+      },
+      "Strict/explicit-row": {
+        "sha256": "24c8fbf1b621f59821439e4fbf5861a0b2ab29433ea8846e1d680424882bff21",
+        "expected": "strict",
+        "status": "unsupported",
+        "stage": "OPC",
+        "part": 0,
+        "offset": 0
+      },
+      "Strict/height-inferred": {
+        "sha256": "287f56ba8f0f0b8f22a98fa1946b7995dd539a9baa62b91f9b716b1510bec892",
+        "expected": "strict",
+        "status": "unsupported",
+        "stage": "OPC",
+        "part": 0,
+        "offset": 0
+      },
+      "Strict/height-explicit": {
+        "sha256": "f52dc7549b03a13d4a187790eb0c86e4735fb078baa74d0a2379404f1ba8a6af",
+        "expected": "strict",
+        "status": "unsupported",
+        "stage": "OPC",
+        "part": 0,
+        "offset": 0
+      },
+      "Strict/hidden-row-nine": {
+        "sha256": "54d13e8862ec49067c39432db497f9d481a3cb0fbb6c639f7845de427eab4ec7",
+        "expected": "strict",
+        "status": "unsupported",
+        "stage": "OPC",
+        "part": 0,
+        "offset": 0
+      },
+      "Strict/hidden-col-nine": {
+        "sha256": "529cd6668c9eaa89d1333986ad0a88c7a6bd33a4059f7ca60ff0a0075348e5ff",
+        "expected": "strict",
+        "status": "unsupported",
+        "stage": "OPC",
+        "part": 0,
+        "offset": 0
+      },
+      "Strict/hidden-row": {
+        "sha256": "761963f69b523f9af74b225478a0d8bce866247301a0e3e5f559247c05dae628",
+        "expected": "strict",
+        "status": "unsupported",
+        "stage": "OPC",
+        "part": 0,
+        "offset": 0
+      },
+      "Strict/hidden-col": {
+        "sha256": "e66ecf87edccf7c23ad7cc2fd50f580e8e89d0310e8b61678c7c8012318f4e84",
+        "expected": "strict",
+        "status": "unsupported",
+        "stage": "OPC",
+        "part": 0,
+        "offset": 0
+      },
+      "Strict/visible": {
+        "sha256": "cd0ae7157e1446a5614ba2f22eb270e7ab1f7bd26f71baa869bf1e6b988f0085",
+        "expected": "strict",
+        "status": "unsupported",
+        "stage": "OPC",
+        "part": 0,
+        "offset": 0
+      },
+      "Strict/unknown-state": {
+        "sha256": "bf8bf54edb4399f9eb2abc26909b1fcf594237591f0b1cd288db1d22eaccf74d",
+        "expected": "stop",
+        "status": "unsupported",
+        "stage": "OPC",
+        "part": 0,
+        "offset": 0
+      },
+      "Strict/bad-zero": {
+        "sha256": "c99d0e1224fb54f3784b013133674ba2de5d6b90ad44415847c8c761b8e69985",
+        "expected": "stop",
+        "status": "unsupported",
+        "stage": "OPC",
+        "part": 0,
+        "offset": 0
+      },
+      "Strict/two-v": {
+        "sha256": "7563c121a48b0b16ab0baf4acc0536c197e093b10d31ebfe789b9a26c85079a0",
+        "expected": "stop",
+        "status": "unsupported",
+        "stage": "OPC",
+        "part": 0,
+        "offset": 0
+      },
+      "Strict/bad-view": {
+        "sha256": "8ae4c98d520cb68565495b019b9a55b19183c5fe5e76e87fc18537e635ad6294",
+        "expected": "stop",
+        "status": "unsupported",
+        "stage": "OPC",
+        "part": 0,
+        "offset": 0
+      },
+      "Strict/bad-name": {
+        "sha256": "342409196f0208f6a4654ac315b15b708a582707419d2d65767f25a5d4216933",
+        "expected": "stop",
+        "status": "unsupported",
+        "stage": "OPC",
+        "part": 0,
+        "offset": 0
+      },
+      "Strict/bad-sheet-id": {
+        "sha256": "2356a4e956e858da1a9b9354e2b3e5459fcf154a97031c5b115fc6d2c6880f15",
+        "expected": "stop",
+        "status": "unsupported",
+        "stage": "OPC",
+        "part": 0,
+        "offset": 0
+      },
+      "Strict/dangling-id": {
+        "sha256": "7d896545f3a10136ab91faa4e447786a09976c23d5d4e7e7dc7acba42e9a11b6",
+        "expected": "stop",
+        "status": "unsupported",
+        "stage": "OPC",
+        "part": 0,
+        "offset": 0
+      },
+      "Strict/wrong-owner": {
+        "sha256": "8b30e2ce4ee890115acca8dc978456cfefd504fe68c9d7bc63c05d93c71c690f",
+        "expected": "stop",
+        "status": "unsupported",
+        "stage": "OPC",
+        "part": 0,
+        "offset": 0
+      },
+      "Strict/mismatch": {
+        "sha256": "93fb087ca78f6be61f2becaf7bb153f63762e031365ed36daf7d27c460e7b123",
+        "expected": "stop",
+        "status": "unsupported",
+        "stage": "OPC",
+        "part": 0,
+        "offset": 0
+      },
+      "Strict/duplicate-cell": {
+        "sha256": "5ac21469e3430c663b07cb811316ccb553b773d99071fd3fedf4088ccc104084",
+        "expected": "stop",
+        "status": "unsupported",
+        "stage": "OPC",
+        "part": 0,
+        "offset": 0
+      },
+      "Strict/duplicate-row": {
+        "sha256": "3dfe7db25b262600abeb1828ff43bf3701dbb0135f2fd2375aea122cec2acc5b",
+        "expected": "stop",
+        "status": "unsupported",
+        "stage": "OPC",
+        "part": 0,
+        "offset": 0
+      },
+      "Strict/bad-cell": {
+        "sha256": "c0f20cc4589a314858e34b3fe374ce203a91b8324553a68478b2a5a511f9a445",
+        "expected": "stop",
+        "status": "unsupported",
+        "stage": "OPC",
+        "part": 0,
+        "offset": 0
+      },
+      "Strict/offscreen-duplicate": {
+        "sha256": "edb9e76cfe5c4120f006afefe753445844fb8f438370b62f24f8b9a8d305201f",
+        "expected": "stop",
+        "status": "unsupported",
+        "stage": "OPC",
+        "part": 0,
+        "offset": 0
+      },
+      "Strict/hidden": {
+        "sha256": "411ebda3a1015da327e8c2c6510a36f5f3f31d0b611d0b3f462e21bababace27",
+        "expected": "strict",
+        "status": "unsupported",
+        "stage": "OPC",
+        "part": 0,
+        "offset": 0
+      },
+      "Strict/hidden-invalid": {
+        "sha256": "de10c93d5d2294b851f62b2804ec484ead849dfe3ec27260438fd4e2e7a6b2d3",
+        "expected": "stop",
+        "status": "unsupported",
+        "stage": "OPC",
+        "part": 0,
+        "offset": 0
+      },
+      "Strict/veryHidden": {
+        "sha256": "bc4f0f222a75513015c766119b389df9665cf4d4f679fb22df8bed14c5b5537b",
+        "expected": "strict",
+        "status": "unsupported",
+        "stage": "OPC",
+        "part": 0,
+        "offset": 0
+      },
+      "Strict/veryHidden-invalid": {
+        "sha256": "ee95ed4b2b6d36d2e2447527bc4d8c76d7c764c68480ddae8620e3d2336155f8",
+        "expected": "stop",
+        "status": "unsupported",
+        "stage": "OPC",
+        "part": 0,
+        "offset": 0
+      },
+      "Strict/two-views": {
+        "sha256": "b502c4e800c637f97109c0513e0264385df6c56b1841c9fcd1e0fc6d2fbbfe4b",
+        "expected": "stop",
+        "status": "unsupported",
+        "stage": "OPC",
+        "part": 0,
+        "offset": 0
+      },
+      "Transitional/sparse": {
+        "sha256": "f97ddbcf53fa6f2592aa3296d22007e9476d578f5da155e3c12f6bf2c9d73d2b",
+        "expected": "strict",
+        "status": "unsupported",
+        "stage": "OPC",
+        "part": 0,
+        "offset": 0
+      },
+      "Transitional/explicit-zero": {
+        "sha256": "9c745a3bb073666f686ca7c3654589658b29e47ea2f8cc1334f1696a431d373a",
+        "expected": "strict",
+        "status": "unsupported",
+        "stage": "OPC",
+        "part": 0,
+        "offset": 0
+      },
+      "Transitional/no-zero": {
+        "sha256": "3c774aefebb57009e9c37282e5654fb502a92af4917a4d3c7ca72f3183a4e1ab",
+        "expected": "strict",
+        "status": "unsupported",
+        "stage": "OPC",
+        "part": 0,
+        "offset": 0
+      },
+      "Transitional/explicit-cell": {
+        "sha256": "1bc7af8cc63a6efbef2f8972c8c637d1d5b9e024e82cec44b1601f2feb265fea",
+        "expected": "strict",
+        "status": "unsupported",
+        "stage": "OPC",
+        "part": 0,
+        "offset": 0
+      },
+      "Transitional/explicit-row": {
+        "sha256": "3a4a1906e5c97cba51d2e165228b605f791c3bc5b2504f78fec0385c0d6e5278",
+        "expected": "strict",
+        "status": "unsupported",
+        "stage": "OPC",
+        "part": 0,
+        "offset": 0
+      },
+      "Transitional/height-inferred": {
+        "sha256": "7281904f17c9f5b09d280d6104b0c5f1268edf528d361d6779086738cd632f50",
+        "expected": "strict",
+        "status": "unsupported",
+        "stage": "OPC",
+        "part": 0,
+        "offset": 0
+      },
+      "Transitional/height-explicit": {
+        "sha256": "946dbf95d880aa3f97f380234def435f0a5f800d978e7cd28817deed62523167",
+        "expected": "strict",
+        "status": "unsupported",
+        "stage": "OPC",
+        "part": 0,
+        "offset": 0
+      },
+      "Transitional/hidden-row-nine": {
+        "sha256": "6961e761def2750fdd52095c5f6f63ac1c6cc1242c44fd3ef27a0de326d2867b",
+        "expected": "strict",
+        "status": "unsupported",
+        "stage": "OPC",
+        "part": 0,
+        "offset": 0
+      },
+      "Transitional/hidden-col-nine": {
+        "sha256": "326aa7ad09e7184899c7c15ae99c9d27589a4bd369f00ea13c92fdb80b1a900b",
+        "expected": "strict",
+        "status": "unsupported",
+        "stage": "OPC",
+        "part": 0,
+        "offset": 0
+      },
+      "Transitional/hidden-row": {
+        "sha256": "8c957f077afea714400d2ce556f5dc40fbf16855fd1f8568c8be7fcc9b769b8c",
+        "expected": "strict",
+        "status": "unsupported",
+        "stage": "OPC",
+        "part": 0,
+        "offset": 0
+      },
+      "Transitional/hidden-col": {
+        "sha256": "80997842a26c547d2455ae7e0968d57605e9d0d5223126c6939d2b150c1e362f",
+        "expected": "strict",
+        "status": "unsupported",
+        "stage": "OPC",
+        "part": 0,
+        "offset": 0
+      },
+      "Transitional/visible": {
+        "sha256": "c62798c4a82b2f1ed19fcff4a73fcc907368c8ca705021ec4f046b74ed0f7e00",
+        "expected": "strict",
+        "status": "unsupported",
+        "stage": "OPC",
+        "part": 0,
+        "offset": 0
+      },
+      "Transitional/unknown-state": {
+        "sha256": "f589d6dbfed028e2f678e2bc6fa2a607a65f2639d164ca888f319ff0f2e4ab26",
+        "expected": "stop",
+        "status": "unsupported",
+        "stage": "OPC",
+        "part": 0,
+        "offset": 0
+      },
+      "Transitional/bad-zero": {
+        "sha256": "304abd00fe7760044ffa32ead5ca28e9ff1497cb6b42d03b8204e8ec736f5b28",
+        "expected": "stop",
+        "status": "unsupported",
+        "stage": "OPC",
+        "part": 0,
+        "offset": 0
+      },
+      "Transitional/two-v": {
+        "sha256": "8316160d974d4dc1d219aba4047376e84085a57c6a48e5e049b65ee83169e331",
+        "expected": "stop",
+        "status": "unsupported",
+        "stage": "OPC",
+        "part": 0,
+        "offset": 0
+      },
+      "Transitional/bad-view": {
+        "sha256": "76d1fbc491cfcb81c49282f05b1f0151d8b101ba65b359914f6de6c661366762",
+        "expected": "stop",
+        "status": "unsupported",
+        "stage": "OPC",
+        "part": 0,
+        "offset": 0
+      },
+      "Transitional/bad-name": {
+        "sha256": "3ce85f680bc32d54f2bf506930c120e9f30cecdc1d354aef4cf52a9714f87034",
+        "expected": "stop",
+        "status": "unsupported",
+        "stage": "OPC",
+        "part": 0,
+        "offset": 0
+      },
+      "Transitional/bad-sheet-id": {
+        "sha256": "657e5ac712478e87d801df50ae80ae0406f19b0fcbcb9af5626311a7fbcb46a0",
+        "expected": "stop",
+        "status": "unsupported",
+        "stage": "OPC",
+        "part": 0,
+        "offset": 0
+      },
+      "Transitional/dangling-id": {
+        "sha256": "eb3d385ed1df28546e60dc35ed7bb069582b403910310d6117a03ca290a3f988",
+        "expected": "stop",
+        "status": "unsupported",
+        "stage": "OPC",
+        "part": 0,
+        "offset": 0
+      },
+      "Transitional/wrong-owner": {
+        "sha256": "3c60243044919cbf81be401063ffeda8aa4bc9eb14401f8e29b6ed8291b7bc93",
+        "expected": "stop",
+        "status": "unsupported",
+        "stage": "OPC",
+        "part": 0,
+        "offset": 0
+      },
+      "Transitional/mismatch": {
+        "sha256": "4a9192b88850e24670276f7a6f8c126661f23aa43d40fa15813d8beab1f6ce04",
+        "expected": "stop",
+        "status": "unsupported",
+        "stage": "OPC",
+        "part": 0,
+        "offset": 0
+      },
+      "Transitional/duplicate-cell": {
+        "sha256": "d65b9e7314af265a45a6a9526615bbce06ea0bb733ff4edd396c085b826d7419",
+        "expected": "stop",
+        "status": "unsupported",
+        "stage": "OPC",
+        "part": 0,
+        "offset": 0
+      },
+      "Transitional/duplicate-row": {
+        "sha256": "05ccb0179ff7f60fb6de1e07bdf4a135f2fcc9d33c6e55f813107b22b5f29a7d",
+        "expected": "stop",
+        "status": "unsupported",
+        "stage": "OPC",
+        "part": 0,
+        "offset": 0
+      },
+      "Transitional/bad-cell": {
+        "sha256": "db0a2c65454f53722c5e5e158ecb33c0d34f0f796ce1c005f9f83b4e24769787",
+        "expected": "stop",
+        "status": "unsupported",
+        "stage": "OPC",
+        "part": 0,
+        "offset": 0
+      },
+      "Transitional/offscreen-duplicate": {
+        "sha256": "e38cbeb8e596e9973d761c87eb84e026390ac4c0f941184803edd48b89ed0f04",
+        "expected": "stop",
+        "status": "unsupported",
+        "stage": "OPC",
+        "part": 0,
+        "offset": 0
+      },
+      "Transitional/hidden": {
+        "sha256": "e83caa39e77bc6f9e247e139efa91cb8deb2deceabc57928937bc2891fa46749",
+        "expected": "strict",
+        "status": "unsupported",
+        "stage": "OPC",
+        "part": 0,
+        "offset": 0
+      },
+      "Transitional/hidden-invalid": {
+        "sha256": "164e5ebd6f81f420f5c32680ab6379a790c3e0a2b05d1293410a32afc33dde22",
+        "expected": "stop",
+        "status": "unsupported",
+        "stage": "OPC",
+        "part": 0,
+        "offset": 0
+      },
+      "Transitional/veryHidden": {
+        "sha256": "4a4e9198547ce995c5d948324809fd93954f06d17e96bb74384dca16b4f30440",
+        "expected": "strict",
+        "status": "unsupported",
+        "stage": "OPC",
+        "part": 0,
+        "offset": 0
+      },
+      "Transitional/veryHidden-invalid": {
+        "sha256": "3ae4329eba9070b37d3bc6504482f71c5ad588587e87e4b8f84a20c8f49c626e",
+        "expected": "stop",
+        "status": "unsupported",
+        "stage": "OPC",
+        "part": 0,
+        "offset": 0
+      },
+      "Transitional/two-views": {
+        "sha256": "b30aac67bdeefc26534de9e94aba870f8847952a3cfe39544557dbd2c9df7a69",
+        "expected": "stop",
+        "status": "unsupported",
+        "stage": "OPC",
+        "part": 0,
+        "offset": 0
+      }
+    },
+    "D1": {
+      "Strict/space": {
+        "sha256": "396888dedaf9c83078dea537a4acc2774e7db728310d203d5c7258ebf049e70d",
+        "status": "unsupported",
+        "expected": "visible",
+        "stage": "document.xml only"
+      },
+      "Strict/inline": {
+        "sha256": "60d07c7fa29a44311f168dd473bcc53736f23755d01a36ec019d30c147a4462e",
+        "status": "unsupported",
+        "expected": "visible",
+        "stage": "document.xml only"
+      },
+      "Strict/block": {
+        "sha256": "da71a44a2065eed7cc5ec662be2bb8e25694fa8d9c766c8d00cee771ef5bb0ae",
+        "status": "unsupported",
+        "expected": "visible",
+        "stage": "document.xml only"
+      },
+      "Strict/duplicate-content": {
+        "sha256": "f81b615c66e385909b36c8978ebbcd109beb2121bed3a67b8928c608614e55cc",
+        "status": "unsupported",
+        "expected": "XSD",
+        "stage": "document.xml only"
+      },
+      "Strict/direct": {
+        "sha256": "c71c8d80f48eeaeccccb89d21e30c185b573ff7fedba779ce57fb8384feb43d9",
+        "status": "unsupported",
+        "expected": "visible",
+        "stage": "document.xml only"
+      },
+      "Strict/inherit": {
+        "sha256": "522d64ab51e8ca0545c27527ef0728aba9862ccc31bfd4dd9b6e3e3239f8fa57",
+        "status": "unsupported",
+        "expected": "visible",
+        "stage": "document.xml only"
+      },
+      "Strict/near-true": {
+        "sha256": "522d64ab51e8ca0545c27527ef0728aba9862ccc31bfd4dd9b6e3e3239f8fa57",
+        "status": "unsupported",
+        "expected": "visible",
+        "stage": "document.xml only"
+      },
+      "Strict/near-false": {
+        "sha256": "522d64ab51e8ca0545c27527ef0728aba9862ccc31bfd4dd9b6e3e3239f8fa57",
+        "status": "unsupported",
+        "expected": "visible",
+        "stage": "document.xml only"
+      },
+      "Strict/override": {
+        "sha256": "771932c6d73118ac76d55ebb0558a0841f8c376dd2a860f275cdf53155e85ae1",
+        "status": "unsupported",
+        "expected": "visible",
+        "stage": "document.xml only"
+      },
+      "Strict/absent-parent": {
+        "sha256": "522d64ab51e8ca0545c27527ef0728aba9862ccc31bfd4dd9b6e3e3239f8fa57",
+        "status": "unsupported",
+        "expected": "visible",
+        "stage": "document.xml only"
+      },
+      "Strict/levels": {
+        "sha256": "5f8d9b951464cd0e0ff944fee81c3aed1c88f16bb4b0ddf0ecb99db3b5614300",
+        "status": "unsupported",
+        "expected": "visible",
+        "stage": "document.xml only"
+      },
+      "Strict/defaults": {
+        "sha256": "5f8d9b951464cd0e0ff944fee81c3aed1c88f16bb4b0ddf0ecb99db3b5614300",
+        "status": "unsupported",
+        "expected": "visible",
+        "stage": "document.xml only"
+      },
+      "Strict/cycle": {
+        "sha256": "3ef9ff40b8df619257358db8258fd8d5826a23c9e37039c9d0a30e1259d504a8",
+        "status": "unsupported",
+        "expected": "unsupported",
+        "stage": "document.xml only"
+      },
+      "Strict/fallback": {
+        "sha256": "fa20fb3367f282d055a22a0100fa030ce47d0bef7d4f4240d9e86902e03827dc",
+        "status": "unsupported",
+        "expected": "visible",
+        "stage": "document.xml only"
+      },
+      "Strict/revision": {
+        "sha256": "5ce6846d649536ff3f86fa393eb9a1162b0201432bb16b8303501e3ba147c1d4",
+        "status": "unsupported",
+        "expected": "visible",
+        "stage": "document.xml only"
+      },
+      "Strict/row": {
+        "sha256": "463b91a6b03cf37882c216e2db0c49c9e6770534316024effd725d3e0fbed02d",
+        "status": "unsupported",
+        "expected": "visible",
+        "stage": "document.xml only"
+      },
+      "Strict/cell": {
+        "sha256": "306d8bf562774461a8a5c7fdd0ce28bb5d28cba607bda1ae477cdd0731bf9805",
+        "status": "unsupported",
+        "expected": "visible",
+        "stage": "document.xml only"
+      },
+      "Strict/cell-in-body": {
+        "sha256": "a6aa73207e11ea221eadf065efc3699931a1e2aba4ce6ca47267dc18462f0054",
+        "status": "unsupported",
+        "expected": "XSD",
+        "stage": "document.xml only"
+      },
+      "Strict/comment": {
+        "sha256": "b0a36b56a4310f9690059897d2f976021dea2f0855d51b92240a43f2604c9f25",
+        "status": "unsupported",
+        "expected": "visible",
+        "stage": "document.xml only"
+      },
+      "Strict/field": {
+        "sha256": "e71960fa246bed5646a96b34c13f1d24e6d416bad50fa723140ef89e244b53f1",
+        "status": "unsupported",
+        "expected": "visible",
+        "stage": "document.xml only"
+      },
+      "Strict/no-result": {
+        "sha256": "67329117ec0a5ff32972318f65050302458d000f4eda27914e2d06fa415c92ab",
+        "status": "unsupported",
+        "expected": "visible",
+        "stage": "document.xml only"
+      },
+      "Strict/unclosed": {
+        "sha256": "d7562593730cd48927af69bef4843c5468ec5781548f3549711dc0a67c923e51",
+        "status": "unsupported",
+        "expected": "visible",
+        "stage": "document.xml only"
+      },
+      "Strict/two-separators": {
+        "sha256": "063babbb09416b59a8fa15e33e2ab26632a6921c49dfcbdb47dd420b83e23864",
+        "status": "unsupported",
+        "expected": "unsupported",
+        "stage": "document.xml only"
+      },
+      "Strict/code-text": {
+        "sha256": "74a0ab8272670661f55356f433815cc29e25a86cb74715e267b3f0d2b0778417",
+        "status": "unsupported",
+        "expected": "unsupported",
+        "stage": "document.xml only"
+      },
+      "Transitional/space": {
+        "sha256": "0e9def36386dc5855da7334d5f4b1fd8dfed85ec09473a3a12f1ae1c1a7bfcda",
+        "status": "unsupported",
+        "expected": "visible",
+        "stage": "document.xml only"
+      },
+      "Transitional/inline": {
+        "sha256": "82fe2137a313ebc95de5b1287a954c3861db4523927afee98bf9bb6926e6c843",
+        "status": "unsupported",
+        "expected": "visible",
+        "stage": "document.xml only"
+      },
+      "Transitional/block": {
+        "sha256": "ba4c8565421738e452bfd0da1185b2a2c018f0cc48f96e206334389dd7f90062",
+        "status": "unsupported",
+        "expected": "visible",
+        "stage": "document.xml only"
+      },
+      "Transitional/duplicate-content": {
+        "sha256": "1bfe3fc7325b9321113199aeb6480b95d19c62c1030079b0c50685e45f659dbc",
+        "status": "unsupported",
+        "expected": "XSD",
+        "stage": "document.xml only"
+      },
+      "Transitional/direct": {
+        "sha256": "c3c071d615b9900e5e59c2645327e7a173b1ed9e8351c700507012f917583fe1",
+        "status": "unsupported",
+        "expected": "visible",
+        "stage": "document.xml only"
+      },
+      "Transitional/inherit": {
+        "sha256": "c2e7c51080c4c17d7f089d084af3a0fc463eacf5d56838b0b6b3a205e6fc9402",
+        "status": "unsupported",
+        "expected": "visible",
+        "stage": "document.xml only"
+      },
+      "Transitional/near-true": {
+        "sha256": "c2e7c51080c4c17d7f089d084af3a0fc463eacf5d56838b0b6b3a205e6fc9402",
+        "status": "unsupported",
+        "expected": "visible",
+        "stage": "document.xml only"
+      },
+      "Transitional/near-false": {
+        "sha256": "c2e7c51080c4c17d7f089d084af3a0fc463eacf5d56838b0b6b3a205e6fc9402",
+        "status": "unsupported",
+        "expected": "visible",
+        "stage": "document.xml only"
+      },
+      "Transitional/override": {
+        "sha256": "b9756624688aa299ea29008f0bd25e7950332b7c08eb1b145eee07f99cc9c7b3",
+        "status": "unsupported",
+        "expected": "visible",
+        "stage": "document.xml only"
+      },
+      "Transitional/absent-parent": {
+        "sha256": "c2e7c51080c4c17d7f089d084af3a0fc463eacf5d56838b0b6b3a205e6fc9402",
+        "status": "unsupported",
+        "expected": "visible",
+        "stage": "document.xml only"
+      },
+      "Transitional/levels": {
+        "sha256": "d59c39858343f97cab131bdfa323e790ac5a647b82c167bae1f798fa15a86c98",
+        "status": "unsupported",
+        "expected": "visible",
+        "stage": "document.xml only"
+      },
+      "Transitional/defaults": {
+        "sha256": "d59c39858343f97cab131bdfa323e790ac5a647b82c167bae1f798fa15a86c98",
+        "status": "unsupported",
+        "expected": "visible",
+        "stage": "document.xml only"
+      },
+      "Transitional/cycle": {
+        "sha256": "ab752a516a394f9a02955014abcc3d857c0793652e26e50ce060a19ad0cf3c2a",
+        "status": "unsupported",
+        "expected": "unsupported",
+        "stage": "document.xml only"
+      },
+      "Transitional/fallback": {
+        "sha256": "c8cf2e2e64cfebb0f6fc6ef95135fdc2d406783d00553315c829dbcf42acd23e",
+        "status": "unsupported",
+        "expected": "visible",
+        "stage": "document.xml only"
+      },
+      "Transitional/revision": {
+        "sha256": "dcfa2b0965a50d38187a62d92d28c60c4f99182e2b5fdbd99792b27d93febb9a",
+        "status": "unsupported",
+        "expected": "visible",
+        "stage": "document.xml only"
+      },
+      "Transitional/row": {
+        "sha256": "cb5af70562c533a03235d2d2b08ac93eff7b3a27cd1a1d6b5dd0380ea074cf07",
+        "status": "unsupported",
+        "expected": "visible",
+        "stage": "document.xml only"
+      },
+      "Transitional/cell": {
+        "sha256": "9a6fc93e1920810779f22573466a585a844be8e54ae658cc10790a29e83c9737",
+        "status": "unsupported",
+        "expected": "visible",
+        "stage": "document.xml only"
+      },
+      "Transitional/cell-in-body": {
+        "sha256": "a5c8cf7a320d95d9f3d76d003c75c63fd3ec76d9a6e4beae398f649c4aed0e4b",
+        "status": "unsupported",
+        "expected": "XSD",
+        "stage": "document.xml only"
+      },
+      "Transitional/comment": {
+        "sha256": "38efd30e98670b4ea7121886b4b684163d94323f809a0b360eaa49ff81a70e3d",
+        "status": "unsupported",
+        "expected": "visible",
+        "stage": "document.xml only"
+      },
+      "Transitional/field": {
+        "sha256": "ac6109c90fc839daff03d0033a1024095d3852222639f163acc5376b5bc13528",
+        "status": "unsupported",
+        "expected": "visible",
+        "stage": "document.xml only"
+      },
+      "Transitional/no-result": {
+        "sha256": "bd8fa6480ce969c500e82252545b071e3e60243a367626a6cab52d6e07fa3967",
+        "status": "unsupported",
+        "expected": "visible",
+        "stage": "document.xml only"
+      },
+      "Transitional/unclosed": {
+        "sha256": "b8e09c88e74e4eb40cc51d133b94d1ca9dc0f59f6e51da76b6539f242fb9312a",
+        "status": "unsupported",
+        "expected": "visible",
+        "stage": "document.xml only"
+      },
+      "Transitional/two-separators": {
+        "sha256": "5fe088d575f5ef6cb06e8706d1585fab6d2991f8e564a1ea5b6f486c54d161fb",
+        "status": "unsupported",
+        "expected": "unsupported",
+        "stage": "document.xml only"
+      },
+      "Transitional/code-text": {
+        "sha256": "98fe37439759490b7afcd2973ba776200b68c8f836bfdd4af558490112babafa",
+        "status": "unsupported",
+        "expected": "unsupported",
+        "stage": "document.xml only"
+      }
+    }
+  }
+}

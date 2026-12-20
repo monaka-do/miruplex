@@ -1,0 +1,66 @@
+{
+  "task": {
+    "id": "rebuild-release-plan",
+    "priority": 1,
+    "goal": "新エンジンによる3形式の一般公開までのロードマップを作成し、技術面と配信面を独立審査",
+    "files": [
+      "docs/rebuild/release/README.md",
+      "docs/rebuild/release/formats.md",
+      "docs/rebuild/release/backlog.json",
+      "docs/rebuild/release/first.yaml",
+      "docs/rebuild/README.md"
+    ],
+    "checks": [
+      "spec",
+      "work",
+      "design"
+    ],
+    "acceptance": "旧版と新試作の区別、形式別スコープと非対象、検証根拠、依存関係、実資料保留時の進行限界、限定・一般公開の条件、停止復旧と承認を記載。技術と配信を別担当が審査。実装・配信を変更しない"
+  },
+  "dev": "root",
+  "reviewer": "releasereview",
+  "stage": "done",
+  "snapshot": "target/work/rebuild-release-plan-tekijhth",
+  "initial": {
+    "docs/rebuild/release/README.md": null,
+    "docs/rebuild/release/formats.md": null,
+    "docs/rebuild/release/backlog.json": null,
+    "docs/rebuild/release/first.yaml": null,
+    "docs/rebuild/README.md": "7e00158ba14db68477e1fbdc13076212c46c83b3f36067a315c7718174b9deb5"
+  },
+  "history": [
+    {
+      "action": "submit",
+      "actor": "root",
+      "note": "公開計画22作業と形式別対照を作成。合成10入力を測定。旧95条件の割当とW6保留時の停止を機械照合。移動失敗時の維持と旧文書の消去を分離。実装・配信・実資料検証は未実施。"
+    },
+    {
+      "action": "approve",
+      "actor": "releasereview",
+      "note": "技術5項目と公開運用3項目を修正し、独立審査で確認。22件の依存、旧95件の割当、W6保留と限定・一般判定の分離、19検査を確認。承認は計画のみ。"
+    }
+  ],
+  "telemetry": 1,
+  "hints": [],
+  "submitted": {
+    "docs/rebuild/release/README.md": "39a4a18a9faf42998995953632462b2bd3cf285c2b997065c9199bc53327a542",
+    "docs/rebuild/release/formats.md": "4b4740579dec0935c9ca3d8067f7c77fdb74ec5b8741ef71fe7758a0c452d2a5",
+    "docs/rebuild/release/backlog.json": "71cb53fd0c3955ff1bd6725206048eb799199ffb69d0f903b394bd9db90ef9e2",
+    "docs/rebuild/release/first.yaml": "1f53856685862b59fc7e23715d1ac4d6d4a705e9664591d836f8ffea5df112f9",
+    "docs/rebuild/README.md": "ee80524c5185edf6ac7b75305a6f52506d5f793e8bb5a16f45765ede2a7b8a7f"
+  },
+  "inputs": "d77e33a1a06c8e082131effc47c339972646c2cadb807cb9562b8bb50829b4fc",
+  "changed": [
+    "docs/rebuild/README.md",
+    "docs/rebuild/release/README.md",
+    "docs/rebuild/release/backlog.json",
+    "docs/rebuild/release/first.yaml",
+    "docs/rebuild/release/formats.md"
+  ],
+  "executed": [
+    "spec",
+    "work",
+    "design"
+  ],
+  "checks": "PASS checks=19 browser=0 png=0 | target/verify/tmpxc66pysi/checks.log"
+}

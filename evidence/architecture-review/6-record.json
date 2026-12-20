@@ -1,0 +1,57 @@
+{
+  "task": {
+    "id": "reset-6",
+    "priority": 6,
+    "goal": "本体から隔離した小規模試作と対照実験",
+    "files": [
+      "docs/architecture-review/06-experiment.md",
+      "docs/architecture-review/lab.py",
+      "docs/architecture-review/measurements.json",
+      "docs/architecture-review/lab.rs"
+    ],
+    "checks": [
+      "spec",
+      "design",
+      "work"
+    ],
+    "acceptance": "3形式を含む再現手順、固定期待値・負例・操作コスト実測、限界を提示。製品コード変更なし"
+  },
+  "dev": "root",
+  "reviewer": "revexcel",
+  "history": [
+    {
+      "action": "submit",
+      "actor": "root",
+      "note": "Rust/WASM隔離試作、38条件・変異拒否・84,480位置・40計測組を確認。追加のExcel逆参照は事前評価外、10組40,960位置で照合。"
+    },
+    {
+      "action": "approve",
+      "actor": "revexcel",
+      "note": "revexcel 独立再現で38条件・84,480位置・出所変異・40計測組が一致。4,096件反復で再試行の判定も一致。Excel逆参照の計数は補助結果。製品への外挿なし。"
+    }
+  ],
+  "executed": [
+    "spec",
+    "design",
+    "work"
+  ],
+  "checks": "PASS checks=19 browser=0 png=0 | target/verify/tmppy2jz09c/checks.log",
+  "changed": [
+    "docs/architecture-review/06-experiment.md",
+    "docs/architecture-review/lab.py",
+    "docs/architecture-review/lab.rs",
+    "docs/architecture-review/measurements.json"
+  ],
+  "submitted": {
+    "docs/architecture-review/06-experiment.md": "d7be7fa86f88e6ad466b95113a13caa97d998a5f9c8d47f2600dac1b05e78817",
+    "docs/architecture-review/lab.py": "7ab9fbcd3055bc1f69b4441b74ba3fa32677cce9434257b5d95067026fa7b71b",
+    "docs/architecture-review/measurements.json": "7c62fd9b31b173d37b3ed41a63c74977a56fe0e7238765eef09dc780ad67da24",
+    "docs/architecture-review/lab.rs": "c2628e60d99a90185ad5f4ba930b128952cb644bf5ed1ee61af4803d58922406"
+  },
+  "files": {
+    "docs/architecture-review/06-experiment.md": "d7be7fa86f88e6ad466b95113a13caa97d998a5f9c8d47f2600dac1b05e78817",
+    "docs/architecture-review/lab.py": "7ab9fbcd3055bc1f69b4441b74ba3fa32677cce9434257b5d95067026fa7b71b",
+    "docs/architecture-review/measurements.json": "7c62fd9b31b173d37b3ed41a63c74977a56fe0e7238765eef09dc780ad67da24",
+    "docs/architecture-review/lab.rs": "c2628e60d99a90185ad5f4ba930b128952cb644bf5ed1ee61af4803d58922406"
+  }
+}

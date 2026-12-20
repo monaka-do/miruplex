@@ -11,6 +11,8 @@ macro_rules! profile_scope {
 }
 
 mod drawing;
+#[cfg(any(test, feature = "ooxml-prototype"))]
+pub mod ooxml;
 mod opc;
 mod package;
 mod pptx;

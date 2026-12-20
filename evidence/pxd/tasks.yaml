@@ -1,0 +1,6 @@
+- id: rebuild-pxd-one
+  priority: 1
+  goal: P1・X1・D1 文書全体の参照・継承・可視性と画面を実装し、独立審査する
+  files: [src/rebuild/src/package.rs, src/rebuild/src/package/archive.rs, src/rebuild/src/package/relationships.rs, src/rebuild/src/package/office.rs, src/rebuild/src/package/office/slides.rs, src/rebuild/src/package/office/sheets.rs, src/rebuild/src/package/office/word.rs, src/rebuild/examples/office.rs, src/rebuild/examples/wasm.rs, web/rebuild/view.ts, web/rebuild/worker.ts, tests/rebuild/formats.py, tests/rebuild/format_screen.py, tests/rebuild/format-pins.json, tests/rebuild/requests.mjs, tools/rebuild/check_candidate.py, docs/rebuild/release/pxd.md]
+  checks: [spec, work, design, build, rust, preview, word, excel, pptx_browser, rebuild]
+  acceptance: 2語彙の事前対照P1全32組・X1全60組・D1全48組を実測し、後続参照の曖昧さや非表示露出を停止。保留・未対応と拒否を区別。出所・画面・読込を各形式独立審査し、統合で全必須回帰。実資料と配信は対象外

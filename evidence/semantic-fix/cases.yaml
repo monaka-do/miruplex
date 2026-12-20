@@ -1,0 +1,308 @@
+cases:
+- id: CT-176
+  scope: pptx
+  category: typography
+  tags: [drawing, visibility]
+  priority: P1
+  release_blocker: false
+  title: 共通版が図形属性をレイアウトから継承するタイトルを拒否する
+  target_version: semantic-fix-be1deff4c58cc033
+  status: tested
+  targets: [EC-02, IN-02]
+  fixtures: [T01]
+  resolution:
+    policy: proposed
+    criterion: 合成資料 evidence/ppt-compat/title.pptx のタイトルと副題を共通版だけでレイアウトの対応位置に一度ずつ表示する。非表示文字やガイド文字を表示せず、明示指定した図形属性を優先する。
+  verification:
+    lean:
+      required: false
+      status: not_required
+      reason: 合成した図形と文字の表示を照合する
+    unit_test:
+      required: true
+      status: passed
+      version: semantic-fix-be1deff4c58cc033
+      command: python3 tools/prototype_checks.py
+      evidence:
+      - evidence/semantic-fix/checks.log
+      - evidence/semantic-fix/semantics.json
+    integration_test:
+      required: true
+      status: passed
+      version: semantic-fix-be1deff4c58cc033
+      command: python3 tools/verify.py spec design work rust build pptx_browser excel word preview node paragraph_layout_browser vertical_columns_browser wrap_browser
+      evidence:
+      - evidence/semantic-fix/green/result.json
+      - evidence/semantic-fix/README.md
+      - evidence/semantic-fix/review.md
+    benchmark:
+      required: false
+      status: not_required
+      reason: 表示可否と継承規則の検証
+  history:
+  - version: iso-refresh-fb767b8b63ecb59b
+    reason: 手動で専用ビューアに切り替えると閲覧可能。共通版では再現が続く。
+    from: identified
+    to: identified
+  - version: semantic-fix-be1deff4c58cc033
+    reason: 合成タイトル2枚の位置・書式・文字と上書きを共通版で照合。一般のテキストボックスは別件。
+    from: identified
+    to: tested
+- id: CT-177
+  scope: word
+  category: tables
+  tags: []
+  priority: P1
+  release_blocker: false
+  title: 共通版で結合幅に合わせた表の暗黙の列追加ができない
+  target_version: semantic-fix-be1deff4c58cc033
+  status: tested
+  targets: [EC-02]
+  fixtures: [W01]
+  resolution:
+    policy: proposed
+    criterion: Wordの17.4.17に従い不足列を補い、どちらもABを2列にまたがる単一のセルとして表示する
+  verification:
+    lean:
+      required: false
+      status: not_required
+      reason: 共通版の合成入力と応答を照合
+    unit_test:
+      required: true
+      status: passed
+      version: semantic-fix-be1deff4c58cc033
+      command: python3 tools/prototype_checks.py
+      evidence:
+      - evidence/semantic-fix/checks.log
+      - evidence/semantic-fix/semantics.json
+    integration_test:
+      required: true
+      status: passed
+      version: semantic-fix-be1deff4c58cc033
+      command: python3 tools/verify.py spec design work rust build pptx_browser excel word preview node paragraph_layout_browser vertical_columns_browser wrap_browser
+      evidence:
+      - evidence/semantic-fix/green/result.json
+      - evidence/semantic-fix/README.md
+      - evidence/semantic-fix/review.md
+    benchmark:
+      required: false
+      status: not_required
+      reason: 性能測定ではなく仕様上の表示条件を判定
+  history:
+  - version: iso-refresh-fb767b8b63ecb59b
+    reason: 1列のtblGridにgridSpan=2のセルを配置するとbroken。2列の対照は成功
+    from: identified
+    to: identified
+  - version: semantic-fix-be1deff4c58cc033
+    reason: 1列から2列へ拡張した結合セルと明示2列を照合。後続行、削除行、縦結合、上限も確認。
+    from: identified
+    to: tested
+- id: CT-178
+  scope: excel
+  category: tables
+  tags: []
+  priority: P1
+  release_blocker: false
+  title: 共通版がセル番地省略時の列位置を補完できない
+  target_version: semantic-fix-be1deff4c58cc033
+  status: tested
+  targets: [EC-02]
+  fixtures: [X01]
+  resolution:
+    policy: proposed
+    criterion: Excelの18.3.1.4に従い先頭をA1、次をB1として1と2を順に表示し、明示番地の後の増分も確認する
+  verification:
+    lean:
+      required: false
+      status: not_required
+      reason: 共通版の合成入力と応答を照合
+    unit_test:
+      required: true
+      status: passed
+      version: semantic-fix-be1deff4c58cc033
+      command: python3 tools/prototype_checks.py
+      evidence:
+      - evidence/semantic-fix/checks.log
+      - evidence/semantic-fix/semantics.json
+    integration_test:
+      required: true
+      status: passed
+      version: semantic-fix-be1deff4c58cc033
+      command: python3 tools/verify.py spec design work rust build pptx_browser excel word preview node paragraph_layout_browser vertical_columns_browser wrap_browser
+      evidence:
+      - evidence/semantic-fix/green/result.json
+      - evidence/semantic-fix/README.md
+      - evidence/semantic-fix/review.md
+    benchmark:
+      required: false
+      status: not_required
+      reason: 性能測定ではなく仕様上の表示条件を判定
+  history:
+  - version: iso-refresh-fb767b8b63ecb59b
+    reason: 行1にv=1とv=2のセルを置き双方のrを省略するとunsupported。明示対照は成功
+    from: identified
+    to: identified
+  - version: semantic-fix-be1deff4c58cc033
+    reason: 明示セルと省略セルの値と位置を照合。行高、順不同と空セル、重複や上限も確認。
+    from: identified
+    to: tested
+- id: CT-179
+  scope: pptx
+  category: drawing
+  tags: [typography, visibility]
+  priority: P1
+  release_blocker: false
+  title: 通常のテキストボックスで背景の塗りなしを拒否する
+  target_version: semantic-fix-be1deff4c58cc033
+  status: identified
+  targets: [EC-02, IN-02]
+  fixtures: [T01]
+  resolution:
+    policy: proposed
+    criterion: 20.1.8.44。図形の背景は透明で、文字色112233のABCを1回描画。文字自体の塗りなしと区別する
+  verification:
+    lean:
+      required: false
+      status: not_required
+      reason: 合成資料で文字と図形の表示を照合する
+    unit_test:
+      required: true
+      status: pending
+      evidence: []
+    integration_test:
+      required: true
+      status: failed
+      version: semantic-fix-be1deff4c58cc033
+      command: python3 -B evidence/semantic-fix/textbox/reproduce.py --xsd /workspace/scratch/ecma/ECMA-376
+      evidence:
+      - evidence/semantic-fix/textbox/result.json
+      - evidence/semantic-fix/textbox/README.md
+    benchmark:
+      required: false
+      status: not_required
+      reason: 表示の意味規則を確認する
+  history:
+  - version: semantic-fix-be1deff4c58cc033
+    reason: a:solidFill を a:noFill にすると broken。両区分の合成試験で再現。
+    from: identified
+    to: identified
+- id: CT-180
+  scope: pptx
+  category: typography
+  tags: [drawing, visibility]
+  priority: P1
+  release_blocker: false
+  title: テキストボックスで折り返しの明示指定を拒否する
+  target_version: semantic-fix-be1deff4c58cc033
+  status: identified
+  targets: [EC-02, IN-02]
+  fixtures: [T01]
+  resolution:
+    policy: proposed
+    criterion: 21.1.2.1.1。短いABCは省略と明示squareで一致。幅の狭い対照でnoneとsquareの折り返しを区別する
+  verification:
+    lean:
+      required: false
+      status: not_required
+      reason: 合成資料で文字と図形の表示を照合する
+    unit_test:
+      required: true
+      status: pending
+      evidence: []
+    integration_test:
+      required: true
+      status: failed
+      version: semantic-fix-be1deff4c58cc033
+      command: python3 -B evidence/semantic-fix/textbox/reproduce.py --xsd /workspace/scratch/ecma/ECMA-376
+      evidence:
+      - evidence/semantic-fix/textbox/result.json
+      - evidence/semantic-fix/textbox/README.md
+    benchmark:
+      required: false
+      status: not_required
+      reason: 表示の意味規則を確認する
+  history:
+  - version: semantic-fix-be1deff4c58cc033
+    reason: a:bodyPr に wrap=square または none を追加すると unsupported。両区分の合成試験で再現。
+    from: identified
+    to: identified
+- id: CT-181
+  scope: pptx
+  category: typography
+  tags: [drawing, visibility]
+  priority: P1
+  release_blocker: false
+  title: テキストボックスの図形自動調整指定を拒否する
+  target_version: semantic-fix-be1deff4c58cc033
+  status: identified
+  targets: [EC-02, IN-02]
+  fixtures: [T01]
+  resolution:
+    policy: proposed
+    criterion: 21.1.2.1.4。収まる文字は欠落させず、あふれる対照では文字サイズを保ち図形を拡張し、無指定との差を確認する
+  verification:
+    lean:
+      required: false
+      status: not_required
+      reason: 合成資料で文字と図形の表示を照合する
+    unit_test:
+      required: true
+      status: pending
+      evidence: []
+    integration_test:
+      required: true
+      status: failed
+      version: semantic-fix-be1deff4c58cc033
+      command: python3 -B evidence/semantic-fix/textbox/reproduce.py --xsd /workspace/scratch/ecma/ECMA-376
+      evidence:
+      - evidence/semantic-fix/textbox/result.json
+      - evidence/semantic-fix/textbox/README.md
+    benchmark:
+      required: false
+      status: not_required
+      reason: 表示の意味規則を確認する
+  history:
+  - version: semantic-fix-be1deff4c58cc033
+    reason: a:bodyPr に a:spAutoFit を追加すると unsupported。両区分の合成試験で再現。
+    from: identified
+    to: identified
+- id: CT-182
+  scope: pptx
+  category: typography
+  tags: [drawing, visibility]
+  priority: P1
+  release_blocker: false
+  title: テキストボックスの段落既定文字サイズを拒否する
+  target_version: semantic-fix-be1deff4c58cc033
+  status: identified
+  targets: [EC-02, IN-02]
+  fixtures: [T01]
+  resolution:
+    policy: proposed
+    criterion: 21.1.2.3.3。指定なしのランで12ptを適用し、ランの直接指定を優先する。除去後の復帰と可視性も確認する
+  verification:
+    lean:
+      required: false
+      status: not_required
+      reason: 合成資料で文字と図形の表示を照合する
+    unit_test:
+      required: true
+      status: pending
+      evidence: []
+    integration_test:
+      required: true
+      status: failed
+      version: semantic-fix-be1deff4c58cc033
+      command: python3 -B evidence/semantic-fix/textbox/reproduce.py --xsd /workspace/scratch/ecma/ECMA-376
+      evidence:
+      - evidence/semantic-fix/textbox/result.json
+      - evidence/semantic-fix/textbox/README.md
+    benchmark:
+      required: false
+      status: not_required
+      reason: 表示の意味規則を確認する
+  history:
+  - version: semantic-fix-be1deff4c58cc033
+    reason: a:pPr に a:defRPr sz=1200 を追加すると unsupported。両区分の合成試験で再現。
+    from: identified
+    to: identified

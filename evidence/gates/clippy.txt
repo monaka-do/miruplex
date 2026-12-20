@@ -1,0 +1,6 @@
+    Checking miruplex v0.0.0 (/workspace/ooxml-docs)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 3.99s
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.06s
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.02s
+    Checking miruplex v0.0.0 (/workspace/ooxml-docs)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 5.38s

@@ -1,0 +1,30 @@
+   Compiling rebuild-xml v0.1.0 (/workspace/ooxml-docs/src/rebuild)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.11s
+     Running tests/mce.rs (target/rebuild-vertical/debug/deps/mce-d1da85b51593b9ba)
+
+running 10 tests
+test even_unselected_content_must_be_well_formed ... ok
+test first_choice_needs_all_uris_and_preserves_source_order ... ok
+test nested_choice_uses_local_binding_and_restores_parent_binding ... ok
+test malformed_branch_headers_are_invalid ... ok
+test no_supported_choice_or_fallback_stops_before_output ... ok
+test only_selected_text_is_joined_with_adjacent_text ... ok
+test same_local_names_in_other_namespaces_are_left_for_type_checking ... ok
+test independent_depth_limit_includes_discarded_elements_and_recovers ... ok
+test unbound_prefix_after_unsupported_uri_or_after_accepted_choice_is_invalid ... ok
+test unresolved_mce_instructions_are_unsupported ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/structure.rs (target/rebuild-vertical/debug/deps/structure-2ba554d17d08a7c9)
+
+running 6 tests
+test omitted_values_do_not_replace_explicit_values ... ok
+test only_selected_mce_branch_is_type_checked ... ok
+test worksheet_boundaries_and_profile_specific_enumerations ... ok
+test table_order_occurrences_and_qualified_attributes ... ok
+test drawing_choices_ranges_and_empty_content ... ok
+test presentation_roles_and_vocabulary_mixing ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

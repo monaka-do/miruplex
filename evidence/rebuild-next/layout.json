@@ -1,0 +1,1148 @@
+{
+  "Strict/w/implicit": {
+    "layout": {
+      "leftWidth": 1,
+      "rightColumn": 2
+    },
+    "observations": {
+      "commands": [
+        {
+          "bounds": [
+            0.0,
+            0.0,
+            66.66666666666667,
+            32.0
+          ],
+          "clip": [
+            0.0,
+            0.0,
+            66.66666666666667,
+            32.0
+          ],
+          "fill": null,
+          "order": 0,
+          "origin": {
+            "column": 1,
+            "row": 1,
+            "span": 1
+          },
+          "text": "L"
+        },
+        {
+          "bounds": [
+            66.66666666666667,
+            0.0,
+            66.66666666666667,
+            32.0
+          ],
+          "clip": [
+            66.66666666666667,
+            0.0,
+            66.66666666666667,
+            32.0
+          ],
+          "fill": null,
+          "order": 1,
+          "origin": {
+            "column": 2,
+            "row": 1,
+            "span": 1
+          },
+          "text": "R"
+        }
+      ],
+      "resources": []
+    },
+    "structure": "ok",
+    "xml": "ok"
+  },
+  "Strict/w/explicit": {
+    "layout": {
+      "leftWidth": 1,
+      "rightColumn": 2
+    },
+    "observations": {
+      "commands": [
+        {
+          "bounds": [
+            0.0,
+            0.0,
+            66.66666666666667,
+            32.0
+          ],
+          "clip": [
+            0.0,
+            0.0,
+            66.66666666666667,
+            32.0
+          ],
+          "fill": null,
+          "order": 0,
+          "origin": {
+            "column": 1,
+            "row": 1,
+            "span": 1
+          },
+          "text": "L"
+        },
+        {
+          "bounds": [
+            66.66666666666667,
+            0.0,
+            66.66666666666667,
+            32.0
+          ],
+          "clip": [
+            66.66666666666667,
+            0.0,
+            66.66666666666667,
+            32.0
+          ],
+          "fill": null,
+          "order": 1,
+          "origin": {
+            "column": 2,
+            "row": 1,
+            "span": 1
+          },
+          "text": "R"
+        }
+      ],
+      "resources": []
+    },
+    "structure": "ok",
+    "xml": "ok"
+  },
+  "Strict/w/double": {
+    "layout": {
+      "leftWidth": 2,
+      "rightColumn": 3
+    },
+    "observations": {
+      "commands": [
+        {
+          "bounds": [
+            0.0,
+            0.0,
+            133.33333333333334,
+            32.0
+          ],
+          "clip": [
+            0.0,
+            0.0,
+            133.33333333333334,
+            32.0
+          ],
+          "fill": null,
+          "order": 0,
+          "origin": {
+            "column": 1,
+            "row": 1,
+            "span": 2
+          },
+          "text": "L"
+        },
+        {
+          "bounds": [
+            133.33333333333334,
+            0.0,
+            66.66666666666666,
+            32.0
+          ],
+          "clip": [
+            133.33333333333334,
+            0.0,
+            66.66666666666666,
+            32.0
+          ],
+          "fill": null,
+          "order": 1,
+          "origin": {
+            "column": 3,
+            "row": 1,
+            "span": 1
+          },
+          "text": "R"
+        }
+      ],
+      "resources": []
+    },
+    "structure": "ok",
+    "xml": "ok"
+  },
+  "Strict/w/bad-child": {
+    "diagnostic": {
+      "byte": 210,
+      "part": 1,
+      "retryable": false
+    },
+    "structure": "invalid",
+    "xml": "ok"
+  },
+  "Strict/w/truncated": {
+    "diagnostic": {
+      "byte": 333,
+      "part": 1,
+      "retryable": false
+    },
+    "xml": "invalid"
+  },
+  "Strict/s/implicit": {
+    "layout": {
+      "positions": [
+        [
+          4,
+          7
+        ],
+        [
+          1,
+          8
+        ]
+      ]
+    },
+    "observations": {
+      "commands": [
+        {
+          "bounds": [
+            160.0,
+            144.0,
+            80.0,
+            24.0
+          ],
+          "clip": [
+            160.0,
+            144.0,
+            80.0,
+            24.0
+          ],
+          "fill": null,
+          "order": 0,
+          "origin": {
+            "column": 3,
+            "row": 7
+          },
+          "text": ""
+        },
+        {
+          "bounds": [
+            240.0,
+            144.0,
+            80.0,
+            24.0
+          ],
+          "clip": [
+            240.0,
+            144.0,
+            80.0,
+            24.0
+          ],
+          "fill": null,
+          "order": 1,
+          "origin": {
+            "column": 4,
+            "row": 7
+          },
+          "text": "0"
+        },
+        {
+          "bounds": [
+            0.0,
+            168.0,
+            80.0,
+            24.0
+          ],
+          "clip": [
+            0.0,
+            168.0,
+            80.0,
+            24.0
+          ],
+          "fill": null,
+          "order": 2,
+          "origin": {
+            "column": 1,
+            "row": 8
+          },
+          "text": "9"
+        }
+      ],
+      "resources": []
+    },
+    "structure": "ok",
+    "xml": "ok"
+  },
+  "Strict/s/explicit": {
+    "layout": {
+      "positions": [
+        [
+          4,
+          7
+        ],
+        [
+          1,
+          8
+        ]
+      ]
+    },
+    "observations": {
+      "commands": [
+        {
+          "bounds": [
+            160.0,
+            144.0,
+            80.0,
+            24.0
+          ],
+          "clip": [
+            160.0,
+            144.0,
+            80.0,
+            24.0
+          ],
+          "fill": null,
+          "order": 0,
+          "origin": {
+            "column": 3,
+            "row": 7
+          },
+          "text": ""
+        },
+        {
+          "bounds": [
+            240.0,
+            144.0,
+            80.0,
+            24.0
+          ],
+          "clip": [
+            240.0,
+            144.0,
+            80.0,
+            24.0
+          ],
+          "fill": null,
+          "order": 1,
+          "origin": {
+            "column": 4,
+            "row": 7
+          },
+          "text": "0"
+        },
+        {
+          "bounds": [
+            0.0,
+            168.0,
+            80.0,
+            24.0
+          ],
+          "clip": [
+            0.0,
+            168.0,
+            80.0,
+            24.0
+          ],
+          "fill": null,
+          "order": 2,
+          "origin": {
+            "column": 1,
+            "row": 8
+          },
+          "text": "9"
+        }
+      ],
+      "resources": []
+    },
+    "structure": "ok",
+    "xml": "ok"
+  },
+  "Strict/s/bad-address": {
+    "diagnostic": {
+      "byte": 90,
+      "part": 1,
+      "retryable": false
+    },
+    "meaning": "invalid-reference",
+    "structure": "ok",
+    "xml": "ok"
+  },
+  "Strict/s/bad-child": {
+    "diagnostic": {
+      "byte": 76,
+      "part": 1,
+      "retryable": false
+    },
+    "structure": "invalid",
+    "xml": "ok"
+  },
+  "Strict/s/unbound": {
+    "diagnostic": {
+      "byte": 76,
+      "part": 1,
+      "retryable": false
+    },
+    "xml": "invalid"
+  },
+  "Strict/p/inherit": {
+    "layout": {
+      "boxEmu": [
+        914400,
+        457200,
+        3657600,
+        914400
+      ]
+    },
+    "observations": {
+      "commands": [
+        {
+          "bounds": [
+            96.0,
+            48.0,
+            384.0,
+            96.0
+          ],
+          "clip": [
+            96.0,
+            48.0,
+            384.0,
+            96.0
+          ],
+          "fill": "CC0000",
+          "order": 0,
+          "origin": {
+            "boxEmu": [
+              914400,
+              457200,
+              3657600,
+              914400
+            ]
+          },
+          "text": "TITLE"
+        }
+      ],
+      "resources": []
+    },
+    "structure": "ok",
+    "xml": "ok"
+  },
+  "Strict/p/explicit": {
+    "layout": {
+      "boxEmu": [
+        914400,
+        457200,
+        3657600,
+        914400
+      ]
+    },
+    "observations": {
+      "commands": [
+        {
+          "bounds": [
+            96.0,
+            48.0,
+            384.0,
+            96.0
+          ],
+          "clip": [
+            96.0,
+            48.0,
+            384.0,
+            96.0
+          ],
+          "fill": "CC0000",
+          "order": 0,
+          "origin": {
+            "boxEmu": [
+              914400,
+              457200,
+              3657600,
+              914400
+            ]
+          },
+          "text": "TITLE"
+        }
+      ],
+      "resources": []
+    },
+    "structure": "ok",
+    "xml": "ok"
+  },
+  "Strict/p/changed-parent": {
+    "layout": {
+      "boxEmu": [
+        914400,
+        457200,
+        3657600,
+        914400
+      ]
+    },
+    "observations": {
+      "commands": [
+        {
+          "bounds": [
+            96.0,
+            48.0,
+            384.0,
+            96.0
+          ],
+          "clip": [
+            96.0,
+            48.0,
+            384.0,
+            96.0
+          ],
+          "fill": "0000CC",
+          "order": 0,
+          "origin": {
+            "boxEmu": [
+              914400,
+              457200,
+              3657600,
+              914400
+            ]
+          },
+          "text": "TITLE"
+        }
+      ],
+      "resources": []
+    },
+    "structure": "ok",
+    "xml": "ok"
+  },
+  "Strict/p/overridden": {
+    "layout": {
+      "boxEmu": [
+        914400,
+        457200,
+        3657600,
+        914400
+      ]
+    },
+    "observations": {
+      "commands": [
+        {
+          "bounds": [
+            96.0,
+            48.0,
+            384.0,
+            96.0
+          ],
+          "clip": [
+            96.0,
+            48.0,
+            384.0,
+            96.0
+          ],
+          "fill": "CC0000",
+          "order": 0,
+          "origin": {
+            "boxEmu": [
+              914400,
+              457200,
+              3657600,
+              914400
+            ]
+          },
+          "text": "TITLE"
+        }
+      ],
+      "resources": []
+    },
+    "structure": "ok",
+    "xml": "ok"
+  },
+  "Strict/p/hidden": {
+    "meaning": "suppressed",
+    "structure": "ok",
+    "xml": "ok"
+  },
+  "Strict/p/bad-index": {
+    "diagnostic": {
+      "byte": 318,
+      "part": 1,
+      "retryable": false
+    },
+    "structure": "invalid",
+    "xml": "ok"
+  },
+  "Strict/p/truncated": {
+    "diagnostic": {
+      "byte": 463,
+      "part": 1,
+      "retryable": false
+    },
+    "xml": "invalid"
+  },
+  "Transitional/w/implicit": {
+    "layout": {
+      "leftWidth": 1,
+      "rightColumn": 2
+    },
+    "observations": {
+      "commands": [
+        {
+          "bounds": [
+            0.0,
+            0.0,
+            66.66666666666667,
+            32.0
+          ],
+          "clip": [
+            0.0,
+            0.0,
+            66.66666666666667,
+            32.0
+          ],
+          "fill": null,
+          "order": 0,
+          "origin": {
+            "column": 1,
+            "row": 1,
+            "span": 1
+          },
+          "text": "L"
+        },
+        {
+          "bounds": [
+            66.66666666666667,
+            0.0,
+            66.66666666666667,
+            32.0
+          ],
+          "clip": [
+            66.66666666666667,
+            0.0,
+            66.66666666666667,
+            32.0
+          ],
+          "fill": null,
+          "order": 1,
+          "origin": {
+            "column": 2,
+            "row": 1,
+            "span": 1
+          },
+          "text": "R"
+        }
+      ],
+      "resources": []
+    },
+    "structure": "ok",
+    "xml": "ok"
+  },
+  "Transitional/w/explicit": {
+    "layout": {
+      "leftWidth": 1,
+      "rightColumn": 2
+    },
+    "observations": {
+      "commands": [
+        {
+          "bounds": [
+            0.0,
+            0.0,
+            66.66666666666667,
+            32.0
+          ],
+          "clip": [
+            0.0,
+            0.0,
+            66.66666666666667,
+            32.0
+          ],
+          "fill": null,
+          "order": 0,
+          "origin": {
+            "column": 1,
+            "row": 1,
+            "span": 1
+          },
+          "text": "L"
+        },
+        {
+          "bounds": [
+            66.66666666666667,
+            0.0,
+            66.66666666666667,
+            32.0
+          ],
+          "clip": [
+            66.66666666666667,
+            0.0,
+            66.66666666666667,
+            32.0
+          ],
+          "fill": null,
+          "order": 1,
+          "origin": {
+            "column": 2,
+            "row": 1,
+            "span": 1
+          },
+          "text": "R"
+        }
+      ],
+      "resources": []
+    },
+    "structure": "ok",
+    "xml": "ok"
+  },
+  "Transitional/w/double": {
+    "layout": {
+      "leftWidth": 2,
+      "rightColumn": 3
+    },
+    "observations": {
+      "commands": [
+        {
+          "bounds": [
+            0.0,
+            0.0,
+            133.33333333333334,
+            32.0
+          ],
+          "clip": [
+            0.0,
+            0.0,
+            133.33333333333334,
+            32.0
+          ],
+          "fill": null,
+          "order": 0,
+          "origin": {
+            "column": 1,
+            "row": 1,
+            "span": 2
+          },
+          "text": "L"
+        },
+        {
+          "bounds": [
+            133.33333333333334,
+            0.0,
+            66.66666666666666,
+            32.0
+          ],
+          "clip": [
+            133.33333333333334,
+            0.0,
+            66.66666666666666,
+            32.0
+          ],
+          "fill": null,
+          "order": 1,
+          "origin": {
+            "column": 3,
+            "row": 1,
+            "span": 1
+          },
+          "text": "R"
+        }
+      ],
+      "resources": []
+    },
+    "structure": "ok",
+    "xml": "ok"
+  },
+  "Transitional/w/bad-child": {
+    "diagnostic": {
+      "byte": 222,
+      "part": 1,
+      "retryable": false
+    },
+    "structure": "invalid",
+    "xml": "ok"
+  },
+  "Transitional/w/truncated": {
+    "diagnostic": {
+      "byte": 345,
+      "part": 1,
+      "retryable": false
+    },
+    "xml": "invalid"
+  },
+  "Transitional/s/implicit": {
+    "layout": {
+      "positions": [
+        [
+          4,
+          7
+        ],
+        [
+          1,
+          8
+        ]
+      ]
+    },
+    "observations": {
+      "commands": [
+        {
+          "bounds": [
+            160.0,
+            144.0,
+            80.0,
+            24.0
+          ],
+          "clip": [
+            160.0,
+            144.0,
+            80.0,
+            24.0
+          ],
+          "fill": null,
+          "order": 0,
+          "origin": {
+            "column": 3,
+            "row": 7
+          },
+          "text": ""
+        },
+        {
+          "bounds": [
+            240.0,
+            144.0,
+            80.0,
+            24.0
+          ],
+          "clip": [
+            240.0,
+            144.0,
+            80.0,
+            24.0
+          ],
+          "fill": null,
+          "order": 1,
+          "origin": {
+            "column": 4,
+            "row": 7
+          },
+          "text": "0"
+        },
+        {
+          "bounds": [
+            0.0,
+            168.0,
+            80.0,
+            24.0
+          ],
+          "clip": [
+            0.0,
+            168.0,
+            80.0,
+            24.0
+          ],
+          "fill": null,
+          "order": 2,
+          "origin": {
+            "column": 1,
+            "row": 8
+          },
+          "text": "9"
+        }
+      ],
+      "resources": []
+    },
+    "structure": "ok",
+    "xml": "ok"
+  },
+  "Transitional/s/explicit": {
+    "layout": {
+      "positions": [
+        [
+          4,
+          7
+        ],
+        [
+          1,
+          8
+        ]
+      ]
+    },
+    "observations": {
+      "commands": [
+        {
+          "bounds": [
+            160.0,
+            144.0,
+            80.0,
+            24.0
+          ],
+          "clip": [
+            160.0,
+            144.0,
+            80.0,
+            24.0
+          ],
+          "fill": null,
+          "order": 0,
+          "origin": {
+            "column": 3,
+            "row": 7
+          },
+          "text": ""
+        },
+        {
+          "bounds": [
+            240.0,
+            144.0,
+            80.0,
+            24.0
+          ],
+          "clip": [
+            240.0,
+            144.0,
+            80.0,
+            24.0
+          ],
+          "fill": null,
+          "order": 1,
+          "origin": {
+            "column": 4,
+            "row": 7
+          },
+          "text": "0"
+        },
+        {
+          "bounds": [
+            0.0,
+            168.0,
+            80.0,
+            24.0
+          ],
+          "clip": [
+            0.0,
+            168.0,
+            80.0,
+            24.0
+          ],
+          "fill": null,
+          "order": 2,
+          "origin": {
+            "column": 1,
+            "row": 8
+          },
+          "text": "9"
+        }
+      ],
+      "resources": []
+    },
+    "structure": "ok",
+    "xml": "ok"
+  },
+  "Transitional/s/bad-address": {
+    "diagnostic": {
+      "byte": 102,
+      "part": 1,
+      "retryable": false
+    },
+    "meaning": "invalid-reference",
+    "structure": "ok",
+    "xml": "ok"
+  },
+  "Transitional/s/bad-child": {
+    "diagnostic": {
+      "byte": 88,
+      "part": 1,
+      "retryable": false
+    },
+    "structure": "invalid",
+    "xml": "ok"
+  },
+  "Transitional/s/unbound": {
+    "diagnostic": {
+      "byte": 88,
+      "part": 1,
+      "retryable": false
+    },
+    "xml": "invalid"
+  },
+  "Transitional/p/inherit": {
+    "layout": {
+      "boxEmu": [
+        914400,
+        457200,
+        3657600,
+        914400
+      ]
+    },
+    "observations": {
+      "commands": [
+        {
+          "bounds": [
+            96.0,
+            48.0,
+            384.0,
+            96.0
+          ],
+          "clip": [
+            96.0,
+            48.0,
+            384.0,
+            96.0
+          ],
+          "fill": "CC0000",
+          "order": 0,
+          "origin": {
+            "boxEmu": [
+              914400,
+              457200,
+              3657600,
+              914400
+            ]
+          },
+          "text": "TITLE"
+        }
+      ],
+      "resources": []
+    },
+    "structure": "ok",
+    "xml": "ok"
+  },
+  "Transitional/p/explicit": {
+    "layout": {
+      "boxEmu": [
+        914400,
+        457200,
+        3657600,
+        914400
+      ]
+    },
+    "observations": {
+      "commands": [
+        {
+          "bounds": [
+            96.0,
+            48.0,
+            384.0,
+            96.0
+          ],
+          "clip": [
+            96.0,
+            48.0,
+            384.0,
+            96.0
+          ],
+          "fill": "CC0000",
+          "order": 0,
+          "origin": {
+            "boxEmu": [
+              914400,
+              457200,
+              3657600,
+              914400
+            ]
+          },
+          "text": "TITLE"
+        }
+      ],
+      "resources": []
+    },
+    "structure": "ok",
+    "xml": "ok"
+  },
+  "Transitional/p/changed-parent": {
+    "layout": {
+      "boxEmu": [
+        914400,
+        457200,
+        3657600,
+        914400
+      ]
+    },
+    "observations": {
+      "commands": [
+        {
+          "bounds": [
+            96.0,
+            48.0,
+            384.0,
+            96.0
+          ],
+          "clip": [
+            96.0,
+            48.0,
+            384.0,
+            96.0
+          ],
+          "fill": "0000CC",
+          "order": 0,
+          "origin": {
+            "boxEmu": [
+              914400,
+              457200,
+              3657600,
+              914400
+            ]
+          },
+          "text": "TITLE"
+        }
+      ],
+      "resources": []
+    },
+    "structure": "ok",
+    "xml": "ok"
+  },
+  "Transitional/p/overridden": {
+    "layout": {
+      "boxEmu": [
+        914400,
+        457200,
+        3657600,
+        914400
+      ]
+    },
+    "observations": {
+      "commands": [
+        {
+          "bounds": [
+            96.0,
+            48.0,
+            384.0,
+            96.0
+          ],
+          "clip": [
+            96.0,
+            48.0,
+            384.0,
+            96.0
+          ],
+          "fill": "CC0000",
+          "order": 0,
+          "origin": {
+            "boxEmu": [
+              914400,
+              457200,
+              3657600,
+              914400
+            ]
+          },
+          "text": "TITLE"
+        }
+      ],
+      "resources": []
+    },
+    "structure": "ok",
+    "xml": "ok"
+  },
+  "Transitional/p/hidden": {
+    "meaning": "suppressed",
+    "structure": "ok",
+    "xml": "ok"
+  },
+  "Transitional/p/bad-index": {
+    "diagnostic": {
+      "byte": 342,
+      "part": 1,
+      "retryable": false
+    },
+    "structure": "invalid",
+    "xml": "ok"
+  },
+  "Transitional/p/truncated": {
+    "diagnostic": {
+      "byte": 487,
+      "part": 1,
+      "retryable": false
+    },
+    "xml": "invalid"
+  }
+}

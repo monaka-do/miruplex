@@ -1,0 +1,58 @@
+{
+  "counterexamples.md": {
+    "before": "9dcf36a7eee58d139ab8a32d99905517b5940fe1c2dfbb8e57a99c7e4528cb2b",
+    "after": "de213c3c5e46683a4187f87f1e508fc92b4f1ba9ed9614a501724449d86ebc45"
+  },
+  "docs/OOXML-PREPUB.md": {
+    "before": null,
+    "after": "76d33ed7a53b8d61778b3f4408461d22adcef0592b99eb9b5aaaa97664a37c52"
+  },
+  "docs/OOXML-PREVIEW.md": {
+    "before": "177658033e4bba5532ecec25880b42fe60c7261c0e32331aeae498cb66709f33",
+    "after": "b204a6089a07bcee60044d22cba17944980c7991e90e507a49db4cbe35d517ad"
+  },
+  "docs/OOXML-PUBLICATION-ISSUES.md": {
+    "before": "cd8c004d454a8fa8b29ae9fd6a7f3e62dce3b2aaa6163149c454c7442404d4b5",
+    "after": "1ab73e3aaeee33a8d7787006eb8648b9f2c40f8e3d7e2f78d52d7b57511a8c85"
+  },
+  "src/ooxml/excel.rs": {
+    "before": "c54461d700fab7c163ade1fdadaff95f44f459ca5b5866c7b8f016f1c3a0af79",
+    "after": "4aecd22bef2a512d7536e5374e9dbc2d0db6dcadb52f4aa2c042b4dd24bbb235"
+  },
+  "src/ooxml/scene.rs": {
+    "before": "aa6b42811fbaa67fb92fac34039e74f321e9f67cd3c0154ddeeae714560e197c",
+    "after": "9f2880799eea25bf961fc02138055f41c18487c133cae4472ea53116b188a2b5"
+  },
+  "src/ooxml/values.rs": {
+    "before": "9aeae7122fb86236e5b8a01d91b50364fed309d59856d8c6f0378745d94ab46e",
+    "after": "9f39da48570b12c4d4a75850c345b0aa29953be4fa6e80f721a9edc950a70330"
+  },
+  "tests/ooxml/candidate.py": {
+    "before": "8c980c6644a696c6061b81af3516c2924608a482cb866c24877e8dd31c163383",
+    "after": "6443e918f0e1188b8dda9f541125b33caa507c747a71d48ff55963b2c8e918e9"
+  },
+  "tests/ooxml/prepub.py": {
+    "before": null,
+    "after": "22d1d2d25e88b0e8ef85648d44f7442955b64b4d9fc0e7c7bfe950abae8cc9d1"
+  },
+  "tests/ooxml/word_images.py": {
+    "before": null,
+    "after": "74992d8925331f4bc22d5cbc4e1e1bdaae35015cd35d30f5265b9b74a4eecb65"
+  },
+  "tracking/cases.yaml": {
+    "before": "72a29f1f61a9b59a8d7f68b75b6c446335008a8c7b550b263a2758db2cbf4f82",
+    "after": "0b26404cf29b5d24b48bb4f5120a60b83a5075c5c0f1c3cf67cab6feb5294bef"
+  },
+  "web/ooxml/app.js": {
+    "before": "2cfea8bcc4340ad28a6d3856e982e8b781ea229adba1fd034682e9a615f700c3",
+    "after": "985fbb637669cf5bb4a67303c88e183bc0bf1ab1a019087eeb68e6966701e992"
+  },
+  "web/ooxml/index.html": {
+    "before": "ba4e95058c804b128fddcc3b547a66d2d0404d58417890d845c376555dcca40f",
+    "after": "c7f0b5cdf00cd7cc7251de53424011e66b18a6dcbc72a4314f93c83e7090b814"
+  },
+  "web/ooxml/view.css": {
+    "before": "c2bcd07b8b57ce863bbda47d3d611ea5d4c3d13b5a5a599d277768d130b975b5",
+    "after": "af7866fa39a6d30fa3e3ac6ed2f083ddb77f4f12ff5a09daba1883d1803245c7"
+  }
+}

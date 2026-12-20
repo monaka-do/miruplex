@@ -8,7 +8,7 @@ TOOLS = Path(__file__).resolve().parent
 
 def export(destination):
     entries = {f"harness/{name}.py": TOOLS/"harness"/f"{name}.py"
-               for name in ("__init__", "__main__", "core", "memory", "metrics", "probes")}
+               for name in ("__init__", "__main__", "core", "memory", "metrics", "probes", "output", "proposals", "scoring")}
     for name in (".gitignore", "README.md", "harness.json", "probes.json", "src/label.py", "tests/test_label.py", "tests/run.py"):
         entries[name] = TOOLS/"starter"/name
     with ZipFile(destination, "x") as archive:

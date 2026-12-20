@@ -126,6 +126,22 @@ impl OfficeDocument {
         })
     }
 
+    /// A declaration alone is enough to make an optional sensitive part
+    /// suspect. Do not infer its absence from an unmatched ZIP path or suffix.
+    #[cfg(any(test, feature = "ooxml-prototype"))]
+    pub(crate) fn declares_content_type(&self, mime: &str) -> bool {
+        self.overrides
+            .values()
+            .chain(self.defaults.values())
+            .any(|ty| {
+                ty.split(';')
+                    .next()
+                    .unwrap_or_default()
+                    .trim()
+                    .eq_ignore_ascii_case(mime)
+            })
+    }
+
     pub fn content_type(&self, name: &str) -> Option<&str> {
         self.overrides
             .get(name)
@@ -226,6 +242,21 @@ mod tests {
             ]);
             assert!(matches!(OfficeDocument::read(&mut pkg), Err(BROKEN)));
         }
+    }
+
+    #[test]
+    fn nextopc_detect_declared_type_without_guessing_names() {
+        let path = "word/main.xml";
+        let ct = format!("<Types xmlns='{TYPES}'><Default Extension='StY' ContentType='application/test; p=1'/><Override PartName='/other.XML' ContentType='application/other'/></Types>");
+        let mut pkg = package(&[
+            ("_rels/.rels", &root_rels(path)),
+            ("[Content_Types].xml", &ct),
+            (path, "<document/>"),
+        ]);
+        let doc = OfficeDocument::read(&mut pkg).unwrap();
+        assert!(doc.declares_content_type("application/TEST"));
+        assert!(doc.declares_content_type("application/other"));
+        assert!(!doc.declares_content_type("application/unknown"));
     }
 
     #[test]

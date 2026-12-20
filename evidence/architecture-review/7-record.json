@@ -1,0 +1,45 @@
+{
+  "task": {
+    "id": "reset-7",
+    "priority": 7,
+    "goal": "独立審査による採用範囲と保留条件の判定",
+    "files": [
+      "docs/architecture-review/07-decision.md"
+    ],
+    "checks": [
+      "spec",
+      "design",
+      "work"
+    ],
+    "acceptance": "再利用、代替案、リスク、反証・停止と次回の採否条件。未合意の仕様変更や実機能追加なし"
+  },
+  "dev": "root",
+  "reviewer": "arbiter",
+  "history": [
+    {
+      "action": "submit",
+      "actor": "root",
+      "note": "Bの検査境界と形式別の保持方針だけを限定採用。Aに戻す条件とCを評価する条件を示し、移植・機能再開・配信は保留。"
+    },
+    {
+      "action": "approve",
+      "actor": "arbiter",
+      "note": "arbiter 独立審査承認。6段階の指紋・差戻しと独立再現を照合。Bの設計境界を限定採用。Aへの転用・C再評価条件を維持。製品性能・費用優位は未立証、移植と公開は保留。"
+    }
+  ],
+  "executed": [
+    "spec",
+    "design",
+    "work"
+  ],
+  "checks": "PASS checks=19 browser=0 png=0 | target/verify/tmpljv5fcx6/checks.log",
+  "changed": [
+    "docs/architecture-review/07-decision.md"
+  ],
+  "submitted": {
+    "docs/architecture-review/07-decision.md": "fcc1a5544de757461fa4114ce9bb7e63bec491c4ef30be5d8c7a1918e2b2d81f"
+  },
+  "files": {
+    "docs/architecture-review/07-decision.md": "fcc1a5544de757461fa4114ce9bb7e63bec491c4ef30be5d8c7a1918e2b2d81f"
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "transitions": {
+    "during": {
+      "documentId": 1,
+      "position": 5,
+      "requested": 7,
+      "generation": 4,
+      "committed": 1,
+      "load": "none",
+      "history": 1,
+      "live": 1,
+      "queue": 1,
+      "reserved": 164626432,
+      "budget": 268435456,
+      "peak": 164626432,
+      "executions": 3,
+      "releases": 2,
+      "lastWasmBytes": 0
+    },
+    "last": {
+      "documentId": null,
+      "position": null,
+      "requested": null,
+      "generation": 7,
+      "committed": 0,
+      "load": "none",
+      "history": 0,
+      "live": 0,
+      "queue": 0,
+      "reserved": 0,
+      "budget": 268435456,
+      "peak": 164626432,
+      "executions": 7,
+      "releases": 7,
+      "lastWasmBytes": 0
+    },
+    "failed": "package:invalid"
+  },
+  "negative": {
+    "late-external": "package:forbidden",
+    "duplicate-shape-id": "structure:invalid",
+    "duplicate-cell": "structure:invalid",
+    "bad-jpeg-start": "structure:invalid"
+  },
+  "responses": 14,
+  "hidden": "suppressed",
+  "leaked": false,
+  "blocked": 0,
+  "wasm": "d9943d854ad11f0913cbb72aae67a637855f61aa77b237688d408ea7c214048e"
+}

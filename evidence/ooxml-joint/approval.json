@@ -1,0 +1,65 @@
+{
+  "stage": "done",
+  "history": [
+    {
+      "action": "submit",
+      "actor": "root",
+      "note": "3形式の統合とブラウザ試験。全4担当の独立審査通過、PPTX分岐修正とWord上限試験追加後に再審査、隔離変異4件を検出。対象版は evidence/ooxml-joint/reviews.json"
+    },
+    {
+      "action": "approve",
+      "actor": "harness_review",
+      "note": "4課題の独立審査、対象7ファイルと検証前後の指紋、旧40件と新8件、成果物22件が一致。変異4件と異常6件を検出。別版との時間比較は参考値に限定。"
+    }
+  ],
+  "checks": "PASS checks=37 browser=2 png=11 | target/verify/tmpas0gtdh6/checks.log",
+  "dev": "root",
+  "reviewer": "harness_review",
+  "inputs": "7421001c41a71825e816bf67acbd9f2e52d58552d82594744ef11728b3a789f6",
+  "executed": [
+    "work",
+    "spec",
+    "rust",
+    "build",
+    "excel",
+    "word",
+    "pptx_browser",
+    "design"
+  ],
+  "changed": [
+    "src/ooxml/excel.rs",
+    "src/ooxml/scene.rs",
+    "src/ooxml/slides.rs",
+    "src/ooxml/values.rs",
+    "src/ooxml/visibility.rs",
+    "src/ooxml/word.rs",
+    "tools/second_browser.py"
+  ],
+  "initial": {
+    "src/ooxml/word.rs": "8be43042ea8da80472669252bd03c610a24a95886494596c0481eaa047fa78e8",
+    "src/ooxml/visibility.rs": "3ebb46e600cdc8295f3ba7cd7749670919285844943059147ed2773829910e6d",
+    "src/ooxml/excel.rs": "1340b1cfbd9b11ebe493e81e27a6331953ad5dfc58594f725f6dcc3bbf2dc2f4",
+    "src/ooxml/values.rs": "33662e555be88097343f162332ca1d561a6546b643e5d9b935ee6792fced274b",
+    "src/ooxml/slides.rs": "87d025bf2823889148ce14e9d7993c7dc0e89acc042815bcda57a1ef71064e88",
+    "src/ooxml/scene.rs": "6f1a4f48709c9123675d11282987323e307b9f2e53c1ea1ed7b460ffc9a5eba4",
+    "tools/second_browser.py": "dce3d61f1a21d5f2bbbf3aa780a81096cc625362623b3d5104e42363b2b26d30"
+  },
+  "submitted": {
+    "src/ooxml/word.rs": "222aaab569c22d802c4e87defd0f029a08a10fc9121ec11804c8cfdec418195e",
+    "src/ooxml/visibility.rs": "64a4f0d21363c7917c7e9a9860e2861955b2ca4966b700d89ecc698f691e0831",
+    "src/ooxml/excel.rs": "84e3fb6df2ffa929a646708d96fdba635304dfbbb3c695de176b368248324895",
+    "src/ooxml/values.rs": "4e65bfcbaed64d603a2301d9aea8c82a402b95b7ff186f38aec436549aa03a68",
+    "src/ooxml/slides.rs": "47c88f7607ba0addb1b0aef4bf89d2c6818299bb9166e097e64f58f619c45455",
+    "src/ooxml/scene.rs": "087c1c21f60cc50067b5e8b73eefa7d763885daa3a0543a21622388cfdd9ac9a",
+    "tools/second_browser.py": "6d98372df20af3d576a1d09c6ce5e019d802ed56dc617fb0089719671ec3a15e"
+  },
+  "identity_files": {
+    "start": "6789abe086f11f803630f70c024971ca3ea93201ce726c8c2ff5b8aaf534b007",
+    "end": "6789abe086f11f803630f70c024971ca3ea93201ce726c8c2ff5b8aaf534b007",
+    "approval": "6789abe086f11f803630f70c024971ca3ea93201ce726c8c2ff5b8aaf534b007"
+  },
+  "window": [
+    1797723963,
+    1797724568
+  ]
+}

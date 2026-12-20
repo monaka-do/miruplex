@@ -1,0 +1,235 @@
+{
+  "binary": "46e965a2a33772e639a1110d0e9b436f896e3328012845a5fdbd36601051104c",
+  "docs": {
+    "quarter/sample.docx": {
+      "sha256": "204e4d2578395a86829176409975f27fbcb727ccbdbaac01ff53fb888e0c631c",
+      "status": "invalid",
+      "stage": "Structure",
+      "byte": 1453,
+      "part": 15
+    },
+    "distinct/quarter/sample.docx": {
+      "sha256": "65227c084ee0a4c0b55fe793b475b8ded7b3bbc799f15477af9f63000db0a4f0",
+      "status": "strict",
+      "images": [
+        [
+          "word/header1.xml",
+          "word/media/image1.png"
+        ],
+        [
+          "word/footer1.xml",
+          "word/media/image2.png"
+        ],
+        [
+          "word/header1.xml",
+          "word/media/image1.png"
+        ],
+        [
+          "word/document.xml",
+          "word/media/image3.png"
+        ],
+        [
+          "word/footer1.xml",
+          "word/media/image2.png"
+        ]
+      ]
+    },
+    "quarter/variant.docx": {
+      "sha256": "9d2afe60fb453f3db5ec1abeee29683af01d1e305b6076b26de76df538e94a2c",
+      "status": "invalid",
+      "stage": "Structure",
+      "byte": 1453,
+      "part": 15
+    },
+    "distinct/quarter/variant.docx": {
+      "sha256": "bc69de7b5e35d28512aa213da0a26e41f8063ccf65c3b5e9455791d5f7f2c82b",
+      "status": "strict",
+      "images": [
+        [
+          "word/header1.xml",
+          "word/media/image1.png"
+        ],
+        [
+          "word/footer1.xml",
+          "word/media/image2.png"
+        ],
+        [
+          "word/header1.xml",
+          "word/media/image1.png"
+        ],
+        [
+          "word/document.xml",
+          "word/media/image3.png"
+        ],
+        [
+          "word/footer1.xml",
+          "word/media/image2.png"
+        ]
+      ]
+    },
+    "empty-string": {
+      "sha256": "d38cb83ef9fd2b82f3a8355d2329c457b95da2f58120cb3f683649aaf4e0ab47",
+      "status": "strict",
+      "text": "",
+      "origin": {
+        "address": [
+          10,
+          2180,
+          true
+        ],
+        "border": [
+          7,
+          1663,
+          true
+        ],
+        "element": [
+          10,
+          2177,
+          true
+        ],
+        "fill": [
+          7,
+          1254,
+          true
+        ],
+        "font": [
+          7,
+          619,
+          true
+        ],
+        "format": [
+          7,
+          2397,
+          true
+        ],
+        "formula": [
+          10,
+          2201,
+          true
+        ],
+        "parentXf": [
+          7,
+          1925,
+          true
+        ],
+        "row": [
+          10,
+          1877,
+          true
+        ],
+        "sheet": [
+          9,
+          473,
+          true
+        ],
+        "showZeros": [
+          10,
+          295,
+          false
+        ],
+        "style": [
+          10,
+          2187,
+          true
+        ],
+        "type": [
+          10,
+          2193,
+          true
+        ],
+        "value": [
+          10,
+          2238,
+          true
+        ],
+        "xf": [
+          7,
+          2393,
+          true
+        ]
+      }
+    },
+    "uncached": {
+      "sha256": "adb5d623f95885f5856323dfca45775b611a2a4dfee704ca6545584b13165e23",
+      "status": "strict",
+      "text": "",
+      "origin": {
+        "address": [
+          10,
+          2670,
+          true
+        ],
+        "border": [
+          7,
+          1508,
+          true
+        ],
+        "element": [
+          10,
+          2667,
+          true
+        ],
+        "fill": [
+          7,
+          1049,
+          true
+        ],
+        "font": [
+          7,
+          255,
+          true
+        ],
+        "format": [
+          7,
+          1754,
+          true
+        ],
+        "formula": [
+          10,
+          2683,
+          true
+        ],
+        "missingCache": [
+          10,
+          2683,
+          false
+        ],
+        "parentXf": [
+          7,
+          1600,
+          true
+        ],
+        "row": [
+          10,
+          2537,
+          true
+        ],
+        "sheet": [
+          9,
+          479,
+          true
+        ],
+        "showZeros": [
+          10,
+          294,
+          false
+        ],
+        "style": [
+          10,
+          2677,
+          true
+        ],
+        "type": [
+          10,
+          2667,
+          false
+        ],
+        "xf": [
+          7,
+          1750,
+          true
+        ]
+      }
+    }
+  }
+}

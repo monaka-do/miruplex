@@ -1,0 +1,10 @@
+- id: semantic-audit
+  priority: 0
+  goal: ISO/IEC 29500 の5軸で共通版の3形式と共通層を再監査、検証根拠の失効と継承取りこぼしを検出
+  files: [docs/semantics/protocol.md, docs/semantics/word.tsv, docs/semantics/excel.tsv, docs/semantics/pptx.tsv, docs/semantics/shared.tsv, docs/semantics/index.json, docs/semantics/baseline.json, docs/agent-workflow.md, tools/harness/semantics.py, tools/test_semantics.py, tools/verify.py, tools/check_policy.py, tools/test_check_policy.py, tools/semantic_inventory.py]
+  checks: [spec, design, work, rust, build, pptx_browser, excel, word, preview]
+  acceptance: 規格本文・XSDの母集団と精査済み条件を区別し、実装率と同一版での検証率を分離。各段階で第三者が確認し、CT-176の過大評価・試験漏れ・失効した証跡を拒否する。
+  subtasks:
+    - {id: word, dev: semword, reviewer: revword, files: [docs/semantics/word.tsv]}
+    - {id: excel, dev: semexcel, reviewer: revexcel, files: [docs/semantics/excel.tsv]}
+    - {id: pptx, dev: sempptx, reviewer: revpptx, files: [docs/semantics/pptx.tsv]}

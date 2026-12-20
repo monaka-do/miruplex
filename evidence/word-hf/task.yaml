@@ -1,0 +1,5 @@
+- id: word-hf
+  goal: 共通Wordのページヘッダーとフッターの参照・内容・画像を簡易表示する
+  priority: 0
+  files: [src/ooxml/slides.rs, src/ooxml/word.rs, src/ooxml/word/stories.rs, src/ooxml/word/media.rs, src/ooxml/visibility.rs, src/ooxml/preview.rs, web/ooxml/app.js, web/ooxml/worker.js, web/ooxml/view.css, web/ooxml/index.html, tests/ooxml/headers.py, tests/ooxml/readiness.py, tests/ooxml/meaning.py, tests/ooxml/preview.py]
+  acceptance: 両区分の部品別参照と可視性、先頭・偶奇・既定の選択、内部PNG/JPEG表示と安全な省略、外部接続禁止、本文回帰、各段階の独立審査と3形式必須試験

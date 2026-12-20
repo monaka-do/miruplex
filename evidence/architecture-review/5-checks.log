@@ -1,0 +1,87 @@
+
++ /workspace/.miruplex-tools/venv/bin/python3 tools/check_design.py
+Design structure OK. Product behavior not assessed.
+
++ /workspace/.miruplex-tools/venv/bin/python3 tools/test_design.py
+....
+----------------------------------------------------------------------
+Ran 4 tests in 0.015s
+
+OK
+
++ /workspace/.miruplex-tools/venv/bin/python3 tools/test_work.py
+............................
+----------------------------------------------------------------------
+Ran 28 tests in 0.845s
+
+OK
+
++ /workspace/.miruplex-tools/venv/bin/python3 tools/test_semantics.py
+.........
+----------------------------------------------------------------------
+Ran 9 tests in 0.563s
+
+OK
+
++ /workspace/.miruplex-tools/venv/bin/python3 tools/test_check_policy.py
+.........
+----------------------------------------------------------------------
+Ran 9 tests in 0.009s
+
+OK
+
++ /workspace/.miruplex-tools/venv/bin/python3 tools/test_prototype_checks.py
+....
+----------------------------------------------------------------------
+Ran 4 tests in 0.002s
+
+OK
+
++ /workspace/.miruplex-tools/venv/bin/python3 tools/test_word_contract.py
+.....
+----------------------------------------------------------------------
+Ran 5 tests in 0.005s
+
+OK
+
++ /workspace/.miruplex-tools/venv/bin/python3 tools/test_plan_work.py
+...
+----------------------------------------------------------------------
+Ran 3 tests in 0.677s
+
+OK
+
++ /workspace/.miruplex-tools/venv/bin/python3 tools/test_review_finding.py
+...
+----------------------------------------------------------------------
+Ran 3 tests in 0.734s
+
+OK
+
++ /workspace/.miruplex-tools/venv/bin/python3 tools/test_regressions.py
+..
+----------------------------------------------------------------------
+Ran 2 tests in 1.463s
+
+OK
+
++ /workspace/.miruplex-tools/venv/bin/python3 tools/test_review_memory.py
+...
+----------------------------------------------------------------------
+Ran 3 tests in 0.001s
+
+OK
+
++ /workspace/.miruplex-tools/venv/bin/python3 tools/test_work_metrics.py
+..
+----------------------------------------------------------------------
+Ran 2 tests in 0.000s
+
+OK
+
++ /workspace/.miruplex-tools/venv/bin/python3 tools/test_foundation.py
+..........
+----------------------------------------------------------------------
+Ran 10 tests in 9.226s
+
+OK

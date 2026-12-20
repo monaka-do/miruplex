@@ -1,0 +1,103 @@
+- id: word-ready
+  priority: 1
+  goal: OOXMLを基準に共通Wordの可視性保護・書式・番号・本文・省略通知を改善
+  acceptance: 過剰拒否と非表示の両方向を検証、旧版への切替なし、合成と添付比較、3形式全回帰と公開条件を分離
+  files:
+  - src/ooxml/visibility.rs
+  - src/ooxml/numbering.rs
+  - src/ooxml/word.rs
+  - src/ooxml/preview.rs
+  - web/ooxml/app.js
+  - web/ooxml/view.css
+  - tests/ooxml/readiness.py
+  - tools/verify.py
+  - tests/ooxml/word_gate.py
+  - docs/OOXML-PREVIEW.md
+  - docs/WORD-READINESS.md
+  checks:
+  - excel
+  - design
+  - word
+  - word_timing
+  - spec
+  - investigation
+  - work
+  - rust
+  - build
+  - preview
+  - demo
+  - regressions
+  - node
+  - build_browser
+  - pptx_browser
+  - typography_browser
+  - screenshots
+  - charts_browser
+  - phase4_browser
+  - image_batches
+  - solid_browser
+  - depth_browser
+  - paragraph_browser
+  - wrap_browser
+  - vertical_browser
+  - vertical_columns_browser
+  - picture_bullet_browser
+  - links_browser
+  - projection_browser
+  - metafile_browser
+  - map_browser
+  - gradient_browser
+  - template_browser
+  - outline_browser
+  - overflow_browser
+  - fidelity_browser
+  - presets_browser
+  - chart_columns_browser
+  - point_styles_browser
+  - budget_browser
+  - resources_browser
+  - challenge_browser
+  - diagnostics_browser
+  - quality_browser
+  - paint_browser
+  - plots_browser
+  - transform_browser
+  - effects_browser
+  - strokes_browser
+  - paragraph_layout_browser
+  subtasks:
+  - id: style
+    dev: word_fix
+    reviewer: chart_coverage
+    files:
+    - src/ooxml/visibility.rs
+  - id: lists
+    dev: word_coverage
+    reviewer: pptx_coverage
+    files:
+    - src/ooxml/numbering.rs
+  - id: story
+    dev: drawing_coverage
+    reviewer: cloudflare_research
+    files:
+    - src/ooxml/word.rs
+  - id: ui
+    dev: root
+    reviewer: chart_coverage
+    files:
+    - src/ooxml/preview.rs
+    - web/ooxml/app.js
+    - web/ooxml/view.css
+  - id: tests
+    dev: root
+    reviewer: harness_review
+    files:
+    - tests/ooxml/readiness.py
+    - tools/verify.py
+    - tests/ooxml/word_gate.py
+  - id: decision
+    dev: root
+    reviewer: harness_review
+    files:
+    - docs/OOXML-PREVIEW.md
+    - docs/WORD-READINESS.md

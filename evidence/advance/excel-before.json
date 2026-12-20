@@ -1,0 +1,8562 @@
+{
+  "binary": "46e965a2a33772e639a1110d0e9b436f896e3328012845a5fdbd36601051104c",
+  "truth": "036a2cb7e1533b6a77d7ee67cdd401fb4459413672d2bb2e0caa0a1231888863",
+  "checks": {
+    "tracker": {
+      "sha256": "9460c0c5ea1dfc6f3896137d41a8ec42707d8f1802c24ca56e5c762dcbbd2b24",
+      "items": [
+        {
+          "align": 0,
+          "bold": true,
+          "border": false,
+          "col": 1,
+          "fill": "15344B",
+          "image": null,
+          "ink": "FFFFFF",
+          "italic": false,
+          "line": 0.0,
+          "origin": {
+            "address": [
+              10,
+              865,
+              true
+            ],
+            "border": [
+              7,
+              1508,
+              true
+            ],
+            "element": [
+              10,
+              862,
+              true
+            ],
+            "fill": [
+              7,
+              1049,
+              true
+            ],
+            "font": [
+              7,
+              255,
+              true
+            ],
+            "format": [
+              7,
+              1754,
+              true
+            ],
+            "merge": [
+              10,
+              2782,
+              true
+            ],
+            "parentXf": [
+              7,
+              1600,
+              true
+            ],
+            "row": [
+              10,
+              819,
+              true
+            ],
+            "shared": [
+              6,
+              155,
+              true
+            ],
+            "sheet": [
+              9,
+              479,
+              true
+            ],
+            "showZeros": [
+              10,
+              294,
+              false
+            ],
+            "style": [
+              10,
+              872,
+              true
+            ],
+            "type": [
+              10,
+              878,
+              true
+            ],
+            "value": [
+              10,
+              884,
+              true
+            ],
+            "xf": [
+              7,
+              1750,
+              true
+            ]
+          },
+          "px": 14.666666666666666,
+          "rect": [
+            0.0,
+            0.0,
+            758.0,
+            44.0
+          ],
+          "row": 1,
+          "rowSpan": 0,
+          "sources": [
+            10,
+            9,
+            7,
+            6
+          ],
+          "span": 6,
+          "text": " 中央店　／　受取口の試行準備　　2026年7月12日",
+          "turn": 0
+        },
+        {
+          "align": 0,
+          "bold": true,
+          "border": false,
+          "col": 1,
+          "fill": "006E63",
+          "image": null,
+          "ink": "FFFFFF",
+          "italic": false,
+          "line": 0.0,
+          "origin": {
+            "address": [
+              10,
+              1038,
+              true
+            ],
+            "border": [
+              7,
+              1508,
+              true
+            ],
+            "element": [
+              10,
+              1035,
+              true
+            ],
+            "fill": [
+              7,
+              1157,
+              true
+            ],
+            "font": [
+              7,
+              255,
+              true
+            ],
+            "format": [
+              7,
+              1897,
+              true
+            ],
+            "parentXf": [
+              7,
+              1600,
+              true
+            ],
+            "row": [
+              10,
+              992,
+              true
+            ],
+            "shared": [
+              6,
+              257,
+              true
+            ],
+            "sheet": [
+              9,
+              479,
+              true
+            ],
+            "showZeros": [
+              10,
+              294,
+              false
+            ],
+            "style": [
+              10,
+              1045,
+              true
+            ],
+            "type": [
+              10,
+              1051,
+              true
+            ],
+            "value": [
+              10,
+              1057,
+              true
+            ],
+            "xf": [
+              7,
+              1893,
+              true
+            ]
+          },
+          "px": 14.666666666666666,
+          "rect": [
+            0.0,
+            44.0,
+            103.0,
+            29.33333333333333
+          ],
+          "row": 2,
+          "rowSpan": 0,
+          "sources": [
+            10,
+            9,
+            7,
+            6
+          ],
+          "span": 1,
+          "text": " 作業区分",
+          "turn": 0
+        },
+        {
+          "align": 0,
+          "bold": true,
+          "border": false,
+          "col": 2,
+          "fill": "006E63",
+          "image": null,
+          "ink": "FFFFFF",
+          "italic": false,
+          "line": 0.0,
+          "origin": {
+            "address": [
+              10,
+              1072,
+              true
+            ],
+            "border": [
+              7,
+              1508,
+              true
+            ],
+            "element": [
+              10,
+              1069,
+              true
+            ],
+            "fill": [
+              7,
+              1157,
+              true
+            ],
+            "font": [
+              7,
+              255,
+              true
+            ],
+            "format": [
+              7,
+              1897,
+              true
+            ],
+            "parentXf": [
+              7,
+              1600,
+              true
+            ],
+            "row": [
+              10,
+              992,
+              true
+            ],
+            "shared": [
+              6,
+              307,
+              true
+            ],
+            "sheet": [
+              9,
+              479,
+              true
+            ],
+            "showZeros": [
+              10,
+              294,
+              false
+            ],
+            "style": [
+              10,
+              1079,
+              true
+            ],
+            "type": [
+              10,
+              1085,
+              true
+            ],
+            "value": [
+              10,
+              1091,
+              true
+            ],
+            "xf": [
+              7,
+              1893,
+              true
+            ]
+          },
+          "px": 14.666666666666666,
+          "rect": [
+            103.0,
+            44.0,
+            173.0,
+            29.33333333333333
+          ],
+          "row": 2,
+          "rowSpan": 0,
+          "sources": [
+            10,
+            9,
+            7,
+            6
+          ],
+          "span": 1,
+          "text": " 確認項目",
+          "turn": 0
+        },
+        {
+          "align": 0,
+          "bold": true,
+          "border": false,
+          "col": 3,
+          "fill": "006E63",
+          "image": null,
+          "ink": "FFFFFF",
+          "italic": false,
+          "line": 0.0,
+          "origin": {
+            "address": [
+              10,
+              1106,
+              true
+            ],
+            "border": [
+              7,
+              1508,
+              true
+            ],
+            "element": [
+              10,
+              1103,
+              true
+            ],
+            "fill": [
+              7,
+              1157,
+              true
+            ],
+            "font": [
+              7,
+              255,
+              true
+            ],
+            "format": [
+              7,
+              1897,
+              true
+            ],
+            "parentXf": [
+              7,
+              1600,
+              true
+            ],
+            "row": [
+              10,
+              992,
+              true
+            ],
+            "shared": [
+              6,
+              357,
+              true
+            ],
+            "sheet": [
+              9,
+              479,
+              true
+            ],
+            "showZeros": [
+              10,
+              294,
+              false
+            ],
+            "style": [
+              10,
+              1113,
+              true
+            ],
+            "type": [
+              10,
+              1119,
+              true
+            ],
+            "value": [
+              10,
+              1125,
+              true
+            ],
+            "xf": [
+              7,
+              1893,
+              true
+            ]
+          },
+          "px": 14.666666666666666,
+          "rect": [
+            276.0,
+            44.0,
+            117.0,
+            29.33333333333333
+          ],
+          "row": 2,
+          "rowSpan": 0,
+          "sources": [
+            10,
+            9,
+            7,
+            6
+          ],
+          "span": 1,
+          "text": " 担当",
+          "turn": 0
+        },
+        {
+          "align": 0,
+          "bold": true,
+          "border": false,
+          "col": 4,
+          "fill": "006E63",
+          "image": null,
+          "ink": "FFFFFF",
+          "italic": false,
+          "line": 0.0,
+          "origin": {
+            "address": [
+              10,
+              1140,
+              true
+            ],
+            "border": [
+              7,
+              1508,
+              true
+            ],
+            "element": [
+              10,
+              1137,
+              true
+            ],
+            "fill": [
+              7,
+              1157,
+              true
+            ],
+            "font": [
+              7,
+              255,
+              true
+            ],
+            "format": [
+              7,
+              1897,
+              true
+            ],
+            "parentXf": [
+              7,
+              1600,
+              true
+            ],
+            "row": [
+              10,
+              992,
+              true
+            ],
+            "shared": [
+              6,
+              401,
+              true
+            ],
+            "sheet": [
+              9,
+              479,
+              true
+            ],
+            "showZeros": [
+              10,
+              294,
+              false
+            ],
+            "style": [
+              10,
+              1147,
+              true
+            ],
+            "type": [
+              10,
+              1153,
+              true
+            ],
+            "value": [
+              10,
+              1159,
+              true
+            ],
+            "xf": [
+              7,
+              1893,
+              true
+            ]
+          },
+          "px": 14.666666666666666,
+          "rect": [
+            393.0,
+            44.0,
+            89.0,
+            29.33333333333333
+          ],
+          "row": 2,
+          "rowSpan": 0,
+          "sources": [
+            10,
+            9,
+            7,
+            6
+          ],
+          "span": 1,
+          "text": " 完了",
+          "turn": 0
+        },
+        {
+          "align": 0,
+          "bold": true,
+          "border": false,
+          "col": 5,
+          "fill": "006E63",
+          "image": null,
+          "ink": "FFFFFF",
+          "italic": false,
+          "line": 0.0,
+          "origin": {
+            "address": [
+              10,
+              1174,
+              true
+            ],
+            "border": [
+              7,
+              1508,
+              true
+            ],
+            "element": [
+              10,
+              1171,
+              true
+            ],
+            "fill": [
+              7,
+              1157,
+              true
+            ],
+            "font": [
+              7,
+              255,
+              true
+            ],
+            "format": [
+              7,
+              1897,
+              true
+            ],
+            "parentXf": [
+              7,
+              1600,
+              true
+            ],
+            "row": [
+              10,
+              992,
+              true
+            ],
+            "shared": [
+              6,
+              445,
+              true
+            ],
+            "sheet": [
+              9,
+              479,
+              true
+            ],
+            "showZeros": [
+              10,
+              294,
+              false
+            ],
+            "style": [
+              10,
+              1181,
+              true
+            ],
+            "type": [
+              10,
+              1187,
+              true
+            ],
+            "value": [
+              10,
+              1193,
+              true
+            ],
+            "xf": [
+              7,
+              1893,
+              true
+            ]
+          },
+          "px": 14.666666666666666,
+          "rect": [
+            482.0,
+            44.0,
+            103.0,
+            29.33333333333333
+          ],
+          "row": 2,
+          "rowSpan": 0,
+          "sources": [
+            10,
+            9,
+            7,
+            6
+          ],
+          "span": 1,
+          "text": " 費用（万円）",
+          "turn": 0
+        },
+        {
+          "align": 0,
+          "bold": true,
+          "border": false,
+          "col": 6,
+          "fill": "006E63",
+          "image": null,
+          "ink": "FFFFFF",
+          "italic": false,
+          "line": 0.0,
+          "origin": {
+            "address": [
+              10,
+              1208,
+              true
+            ],
+            "border": [
+              7,
+              1508,
+              true
+            ],
+            "element": [
+              10,
+              1205,
+              true
+            ],
+            "fill": [
+              7,
+              1157,
+              true
+            ],
+            "font": [
+              7,
+              255,
+              true
+            ],
+            "format": [
+              7,
+              1897,
+              true
+            ],
+            "parentXf": [
+              7,
+              1600,
+              true
+            ],
+            "row": [
+              10,
+              992,
+              true
+            ],
+            "shared": [
+              6,
+              501,
+              true
+            ],
+            "sheet": [
+              9,
+              479,
+              true
+            ],
+            "showZeros": [
+              10,
+              294,
+              false
+            ],
+            "style": [
+              10,
+              1215,
+              true
+            ],
+            "type": [
+              10,
+              1221,
+              true
+            ],
+            "value": [
+              10,
+              1227,
+              true
+            ],
+            "xf": [
+              7,
+              1893,
+              true
+            ]
+          },
+          "px": 14.666666666666666,
+          "rect": [
+            585.0,
+            44.0,
+            173.0,
+            29.33333333333333
+          ],
+          "row": 2,
+          "rowSpan": 0,
+          "sources": [
+            10,
+            9,
+            7,
+            6
+          ],
+          "span": 1,
+          "text": " 補足",
+          "turn": 0
+        },
+        {
+          "align": 0,
+          "bold": true,
+          "border": false,
+          "col": 1,
+          "fill": "F0F6F6",
+          "image": null,
+          "ink": "15344B",
+          "italic": false,
+          "line": 0.0,
+          "origin": {
+            "address": [
+              10,
+              1296,
+              true
+            ],
+            "border": [
+              7,
+              1508,
+              true
+            ],
+            "element": [
+              10,
+              1293,
+              true
+            ],
+            "fill": [
+              7,
+              1265,
+              true
+            ],
+            "font": [
+              7,
+              368,
+              true
+            ],
+            "format": [
+              7,
+              2040,
+              true
+            ],
+            "parentXf": [
+              7,
+              1600,
+              true
+            ],
+            "row": [
+              10,
+              1250,
+              true
+            ],
+            "shared": [
+              6,
+              545,
+              true
+            ],
+            "sheet": [
+              9,
+              479,
+              true
+            ],
+            "showZeros": [
+              10,
+              294,
+              false
+            ],
+            "style": [
+              10,
+              1303,
+              true
+            ],
+            "type": [
+              10,
+              1309,
+              true
+            ],
+            "value": [
+              10,
+              1315,
+              true
+            ],
+            "xf": [
+              7,
+              2036,
+              true
+            ]
+          },
+          "px": 14.666666666666666,
+          "rect": [
+            0.0,
+            73.33333333333333,
+            103.0,
+            57.33333333333333
+          ],
+          "row": 3,
+          "rowSpan": 0,
+          "sources": [
+            10,
+            9,
+            7,
+            6
+          ],
+          "span": 1,
+          "text": "設備",
+          "turn": 0
+        },
+        {
+          "align": 0,
+          "bold": false,
+          "border": false,
+          "col": 2,
+          "fill": "F0F6F6",
+          "image": null,
+          "ink": "15344B",
+          "italic": false,
+          "line": 0.0,
+          "origin": {
+            "address": [
+              10,
+              1330,
+              true
+            ],
+            "border": [
+              7,
+              1508,
+              true
+            ],
+            "element": [
+              10,
+              1327,
+              true
+            ],
+            "fill": [
+              7,
+              1265,
+              true
+            ],
+            "font": [
+              7,
+              481,
+              true
+            ],
+            "format": [
+              7,
+              2183,
+              true
+            ],
+            "parentXf": [
+              7,
+              1600,
+              true
+            ],
+            "row": [
+              10,
+              1250,
+              true
+            ],
+            "shared": [
+              6,
+              567,
+              true
+            ],
+            "sheet": [
+              9,
+              479,
+              true
+            ],
+            "showZeros": [
+              10,
+              294,
+              false
+            ],
+            "style": [
+              10,
+              1337,
+              true
+            ],
+            "type": [
+              10,
+              1343,
+              true
+            ],
+            "value": [
+              10,
+              1349,
+              true
+            ],
+            "xf": [
+              7,
+              2179,
+              true
+            ]
+          },
+          "px": 14.666666666666666,
+          "rect": [
+            103.0,
+            73.33333333333333,
+            173.0,
+            57.33333333333333
+          ],
+          "row": 3,
+          "rowSpan": 0,
+          "sources": [
+            10,
+            9,
+            7,
+            6
+          ],
+          "span": 1,
+          "text": "受取口の仮設と足元の安全点検",
+          "turn": 0
+        },
+        {
+          "align": 0,
+          "bold": false,
+          "border": false,
+          "col": 3,
+          "fill": "F0F6F6",
+          "image": null,
+          "ink": "15344B",
+          "italic": false,
+          "line": 0.0,
+          "origin": {
+            "address": [
+              10,
+              1364,
+              true
+            ],
+            "border": [
+              7,
+              1508,
+              true
+            ],
+            "element": [
+              10,
+              1361,
+              true
+            ],
+            "fill": [
+              7,
+              1265,
+              true
+            ],
+            "font": [
+              7,
+              481,
+              true
+            ],
+            "format": [
+              7,
+              2339,
+              true
+            ],
+            "parentXf": [
+              7,
+              1600,
+              true
+            ],
+            "row": [
+              10,
+              1250,
+              true
+            ],
+            "shared": [
+              6,
+              625,
+              true
+            ],
+            "sheet": [
+              9,
+              479,
+              true
+            ],
+            "showZeros": [
+              10,
+              294,
+              false
+            ],
+            "style": [
+              10,
+              1371,
+              true
+            ],
+            "type": [
+              10,
+              1377,
+              true
+            ],
+            "value": [
+              10,
+              1383,
+              true
+            ],
+            "xf": [
+              7,
+              2335,
+              true
+            ]
+          },
+          "px": 14.666666666666666,
+          "rect": [
+            276.0,
+            73.33333333333333,
+            117.0,
+            57.33333333333333
+          ],
+          "row": 3,
+          "rowSpan": 0,
+          "sources": [
+            10,
+            9,
+            7,
+            6
+          ],
+          "span": 1,
+          "text": "店舗管理",
+          "turn": 0
+        },
+        {
+          "align": 1,
+          "bold": true,
+          "border": false,
+          "col": 4,
+          "fill": "F0F6F6",
+          "image": null,
+          "ink": "006E63",
+          "italic": false,
+          "line": 0.0,
+          "origin": {
+            "address": [
+              10,
+              1398,
+              true
+            ],
+            "border": [
+              7,
+              1508,
+              true
+            ],
+            "element": [
+              10,
+              1395,
+              true
+            ],
+            "fill": [
+              7,
+              1265,
+              true
+            ],
+            "font": [
+              7,
+              590,
+              true
+            ],
+            "format": [
+              7,
+              2482,
+              true
+            ],
+            "parentXf": [
+              7,
+              1600,
+              true
+            ],
+            "row": [
+              10,
+              1250,
+              true
+            ],
+            "sheet": [
+              9,
+              479,
+              true
+            ],
+            "showZeros": [
+              10,
+              294,
+              false
+            ],
+            "style": [
+              10,
+              1405,
+              true
+            ],
+            "type": [
+              10,
+              1411,
+              true
+            ],
+            "value": [
+              10,
+              1417,
+              true
+            ],
+            "xf": [
+              7,
+              2478,
+              true
+            ]
+          },
+          "px": 14.666666666666666,
+          "rect": [
+            393.0,
+            73.33333333333333,
+            89.0,
+            57.33333333333333
+          ],
+          "row": 3,
+          "rowSpan": 0,
+          "sources": [
+            10,
+            9,
+            7
+          ],
+          "span": 1,
+          "text": "TRUE",
+          "turn": 0
+        },
+        {
+          "align": 2,
+          "bold": false,
+          "border": false,
+          "col": 5,
+          "fill": "F0F6F6",
+          "image": null,
+          "ink": "15344B",
+          "italic": false,
+          "line": 0.0,
+          "origin": {
+            "address": [
+              10,
+              1432,
+              true
+            ],
+            "border": [
+              7,
+              1508,
+              true
+            ],
+            "element": [
+              10,
+              1429,
+              true
+            ],
+            "fill": [
+              7,
+              1265,
+              true
+            ],
+            "font": [
+              7,
+              481,
+              true
+            ],
+            "format": [
+              7,
+              2339,
+              true
+            ],
+            "parentXf": [
+              7,
+              1600,
+              true
+            ],
+            "row": [
+              10,
+              1250,
+              true
+            ],
+            "sheet": [
+              9,
+              479,
+              true
+            ],
+            "showZeros": [
+              10,
+              294,
+              false
+            ],
+            "style": [
+              10,
+              1439,
+              true
+            ],
+            "type": [
+              10,
+              1429,
+              false
+            ],
+            "value": [
+              10,
+              1445,
+              true
+            ],
+            "xf": [
+              7,
+              2335,
+              true
+            ]
+          },
+          "px": 14.666666666666666,
+          "rect": [
+            482.0,
+            73.33333333333333,
+            103.0,
+            57.33333333333333
+          ],
+          "row": 3,
+          "rowSpan": 0,
+          "sources": [
+            10,
+            9,
+            7
+          ],
+          "span": 1,
+          "text": "10",
+          "turn": 0
+        },
+        {
+          "align": 0,
+          "bold": false,
+          "border": false,
+          "col": 6,
+          "fill": "F0F6F6",
+          "image": null,
+          "ink": "006E63",
+          "italic": true,
+          "line": 0.0,
+          "origin": {
+            "address": [
+              10,
+              1461,
+              true
+            ],
+            "border": [
+              7,
+              1508,
+              true
+            ],
+            "element": [
+              10,
+              1458,
+              true
+            ],
+            "fill": [
+              7,
+              1265,
+              true
+            ],
+            "font": [
+              7,
+              703,
+              true
+            ],
+            "format": [
+              7,
+              2625,
+              true
+            ],
+            "parentXf": [
+              7,
+              1600,
+              true
+            ],
+            "row": [
+              10,
+              1250,
+              true
+            ],
+            "shared": [
+              6,
+              653,
+              true
+            ],
+            "sheet": [
+              9,
+              479,
+              true
+            ],
+            "showZeros": [
+              10,
+              294,
+              false
+            ],
+            "style": [
+              10,
+              1468,
+              true
+            ],
+            "type": [
+              10,
+              1474,
+              true
+            ],
+            "value": [
+              10,
+              1480,
+              true
+            ],
+            "xf": [
+              7,
+              2621,
+              true
+            ]
+          },
+          "px": 14.666666666666666,
+          "rect": [
+            585.0,
+            73.33333333333333,
+            173.0,
+            57.33333333333333
+          ],
+          "row": 3,
+          "rowSpan": 0,
+          "sources": [
+            10,
+            9,
+            7,
+            6
+          ],
+          "span": 1,
+          "text": "配線の養生を確認",
+          "turn": 0
+        },
+        {
+          "align": 0,
+          "bold": true,
+          "border": false,
+          "col": 1,
+          "fill": "FFFFFF",
+          "image": null,
+          "ink": "15344B",
+          "italic": false,
+          "line": 0.0,
+          "origin": {
+            "address": [
+              10,
+              1550,
+              true
+            ],
+            "border": [
+              7,
+              1508,
+              true
+            ],
+            "element": [
+              10,
+              1547,
+              true
+            ],
+            "fill": [
+              7,
+              1373,
+              true
+            ],
+            "font": [
+              7,
+              368,
+              true
+            ],
+            "format": [
+              7,
+              2768,
+              true
+            ],
+            "parentXf": [
+              7,
+              1600,
+              true
+            ],
+            "row": [
+              10,
+              1504,
+              true
+            ],
+            "shared": [
+              6,
+              693,
+              true
+            ],
+            "sheet": [
+              9,
+              479,
+              true
+            ],
+            "showZeros": [
+              10,
+              294,
+              false
+            ],
+            "style": [
+              10,
+              1557,
+              true
+            ],
+            "type": [
+              10,
+              1563,
+              true
+            ],
+            "value": [
+              10,
+              1569,
+              true
+            ],
+            "xf": [
+              7,
+              2764,
+              true
+            ]
+          },
+          "px": 14.666666666666666,
+          "rect": [
+            0.0,
+            130.66666666666666,
+            103.0,
+            57.33333333333334
+          ],
+          "row": 4,
+          "rowSpan": 0,
+          "sources": [
+            10,
+            9,
+            7,
+            6
+          ],
+          "span": 1,
+          "text": "案内",
+          "turn": 0
+        },
+        {
+          "align": 0,
+          "bold": false,
+          "border": false,
+          "col": 2,
+          "fill": "FFFFFF",
+          "image": null,
+          "ink": "15344B",
+          "italic": false,
+          "line": 0.0,
+          "origin": {
+            "address": [
+              10,
+              1585,
+              true
+            ],
+            "border": [
+              7,
+              1508,
+              true
+            ],
+            "element": [
+              10,
+              1582,
+              true
+            ],
+            "fill": [
+              7,
+              1373,
+              true
+            ],
+            "font": [
+              7,
+              481,
+              true
+            ],
+            "format": [
+              7,
+              2911,
+              true
+            ],
+            "parentXf": [
+              7,
+              1600,
+              true
+            ],
+            "row": [
+              10,
+              1504,
+              true
+            ],
+            "shared": [
+              6,
+              715,
+              true
+            ],
+            "sheet": [
+              9,
+              479,
+              true
+            ],
+            "showZeros": [
+              10,
+              294,
+              false
+            ],
+            "style": [
+              10,
+              1592,
+              true
+            ],
+            "type": [
+              10,
+              1598,
+              true
+            ],
+            "value": [
+              10,
+              1604,
+              true
+            ],
+            "xf": [
+              7,
+              2907,
+              true
+            ]
+          },
+          "px": 14.666666666666666,
+          "rect": [
+            103.0,
+            130.66666666666666,
+            173.0,
+            57.33333333333334
+          ],
+          "row": 4,
+          "rowSpan": 0,
+          "sources": [
+            10,
+            9,
+            7,
+            6
+          ],
+          "span": 1,
+          "text": "最後尾と受取口に案内板を設置",
+          "turn": 0
+        },
+        {
+          "align": 0,
+          "bold": false,
+          "border": false,
+          "col": 3,
+          "fill": "FFFFFF",
+          "image": null,
+          "ink": "15344B",
+          "italic": false,
+          "line": 0.0,
+          "origin": {
+            "address": [
+              10,
+              1620,
+              true
+            ],
+            "border": [
+              7,
+              1508,
+              true
+            ],
+            "element": [
+              10,
+              1617,
+              true
+            ],
+            "fill": [
+              7,
+              1373,
+              true
+            ],
+            "font": [
+              7,
+              481,
+              true
+            ],
+            "format": [
+              7,
+              3067,
+              true
+            ],
+            "parentXf": [
+              7,
+              1600,
+              true
+            ],
+            "row": [
+              10,
+              1504,
+              true
+            ],
+            "shared": [
+              6,
+              773,
+              true
+            ],
+            "sheet": [
+              9,
+              479,
+              true
+            ],
+            "showZeros": [
+              10,
+              294,
+              false
+            ],
+            "style": [
+              10,
+              1627,
+              true
+            ],
+            "type": [
+              10,
+              1634,
+              true
+            ],
+            "value": [
+              10,
+              1640,
+              true
+            ],
+            "xf": [
+              7,
+              3063,
+              true
+            ]
+          },
+          "px": 14.666666666666666,
+          "rect": [
+            276.0,
+            130.66666666666666,
+            117.0,
+            57.33333333333334
+          ],
+          "row": 4,
+          "rowSpan": 0,
+          "sources": [
+            10,
+            9,
+            7,
+            6
+          ],
+          "span": 1,
+          "text": "フロア",
+          "turn": 0
+        },
+        {
+          "align": 1,
+          "bold": true,
+          "border": false,
+          "col": 4,
+          "fill": "FFFFFF",
+          "image": null,
+          "ink": "006E63",
+          "italic": false,
+          "line": 0.0,
+          "origin": {
+            "address": [
+              10,
+              1656,
+              true
+            ],
+            "border": [
+              7,
+              1508,
+              true
+            ],
+            "element": [
+              10,
+              1653,
+              true
+            ],
+            "fill": [
+              7,
+              1373,
+              true
+            ],
+            "font": [
+              7,
+              590,
+              true
+            ],
+            "format": [
+              7,
+              3210,
+              true
+            ],
+            "parentXf": [
+              7,
+              1600,
+              true
+            ],
+            "row": [
+              10,
+              1504,
+              true
+            ],
+            "sheet": [
+              9,
+              479,
+              true
+            ],
+            "showZeros": [
+              10,
+              294,
+              false
+            ],
+            "style": [
+              10,
+              1663,
+              true
+            ],
+            "type": [
+              10,
+              1670,
+              true
+            ],
+            "value": [
+              10,
+              1676,
+              true
+            ],
+            "xf": [
+              7,
+              3206,
+              true
+            ]
+          },
+          "px": 14.666666666666666,
+          "rect": [
+            393.0,
+            130.66666666666666,
+            89.0,
+            57.33333333333334
+          ],
+          "row": 4,
+          "rowSpan": 0,
+          "sources": [
+            10,
+            9,
+            7
+          ],
+          "span": 1,
+          "text": "TRUE",
+          "turn": 0
+        },
+        {
+          "align": 2,
+          "bold": false,
+          "border": false,
+          "col": 5,
+          "fill": "FFFFFF",
+          "image": null,
+          "ink": "15344B",
+          "italic": false,
+          "line": 0.0,
+          "origin": {
+            "address": [
+              10,
+              1691,
+              true
+            ],
+            "border": [
+              7,
+              1508,
+              true
+            ],
+            "element": [
+              10,
+              1688,
+              true
+            ],
+            "fill": [
+              7,
+              1373,
+              true
+            ],
+            "font": [
+              7,
+              481,
+              true
+            ],
+            "format": [
+              7,
+              3067,
+              true
+            ],
+            "parentXf": [
+              7,
+              1600,
+              true
+            ],
+            "row": [
+              10,
+              1504,
+              true
+            ],
+            "sheet": [
+              9,
+              479,
+              true
+            ],
+            "showZeros": [
+              10,
+              294,
+              false
+            ],
+            "style": [
+              10,
+              1698,
+              true
+            ],
+            "type": [
+              10,
+              1688,
+              false
+            ],
+            "value": [
+              10,
+              1705,
+              true
+            ],
+            "xf": [
+              7,
+              3063,
+              true
+            ]
+          },
+          "px": 14.666666666666666,
+          "rect": [
+            482.0,
+            130.66666666666666,
+            103.0,
+            57.33333333333334
+          ],
+          "row": 4,
+          "rowSpan": 0,
+          "sources": [
+            10,
+            9,
+            7
+          ],
+          "span": 1,
+          "text": "3",
+          "turn": 0
+        },
+        {
+          "align": 0,
+          "bold": false,
+          "border": false,
+          "col": 6,
+          "fill": "FFFFFF",
+          "image": null,
+          "ink": "006E63",
+          "italic": true,
+          "line": 0.0,
+          "origin": {
+            "address": [
+              10,
+              1720,
+              true
+            ],
+            "border": [
+              7,
+              1508,
+              true
+            ],
+            "element": [
+              10,
+              1717,
+              true
+            ],
+            "fill": [
+              7,
+              1373,
+              true
+            ],
+            "font": [
+              7,
+              703,
+              true
+            ],
+            "format": [
+              7,
+              3353,
+              true
+            ],
+            "parentXf": [
+              7,
+              1600,
+              true
+            ],
+            "row": [
+              10,
+              1504,
+              true
+            ],
+            "shared": [
+              6,
+              798,
+              true
+            ],
+            "sheet": [
+              9,
+              479,
+              true
+            ],
+            "showZeros": [
+              10,
+              294,
+              false
+            ],
+            "style": [
+              10,
+              1727,
+              true
+            ],
+            "type": [
+              10,
+              1734,
+              true
+            ],
+            "value": [
+              10,
+              1740,
+              true
+            ],
+            "xf": [
+              7,
+              3349,
+              true
+            ]
+          },
+          "px": 14.666666666666666,
+          "rect": [
+            585.0,
+            130.66666666666666,
+            173.0,
+            57.33333333333334
+          ],
+          "row": 4,
+          "rowSpan": 0,
+          "sources": [
+            10,
+            9,
+            7,
+            6
+          ],
+          "span": 1,
+          "text": "通路の幅を確保",
+          "turn": 0
+        },
+        {
+          "align": 0,
+          "bold": true,
+          "border": false,
+          "col": 1,
+          "fill": "F0F6F6",
+          "image": null,
+          "ink": "15344B",
+          "italic": false,
+          "line": 0.0,
+          "origin": {
+            "address": [
+              10,
+              1810,
+              true
+            ],
+            "border": [
+              7,
+              1508,
+              true
+            ],
+            "element": [
+              10,
+              1807,
+              true
+            ],
+            "fill": [
+              7,
+              1265,
+              true
+            ],
+            "font": [
+              7,
+              368,
+              true
+            ],
+            "format": [
+              7,
+              2040,
+              true
+            ],
+            "parentXf": [
+              7,
+              1600,
+              true
+            ],
+            "row": [
+              10,
+              1764,
+              true
+            ],
+            "shared": [
+              6,
+              835,
+              true
+            ],
+            "sheet": [
+              9,
+              479,
+              true
+            ],
+            "showZeros": [
+              10,
+              294,
+              false
+            ],
+            "style": [
+              10,
+              1817,
+              true
+            ],
+            "type": [
+              10,
+              1823,
+              true
+            ],
+            "value": [
+              10,
+              1829,
+              true
+            ],
+            "xf": [
+              7,
+              2036,
+              true
+            ]
+          },
+          "px": 14.666666666666666,
+          "rect": [
+            0.0,
+            188.0,
+            103.0,
+            57.33333333333334
+          ],
+          "row": 5,
+          "rowSpan": 0,
+          "sources": [
+            10,
+            9,
+            7,
+            6
+          ],
+          "span": 1,
+          "text": "人員",
+          "turn": 0
+        },
+        {
+          "align": 0,
+          "bold": false,
+          "border": false,
+          "col": 2,
+          "fill": "F0F6F6",
+          "image": null,
+          "ink": "15344B",
+          "italic": false,
+          "line": 0.0,
+          "origin": {
+            "address": [
+              10,
+              1845,
+              true
+            ],
+            "border": [
+              7,
+              1508,
+              true
+            ],
+            "element": [
+              10,
+              1842,
+              true
+            ],
+            "fill": [
+              7,
+              1265,
+              true
+            ],
+            "font": [
+              7,
+              481,
+              true
+            ],
+            "format": [
+              7,
+              2183,
+              true
+            ],
+            "parentXf": [
+              7,
+              1600,
+              true
+            ],
+            "row": [
+              10,
+              1764,
+              true
+            ],
+            "shared": [
+              6,
+              857,
+              true
+            ],
+            "sheet": [
+              9,
+              479,
+              true
+            ],
+            "showZeros": [
+              10,
+              294,
+              false
+            ],
+            "style": [
+              10,
+              1852,
+              true
+            ],
+            "type": [
+              10,
+              1858,
+              true
+            ],
+            "value": [
+              10,
+              1864,
+              true
+            ],
+            "xf": [
+              7,
+              2179,
+              true
+            ]
+          },
+          "px": 14.666666666666666,
+          "rect": [
+            103.0,
+            188.0,
+            173.0,
+            57.33333333333334
+          ],
+          "row": 5,
+          "rowSpan": 0,
+          "sources": [
+            10,
+            9,
+            7,
+            6
+          ],
+          "span": 1,
+          "text": "昼休みの応援シフトを確定",
+          "turn": 0
+        },
+        {
+          "align": 0,
+          "bold": false,
+          "border": false,
+          "col": 3,
+          "fill": "F0F6F6",
+          "image": null,
+          "ink": "15344B",
+          "italic": false,
+          "line": 0.0,
+          "origin": {
+            "address": [
+              10,
+              1880,
+              true
+            ],
+            "border": [
+              7,
+              1508,
+              true
+            ],
+            "element": [
+              10,
+              1877,
+              true
+            ],
+            "fill": [
+              7,
+              1265,
+              true
+            ],
+            "font": [
+              7,
+              481,
+              true
+            ],
+            "format": [
+              7,
+              2339,
+              true
+            ],
+            "parentXf": [
+              7,
+              1600,
+              true
+            ],
+            "row": [
+              10,
+              1764,
+              true
+            ],
+            "shared": [
+              6,
+              909,
+              true
+            ],
+            "sheet": [
+              9,
+              479,
+              true
+            ],
+            "showZeros": [
+              10,
+              294,
+              false
+            ],
+            "style": [
+              10,
+              1887,
+              true
+            ],
+            "type": [
+              10,
+              1893,
+              true
+            ],
+            "value": [
+              10,
+              1899,
+              true
+            ],
+            "xf": [
+              7,
+              2335,
+              true
+            ]
+          },
+          "px": 14.666666666666666,
+          "rect": [
+            276.0,
+            188.0,
+            117.0,
+            57.33333333333334
+          ],
+          "row": 5,
+          "rowSpan": 0,
+          "sources": [
+            10,
+            9,
+            7,
+            6
+          ],
+          "span": 1,
+          "text": "店長",
+          "turn": 0
+        },
+        {
+          "align": 1,
+          "bold": true,
+          "border": false,
+          "col": 4,
+          "fill": "F0F6F6",
+          "image": null,
+          "ink": "9B4323",
+          "italic": false,
+          "line": 0.0,
+          "origin": {
+            "address": [
+              10,
+              1915,
+              true
+            ],
+            "border": [
+              7,
+              1508,
+              true
+            ],
+            "element": [
+              10,
+              1912,
+              true
+            ],
+            "fill": [
+              7,
+              1265,
+              true
+            ],
+            "font": [
+              7,
+              816,
+              true
+            ],
+            "format": [
+              7,
+              3496,
+              true
+            ],
+            "parentXf": [
+              7,
+              1600,
+              true
+            ],
+            "row": [
+              10,
+              1764,
+              true
+            ],
+            "sheet": [
+              9,
+              479,
+              true
+            ],
+            "showZeros": [
+              10,
+              294,
+              false
+            ],
+            "style": [
+              10,
+              1922,
+              true
+            ],
+            "type": [
+              10,
+              1929,
+              true
+            ],
+            "value": [
+              10,
+              1935,
+              true
+            ],
+            "xf": [
+              7,
+              3492,
+              true
+            ]
+          },
+          "px": 14.666666666666666,
+          "rect": [
+            393.0,
+            188.0,
+            89.0,
+            57.33333333333334
+          ],
+          "row": 5,
+          "rowSpan": 0,
+          "sources": [
+            10,
+            9,
+            7
+          ],
+          "span": 1,
+          "text": "FALSE",
+          "turn": 0
+        },
+        {
+          "align": 2,
+          "bold": false,
+          "border": false,
+          "col": 5,
+          "fill": "F0F6F6",
+          "image": null,
+          "ink": "15344B",
+          "italic": false,
+          "line": 0.0,
+          "origin": {
+            "address": [
+              10,
+              1950,
+              true
+            ],
+            "border": [
+              7,
+              1508,
+              true
+            ],
+            "element": [
+              10,
+              1947,
+              true
+            ],
+            "fill": [
+              7,
+              1265,
+              true
+            ],
+            "font": [
+              7,
+              481,
+              true
+            ],
+            "format": [
+              7,
+              2339,
+              true
+            ],
+            "parentXf": [
+              7,
+              1600,
+              true
+            ],
+            "row": [
+              10,
+              1764,
+              true
+            ],
+            "sheet": [
+              9,
+              479,
+              true
+            ],
+            "showZeros": [
+              10,
+              294,
+              false
+            ],
+            "style": [
+              10,
+              1957,
+              true
+            ],
+            "type": [
+              10,
+              1947,
+              false
+            ],
+            "value": [
+              10,
+              1963,
+              true
+            ],
+            "xf": [
+              7,
+              2335,
+              true
+            ]
+          },
+          "px": 14.666666666666666,
+          "rect": [
+            482.0,
+            188.0,
+            103.0,
+            57.33333333333334
+          ],
+          "row": 5,
+          "rowSpan": 0,
+          "sources": [
+            10,
+            9,
+            7
+          ],
+          "span": 1,
+          "text": "5",
+          "turn": 0
+        },
+        {
+          "align": 0,
+          "bold": false,
+          "border": false,
+          "col": 6,
+          "fill": "F0F6F6",
+          "image": null,
+          "ink": "006E63",
+          "italic": true,
+          "line": 0.0,
+          "origin": {
+            "address": [
+              10,
+              1978,
+              true
+            ],
+            "border": [
+              7,
+              1508,
+              true
+            ],
+            "element": [
+              10,
+              1975,
+              true
+            ],
+            "fill": [
+              7,
+              1265,
+              true
+            ],
+            "font": [
+              7,
+              703,
+              true
+            ],
+            "format": [
+              7,
+              2625,
+              true
+            ],
+            "parentXf": [
+              7,
+              1600,
+              true
+            ],
+            "row": [
+              10,
+              1764,
+              true
+            ],
+            "shared": [
+              6,
+              931,
+              true
+            ],
+            "sheet": [
+              9,
+              479,
+              true
+            ],
+            "showZeros": [
+              10,
+              294,
+              false
+            ],
+            "style": [
+              10,
+              1985,
+              true
+            ],
+            "type": [
+              10,
+              1991,
+              true
+            ],
+            "value": [
+              10,
+              1997,
+              true
+            ],
+            "xf": [
+              7,
+              2621,
+              true
+            ]
+          },
+          "px": 14.666666666666666,
+          "rect": [
+            585.0,
+            188.0,
+            173.0,
+            57.33333333333334
+          ],
+          "row": 5,
+          "rowSpan": 0,
+          "sources": [
+            10,
+            9,
+            7,
+            6
+          ],
+          "span": 1,
+          "text": "初日は2名を予定",
+          "turn": 0
+        },
+        {
+          "align": 0,
+          "bold": true,
+          "border": false,
+          "col": 1,
+          "fill": "FFFFFF",
+          "image": null,
+          "ink": "15344B",
+          "italic": false,
+          "line": 0.0,
+          "origin": {
+            "address": [
+              10,
+              2067,
+              true
+            ],
+            "border": [
+              7,
+              1508,
+              true
+            ],
+            "element": [
+              10,
+              2064,
+              true
+            ],
+            "fill": [
+              7,
+              1373,
+              true
+            ],
+            "font": [
+              7,
+              368,
+              true
+            ],
+            "format": [
+              7,
+              2768,
+              true
+            ],
+            "parentXf": [
+              7,
+              1600,
+              true
+            ],
+            "row": [
+              10,
+              2021,
+              true
+            ],
+            "shared": [
+              6,
+              969,
+              true
+            ],
+            "sheet": [
+              9,
+              479,
+              true
+            ],
+            "showZeros": [
+              10,
+              294,
+              false
+            ],
+            "style": [
+              10,
+              2074,
+              true
+            ],
+            "type": [
+              10,
+              2080,
+              true
+            ],
+            "value": [
+              10,
+              2086,
+              true
+            ],
+            "xf": [
+              7,
+              2764,
+              true
+            ]
+          },
+          "px": 14.666666666666666,
+          "rect": [
+            0.0,
+            245.33333333333334,
+            103.0,
+            57.33333333333334
+          ],
+          "row": 6,
+          "rowSpan": 0,
+          "sources": [
+            10,
+            9,
+            7,
+            6
+          ],
+          "span": 1,
+          "text": "研修",
+          "turn": 0
+        },
+        {
+          "align": 0,
+          "bold": false,
+          "border": false,
+          "col": 2,
+          "fill": "FFFFFF",
+          "image": null,
+          "ink": "15344B",
+          "italic": false,
+          "line": 0.0,
+          "origin": {
+            "address": [
+              10,
+              2102,
+              true
+            ],
+            "border": [
+              7,
+              1508,
+              true
+            ],
+            "element": [
+              10,
+              2099,
+              true
+            ],
+            "fill": [
+              7,
+              1373,
+              true
+            ],
+            "font": [
+              7,
+              481,
+              true
+            ],
+            "format": [
+              7,
+              2911,
+              true
+            ],
+            "parentXf": [
+              7,
+              1600,
+              true
+            ],
+            "row": [
+              10,
+              2021,
+              true
+            ],
+            "shared": [
+              6,
+              991,
+              true
+            ],
+            "sheet": [
+              9,
+              479,
+              true
+            ],
+            "showZeros": [
+              10,
+              294,
+              false
+            ],
+            "style": [
+              10,
+              2109,
+              true
+            ],
+            "type": [
+              10,
+              2115,
+              true
+            ],
+            "value": [
+              10,
+              2121,
+              true
+            ],
+            "xf": [
+              7,
+              2907,
+              true
+            ]
+          },
+          "px": 14.666666666666666,
+          "rect": [
+            103.0,
+            245.33333333333334,
+            173.0,
+            57.33333333333334
+          ],
+          "row": 6,
+          "rowSpan": 0,
+          "sources": [
+            10,
+            9,
+            7,
+            6
+          ],
+          "span": 1,
+          "text": "注文番号と商品の読合せ訓練",
+          "turn": 0
+        },
+        {
+          "align": 0,
+          "bold": false,
+          "border": false,
+          "col": 3,
+          "fill": "FFFFFF",
+          "image": null,
+          "ink": "15344B",
+          "italic": false,
+          "line": 0.0,
+          "origin": {
+            "address": [
+              10,
+              2137,
+              true
+            ],
+            "border": [
+              7,
+              1508,
+              true
+            ],
+            "element": [
+              10,
+              2134,
+              true
+            ],
+            "fill": [
+              7,
+              1373,
+              true
+            ],
+            "font": [
+              7,
+              481,
+              true
+            ],
+            "format": [
+              7,
+              3067,
+              true
+            ],
+            "parentXf": [
+              7,
+              1600,
+              true
+            ],
+            "row": [
+              10,
+              2021,
+              true
+            ],
+            "shared": [
+              6,
+              909,
+              true
+            ],
+            "sheet": [
+              9,
+              479,
+              true
+            ],
+            "showZeros": [
+              10,
+              294,
+              false
+            ],
+            "style": [
+              10,
+              2144,
+              true
+            ],
+            "type": [
+              10,
+              2151,
+              true
+            ],
+            "value": [
+              10,
+              2157,
+              true
+            ],
+            "xf": [
+              7,
+              3063,
+              true
+            ]
+          },
+          "px": 14.666666666666666,
+          "rect": [
+            276.0,
+            245.33333333333334,
+            117.0,
+            57.33333333333334
+          ],
+          "row": 6,
+          "rowSpan": 0,
+          "sources": [
+            10,
+            9,
+            7,
+            6
+          ],
+          "span": 1,
+          "text": "店長",
+          "turn": 0
+        },
+        {
+          "align": 1,
+          "bold": true,
+          "border": false,
+          "col": 4,
+          "fill": "FFFFFF",
+          "image": null,
+          "ink": "9B4323",
+          "italic": false,
+          "line": 0.0,
+          "origin": {
+            "address": [
+              10,
+              2173,
+              true
+            ],
+            "border": [
+              7,
+              1508,
+              true
+            ],
+            "element": [
+              10,
+              2170,
+              true
+            ],
+            "fill": [
+              7,
+              1373,
+              true
+            ],
+            "font": [
+              7,
+              816,
+              true
+            ],
+            "format": [
+              7,
+              3639,
+              true
+            ],
+            "parentXf": [
+              7,
+              1600,
+              true
+            ],
+            "row": [
+              10,
+              2021,
+              true
+            ],
+            "sheet": [
+              9,
+              479,
+              true
+            ],
+            "showZeros": [
+              10,
+              294,
+              false
+            ],
+            "style": [
+              10,
+              2180,
+              true
+            ],
+            "type": [
+              10,
+              2187,
+              true
+            ],
+            "value": [
+              10,
+              2193,
+              true
+            ],
+            "xf": [
+              7,
+              3635,
+              true
+            ]
+          },
+          "px": 14.666666666666666,
+          "rect": [
+            393.0,
+            245.33333333333334,
+            89.0,
+            57.33333333333334
+          ],
+          "row": 6,
+          "rowSpan": 0,
+          "sources": [
+            10,
+            9,
+            7
+          ],
+          "span": 1,
+          "text": "FALSE",
+          "turn": 0
+        },
+        {
+          "align": 2,
+          "bold": false,
+          "border": false,
+          "col": 5,
+          "fill": "FFFFFF",
+          "image": null,
+          "ink": "15344B",
+          "italic": false,
+          "line": 0.0,
+          "origin": {
+            "address": [
+              10,
+              2208,
+              true
+            ],
+            "border": [
+              7,
+              1508,
+              true
+            ],
+            "element": [
+              10,
+              2205,
+              true
+            ],
+            "fill": [
+              7,
+              1373,
+              true
+            ],
+            "font": [
+              7,
+              481,
+              true
+            ],
+            "format": [
+              7,
+              3067,
+              true
+            ],
+            "parentXf": [
+              7,
+              1600,
+              true
+            ],
+            "row": [
+              10,
+              2021,
+              true
+            ],
+            "sheet": [
+              9,
+              479,
+              true
+            ],
+            "showZeros": [
+              10,
+              294,
+              false
+            ],
+            "style": [
+              10,
+              2215,
+              true
+            ],
+            "type": [
+              10,
+              2205,
+              false
+            ],
+            "value": [
+              10,
+              2222,
+              true
+            ],
+            "xf": [
+              7,
+              3063,
+              true
+            ]
+          },
+          "px": 14.666666666666666,
+          "rect": [
+            482.0,
+            245.33333333333334,
+            103.0,
+            57.33333333333334
+          ],
+          "row": 6,
+          "rowSpan": 0,
+          "sources": [
+            10,
+            9,
+            7
+          ],
+          "span": 1,
+          "text": "0",
+          "turn": 0
+        },
+        {
+          "align": 0,
+          "bold": false,
+          "border": false,
+          "col": 6,
+          "fill": "FFFFFF",
+          "image": null,
+          "ink": "006E63",
+          "italic": true,
+          "line": 0.0,
+          "origin": {
+            "address": [
+              10,
+              2237,
+              true
+            ],
+            "border": [
+              7,
+              1508,
+              true
+            ],
+            "element": [
+              10,
+              2234,
+              true
+            ],
+            "fill": [
+              7,
+              1373,
+              true
+            ],
+            "font": [
+              7,
+              703,
+              true
+            ],
+            "format": [
+              7,
+              3353,
+              true
+            ],
+            "parentXf": [
+              7,
+              1600,
+              true
+            ],
+            "row": [
+              10,
+              2021,
+              true
+            ],
+            "shared": [
+              6,
+              1046,
+              true
+            ],
+            "sheet": [
+              9,
+              479,
+              true
+            ],
+            "showZeros": [
+              10,
+              294,
+              false
+            ],
+            "style": [
+              10,
+              2244,
+              true
+            ],
+            "type": [
+              10,
+              2251,
+              true
+            ],
+            "value": [
+              10,
+              2257,
+              true
+            ],
+            "xf": [
+              7,
+              3349,
+              true
+            ]
+          },
+          "px": 14.666666666666666,
+          "rect": [
+            585.0,
+            245.33333333333334,
+            173.0,
+            57.33333333333334
+          ],
+          "row": 6,
+          "rowSpan": 0,
+          "sources": [
+            10,
+            9,
+            7,
+            6
+          ],
+          "span": 1,
+          "text": "開店前に全員で実施",
+          "turn": 0
+        },
+        {
+          "align": 0,
+          "bold": true,
+          "border": false,
+          "col": 1,
+          "fill": "F0F6F6",
+          "image": null,
+          "ink": "15344B",
+          "italic": false,
+          "line": 0.0,
+          "origin": {
+            "address": [
+              10,
+              2327,
+              true
+            ],
+            "border": [
+              7,
+              1508,
+              true
+            ],
+            "element": [
+              10,
+              2324,
+              true
+            ],
+            "fill": [
+              7,
+              1265,
+              true
+            ],
+            "font": [
+              7,
+              368,
+              true
+            ],
+            "format": [
+              7,
+              2040,
+              true
+            ],
+            "parentXf": [
+              7,
+              1600,
+              true
+            ],
+            "row": [
+              10,
+              2281,
+              true
+            ],
+            "shared": [
+              6,
+              1089,
+              true
+            ],
+            "sheet": [
+              9,
+              479,
+              true
+            ],
+            "showZeros": [
+              10,
+              294,
+              false
+            ],
+            "style": [
+              10,
+              2334,
+              true
+            ],
+            "type": [
+              10,
+              2340,
+              true
+            ],
+            "value": [
+              10,
+              2346,
+              true
+            ],
+            "xf": [
+              7,
+              2036,
+              true
+            ]
+          },
+          "px": 14.666666666666666,
+          "rect": [
+            0.0,
+            302.6666666666667,
+            103.0,
+            57.333333333333314
+          ],
+          "row": 7,
+          "rowSpan": 0,
+          "sources": [
+            10,
+            9,
+            7,
+            6
+          ],
+          "span": 1,
+          "text": "記録",
+          "turn": 0
+        },
+        {
+          "align": 0,
+          "bold": false,
+          "border": false,
+          "col": 2,
+          "fill": "F0F6F6",
+          "image": null,
+          "ink": "15344B",
+          "italic": false,
+          "line": 0.0,
+          "origin": {
+            "address": [
+              10,
+              2362,
+              true
+            ],
+            "border": [
+              7,
+              1508,
+              true
+            ],
+            "element": [
+              10,
+              2359,
+              true
+            ],
+            "fill": [
+              7,
+              1265,
+              true
+            ],
+            "font": [
+              7,
+              481,
+              true
+            ],
+            "format": [
+              7,
+              2183,
+              true
+            ],
+            "parentXf": [
+              7,
+              1600,
+              true
+            ],
+            "row": [
+              10,
+              2281,
+              true
+            ],
+            "shared": [
+              6,
+              1111,
+              true
+            ],
+            "sheet": [
+              9,
+              479,
+              true
+            ],
+            "showZeros": [
+              10,
+              294,
+              false
+            ],
+            "style": [
+              10,
+              2369,
+              true
+            ],
+            "type": [
+              10,
+              2375,
+              true
+            ],
+            "value": [
+              10,
+              2381,
+              true
+            ],
+            "xf": [
+              7,
+              2179,
+              true
+            ]
+          },
+          "px": 14.666666666666666,
+          "rect": [
+            103.0,
+            302.6666666666667,
+            173.0,
+            57.333333333333314
+          ],
+          "row": 7,
+          "rowSpan": 0,
+          "sources": [
+            10,
+            9,
+            7,
+            6
+          ],
+          "span": 1,
+          "text": "時間記録表の準備と記入方法の確認",
+          "turn": 0
+        },
+        {
+          "align": 0,
+          "bold": false,
+          "border": false,
+          "col": 3,
+          "fill": "F0F6F6",
+          "image": null,
+          "ink": "15344B",
+          "italic": false,
+          "line": 0.0,
+          "origin": {
+            "address": [
+              10,
+              2397,
+              true
+            ],
+            "border": [
+              7,
+              1508,
+              true
+            ],
+            "element": [
+              10,
+              2394,
+              true
+            ],
+            "fill": [
+              7,
+              1265,
+              true
+            ],
+            "font": [
+              7,
+              481,
+              true
+            ],
+            "format": [
+              7,
+              2339,
+              true
+            ],
+            "parentXf": [
+              7,
+              1600,
+              true
+            ],
+            "row": [
+              10,
+              2281,
+              true
+            ],
+            "shared": [
+              6,
+              1175,
+              true
+            ],
+            "sheet": [
+              9,
+              479,
+              true
+            ],
+            "showZeros": [
+              10,
+              294,
+              false
+            ],
+            "style": [
+              10,
+              2404,
+              true
+            ],
+            "type": [
+              10,
+              2410,
+              true
+            ],
+            "value": [
+              10,
+              2416,
+              true
+            ],
+            "xf": [
+              7,
+              2335,
+              true
+            ]
+          },
+          "px": 14.666666666666666,
+          "rect": [
+            276.0,
+            302.6666666666667,
+            117.0,
+            57.333333333333314
+          ],
+          "row": 7,
+          "rowSpan": 0,
+          "sources": [
+            10,
+            9,
+            7,
+            6
+          ],
+          "span": 1,
+          "text": "記録担当",
+          "turn": 0
+        },
+        {
+          "align": 1,
+          "bold": true,
+          "border": false,
+          "col": 4,
+          "fill": "F0F6F6",
+          "image": null,
+          "ink": "006E63",
+          "italic": false,
+          "line": 0.0,
+          "origin": {
+            "address": [
+              10,
+              2432,
+              true
+            ],
+            "border": [
+              7,
+              1508,
+              true
+            ],
+            "element": [
+              10,
+              2429,
+              true
+            ],
+            "fill": [
+              7,
+              1265,
+              true
+            ],
+            "font": [
+              7,
+              590,
+              true
+            ],
+            "format": [
+              7,
+              2482,
+              true
+            ],
+            "parentXf": [
+              7,
+              1600,
+              true
+            ],
+            "row": [
+              10,
+              2281,
+              true
+            ],
+            "sheet": [
+              9,
+              479,
+              true
+            ],
+            "showZeros": [
+              10,
+              294,
+              false
+            ],
+            "style": [
+              10,
+              2439,
+              true
+            ],
+            "type": [
+              10,
+              2445,
+              true
+            ],
+            "value": [
+              10,
+              2451,
+              true
+            ],
+            "xf": [
+              7,
+              2478,
+              true
+            ]
+          },
+          "px": 14.666666666666666,
+          "rect": [
+            393.0,
+            302.6666666666667,
+            89.0,
+            57.333333333333314
+          ],
+          "row": 7,
+          "rowSpan": 0,
+          "sources": [
+            10,
+            9,
+            7
+          ],
+          "span": 1,
+          "text": "TRUE",
+          "turn": 0
+        },
+        {
+          "align": 2,
+          "bold": false,
+          "border": false,
+          "col": 5,
+          "fill": "F0F6F6",
+          "image": null,
+          "ink": "15344B",
+          "italic": false,
+          "line": 0.0,
+          "origin": {
+            "address": [
+              10,
+              2466,
+              true
+            ],
+            "border": [
+              7,
+              1508,
+              true
+            ],
+            "element": [
+              10,
+              2463,
+              true
+            ],
+            "fill": [
+              7,
+              1265,
+              true
+            ],
+            "font": [
+              7,
+              481,
+              true
+            ],
+            "format": [
+              7,
+              2339,
+              true
+            ],
+            "parentXf": [
+              7,
+              1600,
+              true
+            ],
+            "row": [
+              10,
+              2281,
+              true
+            ],
+            "sheet": [
+              9,
+              479,
+              true
+            ],
+            "showZeros": [
+              10,
+              294,
+              false
+            ],
+            "style": [
+              10,
+              2473,
+              true
+            ],
+            "type": [
+              10,
+              2463,
+              false
+            ],
+            "value": [
+              10,
+              2479,
+              true
+            ],
+            "xf": [
+              7,
+              2335,
+              true
+            ]
+          },
+          "px": 14.666666666666666,
+          "rect": [
+            482.0,
+            302.6666666666667,
+            103.0,
+            57.333333333333314
+          ],
+          "row": 7,
+          "rowSpan": 0,
+          "sources": [
+            10,
+            9,
+            7
+          ],
+          "span": 1,
+          "text": "0",
+          "turn": 0
+        },
+        {
+          "align": 0,
+          "bold": false,
+          "border": false,
+          "col": 6,
+          "fill": "F0F6F6",
+          "image": null,
+          "ink": "006E63",
+          "italic": true,
+          "line": 0.0,
+          "origin": {
+            "address": [
+              10,
+              2494,
+              true
+            ],
+            "border": [
+              7,
+              1508,
+              true
+            ],
+            "element": [
+              10,
+              2491,
+              true
+            ],
+            "fill": [
+              7,
+              1265,
+              true
+            ],
+            "font": [
+              7,
+              703,
+              true
+            ],
+            "format": [
+              7,
+              2625,
+              true
+            ],
+            "parentXf": [
+              7,
+              1600,
+              true
+            ],
+            "row": [
+              10,
+              2281,
+              true
+            ],
+            "shared": [
+              6,
+              1203,
+              true
+            ],
+            "sheet": [
+              9,
+              479,
+              true
+            ],
+            "showZeros": [
+              10,
+              294,
+              false
+            ],
+            "style": [
+              10,
+              2501,
+              true
+            ],
+            "type": [
+              10,
+              2507,
+              true
+            ],
+            "value": [
+              10,
+              2513,
+              true
+            ],
+            "xf": [
+              7,
+              2621,
+              true
+            ]
+          },
+          "px": 14.666666666666666,
+          "rect": [
+            585.0,
+            302.6666666666667,
+            173.0,
+            57.333333333333314
+          ],
+          "row": 7,
+          "rowSpan": 0,
+          "sources": [
+            10,
+            9,
+            7,
+            6
+          ],
+          "span": 1,
+          "text": "氏名の入力は禁止",
+          "turn": 0
+        },
+        {
+          "align": 0,
+          "bold": true,
+          "border": false,
+          "col": 1,
+          "fill": "15344B",
+          "image": null,
+          "ink": "FFFFFF",
+          "italic": false,
+          "line": 0.0,
+          "origin": {
+            "address": [
+              10,
+              2583,
+              true
+            ],
+            "border": [
+              7,
+              1508,
+              true
+            ],
+            "element": [
+              10,
+              2580,
+              true
+            ],
+            "fill": [
+              7,
+              1049,
+              true
+            ],
+            "font": [
+              7,
+              255,
+              true
+            ],
+            "format": [
+              7,
+              1754,
+              true
+            ],
+            "merge": [
+              10,
+              2806,
+              true
+            ],
+            "parentXf": [
+              7,
+              1600,
+              true
+            ],
+            "row": [
+              10,
+              2537,
+              true
+            ],
+            "shared": [
+              6,
+              1243,
+              true
+            ],
+            "sheet": [
+              9,
+              479,
+              true
+            ],
+            "showZeros": [
+              10,
+              294,
+              false
+            ],
+            "style": [
+              10,
+              2590,
+              true
+            ],
+            "type": [
+              10,
+              2596,
+              true
+            ],
+            "value": [
+              10,
+              2602,
+              true
+            ],
+            "xf": [
+              7,
+              1750,
+              true
+            ]
+          },
+          "px": 14.666666666666666,
+          "rect": [
+            0.0,
+            360.0,
+            393.0,
+            34.666666666666686
+          ],
+          "row": 8,
+          "rowSpan": 0,
+          "sources": [
+            10,
+            9,
+            7,
+            6
+          ],
+          "span": 3,
+          "text": " 試行費用合計（万円）",
+          "turn": 0
+        },
+        {
+          "align": 0,
+          "bold": false,
+          "border": false,
+          "col": 4,
+          "fill": "15344B",
+          "image": null,
+          "ink": "15344B",
+          "italic": false,
+          "line": 0.0,
+          "origin": {
+            "address": [
+              10,
+              2652,
+              true
+            ],
+            "border": [
+              7,
+              1508,
+              true
+            ],
+            "element": [
+              10,
+              2649,
+              true
+            ],
+            "fill": [
+              7,
+              1049,
+              true
+            ],
+            "font": [
+              7,
+              481,
+              true
+            ],
+            "format": [
+              7,
+              3782,
+              true
+            ],
+            "parentXf": [
+              7,
+              1600,
+              true
+            ],
+            "row": [
+              10,
+              2537,
+              true
+            ],
+            "sheet": [
+              9,
+              479,
+              true
+            ],
+            "showZeros": [
+              10,
+              294,
+              false
+            ],
+            "style": [
+              10,
+              2659,
+              true
+            ],
+            "type": [
+              10,
+              2649,
+              false
+            ],
+            "xf": [
+              7,
+              3778,
+              true
+            ]
+          },
+          "px": 14.666666666666666,
+          "rect": [
+            393.0,
+            360.0,
+            89.0,
+            34.666666666666686
+          ],
+          "row": 8,
+          "rowSpan": 0,
+          "sources": [
+            10,
+            9,
+            7
+          ],
+          "span": 1,
+          "text": "",
+          "turn": 0
+        },
+        {
+          "align": 2,
+          "bold": true,
+          "border": false,
+          "col": 5,
+          "fill": "15344B",
+          "image": null,
+          "ink": "FFFFFF",
+          "italic": false,
+          "line": 0.0,
+          "origin": {
+            "address": [
+              10,
+              2670,
+              true
+            ],
+            "border": [
+              7,
+              1508,
+              true
+            ],
+            "element": [
+              10,
+              2667,
+              true
+            ],
+            "fill": [
+              7,
+              1049,
+              true
+            ],
+            "font": [
+              7,
+              255,
+              true
+            ],
+            "format": [
+              7,
+              1754,
+              true
+            ],
+            "formula": [
+              10,
+              2683,
+              true
+            ],
+            "parentXf": [
+              7,
+              1600,
+              true
+            ],
+            "row": [
+              10,
+              2537,
+              true
+            ],
+            "sheet": [
+              9,
+              479,
+              true
+            ],
+            "showZeros": [
+              10,
+              294,
+              false
+            ],
+            "style": [
+              10,
+              2677,
+              true
+            ],
+            "type": [
+              10,
+              2667,
+              false
+            ],
+            "value": [
+              10,
+              2700,
+              true
+            ],
+            "xf": [
+              7,
+              1750,
+              true
+            ]
+          },
+          "px": 14.666666666666666,
+          "rect": [
+            482.0,
+            360.0,
+            103.0,
+            34.666666666666686
+          ],
+          "row": 8,
+          "rowSpan": 0,
+          "sources": [
+            10,
+            9,
+            7
+          ],
+          "span": 1,
+          "text": "18",
+          "turn": 0
+        },
+        {
+          "align": 0,
+          "bold": false,
+          "border": false,
+          "col": 6,
+          "fill": "15344B",
+          "image": null,
+          "ink": "15344B",
+          "italic": false,
+          "line": 0.0,
+          "origin": {
+            "address": [
+              10,
+              2716,
+              true
+            ],
+            "border": [
+              7,
+              1508,
+              true
+            ],
+            "element": [
+              10,
+              2713,
+              true
+            ],
+            "fill": [
+              7,
+              1049,
+              true
+            ],
+            "font": [
+              7,
+              481,
+              true
+            ],
+            "format": [
+              7,
+              3782,
+              true
+            ],
+            "parentXf": [
+              7,
+              1600,
+              true
+            ],
+            "row": [
+              10,
+              2537,
+              true
+            ],
+            "sheet": [
+              9,
+              479,
+              true
+            ],
+            "showZeros": [
+              10,
+              294,
+              false
+            ],
+            "style": [
+              10,
+              2723,
+              true
+            ],
+            "type": [
+              10,
+              2713,
+              false
+            ],
+            "xf": [
+              7,
+              3778,
+              true
+            ]
+          },
+          "px": 14.666666666666666,
+          "rect": [
+            585.0,
+            360.0,
+            173.0,
+            34.666666666666686
+          ],
+          "row": 8,
+          "rowSpan": 0,
+          "sources": [
+            10,
+            9,
+            7
+          ],
+          "span": 1,
+          "text": "",
+          "turn": 0
+        }
+      ]
+    },
+    "nowrap": {
+      "sha256": "830efb5ed8ac74da83552eaab81be11863cbacd0f10142159efeb9fe89324a36",
+      "items": [
+        {
+          "align": 0,
+          "bold": true,
+          "border": false,
+          "col": 1,
+          "fill": "15344B",
+          "image": null,
+          "ink": "FFFFFF",
+          "italic": false,
+          "line": 0.0,
+          "origin": {
+            "address": [
+              10,
+              865,
+              true
+            ],
+            "border": [
+              7,
+              1508,
+              true
+            ],
+            "element": [
+              10,
+              862,
+              true
+            ],
+            "fill": [
+              7,
+              1049,
+              true
+            ],
+            "font": [
+              7,
+              255,
+              true
+            ],
+            "format": [
+              7,
+              1754,
+              true
+            ],
+            "merge": [
+              10,
+              2782,
+              true
+            ],
+            "parentXf": [
+              7,
+              1600,
+              true
+            ],
+            "row": [
+              10,
+              819,
+              true
+            ],
+            "shared": [
+              6,
+              155,
+              true
+            ],
+            "sheet": [
+              9,
+              479,
+              true
+            ],
+            "showZeros": [
+              10,
+              294,
+              false
+            ],
+            "style": [
+              10,
+              872,
+              true
+            ],
+            "type": [
+              10,
+              878,
+              true
+            ],
+            "value": [
+              10,
+              884,
+              true
+            ],
+            "xf": [
+              7,
+              1750,
+              true
+            ]
+          },
+          "px": 14.666666666666666,
+          "rect": [
+            0.0,
+            0.0,
+            758.0,
+            44.0
+          ],
+          "row": 1,
+          "rowSpan": 0,
+          "sources": [
+            10,
+            9,
+            7,
+            6
+          ],
+          "span": 6,
+          "text": " 中央店　／　受取口の試行準備　　2026年7月12日",
+          "turn": 0
+        },
+        {
+          "align": 0,
+          "bold": true,
+          "border": false,
+          "col": 1,
+          "fill": "006E63",
+          "image": null,
+          "ink": "FFFFFF",
+          "italic": false,
+          "line": 0.0,
+          "origin": {
+            "address": [
+              10,
+              1038,
+              true
+            ],
+            "border": [
+              7,
+              1508,
+              true
+            ],
+            "element": [
+              10,
+              1035,
+              true
+            ],
+            "fill": [
+              7,
+              1157,
+              true
+            ],
+            "font": [
+              7,
+              255,
+              true
+            ],
+            "format": [
+              7,
+              1897,
+              true
+            ],
+            "parentXf": [
+              7,
+              1600,
+              true
+            ],
+            "row": [
+              10,
+              992,
+              true
+            ],
+            "shared": [
+              6,
+              257,
+              true
+            ],
+            "sheet": [
+              9,
+              479,
+              true
+            ],
+            "showZeros": [
+              10,
+              294,
+              false
+            ],
+            "style": [
+              10,
+              1045,
+              true
+            ],
+            "type": [
+              10,
+              1051,
+              true
+            ],
+            "value": [
+              10,
+              1057,
+              true
+            ],
+            "xf": [
+              7,
+              1893,
+              true
+            ]
+          },
+          "px": 14.666666666666666,
+          "rect": [
+            0.0,
+            44.0,
+            103.0,
+            29.33333333333333
+          ],
+          "row": 2,
+          "rowSpan": 0,
+          "sources": [
+            10,
+            9,
+            7,
+            6
+          ],
+          "span": 1,
+          "text": " 作業区分",
+          "turn": 0
+        },
+        {
+          "align": 0,
+          "bold": true,
+          "border": false,
+          "col": 2,
+          "fill": "006E63",
+          "image": null,
+          "ink": "FFFFFF",
+          "italic": false,
+          "line": 0.0,
+          "origin": {
+            "address": [
+              10,
+              1072,
+              true
+            ],
+            "border": [
+              7,
+              1508,
+              true
+            ],
+            "element": [
+              10,
+              1069,
+              true
+            ],
+            "fill": [
+              7,
+              1157,
+              true
+            ],
+            "font": [
+              7,
+              255,
+              true
+            ],
+            "format": [
+              7,
+              1897,
+              true
+            ],
+            "parentXf": [
+              7,
+              1600,
+              true
+            ],
+            "row": [
+              10,
+              992,
+              true
+            ],
+            "shared": [
+              6,
+              307,
+              true
+            ],
+            "sheet": [
+              9,
+              479,
+              true
+            ],
+            "showZeros": [
+              10,
+              294,
+              false
+            ],
+            "style": [
+              10,
+              1079,
+              true
+            ],
+            "type": [
+              10,
+              1085,
+              true
+            ],
+            "value": [
+              10,
+              1091,
+              true
+            ],
+            "xf": [
+              7,
+              1893,
+              true
+            ]
+          },
+          "px": 14.666666666666666,
+          "rect": [
+            103.0,
+            44.0,
+            173.0,
+            29.33333333333333
+          ],
+          "row": 2,
+          "rowSpan": 0,
+          "sources": [
+            10,
+            9,
+            7,
+            6
+          ],
+          "span": 1,
+          "text": " 確認項目",
+          "turn": 0
+        },
+        {
+          "align": 0,
+          "bold": true,
+          "border": false,
+          "col": 3,
+          "fill": "006E63",
+          "image": null,
+          "ink": "FFFFFF",
+          "italic": false,
+          "line": 0.0,
+          "origin": {
+            "address": [
+              10,
+              1106,
+              true
+            ],
+            "border": [
+              7,
+              1508,
+              true
+            ],
+            "element": [
+              10,
+              1103,
+              true
+            ],
+            "fill": [
+              7,
+              1157,
+              true
+            ],
+            "font": [
+              7,
+              255,
+              true
+            ],
+            "format": [
+              7,
+              1897,
+              true
+            ],
+            "parentXf": [
+              7,
+              1600,
+              true
+            ],
+            "row": [
+              10,
+              992,
+              true
+            ],
+            "shared": [
+              6,
+              357,
+              true
+            ],
+            "sheet": [
+              9,
+              479,
+              true
+            ],
+            "showZeros": [
+              10,
+              294,
+              false
+            ],
+            "style": [
+              10,
+              1113,
+              true
+            ],
+            "type": [
+              10,
+              1119,
+              true
+            ],
+            "value": [
+              10,
+              1125,
+              true
+            ],
+            "xf": [
+              7,
+              1893,
+              true
+            ]
+          },
+          "px": 14.666666666666666,
+          "rect": [
+            276.0,
+            44.0,
+            117.0,
+            29.33333333333333
+          ],
+          "row": 2,
+          "rowSpan": 0,
+          "sources": [
+            10,
+            9,
+            7,
+            6
+          ],
+          "span": 1,
+          "text": " 担当",
+          "turn": 0
+        },
+        {
+          "align": 0,
+          "bold": true,
+          "border": false,
+          "col": 4,
+          "fill": "006E63",
+          "image": null,
+          "ink": "FFFFFF",
+          "italic": false,
+          "line": 0.0,
+          "origin": {
+            "address": [
+              10,
+              1140,
+              true
+            ],
+            "border": [
+              7,
+              1508,
+              true
+            ],
+            "element": [
+              10,
+              1137,
+              true
+            ],
+            "fill": [
+              7,
+              1157,
+              true
+            ],
+            "font": [
+              7,
+              255,
+              true
+            ],
+            "format": [
+              7,
+              1897,
+              true
+            ],
+            "parentXf": [
+              7,
+              1600,
+              true
+            ],
+            "row": [
+              10,
+              992,
+              true
+            ],
+            "shared": [
+              6,
+              401,
+              true
+            ],
+            "sheet": [
+              9,
+              479,
+              true
+            ],
+            "showZeros": [
+              10,
+              294,
+              false
+            ],
+            "style": [
+              10,
+              1147,
+              true
+            ],
+            "type": [
+              10,
+              1153,
+              true
+            ],
+            "value": [
+              10,
+              1159,
+              true
+            ],
+            "xf": [
+              7,
+              1893,
+              true
+            ]
+          },
+          "px": 14.666666666666666,
+          "rect": [
+            393.0,
+            44.0,
+            89.0,
+            29.33333333333333
+          ],
+          "row": 2,
+          "rowSpan": 0,
+          "sources": [
+            10,
+            9,
+            7,
+            6
+          ],
+          "span": 1,
+          "text": " 完了",
+          "turn": 0
+        },
+        {
+          "align": 0,
+          "bold": true,
+          "border": false,
+          "col": 5,
+          "fill": "006E63",
+          "image": null,
+          "ink": "FFFFFF",
+          "italic": false,
+          "line": 0.0,
+          "origin": {
+            "address": [
+              10,
+              1174,
+              true
+            ],
+            "border": [
+              7,
+              1508,
+              true
+            ],
+            "element": [
+              10,
+              1171,
+              true
+            ],
+            "fill": [
+              7,
+              1157,
+              true
+            ],
+            "font": [
+              7,
+              255,
+              true
+            ],
+            "format": [
+              7,
+              1897,
+              true
+            ],
+            "parentXf": [
+              7,
+              1600,
+              true
+            ],
+            "row": [
+              10,
+              992,
+              true
+            ],
+            "shared": [
+              6,
+              445,
+              true
+            ],
+            "sheet": [
+              9,
+              479,
+              true
+            ],
+            "showZeros": [
+              10,
+              294,
+              false
+            ],
+            "style": [
+              10,
+              1181,
+              true
+            ],
+            "type": [
+              10,
+              1187,
+              true
+            ],
+            "value": [
+              10,
+              1193,
+              true
+            ],
+            "xf": [
+              7,
+              1893,
+              true
+            ]
+          },
+          "px": 14.666666666666666,
+          "rect": [
+            482.0,
+            44.0,
+            103.0,
+            29.33333333333333
+          ],
+          "row": 2,
+          "rowSpan": 0,
+          "sources": [
+            10,
+            9,
+            7,
+            6
+          ],
+          "span": 1,
+          "text": " 費用（万円）",
+          "turn": 0
+        },
+        {
+          "align": 0,
+          "bold": true,
+          "border": false,
+          "col": 6,
+          "fill": "006E63",
+          "image": null,
+          "ink": "FFFFFF",
+          "italic": false,
+          "line": 0.0,
+          "origin": {
+            "address": [
+              10,
+              1208,
+              true
+            ],
+            "border": [
+              7,
+              1508,
+              true
+            ],
+            "element": [
+              10,
+              1205,
+              true
+            ],
+            "fill": [
+              7,
+              1157,
+              true
+            ],
+            "font": [
+              7,
+              255,
+              true
+            ],
+            "format": [
+              7,
+              1897,
+              true
+            ],
+            "parentXf": [
+              7,
+              1600,
+              true
+            ],
+            "row": [
+              10,
+              992,
+              true
+            ],
+            "shared": [
+              6,
+              501,
+              true
+            ],
+            "sheet": [
+              9,
+              479,
+              true
+            ],
+            "showZeros": [
+              10,
+              294,
+              false
+            ],
+            "style": [
+              10,
+              1215,
+              true
+            ],
+            "type": [
+              10,
+              1221,
+              true
+            ],
+            "value": [
+              10,
+              1227,
+              true
+            ],
+            "xf": [
+              7,
+              1893,
+              true
+            ]
+          },
+          "px": 14.666666666666666,
+          "rect": [
+            585.0,
+            44.0,
+            173.0,
+            29.33333333333333
+          ],
+          "row": 2,
+          "rowSpan": 0,
+          "sources": [
+            10,
+            9,
+            7,
+            6
+          ],
+          "span": 1,
+          "text": " 補足",
+          "turn": 0
+        },
+        {
+          "align": 0,
+          "bold": true,
+          "border": false,
+          "col": 1,
+          "fill": "F0F6F6",
+          "image": null,
+          "ink": "15344B",
+          "italic": false,
+          "line": 0.0,
+          "origin": {
+            "address": [
+              10,
+              1296,
+              true
+            ],
+            "border": [
+              7,
+              1508,
+              true
+            ],
+            "element": [
+              10,
+              1293,
+              true
+            ],
+            "fill": [
+              7,
+              1265,
+              true
+            ],
+            "font": [
+              7,
+              368,
+              true
+            ],
+            "format": [
+              7,
+              2040,
+              true
+            ],
+            "parentXf": [
+              7,
+              1600,
+              true
+            ],
+            "row": [
+              10,
+              1250,
+              true
+            ],
+            "shared": [
+              6,
+              545,
+              true
+            ],
+            "sheet": [
+              9,
+              479,
+              true
+            ],
+            "showZeros": [
+              10,
+              294,
+              false
+            ],
+            "style": [
+              10,
+              1303,
+              true
+            ],
+            "type": [
+              10,
+              1309,
+              true
+            ],
+            "value": [
+              10,
+              1315,
+              true
+            ],
+            "xf": [
+              7,
+              2036,
+              true
+            ]
+          },
+          "px": 14.666666666666666,
+          "rect": [
+            0.0,
+            73.33333333333333,
+            103.0,
+            57.33333333333333
+          ],
+          "row": 3,
+          "rowSpan": 0,
+          "sources": [
+            10,
+            9,
+            7,
+            6
+          ],
+          "span": 1,
+          "text": "設備",
+          "turn": 0
+        },
+        {
+          "align": 0,
+          "bold": false,
+          "border": false,
+          "col": 2,
+          "fill": "F0F6F6",
+          "image": null,
+          "ink": "15344B",
+          "italic": false,
+          "line": 0.0,
+          "origin": {
+            "address": [
+              10,
+              1330,
+              true
+            ],
+            "border": [
+              7,
+              1508,
+              true
+            ],
+            "element": [
+              10,
+              1327,
+              true
+            ],
+            "fill": [
+              7,
+              1265,
+              true
+            ],
+            "font": [
+              7,
+              481,
+              true
+            ],
+            "format": [
+              7,
+              2183,
+              true
+            ],
+            "parentXf": [
+              7,
+              1600,
+              true
+            ],
+            "row": [
+              10,
+              1250,
+              true
+            ],
+            "shared": [
+              6,
+              567,
+              true
+            ],
+            "sheet": [
+              9,
+              479,
+              true
+            ],
+            "showZeros": [
+              10,
+              294,
+              false
+            ],
+            "style": [
+              10,
+              1337,
+              true
+            ],
+            "type": [
+              10,
+              1343,
+              true
+            ],
+            "value": [
+              10,
+              1349,
+              true
+            ],
+            "xf": [
+              7,
+              2179,
+              true
+            ]
+          },
+          "px": 14.666666666666666,
+          "rect": [
+            103.0,
+            73.33333333333333,
+            173.0,
+            57.33333333333333
+          ],
+          "row": 3,
+          "rowSpan": 0,
+          "sources": [
+            10,
+            9,
+            7,
+            6
+          ],
+          "span": 1,
+          "text": "受取口の仮設と足元の安全点検",
+          "turn": 0
+        },
+        {
+          "align": 0,
+          "bold": false,
+          "border": false,
+          "col": 3,
+          "fill": "F0F6F6",
+          "image": null,
+          "ink": "15344B",
+          "italic": false,
+          "line": 0.0,
+          "origin": {
+            "address": [
+              10,
+              1364,
+              true
+            ],
+            "border": [
+              7,
+              1508,
+              true
+            ],
+            "element": [
+              10,
+              1361,
+              true
+            ],
+            "fill": [
+              7,
+              1265,
+              true
+            ],
+            "font": [
+              7,
+              481,
+              true
+            ],
+            "format": [
+              7,
+              2339,
+              true
+            ],
+            "parentXf": [
+              7,
+              1600,
+              true
+            ],
+            "row": [
+              10,
+              1250,
+              true
+            ],
+            "shared": [
+              6,
+              625,
+              true
+            ],
+            "sheet": [
+              9,
+              479,
+              true
+            ],
+            "showZeros": [
+              10,
+              294,
+              false
+            ],
+            "style": [
+              10,
+              1371,
+              true
+            ],
+            "type": [
+              10,
+              1377,
+              true
+            ],
+            "value": [
+              10,
+              1383,
+              true
+            ],
+            "xf": [
+              7,
+              2335,
+              true
+            ]
+          },
+          "px": 14.666666666666666,
+          "rect": [
+            276.0,
+            73.33333333333333,
+            117.0,
+            57.33333333333333
+          ],
+          "row": 3,
+          "rowSpan": 0,
+          "sources": [
+            10,
+            9,
+            7,
+            6
+          ],
+          "span": 1,
+          "text": "店舗管理",
+          "turn": 0
+        },
+        {
+          "align": 1,
+          "bold": true,
+          "border": false,
+          "col": 4,
+          "fill": "F0F6F6",
+          "image": null,
+          "ink": "006E63",
+          "italic": false,
+          "line": 0.0,
+          "origin": {
+            "address": [
+              10,
+              1398,
+              true
+            ],
+            "border": [
+              7,
+              1508,
+              true
+            ],
+            "element": [
+              10,
+              1395,
+              true
+            ],
+            "fill": [
+              7,
+              1265,
+              true
+            ],
+            "font": [
+              7,
+              590,
+              true
+            ],
+            "format": [
+              7,
+              2482,
+              true
+            ],
+            "parentXf": [
+              7,
+              1600,
+              true
+            ],
+            "row": [
+              10,
+              1250,
+              true
+            ],
+            "sheet": [
+              9,
+              479,
+              true
+            ],
+            "showZeros": [
+              10,
+              294,
+              false
+            ],
+            "style": [
+              10,
+              1405,
+              true
+            ],
+            "type": [
+              10,
+              1411,
+              true
+            ],
+            "value": [
+              10,
+              1417,
+              true
+            ],
+            "xf": [
+              7,
+              2478,
+              true
+            ]
+          },
+          "px": 14.666666666666666,
+          "rect": [
+            393.0,
+            73.33333333333333,
+            89.0,
+            57.33333333333333
+          ],
+          "row": 3,
+          "rowSpan": 0,
+          "sources": [
+            10,
+            9,
+            7
+          ],
+          "span": 1,
+          "text": "TRUE",
+          "turn": 0
+        },
+        {
+          "align": 2,
+          "bold": false,
+          "border": false,
+          "col": 5,
+          "fill": "F0F6F6",
+          "image": null,
+          "ink": "15344B",
+          "italic": false,
+          "line": 0.0,
+          "origin": {
+            "address": [
+              10,
+              1432,
+              true
+            ],
+            "border": [
+              7,
+              1508,
+              true
+            ],
+            "element": [
+              10,
+              1429,
+              true
+            ],
+            "fill": [
+              7,
+              1265,
+              true
+            ],
+            "font": [
+              7,
+              481,
+              true
+            ],
+            "format": [
+              7,
+              2339,
+              true
+            ],
+            "parentXf": [
+              7,
+              1600,
+              true
+            ],
+            "row": [
+              10,
+              1250,
+              true
+            ],
+            "sheet": [
+              9,
+              479,
+              true
+            ],
+            "showZeros": [
+              10,
+              294,
+              false
+            ],
+            "style": [
+              10,
+              1439,
+              true
+            ],
+            "type": [
+              10,
+              1429,
+              false
+            ],
+            "value": [
+              10,
+              1445,
+              true
+            ],
+            "xf": [
+              7,
+              2335,
+              true
+            ]
+          },
+          "px": 14.666666666666666,
+          "rect": [
+            482.0,
+            73.33333333333333,
+            103.0,
+            57.33333333333333
+          ],
+          "row": 3,
+          "rowSpan": 0,
+          "sources": [
+            10,
+            9,
+            7
+          ],
+          "span": 1,
+          "text": "10",
+          "turn": 0
+        },
+        {
+          "align": 0,
+          "bold": false,
+          "border": false,
+          "col": 6,
+          "fill": "F0F6F6",
+          "image": null,
+          "ink": "006E63",
+          "italic": true,
+          "line": 0.0,
+          "origin": {
+            "address": [
+              10,
+              1461,
+              true
+            ],
+            "border": [
+              7,
+              1508,
+              true
+            ],
+            "element": [
+              10,
+              1458,
+              true
+            ],
+            "fill": [
+              7,
+              1265,
+              true
+            ],
+            "font": [
+              7,
+              703,
+              true
+            ],
+            "format": [
+              7,
+              2625,
+              true
+            ],
+            "parentXf": [
+              7,
+              1600,
+              true
+            ],
+            "row": [
+              10,
+              1250,
+              true
+            ],
+            "shared": [
+              6,
+              653,
+              true
+            ],
+            "sheet": [
+              9,
+              479,
+              true
+            ],
+            "showZeros": [
+              10,
+              294,
+              false
+            ],
+            "style": [
+              10,
+              1468,
+              true
+            ],
+            "type": [
+              10,
+              1474,
+              true
+            ],
+            "value": [
+              10,
+              1480,
+              true
+            ],
+            "xf": [
+              7,
+              2621,
+              true
+            ]
+          },
+          "px": 14.666666666666666,
+          "rect": [
+            585.0,
+            73.33333333333333,
+            173.0,
+            57.33333333333333
+          ],
+          "row": 3,
+          "rowSpan": 0,
+          "sources": [
+            10,
+            9,
+            7,
+            6
+          ],
+          "span": 1,
+          "text": "配線の養生を確認",
+          "turn": 0
+        },
+        {
+          "align": 0,
+          "bold": true,
+          "border": false,
+          "col": 1,
+          "fill": "FFFFFF",
+          "image": null,
+          "ink": "15344B",
+          "italic": false,
+          "line": 0.0,
+          "origin": {
+            "address": [
+              10,
+              1550,
+              true
+            ],
+            "border": [
+              7,
+              1508,
+              true
+            ],
+            "element": [
+              10,
+              1547,
+              true
+            ],
+            "fill": [
+              7,
+              1373,
+              true
+            ],
+            "font": [
+              7,
+              368,
+              true
+            ],
+            "format": [
+              7,
+              2768,
+              true
+            ],
+            "parentXf": [
+              7,
+              1600,
+              true
+            ],
+            "row": [
+              10,
+              1504,
+              true
+            ],
+            "shared": [
+              6,
+              693,
+              true
+            ],
+            "sheet": [
+              9,
+              479,
+              true
+            ],
+            "showZeros": [
+              10,
+              294,
+              false
+            ],
+            "style": [
+              10,
+              1557,
+              true
+            ],
+            "type": [
+              10,
+              1563,
+              true
+            ],
+            "value": [
+              10,
+              1569,
+              true
+            ],
+            "xf": [
+              7,
+              2764,
+              true
+            ]
+          },
+          "px": 14.666666666666666,
+          "rect": [
+            0.0,
+            130.66666666666666,
+            103.0,
+            57.33333333333334
+          ],
+          "row": 4,
+          "rowSpan": 0,
+          "sources": [
+            10,
+            9,
+            7,
+            6
+          ],
+          "span": 1,
+          "text": "案内",
+          "turn": 0
+        },
+        {
+          "align": 0,
+          "bold": false,
+          "border": false,
+          "col": 2,
+          "fill": "FFFFFF",
+          "image": null,
+          "ink": "15344B",
+          "italic": false,
+          "line": 0.0,
+          "origin": {
+            "address": [
+              10,
+              1585,
+              true
+            ],
+            "border": [
+              7,
+              1508,
+              true
+            ],
+            "element": [
+              10,
+              1582,
+              true
+            ],
+            "fill": [
+              7,
+              1373,
+              true
+            ],
+            "font": [
+              7,
+              481,
+              true
+            ],
+            "format": [
+              7,
+              2911,
+              true
+            ],
+            "parentXf": [
+              7,
+              1600,
+              true
+            ],
+            "row": [
+              10,
+              1504,
+              true
+            ],
+            "shared": [
+              6,
+              715,
+              true
+            ],
+            "sheet": [
+              9,
+              479,
+              true
+            ],
+            "showZeros": [
+              10,
+              294,
+              false
+            ],
+            "style": [
+              10,
+              1592,
+              true
+            ],
+            "type": [
+              10,
+              1598,
+              true
+            ],
+            "value": [
+              10,
+              1604,
+              true
+            ],
+            "xf": [
+              7,
+              2907,
+              true
+            ]
+          },
+          "px": 14.666666666666666,
+          "rect": [
+            103.0,
+            130.66666666666666,
+            173.0,
+            57.33333333333334
+          ],
+          "row": 4,
+          "rowSpan": 0,
+          "sources": [
+            10,
+            9,
+            7,
+            6
+          ],
+          "span": 1,
+          "text": "最後尾と受取口に案内板を設置",
+          "turn": 0
+        },
+        {
+          "align": 0,
+          "bold": false,
+          "border": false,
+          "col": 3,
+          "fill": "FFFFFF",
+          "image": null,
+          "ink": "15344B",
+          "italic": false,
+          "line": 0.0,
+          "origin": {
+            "address": [
+              10,
+              1620,
+              true
+            ],
+            "border": [
+              7,
+              1508,
+              true
+            ],
+            "element": [
+              10,
+              1617,
+              true
+            ],
+            "fill": [
+              7,
+              1373,
+              true
+            ],
+            "font": [
+              7,
+              481,
+              true
+            ],
+            "format": [
+              7,
+              3067,
+              true
+            ],
+            "parentXf": [
+              7,
+              1600,
+              true
+            ],
+            "row": [
+              10,
+              1504,
+              true
+            ],
+            "shared": [
+              6,
+              773,
+              true
+            ],
+            "sheet": [
+              9,
+              479,
+              true
+            ],
+            "showZeros": [
+              10,
+              294,
+              false
+            ],
+            "style": [
+              10,
+              1627,
+              true
+            ],
+            "type": [
+              10,
+              1634,
+              true
+            ],
+            "value": [
+              10,
+              1640,
+              true
+            ],
+            "xf": [
+              7,
+              3063,
+              true
+            ]
+          },
+          "px": 14.666666666666666,
+          "rect": [
+            276.0,
+            130.66666666666666,
+            117.0,
+            57.33333333333334
+          ],
+          "row": 4,
+          "rowSpan": 0,
+          "sources": [
+            10,
+            9,
+            7,
+            6
+          ],
+          "span": 1,
+          "text": "フロア",
+          "turn": 0
+        },
+        {
+          "align": 1,
+          "bold": true,
+          "border": false,
+          "col": 4,
+          "fill": "FFFFFF",
+          "image": null,
+          "ink": "006E63",
+          "italic": false,
+          "line": 0.0,
+          "origin": {
+            "address": [
+              10,
+              1656,
+              true
+            ],
+            "border": [
+              7,
+              1508,
+              true
+            ],
+            "element": [
+              10,
+              1653,
+              true
+            ],
+            "fill": [
+              7,
+              1373,
+              true
+            ],
+            "font": [
+              7,
+              590,
+              true
+            ],
+            "format": [
+              7,
+              3210,
+              true
+            ],
+            "parentXf": [
+              7,
+              1600,
+              true
+            ],
+            "row": [
+              10,
+              1504,
+              true
+            ],
+            "sheet": [
+              9,
+              479,
+              true
+            ],
+            "showZeros": [
+              10,
+              294,
+              false
+            ],
+            "style": [
+              10,
+              1663,
+              true
+            ],
+            "type": [
+              10,
+              1670,
+              true
+            ],
+            "value": [
+              10,
+              1676,
+              true
+            ],
+            "xf": [
+              7,
+              3206,
+              true
+            ]
+          },
+          "px": 14.666666666666666,
+          "rect": [
+            393.0,
+            130.66666666666666,
+            89.0,
+            57.33333333333334
+          ],
+          "row": 4,
+          "rowSpan": 0,
+          "sources": [
+            10,
+            9,
+            7
+          ],
+          "span": 1,
+          "text": "TRUE",
+          "turn": 0
+        },
+        {
+          "align": 2,
+          "bold": false,
+          "border": false,
+          "col": 5,
+          "fill": "FFFFFF",
+          "image": null,
+          "ink": "15344B",
+          "italic": false,
+          "line": 0.0,
+          "origin": {
+            "address": [
+              10,
+              1691,
+              true
+            ],
+            "border": [
+              7,
+              1508,
+              true
+            ],
+            "element": [
+              10,
+              1688,
+              true
+            ],
+            "fill": [
+              7,
+              1373,
+              true
+            ],
+            "font": [
+              7,
+              481,
+              true
+            ],
+            "format": [
+              7,
+              3067,
+              true
+            ],
+            "parentXf": [
+              7,
+              1600,
+              true
+            ],
+            "row": [
+              10,
+              1504,
+              true
+            ],
+            "sheet": [
+              9,
+              479,
+              true
+            ],
+            "showZeros": [
+              10,
+              294,
+              false
+            ],
+            "style": [
+              10,
+              1698,
+              true
+            ],
+            "type": [
+              10,
+              1688,
+              false
+            ],
+            "value": [
+              10,
+              1705,
+              true
+            ],
+            "xf": [
+              7,
+              3063,
+              true
+            ]
+          },
+          "px": 14.666666666666666,
+          "rect": [
+            482.0,
+            130.66666666666666,
+            103.0,
+            57.33333333333334
+          ],
+          "row": 4,
+          "rowSpan": 0,
+          "sources": [
+            10,
+            9,
+            7
+          ],
+          "span": 1,
+          "text": "3",
+          "turn": 0
+        },
+        {
+          "align": 0,
+          "bold": false,
+          "border": false,
+          "col": 6,
+          "fill": "FFFFFF",
+          "image": null,
+          "ink": "006E63",
+          "italic": true,
+          "line": 0.0,
+          "origin": {
+            "address": [
+              10,
+              1720,
+              true
+            ],
+            "border": [
+              7,
+              1508,
+              true
+            ],
+            "element": [
+              10,
+              1717,
+              true
+            ],
+            "fill": [
+              7,
+              1373,
+              true
+            ],
+            "font": [
+              7,
+              703,
+              true
+            ],
+            "format": [
+              7,
+              3353,
+              true
+            ],
+            "parentXf": [
+              7,
+              1600,
+              true
+            ],
+            "row": [
+              10,
+              1504,
+              true
+            ],
+            "shared": [
+              6,
+              798,
+              true
+            ],
+            "sheet": [
+              9,
+              479,
+              true
+            ],
+            "showZeros": [
+              10,
+              294,
+              false
+            ],
+            "style": [
+              10,
+              1727,
+              true
+            ],
+            "type": [
+              10,
+              1734,
+              true
+            ],
+            "value": [
+              10,
+              1740,
+              true
+            ],
+            "xf": [
+              7,
+              3349,
+              true
+            ]
+          },
+          "px": 14.666666666666666,
+          "rect": [
+            585.0,
+            130.66666666666666,
+            173.0,
+            57.33333333333334
+          ],
+          "row": 4,
+          "rowSpan": 0,
+          "sources": [
+            10,
+            9,
+            7,
+            6
+          ],
+          "span": 1,
+          "text": "通路の幅を確保",
+          "turn": 0
+        },
+        {
+          "align": 0,
+          "bold": true,
+          "border": false,
+          "col": 1,
+          "fill": "F0F6F6",
+          "image": null,
+          "ink": "15344B",
+          "italic": false,
+          "line": 0.0,
+          "origin": {
+            "address": [
+              10,
+              1810,
+              true
+            ],
+            "border": [
+              7,
+              1508,
+              true
+            ],
+            "element": [
+              10,
+              1807,
+              true
+            ],
+            "fill": [
+              7,
+              1265,
+              true
+            ],
+            "font": [
+              7,
+              368,
+              true
+            ],
+            "format": [
+              7,
+              2040,
+              true
+            ],
+            "parentXf": [
+              7,
+              1600,
+              true
+            ],
+            "row": [
+              10,
+              1764,
+              true
+            ],
+            "shared": [
+              6,
+              835,
+              true
+            ],
+            "sheet": [
+              9,
+              479,
+              true
+            ],
+            "showZeros": [
+              10,
+              294,
+              false
+            ],
+            "style": [
+              10,
+              1817,
+              true
+            ],
+            "type": [
+              10,
+              1823,
+              true
+            ],
+            "value": [
+              10,
+              1829,
+              true
+            ],
+            "xf": [
+              7,
+              2036,
+              true
+            ]
+          },
+          "px": 14.666666666666666,
+          "rect": [
+            0.0,
+            188.0,
+            103.0,
+            57.33333333333334
+          ],
+          "row": 5,
+          "rowSpan": 0,
+          "sources": [
+            10,
+            9,
+            7,
+            6
+          ],
+          "span": 1,
+          "text": "人員",
+          "turn": 0
+        },
+        {
+          "align": 0,
+          "bold": false,
+          "border": false,
+          "col": 2,
+          "fill": "F0F6F6",
+          "image": null,
+          "ink": "15344B",
+          "italic": false,
+          "line": 0.0,
+          "origin": {
+            "address": [
+              10,
+              1845,
+              true
+            ],
+            "border": [
+              7,
+              1508,
+              true
+            ],
+            "element": [
+              10,
+              1842,
+              true
+            ],
+            "fill": [
+              7,
+              1265,
+              true
+            ],
+            "font": [
+              7,
+              481,
+              true
+            ],
+            "format": [
+              7,
+              2183,
+              true
+            ],
+            "parentXf": [
+              7,
+              1600,
+              true
+            ],
+            "row": [
+              10,
+              1764,
+              true
+            ],
+            "shared": [
+              6,
+              857,
+              true
+            ],
+            "sheet": [
+              9,
+              479,
+              true
+            ],
+            "showZeros": [
+              10,
+              294,
+              false
+            ],
+            "style": [
+              10,
+              1852,
+              true
+            ],
+            "type": [
+              10,
+              1858,
+              true
+            ],
+            "value": [
+              10,
+              1864,
+              true
+            ],
+            "xf": [
+              7,
+              2179,
+              true
+            ]
+          },
+          "px": 14.666666666666666,
+          "rect": [
+            103.0,
+            188.0,
+            173.0,
+            57.33333333333334
+          ],
+          "row": 5,
+          "rowSpan": 0,
+          "sources": [
+            10,
+            9,
+            7,
+            6
+          ],
+          "span": 1,
+          "text": "昼休みの応援シフトを確定",
+          "turn": 0
+        },
+        {
+          "align": 0,
+          "bold": false,
+          "border": false,
+          "col": 3,
+          "fill": "F0F6F6",
+          "image": null,
+          "ink": "15344B",
+          "italic": false,
+          "line": 0.0,
+          "origin": {
+            "address": [
+              10,
+              1880,
+              true
+            ],
+            "border": [
+              7,
+              1508,
+              true
+            ],
+            "element": [
+              10,
+              1877,
+              true
+            ],
+            "fill": [
+              7,
+              1265,
+              true
+            ],
+            "font": [
+              7,
+              481,
+              true
+            ],
+            "format": [
+              7,
+              2339,
+              true
+            ],
+            "parentXf": [
+              7,
+              1600,
+              true
+            ],
+            "row": [
+              10,
+              1764,
+              true
+            ],
+            "shared": [
+              6,
+              909,
+              true
+            ],
+            "sheet": [
+              9,
+              479,
+              true
+            ],
+            "showZeros": [
+              10,
+              294,
+              false
+            ],
+            "style": [
+              10,
+              1887,
+              true
+            ],
+            "type": [
+              10,
+              1893,
+              true
+            ],
+            "value": [
+              10,
+              1899,
+              true
+            ],
+            "xf": [
+              7,
+              2335,
+              true
+            ]
+          },
+          "px": 14.666666666666666,
+          "rect": [
+            276.0,
+            188.0,
+            117.0,
+            57.33333333333334
+          ],
+          "row": 5,
+          "rowSpan": 0,
+          "sources": [
+            10,
+            9,
+            7,
+            6
+          ],
+          "span": 1,
+          "text": "店長",
+          "turn": 0
+        },
+        {
+          "align": 1,
+          "bold": true,
+          "border": false,
+          "col": 4,
+          "fill": "F0F6F6",
+          "image": null,
+          "ink": "9B4323",
+          "italic": false,
+          "line": 0.0,
+          "origin": {
+            "address": [
+              10,
+              1915,
+              true
+            ],
+            "border": [
+              7,
+              1508,
+              true
+            ],
+            "element": [
+              10,
+              1912,
+              true
+            ],
+            "fill": [
+              7,
+              1265,
+              true
+            ],
+            "font": [
+              7,
+              816,
+              true
+            ],
+            "format": [
+              7,
+              3496,
+              true
+            ],
+            "parentXf": [
+              7,
+              1600,
+              true
+            ],
+            "row": [
+              10,
+              1764,
+              true
+            ],
+            "sheet": [
+              9,
+              479,
+              true
+            ],
+            "showZeros": [
+              10,
+              294,
+              false
+            ],
+            "style": [
+              10,
+              1922,
+              true
+            ],
+            "type": [
+              10,
+              1929,
+              true
+            ],
+            "value": [
+              10,
+              1935,
+              true
+            ],
+            "xf": [
+              7,
+              3492,
+              true
+            ]
+          },
+          "px": 14.666666666666666,
+          "rect": [
+            393.0,
+            188.0,
+            89.0,
+            57.33333333333334
+          ],
+          "row": 5,
+          "rowSpan": 0,
+          "sources": [
+            10,
+            9,
+            7
+          ],
+          "span": 1,
+          "text": "FALSE",
+          "turn": 0
+        },
+        {
+          "align": 2,
+          "bold": false,
+          "border": false,
+          "col": 5,
+          "fill": "F0F6F6",
+          "image": null,
+          "ink": "15344B",
+          "italic": false,
+          "line": 0.0,
+          "origin": {
+            "address": [
+              10,
+              1950,
+              true
+            ],
+            "border": [
+              7,
+              1508,
+              true
+            ],
+            "element": [
+              10,
+              1947,
+              true
+            ],
+            "fill": [
+              7,
+              1265,
+              true
+            ],
+            "font": [
+              7,
+              481,
+              true
+            ],
+            "format": [
+              7,
+              2339,
+              true
+            ],
+            "parentXf": [
+              7,
+              1600,
+              true
+            ],
+            "row": [
+              10,
+              1764,
+              true
+            ],
+            "sheet": [
+              9,
+              479,
+              true
+            ],
+            "showZeros": [
+              10,
+              294,
+              false
+            ],
+            "style": [
+              10,
+              1957,
+              true
+            ],
+            "type": [
+              10,
+              1947,
+              false
+            ],
+            "value": [
+              10,
+              1963,
+              true
+            ],
+            "xf": [
+              7,
+              2335,
+              true
+            ]
+          },
+          "px": 14.666666666666666,
+          "rect": [
+            482.0,
+            188.0,
+            103.0,
+            57.33333333333334
+          ],
+          "row": 5,
+          "rowSpan": 0,
+          "sources": [
+            10,
+            9,
+            7
+          ],
+          "span": 1,
+          "text": "5",
+          "turn": 0
+        },
+        {
+          "align": 0,
+          "bold": false,
+          "border": false,
+          "col": 6,
+          "fill": "F0F6F6",
+          "image": null,
+          "ink": "006E63",
+          "italic": true,
+          "line": 0.0,
+          "origin": {
+            "address": [
+              10,
+              1978,
+              true
+            ],
+            "border": [
+              7,
+              1508,
+              true
+            ],
+            "element": [
+              10,
+              1975,
+              true
+            ],
+            "fill": [
+              7,
+              1265,
+              true
+            ],
+            "font": [
+              7,
+              703,
+              true
+            ],
+            "format": [
+              7,
+              2625,
+              true
+            ],
+            "parentXf": [
+              7,
+              1600,
+              true
+            ],
+            "row": [
+              10,
+              1764,
+              true
+            ],
+            "shared": [
+              6,
+              931,
+              true
+            ],
+            "sheet": [
+              9,
+              479,
+              true
+            ],
+            "showZeros": [
+              10,
+              294,
+              false
+            ],
+            "style": [
+              10,
+              1985,
+              true
+            ],
+            "type": [
+              10,
+              1991,
+              true
+            ],
+            "value": [
+              10,
+              1997,
+              true
+            ],
+            "xf": [
+              7,
+              2621,
+              true
+            ]
+          },
+          "px": 14.666666666666666,
+          "rect": [
+            585.0,
+            188.0,
+            173.0,
+            57.33333333333334
+          ],
+          "row": 5,
+          "rowSpan": 0,
+          "sources": [
+            10,
+            9,
+            7,
+            6
+          ],
+          "span": 1,
+          "text": "初日は2名を予定",
+          "turn": 0
+        },
+        {
+          "align": 0,
+          "bold": true,
+          "border": false,
+          "col": 1,
+          "fill": "FFFFFF",
+          "image": null,
+          "ink": "15344B",
+          "italic": false,
+          "line": 0.0,
+          "origin": {
+            "address": [
+              10,
+              2067,
+              true
+            ],
+            "border": [
+              7,
+              1508,
+              true
+            ],
+            "element": [
+              10,
+              2064,
+              true
+            ],
+            "fill": [
+              7,
+              1373,
+              true
+            ],
+            "font": [
+              7,
+              368,
+              true
+            ],
+            "format": [
+              7,
+              2768,
+              true
+            ],
+            "parentXf": [
+              7,
+              1600,
+              true
+            ],
+            "row": [
+              10,
+              2021,
+              true
+            ],
+            "shared": [
+              6,
+              969,
+              true
+            ],
+            "sheet": [
+              9,
+              479,
+              true
+            ],
+            "showZeros": [
+              10,
+              294,
+              false
+            ],
+            "style": [
+              10,
+              2074,
+              true
+            ],
+            "type": [
+              10,
+              2080,
+              true
+            ],
+            "value": [
+              10,
+              2086,
+              true
+            ],
+            "xf": [
+              7,
+              2764,
+              true
+            ]
+          },
+          "px": 14.666666666666666,
+          "rect": [
+            0.0,
+            245.33333333333334,
+            103.0,
+            57.33333333333334
+          ],
+          "row": 6,
+          "rowSpan": 0,
+          "sources": [
+            10,
+            9,
+            7,
+            6
+          ],
+          "span": 1,
+          "text": "研修",
+          "turn": 0
+        },
+        {
+          "align": 0,
+          "bold": false,
+          "border": false,
+          "col": 2,
+          "fill": "FFFFFF",
+          "image": null,
+          "ink": "15344B",
+          "italic": false,
+          "line": 0.0,
+          "origin": {
+            "address": [
+              10,
+              2102,
+              true
+            ],
+            "border": [
+              7,
+              1508,
+              true
+            ],
+            "element": [
+              10,
+              2099,
+              true
+            ],
+            "fill": [
+              7,
+              1373,
+              true
+            ],
+            "font": [
+              7,
+              481,
+              true
+            ],
+            "format": [
+              7,
+              2911,
+              true
+            ],
+            "parentXf": [
+              7,
+              1600,
+              true
+            ],
+            "row": [
+              10,
+              2021,
+              true
+            ],
+            "shared": [
+              6,
+              991,
+              true
+            ],
+            "sheet": [
+              9,
+              479,
+              true
+            ],
+            "showZeros": [
+              10,
+              294,
+              false
+            ],
+            "style": [
+              10,
+              2109,
+              true
+            ],
+            "type": [
+              10,
+              2115,
+              true
+            ],
+            "value": [
+              10,
+              2121,
+              true
+            ],
+            "xf": [
+              7,
+              2907,
+              true
+            ]
+          },
+          "px": 14.666666666666666,
+          "rect": [
+            103.0,
+            245.33333333333334,
+            173.0,
+            57.33333333333334
+          ],
+          "row": 6,
+          "rowSpan": 0,
+          "sources": [
+            10,
+            9,
+            7,
+            6
+          ],
+          "span": 1,
+          "text": "注文番号と商品の読合せ訓練",
+          "turn": 0
+        },
+        {
+          "align": 0,
+          "bold": false,
+          "border": false,
+          "col": 3,
+          "fill": "FFFFFF",
+          "image": null,
+          "ink": "15344B",
+          "italic": false,
+          "line": 0.0,
+          "origin": {
+            "address": [
+              10,
+              2137,
+              true
+            ],
+            "border": [
+              7,
+              1508,
+              true
+            ],
+            "element": [
+              10,
+              2134,
+              true
+            ],
+            "fill": [
+              7,
+              1373,
+              true
+            ],
+            "font": [
+              7,
+              481,
+              true
+            ],
+            "format": [
+              7,
+              3067,
+              true
+            ],
+            "parentXf": [
+              7,
+              1600,
+              true
+            ],
+            "row": [
+              10,
+              2021,
+              true
+            ],
+            "shared": [
+              6,
+              909,
+              true
+            ],
+            "sheet": [
+              9,
+              479,
+              true
+            ],
+            "showZeros": [
+              10,
+              294,
+              false
+            ],
+            "style": [
+              10,
+              2144,
+              true
+            ],
+            "type": [
+              10,
+              2151,
+              true
+            ],
+            "value": [
+              10,
+              2157,
+              true
+            ],
+            "xf": [
+              7,
+              3063,
+              true
+            ]
+          },
+          "px": 14.666666666666666,
+          "rect": [
+            276.0,
+            245.33333333333334,
+            117.0,
+            57.33333333333334
+          ],
+          "row": 6,
+          "rowSpan": 0,
+          "sources": [
+            10,
+            9,
+            7,
+            6
+          ],
+          "span": 1,
+          "text": "店長",
+          "turn": 0
+        },
+        {
+          "align": 1,
+          "bold": true,
+          "border": false,
+          "col": 4,
+          "fill": "FFFFFF",
+          "image": null,
+          "ink": "9B4323",
+          "italic": false,
+          "line": 0.0,
+          "origin": {
+            "address": [
+              10,
+              2173,
+              true
+            ],
+            "border": [
+              7,
+              1508,
+              true
+            ],
+            "element": [
+              10,
+              2170,
+              true
+            ],
+            "fill": [
+              7,
+              1373,
+              true
+            ],
+            "font": [
+              7,
+              816,
+              true
+            ],
+            "format": [
+              7,
+              3639,
+              true
+            ],
+            "parentXf": [
+              7,
+              1600,
+              true
+            ],
+            "row": [
+              10,
+              2021,
+              true
+            ],
+            "sheet": [
+              9,
+              479,
+              true
+            ],
+            "showZeros": [
+              10,
+              294,
+              false
+            ],
+            "style": [
+              10,
+              2180,
+              true
+            ],
+            "type": [
+              10,
+              2187,
+              true
+            ],
+            "value": [
+              10,
+              2193,
+              true
+            ],
+            "xf": [
+              7,
+              3635,
+              true
+            ]
+          },
+          "px": 14.666666666666666,
+          "rect": [
+            393.0,
+            245.33333333333334,
+            89.0,
+            57.33333333333334
+          ],
+          "row": 6,
+          "rowSpan": 0,
+          "sources": [
+            10,
+            9,
+            7
+          ],
+          "span": 1,
+          "text": "FALSE",
+          "turn": 0
+        },
+        {
+          "align": 2,
+          "bold": false,
+          "border": false,
+          "col": 5,
+          "fill": "FFFFFF",
+          "image": null,
+          "ink": "15344B",
+          "italic": false,
+          "line": 0.0,
+          "origin": {
+            "address": [
+              10,
+              2208,
+              true
+            ],
+            "border": [
+              7,
+              1508,
+              true
+            ],
+            "element": [
+              10,
+              2205,
+              true
+            ],
+            "fill": [
+              7,
+              1373,
+              true
+            ],
+            "font": [
+              7,
+              481,
+              true
+            ],
+            "format": [
+              7,
+              3067,
+              true
+            ],
+            "parentXf": [
+              7,
+              1600,
+              true
+            ],
+            "row": [
+              10,
+              2021,
+              true
+            ],
+            "sheet": [
+              9,
+              479,
+              true
+            ],
+            "showZeros": [
+              10,
+              294,
+              false
+            ],
+            "style": [
+              10,
+              2215,
+              true
+            ],
+            "type": [
+              10,
+              2205,
+              false
+            ],
+            "value": [
+              10,
+              2222,
+              true
+            ],
+            "xf": [
+              7,
+              3063,
+              true
+            ]
+          },
+          "px": 14.666666666666666,
+          "rect": [
+            482.0,
+            245.33333333333334,
+            103.0,
+            57.33333333333334
+          ],
+          "row": 6,
+          "rowSpan": 0,
+          "sources": [
+            10,
+            9,
+            7
+          ],
+          "span": 1,
+          "text": "0",
+          "turn": 0
+        },
+        {
+          "align": 0,
+          "bold": false,
+          "border": false,
+          "col": 6,
+          "fill": "FFFFFF",
+          "image": null,
+          "ink": "006E63",
+          "italic": true,
+          "line": 0.0,
+          "origin": {
+            "address": [
+              10,
+              2237,
+              true
+            ],
+            "border": [
+              7,
+              1508,
+              true
+            ],
+            "element": [
+              10,
+              2234,
+              true
+            ],
+            "fill": [
+              7,
+              1373,
+              true
+            ],
+            "font": [
+              7,
+              703,
+              true
+            ],
+            "format": [
+              7,
+              3353,
+              true
+            ],
+            "parentXf": [
+              7,
+              1600,
+              true
+            ],
+            "row": [
+              10,
+              2021,
+              true
+            ],
+            "shared": [
+              6,
+              1046,
+              true
+            ],
+            "sheet": [
+              9,
+              479,
+              true
+            ],
+            "showZeros": [
+              10,
+              294,
+              false
+            ],
+            "style": [
+              10,
+              2244,
+              true
+            ],
+            "type": [
+              10,
+              2251,
+              true
+            ],
+            "value": [
+              10,
+              2257,
+              true
+            ],
+            "xf": [
+              7,
+              3349,
+              true
+            ]
+          },
+          "px": 14.666666666666666,
+          "rect": [
+            585.0,
+            245.33333333333334,
+            173.0,
+            57.33333333333334
+          ],
+          "row": 6,
+          "rowSpan": 0,
+          "sources": [
+            10,
+            9,
+            7,
+            6
+          ],
+          "span": 1,
+          "text": "開店前に全員で実施",
+          "turn": 0
+        },
+        {
+          "align": 0,
+          "bold": true,
+          "border": false,
+          "col": 1,
+          "fill": "F0F6F6",
+          "image": null,
+          "ink": "15344B",
+          "italic": false,
+          "line": 0.0,
+          "origin": {
+            "address": [
+              10,
+              2327,
+              true
+            ],
+            "border": [
+              7,
+              1508,
+              true
+            ],
+            "element": [
+              10,
+              2324,
+              true
+            ],
+            "fill": [
+              7,
+              1265,
+              true
+            ],
+            "font": [
+              7,
+              368,
+              true
+            ],
+            "format": [
+              7,
+              2040,
+              true
+            ],
+            "parentXf": [
+              7,
+              1600,
+              true
+            ],
+            "row": [
+              10,
+              2281,
+              true
+            ],
+            "shared": [
+              6,
+              1089,
+              true
+            ],
+            "sheet": [
+              9,
+              479,
+              true
+            ],
+            "showZeros": [
+              10,
+              294,
+              false
+            ],
+            "style": [
+              10,
+              2334,
+              true
+            ],
+            "type": [
+              10,
+              2340,
+              true
+            ],
+            "value": [
+              10,
+              2346,
+              true
+            ],
+            "xf": [
+              7,
+              2036,
+              true
+            ]
+          },
+          "px": 14.666666666666666,
+          "rect": [
+            0.0,
+            302.6666666666667,
+            103.0,
+            57.333333333333314
+          ],
+          "row": 7,
+          "rowSpan": 0,
+          "sources": [
+            10,
+            9,
+            7,
+            6
+          ],
+          "span": 1,
+          "text": "記録",
+          "turn": 0
+        },
+        {
+          "align": 0,
+          "bold": false,
+          "border": false,
+          "col": 2,
+          "fill": "F0F6F6",
+          "image": null,
+          "ink": "15344B",
+          "italic": false,
+          "line": 0.0,
+          "origin": {
+            "address": [
+              10,
+              2362,
+              true
+            ],
+            "border": [
+              7,
+              1508,
+              true
+            ],
+            "element": [
+              10,
+              2359,
+              true
+            ],
+            "fill": [
+              7,
+              1265,
+              true
+            ],
+            "font": [
+              7,
+              481,
+              true
+            ],
+            "format": [
+              7,
+              2183,
+              true
+            ],
+            "parentXf": [
+              7,
+              1600,
+              true
+            ],
+            "row": [
+              10,
+              2281,
+              true
+            ],
+            "shared": [
+              6,
+              1111,
+              true
+            ],
+            "sheet": [
+              9,
+              479,
+              true
+            ],
+            "showZeros": [
+              10,
+              294,
+              false
+            ],
+            "style": [
+              10,
+              2369,
+              true
+            ],
+            "type": [
+              10,
+              2375,
+              true
+            ],
+            "value": [
+              10,
+              2381,
+              true
+            ],
+            "xf": [
+              7,
+              2179,
+              true
+            ]
+          },
+          "px": 14.666666666666666,
+          "rect": [
+            103.0,
+            302.6666666666667,
+            173.0,
+            57.333333333333314
+          ],
+          "row": 7,
+          "rowSpan": 0,
+          "sources": [
+            10,
+            9,
+            7,
+            6
+          ],
+          "span": 1,
+          "text": "時間記録表の準備と記入方法の確認",
+          "turn": 0
+        },
+        {
+          "align": 0,
+          "bold": false,
+          "border": false,
+          "col": 3,
+          "fill": "F0F6F6",
+          "image": null,
+          "ink": "15344B",
+          "italic": false,
+          "line": 0.0,
+          "origin": {
+            "address": [
+              10,
+              2397,
+              true
+            ],
+            "border": [
+              7,
+              1508,
+              true
+            ],
+            "element": [
+              10,
+              2394,
+              true
+            ],
+            "fill": [
+              7,
+              1265,
+              true
+            ],
+            "font": [
+              7,
+              481,
+              true
+            ],
+            "format": [
+              7,
+              2339,
+              true
+            ],
+            "parentXf": [
+              7,
+              1600,
+              true
+            ],
+            "row": [
+              10,
+              2281,
+              true
+            ],
+            "shared": [
+              6,
+              1175,
+              true
+            ],
+            "sheet": [
+              9,
+              479,
+              true
+            ],
+            "showZeros": [
+              10,
+              294,
+              false
+            ],
+            "style": [
+              10,
+              2404,
+              true
+            ],
+            "type": [
+              10,
+              2410,
+              true
+            ],
+            "value": [
+              10,
+              2416,
+              true
+            ],
+            "xf": [
+              7,
+              2335,
+              true
+            ]
+          },
+          "px": 14.666666666666666,
+          "rect": [
+            276.0,
+            302.6666666666667,
+            117.0,
+            57.333333333333314
+          ],
+          "row": 7,
+          "rowSpan": 0,
+          "sources": [
+            10,
+            9,
+            7,
+            6
+          ],
+          "span": 1,
+          "text": "記録担当",
+          "turn": 0
+        },
+        {
+          "align": 1,
+          "bold": true,
+          "border": false,
+          "col": 4,
+          "fill": "F0F6F6",
+          "image": null,
+          "ink": "006E63",
+          "italic": false,
+          "line": 0.0,
+          "origin": {
+            "address": [
+              10,
+              2432,
+              true
+            ],
+            "border": [
+              7,
+              1508,
+              true
+            ],
+            "element": [
+              10,
+              2429,
+              true
+            ],
+            "fill": [
+              7,
+              1265,
+              true
+            ],
+            "font": [
+              7,
+              590,
+              true
+            ],
+            "format": [
+              7,
+              2482,
+              true
+            ],
+            "parentXf": [
+              7,
+              1600,
+              true
+            ],
+            "row": [
+              10,
+              2281,
+              true
+            ],
+            "sheet": [
+              9,
+              479,
+              true
+            ],
+            "showZeros": [
+              10,
+              294,
+              false
+            ],
+            "style": [
+              10,
+              2439,
+              true
+            ],
+            "type": [
+              10,
+              2445,
+              true
+            ],
+            "value": [
+              10,
+              2451,
+              true
+            ],
+            "xf": [
+              7,
+              2478,
+              true
+            ]
+          },
+          "px": 14.666666666666666,
+          "rect": [
+            393.0,
+            302.6666666666667,
+            89.0,
+            57.333333333333314
+          ],
+          "row": 7,
+          "rowSpan": 0,
+          "sources": [
+            10,
+            9,
+            7
+          ],
+          "span": 1,
+          "text": "TRUE",
+          "turn": 0
+        },
+        {
+          "align": 2,
+          "bold": false,
+          "border": false,
+          "col": 5,
+          "fill": "F0F6F6",
+          "image": null,
+          "ink": "15344B",
+          "italic": false,
+          "line": 0.0,
+          "origin": {
+            "address": [
+              10,
+              2466,
+              true
+            ],
+            "border": [
+              7,
+              1508,
+              true
+            ],
+            "element": [
+              10,
+              2463,
+              true
+            ],
+            "fill": [
+              7,
+              1265,
+              true
+            ],
+            "font": [
+              7,
+              481,
+              true
+            ],
+            "format": [
+              7,
+              2339,
+              true
+            ],
+            "parentXf": [
+              7,
+              1600,
+              true
+            ],
+            "row": [
+              10,
+              2281,
+              true
+            ],
+            "sheet": [
+              9,
+              479,
+              true
+            ],
+            "showZeros": [
+              10,
+              294,
+              false
+            ],
+            "style": [
+              10,
+              2473,
+              true
+            ],
+            "type": [
+              10,
+              2463,
+              false
+            ],
+            "value": [
+              10,
+              2479,
+              true
+            ],
+            "xf": [
+              7,
+              2335,
+              true
+            ]
+          },
+          "px": 14.666666666666666,
+          "rect": [
+            482.0,
+            302.6666666666667,
+            103.0,
+            57.333333333333314
+          ],
+          "row": 7,
+          "rowSpan": 0,
+          "sources": [
+            10,
+            9,
+            7
+          ],
+          "span": 1,
+          "text": "0",
+          "turn": 0
+        },
+        {
+          "align": 0,
+          "bold": false,
+          "border": false,
+          "col": 6,
+          "fill": "F0F6F6",
+          "image": null,
+          "ink": "006E63",
+          "italic": true,
+          "line": 0.0,
+          "origin": {
+            "address": [
+              10,
+              2494,
+              true
+            ],
+            "border": [
+              7,
+              1508,
+              true
+            ],
+            "element": [
+              10,
+              2491,
+              true
+            ],
+            "fill": [
+              7,
+              1265,
+              true
+            ],
+            "font": [
+              7,
+              703,
+              true
+            ],
+            "format": [
+              7,
+              2625,
+              true
+            ],
+            "parentXf": [
+              7,
+              1600,
+              true
+            ],
+            "row": [
+              10,
+              2281,
+              true
+            ],
+            "shared": [
+              6,
+              1203,
+              true
+            ],
+            "sheet": [
+              9,
+              479,
+              true
+            ],
+            "showZeros": [
+              10,
+              294,
+              false
+            ],
+            "style": [
+              10,
+              2501,
+              true
+            ],
+            "type": [
+              10,
+              2507,
+              true
+            ],
+            "value": [
+              10,
+              2513,
+              true
+            ],
+            "xf": [
+              7,
+              2621,
+              true
+            ]
+          },
+          "px": 14.666666666666666,
+          "rect": [
+            585.0,
+            302.6666666666667,
+            173.0,
+            57.333333333333314
+          ],
+          "row": 7,
+          "rowSpan": 0,
+          "sources": [
+            10,
+            9,
+            7,
+            6
+          ],
+          "span": 1,
+          "text": "氏名の入力は禁止",
+          "turn": 0
+        },
+        {
+          "align": 0,
+          "bold": true,
+          "border": false,
+          "col": 1,
+          "fill": "15344B",
+          "image": null,
+          "ink": "FFFFFF",
+          "italic": false,
+          "line": 0.0,
+          "origin": {
+            "address": [
+              10,
+              2583,
+              true
+            ],
+            "border": [
+              7,
+              1508,
+              true
+            ],
+            "element": [
+              10,
+              2580,
+              true
+            ],
+            "fill": [
+              7,
+              1049,
+              true
+            ],
+            "font": [
+              7,
+              255,
+              true
+            ],
+            "format": [
+              7,
+              1754,
+              true
+            ],
+            "merge": [
+              10,
+              2806,
+              true
+            ],
+            "parentXf": [
+              7,
+              1600,
+              true
+            ],
+            "row": [
+              10,
+              2537,
+              true
+            ],
+            "shared": [
+              6,
+              1243,
+              true
+            ],
+            "sheet": [
+              9,
+              479,
+              true
+            ],
+            "showZeros": [
+              10,
+              294,
+              false
+            ],
+            "style": [
+              10,
+              2590,
+              true
+            ],
+            "type": [
+              10,
+              2596,
+              true
+            ],
+            "value": [
+              10,
+              2602,
+              true
+            ],
+            "xf": [
+              7,
+              1750,
+              true
+            ]
+          },
+          "px": 14.666666666666666,
+          "rect": [
+            0.0,
+            360.0,
+            393.0,
+            34.666666666666686
+          ],
+          "row": 8,
+          "rowSpan": 0,
+          "sources": [
+            10,
+            9,
+            7,
+            6
+          ],
+          "span": 3,
+          "text": " 試行費用合計（万円）",
+          "turn": 0
+        },
+        {
+          "align": 0,
+          "bold": false,
+          "border": false,
+          "col": 4,
+          "fill": "15344B",
+          "image": null,
+          "ink": "15344B",
+          "italic": false,
+          "line": 0.0,
+          "origin": {
+            "address": [
+              10,
+              2652,
+              true
+            ],
+            "border": [
+              7,
+              1508,
+              true
+            ],
+            "element": [
+              10,
+              2649,
+              true
+            ],
+            "fill": [
+              7,
+              1049,
+              true
+            ],
+            "font": [
+              7,
+              481,
+              true
+            ],
+            "format": [
+              7,
+              3782,
+              true
+            ],
+            "parentXf": [
+              7,
+              1600,
+              true
+            ],
+            "row": [
+              10,
+              2537,
+              true
+            ],
+            "sheet": [
+              9,
+              479,
+              true
+            ],
+            "showZeros": [
+              10,
+              294,
+              false
+            ],
+            "style": [
+              10,
+              2659,
+              true
+            ],
+            "type": [
+              10,
+              2649,
+              false
+            ],
+            "xf": [
+              7,
+              3778,
+              true
+            ]
+          },
+          "px": 14.666666666666666,
+          "rect": [
+            393.0,
+            360.0,
+            89.0,
+            34.666666666666686
+          ],
+          "row": 8,
+          "rowSpan": 0,
+          "sources": [
+            10,
+            9,
+            7
+          ],
+          "span": 1,
+          "text": "",
+          "turn": 0
+        },
+        {
+          "align": 2,
+          "bold": true,
+          "border": false,
+          "col": 5,
+          "fill": "15344B",
+          "image": null,
+          "ink": "FFFFFF",
+          "italic": false,
+          "line": 0.0,
+          "origin": {
+            "address": [
+              10,
+              2670,
+              true
+            ],
+            "border": [
+              7,
+              1508,
+              true
+            ],
+            "element": [
+              10,
+              2667,
+              true
+            ],
+            "fill": [
+              7,
+              1049,
+              true
+            ],
+            "font": [
+              7,
+              255,
+              true
+            ],
+            "format": [
+              7,
+              1754,
+              true
+            ],
+            "formula": [
+              10,
+              2683,
+              true
+            ],
+            "parentXf": [
+              7,
+              1600,
+              true
+            ],
+            "row": [
+              10,
+              2537,
+              true
+            ],
+            "sheet": [
+              9,
+              479,
+              true
+            ],
+            "showZeros": [
+              10,
+              294,
+              false
+            ],
+            "style": [
+              10,
+              2677,
+              true
+            ],
+            "type": [
+              10,
+              2667,
+              false
+            ],
+            "value": [
+              10,
+              2700,
+              true
+            ],
+            "xf": [
+              7,
+              1750,
+              true
+            ]
+          },
+          "px": 14.666666666666666,
+          "rect": [
+            482.0,
+            360.0,
+            103.0,
+            34.666666666666686
+          ],
+          "row": 8,
+          "rowSpan": 0,
+          "sources": [
+            10,
+            9,
+            7
+          ],
+          "span": 1,
+          "text": "18",
+          "turn": 0
+        },
+        {
+          "align": 0,
+          "bold": false,
+          "border": false,
+          "col": 6,
+          "fill": "15344B",
+          "image": null,
+          "ink": "15344B",
+          "italic": false,
+          "line": 0.0,
+          "origin": {
+            "address": [
+              10,
+              2716,
+              true
+            ],
+            "border": [
+              7,
+              1508,
+              true
+            ],
+            "element": [
+              10,
+              2713,
+              true
+            ],
+            "fill": [
+              7,
+              1049,
+              true
+            ],
+            "font": [
+              7,
+              481,
+              true
+            ],
+            "format": [
+              7,
+              3782,
+              true
+            ],
+            "parentXf": [
+              7,
+              1600,
+              true
+            ],
+            "row": [
+              10,
+              2537,
+              true
+            ],
+            "sheet": [
+              9,
+              479,
+              true
+            ],
+            "showZeros": [
+              10,
+              294,
+              false
+            ],
+            "style": [
+              10,
+              2723,
+              true
+            ],
+            "type": [
+              10,
+              2713,
+              false
+            ],
+            "xf": [
+              7,
+              3778,
+              true
+            ]
+          },
+          "px": 14.666666666666666,
+          "rect": [
+            585.0,
+            360.0,
+            173.0,
+            34.666666666666686
+          ],
+          "row": 8,
+          "rowSpan": 0,
+          "sources": [
+            10,
+            9,
+            7
+          ],
+          "span": 1,
+          "text": "",
+          "turn": 0
+        }
+      ]
+    }
+  }
+}

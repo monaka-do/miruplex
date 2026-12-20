@@ -1,0 +1,316 @@
+{
+  "release": {
+    "task": {
+      "id": "engine-release",
+      "priority": 1,
+      "goal": "共通エンジンを独立検証用の3形式ブラウザ版に接続し安全境界と公開可否を実測",
+      "acceptance": "実WASMとWorker、合成の表示・拒否・切替、外部送信と隠し情報の遮断、既存ビルド無変更、配布物検査、残課題を明記",
+      "files": [
+        "src/ooxml/mod.rs",
+        "src/ooxml/preview.rs",
+        "src/ooxml/excel.rs",
+        "src/ooxml/values.rs",
+        "src/ooxml/scene.rs",
+        "web/ooxml/index.html",
+        "web/ooxml/view.css",
+        "web/ooxml/app.js",
+        "web/ooxml/worker.js",
+        "tests/ooxml/preview.py",
+        "tests/ooxml/fixtures.py",
+        "tools/ooxml/release.py",
+        "tools/verify.py",
+        "tools/check_policy.py",
+        "tools/test_check_policy.py",
+        "docs/OOXML-PREVIEW.md",
+        "src/ooxml/word.rs",
+        "src/ooxml/visibility.rs",
+        "src/ooxml/numbering.rs",
+        "tracking/cases.yaml",
+        "tests/ooxml/word_gate.py"
+      ],
+      "checks": [
+        "excel",
+        "design",
+        "word",
+        "word_timing",
+        "spec",
+        "investigation",
+        "work",
+        "rust",
+        "build",
+        "preview",
+        "demo",
+        "regressions",
+        "node",
+        "build_browser",
+        "pptx_browser",
+        "typography_browser",
+        "screenshots",
+        "charts_browser",
+        "phase4_browser",
+        "image_batches",
+        "solid_browser",
+        "depth_browser",
+        "paragraph_browser",
+        "wrap_browser",
+        "vertical_browser",
+        "vertical_columns_browser",
+        "picture_bullet_browser",
+        "links_browser",
+        "projection_browser",
+        "metafile_browser",
+        "map_browser",
+        "gradient_browser",
+        "template_browser",
+        "outline_browser",
+        "overflow_browser",
+        "fidelity_browser",
+        "presets_browser",
+        "chart_columns_browser",
+        "point_styles_browser",
+        "budget_browser",
+        "resources_browser",
+        "challenge_browser",
+        "diagnostics_browser",
+        "quality_browser",
+        "paint_browser",
+        "plots_browser",
+        "transform_browser",
+        "effects_browser",
+        "strokes_browser",
+        "paragraph_layout_browser"
+      ],
+      "subtasks": [
+        {
+          "id": "wasm",
+          "dev": "word_fix",
+          "reviewer": "word_coverage",
+          "files": [
+            "src/ooxml/mod.rs",
+            "src/ooxml/preview.rs",
+            "src/ooxml/excel.rs",
+            "src/ooxml/values.rs",
+            "src/ooxml/scene.rs"
+          ]
+        },
+        {
+          "id": "viewer",
+          "dev": "drawing_coverage",
+          "reviewer": "cloudflare_research",
+          "files": [
+            "web/ooxml/index.html",
+            "web/ooxml/view.css",
+            "web/ooxml/app.js",
+            "web/ooxml/worker.js"
+          ]
+        },
+        {
+          "id": "browser",
+          "dev": "pptx_coverage",
+          "reviewer": "chart_coverage",
+          "files": [
+            "tests/ooxml/preview.py",
+            "tests/ooxml/fixtures.py"
+          ]
+        },
+        {
+          "id": "package",
+          "dev": "root",
+          "reviewer": "harness_review",
+          "files": [
+            "tools/ooxml/release.py",
+            "tools/verify.py",
+            "tools/check_policy.py",
+            "tools/test_check_policy.py",
+            "docs/OOXML-PREVIEW.md"
+          ]
+        },
+        {
+          "id": "wordflow",
+          "dev": "drawing_coverage",
+          "reviewer": "word_coverage",
+          "files": [
+            "src/ooxml/word.rs",
+            "src/ooxml/visibility.rs"
+          ]
+        },
+        {
+          "id": "numbering",
+          "dev": "root",
+          "reviewer": "word_coverage",
+          "files": [
+            "src/ooxml/numbering.rs",
+            "src/ooxml/word.rs",
+            "src/ooxml/visibility.rs",
+            "src/ooxml/mod.rs"
+          ]
+        },
+        {
+          "id": "tracking",
+          "dev": "cloudflare_research",
+          "reviewer": "harness_review",
+          "files": [
+            "tracking/cases.yaml"
+          ]
+        },
+        {
+          "id": "wordgate",
+          "dev": "word_fix",
+          "reviewer": "chart_coverage",
+          "files": [
+            "tests/ooxml/word_gate.py"
+          ]
+        }
+      ]
+    },
+    "dev": "root",
+    "reviewer": "harness_review",
+    "inputs": "8f71546e575f19bde3b2d0f13db77273d2dc4a50f99be27b1ba9efcb620ffd3d",
+    "executed": [
+      "excel",
+      "design",
+      "word",
+      "word_timing",
+      "spec",
+      "investigation",
+      "work",
+      "rust",
+      "build",
+      "preview",
+      "demo",
+      "regressions",
+      "node",
+      "build_browser",
+      "pptx_browser",
+      "typography_browser",
+      "screenshots",
+      "charts_browser",
+      "phase4_browser",
+      "image_batches",
+      "solid_browser",
+      "depth_browser",
+      "paragraph_browser",
+      "wrap_browser",
+      "vertical_browser",
+      "vertical_columns_browser",
+      "picture_bullet_browser",
+      "links_browser",
+      "projection_browser",
+      "metafile_browser",
+      "map_browser",
+      "gradient_browser",
+      "template_browser",
+      "outline_browser",
+      "overflow_browser",
+      "fidelity_browser",
+      "presets_browser",
+      "chart_columns_browser",
+      "point_styles_browser",
+      "budget_browser",
+      "resources_browser",
+      "challenge_browser",
+      "diagnostics_browser",
+      "quality_browser",
+      "paint_browser",
+      "plots_browser",
+      "transform_browser",
+      "effects_browser",
+      "strokes_browser",
+      "paragraph_layout_browser"
+    ],
+    "checks": "PASS checks=47 browser=38 png=41 | target/verify/tmpu4_cqmz3/checks.log",
+    "history": [
+      {
+        "action": "check_failed",
+        "actor": "root",
+        "suites": [
+          "excel",
+          "design",
+          "word",
+          "word_timing",
+          "spec",
+          "investigation",
+          "work",
+          "rust",
+          "build",
+          "preview",
+          "demo",
+          "regressions",
+          "node",
+          "build_browser",
+          "pptx_browser",
+          "typography_browser",
+          "screenshots",
+          "charts_browser",
+          "phase4_browser",
+          "image_batches",
+          "solid_browser",
+          "depth_browser",
+          "paragraph_browser",
+          "wrap_browser",
+          "vertical_browser",
+          "vertical_columns_browser",
+          "picture_bullet_browser",
+          "links_browser",
+          "projection_browser",
+          "metafile_browser",
+          "map_browser",
+          "gradient_browser",
+          "template_browser",
+          "outline_browser",
+          "overflow_browser",
+          "fidelity_browser",
+          "presets_browser",
+          "chart_columns_browser",
+          "point_styles_browser",
+          "budget_browser",
+          "resources_browser",
+          "challenge_browser",
+          "diagnostics_browser",
+          "quality_browser",
+          "paint_browser",
+          "plots_browser",
+          "transform_browser",
+          "effects_browser",
+          "strokes_browser",
+          "paragraph_layout_browser"
+        ],
+        "reason": "failed"
+      },
+      {
+        "action": "submit",
+        "actor": "root",
+        "note": "統合8分担と互換性修正を個別再審査。欠番は19489ebから復元。前回の中断を未合格として扱い、確定版で全50区分を再開。試験範囲にCT-164/165 と CT-168 の対照を追加。入力一覧は evidence/release-next/inputs.json。"
+      },
+      {
+        "action": "approve",
+        "actor": "harness_review",
+        "note": "独立検証版に限定して承認。確定版50区分・85工程・OOXML78件・26出力の一致・対象33ファイルのハッシュと各240測定を照合。初回失敗と環境中断は含めない。公開・デモ置換は保留。"
+      }
+    ],
+    "stage": "done"
+  },
+  "scope": {
+    "dev": "root",
+    "reviewer": "harness_review",
+    "inputs": "ca72cf3ed95589aebf4898ebce34d423137aada3d6683f5397eace1b756356a1",
+    "executed": [
+      "work",
+      "spec",
+      "design"
+    ],
+    "checks": "PASS checks=18 browser=0 png=0 | target/verify/tmpg8feu2e6/checks.log",
+    "history": [
+      {
+        "action": "submit",
+        "actor": "root",
+        "note": "scope cloudflare_research、portable harness_review が独立承認。異常IDの兄弟分担を早期拒否。過去8件に実際の分担を付けた再生で4/4一致、無関係0件。"
+      },
+      {
+        "action": "approve",
+        "actor": "harness_review",
+        "note": "2分担の独立審査と18工程合格、旧台帳25件の履歴・採点保持と開発審査4分担への再生、無関係0を確認"
+      }
+    ]
+  }
+}

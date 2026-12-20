@@ -1,0 +1,602 @@
+//! P1/X1/D1. OPC graph first, then whole-document validation and placement.
+use super::*;
+use crate::schema::uri;
+mod book;
+mod compat;
+mod deck;
+mod extended;
+mod guard;
+mod media;
+mod sheets;
+mod slides;
+mod story;
+mod theme;
+mod word;
+
+struct Input {
+    trial_safe: bool,
+    profile: Profile,
+    main: String,
+    roots: BTreeMap<String, Node>,
+    links: BTreeMap<String, BTreeMap<String, Link>>,
+    types: BTreeMap<String, String>,
+}
+impl Input {
+    fn image(&self, owner: &str, id: &str) -> Checked<u64> {
+        let path = self.resolve(owner, id, "image")?;
+        let n = self.root(path)?;
+        require(n.name == "image/png")?;
+        Ok(n.part)
+    }
+    fn root(&self, path: &str) -> Checked<&Node> {
+        self.roots.get(path).ok_or(INVALID)
+    }
+    fn related<'a>(&'a self, owner: &str, kind: &str) -> Vec<(&'a str, &'a str)> {
+        let ty = format!("{}/{kind}", uri(self.profile, "r"));
+        self.links
+            .get(owner)
+            .into_iter()
+            .flatten()
+            .filter(|(_, l)| l.kind == ty)
+            .map(|(id, l)| (id.as_str(), l.path.as_str()))
+            .collect()
+    }
+    fn resolve<'a>(&'a self, owner: &str, id: &str, kind: &str) -> Checked<&'a str> {
+        self.related(owner, kind)
+            .into_iter()
+            .find(|(k, _)| *k == id)
+            .map(|(_, path)| path)
+            .ok_or(INVALID)
+    }
+    fn single<'a>(&'a self, owner: &str, kind: &str) -> Checked<&'a str> {
+        match self.related(owner, kind).as_slice() {
+            [(_, p)] => Ok(*p),
+            _ => Err(INVALID),
+        }
+    }
+}
+#[derive(Debug)]
+struct Node {
+    name: String,
+    attrs: BTreeMap<String, (String, usize)>,
+    children: Vec<Node>,
+    text: String,
+    part: u64,
+    byte: usize,
+}
+impl Node {
+    fn origin(&self, key: &str) -> (u64, usize, bool) {
+        match self.attrs.get(key) {
+            Some((_, at)) => (self.part, *at, true),
+            None => (self.part, self.byte, false),
+        }
+    }
+    fn attr(&self, key: &str) -> Option<&str> {
+        self.attrs.get(key).map(|(s, _)| s.as_str())
+    }
+    fn get(&self, key: &str) -> Checked<&str> {
+        self.attr(key).ok_or(self.err(Fault::Invalid))
+    }
+    fn child(&self, name: &str) -> Option<&Node> {
+        self.children.iter().find(|n| n.name == name)
+    }
+    fn one(&self, name: &str) -> Checked<&Node> {
+        let mut iter = self.children.iter().filter(|n| n.name == name);
+        let n = iter.next().ok_or(self.err(Fault::Invalid))?;
+        require(iter.next().is_none())?;
+        Ok(n)
+    }
+    fn check(&self, name: &str, attrs: &[&str]) -> Checked<()> {
+        if self.name != name || !self.text.trim_matches([' ', '\t', '\r', '\n']).is_empty() {
+            return Err(self.err(Fault::Invalid));
+        }
+        if self.attrs.keys().any(|a| !attrs.contains(&a.as_str())) {
+            return Err(self.err(Fault::Unsupported));
+        }
+        Ok(())
+    }
+    fn leaf(&self, name: &str, attrs: &[&str]) -> Checked<()> {
+        self.check(name, attrs)?;
+        require(self.children.is_empty())
+    }
+    fn err(&self, kind: Fault) -> Error {
+        Error {
+            kind,
+            part_id: self.part,
+            byte: self.byte,
+        }
+    }
+}
+#[derive(Debug, PartialEq)]
+struct Page {
+    size: Option<[f64; 2]>,
+    part: u64,
+    hidden: bool,
+    items: Vec<Item>,
+}
+#[derive(Debug, Default, PartialEq)]
+struct Item {
+    flow: Option<story::Flow>,
+    excel: Option<(bool, bool)>,
+    insets: Option<[f64; 4]>,
+    anchor: u8,
+    shadow: Option<(f64, f64, f64, String, f64)>,
+    align: u8,
+    italic: bool,
+    border: bool,
+    image: Option<u64>,
+    row_span: u32,
+    line: f64,
+    text: String,
+    rect: [f64; 4],
+    px: f64,
+    bold: bool,
+    fill: Option<String>,
+    ink: String,
+    row: u32,
+    col: u32,
+    span: u32,
+    turn: u8,
+    sources: Vec<u64>,
+    origin: BTreeMap<String, (u64, usize, bool)>,
+}
+
+fn key(profile: Profile, name: &xml::Name<'_>) -> Checked<String> {
+    let Some(ns) = name.uri.as_deref() else {
+        return Ok(name.local.into());
+    };
+    let prefix = if ns == "http://www.w3.org/XML/1998/namespace" {
+        "xml"
+    } else {
+        if let Some(prefix) = extended::prefix(profile, ns) {
+            return Ok(format!("{prefix}:{}", name.local));
+        }
+        ["w", "x", "p", "a", "r"]
+            .into_iter()
+            .find(|k| uri(profile, k) == ns)
+            .ok_or(UNSUPPORTED)?
+    };
+    Ok(format!("{prefix}:{}", name.local))
+}
+fn node(profile: Profile, part: u64, e: crate::Element<'_, '_>, left: &mut usize) -> Checked<Node> {
+    *left = left
+        .checked_sub(1 + e.start.attributes.len())
+        .ok_or(LIMIT)?;
+    Ok(Node {
+        name: key(profile, &e.start.name)?,
+        part,
+        byte: e.start.byte,
+        text: e.text,
+        attrs: e
+            .start
+            .attributes
+            .iter()
+            .map(|a| Ok((key(profile, &a.name)?, (a.value.clone(), a.byte))))
+            .collect::<Checked<_>>()?,
+        children: e
+            .children
+            .into_iter()
+            .map(|c| node(profile, part, c, left))
+            .collect::<Checked<_>>()?,
+    })
+}
+
+// Each term consumes one of its alternatives. Only single-level sequence,
+// choice and occurrence indicators are needed in this vocabulary.
+fn order(n: &Node, pattern: &str) -> Checked<()> {
+    let mut iter = n.children.iter().peekable();
+    for token in pattern.split_ascii_whitespace() {
+        let tag = token.trim_end_matches(['?', '*', '+']);
+        let mut matched = false;
+        while let Some(c) = iter.peek() {
+            if !tag.split('|').any(|s| s == c.name) {
+                break;
+            }
+            iter.next();
+            matched = true;
+            if !token.ends_with(['*', '+']) {
+                break;
+            }
+        }
+        if !matched && !token.ends_with(['?', '*']) {
+            return Err(n.err(Fault::Invalid));
+        }
+    }
+    if let Some(c) = iter.next() {
+        return Err(c.err(Fault::Unsupported));
+    }
+    Ok(())
+}
+
+fn expected(mime: &str) -> Checked<&'static str> {
+    Ok(match mime.strip_prefix(MIME).ok_or(UNSUPPORTED)? {
+        "wordprocessingml.document.main+xml" => "w:document",
+        "wordprocessingml.header+xml" => "w:hdr",
+        "wordprocessingml.footer+xml" => "w:ftr",
+        "spreadsheetml.styles+xml" => "x:styleSheet",
+        "spreadsheetml.sharedStrings+xml" => "x:sst",
+        "drawingml.chart+xml" => "c:chartSpace",
+        "wordprocessingml.comments+xml" => "w:comments",
+        "wordprocessingml.styles+xml" => "w:styles",
+        "spreadsheetml.sheet.main+xml" => "x:workbook",
+        "spreadsheetml.worksheet+xml" => "x:worksheet",
+        "presentationml.presentation.main+xml" => "p:presentation",
+        "presentationml.slide+xml" => "p:sld",
+        "presentationml.slideLayout+xml" => "p:sldLayout",
+        "presentationml.slideMaster+xml" => "p:sldMaster",
+        "theme+xml" => "a:theme",
+        _ => return Err(UNSUPPORTED),
+    })
+}
+
+// Outer Result means the complete document was validated; placement has
+// a separate outcome even when its finite display policy stops the request.
+type Projection = Checked<Vec<Page>>;
+pub struct Book {
+    trial: Option<Value>,
+    model: Input,
+    files: Files,
+    kind: &'static str,
+    pages: Projection,
+}
+fn at(stage: Stage) -> impl Fn(Error) -> LoadError {
+    move |error| LoadError { stage, error }
+}
+pub fn read(bytes: &[u8]) -> Result<Book, LoadError> {
+    read_with(bytes, false)
+}
+/// Synthetic compatibility evaluation only. The normal entry never invokes a rule.
+pub fn read_trial(bytes: &[u8]) -> Result<Book, LoadError> {
+    read_with(bytes, true)
+}
+fn read_with(bytes: &[u8], try_ids: bool) -> Result<Book, LoadError> {
+    let files = unpack_with(
+        bytes,
+        Budget {
+            extended: true,
+            ..archive::EXPANDED
+        },
+    )
+    .map_err(at(Stage::Zip))?;
+    let graph = relationships::parse_graph(&files, true).map_err(at(Stage::Opc))?;
+    let mut doc = Input {
+        trial_safe: try_ids && graph.profile == Profile::Transitional,
+        profile: graph.profile,
+        main: graph.main,
+        roots: BTreeMap::new(),
+        links: graph.links,
+        types: graph.types,
+    };
+    extended::parse(&mut doc, &files)?;
+    let main = doc.root(&doc.main).map_err(at(Stage::Structure))?;
+    let mut trial = None;
+    let (kind, pages) = match main.name.as_str() {
+        "p:presentation" => (
+            "pptx",
+            if doc
+                .links
+                .keys()
+                .any(|owner| !doc.related(owner, "image").is_empty())
+            {
+                Err(UNSUPPORTED)
+            } else if main.child("p:defaultTextStyle").is_some()
+                || main.attr("saveSubsetFonts").is_some()
+            {
+                if doc.profile == Profile::Transitional {
+                    deck::read(&doc)
+                } else {
+                    Err(UNSUPPORTED)
+                }
+            } else {
+                slides::read(&doc)
+            },
+        ),
+        "x:workbook" => (
+            "excel",
+            if doc.related(&doc.main, "styles").is_empty()
+                && doc.related(&doc.main, "sharedStrings").is_empty()
+            {
+                sheets::read(&doc)
+            } else if doc.profile == Profile::Transitional {
+                book::read(&doc)
+            } else {
+                Err(UNSUPPORTED)
+            },
+        ),
+        "w:document" => (
+            "word",
+            if !doc.related(&doc.main, "styles").is_empty()
+                && !doc.related(&doc.main, "settings").is_empty()
+            {
+                if try_ids && doc.trial_safe {
+                    compat::project(&doc, &files).map(|(pages, detail)| {
+                        trial = detail;
+                        pages
+                    })
+                } else {
+                    story::read(&doc)
+                }
+            } else if ["header", "footer", "image"]
+                .iter()
+                .any(|key| !doc.related(&doc.main, key).is_empty())
+            {
+                Err(UNSUPPORTED)
+            } else {
+                word::read(&doc)
+            },
+        ),
+        _ => return Err(at(Stage::Structure)(INVALID)),
+    };
+    let pages = pages.map_err(at(Stage::Structure))?;
+    let pages = pages.and_then(|pages| {
+        // Accepted trials have already passed validate under the original ID diagnostic.
+        if trial.is_none() {
+            validate(kind, &pages, &files, &doc)?;
+        }
+        Ok(pages)
+    });
+    Ok(Book {
+        trial,
+        files,
+        kind,
+        pages,
+        model: doc,
+    })
+}
+fn validate(kind: &str, pages: &[Page], files: &Files, doc: &Input) -> Checked<()> {
+    let sizes: BTreeMap<_, _> = files.values().map(|e| (e.id, e.bytes.len())).collect();
+    let mut count = 0;
+    let mut total = 0;
+    let mut lines = 0;
+    for p in pages {
+        require(!p.hidden || p.items.is_empty())?;
+        let rich = p.size.is_some();
+        let [width, height] = p.size.unwrap_or([960., 720.]);
+        if !(24.0..=4096.0).contains(&width)
+            || !(24.0..=4096.0).contains(&height)
+            || width * height > 8388608.
+        {
+            return Err(LIMIT);
+        }
+        if rich && kind == "word" {
+            story::check_page(&p.items, height)?;
+        }
+        let mut image_bytes = 0;
+        let mut images = 0;
+        let mut shadows = 0;
+        let mut shadow_area = 0.;
+        let mut pixels = 0u64;
+        for item in &p.items {
+            require(
+                (!item.sources.is_empty() && (rich || item.sources.first() == Some(&p.part)))
+                    && item.sources.iter().all(|id| sizes.contains_key(id))
+                    && item
+                        .origin
+                        .values()
+                        .all(|(id, at, _)| sizes.get(id).is_some_and(|len| at < len)),
+            )?;
+            if rich {
+                require(item.origin.get("element").is_some_and(|(id, _, explicit)| {
+                    *explicit && item.sources.first() == Some(id)
+                }))?;
+            }
+            if let Some(id) = item.image {
+                images += 1;
+                if images > 32 {
+                    return Err(LIMIT);
+                }
+                let (path, entry) = files.iter().find(|(_, f)| f.id == id).ok_or(INVALID)?;
+                require(doc.types.get(path).is_some_and(|ty| ty == "image/png"))?;
+                let data = &entry.bytes;
+                require(rich && item.text.is_empty() && item.sources.contains(&id))?;
+                image_bytes += data.len();
+                if image_bytes > 512 << 10 {
+                    return Err(LIMIT);
+                }
+                let w = u32::from_be_bytes(
+                    data.get(16..20)
+                        .ok_or(INVALID)?
+                        .try_into()
+                        .map_err(|_| INVALID)?,
+                );
+                let h = u32::from_be_bytes(
+                    data.get(20..24)
+                        .ok_or(INVALID)?
+                        .try_into()
+                        .map_err(|_| INVALID)?,
+                );
+                pixels += u64::from(w) * u64::from(h);
+                if pixels > 1 << 20 {
+                    return Err(LIMIT);
+                }
+            }
+            total += item.text.len();
+            count += 1;
+            let n = usize::from(!item.text.is_empty()) + item.text.matches('\n').count();
+            lines += n;
+            if count > 4096 || total > 256 << 10 || lines > 4096 {
+                return Err(LIMIT);
+            }
+            let [x, y, w, h] = item.rect;
+            require(item.flow.is_some() == (rich && kind == "word"))?;
+            let vertical_bound = item.flow.map_or(height, |flow| flow.vertical_bound(height));
+            require(item.excel.is_some() == (rich && kind == "excel"))?;
+            if let Some((_, true)) = item.excel {
+                require(item.text.is_empty())?;
+            }
+            require(item.insets.is_some() == (rich && kind == "pptx"))?;
+            if let Some([l, t, r, b]) = item.insets {
+                require(item.turn == 0 && !item.border && item.line == 0.)?;
+                if item.anchor > 2
+                    || ![l, t, r, b].iter().all(|v| (0.0..=4096.0).contains(v))
+                    || (!item.text.is_empty()
+                        && (w <= l + r || h - t - b + 1e-7 < item.px * 1.25 * n as f64))
+                {
+                    return Err(UNSUPPORTED);
+                }
+            }
+            if let Some((dx, dy, radius, color, opacity)) = &item.shadow {
+                require(
+                    item.insets.is_some()
+                        && item.fill.is_some()
+                        && color.len() == 6
+                        && color
+                            .bytes()
+                            .all(|b| b.is_ascii_digit() || (b'A'..=b'F').contains(&b))
+                        && (0.0..=1.0).contains(opacity),
+                )?;
+                shadows += 1;
+                shadow_area += (w + 4. * radius + dx.abs()) * (h + 4. * radius + dy.abs());
+                if !(dx.abs() <= 256. && dy.abs() <= 256. && (0.0..=64.).contains(radius))
+                    || shadows > 64
+                    || shadow_area > 16777216.
+                {
+                    return Err(LIMIT);
+                }
+            }
+            let (cx, cy) = (x + w / 2., y + h / 2.);
+            let (a, b) = if item.turn % 2 == 1 {
+                (h / 2., w / 2.)
+            } else {
+                (w / 2., h / 2.)
+            };
+            if !(w > 0.
+                && h > 0.
+                && cx >= a
+                && cy >= b
+                && cx + a <= width + 1e-7
+                && cy + b <= vertical_bound + 1e-7
+                && item.px > 0.
+                && item.px <= h
+                && (item.text.is_empty() || w > 4.)
+                && (rich || n <= 1 || kind == "word" && h >= (n * 24) as f64 && item.px <= 24.))
+                || item.text.contains('\r')
+            {
+                return Err(UNSUPPORTED);
+            }
+        }
+    }
+    Ok(())
+}
+use serde_json::{json, Value};
+impl Item {
+    fn wire(&self, rich: bool, files: Option<&Files>) -> Value {
+        let mut v = json!({"text":self.text,"rect":self.rect,"px":self.px,"bold":self.bold,"fill":self.fill,"ink":self.ink,
+            "row":self.row,"col":self.col,"span":self.span,"turn":self.turn});
+        if rich {
+            if let Some(flow) = self.flow {
+                v["flow"] = flow.wire();
+                v["paging"] = flow.paging_wire();
+            }
+            if let Some((wrap, missing)) = self.excel {
+                v["wrap"] = json!(wrap);
+                v["missing"] = json!(missing);
+            }
+            if let Some(insets) = self.insets {
+                v["insets"] = json!(insets);
+                v["anchor"] = json!(self.anchor);
+                v["shadow"] = json!(self.shadow);
+            }
+            v["align"] = json!(self.align);
+            v["line"] = json!(self.line);
+            v["italic"] = json!(self.italic);
+            v["border"] = json!(self.border);
+            v["rowSpan"] = json!(self.row_span);
+            v["image"] = match (self.image, files) {
+                (Some(id), Some(fs)) => fs
+                    .values()
+                    .find(|f| f.id == id)
+                    .map_or(Value::Null, |e| Value::String(media::encode(&e.bytes))),
+                _ => json!(self.image),
+            };
+        }
+        v
+    }
+}
+impl Book {
+    pub fn parts(&self) -> impl Iterator<Item = (&str, u64, &[u8])> {
+        self.files
+            .iter()
+            .map(|(path, e)| (path.as_str(), e.id, e.bytes.as_slice()))
+    }
+    pub fn is_trial(&self) -> bool {
+        self.trial.is_some()
+    }
+    pub fn section(&self, position: u32) -> Value {
+        let pages = match &self.pages {
+            Ok(pages) => pages,
+            Err(stop) => return json!({"layout":format!("{:?}",stop.kind).to_ascii_lowercase()}),
+        };
+        match position.checked_sub(1).and_then(|i| pages.get(i as usize)) {
+            Some(p) if p.hidden => json!({"meaning":"suppressed"}),
+            Some(p) => {
+                let mut v = json!({"kind":self.kind,"position":position,"items":p.items.iter().map(|i|i.wire(p.size.is_some(),Some(&self.files))).collect::<Vec<_>>()});
+                if let Some(size) = p.size {
+                    v["size"] = json!(size)
+                }
+                if let Some(detail) = &self.trial {
+                    v["trial"] = json!({"rule":detail["rule"],"count":detail["changes"].as_array().map(Vec::len)});
+                }
+                v
+            }
+            None => json!({"meaning":"invalid-reference"}),
+        }
+    }
+    pub fn profile(&self) -> Profile {
+        self.model.profile
+    }
+    #[cfg(not(target_arch = "wasm32"))]
+    pub fn report(&self) -> Value {
+        let parts: BTreeMap<_, _> = self
+            .model
+            .roots
+            .iter()
+            .map(|(path, n)| {
+                (
+                    n.part.to_string(),
+                    json!([n.name, n.byte, self.model.types[path]]),
+                )
+            })
+            .collect();
+        let mut links = Vec::new();
+        for (owner, rels) in &self.model.links {
+            let id = self.model.roots.get(owner).map_or(0, |n| n.part);
+            for (key, link) in rels {
+                links.push(json!([
+                    id,
+                    key,
+                    link.kind,
+                    self.model.roots[&link.path].part
+                ]));
+            }
+        }
+        let model = json!({"profile":format!("{:?}",self.profile()),"parts":parts,"links":links,"main":self.model.roots[&self.model.main].part});
+        let projection = match &self.pages {
+            Ok(pages) => pages,
+            Err(stop) => {
+                return json!({"kind":self.kind,"pages":[],"load":"strict","model":model,"stage":"Layout","status":format!("{:?}",stop.kind).to_ascii_lowercase()})
+            }
+        };
+        let pages = projection
+            .iter()
+            .map(|p| {
+                let items = p
+                    .items
+                    .iter()
+                    .map(|i| {
+                        let mut item = i.wire(p.size.is_some(), None);
+                        item["sources"] = json!(i.sources);
+                        item["origin"] = json!(i.origin);
+                        item
+                    })
+                    .collect::<Vec<_>>();
+                json!({"part":p.part,"hidden":p.hidden,"items":items,"size":p.size})
+            })
+            .collect::<Vec<_>>();
+        if let Some(detail) = &self.trial {
+            json!({"kind":self.kind,"pages":pages,"status":"trial","model":model,"load":"trial","trial":detail})
+        } else {
+            json!({"kind":self.kind,"pages":pages,"status":"strict","model":model,"load":"strict"})
+        }
+    }
+}

@@ -57,3 +57,7 @@ python tools/cases.py --check-release word
 [作業の割り当て手順](../docs/agent-workflow.md#反例に基づく割り当て) に従い、tracking/work.yaml で関連IDを指定する。反例と作業は多対多。ファイルが違っても同じ反例の作業は同時に割り当てない。
 
 未完了の必須検証と公開阻害から自動で調査候補を生成するには `python tools/work.py plan` を使う。[自律運用の手順](../docs/agent-workflow.md#自律運用の手順) に沿い、対象を絞って cycle で着手・再開する。作業完了と反例の解決は別に記録する。構造化したレビュー指摘から登録した反例は regression_test と regression_digest を保持する。試験や判定基準を改訂する際は独立レビューと再検証が必要。
+
+### 不採用試作の欠番
+
+[棚卸し記録](inventory.md)を参照。cases.yaml の retired は番号・件名・削除理由の記録で、現行の反例や解決件数に含めない。追記用の cases は最後に置く。現役のIDを counterexamples.md と同じ順序で並べ、欠番を含めた全番号を重複なく維持する。再開時は旧IDを戻す。

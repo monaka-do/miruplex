@@ -1,0 +1,11 @@
+- id: word-audit
+  priority: 1
+  goal: 移植前のWord両リーダーの差を仕様、原本、PDF、合成対照から判定
+  acceptance: 過剰拒否と誤表示の両方を検査、移植の可否を根拠別に評価、製品コード不変
+  files: [docs/WORD-ENGINE-AUDIT.md, docs/WORD-LEGACY-AUDIT.md, docs/WORD-COMMON-AUDIT.md, docs/WORD-ORACLE.md]
+  checks: [work, spec, design]
+  subtasks:
+    - {id: legacy, dev: word_coverage, reviewer: chart_coverage, files: [docs/WORD-LEGACY-AUDIT.md]}
+    - {id: common, dev: word_fix, reviewer: pptx_coverage, files: [docs/WORD-COMMON-AUDIT.md]}
+    - {id: oracle, dev: drawing_coverage, reviewer: cloudflare_research, files: [docs/WORD-ORACLE.md]}
+    - {id: comparison, dev: root, reviewer: harness_review, files: [docs/WORD-ENGINE-AUDIT.md]}

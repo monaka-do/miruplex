@@ -1,0 +1,89 @@
+{
+  "version": "ten-5ca5deacadb1587dede0",
+  "manifest": {
+    "index.html": "ea344c87ec2b23d7fded475c24225b945df44342d37dd8aed3d59810650e4182",
+    "view.css": "b12ccc42d57b1fd33701125e7d3ec1024762c5dc6a51c4abbd6e582f88506217",
+    "app.js": "e851af1c9a0baa1f8907d98890b06060d627fca07ef00390b869822648d93f06",
+    "worker.js": "e0c8c6f45c0a6d0afcb38aed2339a66f85e94e1ee4c7b6097a59eae6168f010d",
+    "engine.wasm": "231891489c98f4823bb440579a047c6f37cfb582bec2c31bf7fd1d43d07eff1a",
+    "_headers": "73eb20ebf74b77acdfc0f2236c34420ae70e4beca4a57c20d870419d7ebb7f96",
+    "preview.zip": "de294cfb6582a5f7f9ecb98900d85540b9bab3a9842c2ff14aca6b2addd90b59"
+  },
+  "requests": 260,
+  "word_pause": {
+    "manifest": {
+      "index.html": "871ad2a1372a05edef56585402a66ecd333c87b0ff2192af4c14b35a281756c1",
+      "view.css": "b12ccc42d57b1fd33701125e7d3ec1024762c5dc6a51c4abbd6e582f88506217",
+      "app.js": "ab7acf8603ddd6c27e6f3716a0a42232ea2c952963d9fa46d4dfd7a7f6a08cf5",
+      "worker.js": "fea0720bf079c1a7f1cd141987e79bef031e19a025372052ccc288cca4e23030",
+      "engine.wasm": "231891489c98f4823bb440579a047c6f37cfb582bec2c31bf7fd1d43d07eff1a",
+      "_headers": "73eb20ebf74b77acdfc0f2236c34420ae70e4beca4a57c20d870419d7ebb7f96",
+      "preview.zip": "c17ed9b17b7d9aacc913687512137c3563e7ab094fd256427875e50f55c153b5"
+    },
+    "stale": "refused",
+    "docx": "paused",
+    "direct_worker": "refused",
+    "xlsx": "ready",
+    "pptx": "ready",
+    "restored": "ready"
+  },
+  "w5": {
+    "390-sample-first": {
+      "count": 30,
+      "median": 131.55000000074506,
+      "p95": 187.40000000223517,
+      "maximum": 190.30000000074506,
+      "limit": 1000
+    },
+    "390-sample-repeat": {
+      "count": 30,
+      "median": 94.85000000149012,
+      "p95": 122,
+      "maximum": 139.69999999925494,
+      "limit": 1000
+    },
+    "390-paragraphs-first": {
+      "count": 30,
+      "median": 472.00000000186265,
+      "p95": 585.3000000007451,
+      "maximum": 637,
+      "limit": 3000
+    },
+    "390-paragraphs-repeat": {
+      "count": 30,
+      "median": 411.84999999962747,
+      "p95": 581,
+      "maximum": 603.1999999992549,
+      "limit": 3000
+    },
+    "1100-sample-first": {
+      "count": 30,
+      "median": 125.64999999850988,
+      "p95": 157.69999999925494,
+      "maximum": 203,
+      "limit": 1000
+    },
+    "1100-sample-repeat": {
+      "count": 30,
+      "median": 88.34999999962747,
+      "p95": 102.09999999776483,
+      "maximum": 102.69999999925494,
+      "limit": 1000
+    },
+    "1100-paragraphs-first": {
+      "count": 30,
+      "median": 462.90000000037253,
+      "p95": 614.9000000022352,
+      "maximum": 635.5,
+      "limit": 3000
+    },
+    "1100-paragraphs-repeat": {
+      "count": 30,
+      "median": 414.30000000074506,
+      "p95": 605.5999999977648,
+      "maximum": 661.9000000022352,
+      "limit": 3000
+    }
+  },
+  "scope": "synthetic, loopback, Chromium; no release approval"
+}

@@ -1,0 +1,66 @@
+{
+  "steps": [
+    {
+      "step": 1,
+      "dev": "semword",
+      "reviewer": "revexcel",
+      "changes": 1,
+      "checks": "PASS checks=19 browser=0 png=0 | target/verify/tmp2u7b49yd/checks.log"
+    },
+    {
+      "step": 2,
+      "dev": "root",
+      "reviewer": "revword",
+      "changes": 1,
+      "checks": "PASS checks=13 browser=0 png=0 | target/verify/tmprvpi3hud/checks.log"
+    },
+    {
+      "step": 3,
+      "dev": "architect",
+      "reviewer": "revpptx",
+      "changes": 1,
+      "checks": "PASS checks=13 browser=0 png=0 | target/verify/tmp85rklt7c/checks.log"
+    },
+    {
+      "step": 4,
+      "dev": "root",
+      "reviewer": "revexcel",
+      "changes": 0,
+      "checks": "PASS checks=13 browser=0 png=0 | target/verify/tmpwaija0zn/checks.log"
+    },
+    {
+      "step": 5,
+      "dev": "root",
+      "reviewer": "revword",
+      "changes": 1,
+      "checks": "PASS checks=13 browser=0 png=0 | target/verify/tmpjnmbgryl/checks.log"
+    },
+    {
+      "step": 6,
+      "dev": "root",
+      "reviewer": "revexcel",
+      "changes": 0,
+      "checks": "PASS checks=19 browser=0 png=0 | target/verify/tmppy2jz09c/checks.log"
+    },
+    {
+      "step": 7,
+      "dev": "root",
+      "reviewer": "arbiter",
+      "changes": 0,
+      "checks": "PASS checks=19 browser=0 png=0 | target/verify/tmpljv5fcx6/checks.log"
+    }
+  ],
+  "unchanged_inputs": 369,
+  "delta": [
+    "docs/architecture-review/01-requirements.md",
+    "docs/architecture-review/02-audit.md",
+    "docs/architecture-review/03-blueprint.md",
+    "docs/architecture-review/04-options.md",
+    "docs/architecture-review/05-evaluation.md",
+    "docs/architecture-review/06-experiment.md",
+    "docs/architecture-review/07-decision.md",
+    "docs/architecture-review/lab.py",
+    "docs/architecture-review/lab.rs",
+    "docs/architecture-review/measurements.json"
+  ]
+}

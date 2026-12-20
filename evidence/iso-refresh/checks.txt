@@ -1,0 +1,104 @@
++ /workspace/.miruplex-tools/venv/bin/python3 tests/excel/contract.py
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 240 filtered out; finished in 0.00s
++ /workspace/.miruplex-tools/venv/bin/python3 tools/check_design.py
++ /workspace/.miruplex-tools/venv/bin/python3 tools/test_design.py
++ /workspace/.miruplex-tools/venv/bin/python3 tests/word/build.py
++ cargo test --manifest-path target/word/Cargo.toml --locked --offline --target-dir target/word/build --lib
+test result: ok. 23 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.36s
++ cargo clippy --manifest-path target/word/Cargo.toml --locked --offline --target-dir target/word/build --lib --tests -- -D warnings
++ cargo clippy --manifest-path target/word/Cargo.toml --locked --offline --target-dir target/word/build --lib --target wasm32-unknown-unknown --release -- -D warnings
++ /workspace/.miruplex-tools/venv/bin/python3 tests/word/boundaries.py
+PASS Word WASM boundaries
++ /workspace/.miruplex-tools/venv/bin/python3 tests/word/limits.py
+PASS Word input / XML / extracted text / nodes / rows / columns
++ /workspace/.miruplex-tools/venv/bin/python3 tests/word/check.py
+PASS 156.0.8078.79 DOCX / HTML / limits / external resources / replacement
++ /workspace/.miruplex-tools/venv/bin/python3 tests/word/acceptance.py
+PASS W1–W3 156.0.8078.79 semantics / isolation / replies / cancellation
++ /workspace/.miruplex-tools/venv/bin/python3 tests/word/access.py
+W4 390 passed
+W4 1100 passed
+W4 550 passed
++ /workspace/.miruplex-tools/venv/bin/python3 tests/word/delivery.py
+PASS W7 loopback / headers / denied / mixed generation / stop / restore f95d33d2141b5c97a8fd8319a04266658d354b94eaab1da84d89ebec705ccc1d
++ /workspace/.miruplex-tools/venv/bin/python3 tests/word/corpus.py --self-test
+W6 synthetic self-test PASS samples=12 widths=2 real=0
++ /workspace/.miruplex-tools/venv/bin/python3 tools/word_contract.py
+controls PASS [1, 1]
+styleBullet PASS []
+basic PASS [1, 1, 1]
+deletedRow PASS [1]
+fieldCode PASS []
+hidden PASS []
+styled PASS []
+revision PASS []
+numbering PASS []
+merge PASS [2, 1]
+alternate PASS (rejected)
+controls PASS [1, 1]
+styleBullet PASS []
+basic PASS [1, 1, 1]
+deletedRow PASS [1]
+fieldCode PASS []
+hidden PASS []
+styled PASS []
+revision PASS []
+numbering PASS []
+merge PASS [2, 1]
+alternate PASS (rejected)
+Word contract PASS cases=10 widths=2 common_native=1
++ /workspace/.miruplex-tools/venv/bin/python3 tools/check.py
++ /workspace/.miruplex-tools/venv/bin/python3 tools/check_tracking.py
++ /workspace/.miruplex-tools/venv/bin/python3 tools/test_tracking.py
++ /workspace/.miruplex-tools/venv/bin/python3 tools/test_cases.py
++ /workspace/.miruplex-tools/venv/bin/python3 tools/test_dashboard.py
++ /workspace/.miruplex-tools/venv/bin/python3 tools/check_phase41.py
+OK ABBA samples, URL counts, screenshot hashes and build differences
++ /workspace/.miruplex-tools/venv/bin/python3 tools/test_work.py
++ /workspace/.miruplex-tools/venv/bin/python3 tools/test_check_policy.py
++ /workspace/.miruplex-tools/venv/bin/python3 tools/test_prototype_checks.py
++ /workspace/.miruplex-tools/venv/bin/python3 tools/test_word_contract.py
++ /workspace/.miruplex-tools/venv/bin/python3 tools/test_plan_work.py
++ /workspace/.miruplex-tools/venv/bin/python3 tools/test_review_finding.py
++ /workspace/.miruplex-tools/venv/bin/python3 tools/test_regressions.py
++ /workspace/.miruplex-tools/venv/bin/python3 tools/test_review_memory.py
++ /workspace/.miruplex-tools/venv/bin/python3 tools/test_work_metrics.py
++ /workspace/.miruplex-tools/venv/bin/python3 tools/test_foundation.py
++ cargo fmt --check
++ cargo test --locked
+test result: ok. 241 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.77s
++ /workspace/.miruplex-tools/venv/bin/python3 tools/prototype_checks.py
+test result: ok. 134 passed; 0 failed; 0 ignored; 0 measured; 115 filtered out; finished in 4.02s
+OOXML executed {'x01': 3, 'ct': 2, 'c04': 6, 'c02': 4, 'interop': 7, 'lists': 2, 'numbering': 1, 'c01': 4, 'implicit': 2, 'nextpart': 2, 'preview': 9, 'refresh': 15, 'office': 8, 'jointslides': 3
++ cargo check --locked --target wasm32-unknown-unknown --features ooxml-prototype
++ npm run build
++ /workspace/.miruplex-tools/venv/bin/python3 tools/ooxml/release.py
++ /workspace/.miruplex-tools/venv/bin/python3 tests/ooxml/preview.py
+PASS widths=2 cases=74 png=8 headers=76 header_png=12
++ /workspace/.miruplex-tools/venv/bin/python3 tests/ooxml/word_gate.py
+PASS Word 22 baseline / 57 extended / 486 visibility / 2 limits / 240 measurements (W5 fixtures)
++ /workspace/.miruplex-tools/venv/bin/python3 tools/regressions.py
++ npm test
++ node tests/phase52-cancel.mjs dist
++ /workspace/.miruplex-tools/venv/bin/python3 tests/ooxml/candidate.py
+PASS office d8c8b7d8933b [(390, 26), (1100, 26)]
+PASS green [62, 62]
+PASS prepub 38 inputs, 2 widths
+PASS meaning 24 meaning.json
+isolation passed 27
+PASS W4 synthetic interaction: 390, 1100, 1100 at 200% browser zoom
+PASS local delivery fb767b8b63ecb59b31d4f604573d8d885d179b545c96ea2c5a76a760efb080e0
+ten-2548d6621f2b6006598f PASS
+PASS candidate ten-2548d6621f2b6006598f including pause and restore
++ /workspace/.miruplex-tools/venv/bin/python3 tools/second_browser.py /workspace/ooxml-docs/target/verify/tmpo71znusc/projection
+Projection PASS Chromium 156.0.8078.79 W02 response DOM AX diagnostics console x2; P02 scene x3; changed pixels 0
+Joint PASS Word DOM AX merges; Excel grid values; PPTX frame overlap and series x2
+Optional styles PASS Word response DOM AX diagnostics console x2
++ /workspace/.miruplex-tools/venv/bin/python3 -u /workspace/ooxml-docs/target/verify/tmpo71znusc/tests/pptx_browser.py
+OK text + picture + table + chart 38077 bytes expanded, image 1441130
+OK Chromium 156.0.8078.79 python-pptx, EMU, layout, circular navigation
+OK CT-06: latest request only
+OK stored ZIP and reversed slide order
+OK lazy slide error and recovery
+OK missing image/chart: slide failure isolated
+OK invalid packages, no external request, file replacement

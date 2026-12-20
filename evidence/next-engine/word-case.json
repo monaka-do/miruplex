@@ -1,0 +1,29 @@
+{
+  "fixture": "nextword_reject_orphan_case_variant",
+  "before": {
+    "exposures": 8,
+    "failed": 1,
+    "pairs": [
+      [
+        "sty",
+        "STY"
+      ],
+      [
+        "STY",
+        "sty"
+      ]
+    ],
+    "classes": [
+      "Strict",
+      "Transitional"
+    ],
+    "api": [
+      "flow",
+      "visible_text"
+    ]
+  },
+  "after": {
+    "exposures": 0,
+    "targeted_passed": 26
+  }
+}

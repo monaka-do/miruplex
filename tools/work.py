@@ -1,12 +1,11 @@
 """Local task dispatch for a trusted checkout. Only the coordinator writes state."""
 import argparse
 import hashlib
-import json
 from pathlib import Path
 import re
 import subprocess
 import sys
-from harness import core
+from harness import core, output, proposals
 from harness.core import CheckFailed, cancel, digest, handoff, locked
 
 import yaml
@@ -16,11 +15,12 @@ from harness.memory import needs_attention, validate_guidance
 from harness.metrics import metrics
 from plan_work import plan, task_id
 from regressions import record
-from check_policy import required_checks
+from check_policy import RUST_INPUTS, required_checks
 from verify import ROOT, SUITES, BROWSER
 
 
-SOURCE_DIRS = ("src", "web", "assets", "tests", "tools", "formal", "demo")
+SOURCE_DIRS = ("src", "web", "assets", "tests", "tools", "formal", "demo", "docs")
+BUILD_INPUTS = RUST_INPUTS | {"package.json", "package-lock.json", "tsconfig.json"}
 LEDGER_FILES = ("tracking/cases.yaml", "tracking/categories.yaml", "tracking/review-hints.yaml")
 
 
@@ -65,7 +65,8 @@ def catalog(root, *, scope=None, category=None, blockers=False):
             path = root/name
             if (path.resolve() != path or not path.is_relative_to(root)
                     or str(path.relative_to(root)) != name
-                    or (Path(name).parts[0] not in SOURCE_DIRS and name not in LEDGER_FILES)):
+                    or not (Path(name).parts[0] in SOURCE_DIRS or name in LEDGER_FILES
+                            or name in BUILD_INPUTS or name.startswith("spec/ooxml/"))):
                 raise ValueError("invalid file path")
         task["checks"] = list(dict.fromkeys(checks + required_checks(task["files"], rows)))
         if not task["checks"]:
@@ -154,12 +155,13 @@ def cycle(state, agents, filters):
 def main():
     cli = argparse.ArgumentParser(description=__doc__)
     commands = cli.add_subparsers(dest="action", required=True)
-    commands.add_parser("status")
+    output.options(cli, commands)
     commands.add_parser("metrics")
     dispatch = commands.add_parser("assign", allow_abbrev=False)
     dispatch.add_argument("agents", nargs=2)
     dispatch.add_argument("--auto", action="store_true")
     preview = commands.add_parser("plan")
+    proposals.commands(commands, preview)
     resume = commands.add_parser("cycle", allow_abbrev=False)
     resume.add_argument("agents", nargs=2)
     for parser in (dispatch, preview, resume):
@@ -174,20 +176,25 @@ def main():
         cmd.add_argument("task")
         cmd.add_argument("actor")
         cmd.add_argument("note")
+        proposals.option(cmd)
         if name == "changes":
             cmd.add_argument("--finding", type=Path)
             cmd.add_argument("--case", action="append", default=[])
     args = cli.parse_args()
     failed = None
     with locked(ROOT/"target/work") as state:
+        board = proposals.Board(ROOT/"tracking/proposals.json")
+        board.capture(args, state)
         filters = dict(scope=args.scope, category=args.category, blockers=args.blockers) if args.action in ("assign", "plan", "cycle") else {}
-        tasks = catalog(ROOT, **filters) if args.action != "cancel" else {}
+        tasks = catalog(ROOT, **filters) if args.action not in ("cancel", *proposals.ACTIONS) else {}
         automatic = args.action == "plan" or getattr(args, "auto", False)
         if automatic:
             rows = select(load_cases(), **filters)
             generated = plan(rows, state, catalog(ROOT))
             tasks = {t["id"]: t for t in generated}
-        if args.action == "metrics":
+        if args.action in proposals.ACTIONS:
+            result = board.dispatch(args)
+        elif args.action == "metrics":
             result = metrics(state)
         elif args.action == "cycle":
             result = cycle(state, args.agents, filters)
@@ -232,9 +239,17 @@ def main():
                 record(data, row)
                 case = row["findings"][-1]
                 row.setdefault("digests", {})[case] = load_cases()[-1]["regression_digest"]
+        if board.added and args.action != "propose":
+            board.save()
+        if not failed:
+            if args.action not in ("status", "plan", "metrics", "cycle", *proposals.ACTIONS):
+                result = handoff(result)
+            result = board.present(args, result)
     if failed:
         raise failed
-    print(json.dumps(result if args.action in ("status", "plan", "metrics", "cycle") else handoff(result), ensure_ascii=False, indent=2))
+    if args.action == "status":
+        result = output.status(result, brief=args.brief, task=args.task)
+    print(output.dumps(result, pretty=args.pretty))
 
 
 if __name__ == "__main__":

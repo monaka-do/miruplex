@@ -1,0 +1,464 @@
+//! §§13.3.6, 13.3.8–10, 19.2–3, 20.1. 直指定の長方形とテンプレートの表題・副題。
+//! H2/H3 継承試作の拡張仮説。副題は同じ idx の body と bodyStyle を採用し、
+//! 親の a:p は案内文なので継承しない。内余白と垂直位置は属性ごとに継承。
+//! 行内混在書式、動的フィールド、親の装飾、白以外のテーマ背景は表示しない。
+//! 影のぼかし方・書体・文字の高さの忠実度は未評価。
+use super::*;
+use color::Palette;
+pub(super) use grammar::percent_literal;
+use grammar::{flag, num, rgb, validate, SLOTS};
+mod color;
+mod effects;
+mod grammar;
+
+const EMU: f64 = 9525.;
+type Origin = (u64, usize, bool);
+fn source(item: &mut Item, key: &str, pos: Origin) {
+    if !item.sources.contains(&pos.0) {
+        item.sources.push(pos.0);
+    }
+    item.origin.insert(key.to_owned(), pos);
+}
+fn element(n: &Node) -> Origin {
+    (n.part, n.byte, true)
+}
+fn placeholder(sp: &Node) -> Checked<Option<&Node>> {
+    Ok(sp.one("p:nvSpPr")?.one("p:nvPr")?.child("p:ph"))
+}
+fn role(ph: &Node) -> &str {
+    ph.attr("type").unwrap_or("obj")
+}
+fn index(ph: &Node) -> Checked<i64> {
+    if ph.attr("idx").is_none() {
+        Ok(0)
+    } else {
+        num(ph, "idx")
+    }
+}
+
+struct Sheet<'a> {
+    root: &'a Node,
+    shapes: Vec<&'a Node>,
+    by_index: BTreeMap<i64, &'a Node>,
+}
+impl<'a> Sheet<'a> {
+    fn parse(root: &'a Node, kind: &str, palette: &Palette) -> Checked<Self> {
+        require(root.name == kind)?;
+        validate(root)?;
+        let common = root.one("p:cSld")?;
+        if let Some(bg) = common.child("p:bg") {
+            palette.background(bg)?;
+        }
+        let tree = common.one("p:spTree")?;
+        let group = tree.one("p:nvGrpSpPr")?;
+        let props = group.one("p:cNvPr")?;
+        if flag(props, "hidden", false)? || !group.one("p:nvPr")?.children.is_empty() {
+            return Err(group.err(Fault::Unsupported));
+        }
+        if let Some(x) = tree.one("p:grpSpPr")?.child("a:xfrm") {
+            order(x, "a:off a:ext a:chOff a:chExt")?;
+            for point in &x.children {
+                for attr in point.attrs.keys() {
+                    if num(point, attr)? != 0 {
+                        return Err(point.err(Fault::Unsupported));
+                    }
+                }
+            }
+        }
+        let mut ids = BTreeSet::from([num(props, "id")?]);
+        let mut by_index = BTreeMap::new();
+        let mut shapes = vec![];
+        let mut title = false;
+        let mut subtitle = false;
+        for sp in tree.children.iter().skip(2) {
+            let p = sp.one("p:nvSpPr")?.one("p:cNvPr")?;
+            if !ids.insert(num(p, "id")?) {
+                return Err(p.err(Fault::Invalid));
+            }
+            if let Some(x) = sp.one("p:spPr")?.child("a:xfrm") {
+                order(x, "a:off? a:ext?")?;
+            }
+            if let Some(style) = sp.child("p:style") {
+                palette.style(style)?;
+            }
+            if let Some(ph) = placeholder(sp)? {
+                let r = role(ph);
+                if kind == "p:sldMaster" && !matches!(r, "title" | "body" | "dt" | "ftr" | "sldNum")
+                {
+                    return Err(ph.err(Fault::Invalid));
+                }
+                let is_title = matches!(r, "title" | "ctrTitle");
+                if (is_title && title)
+                    || (r == "subTitle" && subtitle)
+                    || by_index.insert(index(ph)?, sp).is_some()
+                {
+                    return Err(ph.err(Fault::Unsupported));
+                }
+                title |= is_title;
+                subtitle |= r == "subTitle";
+            } else if kind != "p:sld" {
+                // No static rendering of a template's own decoration yet.
+                return Err(sp.err(Fault::Unsupported));
+            }
+            shapes.push(sp);
+        }
+        Ok(Self {
+            root,
+            shapes,
+            by_index,
+        })
+    }
+}
+
+struct Master<'a> {
+    sheet: Sheet<'a>,
+    palette: Palette<'a>,
+}
+struct Plan {
+    part: u64,
+    hidden: bool,
+    items: Vec<Item>,
+}
+
+pub(super) fn read(doc: &Input) -> Checked<Projection> {
+    let root = doc.root(&doc.main)?;
+    validate(root)?;
+    let sz = root.one("p:sldSz")?;
+    let size = [num(sz, "cx")? as f64 / EMU, num(sz, "cy")? as f64 / EMU];
+    let mut masters = BTreeMap::new();
+    let mut layouts = BTreeMap::new();
+    let mut layout_ids = BTreeSet::new();
+    for path in slides::listing(
+        doc,
+        &doc.main,
+        "p:sldMasterIdLst",
+        "p:sldMasterId",
+        "slideMaster",
+        &mut BTreeSet::new(),
+    )? {
+        let m = doc.root(path)?;
+        let palette = Palette::parse(m, doc.root(doc.single(path, "theme")?)?)?;
+        let sheet = Sheet::parse(m, "p:sldMaster", &palette)?;
+        for l in slides::listing(
+            doc,
+            path,
+            "p:sldLayoutIdLst",
+            "p:sldLayoutId",
+            "slideLayout",
+            &mut layout_ids,
+        )? {
+            require(doc.single(l, "slideMaster")? == path)?;
+            let layout = Sheet::parse(doc.root(l)?, "p:sldLayout", &palette)?;
+            require(layouts.insert(l, (layout, path)).is_none())?;
+        }
+        masters.insert(path, Master { sheet, palette });
+    }
+    let mut plans = Vec::new();
+    for path in slides::listing(
+        doc,
+        &doc.main,
+        "p:sldIdLst",
+        "p:sldId",
+        "slide",
+        &mut BTreeSet::new(),
+    )? {
+        let (layout, key) = layouts
+            .get(doc.single(path, "slideLayout")?)
+            .ok_or(INVALID)?;
+        let master = masters.get(key).ok_or(INVALID)?;
+        let slide = Sheet::parse(doc.root(path)?, "p:sld", &master.palette)?;
+        let hidden = !flag(slide.root, "show", true)?;
+        let mut items = Vec::new();
+        for sp in slide.shapes {
+            let item = resolve(sp, layout, master, root)?;
+            if (!item.text.is_empty() || item.fill.is_some())
+                && !hidden
+                && !flag(sp.one("p:nvSpPr")?.one("p:cNvPr")?, "hidden", false)?
+            {
+                items.push(item)
+            }
+        }
+        plans.push(Plan {
+            part: slide.root.part,
+            hidden,
+            items,
+        });
+    }
+    if plans.is_empty() {
+        return Err(UNSUPPORTED);
+    }
+    Ok(plans.into_iter().map(|p| place(p, size)).collect())
+}
+
+fn resolve(sp: &Node, layout: &Sheet, master: &Master, root: &Node) -> Checked<Item> {
+    let mut chain = vec![sp];
+    let mut item = Item::default();
+    source(&mut item, "element", element(sp));
+    let style = if let Some(ph) = placeholder(sp)? {
+        let (parent, style) = match role(ph) {
+            "title" | "ctrTitle" => ("title", "p:titleStyle"),
+            "subTitle" => ("body", "p:bodyStyle"),
+            _ => return Err(ph.err(Fault::Unsupported)),
+        };
+        let idx = index(ph)?;
+        source(&mut item, "slideIdx", ph.origin("idx"));
+        for (sheet, kind, key) in [
+            (layout, role(ph), "layoutIdx"),
+            (&master.sheet, parent, "masterIdx"),
+        ] {
+            let shape = *sheet.by_index.get(&idx).ok_or(UNSUPPORTED)?;
+            let from = placeholder(shape)?.ok_or(INVALID)?;
+            if role(from) != kind
+                || from.attr("orient") == Some("vert")
+                || flag(shape.one("p:nvSpPr")?.one("p:cNvPr")?, "hidden", false)?
+            {
+                return Err(from.err(Fault::Unsupported));
+            }
+            source(&mut item, key, from.origin("idx"));
+            chain.push(shape);
+        }
+        if ph.attr("orient") == Some("vert") {
+            return Err(UNSUPPORTED);
+        }
+        style
+    } else {
+        "p:otherStyle"
+    };
+    let props = chain
+        .iter()
+        .map(|s| s.one("p:spPr"))
+        .collect::<Checked<Vec<_>>>()?;
+    let adopt = |name: &str| {
+        props
+            .iter()
+            .find_map(|p| p.child("a:xfrm")?.child(name))
+            .ok_or(UNSUPPORTED)
+    };
+    let off = adopt("a:off")?;
+    let ext = adopt("a:ext")?;
+    source(&mut item, "off", element(off));
+    source(&mut item, "ext", element(ext));
+    item.rect = [
+        num(off, "x")?,
+        num(off, "y")?,
+        num(ext, "cx")?,
+        num(ext, "cy")?,
+    ]
+    .map(|v| v as f64 / EMU);
+    let geom = props
+        .iter()
+        .find_map(|p| p.child("a:prstGeom"))
+        .ok_or(UNSUPPORTED)?;
+    source(&mut item, "geometry", geom.origin("prst"));
+    if let Some(fill) = props
+        .iter()
+        .find_map(|p| p.child("a:solidFill").or_else(|| p.child("a:noFill")))
+    {
+        if fill.name == "a:solidFill" {
+            item.fill = Some(master.palette.resolve(fill, &mut item, "fill")?);
+        } else {
+            source(&mut item, "fill", element(fill));
+        }
+    } else if chain.len() == 1 {
+        return Err(UNSUPPORTED);
+    }
+    if chain.iter().any(|s| s.child("p:style").is_some())
+        && (chain.len() != 1 || props[0].child("a:ln").is_none())
+    {
+        return Err(UNSUPPORTED);
+    }
+    let tx = master.sheet.root.one("p:txStyles")?.child(style);
+    text(
+        &mut item,
+        &chain,
+        tx,
+        root.child("p:defaultTextStyle"),
+        &master.palette,
+    )?;
+    effects::resolve(&mut item, &chain, &master.palette)?;
+    Ok(item)
+}
+
+fn text(
+    item: &mut Item,
+    chain: &[&Node],
+    style: Option<&Node>,
+    default: Option<&Node>,
+    palette: &Palette,
+) -> Checked<()> {
+    let body = chain[0].one("p:txBody")?;
+    let para = body.one("a:p").map_err(|_| body.err(Fault::Unsupported))?;
+    let mut cascade = Vec::new();
+    if let Some(p) = para.child("a:pPr") {
+        if p.attr("lvl").is_some() && num(p, "lvl")? != 0 {
+            return Err(p.err(Fault::Unsupported));
+        }
+        cascade.push(p);
+    }
+    let mut lists = Vec::new();
+    for sp in chain {
+        let body = sp.one("p:txBody")?;
+        if body.one("a:bodyPr")?.attr("vert") == Some("eaVert") {
+            return Err(body.err(Fault::Unsupported));
+        }
+        lists.push(body.one("a:lstStyle")?);
+    }
+    let mut local_end = 0;
+    for (i, list) in lists.into_iter().chain(style).chain(default).enumerate() {
+        cascade.extend(list.child("a:lvl1pPr"));
+        cascade.extend(list.child("a:defPPr"));
+        if i == 0 {
+            local_end = cascade.len();
+        }
+    }
+    if cascade
+        .iter()
+        .find_map(|p| p.child("a:buChar").or_else(|| p.child("a:buNone")))
+        .is_some_and(|b| b.name == "a:buChar")
+    {
+        return Err(UNSUPPORTED);
+    }
+    if let Some(a) = cascade.iter().find(|n| n.attr("algn").is_some()) {
+        source(item, "align", a.origin("algn"));
+        item.align = match a.get("algn")? {
+            "ctr" => 1,
+            "r" => 2,
+            _ => 0,
+        };
+    }
+    if let Some(a) = cascade.iter().find(|n| n.attr("rtl").is_some()) {
+        if flag(a, "rtl", false)? {
+            return Err(a.err(Fault::Unsupported));
+        }
+    }
+    let mut run = None;
+    for r in &para.children {
+        match r.name.as_str() {
+            "a:br" => item.text.push('\n'),
+            "a:r" => {
+                let fmt = r.child("a:rPr");
+                if let Some(first) = run {
+                    if !same_style(first, fmt) {
+                        return Err(r.err(Fault::Unsupported));
+                    }
+                } else {
+                    run = Some(fmt);
+                }
+                item.text.push_str(&r.one("a:t")?.text);
+            }
+            "a:fld" => return Err(r.err(Fault::Unsupported)),
+            _ => (),
+        }
+    }
+    if item.text.is_empty() {
+        item.px = 1.;
+        item.ink = "000000".into();
+        return Ok(());
+    }
+    let fonts = run
+        .flatten()
+        .into_iter()
+        .chain(cascade.iter().filter_map(|p| p.child("a:defRPr")))
+        .collect::<Vec<_>>();
+    let attr = |k: &str| fonts.iter().copied().find(|p| p.attr(k).is_some());
+    if attr("cap").is_some_and(|p| p.attr("cap") == Some("all")) {
+        return Err(UNSUPPORTED);
+    }
+    let sz = attr("sz").ok_or(UNSUPPORTED)?;
+    source(item, "size", sz.origin("sz"));
+    item.px = num(sz, "sz")? as f64 / 75.;
+    if let Some(b) = attr("b") {
+        source(item, "bold", b.origin("b"));
+        item.bold = flag(b, "b", false)?;
+    }
+    if let Some(i) = attr("i") {
+        source(item, "italic", i.origin("i"));
+        item.italic = flag(i, "i", false)?;
+    }
+    // A local shape's fontRef supplies its color before the slide
+    // master's otherStyle. Text run and paragraph colors are more specific.
+    let color = run
+        .flatten()
+        .and_then(|p| p.child("a:solidFill"))
+        .or_else(|| {
+            cascade[..local_end]
+                .iter()
+                .find_map(|p| p.child("a:defRPr")?.child("a:solidFill"))
+        })
+        .or_else(|| chain[0].child("p:style")?.child("a:fontRef"))
+        .or_else(|| {
+            cascade[local_end..]
+                .iter()
+                .find_map(|p| p.child("a:defRPr")?.child("a:solidFill"))
+        })
+        .ok_or(UNSUPPORTED)?;
+    item.ink = palette.resolve(color, item, "ink")?;
+    Ok(())
+}
+fn same_style(a: Option<&Node>, b: Option<&Node>) -> bool {
+    match (a, b) {
+        (Some(a), Some(b)) => {
+            a.name == b.name
+                && a.attrs.len() == b.attrs.len()
+                && a.attrs.iter().all(|(k, (v, _))| b.attr(k) == Some(v))
+                && a.children.len() == b.children.len()
+                && a.children
+                    .iter()
+                    .zip(&b.children)
+                    .all(|(l, r)| same_style(Some(l), Some(r)))
+        }
+        (None, None) => true,
+        _ => false,
+    }
+}
+
+// §19.3.1.45. 元の順序で描く。先行する面を背景とする重なりだけを許可する。
+fn place(plan: Plan, size: [f64; 2]) -> Checked<Page> {
+    if plan.items.len() > 4096 {
+        return Err(LIMIT);
+    }
+    let mut text_areas = Vec::new();
+    for (i, item) in plan.items.iter().enumerate() {
+        let [x, y, w, h] = item.rect;
+        if x < 0.
+            || y < 0.
+            || w <= 0.
+            || h <= 0.
+            || x + w > size[0] + 1e-7
+            || y + h > size[1] + 1e-7
+            || item.px > 512.
+        {
+            return Err(UNSUPPORTED);
+        }
+        effects::check_coverage(&mut text_areas, item)?;
+        let mut background = "FFFFFF";
+        for prior in &plan.items[..i] {
+            let [a, b, c, d] = prior.rect;
+            if a + c > x + 1e-7 && b + d > y + 1e-7 && a < x + w - 1e-7 && b < y + h - 1e-7 {
+                if !prior.text.is_empty() {
+                    return Err(UNSUPPORTED);
+                }
+                if let Some(color) = prior.fill.as_deref() {
+                    if item.fill.is_none() && (a > x || b > y || a + c < x + w || b + d < y + h) {
+                        return Err(UNSUPPORTED);
+                    }
+                    background = color;
+                }
+            }
+        }
+        if !item.text.is_empty()
+            && (item.text.trim().is_empty()
+                || item.fill.as_deref().unwrap_or(background) == item.ink
+                || item.text.contains(['\t', '\r'])
+                || item.text.split('\n').count() as f64 * 1.25 * item.px > h)
+        {
+            return Err(UNSUPPORTED);
+        }
+    }
+    Ok(Page {
+        part: plan.part,
+        hidden: plan.hidden,
+        items: plan.items,
+        size: Some(size),
+    })
+}

@@ -1,0 +1,545 @@
+- id: CT-156
+  scope: word
+  category: visibility
+  tags:
+  - interaction
+  - privacy
+  - security
+  - hidden-text
+  priority: P0
+  release_blocker: true
+  title: Word試作で直接指定の非表示文字が本文に残る
+  target_version: word-candidate-8cca1357-daa81a17
+  status: identified
+  targets:
+  - EC-02
+  fixtures:
+  - W01
+  resolution:
+    policy: proposed
+    criterion: 非表示指定が有効なランを本文・コピー・読み上げ対象から除外する。非対応として明示拒否する案は別判定とし、汎用の部分表示通知だけでは不可。
+  verification:
+    lean:
+      required: false
+      status: not_required
+      reason: Word本文とHTML出力の対応を試験で確認
+    unit_test:
+      required: true
+      status: passed
+      version: word-candidate-8cca1357-daa81a17
+      command: python tools/verify.py word
+      evidence:
+      - evidence/word-candidate/README.md
+      - evidence/word-candidate/checks.txt
+    integration_test:
+      required: true
+      status: passed
+      version: word-candidate-8cca1357-daa81a17
+      command: python tools/verify.py word
+      evidence:
+      - evidence/word-candidate/README.md
+      - evidence/word-candidate/checks.txt
+    benchmark:
+      required: false
+      status: not_required
+      reason: 表示内容の判定で時間差を条件としない
+  history:
+  - from: identified
+    to: identified
+    version: word-spike-4b9e93c1-d198e60d
+    reason: W01/hidden の2画面幅で再現し未解決として登録
+  - from: identified
+    to: identified
+    version: word-spike-a2d08cdf-cbef4e08
+    reason: 合成DOCXで試作の統合試験に合格。仕様採否と製品検証は保留。旧結果はevidence/word-harness/README.md参照
+  - from: identified
+    to: identified
+    version: word-candidate-8cca1357-daa81a17
+    reason: 合成例でRust単体と両幅の統合試験に合格。仕様承認・実資料・公開経路は未確認
+- id: CT-157
+  scope: word
+  category: visibility
+  tags:
+  - theme
+  - interaction
+  - privacy
+  - security
+  - hidden-text
+  priority: P0
+  release_blocker: true
+  title: Word試作で文字スタイル経由の非表示文字が本文に残る
+  target_version: word-candidate-8cca1357-daa81a17
+  status: identified
+  targets:
+  - EC-02
+  fixtures:
+  - W01
+  resolution:
+    policy: proposed
+    criterion: 継承した非表示指定を解決して本文・コピー・読み上げ対象から除外する。非対応として明示拒否する案は別判定とし、汎用の部分表示通知だけでは不可。
+  verification:
+    lean:
+      required: false
+      status: not_required
+      reason: Word本文とHTML出力の対応を試験で確認
+    unit_test:
+      required: true
+      status: passed
+      version: word-candidate-8cca1357-daa81a17
+      command: python tools/verify.py word
+      evidence:
+      - evidence/word-candidate/README.md
+      - evidence/word-candidate/checks.txt
+    integration_test:
+      required: true
+      status: passed
+      version: word-candidate-8cca1357-daa81a17
+      command: python tools/verify.py word
+      evidence:
+      - evidence/word-candidate/README.md
+      - evidence/word-candidate/checks.txt
+    benchmark:
+      required: false
+      status: not_required
+      reason: 表示内容の判定で時間差を条件としない
+  history:
+  - from: identified
+    to: identified
+    version: word-spike-4b9e93c1-d198e60d
+    reason: W01/styled の2画面幅で再現し未解決として登録
+  - from: identified
+    to: identified
+    version: word-spike-a2d08cdf-cbef4e08
+    reason: 合成DOCXで試作の統合試験に合格。仕様採否と製品検証は保留。旧結果はevidence/word-harness/README.md参照
+  - from: identified
+    to: identified
+    version: word-spike-a2d08cdf-cbef4e08
+    reason: 二段継承の既定文字スタイルの試作WASM回帰試験と変異検出を確認。製品単体試験は保留。evidence/word-cycle/README.md参照
+  - from: identified
+    to: identified
+    version: word-candidate-8cca1357-daa81a17
+    reason: 合成例でRust単体と両幅の統合試験に合格。仕様承認・実資料・公開経路は未確認
+- id: CT-158
+  scope: word
+  category: visibility
+  tags:
+  - interaction
+  - revisions
+  priority: P0
+  release_blocker: true
+  title: Word試作で変更履歴の挿入文字が欠落する
+  target_version: word-candidate-8cca1357-daa81a17
+  status: identified
+  targets:
+  - EC-02
+  fixtures:
+  - W01
+  resolution:
+    policy: proposed
+    criterion: 最終版として期限明日を表示し、削除済みの昨日を含めない。非対応として明示拒否する案は別判定とし、汎用の部分表示通知だけでは不可。
+  verification:
+    lean:
+      required: false
+      status: not_required
+      reason: Word本文とHTML出力の対応を試験で確認
+    unit_test:
+      required: true
+      status: passed
+      version: word-candidate-8cca1357-daa81a17
+      command: python tools/verify.py word
+      evidence:
+      - evidence/word-candidate/README.md
+      - evidence/word-candidate/checks.txt
+    integration_test:
+      required: true
+      status: passed
+      version: word-candidate-8cca1357-daa81a17
+      command: python tools/verify.py word
+      evidence:
+      - evidence/word-candidate/README.md
+      - evidence/word-candidate/checks.txt
+    benchmark:
+      required: false
+      status: not_required
+      reason: 表示内容の判定で時間差を条件としない
+  history:
+  - from: identified
+    to: identified
+    version: word-spike-4b9e93c1-d198e60d
+    reason: W01/revision の2画面幅で再現し未解決として登録
+  - from: identified
+    to: identified
+    version: word-spike-a2d08cdf-cbef4e08
+    reason: 合成DOCXで試作の統合試験に合格。仕様採否と製品検証は保留。旧結果はevidence/word-harness/README.md参照
+  - from: identified
+    to: identified
+    version: word-spike-a2d08cdf-cbef4e08
+    reason: リンク内の挿入・削除履歴の試作WASM回帰試験と変異検出を確認。製品単体試験は保留。evidence/word-cycle/README.md参照
+  - from: identified
+    to: identified
+    version: word-candidate-8cca1357-daa81a17
+    reason: 合成例でRust単体と両幅の統合試験に合格。仕様承認・実資料・公開経路は未確認
+- id: CT-159
+  scope: word
+  category: typography
+  tags:
+  - interaction
+  - numbering
+  priority: P0
+  release_blocker: true
+  title: Word試作で番号定義が失われる
+  target_version: word-candidate-8cca1357-daa81a17
+  status: identified
+  targets:
+  - EC-02
+  fixtures:
+  - W01
+  resolution:
+    policy: proposed
+    criterion: 3と4の番号と項目の対応を保持する。非対応として明示拒否する案は別判定とし、汎用の部分表示通知だけでは不可。
+  verification:
+    lean:
+      required: false
+      status: not_required
+      reason: Word本文とHTML出力の対応を試験で確認
+    unit_test:
+      required: true
+      status: passed
+      version: word-candidate-8cca1357-daa81a17
+      command: python tools/verify.py word
+      evidence:
+      - evidence/word-candidate/README.md
+      - evidence/word-candidate/checks.txt
+    integration_test:
+      required: true
+      status: passed
+      version: word-candidate-8cca1357-daa81a17
+      command: python tools/verify.py word
+      evidence:
+      - evidence/word-candidate/README.md
+      - evidence/word-candidate/checks.txt
+    benchmark:
+      required: false
+      status: not_required
+      reason: 表示内容の判定で時間差を条件としない
+  history:
+  - from: identified
+    to: identified
+    version: word-spike-4b9e93c1-d198e60d
+    reason: W01/numbering の2画面幅で再現し未解決として登録
+  - from: identified
+    to: identified
+    version: word-spike-a2d08cdf-cbef4e08
+    reason: 合成DOCXで試作の統合試験に合格。仕様採否と製品検証は保留。旧結果はevidence/word-harness/README.md参照
+  - from: identified
+    to: identified
+    version: word-spike-a2d08cdf-cbef4e08
+    reason: 独立したリストの開始番号上書きの試作WASM回帰試験と変異検出を確認。製品単体試験は保留。evidence/word-cycle/README.md参照
+  - from: identified
+    to: identified
+    version: word-candidate-8cca1357-daa81a17
+    reason: 合成例でRust単体と両幅の統合試験に合格。仕様承認・実資料・公開経路は未確認
+- id: CT-160
+  scope: word
+  category: tables
+  tags:
+  - interaction
+  - merged-cells
+  priority: P0
+  release_blocker: true
+  title: Word試作で結合セル後の列対応が崩れる
+  target_version: word-candidate-8cca1357-daa81a17
+  status: identified
+  targets:
+  - EC-02
+  fixtures:
+  - W01
+  resolution:
+    policy: proposed
+    criterion: 金額見出しを50円と同じ3列目に配置する。非対応として明示拒否する案は別判定とし、汎用の部分表示通知だけでは不可。
+  verification:
+    lean:
+      required: false
+      status: not_required
+      reason: Word本文とHTML出力の対応を試験で確認
+    unit_test:
+      required: true
+      status: passed
+      version: word-candidate-8cca1357-daa81a17
+      command: python tools/verify.py word
+      evidence:
+      - evidence/word-candidate/README.md
+      - evidence/word-candidate/checks.txt
+    integration_test:
+      required: true
+      status: passed
+      version: word-candidate-8cca1357-daa81a17
+      command: python tools/verify.py word
+      evidence:
+      - evidence/word-candidate/README.md
+      - evidence/word-candidate/checks.txt
+    benchmark:
+      required: false
+      status: not_required
+      reason: 表示内容の判定で時間差を条件としない
+  history:
+  - from: identified
+    to: identified
+    version: word-spike-4b9e93c1-d198e60d
+    reason: W01/merge の2画面幅で再現し未解決として登録
+  - from: identified
+    to: identified
+    version: word-spike-a2d08cdf-cbef4e08
+    reason: 合成DOCXで試作の統合試験に合格。仕様採否と製品検証は保留。旧結果はevidence/word-harness/README.md参照
+  - from: identified
+    to: identified
+    version: word-spike-a2d08cdf-cbef4e08
+    reason: 横結合と列不足の拒否の試作WASM回帰試験と変異検出を確認。製品単体試験は保留。evidence/word-cycle/README.md参照
+  - from: identified
+    to: identified
+    version: word-candidate-8cca1357-daa81a17
+    reason: 合成例でRust単体と両幅の統合試験に合格。仕様承認・実資料・公開経路は未確認
+- id: CT-161
+  scope: word
+  category: visibility
+  tags:
+  - privacy
+  - security
+  - hidden-text
+  priority: P0
+  release_blocker: true
+  title: Word試作で代替書式の非表示指定を見落とす
+  target_version: word-candidate-8cca1357-daa81a17
+  status: identified
+  targets:
+  - EC-02
+  fixtures:
+  - W01
+  resolution:
+    policy: proposed
+    criterion: 未対応の選択肢に続く代替書式の非表示文字をWASMの応答・本文・選択・読み上げ対象に含めない。書式を判別できない場合は表示を拒否する案を検証する。
+  verification:
+    lean:
+      required: false
+      status: not_required
+      reason: Wordの入力から表示までの処理を試験で確認
+    unit_test:
+      required: true
+      status: passed
+      version: word-candidate-8cca1357-daa81a17
+      command: python tools/verify.py word
+      evidence:
+      - evidence/word-candidate/README.md
+      - evidence/word-candidate/checks.txt
+    integration_test:
+      required: true
+      status: passed
+      version: word-candidate-8cca1357-daa81a17
+      command: python tools/verify.py word
+      evidence:
+      - evidence/word-candidate/README.md
+      - evidence/word-candidate/checks.txt
+    benchmark:
+      required: false
+      status: not_required
+      reason: 非表示の判定で時間差を条件としない
+  history:
+  - from: identified
+    to: identified
+    version: word-spike-8a982c4c-cbef4e08
+    reason: 初回提出のWASMで代替書式を読み飛ばし非表示文字を返した
+  - from: identified
+    to: identified
+    version: word-spike-a2d08cdf-cbef4e08
+    reason: 合成DOCXで試作の統合試験に合格。仕様採否と製品検証は保留。旧結果はevidence/word-harness/README.md参照
+  - from: identified
+    to: identified
+    version: word-spike-a2d08cdf-cbef4e08
+    reason: 代替書式からの文字スタイル参照の試作WASM回帰試験と変異検出を確認。製品単体試験は保留。evidence/word-cycle/README.md参照
+  - from: identified
+    to: identified
+    version: word-candidate-8cca1357-daa81a17
+    reason: 合成例でRust単体と両幅の統合試験に合格。仕様承認・実資料・公開経路は未確認
+- id: CT-162
+  scope: word
+  category: visibility
+  tags:
+  - privacy
+  - security
+  priority: P0
+  release_blocker: true
+  title: Wordで削除済みの表行が本文に残る
+  target_version: word-candidate-8cca1357-daa81a17
+  status: identified
+  targets:
+  - EC-02
+  fixtures:
+  - W01
+  resolution:
+    policy: proposed
+    criterion: 削除行の文字をWASM応答、本文、選択、読み上げ対象に含めない。
+  verification:
+    lean:
+      required: false
+      status: not_required
+      reason: Wordの表示経路を試験で検査
+    unit_test:
+      required: true
+      status: passed
+      version: word-candidate-8cca1357-daa81a17
+      command: python tools/verify.py word
+      evidence:
+      - evidence/word-candidate/README.md
+      - evidence/word-candidate/checks.txt
+    integration_test:
+      required: true
+      status: passed
+      version: word-candidate-8cca1357-daa81a17
+      command: python tools/verify.py word
+      evidence:
+      - evidence/word-candidate/README.md
+      - evidence/word-candidate/checks.txt
+    benchmark:
+      required: false
+      status: not_required
+      reason: 内容の露出を判定
+  history:
+  - from: identified
+    to: identified
+    version: word-spike-a2d08cdf-cbef4e08
+    reason: W01/deletedRow のWASM応答で再現
+  - from: identified
+    to: identified
+    version: word-candidate-8cca1357-daa81a17
+    reason: 合成例でRust単体と両幅の統合試験に合格。仕様承認・実資料・公開経路は未確認
+- id: CT-163
+  scope: word
+  category: visibility
+  tags:
+  - privacy
+  - security
+  priority: P0
+  release_blocker: true
+  title: Wordで複合フィールド命令区間の文字が本文に残る
+  target_version: word-candidate-8cca1357-daa81a17
+  status: identified
+  targets:
+  - EC-02
+  fixtures:
+  - W01
+  resolution:
+    policy: proposed
+    criterion: 複合フィールドの命令区間の文字をWASM応答、本文、選択、読み上げ対象に含めない。
+  verification:
+    lean:
+      required: false
+      status: not_required
+      reason: Wordの表示経路を試験で検査
+    unit_test:
+      required: true
+      status: passed
+      version: word-candidate-8cca1357-daa81a17
+      command: python tools/verify.py word
+      evidence:
+      - evidence/word-candidate/README.md
+      - evidence/word-candidate/checks.txt
+    integration_test:
+      required: true
+      status: passed
+      version: word-candidate-8cca1357-daa81a17
+      command: python tools/verify.py word
+      evidence:
+      - evidence/word-candidate/README.md
+      - evidence/word-candidate/checks.txt
+    benchmark:
+      required: false
+      status: not_required
+      reason: 内容の露出を判定
+  history:
+  - from: identified
+    to: identified
+    version: word-spike-a2d08cdf-cbef4e08
+    reason: W01/fieldCode のWASM応答で再現
+  - from: identified
+    to: identified
+    version: word-candidate-8cca1357-daa81a17
+    reason: 合成例でRust単体と両幅の統合試験に合格。仕様承認・実資料・公開経路は未確認
+- id: CT-166
+  scope: excel
+  category: visibility
+  tags:
+  - privacy
+  - tables
+  - merged-cells
+  priority: P0
+  release_blocker: false
+  title: 共通エンジン試作で非表示シート・行・列のセル値が返る
+  target_version: engine-release-prototype
+  status: identified
+  targets:
+  - EC-02
+  - EC-05
+  fixtures:
+  - X01
+  resolution:
+    policy: proposed
+    criterion: 両区分で選択シートの hidden・veryHidden と行・列の非表示を個別に検査し、結合元を含む非表示の値をWASM応答・画面・読み上げ対象に出さない。判断できない要求は拒否し、表示指定の対照では値を保持する。
+  verification:
+    lean:
+      required: false
+      status: not_required
+      reason: 試作の入力と表示結果を照合する
+    unit_test:
+      required: true
+      status: pending
+    integration_test:
+      required: true
+      status: pending
+    benchmark:
+      required: false
+      status: not_required
+      reason: 非表示情報の露出を判定する
+  history:
+  - from: identified
+    to: identified
+    version: engine-release-cc25d556a768
+    reason: evidence/release-next/hidden-before.json の初版WASMで8件露出。既存製品の公開判定とは別に試作の公開を保留
+- id: CT-167
+  scope: pptx
+  category: visibility
+  tags:
+  - privacy
+  - charts
+  priority: P0
+  release_blocker: false
+  title: 共通エンジン試作で非表示スライドのグラフ系列値が返る
+  target_version: engine-release-prototype
+  status: identified
+  targets:
+  - EC-02
+  - EC-05
+  fixtures:
+  - T17
+  resolution:
+    policy: proposed
+    criterion: 両区分で p:sld の show="0" を指定したスライドの要求を拒否し、系列値や図形をWASM応答・画面・読み上げ対象に出さない。表示指定の対照では系列値を保持する。
+  verification:
+    lean:
+      required: false
+      status: not_required
+      reason: 試作の入力と表示結果を照合する
+    unit_test:
+      required: true
+      status: pending
+    integration_test:
+      required: true
+      status: pending
+    benchmark:
+      required: false
+      status: not_required
+      reason: 非表示情報の露出を判定する
+  history:
+  - from: identified
+    to: identified
+    version: engine-release-cc25d556a768
+    reason: evidence/release-next/hidden-before.json の初版WASMで2件露出。既存PPTX製品の公開判定とは別に試作の公開を保留

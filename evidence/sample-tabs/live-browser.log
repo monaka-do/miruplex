@@ -1,0 +1,6 @@
+Speculation-Rules: "/cdn-cgi/speculation"
+CF rules: 200 application/speculationrules+json
+Speculation-Rules: "/cdn-cgi/speculation"
+CF rules: 200 application/speculationrules+json
+PASS samples, keyboard, rapid switching, local input, clear and recovery [(390, {'start': 15, 'stop': 15, 'peak': 1}), (1100, {'start': 15, 'stop': 15, 'peak': 1})]
+Cloudflare speculation GET count 2

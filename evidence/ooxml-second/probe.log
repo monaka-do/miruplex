@@ -1,0 +1,6 @@
+baseline passed
+detected implicit_reject_ambiguous_external_missing_and_mime
+detected w02_ok_toggle_levels
+detected x02_ok_percent_rounds_ties_away_from_zero
+detected p02_reject_duplicate_placeholder_and_theme_modifier
+detected p02_ok_scene

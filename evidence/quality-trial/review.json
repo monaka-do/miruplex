@@ -1,0 +1,99 @@
+{
+  "task": {
+    "id": "quality-batch-trial",
+    "priority": 1,
+    "goal": "3工程の目的を明文化し、second の4タスクを個別再審査して統合後1回の検証と旧4回を比較",
+    "acceptance": "4件の承認と対象ファイルを確認し、全必須検査、成果物、変異、失効条件、反復検査の限界を照合。機能変更なし",
+    "files": [
+      "docs/agent-workflow.md"
+    ],
+    "checks": [
+      "work",
+      "spec",
+      "rust",
+      "build",
+      "excel",
+      "word",
+      "pptx_browser",
+      "design"
+    ]
+  },
+  "dev": "root",
+  "reviewer": "harness_review",
+  "history": [
+    {
+      "action": "submit",
+      "actor": "root",
+      "note": "運用手順に3工程を明記。secondの4担当による個別再審査後、9ファイルの一致と6変異の検出を確認した版で必須試験の和集合と資料検査を一度実行。"
+    },
+    {
+      "action": "approve",
+      "actor": "harness_review",
+      "note": "4タスク9ファイル、40試験、10成果物、画像差0、変異6種と負例4件、所要時間再計算を確認。今回の対象のみ合格。通常の個別提出と反復は維持。"
+    }
+  ],
+  "stage": "done",
+  "submitted": {
+    "docs/agent-workflow.md": "235087652660e139c112f93c349c8bfd0d821fb5d2dc97a5a65ffcc218da7ab3"
+  },
+  "checks": "PASS checks=37 browser=2 png=5 | target/verify/tmp40o4z13d/checks.log",
+  "inputs": "851e191858e23870f6a05edde3508024fae48ec7d00ec61a44ac5e5283c9f02d",
+  "executed": [
+    "work",
+    "spec",
+    "rust",
+    "build",
+    "excel",
+    "word",
+    "pptx_browser",
+    "design"
+  ],
+  "proposal": [
+    {
+      "id": "fb3bce9ebee54d79880de6718627d400",
+      "created": "2026-12-19T23:43:58+00:00",
+      "status": "deferred",
+      "peer": "root",
+      "category": "テスト",
+      "files": [
+        "docs/agent-workflow.md"
+      ],
+      "cases": [],
+      "history": [
+        {
+          "actor": "coordinator",
+          "decision": "deferred",
+          "reason": "今回は実験の個別照合で検出。機能追加の停止を維持し、統合運用の採否判断時に必須名と変更時の審査を検討。",
+          "at": "2026-12-19T23:43:58+00:00"
+        }
+      ],
+      "task": "quality-batch-trial",
+      "author": "harness_review",
+      "idea": "重要な丸め等の試験名を必須一覧に加える",
+      "basis": "同じ群に正常系が複数ある場合は1件消えても群検査単独で通る",
+      "check": "丸め試験の行を削除し件数も39件に調整した対照が失敗することを確認",
+      "scores": {
+        "expected": {
+          "version": 1,
+          "actor": "coordinator",
+          "at": "2026-12-19T23:43:58+00:00",
+          "retrospective": false,
+          "ratings": {
+            "impact": 4,
+            "evidence": 5,
+            "reach": 4,
+            "efficiency": 3,
+            "safety": 4,
+            "testability": 5
+          },
+          "total": 83,
+          "critical": null,
+          "reason": "群別検査の欠落を再現済み。対象名の保守負担と改名時の確認が必要。",
+          "source": "evidence/quality-trial/comparison.json missing_rounding",
+          "cost_basis": "estimate"
+        }
+      }
+    }
+  ],
+  "identity_matches_at_approval": true
+}

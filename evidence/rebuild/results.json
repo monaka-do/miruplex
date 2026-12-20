@@ -1,0 +1,179 @@
+{
+  "corpus": "b5999ce991f065d52a67e8be7bb45fa4774b2a8902937b86318f1dcd860fdd0d",
+  "binary": "fc650754c12fbed66c3afde766ab18578590b0c62a4acbf179709d8fc1f1c0db",
+  "groups": 34,
+  "parts": {
+    "ok": 42,
+    "invalid": 6
+  },
+  "supplemental": {
+    "ok": 13,
+    "invalid": 25,
+    "forbidden": 2,
+    "unsupported": 3
+  },
+  "failures": [],
+  "observations": {
+    "Strict/w/implicit": [
+      "ok"
+    ],
+    "Strict/w/explicit": [
+      "ok"
+    ],
+    "Strict/w/double": [
+      "ok"
+    ],
+    "Strict/w/bad-child": [
+      "ok"
+    ],
+    "Strict/w/truncated": [
+      "invalid"
+    ],
+    "Strict/s/implicit": [
+      "ok"
+    ],
+    "Strict/s/explicit": [
+      "ok"
+    ],
+    "Strict/s/bad-address": [
+      "ok"
+    ],
+    "Strict/s/bad-child": [
+      "ok"
+    ],
+    "Strict/s/unbound": [
+      "invalid"
+    ],
+    "Strict/p/inherit": [
+      "ok",
+      "ok"
+    ],
+    "Strict/p/explicit": [
+      "ok",
+      "ok"
+    ],
+    "Strict/p/changed-parent": [
+      "ok",
+      "ok"
+    ],
+    "Strict/p/overridden": [
+      "ok",
+      "ok"
+    ],
+    "Strict/p/hidden": [
+      "ok",
+      "ok"
+    ],
+    "Strict/p/bad-index": [
+      "ok",
+      "ok"
+    ],
+    "Strict/p/truncated": [
+      "invalid",
+      "ok"
+    ],
+    "Transitional/w/implicit": [
+      "ok"
+    ],
+    "Transitional/w/explicit": [
+      "ok"
+    ],
+    "Transitional/w/double": [
+      "ok"
+    ],
+    "Transitional/w/bad-child": [
+      "ok"
+    ],
+    "Transitional/w/truncated": [
+      "invalid"
+    ],
+    "Transitional/s/implicit": [
+      "ok"
+    ],
+    "Transitional/s/explicit": [
+      "ok"
+    ],
+    "Transitional/s/bad-address": [
+      "ok"
+    ],
+    "Transitional/s/bad-child": [
+      "ok"
+    ],
+    "Transitional/s/unbound": [
+      "invalid"
+    ],
+    "Transitional/p/inherit": [
+      "ok",
+      "ok"
+    ],
+    "Transitional/p/explicit": [
+      "ok",
+      "ok"
+    ],
+    "Transitional/p/changed-parent": [
+      "ok",
+      "ok"
+    ],
+    "Transitional/p/overridden": [
+      "ok",
+      "ok"
+    ],
+    "Transitional/p/hidden": [
+      "ok",
+      "ok"
+    ],
+    "Transitional/p/bad-index": [
+      "ok",
+      "ok"
+    ],
+    "Transitional/p/truncated": [
+      "invalid",
+      "ok"
+    ]
+  },
+  "extra": {
+    "prefix": "ok",
+    "rebind": "ok",
+    "reset-default": "ok",
+    "implicit-xml": "ok",
+    "xml-bound": "ok",
+    "two-attrs": "ok",
+    "literal-dtd": "ok",
+    "bom": "ok",
+    "leading-pi": "ok",
+    "comment-tail": "ok",
+    "char-ref": "ok",
+    "whitespace": "ok",
+    "xml-unicode": "ok",
+    "dup-attr": "invalid",
+    "dup-expanded": "invalid",
+    "dup-default": "invalid",
+    "dup-prefix": "invalid",
+    "unbound-attr": "invalid",
+    "unbound-after-exit": "invalid",
+    "prefix-empty": "invalid",
+    "wrong-xml": "invalid",
+    "reserved-xml": "invalid",
+    "reserved-xml-default": "invalid",
+    "reserved-xmlns": "invalid",
+    "reserved-prefix": "invalid",
+    "colon": "invalid",
+    "unequal-qname": "invalid",
+    "unknown-entity": "invalid",
+    "bad-ref": "invalid",
+    "surrogate-ref": "invalid",
+    "bad-utf8": "invalid",
+    "invalid-char": "invalid",
+    "declaration-after-ws": "invalid",
+    "no-root": "invalid",
+    "multiple": "invalid",
+    "tail": "invalid",
+    "bad-cdata": "invalid",
+    "no-end": "invalid",
+    "internal": "forbidden",
+    "external": "forbidden",
+    "utf16": "unsupported",
+    "other-version": "unsupported",
+    "latin1": "unsupported"
+  }
+}

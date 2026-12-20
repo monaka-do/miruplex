@@ -1,0 +1,6 @@
+- id: rebuild-rc-screen
+  priority: 1
+  goal: R3 新読込と安全な描画・要求管理を接続し3形式で表示・忠実度を初回測定
+  files: [tests/rebuild/test_candidate.py, tests/rebuild/candidate_browser.py, tracking/cases.yaml, tests/rebuild/recovery.py, src/rebuild/src/bridge.rs, src/rebuild/src/package/archive.rs, src/rebuild/src/package/document.rs, src/rebuild/src/meaning.rs, src/rebuild/examples/wasm.rs, src/rebuild/examples/load.rs, web/rebuild/view.ts, web/rebuild/worker.ts, tools/rebuild/build.sh, tools/rebuild/check_candidate.py, tests/rebuild/screen.py, tests/rebuild/requests.mjs, tests/rebuild/origins.py, docs/rebuild/release/screen.md]
+  checks: [spec, work, design, build, rust, preview, word, excel, pptx_browser, rebuild]
+  acceptance: 早期3件と語彙対照6件の読込・意味と出所・表示を同一版で確認、早期群の二指標と性能を実測。SVG安全・通信・取消、他文書への切替、同一文書の遅着と失敗、予約・履歴の整合、必須回帰を維持。製品と実資料には接続しない

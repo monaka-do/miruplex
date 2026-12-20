@@ -1,0 +1,127 @@
+
++ /workspace/.miruplex-tools/venv/bin/python3 tools/check_design.py
+Design structure OK. Product behavior not assessed.
+
++ /workspace/.miruplex-tools/venv/bin/python3 tools/test_design.py
+....
+----------------------------------------------------------------------
+Ran 4 tests in 0.014s
+
+OK
+
++ /workspace/.miruplex-tools/venv/bin/python3 tools/check.py
+OK: 10 specs, 179 cases indexed, 6 navigation + 6 cache examples
+
++ /workspace/.miruplex-tools/venv/bin/python3 tools/check_tracking.py
+Traceability OK {'identified': 18, 'proved': 21, 'specified': 8, 'tested': 122, 'resolved': 10}
+
++ /workspace/.miruplex-tools/venv/bin/python3 tools/test_tracking.py
+......
+----------------------------------------------------------------------
+Ran 6 tests in 1.245s
+
+OK
+
++ /workspace/.miruplex-tools/venv/bin/python3 tools/test_cases.py
+....
+----------------------------------------------------------------------
+Ran 4 tests in 1.370s
+
+OK
+
++ /workspace/.miruplex-tools/venv/bin/python3 tools/test_dashboard.py
+..
+----------------------------------------------------------------------
+Ran 2 tests in 0.001s
+
+OK
+
++ /workspace/.miruplex-tools/venv/bin/python3 tools/check_phase41.py
+a first 20 dom=36.2/72.9 frame=59.7/92.9 decode=0/0 wasm=9.3/12.4 media=0.1/0.1 svg=0.8/3.2
+a text 40 dom=2.1/3.8 frame=29.2/30.6 decode=0/0 wasm=1/1.4 media=0/0 svg=0.4/0.8
+a gallery 40 dom=413.6/422.2 frame=430.3/431.8 decode=407.2/413.3 wasm=0.9/1.5 media=4.1/6.2 svg=0.4/0.7
+a dense 40 dom=6.3/9.8 frame=29.8/35.6 decode=0/0 wasm=2.4/3.3 media=0/0 svg=3/5.2
+a uhd 40 dom=96.7/163.6 frame=113.2/187 decode=83/150.9 wasm=0.8/1.5 media=11.6/14.8 svg=0.3/0.4
+b first 20 dom=34.1/43.9 frame=55.3/63.7 decode=0/0.1 wasm=8.3/10.3 media=0/0.1 svg=0.8/2.8
+b text 40 dom=1.9/2.9 frame=29.9/30.7 decode=0/0 wasm=0.9/1.4 media=0/0 svg=0.4/0.6
+b gallery 40 dom=97.2/113.5 frame=113.8/130.2 decode=91.2/107.2 wasm=0.9/1.2 media=4/5.6 svg=0.4/0.6
+b dense 40 dom=6.1/9.6 frame=30.1/33.5 decode=0/0.1 wasm=2.5/3.4 media=0/0.1 svg=2.8/4.5
+b uhd 40 dom=80.5/143.5 frame=97/146.9 decode=67.4/129.6 wasm=0.9/1.1 media=11.3/14.6 svg=0.3/0.4
+OK ABBA samples, URL counts, screenshot hashes and build differences
+
++ /workspace/.miruplex-tools/venv/bin/python3 tools/test_work.py
+............................
+----------------------------------------------------------------------
+Ran 28 tests in 1.650s
+
+OK
+
++ /workspace/.miruplex-tools/venv/bin/python3 tools/test_semantics.py
+.........
+----------------------------------------------------------------------
+Ran 9 tests in 0.480s
+
+OK
+
++ /workspace/.miruplex-tools/venv/bin/python3 tools/test_check_policy.py
+.........
+----------------------------------------------------------------------
+Ran 9 tests in 0.012s
+
+OK
+
++ /workspace/.miruplex-tools/venv/bin/python3 tools/test_prototype_checks.py
+....
+----------------------------------------------------------------------
+Ran 4 tests in 0.008s
+
+OK
+
++ /workspace/.miruplex-tools/venv/bin/python3 tools/test_word_contract.py
+.....
+----------------------------------------------------------------------
+Ran 5 tests in 0.005s
+
+OK
+
++ /workspace/.miruplex-tools/venv/bin/python3 tools/test_plan_work.py
+...
+----------------------------------------------------------------------
+Ran 3 tests in 0.665s
+
+OK
+
++ /workspace/.miruplex-tools/venv/bin/python3 tools/test_review_finding.py
+....
+----------------------------------------------------------------------
+Ran 4 tests in 0.943s
+
+OK
+
++ /workspace/.miruplex-tools/venv/bin/python3 tools/test_regressions.py
+..
+----------------------------------------------------------------------
+Ran 2 tests in 1.379s
+
+OK
+
++ /workspace/.miruplex-tools/venv/bin/python3 tools/test_review_memory.py
+...
+----------------------------------------------------------------------
+Ran 3 tests in 0.001s
+
+OK
+
++ /workspace/.miruplex-tools/venv/bin/python3 tools/test_work_metrics.py
+..
+----------------------------------------------------------------------
+Ran 2 tests in 0.000s
+
+OK
+
++ /workspace/.miruplex-tools/venv/bin/python3 tools/test_foundation.py
+..........
+----------------------------------------------------------------------
+Ran 10 tests in 11.580s
+
+OK

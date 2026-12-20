@@ -1,0 +1,30 @@
+{
+  "files": {
+    "noto-emoji.woff2": "2834418a0bad2a7cf50ddd4dbec1e8856934f9900161ec44f3aa58c9ed1ee80d",
+    "index.html": "bb91d63ecddfc2bf0d221179abd60ad9c492dfd6e39a568549865de6b95c1706",
+    "protocol.js": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881",
+    "engine.js": "2404d52b7ee42db0a086a787c01f21fc0fdcfa8c2e4143ceadef39f344ac3314",
+    "images.js": "96bc25823e0f06c72306104a30afb2030f743cf00d63e88ff8fc604380975cc5",
+    "linebreak.js": "b6a93f8d38fc9387ecf2b46e52ad205ed168fc4c58d1cb0ba48179aa96187be1",
+    "main.js": "b88152ae0695007027c448b5ee4f347fc80931f2f09c9d1b254d98196a643b67",
+    "view.js": "d2d70cc842d7cd9c3fa8cc093b9d2ba822f01e90be9099d0ac9360d4ab1987e4",
+    "noto-emoji-LICENSE.txt": "6498c6116beda77c35a13f6d08547659c39a0602e01b4ff338bb97b0c956a2bd",
+    "stix-two-math-LICENSE.txt": "0c8b99c034064cbb3c8ad9ba4531b89e179645b93d612da3e8be1cc52b393e58",
+    "budget.js": "374313d601bb2c965f0a2725aa87338b6001560a757657bdd58b5d20f0fe38b3",
+    "measurement.js": "c418ea762f59451cb16c218fff885abef2283444eb6ef053d1b8403972114cd6",
+    "viewport.js": "c25d8e1255bdeb74d48b4d6a8fd0617db119ef250a56d29b8c4b8a62a0078883",
+    "presets-LICENSE.txt": "2794e6bffd3061baaff145c9a21f834869ba7a28e51eb585cc41befd1d482bc8",
+    "stix-two-math.woff2": "8b2a6834cfe1f4e0f3724ffa59fe92000013fc5a4c41e6a3f438006c26c60f0d",
+    "miruplex.wasm": "d68b9d5e3677cb30bb4d3ecffe88da42d39b2255ec4d5f2ce64bc208385659fe",
+    "typography.js": "5e68b2f618233af9166309b5d442b5d06845deae523b11da7661b8e494041618",
+    "presentation.js": "4efab49d84892627407c519438d705acc2821581afc8519424cd7f731df1aec4",
+    "miruplex-full.png": "75f4e22351f38437bcd95f90c1abed26f99e9d2308bf58df0d0fce0c59ff7111",
+    "probe.worker.js": "1508a8ab446536755bdaedbbd22aaf8d281cc0899c403e1a76e596636146ad23"
+  },
+  "difference_from_e599fc9": {
+    "miruplex.wasm": {
+      "before": "6897738cd4ca86010865daf192d5e523289bcbdb59dfefe1b32213516cd6d470",
+      "after": "d68b9d5e3677cb30bb4d3ecffe88da42d39b2255ec4d5f2ce64bc208385659fe"
+    }
+  }
+}

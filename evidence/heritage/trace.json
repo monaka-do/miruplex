@@ -1,0 +1,378 @@
+{
+  "Strict": {
+    "parts": {
+      "ppt/slides/slide1.xml": "<p:sld xmlns:p=\"http://purl.oclc.org/ooxml/presentationml/main\" xmlns:a=\"http://purl.oclc.org/ooxml/drawingml/main\" xmlns:r=\"http://purl.oclc.org/ooxml/officeDocument/relationships\"><p:cSld><p:spTree><p:nvGrpSpPr><p:cNvPr id=\"1\" name=\"\"/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr/><p:sp><p:nvSpPr><p:cNvPr id=\"2\" name=\"sample\"/><p:cNvSpPr/><p:nvPr><p:ph type=\"title\"/></p:nvPr></p:nvSpPr><p:spPr><a:xfrm><a:off x=\"0\" y=\"952500\"/></a:xfrm></p:spPr><p:txBody><a:bodyPr/><a:p><a:r><a:t>TITLE</a:t></a:r></a:p></p:txBody></p:sp></p:spTree></p:cSld></p:sld>",
+      "ppt/slideLayouts/slideLayout1.xml": "<p:sldLayout xmlns:p=\"http://purl.oclc.org/ooxml/presentationml/main\" xmlns:a=\"http://purl.oclc.org/ooxml/drawingml/main\" xmlns:r=\"http://purl.oclc.org/ooxml/officeDocument/relationships\"><p:cSld><p:spTree><p:nvGrpSpPr><p:cNvPr id=\"1\" name=\"\"/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr/><p:sp><p:nvSpPr><p:cNvPr id=\"2\" name=\"sample\"/><p:cNvSpPr/><p:nvPr><p:ph type=\"title\"/></p:nvPr></p:nvSpPr><p:spPr><a:xfrm><a:ext cx=\"2857500\" cy=\"762000\"/></a:xfrm></p:spPr><p:txBody><a:bodyPr/><a:p><a:r><a:t>LAYOUT_GUIDE</a:t></a:r></a:p></p:txBody></p:sp></p:spTree></p:cSld><p:clrMapOvr><a:overrideClrMapping bg1=\"lt1\" tx1=\"dk1\" bg2=\"lt2\" tx2=\"dk2\" accent1=\"accent2\" accent2=\"accent3\" accent3=\"accent3\" accent4=\"accent4\" accent5=\"accent5\" accent6=\"accent6\" hlink=\"hlink\" folHlink=\"folHlink\"/></p:clrMapOvr></p:sldLayout>",
+      "ppt/slideMasters/slideMaster1.xml": "<p:sldMaster xmlns:p=\"http://purl.oclc.org/ooxml/presentationml/main\" xmlns:a=\"http://purl.oclc.org/ooxml/drawingml/main\" xmlns:r=\"http://purl.oclc.org/ooxml/officeDocument/relationships\"><p:cSld><p:spTree><p:nvGrpSpPr><p:cNvPr id=\"1\" name=\"\"/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr/><p:sp><p:nvSpPr><p:cNvPr id=\"2\" name=\"sample\"/><p:cNvSpPr/><p:nvPr><p:ph type=\"title\"/></p:nvPr></p:nvSpPr><p:spPr><a:xfrm><a:off x=\"914400\" y=\"457200\"/><a:ext cx=\"3657600\" cy=\"914400\"/></a:xfrm><a:prstGeom prst=\"rect\"><a:avLst/></a:prstGeom><a:solidFill><a:schemeClr val=\"accent1\"/></a:solidFill></p:spPr><p:txBody><a:bodyPr/><a:p><a:r><a:t>MASTER_GUIDE</a:t></a:r></a:p></p:txBody></p:sp></p:spTree></p:cSld><p:clrMap bg1=\"lt1\" tx1=\"dk1\" bg2=\"lt2\" tx2=\"dk2\" accent1=\"accent1\" accent2=\"accent2\" accent3=\"accent3\" accent4=\"accent4\" accent5=\"accent5\" accent6=\"accent6\" hlink=\"hlink\" folHlink=\"folHlink\"/><p:sldLayoutIdLst><p:sldLayoutId id=\"2147483649\" r:id=\"rId1\"/></p:sldLayoutIdLst></p:sldMaster>",
+      "ppt/theme/theme1.xml": "<a:theme xmlns:a=\"http://purl.oclc.org/ooxml/drawingml/main\" name=\"Synthetic\"><a:themeElements><a:clrScheme name=\"Colors\"><a:dk1><a:srgbClr val=\"111111\"/></a:dk1><a:lt1><a:srgbClr val=\"FFFFFF\"/></a:lt1><a:dk2><a:srgbClr val=\"223344\"/></a:dk2><a:lt2><a:srgbClr val=\"DADADA\"/></a:lt2><a:accent1><a:srgbClr val=\"B32435\"/></a:accent1><a:accent2><a:srgbClr val=\"1859AE\"/></a:accent2><a:accent3><a:srgbClr val=\"008060\"/></a:accent3><a:accent4><a:srgbClr val=\"69419F\"/></a:accent4><a:accent5><a:srgbClr val=\"905011\"/></a:accent5><a:accent6><a:srgbClr val=\"9F1759\"/></a:accent6><a:hlink><a:srgbClr val=\"0000EE\"/></a:hlink><a:folHlink><a:srgbClr val=\"770077\"/></a:folHlink></a:clrScheme><a:fontScheme name=\"Fonts\"><a:majorFont><a:latin typeface=\"Liberation Sans\"/><a:ea typeface=\"\"/><a:cs typeface=\"\"/></a:majorFont><a:minorFont><a:latin typeface=\"Liberation Sans\"/><a:ea typeface=\"\"/><a:cs typeface=\"\"/></a:minorFont></a:fontScheme><a:fmtScheme name=\"Styles\"><a:fillStyleLst><a:noFill/><a:noFill/><a:noFill/></a:fillStyleLst><a:lnStyleLst><a:ln/><a:ln/><a:ln/></a:lnStyleLst><a:effectStyleLst><a:effectStyle><a:effectLst/></a:effectStyle><a:effectStyle><a:effectLst/></a:effectStyle><a:effectStyle><a:effectLst/></a:effectStyle></a:effectStyleLst><a:bgFillStyleLst><a:noFill/><a:noFill/><a:noFill/></a:bgFillStyleLst></a:fmtScheme></a:themeElements></a:theme>"
+    },
+    "lineage": {
+      "meaning": {
+        "fill": "1859AE",
+        "geometry": "master",
+        "source": "master"
+      },
+      "observations": {
+        "cx": {
+          "byte": 424,
+          "dependencies": [
+            {
+              "byte": 355,
+              "part": 1,
+              "rule": "default"
+            },
+            {
+              "byte": 361,
+              "part": 2,
+              "rule": "default"
+            }
+          ],
+          "part": 2,
+          "rule": "inherited"
+        },
+        "cy": {
+          "byte": 437,
+          "dependencies": [
+            {
+              "byte": 355,
+              "part": 1,
+              "rule": "default"
+            },
+            {
+              "byte": 361,
+              "part": 2,
+              "rule": "default"
+            }
+          ],
+          "part": 2,
+          "rule": "inherited"
+        },
+        "fill": {
+          "byte": 562,
+          "dependencies": [
+            {
+              "byte": 355,
+              "part": 1,
+              "rule": "default"
+            },
+            {
+              "byte": 361,
+              "part": 2,
+              "rule": "default"
+            },
+            {
+              "byte": 361,
+              "part": 3,
+              "rule": "default"
+            },
+            {
+              "byte": 0,
+              "part": 1,
+              "rule": "default"
+            },
+            {
+              "byte": 585,
+              "part": 2,
+              "rule": "explicit"
+            },
+            {
+              "byte": 647,
+              "part": 2,
+              "rule": "explicit"
+            },
+            {
+              "byte": 330,
+              "part": 4,
+              "rule": "explicit"
+            },
+            {
+              "byte": 352,
+              "part": 4,
+              "rule": "explicit"
+            }
+          ],
+          "part": 3,
+          "rule": "inherited"
+        },
+        "geometry": {
+          "byte": 501,
+          "dependencies": [
+            {
+              "byte": 355,
+              "part": 1,
+              "rule": "default"
+            },
+            {
+              "byte": 361,
+              "part": 2,
+              "rule": "default"
+            },
+            {
+              "byte": 361,
+              "part": 3,
+              "rule": "default"
+            }
+          ],
+          "part": 3,
+          "rule": "inherited"
+        },
+        "index": {
+          "byte": 355,
+          "dependencies": [],
+          "part": 1,
+          "rule": "default"
+        },
+        "layout_index": {
+          "byte": 361,
+          "dependencies": [],
+          "part": 2,
+          "rule": "default"
+        },
+        "x": {
+          "byte": 418,
+          "dependencies": [],
+          "part": 1,
+          "rule": "explicit"
+        },
+        "y": {
+          "byte": 424,
+          "dependencies": [],
+          "part": 1,
+          "rule": "explicit"
+        }
+      },
+      "structure": "ok",
+      "xml": "ok"
+    },
+    "layout": {
+      "layout": {
+        "boxEmu": [
+          0,
+          952500,
+          2857500,
+          762000
+        ]
+      },
+      "observations": {
+        "commands": [
+          {
+            "bounds": [
+              0.0,
+              100.0,
+              300.0,
+              80.0
+            ],
+            "clip": [
+              0.0,
+              100.0,
+              300.0,
+              80.0
+            ],
+            "fill": "1859AE",
+            "order": 0,
+            "origin": {
+              "boxEmu": [
+                0,
+                952500,
+                2857500,
+                762000
+              ]
+            },
+            "text": "TITLE"
+          }
+        ],
+        "resources": []
+      },
+      "structure": "ok",
+      "xml": "ok"
+    }
+  },
+  "Transitional": {
+    "parts": {
+      "ppt/slides/slide1.xml": "<p:sld xmlns:p=\"http://schemas.openxmlformats.org/presentationml/2006/main\" xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\" xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\"><p:cSld><p:spTree><p:nvGrpSpPr><p:cNvPr id=\"1\" name=\"\"/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr/><p:sp><p:nvSpPr><p:cNvPr id=\"2\" name=\"sample\"/><p:cNvSpPr/><p:nvPr><p:ph type=\"title\"/></p:nvPr></p:nvSpPr><p:spPr><a:xfrm><a:off x=\"0\" y=\"952500\"/></a:xfrm></p:spPr><p:txBody><a:bodyPr/><a:p><a:r><a:t>TITLE</a:t></a:r></a:p></p:txBody></p:sp></p:spTree></p:cSld></p:sld>",
+      "ppt/slideLayouts/slideLayout1.xml": "<p:sldLayout xmlns:p=\"http://schemas.openxmlformats.org/presentationml/2006/main\" xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\" xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\"><p:cSld><p:spTree><p:nvGrpSpPr><p:cNvPr id=\"1\" name=\"\"/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr/><p:sp><p:nvSpPr><p:cNvPr id=\"2\" name=\"sample\"/><p:cNvSpPr/><p:nvPr><p:ph type=\"title\"/></p:nvPr></p:nvSpPr><p:spPr><a:xfrm><a:ext cx=\"2857500\" cy=\"762000\"/></a:xfrm></p:spPr><p:txBody><a:bodyPr/><a:p><a:r><a:t>LAYOUT_GUIDE</a:t></a:r></a:p></p:txBody></p:sp></p:spTree></p:cSld><p:clrMapOvr><a:overrideClrMapping bg1=\"lt1\" tx1=\"dk1\" bg2=\"lt2\" tx2=\"dk2\" accent1=\"accent2\" accent2=\"accent3\" accent3=\"accent3\" accent4=\"accent4\" accent5=\"accent5\" accent6=\"accent6\" hlink=\"hlink\" folHlink=\"folHlink\"/></p:clrMapOvr></p:sldLayout>",
+      "ppt/slideMasters/slideMaster1.xml": "<p:sldMaster xmlns:p=\"http://schemas.openxmlformats.org/presentationml/2006/main\" xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\" xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\"><p:cSld><p:spTree><p:nvGrpSpPr><p:cNvPr id=\"1\" name=\"\"/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr/><p:sp><p:nvSpPr><p:cNvPr id=\"2\" name=\"sample\"/><p:cNvSpPr/><p:nvPr><p:ph type=\"title\"/></p:nvPr></p:nvSpPr><p:spPr><a:xfrm><a:off x=\"914400\" y=\"457200\"/><a:ext cx=\"3657600\" cy=\"914400\"/></a:xfrm><a:prstGeom prst=\"rect\"><a:avLst/></a:prstGeom><a:solidFill><a:schemeClr val=\"accent1\"/></a:solidFill></p:spPr><p:txBody><a:bodyPr/><a:p><a:r><a:t>MASTER_GUIDE</a:t></a:r></a:p></p:txBody></p:sp></p:spTree></p:cSld><p:clrMap bg1=\"lt1\" tx1=\"dk1\" bg2=\"lt2\" tx2=\"dk2\" accent1=\"accent1\" accent2=\"accent2\" accent3=\"accent3\" accent4=\"accent4\" accent5=\"accent5\" accent6=\"accent6\" hlink=\"hlink\" folHlink=\"folHlink\"/><p:sldLayoutIdLst><p:sldLayoutId id=\"2147483649\" r:id=\"rId1\"/></p:sldLayoutIdLst></p:sldMaster>",
+      "ppt/theme/theme1.xml": "<a:theme xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\" name=\"Synthetic\"><a:themeElements><a:clrScheme name=\"Colors\"><a:dk1><a:srgbClr val=\"111111\"/></a:dk1><a:lt1><a:srgbClr val=\"FFFFFF\"/></a:lt1><a:dk2><a:srgbClr val=\"223344\"/></a:dk2><a:lt2><a:srgbClr val=\"DADADA\"/></a:lt2><a:accent1><a:srgbClr val=\"B32435\"/></a:accent1><a:accent2><a:srgbClr val=\"1859AE\"/></a:accent2><a:accent3><a:srgbClr val=\"008060\"/></a:accent3><a:accent4><a:srgbClr val=\"69419F\"/></a:accent4><a:accent5><a:srgbClr val=\"905011\"/></a:accent5><a:accent6><a:srgbClr val=\"9F1759\"/></a:accent6><a:hlink><a:srgbClr val=\"0000EE\"/></a:hlink><a:folHlink><a:srgbClr val=\"770077\"/></a:folHlink></a:clrScheme><a:fontScheme name=\"Fonts\"><a:majorFont><a:latin typeface=\"Liberation Sans\"/><a:ea typeface=\"\"/><a:cs typeface=\"\"/></a:majorFont><a:minorFont><a:latin typeface=\"Liberation Sans\"/><a:ea typeface=\"\"/><a:cs typeface=\"\"/></a:minorFont></a:fontScheme><a:fmtScheme name=\"Styles\"><a:fillStyleLst><a:noFill/><a:noFill/><a:noFill/></a:fillStyleLst><a:lnStyleLst><a:ln/><a:ln/><a:ln/></a:lnStyleLst><a:effectStyleLst><a:effectStyle><a:effectLst/></a:effectStyle><a:effectStyle><a:effectLst/></a:effectStyle><a:effectStyle><a:effectLst/></a:effectStyle></a:effectStyleLst><a:bgFillStyleLst><a:noFill/><a:noFill/><a:noFill/></a:bgFillStyleLst></a:fmtScheme></a:themeElements></a:theme>"
+    },
+    "lineage": {
+      "meaning": {
+        "fill": "1859AE",
+        "geometry": "master",
+        "source": "master"
+      },
+      "observations": {
+        "cx": {
+          "byte": 460,
+          "dependencies": [
+            {
+              "byte": 391,
+              "part": 1,
+              "rule": "default"
+            },
+            {
+              "byte": 397,
+              "part": 2,
+              "rule": "default"
+            }
+          ],
+          "part": 2,
+          "rule": "inherited"
+        },
+        "cy": {
+          "byte": 473,
+          "dependencies": [
+            {
+              "byte": 391,
+              "part": 1,
+              "rule": "default"
+            },
+            {
+              "byte": 397,
+              "part": 2,
+              "rule": "default"
+            }
+          ],
+          "part": 2,
+          "rule": "inherited"
+        },
+        "fill": {
+          "byte": 598,
+          "dependencies": [
+            {
+              "byte": 391,
+              "part": 1,
+              "rule": "default"
+            },
+            {
+              "byte": 397,
+              "part": 2,
+              "rule": "default"
+            },
+            {
+              "byte": 397,
+              "part": 3,
+              "rule": "default"
+            },
+            {
+              "byte": 0,
+              "part": 1,
+              "rule": "default"
+            },
+            {
+              "byte": 621,
+              "part": 2,
+              "rule": "explicit"
+            },
+            {
+              "byte": 683,
+              "part": 2,
+              "rule": "explicit"
+            },
+            {
+              "byte": 342,
+              "part": 4,
+              "rule": "explicit"
+            },
+            {
+              "byte": 364,
+              "part": 4,
+              "rule": "explicit"
+            }
+          ],
+          "part": 3,
+          "rule": "inherited"
+        },
+        "geometry": {
+          "byte": 537,
+          "dependencies": [
+            {
+              "byte": 391,
+              "part": 1,
+              "rule": "default"
+            },
+            {
+              "byte": 397,
+              "part": 2,
+              "rule": "default"
+            },
+            {
+              "byte": 397,
+              "part": 3,
+              "rule": "default"
+            }
+          ],
+          "part": 3,
+          "rule": "inherited"
+        },
+        "index": {
+          "byte": 391,
+          "dependencies": [],
+          "part": 1,
+          "rule": "default"
+        },
+        "layout_index": {
+          "byte": 397,
+          "dependencies": [],
+          "part": 2,
+          "rule": "default"
+        },
+        "x": {
+          "byte": 454,
+          "dependencies": [],
+          "part": 1,
+          "rule": "explicit"
+        },
+        "y": {
+          "byte": 460,
+          "dependencies": [],
+          "part": 1,
+          "rule": "explicit"
+        }
+      },
+      "structure": "ok",
+      "xml": "ok"
+    },
+    "layout": {
+      "layout": {
+        "boxEmu": [
+          0,
+          952500,
+          2857500,
+          762000
+        ]
+      },
+      "observations": {
+        "commands": [
+          {
+            "bounds": [
+              0.0,
+              100.0,
+              300.0,
+              80.0
+            ],
+            "clip": [
+              0.0,
+              100.0,
+              300.0,
+              80.0
+            ],
+            "fill": "1859AE",
+            "order": 0,
+            "origin": {
+              "boxEmu": [
+                0,
+                952500,
+                2857500,
+                762000
+              ]
+            },
+            "text": "TITLE"
+          }
+        ],
+        "resources": []
+      },
+      "structure": "ok",
+      "xml": "ok"
+    }
+  }
+}

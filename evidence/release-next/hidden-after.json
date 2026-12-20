@@ -1,0 +1,15 @@
+{
+  "wasm": "6d14457c1c313c793446901a1d3b7a657caf9cdf234453b95cbb4b9813dc835b",
+  "observations": {
+    "transitional-hidden": "unsupported",
+    "transitional-veryHidden": "unsupported",
+    "transitional-row": "unsupported",
+    "transitional-column": "unsupported",
+    "transitional-slide": "unsupported",
+    "strict-hidden": "unsupported",
+    "strict-veryHidden": "unsupported",
+    "strict-row": "unsupported",
+    "strict-column": "unsupported",
+    "strict-slide": "unsupported"
+  }
+}

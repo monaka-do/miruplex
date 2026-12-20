@@ -1,0 +1,106 @@
+[
+  {
+    "id": "27202620",
+    "scope": "scope",
+    "status": "implemented",
+    "expected": 80,
+    "retro": false,
+    "actual": 91
+  },
+  {
+    "id": "7d08419c",
+    "scope": "scope",
+    "status": "deferred",
+    "expected": 69,
+    "retro": false,
+    "actual": null
+  },
+  {
+    "id": "313a434f",
+    "scope": "package",
+    "status": "implemented",
+    "expected": 90,
+    "retro": false,
+    "actual": 88
+  },
+  {
+    "id": "087627fe",
+    "scope": "package",
+    "status": "implemented",
+    "expected": 87,
+    "retro": false,
+    "actual": 91
+  },
+  {
+    "id": "3c50c99d",
+    "scope": "browser",
+    "status": "implemented",
+    "expected": 93,
+    "retro": true,
+    "actual": 94
+  },
+  {
+    "id": "3639d05b",
+    "scope": "browser",
+    "status": "implemented",
+    "expected": 81,
+    "retro": true,
+    "actual": 85
+  },
+  {
+    "id": "72bb82e1",
+    "scope": "browser",
+    "status": "implemented",
+    "expected": 90,
+    "retro": true,
+    "actual": 88
+  },
+  {
+    "id": "6c4696a0",
+    "scope": "browser",
+    "status": "implemented",
+    "expected": 81,
+    "retro": true,
+    "actual": 85
+  },
+  {
+    "id": "1561ac1b",
+    "scope": "wordgate",
+    "status": "implemented",
+    "expected": 84,
+    "retro": true,
+    "actual": 88
+  },
+  {
+    "id": "a12fe469",
+    "scope": "checks",
+    "status": "implemented",
+    "expected": 87,
+    "retro": false,
+    "actual": 91
+  },
+  {
+    "id": "46fa9b86",
+    "scope": "docx",
+    "status": "implemented",
+    "expected": 83,
+    "retro": false,
+    "actual": 91
+  },
+  {
+    "id": "08e6779f",
+    "scope": "slide",
+    "status": "implemented",
+    "expected": 83,
+    "retro": false,
+    "actual": 88
+  },
+  {
+    "id": "420c4595",
+    "scope": "checks",
+    "status": "implemented",
+    "expected": 82,
+    "retro": false,
+    "actual": 85
+  }
+]

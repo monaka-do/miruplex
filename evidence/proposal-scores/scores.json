@@ -1,0 +1,714 @@
+{
+  "grouped": [
+    {
+      "name": "暗黙の参照先を共通処理で取得",
+      "ids": [
+        "019fa69f8ca5473280151753ac553de9",
+        "c6cd033389a045378f041bcd67e39fc7",
+        "8ffbdbb3fb564f149f90a64358003983"
+      ],
+      "status": "implemented",
+      "expected": 81,
+      "actual": 89,
+      "delta": 8,
+      "retrospective": true,
+      "critical": null,
+      "recommendation": "採用候補"
+    },
+    {
+      "name": "Wordの非表示条件を独立検査",
+      "ids": [
+        "8d8f8738b00f41eebd9249fb47435e95"
+      ],
+      "status": "implemented",
+      "expected": 87,
+      "actual": 91,
+      "delta": 4,
+      "retrospective": true,
+      "critical": "security",
+      "recommendation": "点数にかかわらず優先対応"
+    },
+    {
+      "name": "Excelの丸め境界を正負で検査",
+      "ids": [
+        "d57efe38f5694480b901ceecba0ce155"
+      ],
+      "status": "implemented",
+      "expected": 75,
+      "actual": 79,
+      "delta": 4,
+      "retrospective": true,
+      "critical": null,
+      "recommendation": "採用候補"
+    },
+    {
+      "name": "PPTXのプレースホルダーを索引化",
+      "ids": [
+        "1e0d145541224eac871b72eba44e990f"
+      ],
+      "status": "implemented",
+      "expected": 68,
+      "actual": 70,
+      "delta": 2,
+      "retrospective": true,
+      "critical": null,
+      "recommendation": "追加調査"
+    },
+    {
+      "name": "PPTXの未対応色変換を拒否",
+      "ids": [
+        "60568007a78b4739898f3b51b3583883"
+      ],
+      "status": "implemented",
+      "expected": 70,
+      "actual": 72,
+      "delta": 2,
+      "retrospective": true,
+      "critical": null,
+      "recommendation": "採用候補"
+    },
+    {
+      "name": "検証画像の件数を再帰集計",
+      "ids": [
+        "b88b69a1741d495fb289b4c9e71406ab"
+      ],
+      "status": "implemented",
+      "expected": 79,
+      "actual": 76,
+      "delta": -3,
+      "retrospective": true,
+      "critical": null,
+      "recommendation": "採用候補"
+    },
+    {
+      "name": "検証ツール単独変更時の3形式自動選定",
+      "ids": [
+        "922a7301242d48019083027917341b3e"
+      ],
+      "status": "deferred",
+      "expected": 75,
+      "actual": null,
+      "delta": null,
+      "retrospective": true,
+      "critical": null,
+      "recommendation": "採用候補"
+    }
+  ],
+  "proposals": [
+    {
+      "id": "019fa69f8ca5473280151753ac553de9",
+      "created": "2026-12-19T23:02:25+00:00",
+      "status": "implemented",
+      "peer": "word_coverage",
+      "category": "安全性",
+      "files": [
+        "src/ooxml/visibility.rs"
+      ],
+      "cases": [],
+      "history": [
+        {
+          "actor": "coordinator",
+          "decision": "candidate",
+          "reason": "W02とX02の共通要求。一意な関係で安全に読み取るため今回の共通作業へ追加",
+          "at": "2026-12-19T23:02:25+00:00"
+        },
+        {
+          "actor": "coordinator",
+          "decision": "implemented",
+          "reason": "second-w02 一意なstyles関係 target/verify/tmp0qqxteaf/checks.log",
+          "at": "2026-12-19T23:10:31+00:00"
+        }
+      ],
+      "task": "second-w02",
+      "author": "word_fix",
+      "idea": "Document に関係種別と MIME から一意な内部部品を取得する API を追加",
+      "basis": "styles のように主 XML に関係 ID が現れないケースで取り違えや重複を検出できる",
+      "check": "任意 ID の単一関係を許可し、重複・外部・異なる型を拒否する両区分の合成試験",
+      "scores": {
+        "expected": {
+          "version": 1,
+          "actor": "coordinator",
+          "at": "2026-12-19T23:18:56+00:00",
+          "retrospective": true,
+          "ratings": {
+            "impact": 4,
+            "evidence": 4,
+            "reach": 5,
+            "efficiency": 4,
+            "safety": 3,
+            "testability": 4
+          },
+          "total": 81,
+          "critical": null,
+          "reason": "3形式で本文外の関係IDを渡す必要がある。共通化で誤指定を減らせるが共有部分の変更は影響が広い。",
+          "source": "evidence/ooxml-second/trial.json の提案本文・根拠・確認方法 implicit",
+          "cost_basis": "estimate"
+        },
+        "actual": {
+          "version": 1,
+          "actor": "coordinator",
+          "at": "2026-12-19T23:18:59+00:00",
+          "retrospective": false,
+          "ratings": {
+            "impact": 4,
+            "evidence": 5,
+            "reach": 5,
+            "efficiency": 4,
+            "safety": 4,
+            "testability": 5
+          },
+          "total": 89,
+          "critical": null,
+          "reason": "3形式が同じAPIを使用。任意IDを解決し、重複・外部・型不一致等を拒否。重複検査を外すと試験が失敗。",
+          "source": "src/ooxml と evidence/ooxml-second 内の parts.rs implicit_ok / implicit_reject, probe.log",
+          "cost_basis": "estimate"
+        }
+      }
+    },
+    {
+      "id": "c6cd033389a045378f041bcd67e39fc7",
+      "created": "2026-12-19T23:02:26+00:00",
+      "status": "implemented",
+      "peer": "cloudflare_research",
+      "category": "機能",
+      "files": [
+        "src/ooxml/values.rs"
+      ],
+      "cases": [],
+      "history": [
+        {
+          "actor": "coordinator",
+          "decision": "candidate",
+          "reason": "W02の提案と統合。X02で共有文字列と書式のIDに依存しないことを確認",
+          "at": "2026-12-19T23:02:26+00:00"
+        },
+        {
+          "actor": "coordinator",
+          "decision": "implemented",
+          "reason": "second-x02 一意な共有文字列・スタイル関係 target/verify/tmppgwzuxip/checks.log",
+          "at": "2026-12-19T23:12:07+00:00"
+        }
+      ],
+      "task": "second-x02",
+      "author": "drawing_coverage",
+      "idea": "Documentに関係種別で一意の参照を引くメソッドを追加",
+      "basis": "共有文字列と書式の関係IDはworkbook.xml本文に出ないため現在は呼出側がIDを渡す必要あり",
+      "check": "ID差し替え、同種重複、外部参照の拒否を確認",
+      "scores": {
+        "expected": {
+          "version": 1,
+          "actor": "coordinator",
+          "at": "2026-12-19T23:18:57+00:00",
+          "retrospective": true,
+          "ratings": {
+            "impact": 4,
+            "evidence": 4,
+            "reach": 5,
+            "efficiency": 4,
+            "safety": 3,
+            "testability": 4
+          },
+          "total": 81,
+          "critical": null,
+          "reason": "3形式で本文外の関係IDを渡す必要がある。共通化で誤指定を減らせるが共有部分の変更は影響が広い。",
+          "source": "evidence/ooxml-second/trial.json の提案本文・根拠・確認方法 implicit",
+          "cost_basis": "estimate"
+        },
+        "actual": {
+          "version": 1,
+          "actor": "coordinator",
+          "at": "2026-12-19T23:18:59+00:00",
+          "retrospective": false,
+          "ratings": {
+            "impact": 4,
+            "evidence": 5,
+            "reach": 5,
+            "efficiency": 4,
+            "safety": 4,
+            "testability": 5
+          },
+          "total": 89,
+          "critical": null,
+          "reason": "3形式が同じAPIを使用。任意IDを解決し、重複・外部・型不一致等を拒否。重複検査を外すと試験が失敗。",
+          "source": "src/ooxml と evidence/ooxml-second 内の parts.rs implicit_ok / implicit_reject, probe.log",
+          "cost_basis": "estimate"
+        }
+      }
+    },
+    {
+      "id": "8ffbdbb3fb564f149f90a64358003983",
+      "created": "2026-12-19T23:02:45+00:00",
+      "status": "implemented",
+      "peer": "chart_coverage",
+      "category": "仕様準拠",
+      "files": [
+        "src/ooxml/scene.rs"
+      ],
+      "cases": [],
+      "history": [
+        {
+          "actor": "coordinator",
+          "decision": "candidate",
+          "reason": "W02・X02と統合。主部品以外でも同じ種別解決を利用できることを試す",
+          "at": "2026-12-19T23:02:45+00:00"
+        },
+        {
+          "actor": "coordinator",
+          "decision": "implemented",
+          "reason": "second-p02 一意なレイアウト・マスター・テーマ関係 target/verify/tmp37kcqwai/checks.log",
+          "at": "2026-12-19T23:13:57+00:00"
+        }
+      ],
+      "task": "second-p02",
+      "author": "pptx_coverage",
+      "idea": "Documentに参照種別による一意な依存先の取得を追加",
+      "basis": "暗黙参照をIDの事前知識なしでたどれる",
+      "check": "別ID、重複、外部関係の各合成例で確認",
+      "scores": {
+        "expected": {
+          "version": 1,
+          "actor": "coordinator",
+          "at": "2026-12-19T23:18:57+00:00",
+          "retrospective": true,
+          "ratings": {
+            "impact": 4,
+            "evidence": 4,
+            "reach": 5,
+            "efficiency": 4,
+            "safety": 3,
+            "testability": 4
+          },
+          "total": 81,
+          "critical": null,
+          "reason": "3形式で本文外の関係IDを渡す必要がある。共通化で誤指定を減らせるが共有部分の変更は影響が広い。",
+          "source": "evidence/ooxml-second/trial.json の提案本文・根拠・確認方法 implicit",
+          "cost_basis": "estimate"
+        },
+        "actual": {
+          "version": 1,
+          "actor": "coordinator",
+          "at": "2026-12-19T23:18:59+00:00",
+          "retrospective": false,
+          "ratings": {
+            "impact": 4,
+            "evidence": 5,
+            "reach": 5,
+            "efficiency": 4,
+            "safety": 4,
+            "testability": 5
+          },
+          "total": 89,
+          "critical": null,
+          "reason": "3形式が同じAPIを使用。任意IDを解決し、重複・外部・型不一致等を拒否。重複検査を外すと試験が失敗。",
+          "source": "src/ooxml と evidence/ooxml-second 内の parts.rs implicit_ok / implicit_reject, probe.log",
+          "cost_basis": "estimate"
+        }
+      }
+    },
+    {
+      "id": "8d8f8738b00f41eebd9249fb47435e95",
+      "created": "2026-12-19T23:05:00+00:00",
+      "status": "implemented",
+      "peer": "word_fix",
+      "category": "テスト",
+      "files": [
+        "src/ooxml/visibility.rs"
+      ],
+      "cases": [],
+      "history": [
+        {
+          "actor": "coordinator",
+          "decision": "candidate",
+          "reason": "§17.7.3の原文を照合し、情報漏れを防ぐ境界試験として取り込む",
+          "at": "2026-12-19T23:05:00+00:00"
+        },
+        {
+          "actor": "coordinator",
+          "decision": "implemented",
+          "reason": "second-w02 4条件の規格対照・DOMとAX target/verify/tmp0qqxteaf/checks.log",
+          "at": "2026-12-19T23:10:32+00:00"
+        }
+      ],
+      "task": "second-w02",
+      "author": "word_coverage",
+      "idea": "既定true＋段落true、親子true同士、親true子false、段落true＋文字trueを独立した入力で両区分に追加",
+      "basis": "複数の反転誤りが相殺されるのを防ぐ",
+      "check": "4例の期待値を順に非表示・非表示・表示・表示として照合",
+      "scores": {
+        "expected": {
+          "version": 1,
+          "actor": "coordinator",
+          "at": "2026-12-19T23:18:57+00:00",
+          "retrospective": true,
+          "ratings": {
+            "impact": 5,
+            "evidence": 4,
+            "reach": 2,
+            "efficiency": 5,
+            "safety": 5,
+            "testability": 5
+          },
+          "total": 87,
+          "critical": "security",
+          "reason": "非表示情報の露出につながる。継承時の反転が相殺されるため、4条件を個別に試す必要がある。単体試験の追加が中心。",
+          "source": "evidence/ooxml-second/trial.json の提案本文・根拠・確認方法 8d8f8738",
+          "cost_basis": "estimate"
+        },
+        "actual": {
+          "version": 1,
+          "actor": "coordinator",
+          "at": "2026-12-19T23:19:00+00:00",
+          "retrospective": false,
+          "ratings": {
+            "impact": 5,
+            "evidence": 5,
+            "reach": 2,
+            "efficiency": 5,
+            "safety": 5,
+            "testability": 5
+          },
+          "total": 91,
+          "critical": null,
+          "reason": "§17.7.3の4条件に加え継承と直接指定を両区分で確認。誤った反転を検出。表と入力欄の統合は未検証。",
+          "source": "src/ooxml と evidence/ooxml-second 内の visibility.rs w02_ok_toggle_levels, probe.log, word.json",
+          "cost_basis": "estimate"
+        }
+      }
+    },
+    {
+      "id": "d57efe38f5694480b901ceecba0ce155",
+      "created": "2026-12-19T23:05:01+00:00",
+      "status": "implemented",
+      "peer": "drawing_coverage",
+      "category": "テスト",
+      "files": [
+        "src/ooxml/values.rs"
+      ],
+      "cases": [],
+      "history": [
+        {
+          "actor": "coordinator",
+          "decision": "candidate",
+          "reason": "正負6入力で丸めの境界を守る。値の保存も別途対照",
+          "at": "2026-12-19T23:05:01+00:00"
+        },
+        {
+          "actor": "coordinator",
+          "decision": "implemented",
+          "reason": "second-x02 正負の境界6件と元値 target/verify/tmppgwzuxip/checks.log",
+          "at": "2026-12-19T23:12:07+00:00"
+        }
+      ],
+      "task": "second-x02",
+      "author": "cloudflare_research",
+      "idea": "% 表示に正負の丸め境界とその前後の試験を追加",
+      "basis": "0.125 だけでは小数第2位の丸め差を検出できない",
+      "check": "0.1224・0.1225・0.1226 と負側の Excel 表示および保存値を照合",
+      "scores": {
+        "expected": {
+          "version": 1,
+          "actor": "coordinator",
+          "at": "2026-12-19T23:18:57+00:00",
+          "retrospective": true,
+          "ratings": {
+            "impact": 3,
+            "evidence": 4,
+            "reach": 2,
+            "efficiency": 5,
+            "safety": 5,
+            "testability": 5
+          },
+          "total": 75,
+          "critical": null,
+          "reason": "0.125だけでは丸めを検査できない。正負6例で表示と原値を安価に対照できる。",
+          "source": "evidence/ooxml-second/trial.json の提案本文・根拠・確認方法 d57efe38",
+          "cost_basis": "estimate"
+        },
+        "actual": {
+          "version": 1,
+          "actor": "coordinator",
+          "at": "2026-12-19T23:19:00+00:00",
+          "retrospective": false,
+          "ratings": {
+            "impact": 3,
+            "evidence": 5,
+            "reach": 2,
+            "efficiency": 5,
+            "safety": 5,
+            "testability": 5
+          },
+          "total": 79,
+          "critical": null,
+          "reason": "正負0.1225を±12.3%とし前後も原値を保持。偶数丸めへの変更を検出。実機比較は未実施。",
+          "source": "src/ooxml と evidence/ooxml-second 内の values.rs x02_ok_percent_rounds_ties_away_from_zero, probe.log",
+          "cost_basis": "estimate"
+        }
+      }
+    },
+    {
+      "id": "1e0d145541224eac871b72eba44e990f",
+      "created": "2026-12-19T23:05:27+00:00",
+      "status": "implemented",
+      "peer": "pptx_coverage",
+      "category": "性能",
+      "files": [
+        "src/ooxml/scene.rs"
+      ],
+      "cases": [],
+      "history": [
+        {
+          "actor": "coordinator",
+          "decision": "candidate",
+          "reason": "通常図形の誤拒否を直す際に探索の繰り返しも防ぐ",
+          "at": "2026-12-19T23:05:27+00:00"
+        },
+        {
+          "actor": "coordinator",
+          "decision": "implemented",
+          "reason": "second-p02 参照8件と16件で探索各2件 target/verify/tmp37kcqwai/checks.log",
+          "at": "2026-12-19T23:13:57+00:00"
+        }
+      ],
+      "task": "second-p02",
+      "author": "chart_coverage",
+      "idea": "レイアウトの ph だけを idx ごとに一度索引化する",
+      "basis": "現状は各参照ごとに全図形を線形探索する",
+      "check": "通常図形混在・重複 idx・参照数2倍の入力で判定と走査件数を確認",
+      "scores": {
+        "expected": {
+          "version": 1,
+          "actor": "coordinator",
+          "at": "2026-12-19T23:18:58+00:00",
+          "retrospective": true,
+          "ratings": {
+            "impact": 4,
+            "evidence": 3,
+            "reach": 2,
+            "efficiency": 4,
+            "safety": 3,
+            "testability": 4
+          },
+          "total": 68,
+          "critical": null,
+          "reason": "全図形の再探索が複数参照で増える。索引による効果を見込むがメモリと重複判定の負担がある。",
+          "source": "evidence/ooxml-second/trial.json の提案本文・根拠・確認方法 1e0d1455",
+          "cost_basis": "estimate"
+        },
+        "actual": {
+          "version": 1,
+          "actor": "coordinator",
+          "at": "2026-12-19T23:19:00+00:00",
+          "retrospective": false,
+          "ratings": {
+            "impact": 3,
+            "evidence": 4,
+            "reach": 2,
+            "efficiency": 4,
+            "safety": 4,
+            "testability": 5
+          },
+          "total": 70,
+          "critical": null,
+          "reason": "通常図形混在で参照8件と16件とも走査2件。重複も拒否。実時間やメモリは未測定なので効果の評価を限定した。",
+          "source": "src/ooxml と evidence/ooxml-second 内の scene.rs p02_ok_index_once_for_twice_the_references, history.json",
+          "cost_basis": "estimate"
+        }
+      }
+    },
+    {
+      "id": "60568007a78b4739898f3b51b3583883",
+      "created": "2026-12-19T23:05:28+00:00",
+      "status": "implemented",
+      "peer": "pptx_coverage",
+      "category": "表示品質",
+      "files": [
+        "src/ooxml/scene.rs"
+      ],
+      "cases": [],
+      "history": [
+        {
+          "actor": "coordinator",
+          "decision": "candidate",
+          "reason": "未検証の配色を返さずに拒否する",
+          "at": "2026-12-19T23:05:28+00:00"
+        },
+        {
+          "actor": "coordinator",
+          "decision": "implemented",
+          "reason": "second-p02 テーマのalphaを拒否 target/verify/tmp37kcqwai/checks.log",
+          "at": "2026-12-19T23:13:58+00:00"
+        }
+      ],
+      "task": "second-p02",
+      "author": "chart_coverage",
+      "idea": "テーマ内の srgbClr にも色変換子の拒否条件を適用する",
+      "basis": "直指定の tint・alpha は拒否する一方でテーマ経由だと未変換の色を返す",
+      "check": "accent2 の srgbClr に alpha を追加し Unsupported を確認",
+      "scores": {
+        "expected": {
+          "version": 1,
+          "actor": "coordinator",
+          "at": "2026-12-19T23:18:58+00:00",
+          "retrospective": true,
+          "ratings": {
+            "impact": 3,
+            "evidence": 4,
+            "reach": 2,
+            "efficiency": 4,
+            "safety": 4,
+            "testability": 5
+          },
+          "total": 70,
+          "critical": null,
+          "reason": "直接指定とテーマ経由の処理に差がある。誤った色を防げるが表示可能範囲を狭める。",
+          "source": "evidence/ooxml-second/trial.json の提案本文・根拠・確認方法 60568007",
+          "cost_basis": "estimate"
+        },
+        "actual": {
+          "version": 1,
+          "actor": "coordinator",
+          "at": "2026-12-19T23:19:00+00:00",
+          "retrospective": false,
+          "ratings": {
+            "impact": 3,
+            "evidence": 5,
+            "reach": 2,
+            "efficiency": 4,
+            "safety": 3,
+            "testability": 5
+          },
+          "total": 72,
+          "critical": null,
+          "reason": "テーマ経由のalphaを拒否し、判定を外した変異も検出。変換自体は未対応。対象の読取を止める制約が残る。",
+          "source": "src/ooxml と evidence/ooxml-second 内の scene.rs p02_reject_duplicate_placeholder_and_theme_modifier, probe.log",
+          "cost_basis": "estimate"
+        }
+      }
+    },
+    {
+      "id": "b88b69a1741d495fb289b4c9e71406ab",
+      "created": "2026-12-19T23:06:51+00:00",
+      "status": "implemented",
+      "peer": "root",
+      "category": "ハーネス",
+      "files": [
+        "src/ooxml/parts.rs",
+        "src/ooxml/mod.rs",
+        "tools/prototype_checks.py",
+        "tools/test_prototype_checks.py",
+        "tools/second_browser.py",
+        "tools/verify.py"
+      ],
+      "cases": [],
+      "history": [
+        {
+          "actor": "coordinator",
+          "decision": "candidate",
+          "reason": "初回実測は画像5件に対して0件と表示。再帰集計を採用",
+          "at": "2026-12-19T23:06:51+00:00"
+        },
+        {
+          "actor": "coordinator",
+          "decision": "implemented",
+          "reason": "second-harness PNG再帰件数と実ファイル5件が一致 target/verify/tmpupzj9248/checks.log",
+          "at": "2026-12-19T23:08:50+00:00"
+        }
+      ],
+      "task": "second-harness",
+      "author": "harness_review",
+      "idea": "tools/verify.py の画像件数を rglob('*.png') で集計する",
+      "basis": "現状は second/ 配下5枚が集計外で png=0 と報告される",
+      "check": "rust pptx_browser 実行後に PASS の画像件数と保存先の再帰件数を照合",
+      "scores": {
+        "expected": {
+          "version": 1,
+          "actor": "coordinator",
+          "at": "2026-12-19T23:18:58+00:00",
+          "retrospective": true,
+          "ratings": {
+            "impact": 2,
+            "evidence": 5,
+            "reach": 4,
+            "efficiency": 5,
+            "safety": 5,
+            "testability": 5
+          },
+          "total": 79,
+          "critical": null,
+          "reason": "5枚を0枚と報告する集計漏れを観測。変更量が小さく、サブディレクトリのある検査で再利用可能。",
+          "source": "evidence/ooxml-second/trial.json の提案本文・根拠・確認方法 b88b69a1",
+          "cost_basis": "estimate"
+        },
+        "actual": {
+          "version": 1,
+          "actor": "coordinator",
+          "at": "2026-12-19T23:19:00+00:00",
+          "retrospective": false,
+          "ratings": {
+            "impact": 2,
+            "evidence": 5,
+            "reach": 3,
+            "efficiency": 5,
+            "safety": 5,
+            "testability": 5
+          },
+          "total": 76,
+          "critical": null,
+          "reason": "修正前0件から保存5枚と一致。効果を確認したのは今回のWordとPPTXの画像のみ。",
+          "source": "src/ooxml と evidence/ooxml-second 内の history.json の正式提出4件、保存PNG5枚",
+          "cost_basis": "estimate"
+        }
+      }
+    },
+    {
+      "id": "922a7301242d48019083027917341b3e",
+      "created": "2026-12-19T23:07:06+00:00",
+      "status": "deferred",
+      "peer": "root",
+      "category": "ハーネス",
+      "files": [
+        "src/ooxml/parts.rs",
+        "src/ooxml/mod.rs",
+        "tools/prototype_checks.py",
+        "tools/test_prototype_checks.py",
+        "tools/second_browser.py",
+        "tools/verify.py"
+      ],
+      "cases": [],
+      "history": [
+        {
+          "actor": "coordinator",
+          "decision": "deferred",
+          "reason": "今回の4作業は共通Rust変更により全形式を選定済み。選定規則の変更は担当範囲外。次回の検証ツール単独変更の前に費用と実行対象を再評価する",
+          "at": "2026-12-19T23:07:06+00:00"
+        }
+      ],
+      "task": "second-harness",
+      "author": "harness_review",
+      "idea": "tools/second_browser.py・prototype_checks.py の単独変更にも ALL_FORMATS を割り当てる",
+      "basis": "現状 check_policy.py の tools 汎用分岐では spec/work だけでブラウザ対照が動かない",
+      "check": "各ファイルのみを入力して rust・build・pptx_browser・word・excel の自動選択を検査",
+      "scores": {
+        "expected": {
+          "version": 1,
+          "actor": "coordinator",
+          "at": "2026-12-19T23:18:58+00:00",
+          "retrospective": true,
+          "ratings": {
+            "impact": 4,
+            "evidence": 4,
+            "reach": 5,
+            "efficiency": 2,
+            "safety": 3,
+            "testability": 4
+          },
+          "total": 75,
+          "critical": null,
+          "reason": "共通検査の変更でブラウザ対照が漏れる可能性。3形式に効くが毎回の追加実行費用が未評価。次の単独変更前に再検討。",
+          "source": "evidence/ooxml-second/trial.json の提案本文・根拠・確認方法 922a7301",
+          "cost_basis": "estimate"
+        }
+      }
+    }
+  ]
+}

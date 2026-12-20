@@ -1,0 +1,556 @@
+{
+  "assets": {
+    "index.html": "caec62037cdbed47b9b52002d55797421dee3d6189e28def16099443c2f74e08",
+    "worker.js": "0c1d974fc1d9ff036bee31696328781e0df8f8d4fcad3905f8b28b58b6da958a",
+    "engine.wasm": "d8c8b7d8933bfabf71538735e1b9bfa478b82bee38fa00a99fd40e8ae2f41d5e",
+    "view.css": "e68f405513fd3cfc3fd0adcfa4a7aff284592ef39ef30598da88f2038d8b9114",
+    "_headers": "73eb20ebf74b77acdfc0f2236c34420ae70e4beca4a57c20d870419d7ebb7f96",
+    "app.js": "0ddea5a188c66adfef0ee7db6d13fe8f051727ed36680e3522890ac9e97e9bb2"
+  },
+  "runs": {
+    "390": {
+      "pptx-trans-normal": {
+        "ok": false,
+        "error": "broken",
+        "source": "89616bf323c164648906c123fec097d35e14e20e8f128a2fcba4488324d4ec4a"
+      },
+      "pptx-trans-second": {
+        "ok": false,
+        "error": "broken",
+        "source": "89616bf323c164648906c123fec097d35e14e20e8f128a2fcba4488324d4ec4a"
+      },
+      "pptx-trans-zero": {
+        "ok": false,
+        "error": "broken",
+        "source": "6968b3fe4a422b91314397574768f457e65c53cd10252be9d801482081bf685a"
+      },
+      "pptx-trans-theme": {
+        "ok": false,
+        "error": "broken",
+        "source": "b593840833588ae03542919204d637daa3133fb09fd8759d59c433dff492c9fe"
+      },
+      "pptx-trans-fill": {
+        "ok": false,
+        "error": "broken",
+        "source": "1286d1f35a53fcef8640f7f3bf82ecadddda2f8f1c88cd6c91b7e99550e4e149"
+      },
+      "pptx-trans-override": {
+        "ok": false,
+        "error": "broken",
+        "source": "4122ae9954b77769a3df4116357ad32d30a7474e5dd8ed911a6d400cd984da4c"
+      },
+      "pptx-trans-duplicate": {
+        "ok": false,
+        "error": "broken",
+        "source": "15f63c0f1642b3aed7c6937d0b0d52dabbf10fdcf684786b7228f40f7cfcc5fe"
+      },
+      "pptx-trans-unmatched": {
+        "ok": false,
+        "error": "broken",
+        "source": "3e3b2ac2a2e455639661c6afe959dd55e305197d1f54f93c01f92fab04488346"
+      },
+      "pptx-trans-invisible": {
+        "ok": false,
+        "error": "broken",
+        "source": "9c2b2f23421b0e92a31c9663375057cb96e78dc9dea8b22f01942cb9fc7b3b66"
+      },
+      "pptx-trans-opacity": {
+        "ok": false,
+        "error": "broken",
+        "source": "cebf8de32d1eaad9a612b19163cc13636a742f4fcd88a543828d055e4293fa6a"
+      },
+      "pptx-trans-wrong-slide": {
+        "ok": false,
+        "error": "broken",
+        "source": "6591f6e102d40daaf7481045a9214a1bf2ce8cb43438f8b072c77aa72e01e1f6"
+      },
+      "pptx-trans-wrong-layout": {
+        "ok": false,
+        "error": "broken",
+        "source": "460bf7a221078cda5ee4825aa254cad850078e2b5c73666d3f3001865da0afb1"
+      },
+      "pptx-trans-wrong-master": {
+        "ok": false,
+        "error": "broken",
+        "source": "33e6836bc8c186c2f50a1764b6dcf23080771b73c9377b995bdb7e790b5e7149"
+      },
+      "pptx-trans-wrong-theme": {
+        "ok": false,
+        "error": "broken",
+        "source": "1fd8b0589afa1caec0540e59602cf05b1bc1a390914c5804f265385a7d045b29"
+      },
+      "pptx-strict-normal": {
+        "ok": false,
+        "error": "broken",
+        "source": "6c6cdf18a50b6e728341b0c830c40f0610b71bfbdb0a47c2031416957374434d"
+      },
+      "pptx-strict-second": {
+        "ok": false,
+        "error": "broken",
+        "source": "6c6cdf18a50b6e728341b0c830c40f0610b71bfbdb0a47c2031416957374434d"
+      },
+      "pptx-strict-zero": {
+        "ok": false,
+        "error": "broken",
+        "source": "4dd7f95eb9c24a0fbd09394e0115f26802bfcacb8576d4a92db8abf47c46ebe3"
+      },
+      "pptx-strict-theme": {
+        "ok": false,
+        "error": "broken",
+        "source": "3c31b1198134756419310952465ec2f71946ec80db5f70478c0fda11a37dfb86"
+      },
+      "pptx-strict-fill": {
+        "ok": false,
+        "error": "broken",
+        "source": "f76ab368214a7fc92d50e8cfc532f0271cd39aa1f2d326eb5bfe9f0ab352e699"
+      },
+      "pptx-strict-override": {
+        "ok": false,
+        "error": "broken",
+        "source": "4ad481773ff081f09cd3f9a4b0530ae84c029bab81f27e238384abb7bbb53403"
+      },
+      "pptx-strict-duplicate": {
+        "ok": false,
+        "error": "broken",
+        "source": "58d28be078d7c70ec5891d3e84d9ee316d10ac097e9342ec19483d402a223a48"
+      },
+      "pptx-strict-unmatched": {
+        "ok": false,
+        "error": "broken",
+        "source": "f398992f02a37a21f5e80b5eeeb6408d2e4980633b34b438ed9f7d88811ce226"
+      },
+      "pptx-strict-invisible": {
+        "ok": false,
+        "error": "broken",
+        "source": "4c0c2b07510fc67e2bbe7676d7434129b9a8564cba270798702943e7dacf175a"
+      },
+      "pptx-strict-opacity": {
+        "ok": false,
+        "error": "broken",
+        "source": "02fba98b75b9c6fdbd756c4c99e268a97d456727be0621774f0da8c243e462c8"
+      },
+      "pptx-strict-wrong-slide": {
+        "ok": false,
+        "error": "broken",
+        "source": "dd47910cbd409e887b5be6ab968b7fc54f915bf9027ce8679585ba1621cdece8"
+      },
+      "pptx-strict-wrong-layout": {
+        "ok": false,
+        "error": "broken",
+        "source": "50c0426311a09baacbe0d5afb16bc70275b1a81dd04cbc627bb0849412ecf944"
+      },
+      "pptx-strict-wrong-master": {
+        "ok": false,
+        "error": "broken",
+        "source": "5599260ba1621a2c28c27437f47239aa97a2441a092950f074830f4127f6f3b2"
+      },
+      "pptx-strict-wrong-theme": {
+        "ok": false,
+        "error": "broken",
+        "source": "801415fd23199c4eafe72677937be34af73055f06787a3878289007f6c25ea0b"
+      },
+      "xlsx-trans-explicit": {
+        "ok": true,
+        "error": null,
+        "source": "14aa8538329ed8b8ef796d362040db7b7b2aa82d9412432e6a32a9fa6d2e7219"
+      },
+      "xlsx-trans-cells": {
+        "ok": false,
+        "error": "unsupported",
+        "source": "aa642c899f9b8c9d95feab8bf4cb38380dc7343ecf7b12a5bf777977bf0bf36a"
+      },
+      "xlsx-trans-omitted": {
+        "ok": false,
+        "error": "broken",
+        "source": "5e997b7e54d3e87b4b6b9d337f1647481851e8998bfbc5d7ece78d6e76acd575"
+      },
+      "xlsx-trans-hidden": {
+        "ok": false,
+        "error": "unsupported",
+        "source": "f74b957d8686969e3a18e64b5d990aba616afd3e0b6333cadabe7fe7e8470712"
+      },
+      "xlsx-trans-over": {
+        "ok": false,
+        "error": "unsupported",
+        "source": "c8b70be3a18b4af3d24eed7d4337bd80af66ca9e07d5bfe08b720986eb2081dd"
+      },
+      "xlsx-strict-explicit": {
+        "ok": true,
+        "error": null,
+        "source": "741d3f5892e1a3e00f7360646f67c06f628677d0a80ac3e388313c3a31424c51"
+      },
+      "xlsx-strict-cells": {
+        "ok": false,
+        "error": "unsupported",
+        "source": "da780688a30b560c55f5bbad6b300c31a21b59c60e36553912b32321ac311a81"
+      },
+      "xlsx-strict-omitted": {
+        "ok": false,
+        "error": "broken",
+        "source": "2f6ebfb6bf8a7a968c94e2e789e311e352c6a8e7a19762ddf9c437bb0669ecc2"
+      },
+      "xlsx-strict-hidden": {
+        "ok": false,
+        "error": "unsupported",
+        "source": "a7d413731cdc5a54f45ead5920b435f0e40cb40f488d62712928b6ed0c54ffbe"
+      },
+      "xlsx-strict-over": {
+        "ok": false,
+        "error": "unsupported",
+        "source": "ac07eb0b75a4b1d6073631a1a020c43396e4ff888f900e5a1556f5129850ff8e"
+      },
+      "docx-trans-explicit": {
+        "ok": true,
+        "error": null,
+        "source": "9758125c4a33ef80daf82ffed1e66e19e11599218d5a7a3f7aa855fb085a910d"
+      },
+      "docx-trans-expand": {
+        "ok": false,
+        "error": "broken",
+        "source": "a445d57ac544575ac1b225b9d73be23816198f517b7f09b2120fadb7a99a7abc"
+      },
+      "docx-trans-later": {
+        "ok": false,
+        "error": "broken",
+        "source": "c1fc72a7dfabd8c10d7804df932654ee205666a17bb0a2c24710fc3e713dff56"
+      },
+      "docx-trans-unit": {
+        "ok": true,
+        "error": null,
+        "source": "ea30f4b02d76b4d07c548e3ee6a8e503b617c5efb47cd59fdef50ac88ceb95fb"
+      },
+      "docx-trans-default": {
+        "ok": true,
+        "error": null,
+        "source": "52496ee3142fad704dae66a1b6b99eeb06e138352243190c20c3203dca7f7a39"
+      },
+      "docx-trans-vertical": {
+        "ok": false,
+        "error": "broken",
+        "source": "ab4bf09aeae7ba7628309d5e5b60386a623e26ccdb89b9985996d8b4dbcd3bb5"
+      },
+      "docx-trans-continue": {
+        "ok": false,
+        "error": "broken",
+        "source": "58f0540772ac1ccffb43bcf2d50cfbc8bdebc51a8361b9c60a6dee14724af110"
+      },
+      "docx-trans-over": {
+        "ok": false,
+        "error": "broken",
+        "source": "4701b09ac035e775bc4eabad13dcb0eb4b7ad1047d7ba67365740061c6e519f7"
+      },
+      "docx-strict-explicit": {
+        "ok": true,
+        "error": null,
+        "source": "806420daf9e521e4d0a6d30c07b0139b392543ad637bc5863d8e591e61a138fe"
+      },
+      "docx-strict-expand": {
+        "ok": false,
+        "error": "broken",
+        "source": "5479aecee2dcd84442ef142c1fe903ad26b7c9b49868c860a7be354dd0d165f9"
+      },
+      "docx-strict-later": {
+        "ok": false,
+        "error": "broken",
+        "source": "dfac73948ea0c925a9332dc10018a5d6d35ce32a79d5f505194f053518735eaa"
+      },
+      "docx-strict-unit": {
+        "ok": true,
+        "error": null,
+        "source": "5d476eec7895b62e3ad7294ebed0d3ebb3c6fcb339ae0d4b0672c35d1922b246"
+      },
+      "docx-strict-default": {
+        "ok": true,
+        "error": null,
+        "source": "40b06068cdd9623bec5afd3fc32dcd30ed9f2d69c8519d9b7adfcec01ed647ad"
+      },
+      "docx-strict-vertical": {
+        "ok": false,
+        "error": "broken",
+        "source": "c35b27ea6def27acdde3d3380c318789b501b6885a97e680b361c918d9960cac"
+      },
+      "docx-strict-continue": {
+        "ok": false,
+        "error": "broken",
+        "source": "44baa8847807f28404488d6c4519a14a40340930020bc96eb25d94fcc04266c9"
+      },
+      "docx-strict-over": {
+        "ok": false,
+        "error": "broken",
+        "source": "e9aede42058cc7da6729816e1ff3e394ea3a410094b1c61f5888d58d450438f6"
+      }
+    },
+    "1100": {
+      "pptx-trans-normal": {
+        "ok": false,
+        "error": "broken",
+        "source": "89616bf323c164648906c123fec097d35e14e20e8f128a2fcba4488324d4ec4a"
+      },
+      "pptx-trans-second": {
+        "ok": false,
+        "error": "broken",
+        "source": "89616bf323c164648906c123fec097d35e14e20e8f128a2fcba4488324d4ec4a"
+      },
+      "pptx-trans-zero": {
+        "ok": false,
+        "error": "broken",
+        "source": "6968b3fe4a422b91314397574768f457e65c53cd10252be9d801482081bf685a"
+      },
+      "pptx-trans-theme": {
+        "ok": false,
+        "error": "broken",
+        "source": "b593840833588ae03542919204d637daa3133fb09fd8759d59c433dff492c9fe"
+      },
+      "pptx-trans-fill": {
+        "ok": false,
+        "error": "broken",
+        "source": "1286d1f35a53fcef8640f7f3bf82ecadddda2f8f1c88cd6c91b7e99550e4e149"
+      },
+      "pptx-trans-override": {
+        "ok": false,
+        "error": "broken",
+        "source": "4122ae9954b77769a3df4116357ad32d30a7474e5dd8ed911a6d400cd984da4c"
+      },
+      "pptx-trans-duplicate": {
+        "ok": false,
+        "error": "broken",
+        "source": "15f63c0f1642b3aed7c6937d0b0d52dabbf10fdcf684786b7228f40f7cfcc5fe"
+      },
+      "pptx-trans-unmatched": {
+        "ok": false,
+        "error": "broken",
+        "source": "3e3b2ac2a2e455639661c6afe959dd55e305197d1f54f93c01f92fab04488346"
+      },
+      "pptx-trans-invisible": {
+        "ok": false,
+        "error": "broken",
+        "source": "9c2b2f23421b0e92a31c9663375057cb96e78dc9dea8b22f01942cb9fc7b3b66"
+      },
+      "pptx-trans-opacity": {
+        "ok": false,
+        "error": "broken",
+        "source": "cebf8de32d1eaad9a612b19163cc13636a742f4fcd88a543828d055e4293fa6a"
+      },
+      "pptx-trans-wrong-slide": {
+        "ok": false,
+        "error": "broken",
+        "source": "6591f6e102d40daaf7481045a9214a1bf2ce8cb43438f8b072c77aa72e01e1f6"
+      },
+      "pptx-trans-wrong-layout": {
+        "ok": false,
+        "error": "broken",
+        "source": "460bf7a221078cda5ee4825aa254cad850078e2b5c73666d3f3001865da0afb1"
+      },
+      "pptx-trans-wrong-master": {
+        "ok": false,
+        "error": "broken",
+        "source": "33e6836bc8c186c2f50a1764b6dcf23080771b73c9377b995bdb7e790b5e7149"
+      },
+      "pptx-trans-wrong-theme": {
+        "ok": false,
+        "error": "broken",
+        "source": "1fd8b0589afa1caec0540e59602cf05b1bc1a390914c5804f265385a7d045b29"
+      },
+      "pptx-strict-normal": {
+        "ok": false,
+        "error": "broken",
+        "source": "6c6cdf18a50b6e728341b0c830c40f0610b71bfbdb0a47c2031416957374434d"
+      },
+      "pptx-strict-second": {
+        "ok": false,
+        "error": "broken",
+        "source": "6c6cdf18a50b6e728341b0c830c40f0610b71bfbdb0a47c2031416957374434d"
+      },
+      "pptx-strict-zero": {
+        "ok": false,
+        "error": "broken",
+        "source": "4dd7f95eb9c24a0fbd09394e0115f26802bfcacb8576d4a92db8abf47c46ebe3"
+      },
+      "pptx-strict-theme": {
+        "ok": false,
+        "error": "broken",
+        "source": "3c31b1198134756419310952465ec2f71946ec80db5f70478c0fda11a37dfb86"
+      },
+      "pptx-strict-fill": {
+        "ok": false,
+        "error": "broken",
+        "source": "f76ab368214a7fc92d50e8cfc532f0271cd39aa1f2d326eb5bfe9f0ab352e699"
+      },
+      "pptx-strict-override": {
+        "ok": false,
+        "error": "broken",
+        "source": "4ad481773ff081f09cd3f9a4b0530ae84c029bab81f27e238384abb7bbb53403"
+      },
+      "pptx-strict-duplicate": {
+        "ok": false,
+        "error": "broken",
+        "source": "58d28be078d7c70ec5891d3e84d9ee316d10ac097e9342ec19483d402a223a48"
+      },
+      "pptx-strict-unmatched": {
+        "ok": false,
+        "error": "broken",
+        "source": "f398992f02a37a21f5e80b5eeeb6408d2e4980633b34b438ed9f7d88811ce226"
+      },
+      "pptx-strict-invisible": {
+        "ok": false,
+        "error": "broken",
+        "source": "4c0c2b07510fc67e2bbe7676d7434129b9a8564cba270798702943e7dacf175a"
+      },
+      "pptx-strict-opacity": {
+        "ok": false,
+        "error": "broken",
+        "source": "02fba98b75b9c6fdbd756c4c99e268a97d456727be0621774f0da8c243e462c8"
+      },
+      "pptx-strict-wrong-slide": {
+        "ok": false,
+        "error": "broken",
+        "source": "dd47910cbd409e887b5be6ab968b7fc54f915bf9027ce8679585ba1621cdece8"
+      },
+      "pptx-strict-wrong-layout": {
+        "ok": false,
+        "error": "broken",
+        "source": "50c0426311a09baacbe0d5afb16bc70275b1a81dd04cbc627bb0849412ecf944"
+      },
+      "pptx-strict-wrong-master": {
+        "ok": false,
+        "error": "broken",
+        "source": "5599260ba1621a2c28c27437f47239aa97a2441a092950f074830f4127f6f3b2"
+      },
+      "pptx-strict-wrong-theme": {
+        "ok": false,
+        "error": "broken",
+        "source": "801415fd23199c4eafe72677937be34af73055f06787a3878289007f6c25ea0b"
+      },
+      "xlsx-trans-explicit": {
+        "ok": true,
+        "error": null,
+        "source": "14aa8538329ed8b8ef796d362040db7b7b2aa82d9412432e6a32a9fa6d2e7219"
+      },
+      "xlsx-trans-cells": {
+        "ok": false,
+        "error": "unsupported",
+        "source": "aa642c899f9b8c9d95feab8bf4cb38380dc7343ecf7b12a5bf777977bf0bf36a"
+      },
+      "xlsx-trans-omitted": {
+        "ok": false,
+        "error": "broken",
+        "source": "5e997b7e54d3e87b4b6b9d337f1647481851e8998bfbc5d7ece78d6e76acd575"
+      },
+      "xlsx-trans-hidden": {
+        "ok": false,
+        "error": "unsupported",
+        "source": "f74b957d8686969e3a18e64b5d990aba616afd3e0b6333cadabe7fe7e8470712"
+      },
+      "xlsx-trans-over": {
+        "ok": false,
+        "error": "unsupported",
+        "source": "c8b70be3a18b4af3d24eed7d4337bd80af66ca9e07d5bfe08b720986eb2081dd"
+      },
+      "xlsx-strict-explicit": {
+        "ok": true,
+        "error": null,
+        "source": "741d3f5892e1a3e00f7360646f67c06f628677d0a80ac3e388313c3a31424c51"
+      },
+      "xlsx-strict-cells": {
+        "ok": false,
+        "error": "unsupported",
+        "source": "da780688a30b560c55f5bbad6b300c31a21b59c60e36553912b32321ac311a81"
+      },
+      "xlsx-strict-omitted": {
+        "ok": false,
+        "error": "broken",
+        "source": "2f6ebfb6bf8a7a968c94e2e789e311e352c6a8e7a19762ddf9c437bb0669ecc2"
+      },
+      "xlsx-strict-hidden": {
+        "ok": false,
+        "error": "unsupported",
+        "source": "a7d413731cdc5a54f45ead5920b435f0e40cb40f488d62712928b6ed0c54ffbe"
+      },
+      "xlsx-strict-over": {
+        "ok": false,
+        "error": "unsupported",
+        "source": "ac07eb0b75a4b1d6073631a1a020c43396e4ff888f900e5a1556f5129850ff8e"
+      },
+      "docx-trans-explicit": {
+        "ok": true,
+        "error": null,
+        "source": "9758125c4a33ef80daf82ffed1e66e19e11599218d5a7a3f7aa855fb085a910d"
+      },
+      "docx-trans-expand": {
+        "ok": false,
+        "error": "broken",
+        "source": "a445d57ac544575ac1b225b9d73be23816198f517b7f09b2120fadb7a99a7abc"
+      },
+      "docx-trans-later": {
+        "ok": false,
+        "error": "broken",
+        "source": "c1fc72a7dfabd8c10d7804df932654ee205666a17bb0a2c24710fc3e713dff56"
+      },
+      "docx-trans-unit": {
+        "ok": true,
+        "error": null,
+        "source": "ea30f4b02d76b4d07c548e3ee6a8e503b617c5efb47cd59fdef50ac88ceb95fb"
+      },
+      "docx-trans-default": {
+        "ok": true,
+        "error": null,
+        "source": "52496ee3142fad704dae66a1b6b99eeb06e138352243190c20c3203dca7f7a39"
+      },
+      "docx-trans-vertical": {
+        "ok": false,
+        "error": "broken",
+        "source": "ab4bf09aeae7ba7628309d5e5b60386a623e26ccdb89b9985996d8b4dbcd3bb5"
+      },
+      "docx-trans-continue": {
+        "ok": false,
+        "error": "broken",
+        "source": "58f0540772ac1ccffb43bcf2d50cfbc8bdebc51a8361b9c60a6dee14724af110"
+      },
+      "docx-trans-over": {
+        "ok": false,
+        "error": "broken",
+        "source": "4701b09ac035e775bc4eabad13dcb0eb4b7ad1047d7ba67365740061c6e519f7"
+      },
+      "docx-strict-explicit": {
+        "ok": true,
+        "error": null,
+        "source": "806420daf9e521e4d0a6d30c07b0139b392543ad637bc5863d8e591e61a138fe"
+      },
+      "docx-strict-expand": {
+        "ok": false,
+        "error": "broken",
+        "source": "5479aecee2dcd84442ef142c1fe903ad26b7c9b49868c860a7be354dd0d165f9"
+      },
+      "docx-strict-later": {
+        "ok": false,
+        "error": "broken",
+        "source": "dfac73948ea0c925a9332dc10018a5d6d35ce32a79d5f505194f053518735eaa"
+      },
+      "docx-strict-unit": {
+        "ok": true,
+        "error": null,
+        "source": "5d476eec7895b62e3ad7294ebed0d3ebb3c6fcb339ae0d4b0672c35d1922b246"
+      },
+      "docx-strict-default": {
+        "ok": true,
+        "error": null,
+        "source": "40b06068cdd9623bec5afd3fc32dcd30ed9f2d69c8519d9b7adfcec01ed647ad"
+      },
+      "docx-strict-vertical": {
+        "ok": false,
+        "error": "broken",
+        "source": "c35b27ea6def27acdde3d3380c318789b501b6885a97e680b361c918d9960cac"
+      },
+      "docx-strict-continue": {
+        "ok": false,
+        "error": "broken",
+        "source": "44baa8847807f28404488d6c4519a14a40340930020bc96eb25d94fcc04266c9"
+      },
+      "docx-strict-over": {
+        "ok": false,
+        "error": "broken",
+        "source": "e9aede42058cc7da6729816e1ff3e394ea3a410094b1c61f5888d58d450438f6"
+      }
+    }
+  }
+}

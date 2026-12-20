@@ -1,0 +1,18 @@
+- id: design-basis
+  priority: 0
+  goal: 設計成果物を監視対象に加え、共通化の判断基準と設計検証を定める
+  acceptance: 対象外パスを拒否し、文書の変更を承認前に検知、最小要件を確認
+  files: [tools/work.py, tools/check_policy.py, tools/verify.py, tools/check_design.py, tools/test_design.py, docs/OOXML-ENGINE-DESIGN.md]
+  checks: [work, spec]
+- id: design-contract
+  priority: 1
+  goal: 共通解析と3形式の状態、データ寿命、失敗境界を契約にする
+  acceptance: C01〜P02 の失敗・取消と部品の例を含め所有者と公開条件を追跡できる
+  files: [docs/OOXML-ENGINE-DESIGN.md]
+  checks: [design, work]
+- id: design-rollout
+  priority: 2
+  goal: 各試験の観測方法、検証の抜けの自動検出、段階導入と切戻し条件を確定
+  acceptance: 全試験に入力・観測・判定・移行条件があり検出力試験が通る
+  files: [docs/OOXML-ENGINE-DESIGN.md, tools/check_design.py, tools/test_design.py]
+  checks: [design, spec, work]

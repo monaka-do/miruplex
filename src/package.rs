@@ -94,6 +94,27 @@ impl Package {
             read_bytes: u64::from(prior),
         })
     }
+    // Zip 0.6 exposes raw streams by index only. Verify the selected member
+    // via by_name first (including encryption checks) before borrowing it raw.
+    #[cfg(any(test, feature = "ooxml-prototype"))]
+    pub(crate) fn raw_member(
+        &mut self,
+        name: &str,
+    ) -> Result<(zip::read::ZipFile<'_>, &mut u64, u64)> {
+        let header = self.zip.by_name(name).map_err(|_| BROKEN)?.header_start();
+        let index = (0..self.zip.len())
+            .find(|&i| {
+                self.zip
+                    .by_index_raw(i)
+                    .is_ok_and(|f| f.header_start() == header && f.name_raw() == name.as_bytes())
+            })
+            .ok_or(BROKEN)?;
+        let file = self.zip.by_index_raw(index).map_err(|_| BROKEN)?;
+        if file.size() > PART || self.read_bytes.checked_add(file.size()).ok_or(LIMIT)? > TOTAL {
+            return Err(LIMIT);
+        }
+        Ok((file, &mut self.read_bytes, TOTAL))
+    }
     pub fn bounded_bytes(&mut self, name: &str, limit: usize) -> Result<Vec<u8>> {
         if self.zip.by_name(name).map_err(|_| BROKEN)?.size() > limit as u64 {
             return Err(LIMIT);

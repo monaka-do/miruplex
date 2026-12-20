@@ -1,0 +1,47 @@
+{
+  "task": "word-audit",
+  "result": "done",
+  "scope": "調査のみ",
+  "reviews": [
+    {
+      "part": "legacy",
+      "developer": "word_coverage",
+      "reviewer": "chart_coverage",
+      "decision": "approve",
+      "changes_requested": false
+    },
+    {
+      "part": "common",
+      "developer": "word_fix",
+      "reviewer": "pptx_coverage",
+      "decision": "approve",
+      "changes_requested": true
+    },
+    {
+      "part": "oracle",
+      "developer": "drawing_coverage",
+      "reviewer": "cloudflare_research",
+      "decision": "approve",
+      "changes_requested": false
+    },
+    {
+      "part": "comparison",
+      "developer": "root",
+      "reviewer": "harness_review",
+      "decision": "approve",
+      "changes_requested": false
+    }
+  ],
+  "changed": [
+    "docs/WORD-COMMON-AUDIT.md",
+    "docs/WORD-ENGINE-AUDIT.md",
+    "docs/WORD-LEGACY-AUDIT.md",
+    "docs/WORD-ORACLE.md"
+  ],
+  "suites": [
+    "work",
+    "spec",
+    "design"
+  ],
+  "checks": "PASS checks=18 browser=0 png=0"
+}

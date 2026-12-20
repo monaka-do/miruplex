@@ -1,0 +1,5 @@
+- id: prepub
+  priority: 0
+  goal: 共通版の公開前課題を段階ごとに独立審査し、実資料12件保留のまま到達判定する
+  files: [src/ooxml/excel.rs, src/ooxml/values.rs, src/ooxml/scene.rs, src/ooxml/slides.rs, src/ooxml/preview.rs, src/ooxml/word.rs, src/ooxml/word/stories.rs, src/ooxml/word/media.rs, src/ooxml/visibility.rs, web/ooxml/index.html, web/ooxml/app.js, web/ooxml/view.css, web/ooxml/worker.js, tests/ooxml/prepub.py, tests/ooxml/preview.py, tests/ooxml/headers.py, tests/ooxml/interaction.py, tests/ooxml/word_images.py, tests/ooxml/compatibility.py, tests/ooxml/candidate.py, tests/ooxml/fixtures.py, docs/OOXML-PREVIEW.md, docs/OOXML-PUBLICATION-ISSUES.md, docs/OOXML-PREPUB.md, tracking/cases.yaml]
+  acceptance: ISO/IEC 29500を基準に書式・枠外の意図しない表示を防ぎ可視対照を保持。Word画像負荷・操作、3形式の互換性と案内を改善。段階別独立レビューと統合版での3形式必須検査、残る条件と公開判定を記録。実資料12件保留で配信は変更しない。

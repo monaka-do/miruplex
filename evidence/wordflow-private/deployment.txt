@@ -1,0 +1,4 @@
+version 8a243728-dc21-49e7-a5da-4720a8104d20
+verified 43 asset digests, 48 anonymous and 5 wrong password denials
+new version d5ea220d-7807-40a5-acd3-c5d6de9b382a
+verified 43 asset digests, 48 anonymous and 5 wrong password denials

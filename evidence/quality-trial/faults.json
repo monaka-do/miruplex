@@ -1,0 +1,93 @@
+[
+  {
+    "module": "baseline",
+    "change": [
+      "",
+      ""
+    ],
+    "expected": "",
+    "ran": 40,
+    "failed": [],
+    "exit": 0
+  },
+  {
+    "module": "parts",
+    "change": [
+      "if ids.next().is_some()",
+      "if false"
+    ],
+    "expected": "implicit_reject_ambiguous_external_missing_and_mime",
+    "ran": 40,
+    "failed": [
+      "ooxml::parts::tests::implicit_reject_ambiguous_external_missing_and_mime"
+    ],
+    "exit": 101
+  },
+  {
+    "module": "visibility",
+    "change": [
+      "styles.base.unwrap_or(false) ||",
+      "styles.base.unwrap_or(false) ^"
+    ],
+    "expected": "w02_ok_toggle_levels",
+    "ran": 40,
+    "failed": [
+      "ooxml::visibility::tests::w02_ok_toggle_levels"
+    ],
+    "exit": 101
+  },
+  {
+    "module": "values",
+    "change": [
+      "scaled.round()",
+      "scaled.round_ties_even()"
+    ],
+    "expected": "x02_ok_percent_rounds_ties_away_from_zero",
+    "ran": 40,
+    "failed": [
+      "ooxml::values::tests::x02_ok_percent_rounds_ties_away_from_zero"
+    ],
+    "exit": 101
+  },
+  {
+    "module": "scene",
+    "change": [
+      "if rgb.children().any(|v| v.is_element())",
+      "if false"
+    ],
+    "expected": "p02_reject_duplicate_placeholder_and_theme_modifier",
+    "ran": 40,
+    "failed": [
+      "ooxml::scene::tests::p02_reject_duplicate_placeholder_and_theme_modifier"
+    ],
+    "exit": 101
+  },
+  {
+    "module": "scene",
+    "change": [
+      "if flag(t, \"flipH\")?",
+      "if false"
+    ],
+    "expected": "p02_ok_scene",
+    "ran": 40,
+    "failed": [
+      "ooxml::scene::tests::p02_ok_scene",
+      "ooxml::scene::tests::p02_reject_invalid_dependencies"
+    ],
+    "exit": 101
+  },
+  {
+    "module": "visibility",
+    "change": [
+      "hidden = hidden.or(style.vanish);",
+      "hidden = Some(hidden.unwrap_or(false) ^ style.vanish.unwrap_or(false));"
+    ],
+    "expected": "w02_ok_toggle_levels",
+    "ran": 40,
+    "failed": [
+      "ooxml::visibility::tests::w02_ok_cached_and_visible_only",
+      "ooxml::visibility::tests::w02_ok_toggle_levels"
+    ],
+    "exit": 101
+  }
+]

@@ -1,0 +1,33 @@
+id	clause	xml	feature	state	code	test	gap
+W01	17.3.3.31	w:r/w:t@xml:space	絵文字に続く連続空白をpreserve指定で保持	verified	src/ooxml/visibility.rs:742;web/ooxml/app.js:110	tests/ooxml/meaning.py:unicode	属性省略・default との識別は未確認。preserve を含む入力の結果のみ
+W02	17.3.3.1	w:r/w:br@w:type	本文で見えるpageだけを表示区画の境界にする	verified	src/ooxml/word.rs:586;src/ooxml/word/stories.rs:65	src/ooxml/word.rs:hf_section_attributes_and_filtered_page_breaks	表内・自動改ページは対象外
+W03	17.3.1.23	w:pPr/w:pageBreakBefore	段落先頭の改ページ指定を適用	absent	src/ooxml/visibility.rs:603;src/ooxml/word.rs:604	-	直接指定を受理する分岐なし
+W04	17.3.1.13	w:pPr/w:jc@w:val	本文の段落を直接指定で中央揃え	absent	src/ooxml/word.rs:604;web/ooxml/app.js:190	-	本文は未対応。ヘッダー等では書式省略
+W05	17.3.1.33	w:pPr/w:spacing@w:before	本文の段落前の余白を直接指定	absent	src/ooxml/word.rs:604;web/ooxml/app.js:190	-	本文は未対応。既定CSSの間隔
+W06	17.3.1.33	w:pPr/w:spacing@w:line	本文の行間を指定値から決定	absent	src/ooxml/word.rs:604;web/ooxml/app.js:190	-	lineRule別の換算なし
+W07	17.3.1.12	w:pPr/w:ind@w:firstLine	本文の先頭行インデントを直接指定	absent	src/ooxml/word.rs:604;web/ooxml/app.js:190	-	本文段落にインデントを投影しない
+W08	17.3.1.20	w:pPr/w:outlineLvl	段落スタイルの見出し階層を直接値9で解除	verified	src/ooxml/visibility.rs:661;web/ooxml/app.js:198	tests/ooxml/meaning.py:unicode	表示上のサイズとは別に意味階層を確認
+W09	17.3.1.19	w:pPr/w:numPr	単一階層の十進番号を削除行を飛ばして連番化	verified	src/ooxml/numbering.rs:316	tests/ooxml/meaning.py:cells	9から10の繰り上げ
+W10	17.3.2.1	w:rPr/w:b	可視ランの太字を絵文字を含む範囲へ適用	verified	src/ooxml/visibility.rs:654;web/ooxml/app.js:148	tests/ooxml/meaning.py:unicode	非複合文字の直接指定
+W11	17.3.2.16	w:rPr/w:i	挿入履歴中のランの斜体を保持	verified	src/ooxml/visibility.rs:654;web/ooxml/app.js:148	tests/ooxml/meaning.py:unicode	直接指定
+W12	17.3.2.6	w:rPr/w:color@w:val	直接指定RGBを文字スタイルのRGBより優先	verified	src/ooxml/word/paint.rs:75;web/ooxml/app.js:141	tests/ooxml/office.py:177;src/ooxml/word.rs:office_word_visible_color_cascade_and_table	CT-172の見出し
+W13	17.3.2.6	w:rPr/w:color@w:themeColor	テーマ依存の文字色を表示	partial	src/ooxml/word/paint.rs:28	-	保存されたRGBを使用。テーマと明暗補正の解決なし
+W14	17.3.2.38	w:rPr/w:sz@w:val	非複合文字のサイズを半ポイントで保持	verified	src/ooxml/word/paint.rs:88;web/ooxml/app.js:142	src/ooxml/word.rs:office_word_visible_color_cascade_and_table	直接24と継承36の内部値を確認。投影範囲12〜144
+W15	17.3.2.26	w:rPr/w:rFonts	指定されたフォントを選択	partial	src/ooxml/word/paint.rs:28;web/ooxml/app.js:143	src/ooxml/word.rs:office_word_visible_color_cascade_and_table	3属性ともNoto Sans CJK JPでテーマなしに限定
+W16	17.3.2.40	w:rPr/w:u	直接指定の一重下線を描画	absent	src/ooxml/visibility.rs:625;web/ooxml/app.js:110	-	直接指定の許可分岐なし
+W17	17.3.2.15	w:rPr/w:highlight	ランの蛍光ペン指定を描画	absent	src/ooxml/visibility.rs:625;web/ooxml/app.js:110	-	直接指定の許可分岐なし
+W18	17.3.2.41	w:rPr/w:vanish	文字スタイルから継承された非表示の文字を除外	verified	src/ooxml/visibility.rs:574	tests/ooxml/meaning.py:unicode	親スタイルに設定した場合
+W19	17.4.17	w:tcPr/w:gridSpan	2列を横結合した次のセルを3列目に保持	verified	src/ooxml/word.rs:744	src/ooxml/word.rs:ct_160_horizontal_span_keeps_third_column	結合幅2
+W20	17.4.84	w:tcPr/w:vMerge	再開指定と値省略の継続セルから縦2行結合を投影	verified	src/ooxml/word.rs:756;web/ooxml/app.js:247	tests/ooxml/meaning.py:cells	横結合を含む2行
+W21	17.4.63	w:tblPr/w:tblW	表の希望幅をレイアウトに反映	absent	src/ooxml/word.rs:693;web/ooxml/app.js:221	-	要素を読み飛ばし幅は渡さない
+W22	17.4.55	w:tblPr/w:tblLook	行の条件付き縞模様を適用	partial	src/ooxml/word/paint.rs:164;web/ooxml/app.js:238	tests/ooxml/office.py:180	対応スタイルの一部のみ。すべての行の比較なし
+W23	17.5.2.36	w:sdt/w:sdtContent	段落内の入力欄を前後の文字と文書順に結合	verified	src/ooxml/word.rs:549	src/ooxml/word.rs:w01_ok_controls_and_merged_grid	2段の入れ子までの対照
+W24	17.6.11	w:sectPr/w:pgMar	ページ余白を指定値どおりに設定	absent	src/ooxml/word.rs:548;web/ooxml/app.js:316	-	読み飛ばし。画面上の余白はCSS
+W25	17.6.13	w:sectPr/w:pgSz	用紙寸法に基づく自動改ページ	absent	src/ooxml/word.rs:548;src/ooxml/word/stories.rs:189	-	明示境界に依存。行送りを用いた自動割付なし
+W26	17.10.1	w:settings/w:evenAndOddHeaders	偶数ページ用の上下部品を2ページ目に選択	verified	src/ooxml/word/stories.rs:96	tests/ooxml/headers.py:209	3区画の対照
+W27	17.10.6	w:sectPr/w:titlePg	先頭ページ用の上下部品を1ページ目に選択	verified	src/ooxml/word/stories.rs:96	tests/ooxml/headers.py:209	3区画の対照
+W28	17.10.5	w:sectPr/w:headerReference	次節の参照省略時に通常ヘッダーを継承	verified	src/ooxml/word/stories.rs:189	tests/ooxml/headers.py:inherit	連続2節
+W29	17.13.5.14	w:p/w:del	最終表示から削除履歴の文字列を除外	verified	src/ooxml/visibility.rs:694	src/ooxml/visibility.rs:wordflow_ok_named_style_and_revisions	ランの削除
+W30	17.16.18	w:r/w:fldChar	複合フィールドの命令を除外し区切り後の保存結果を表示	verified	src/ooxml/visibility.rs:725	src/ooxml/visibility.rs:w02_ok_cached_and_visible_only	命令は実行しない
+W31	20.4.2.8	w:drawing/wp:inline	同じ関連IDを持つ本文とヘッダーのPNGを区別	verified	src/ooxml/word/stories.rs:177;src/ooxml/word/media.rs:72	tests/ooxml/office.py:236	画素を検査。画像加工は対象外
+W32	20.4.2.3	w:drawing/wp:anchor	ヘッダーの浮動画像を表示	partial	src/ooxml/word.rs:269;src/ooxml/word/stories.rs:177	tests/ooxml/headers.py:244	行内に代替表示。座標配置と回り込みなし

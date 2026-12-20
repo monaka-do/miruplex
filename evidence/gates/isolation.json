@@ -1,0 +1,133 @@
+{
+  "assets": {
+    "_headers": "73eb20ebf74b77acdfc0f2236c34420ae70e4beca4a57c20d870419d7ebb7f96",
+    "app.js": "e851af1c9a0baa1f8907d98890b06060d627fca07ef00390b869822648d93f06",
+    "engine.wasm": "231891489c98f4823bb440579a047c6f37cfb582bec2c31bf7fd1d43d07eff1a",
+    "index.html": "ea344c87ec2b23d7fded475c24225b945df44342d37dd8aed3d59810650e4182",
+    "view.css": "b12ccc42d57b1fd33701125e7d3ec1024762c5dc6a51c4abbd6e582f88506217",
+    "worker.js": "e0c8c6f45c0a6d0afcb38aed2339a66f85e94e1ee4c7b6097a59eae6168f010d"
+  },
+  "chromium": "156.0.8078.79",
+  "cases": [
+    "external-chart",
+    "empty",
+    "16MiB",
+    "16MiB+1",
+    "5000",
+    "5001",
+    "messageerror",
+    "wrong-kind",
+    "extra-field",
+    "split-utf16",
+    "mixed-error",
+    "recovery",
+    "replaced",
+    "late-response",
+    "switch-0-pptx",
+    "switch-0-word",
+    "switch-0-xlsx",
+    "switch-1-pptx",
+    "switch-1-word",
+    "switch-1-xlsx",
+    "switch-2-pptx",
+    "switch-2-word",
+    "switch-2-xlsx",
+    "cancel-while-loading",
+    "simulated-pagehide",
+    "after-pagehide",
+    "close-while-loading"
+  ],
+  "requests": {
+    "": 1,
+    "view.css": 1,
+    "app.js": 1,
+    "worker.js": 25,
+    "engine.wasm": 16
+  },
+  "alerts": [],
+  "audit_before_close": {
+    "starts": 24,
+    "stops": 24,
+    "live": 0,
+    "peak": 1,
+    "violations": 0,
+    "replies": [
+      "unsupported",
+      1,
+      1,
+      "limit",
+      1,
+      2,
+      3,
+      1,
+      2,
+      3,
+      1,
+      2,
+      3,
+      1,
+      2,
+      1
+    ],
+    "elapsed": [
+      111,
+      138,
+      252,
+      135,
+      1,
+      0,
+      1,
+      1,
+      0,
+      56,
+      34,
+      78,
+      74,
+      69,
+      83,
+      89,
+      90,
+      74,
+      67,
+      104,
+      76,
+      73,
+      51,
+      70
+    ],
+    "watchdogs": {
+      "registered": 24,
+      "cleared": 24,
+      "pending": 0
+    }
+  },
+  "live_after_close": 0,
+  "renderer_samples": {
+    "idle": {
+      "Documents": 4,
+      "Nodes": 146,
+      "JSHeapUsedSize": 1310788
+    },
+    "16MiB": {
+      "Documents": 4,
+      "Nodes": 183,
+      "JSHeapUsedSize": 2510648
+    },
+    "5000": {
+      "Documents": 4,
+      "Nodes": 10199,
+      "JSHeapUsedSize": 3998508
+    },
+    "cleared": {
+      "Documents": 4,
+      "Nodes": 11495,
+      "JSHeapUsedSize": 3850544
+    },
+    "after_forced_gc": {
+      "Documents": 1,
+      "Nodes": 142,
+      "JSHeapUsedSize": 1914440
+    }
+  },
+  "scope": "Chromium main renderer samples only, not peak, worker or device budget"
+}

@@ -1,0 +1,408 @@
+{
+  "encoding": "o200k_base",
+  "source": "evidence/ooxml-joint/reviews.json",
+  "files_sha256": {
+    "docs/OOXML-ENGINE-DESIGN.md": "92e9c9762f9869618df4460ef87c4755a7b52528d92aa7398c9c8a7c7eb70e6e",
+    "src/ooxml/parts.rs": "1ed190bb932a054c954247b00258a58eae7d86dd86c50039a7deea73ac12af2d",
+    "src/ooxml/word.rs": "222aaab569c22d802c4e87defd0f029a08a10fc9121ec11804c8cfdec418195e",
+    "src/ooxml/visibility.rs": "64a4f0d21363c7917c7e9a9860e2861955b2ca4966b700d89ecc698f691e0831",
+    "src/ooxml/excel.rs": "84e3fb6df2ffa929a646708d96fdba635304dfbbb3c695de176b368248324895",
+    "src/ooxml/values.rs": "4e65bfcbaed64d603a2301d9aea8c82a402b95b7ff186f38aec436549aa03a68",
+    "src/ooxml/slides.rs": "47c88f7607ba0addb1b0aef4bf89d2c6818299bb9166e097e64f58f619c45455",
+    "src/ooxml/scene.rs": "087c1c21f60cc50067b5e8b73eefa7d763885daa3a0543a21622388cfdd9ac9a",
+    "tools/second_browser.py": "6d98372df20af3d576a1d09c6ce5e019d802ed56dc617fb0089719671ec3a15e"
+  },
+  "assumptions": [
+    "同一開発担当のみ、同じ文脈内で変更なしの再読を0回または1回仮定。実際の読込頻度は不明。",
+    "初読、独立審査、変更後の再確認、別人の初読を除外。担当7ファイルは承認時SHA-256一致。設計書とparts.rsは測定時の参考資料。",
+    "再読本文は行番号や取得コマンドなし。代替はファイルごとに初回・再確認のsha256sumコマンドと結果各2回分、参照指示1回分。通信包装、推論、費用は対象外。"
+  ],
+  "no_reread": {
+    "reread": 0,
+    "reference_cost": 0,
+    "saving": 0
+  },
+  "no_reread_if_stamped": 818,
+  "one_reread": {
+    "reread": 9697,
+    "reference_cost": 2080,
+    "saving": 7617
+  },
+  "by_task": {
+    "W01+W02": {
+      "reread": 2059,
+      "reference_cost": 599,
+      "saving": 1460
+    },
+    "X01+X02": {
+      "reread": 2822,
+      "reference_cost": 583,
+      "saving": 2239
+    },
+    "P01+P02": {
+      "reread": 2627,
+      "reference_cost": 601,
+      "saving": 2026
+    },
+    "browser": {
+      "reread": 2189,
+      "reference_cost": 297,
+      "saving": 1892
+    }
+  },
+  "by_type": {
+    "design": {
+      "reread": 4893,
+      "reference_cost": 688,
+      "saving": 4205
+    },
+    "parts": {
+      "reread": 802,
+      "reference_cost": 417,
+      "saving": 385
+    },
+    "assigned": {
+      "reread": 4002,
+      "reference_cost": 975,
+      "saving": 3027
+    }
+  },
+  "rows": [
+    {
+      "task": "W01+W02",
+      "dev": "word_fix",
+      "file": "docs/OOXML-ENGINE-DESIGN.md",
+      "lines": [
+        [
+          95,
+          106
+        ],
+        [
+          108,
+          116
+        ],
+        [
+          200,
+          201
+        ]
+      ],
+      "tokens": {
+        "body": 1472,
+        "stamp_command": 14,
+        "stamp_output": 53,
+        "reference": 40,
+        "recheck_command": 14,
+        "recheck_output": 53
+      },
+      "reread": 1472,
+      "reference_cost": 174,
+      "saving": 1298
+    },
+    {
+      "task": "W01+W02",
+      "dev": "word_fix",
+      "file": "src/ooxml/parts.rs",
+      "lines": [
+        [
+          194,
+          210
+        ]
+      ],
+      "tokens": {
+        "body": 171,
+        "stamp_command": 11,
+        "stamp_output": 44,
+        "reference": 29,
+        "recheck_command": 11,
+        "recheck_output": 44
+      },
+      "reread": 171,
+      "reference_cost": 139,
+      "saving": 32
+    },
+    {
+      "task": "W01+W02",
+      "dev": "word_fix",
+      "file": "src/ooxml/word.rs",
+      "lines": [
+        [
+          87,
+          95
+        ]
+      ],
+      "tokens": {
+        "body": 84,
+        "stamp_command": 11,
+        "stamp_output": 43,
+        "reference": 29,
+        "recheck_command": 11,
+        "recheck_output": 43
+      },
+      "reread": 84,
+      "reference_cost": 137,
+      "saving": -53
+    },
+    {
+      "task": "W01+W02",
+      "dev": "word_fix",
+      "file": "src/ooxml/visibility.rs",
+      "lines": [
+        [
+          221,
+          232
+        ],
+        [
+          312,
+          345
+        ]
+      ],
+      "tokens": {
+        "body": 332,
+        "stamp_command": 11,
+        "stamp_output": 47,
+        "reference": 33,
+        "recheck_command": 11,
+        "recheck_output": 47
+      },
+      "reread": 332,
+      "reference_cost": 149,
+      "saving": 183
+    },
+    {
+      "task": "X01+X02",
+      "dev": "drawing_coverage",
+      "file": "docs/OOXML-ENGINE-DESIGN.md",
+      "lines": [
+        [
+          95,
+          106
+        ],
+        [
+          118,
+          127
+        ],
+        [
+          202,
+          203
+        ]
+      ],
+      "tokens": {
+        "body": 1502,
+        "stamp_command": 14,
+        "stamp_output": 53,
+        "reference": 40,
+        "recheck_command": 14,
+        "recheck_output": 53
+      },
+      "reread": 1502,
+      "reference_cost": 174,
+      "saving": 1328
+    },
+    {
+      "task": "X01+X02",
+      "dev": "drawing_coverage",
+      "file": "src/ooxml/parts.rs",
+      "lines": [
+        [
+          194,
+          242
+        ]
+      ],
+      "tokens": {
+        "body": 441,
+        "stamp_command": 11,
+        "stamp_output": 44,
+        "reference": 29,
+        "recheck_command": 11,
+        "recheck_output": 44
+      },
+      "reread": 441,
+      "reference_cost": 139,
+      "saving": 302
+    },
+    {
+      "task": "X01+X02",
+      "dev": "drawing_coverage",
+      "file": "src/ooxml/excel.rs",
+      "lines": [
+        [
+          48,
+          70
+        ]
+      ],
+      "tokens": {
+        "body": 209,
+        "stamp_command": 11,
+        "stamp_output": 39,
+        "reference": 29,
+        "recheck_command": 11,
+        "recheck_output": 39
+      },
+      "reread": 209,
+      "reference_cost": 129,
+      "saving": 80
+    },
+    {
+      "task": "X01+X02",
+      "dev": "drawing_coverage",
+      "file": "src/ooxml/values.rs",
+      "lines": [
+        [
+          325,
+          408
+        ]
+      ],
+      "tokens": {
+        "body": 670,
+        "stamp_command": 11,
+        "stamp_output": 45,
+        "reference": 29,
+        "recheck_command": 11,
+        "recheck_output": 45
+      },
+      "reread": 670,
+      "reference_cost": 141,
+      "saving": 529
+    },
+    {
+      "task": "P01+P02",
+      "dev": "pptx_coverage",
+      "file": "docs/OOXML-ENGINE-DESIGN.md",
+      "lines": [
+        [
+          95,
+          106
+        ],
+        [
+          129,
+          137
+        ],
+        [
+          204,
+          205
+        ]
+      ],
+      "tokens": {
+        "body": 1366,
+        "stamp_command": 14,
+        "stamp_output": 53,
+        "reference": 40,
+        "recheck_command": 14,
+        "recheck_output": 53
+      },
+      "reread": 1366,
+      "reference_cost": 174,
+      "saving": 1192
+    },
+    {
+      "task": "P01+P02",
+      "dev": "pptx_coverage",
+      "file": "src/ooxml/parts.rs",
+      "lines": [
+        [
+          222,
+          242
+        ]
+      ],
+      "tokens": {
+        "body": 190,
+        "stamp_command": 11,
+        "stamp_output": 44,
+        "reference": 29,
+        "recheck_command": 11,
+        "recheck_output": 44
+      },
+      "reread": 190,
+      "reference_cost": 139,
+      "saving": 51
+    },
+    {
+      "task": "P01+P02",
+      "dev": "pptx_coverage",
+      "file": "src/ooxml/slides.rs",
+      "lines": [
+        [
+          142,
+          157
+        ]
+      ],
+      "tokens": {
+        "body": 176,
+        "stamp_command": 11,
+        "stamp_output": 47,
+        "reference": 29,
+        "recheck_command": 11,
+        "recheck_output": 47
+      },
+      "reread": 176,
+      "reference_cost": 145,
+      "saving": 31
+    },
+    {
+      "task": "P01+P02",
+      "dev": "pptx_coverage",
+      "file": "src/ooxml/scene.rs",
+      "lines": [
+        [
+          205,
+          303
+        ]
+      ],
+      "tokens": {
+        "body": 895,
+        "stamp_command": 11,
+        "stamp_output": 46,
+        "reference": 29,
+        "recheck_command": 11,
+        "recheck_output": 46
+      },
+      "reread": 895,
+      "reference_cost": 143,
+      "saving": 752
+    },
+    {
+      "task": "browser",
+      "dev": "root",
+      "file": "docs/OOXML-ENGINE-DESIGN.md",
+      "lines": [
+        [
+          200,
+          205
+        ]
+      ],
+      "tokens": {
+        "body": 553,
+        "stamp_command": 14,
+        "stamp_output": 53,
+        "reference": 32,
+        "recheck_command": 14,
+        "recheck_output": 53
+      },
+      "reread": 553,
+      "reference_cost": 166,
+      "saving": 387
+    },
+    {
+      "task": "browser",
+      "dev": "root",
+      "file": "tools/second_browser.py",
+      "lines": [
+        [
+          88,
+          198
+        ]
+      ],
+      "tokens": {
+        "body": 1636,
+        "stamp_command": 9,
+        "stamp_output": 43,
+        "reference": 27,
+        "recheck_command": 9,
+        "recheck_output": 43
+      },
+      "reread": 1636,
+      "reference_cost": 131,
+      "saving": 1505
+    }
+  ]
+}

@@ -1,0 +1,178 @@
+[
+  {
+    "task": {
+      "id": "design-basis",
+      "priority": 0,
+      "goal": "設計成果物を監視対象に加え、共通化の判断基準と設計検証を定める",
+      "acceptance": "対象外パスを拒否し、文書の変更を承認前に検知、最小要件を確認",
+      "files": [
+        "tools/work.py",
+        "tools/check_policy.py",
+        "tools/verify.py",
+        "tools/check_design.py",
+        "tools/test_design.py",
+        "docs/OOXML-ENGINE-DESIGN.md"
+      ],
+      "checks": [
+        "work",
+        "spec"
+      ]
+    },
+    "stage": "cancelled",
+    "dev": "root",
+    "reviewer": "cloudflare_research",
+    "history": [
+      {
+        "action": "cancel",
+        "actor": "coordinator",
+        "note": "設計検査の追加で必須試験が変わったため再割当"
+      }
+    ]
+  },
+  {
+    "task": {
+      "id": "design-basis",
+      "priority": 0,
+      "goal": "設計成果物を監視対象に加え、共通化の判断基準と設計検証を定める",
+      "acceptance": "対象外パスを拒否し、文書の変更を承認前に検知、最小要件を確認",
+      "files": [
+        "tools/work.py",
+        "tools/check_policy.py",
+        "tools/verify.py",
+        "tools/check_design.py",
+        "tools/test_design.py",
+        "docs/OOXML-ENGINE-DESIGN.md"
+      ],
+      "checks": [
+        "work",
+        "spec",
+        "design"
+      ]
+    },
+    "stage": "done",
+    "dev": "root",
+    "reviewer": "cloudflare_research",
+    "history": [
+      {
+        "action": "submit",
+        "actor": "root",
+        "note": "G1 範囲外割当拒否、承認前の資料変更、参照切れ、段階表と試験IDの欠落を検査"
+      },
+      {
+        "action": "approve",
+        "actor": "cloudflare_research",
+        "note": "G1 再割当前を含む全指定差分と17チェックを確認。責務、出典差、範囲外、監視と停止条件が明確。G2設計に限り進行可。"
+      }
+    ],
+    "submitted": {
+      "tools/work.py": "38c04faf4ec649241381199384d85b35b7acc4c68ade5c554f8ead019ade1541",
+      "tools/check_policy.py": "1e75a825efb5349a93d1d644eb549a3e1ca24dada66688c7a3dac2fcab633c4e",
+      "tools/verify.py": "0ac90d9d8d3ba414a78ccc67b4d4c292aacb6681ec39dab69c39801fb1b3b0ce",
+      "tools/check_design.py": "84af1890675f1eb1652771cbdd8f37902cd68bb2c16c44fad48b5cffa0de8c8a",
+      "tools/test_design.py": "fb889b98d891ebcf4e52b6296e49d0e6700c3e60a4a7c64c83c93c84365d119e",
+      "docs/OOXML-ENGINE-DESIGN.md": "cf71aef583db4586fe666c3f54b07b556459adf7baabba4d63636ee759204f97"
+    },
+    "executed": [
+      "work",
+      "spec",
+      "design"
+    ],
+    "checks": "PASS checks=17 browser=0 png=0 | target/verify/tmpiqi_98o0/checks.log",
+    "inputs": "7fb83fb7ce998cceb5e4dd1b2b6578d8e5aec5782fdb8af5ac20646d903e02b4",
+    "changed": [
+      "tools/test_design.py"
+    ]
+  },
+  {
+    "task": {
+      "id": "design-contract",
+      "priority": 1,
+      "goal": "共通解析と3形式の状態、データ寿命、失敗境界を契約にする",
+      "acceptance": "C01〜P02 の失敗・取消と部品の例を含め所有者と公開条件を追跡できる",
+      "files": [
+        "docs/OOXML-ENGINE-DESIGN.md"
+      ],
+      "checks": [
+        "design",
+        "work"
+      ]
+    },
+    "stage": "done",
+    "dev": "pptx_coverage",
+    "reviewer": "word_coverage",
+    "history": [
+      {
+        "action": "submit",
+        "actor": "pptx_coverage",
+        "note": "4・5章に共通・3形式の所有権、参照境界、可視性、Deflate再開、取消、公開条件を追記"
+      },
+      {
+        "action": "approve",
+        "actor": "word_coverage",
+        "note": "G2 共通・3形式の所有者と失敗範囲、Wordの露出防止、取消後の再開禁止と予約返却が整合。G3設計へ進める。"
+      }
+    ],
+    "submitted": {
+      "docs/OOXML-ENGINE-DESIGN.md": "bd3ca635999433b5d55b665879e4bd5e1aeef84cf5e6386500f216acaa8dfaee"
+    },
+    "executed": [
+      "design",
+      "work"
+    ],
+    "checks": "PASS checks=11 browser=0 png=0 | target/verify/tmpu2zdgfhg/checks.log",
+    "inputs": "f05d095c754470a84ed33a81cf49015ffa69c6adfeb1c0a53164f9b2e8283549",
+    "changed": [
+      "docs/OOXML-ENGINE-DESIGN.md"
+    ]
+  },
+  {
+    "task": {
+      "id": "design-rollout",
+      "priority": 2,
+      "goal": "各試験の観測方法、検証の抜けの自動検出、段階導入と切戻し条件を確定",
+      "acceptance": "全試験に入力・観測・判定・移行条件があり検出力試験が通る",
+      "files": [
+        "docs/OOXML-ENGINE-DESIGN.md",
+        "tools/check_design.py",
+        "tools/test_design.py"
+      ],
+      "checks": [
+        "design",
+        "spec",
+        "work"
+      ]
+    },
+    "stage": "done",
+    "dev": "root",
+    "reviewer": "chart_coverage",
+    "history": [
+      {
+        "action": "submit",
+        "actor": "root",
+        "note": "11件の観測点と実施時期、規則参照検査、未達H01と切戻しを明記。誤った形式・時期・参照の変異試験を追加"
+      },
+      {
+        "action": "approve",
+        "actor": "chart_coverage",
+        "note": "G3：11試験の観測点・合否・時期と復旧条件を確認。4変異を独立確認。設計は承認、H01未達につき本体試作は保留。"
+      }
+    ],
+    "submitted": {
+      "docs/OOXML-ENGINE-DESIGN.md": "92e9c9762f9869618df4460ef87c4755a7b52528d92aa7398c9c8a7c7eb70e6e",
+      "tools/check_design.py": "8d601953e53f1f91f93490071af8feefb12f87e4d1d4e25887480cf055be79f6",
+      "tools/test_design.py": "bb5e0ecdd00edc9eab3829cebd909bfaf859ae851168b657b6a11007ac547f25"
+    },
+    "executed": [
+      "design",
+      "spec",
+      "work"
+    ],
+    "checks": "PASS checks=17 browser=0 png=0 | target/verify/tmpx9hno97x/checks.log",
+    "inputs": "c52c378cfa820d5976e720208238bf34748f8252c82164e6742fc3ee400b0817",
+    "changed": [
+      "docs/OOXML-ENGINE-DESIGN.md",
+      "tools/check_design.py",
+      "tools/test_design.py"
+    ]
+  }
+]

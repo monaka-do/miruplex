@@ -1,0 +1,238 @@
+{
+  "scoped_experiment": {
+    "optional": {
+      "id": "eeebb42a08ea4f4f86bcaceb5a113013",
+      "origin": "joint-trial",
+      "actual": 92,
+      "expected": 76,
+      "delta": 16,
+      "applicable": true,
+      "idea": "原案 word_fix｜Document::optional_part で任意部品の不在と依存破損を区別する"
+    },
+    "word": {
+      "id": "eeebb42a08ea4f4f86bcaceb5a113013",
+      "origin": "joint-trial",
+      "actual": 92,
+      "expected": 76,
+      "delta": 16,
+      "applicable": true,
+      "idea": "原案 word_fix｜Document::optional_part で任意部品の不在と依存破損を区別する"
+    },
+    "excel": {
+      "id": "23b0c45247e54d3f9026f6ed0d4ee34d",
+      "origin": "engine-next",
+      "actual": 85,
+      "expected": 78,
+      "delta": 7,
+      "applicable": true,
+      "idea": "原案 cloudflare_research｜不正な共有表の末尾でD2とA2を対照する"
+    },
+    "pptx": {
+      "id": "138dd2e012ea42ac9d40603f5f56c191",
+      "origin": "engine-next",
+      "actual": 85,
+      "expected": 75,
+      "delta": 10,
+      "applicable": true,
+      "idea": "原案 pptx_coverage｜MCE解析で入力サイズ・分岐別の解析回数を回帰条件に残す"
+    },
+    "other": null
+  },
+  "ledger_sha256": "772448f3b1476003d62f677b257145f6b13faff762bc05e5317b1e2c3393ebb5",
+  "operational": {
+    "optional": {
+      "develop": {
+        "feedback": "b88b69a1741d495fb289b4c9e71406ab",
+        "expected": 79,
+        "actual": 76,
+        "matched": true,
+        "open": [
+          "289f08f8",
+          "ff23bfad",
+          "bd44933b"
+        ],
+        "relevant_open": []
+      },
+      "review": {
+        "feedback": "b88b69a1741d495fb289b4c9e71406ab",
+        "expected": 79,
+        "actual": 76,
+        "matched": true,
+        "open": [
+          "23b0c452",
+          "3515b4f5",
+          "138dd2e0"
+        ],
+        "relevant_open": []
+      }
+    },
+    "word": {
+      "develop": {
+        "feedback": "8d8f8738b00f41eebd9249fb47435e95",
+        "expected": 87,
+        "actual": 91,
+        "matched": true,
+        "open": [
+          "289f08f8",
+          "ff23bfad",
+          "bd44933b"
+        ],
+        "relevant_open": [
+          "289f08f8"
+        ]
+      },
+      "review": {
+        "feedback": "8d8f8738b00f41eebd9249fb47435e95",
+        "expected": 87,
+        "actual": 91,
+        "matched": true,
+        "open": [
+          "23b0c452",
+          "3515b4f5",
+          "138dd2e0"
+        ],
+        "relevant_open": []
+      }
+    },
+    "excel": {
+      "develop": {
+        "feedback": "d57efe38f5694480b901ceecba0ce155",
+        "expected": 75,
+        "actual": 79,
+        "matched": true,
+        "open": [
+          "289f08f8",
+          "ff23bfad",
+          "bd44933b"
+        ],
+        "relevant_open": [
+          "ff23bfad"
+        ]
+      },
+      "review": {
+        "feedback": "d57efe38f5694480b901ceecba0ce155",
+        "expected": 75,
+        "actual": 79,
+        "matched": true,
+        "open": [
+          "23b0c452",
+          "3515b4f5",
+          "138dd2e0"
+        ],
+        "relevant_open": [
+          "23b0c452"
+        ]
+      }
+    },
+    "pptx": {
+      "develop": {
+        "feedback": "60568007a78b4739898f3b51b3583883",
+        "expected": 70,
+        "actual": 72,
+        "matched": true,
+        "open": [
+          "289f08f8",
+          "ff23bfad",
+          "bd44933b"
+        ],
+        "relevant_open": [
+          "bd44933b"
+        ]
+      },
+      "review": {
+        "feedback": "60568007a78b4739898f3b51b3583883",
+        "expected": 70,
+        "actual": 72,
+        "matched": true,
+        "open": [
+          "23b0c452",
+          "3515b4f5",
+          "138dd2e0"
+        ],
+        "relevant_open": [
+          "3515b4f5",
+          "138dd2e0"
+        ]
+      }
+    }
+  },
+  "simulated_next": {
+    "optional": {
+      "id": "eeebb42a08ea4f4f86bcaceb5a113013",
+      "origin": "joint-trial",
+      "actual": 92,
+      "expected": 76,
+      "delta": 16,
+      "applicable": true,
+      "idea": "原案 word_fix｜Document::optional_part で任意部品の不在と依存破損を区別する"
+    },
+    "word": {
+      "id": "eeebb42a08ea4f4f86bcaceb5a113013",
+      "origin": "joint-trial",
+      "actual": 92,
+      "expected": 76,
+      "delta": 16,
+      "applicable": true,
+      "idea": "原案 word_fix｜Document::optional_part で任意部品の不在と依存破損を区別する"
+    },
+    "excel": {
+      "id": "eeebb42a08ea4f4f86bcaceb5a113013",
+      "origin": "joint-trial",
+      "actual": 92,
+      "expected": 76,
+      "delta": 16,
+      "applicable": false,
+      "idea": "原案 word_fix｜Document::optional_part で任意部品の不在と依存破損を区別する"
+    },
+    "pptx": {
+      "id": "eeebb42a08ea4f4f86bcaceb5a113013",
+      "origin": "joint-trial",
+      "actual": 92,
+      "expected": 76,
+      "delta": 16,
+      "applicable": false,
+      "idea": "原案 word_fix｜Document::optional_part で任意部品の不在と依存破損を区別する"
+    },
+    "other": null
+  },
+  "issue_classes": {
+    "eeebb42a": [
+      "optional",
+      "word"
+    ],
+    "bd44933b": [
+      "pptx"
+    ],
+    "ff23bfad": [
+      "excel"
+    ],
+    "289f08f8": [
+      "word"
+    ],
+    "138dd2e0": [
+      "pptx"
+    ],
+    "3515b4f5": [
+      "pptx"
+    ],
+    "23b0c452": [
+      "excel"
+    ],
+    "cd6fc334": [
+      "word",
+      "optional"
+    ],
+    "8d8f8738": [
+      "word"
+    ],
+    "d57efe38": [
+      "excel"
+    ],
+    "60568007": [
+      "pptx"
+    ],
+    "b88b69a1": [
+      "optional"
+    ]
+  }
+}

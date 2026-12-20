@@ -1,0 +1,120 @@
+cases:
+- id: CT-176
+  scope: pptx
+  category: typography
+  tags: [drawing, visibility]
+  priority: P1
+  release_blocker: false
+  title: 共通版が図形属性をレイアウトから継承するタイトルを拒否する
+  target_version: iso-refresh-fb767b8b63ecb59b
+  status: identified
+  targets: [EC-02, IN-02]
+  fixtures: [T01]
+  resolution:
+    policy: proposed
+    criterion: 合成資料 evidence/ppt-compat/title.pptx のタイトルと副題を共通版だけでレイアウトの対応位置に一度ずつ表示する。非表示文字やガイド文字を表示せず、明示指定した図形属性を優先する。
+  verification:
+    lean:
+      required: false
+      status: not_required
+      reason: 合成した図形と文字の表示を照合する
+    unit_test:
+      required: true
+      status: pending
+      evidence: []
+    integration_test:
+      required: true
+      status: failed
+      version: iso-refresh-fb767b8b63ecb59b
+      command: 共通版で evidence/ppt-compat/title.pptx を手動選択しタイトルと副題を確認
+      evidence:
+      - evidence/ppt-compat/README.md
+      - evidence/ppt-compat/title.pptx
+      - evidence/ppt-compat/live.png
+    benchmark:
+      required: false
+      status: not_required
+      reason: 表示可否と継承規則の検証
+  history:
+  - version: iso-refresh-fb767b8b63ecb59b
+    reason: 手動で専用ビューアに切り替えると閲覧可能。共通版では再現が続く。
+    from: identified
+    to: identified
+- id: CT-177
+  scope: word
+  category: tables
+  tags: []
+  priority: P1
+  release_blocker: false
+  title: 共通版で結合幅に合わせた表の暗黙の列追加ができない
+  target_version: iso-refresh-fb767b8b63ecb59b
+  status: identified
+  targets: [EC-02]
+  fixtures: [W01]
+  resolution:
+    policy: proposed
+    criterion: Wordの17.4.17に従い不足列を補い、どちらもABを2列にまたがる単一のセルとして表示する
+  verification:
+    lean:
+      required: false
+      status: not_required
+      reason: 共通版の合成入力と応答を照合
+    unit_test:
+      required: true
+      status: pending
+      evidence: []
+    integration_test:
+      required: true
+      status: failed
+      version: iso-refresh-fb767b8b63ecb59b
+      command: python3 -c "from tools.harness.semantics import probes; print(probes())"
+      evidence:
+      - evidence/semantics/probes.json
+    benchmark:
+      required: false
+      status: not_required
+      reason: 性能測定ではなく仕様上の表示条件を判定
+  history:
+  - version: iso-refresh-fb767b8b63ecb59b
+    reason: 1列のtblGridにgridSpan=2のセルを配置するとbroken。2列の対照は成功
+    from: identified
+    to: identified
+- id: CT-178
+  scope: excel
+  category: tables
+  tags: []
+  priority: P1
+  release_blocker: false
+  title: 共通版がセル番地省略時の列位置を補完できない
+  target_version: iso-refresh-fb767b8b63ecb59b
+  status: identified
+  targets: [EC-02]
+  fixtures: [X01]
+  resolution:
+    policy: proposed
+    criterion: Excelの18.3.1.4に従い先頭をA1、次をB1として1と2を順に表示し、明示番地の後の増分も確認する
+  verification:
+    lean:
+      required: false
+      status: not_required
+      reason: 共通版の合成入力と応答を照合
+    unit_test:
+      required: true
+      status: pending
+      evidence: []
+    integration_test:
+      required: true
+      status: failed
+      version: iso-refresh-fb767b8b63ecb59b
+      command: python3 -c "from tools.harness.semantics import probes; print(probes())"
+      evidence:
+      - evidence/semantics/probes.json
+    benchmark:
+      required: false
+      status: not_required
+      reason: 性能測定ではなく仕様上の表示条件を判定
+  history:
+  - version: iso-refresh-fb767b8b63ecb59b
+    reason: 行1にv=1とv=2のセルを置き双方のrを省略するとunsupported。明示対照は成功
+    from: identified
+    to: identified

@@ -1,0 +1,9 @@
+   Compiling rebuild-xml v0.1.0 (/workspace/ooxml-docs/src/rebuild)
+    Finished `release` profile [optimized] target(s) in 3.39s
+WASM 089a9e11452302960b00f0999baaf670361cbb53060bf1c4ba7f529fd5e72846 {'drawing': 18, 'structure': 6, 'xml': 6, 'meaning': 4} extra 15 ABI OK
+Viewer mock: rejected 15 delayed/failed/cancelled/recovery requests 25 active timers/workers 0
+Chromium 70 displayed 44 retained 26
+Chromium synthetic ZIP: 34, displayed 18, unchanged 16
+adversarial {'rejected': 13, 'limit': 'package:limit', 'cancelled': True, 'invalidWorker': True, 'pair': ['cancelled', 'ok'], 'Strict/missing': 'package:invalid', 'Strict/external': 'package:forbidden', 'Transitional/missing': 'package:invalid', 'Transitional/external': 'package:forbidden'}
+PPTX: 4 live views, red/blue/red/red
+previous 34 browser records and inheritance.png: byte-for-byte unchanged

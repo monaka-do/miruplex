@@ -1,0 +1,452 @@
+[
+  {
+    "id": "08b986a172824323b580d4f0e1bc5df7",
+    "created": "2026-12-20T05:34:01+00:00",
+    "status": "implemented",
+    "peer": "harness_review",
+    "category": "テスト",
+    "files": [
+      "src/ooxml/word.rs",
+      "src/ooxml/word/stories.rs",
+      "src/ooxml/word/media.rs",
+      "src/ooxml/word/paint.rs",
+      "src/ooxml/visibility.rs",
+      "src/ooxml/preview.rs",
+      "web/ooxml/app.js"
+    ],
+    "cases": [],
+    "history": [
+      {
+        "actor": "harness_review",
+        "decision": "candidate",
+        "reason": "追加の参照元・可視性試験を統合検証に加える",
+        "at": "2026-12-20T05:34:41+00:00"
+      },
+      {
+        "actor": "harness_review",
+        "decision": "implemented",
+        "reason": "画像3条件を両区分2幅で照合。部品別の色と未登録を確認。",
+        "at": "2026-12-20T05:53:57+00:00"
+      }
+    ],
+    "task": "office-fix",
+    "author": "root",
+    "idea": "原案 word_coverage｜本文PNG単独・ヘッダーと同じ関係IDで別画像・非表示本文PNGの3条件を用意",
+    "basis": "本文をmedia検査前に描画しページなしではmediaを渡せない",
+    "check": "上下なし単独表示・上下と本文の画素差・非表示mediaゼロを両区分で確認",
+    "subtask": "word",
+    "scores": {
+      "expected": {
+        "version": 1,
+        "actor": "harness_review",
+        "at": "2026-12-20T05:34:24+00:00",
+        "retrospective": false,
+        "ratings": {
+          "impact": 4,
+          "evidence": 4,
+          "reach": 4,
+          "efficiency": 4,
+          "safety": 5,
+          "testability": 5
+        },
+        "total": 84,
+        "critical": null,
+        "reason": "本文画像追加で部品別の参照と非表示の検証が必要。共通画像処理の誤りを検出できる",
+        "source": "tests/ooxml/headers.py",
+        "cost_basis": "estimate"
+      },
+      "actual": {
+        "version": 1,
+        "actor": "harness_review",
+        "at": "2026-12-20T05:53:58+00:00",
+        "retrospective": false,
+        "ratings": {
+          "impact": 4,
+          "evidence": 5,
+          "reach": 4,
+          "efficiency": 4,
+          "safety": 5,
+          "testability": 5
+        },
+        "total": 88,
+        "critical": null,
+        "reason": "画像3条件を両区分2幅で照合。部品別の色と未登録を確認。",
+        "source": "evidence/office-fix/after/result.json",
+        "cost_basis": "estimate"
+      }
+    }
+  },
+  {
+    "id": "fe7a0bb5543848cd9cd6887148bc3ce9",
+    "created": "2026-12-20T05:34:16+00:00",
+    "status": "implemented",
+    "peer": "harness_review",
+    "category": "テスト",
+    "files": [
+      "src/ooxml/scene.rs",
+      "src/ooxml/slides.rs",
+      "src/ooxml/scene/paint.rs",
+      "src/ooxml/preview.rs",
+      "web/ooxml/app.js"
+    ],
+    "cases": [],
+    "history": [
+      {
+        "actor": "harness_review",
+        "decision": "candidate",
+        "reason": "追加の参照元・可視性試験を統合検証に加える",
+        "at": "2026-12-20T05:34:42+00:00"
+      },
+      {
+        "actor": "harness_review",
+        "decision": "implemented",
+        "reason": "グラフの非表示対照は両区分・2幅で4経路への非露出を確認。",
+        "at": "2026-12-20T05:53:58+00:00"
+      }
+    ],
+    "task": "office-fix",
+    "author": "root",
+    "idea": "原案 pptx_coverage｜PPTXの凡例削除・軸ラベル非表示の変異に識別文字を入れてWASM・DOM・選択・AX非露出を検査",
+    "basis": "従来の系列値だけの表示では新設する名称の可視性は検証されていない",
+    "check": "表示ありで各文字が出現し非表示時に全経路ゼロを両区分で照合",
+    "subtask": "slides",
+    "scores": {
+      "expected": {
+        "version": 1,
+        "actor": "harness_review",
+        "at": "2026-12-20T05:34:24+00:00",
+        "retrospective": false,
+        "ratings": {
+          "impact": 5,
+          "evidence": 4,
+          "reach": 4,
+          "efficiency": 4,
+          "safety": 5,
+          "testability": 5
+        },
+        "total": 90,
+        "critical": null,
+        "reason": "新規凡例と軸が隠し情報を表示しないことを既存のチャネル検査に追加可能",
+        "source": "tests/ooxml/prepub.py",
+        "cost_basis": "estimate"
+      },
+      "actual": {
+        "version": 1,
+        "actor": "harness_review",
+        "at": "2026-12-20T05:53:58+00:00",
+        "retrospective": false,
+        "ratings": {
+          "impact": 5,
+          "evidence": 5,
+          "reach": 4,
+          "efficiency": 4,
+          "safety": 5,
+          "testability": 5
+        },
+        "total": 94,
+        "critical": null,
+        "reason": "グラフの非表示対照は両区分・2幅で4経路への非露出を確認。",
+        "source": "evidence/office-fix/after/result.json",
+        "cost_basis": "estimate"
+      }
+    }
+  },
+  {
+    "id": "59a48371f2f543488b7495b1c268d1cf",
+    "created": "2026-12-20T05:39:00+00:00",
+    "status": "implemented",
+    "peer": "harness_review",
+    "category": "仕様準拠",
+    "files": [
+      "src/ooxml/word.rs",
+      "src/ooxml/word/stories.rs",
+      "src/ooxml/word/media.rs",
+      "src/ooxml/word/paint.rs",
+      "src/ooxml/visibility.rs",
+      "src/ooxml/preview.rs",
+      "web/ooxml/app.js"
+    ],
+    "cases": [],
+    "history": [
+      {
+        "actor": "harness_review",
+        "decision": "candidate",
+        "reason": "実装の近似範囲を明記する",
+        "at": "2026-12-20T05:39:09+00:00"
+      },
+      {
+        "actor": "harness_review",
+        "decision": "implemented",
+        "reason": "近似の制限を文書に記載。autoとRGBの3セル比較やテーマの完全適用は未実施。",
+        "at": "2026-12-20T05:53:58+00:00"
+      }
+    ],
+    "task": "office-fix",
+    "author": "root",
+    "idea": "原案 word_coverage｜表内で直接w:color w:val=autoのときはCSSの表文字色と区別するか、簡易表示の差として記載",
+    "basis": "明示autoを親のRGB色と区別できず表の色を継承しうる",
+    "check": "色付き表内のauto・直接RGB・省略の3セルを比較",
+    "subtask": "word",
+    "scores": {
+      "expected": {
+        "version": 1,
+        "actor": "harness_review",
+        "at": "2026-12-20T05:39:09+00:00",
+        "retrospective": false,
+        "ratings": {
+          "impact": 3,
+          "evidence": 4,
+          "reach": 3,
+          "efficiency": 4,
+          "safety": 4,
+          "testability": 4
+        },
+        "total": 71,
+        "critical": null,
+        "reason": "表内でのテーマ・自動色の制約を特定、説明で誤認防止",
+        "source": "src/ooxml/word/paint.rs",
+        "cost_basis": "estimate"
+      },
+      "actual": {
+        "version": 1,
+        "actor": "harness_review",
+        "at": "2026-12-20T05:53:58+00:00",
+        "retrospective": false,
+        "ratings": {
+          "impact": 2,
+          "evidence": 4,
+          "reach": 3,
+          "efficiency": 4,
+          "safety": 5,
+          "testability": 3
+        },
+        "total": 65,
+        "critical": null,
+        "reason": "近似の制限を文書に記載。autoとRGBの3セル比較やテーマの完全適用は未実施。",
+        "source": "docs/OOXML-PREVIEW.md",
+        "cost_basis": "estimate"
+      }
+    }
+  },
+  {
+    "id": "90d916baa5a5436aacf4792715a49692",
+    "created": "2026-12-20T05:39:09+00:00",
+    "status": "implemented",
+    "peer": "harness_review",
+    "category": "テスト",
+    "files": [
+      "src/ooxml/scene.rs",
+      "src/ooxml/slides.rs",
+      "src/ooxml/scene/paint.rs",
+      "src/ooxml/preview.rs",
+      "web/ooxml/app.js"
+    ],
+    "cases": [],
+    "history": [
+      {
+        "actor": "harness_review",
+        "decision": "candidate",
+        "reason": "既存の4経路に対照を追加する",
+        "at": "2026-12-20T05:39:22+00:00"
+      },
+      {
+        "actor": "harness_review",
+        "decision": "implemented",
+        "reason": "両マーカーの表示対照は4経路すべてで出現した。",
+        "at": "2026-12-20T05:53:59+00:00"
+      }
+    ],
+    "task": "office-fix",
+    "author": "root",
+    "idea": "原案 pptx_coverage｜表示対照のKEY_MARK・AXIS_MARKも選択とAXを含む全4経路で検査",
+    "basis": "非表示試験は選択・AXが常に空でも通る",
+    "check": "表示時に4経路で両マーカーを照合",
+    "subtask": "slides",
+    "scores": {
+      "expected": {
+        "version": 1,
+        "actor": "harness_review",
+        "at": "2026-12-20T05:39:22+00:00",
+        "retrospective": false,
+        "ratings": {
+          "impact": 4,
+          "evidence": 4,
+          "reach": 4,
+          "efficiency": 5,
+          "safety": 5,
+          "testability": 5
+        },
+        "total": 87,
+        "critical": null,
+        "reason": "正の対照で選択とAXの観測が機能することを検証",
+        "source": "tests/ooxml/office.py",
+        "cost_basis": "estimate"
+      },
+      "actual": {
+        "version": 1,
+        "actor": "harness_review",
+        "at": "2026-12-20T05:53:59+00:00",
+        "retrospective": false,
+        "ratings": {
+          "impact": 4,
+          "evidence": 5,
+          "reach": 4,
+          "efficiency": 5,
+          "safety": 5,
+          "testability": 5
+        },
+        "total": 91,
+        "critical": null,
+        "reason": "両マーカーの表示対照は4経路すべてで出現した。",
+        "source": "evidence/office-fix/after/result.json",
+        "cost_basis": "estimate"
+      }
+    }
+  },
+  {
+    "id": "921f75e702904a4aa5048200d39b7101",
+    "created": "2026-12-20T05:40:12+00:00",
+    "status": "implemented",
+    "peer": "harness_review",
+    "category": "テスト",
+    "files": [
+      "src/ooxml/scene.rs",
+      "src/ooxml/slides.rs",
+      "src/ooxml/scene/paint.rs",
+      "src/ooxml/preview.rs",
+      "web/ooxml/app.js"
+    ],
+    "cases": [],
+    "history": [
+      {
+        "actor": "harness_review",
+        "decision": "candidate",
+        "reason": "初回に生じたCSS競合を防ぐ",
+        "at": "2026-12-20T05:40:12+00:00"
+      },
+      {
+        "actor": "harness_review",
+        "decision": "implemented",
+        "reason": "CSS衝突を修正後、両幅で実寸6本、非重複、高さ比、底辺が合格。",
+        "at": "2026-12-20T05:53:59+00:00"
+      }
+    ],
+    "task": "office-fix",
+    "author": "root",
+    "idea": "原案 drawing_coverage｜グラフ正例の描画幅・高さ比・非重複を測る",
+    "basis": "CSS競合で色と文字が正しくても棒が潰れる。初回検査では検出せず",
+    "check": "6本の実描画矩形をx順で比較し高さ比・幅・下端・非重複を検査",
+    "subtask": "slides",
+    "scores": {
+      "expected": {
+        "version": 1,
+        "actor": "harness_review",
+        "at": "2026-12-20T05:40:12+00:00",
+        "retrospective": false,
+        "ratings": {
+          "impact": 5,
+          "evidence": 5,
+          "reach": 4,
+          "efficiency": 5,
+          "safety": 5,
+          "testability": 5
+        },
+        "total": 97,
+        "critical": null,
+        "reason": "同じ画面不具合の再発検出に有効。上下限と順序を数字で比較可能",
+        "source": "tests/ooxml/office.py",
+        "cost_basis": "estimate"
+      },
+      "actual": {
+        "version": 1,
+        "actor": "harness_review",
+        "at": "2026-12-20T05:53:59+00:00",
+        "retrospective": false,
+        "ratings": {
+          "impact": 5,
+          "evidence": 5,
+          "reach": 4,
+          "efficiency": 5,
+          "safety": 5,
+          "testability": 5
+        },
+        "total": 97,
+        "critical": null,
+        "reason": "CSS衝突を修正後、両幅で実寸6本、非重複、高さ比、底辺が合格。",
+        "source": "evidence/office-fix/after/result.json",
+        "cost_basis": "estimate"
+      }
+    }
+  },
+  {
+    "id": "062fa5d143aa42089137e76ef1fe7531",
+    "created": "2026-12-20T05:43:11+00:00",
+    "status": "implemented",
+    "peer": "root",
+    "category": "テスト",
+    "files": [
+      "tests/ooxml/office.py"
+    ],
+    "cases": [],
+    "history": [
+      {
+        "actor": "root",
+        "decision": "candidate",
+        "reason": "資産6件と変更前後の同一性を記録する",
+        "at": "2026-12-20T05:43:23+00:00"
+      },
+      {
+        "actor": "root",
+        "decision": "implemented",
+        "reason": "実行前後に6資産を照合。最終版と生成物の一致を確認。",
+        "at": "2026-12-20T05:54:00+00:00"
+      }
+    ],
+    "task": "office-fix",
+    "author": "harness_review",
+    "idea": "office.py の結果にWASM以外の配布資産ハッシュも記録",
+    "basis": "今回のような案内・描画変更はWASMが同じでも版が異なる",
+    "check": "実行前後の6資産がmanifestと一致することを確認",
+    "file_scoped": true,
+    "scores": {
+      "expected": {
+        "version": 1,
+        "actor": "root",
+        "at": "2026-12-20T05:43:23+00:00",
+        "retrospective": false,
+        "ratings": {
+          "impact": 4,
+          "evidence": 5,
+          "reach": 5,
+          "efficiency": 5,
+          "safety": 5,
+          "testability": 5
+        },
+        "total": 94,
+        "critical": null,
+        "reason": "描画・案内の静的資産とWASMの組合せを同時に検証できる",
+        "source": "tests/ooxml/office.py",
+        "cost_basis": "estimate"
+      },
+      "actual": {
+        "version": 1,
+        "actor": "root",
+        "at": "2026-12-20T05:54:00+00:00",
+        "retrospective": false,
+        "ratings": {
+          "impact": 4,
+          "evidence": 5,
+          "reach": 5,
+          "efficiency": 5,
+          "safety": 5,
+          "testability": 5
+        },
+        "total": 94,
+        "critical": null,
+        "reason": "実行前後に6資産を照合。最終版と生成物の一致を確認。",
+        "source": "evidence/office-fix/after/result.json",
+        "cost_basis": "estimate"
+      }
+    }
+  }
+]

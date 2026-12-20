@@ -1,0 +1,37 @@
+[
+  {
+    "blocked": true,
+    "detail": "再監査・独立レビューが必要 rules P39",
+    "mode": "omit-rule"
+  },
+  {
+    "blocked": true,
+    "detail": "再監査・独立レビューが必要 inputs tests/ooxml/meaning.py",
+    "mode": "stale-test"
+  },
+  {
+    "blocked": true,
+    "detail": "CT-176 response changed: inspect title and subtitle",
+    "mode": "wrong-preview"
+  },
+  {
+    "blocked": true,
+    "detail": "検証根拠に未実行の試験 {'W01': ['tests/ooxml/meaning.py:197'], 'W08': ['tests/ooxml/meaning.py:197'], 'W09': ['tests/ooxml/mean",
+    "mode": "lost-assertion"
+  },
+  {
+    "blocked": true,
+    "detail": "未検証・未実装の条件 P39",
+    "mode": "dedicated-only"
+  },
+  {
+    "blocked": true,
+    "detail": "未検証・未実装の条件 C02",
+    "mode": "partial-credit"
+  },
+  {
+    "blocked": true,
+    "detail": "再監査・独立レビューが必要 inputs web/ooxml/app.js",
+    "mode": "old-release"
+  }
+]

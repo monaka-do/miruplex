@@ -1,0 +1,333 @@
+//! OPC closure for the office profile. Only project content parts. Auxiliary
+//! XML and opaque resources remain addressable, but never become visible nodes.
+use super::*;
+
+pub(super) fn prefix(profile: Profile, ns: &str) -> Option<&'static str> {
+    match (profile, ns) {
+        (
+            Profile::Transitional,
+            "http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing",
+        )
+        | (Profile::Strict, "http://purl.oclc.org/ooxml/drawingml/wordprocessingDrawing") => {
+            Some("wp")
+        }
+        (Profile::Transitional, "http://schemas.openxmlformats.org/drawingml/2006/picture")
+        | (Profile::Strict, "http://purl.oclc.org/ooxml/drawingml/picture") => Some("pic"),
+        (Profile::Transitional, "http://schemas.openxmlformats.org/drawingml/2006/chart")
+        | (Profile::Strict, "http://purl.oclc.org/ooxml/drawingml/chart") => Some("c"),
+        (Profile::Transitional, "http://schemas.microsoft.com/office/powerpoint/2010/main") => {
+            Some("p14")
+        }
+        _ => None,
+    }
+}
+fn marker(id: u64, name: &str, byte: usize) -> Node {
+    Node {
+        part: id,
+        byte,
+        name: name.to_owned(),
+        attrs: BTreeMap::new(),
+        text: String::new(),
+        children: vec![],
+    }
+}
+fn at_part(id: u64, stage: Stage) -> impl Fn(Error) -> LoadError {
+    move |mut error| {
+        if error.part_id == 0 {
+            error.part_id = id
+        }
+        LoadError { stage, error }
+    }
+}
+
+const EFFECTS: &str = "application/vnd.ms-word.stylesWithEffects+xml";
+const EMBED: &str = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+fn auxiliary(part: &xml::Part<'_>, profile: Profile, mime: &str) -> Checked<Node> {
+    let sub = mime.strip_prefix(MIME).unwrap_or(mime);
+    let effects = mime == EFFECTS;
+    if !effects {
+        document::auxiliary(part, profile, sub)?;
+    }
+    let mut starts = part.events().iter().filter_map(|event| match event {
+        Event::Start(s) => Some(s),
+        _ => None,
+    });
+    let first = starts.next().ok_or(INVALID)?;
+    if effects {
+        require(
+            first.name.uri.as_deref() == Some(uri(profile, "w")) && first.name.local == "styles",
+        )?;
+        // The alternate visual-effects vocabulary is retained, never used as
+        // an alternate source of run content or visibility.
+    }
+    if !effects && !sub.starts_with("wordprocessingml.") {
+        let known = |ns: &str| {
+            Some(ns) == first.name.uri.as_deref()
+                || match sub {
+                    "extended-properties+xml" => {
+                        ns == "http://schemas.openxmlformats.org/officeDocument/2006/docPropsVTypes"
+                    }
+                    "application/vnd.openxmlformats-package.core-properties+xml" => matches!(
+                        ns,
+                        "http://purl.org/dc/elements/1.1/"
+                            | "http://purl.org/dc/terms/"
+                            | "http://www.w3.org/2001/XMLSchema-instance"
+                    ),
+                    "presentationml.presProps+xml" => prefix(profile, ns) == Some("p14"),
+                    "presentationml.viewProps+xml" => ns == uri(profile, "a"),
+                    _ => false,
+                }
+        };
+        for event in part.events() {
+            if let Event::Start(s) = event {
+                if !s.name.uri.as_deref().is_some_and(known)
+                    || s.attributes
+                        .iter()
+                        .any(|a| a.name.uri.as_deref().is_some_and(|ns| !known(ns)))
+                {
+                    return Err(Error {
+                        byte: s.byte,
+                        ..UNSUPPORTED
+                    });
+                }
+            }
+        }
+    }
+    if effects || sub.starts_with("wordprocessingml.") {
+        let settings = sub == "wordprocessingml.settings+xml";
+        const W14: &str = "http://schemas.microsoft.com/office/word/2010/wordml";
+        const MC: &str = "http://schemas.openxmlformats.org/markup-compatibility/2006";
+        const MATH: &str = "http://schemas.openxmlformats.org/officeDocument/2006/math";
+        const O: &str = "urn:schemas-microsoft-com:office:office";
+        const V: &str = "urn:schemas-microsoft-com:vml";
+        let mut allow_w14 = false;
+        for (i, event) in part.events().iter().enumerate() {
+            let Event::Start(s) = event else { continue };
+            let ns = s.name.uri.as_deref();
+            let error = Error {
+                byte: s.byte,
+                ..UNSUPPORTED
+            };
+            if ns != Some(uri(profile, "w"))
+                && !(settings
+                    && profile == Profile::Transitional
+                    && match ns {
+                        Some(MATH) => true,
+                        Some(O) => {
+                            matches!(s.name.local, "shapedefaults" | "shapelayout" | "idmap")
+                        }
+                        Some(W14) => {
+                            allow_w14 && matches!(s.name.local, "docId" | "defaultImageDpi")
+                        }
+                        _ => false,
+                    })
+            {
+                return Err(error);
+            }
+            for a in &s.attributes {
+                match a.name.uri.as_deref() {
+                    Some(u) if u == uri(profile, "w") => (),
+                    Some(MC) if !effects && s.byte == first.byte && a.name.local == "Ignorable" => {
+                        require(a.value.split_ascii_whitespace().next().is_some())?;
+                        for v in a.value.split_ascii_whitespace() {
+                            if part.namespace(i, v) != Some(W14) {
+                                return Err(error);
+                            }
+                            allow_w14 = true;
+                        }
+                    }
+                    Some(MATH) if ns == Some(MATH) => (),
+                    Some(W14) if ns == Some(W14) && a.name.local == "val" => (),
+                    Some(V) if ns == Some(O) && a.name.local == "ext" => (),
+                    None if settings => (),
+                    _ => return Err(error),
+                }
+            }
+        }
+    }
+    if sub == "wordprocessingml.settings+xml" {
+        let mut mapped = false;
+        for s in starts {
+            if s.name.local == "clrSchemeMapping" {
+                require(!mapped)?;
+                mapped = true;
+                for a in &s.attributes {
+                    let target = match a.name.local {
+                        "bg1" => "light1",
+                        "bg2" => "light2",
+                        "t1" => "dark1",
+                        "t2" => "dark2",
+                        "accent1" | "accent2" | "accent3" | "accent4" | "accent5" | "accent6"
+                        | "hyperlink" | "followedHyperlink" => a.name.local,
+                        _ => return Err(UNSUPPORTED),
+                    };
+                    if a.name.uri.as_deref() != Some(uri(profile, "w")) || a.value != target {
+                        return Err(UNSUPPORTED);
+                    }
+                }
+            }
+
+            if matches!(
+                s.name.local,
+                "evenAndOddHeaders"
+                    | "showHiddenText"
+                    | "displayBackgroundShape"
+                    | "attachedTemplate"
+                    | "mailMerge"
+                    | "updateFields"
+                    | "doNotUseHTMLParagraphAutoSpacing"
+                    | "trackRevisions"
+                    | "revisionView"
+                    | "showFieldCodes"
+                    | "mirrorMargins"
+            ) {
+                return Err(Error {
+                    byte: s.byte,
+                    ..UNSUPPORTED
+                });
+            }
+        }
+    }
+    Ok(marker(part.part_id, first.name.local, first.byte))
+}
+
+fn chart_axes(node: &Node) -> Checked<()> {
+    if matches!(node.name.as_str(), "c:axId" | "c:crossAx") {
+        node.leaf(&node.name, &["val"])?;
+        sheets::uint(node.get("val")?).map_err(|_| node.err(Fault::Invalid))?;
+    }
+    for child in &node.children {
+        chart_axes(child)?;
+    }
+    Ok(())
+}
+fn check_charts(doc: &Input) -> Checked<()> {
+    let mut found = false;
+    for (owner, links) in &doc.links {
+        for (id, link) in links {
+            if !link.kind.ends_with("/chart") {
+                continue;
+            }
+            let slide = doc.root(owner)?;
+            require(slide.name == "p:sld")?;
+            let tree = slide.one("p:cSld")?.one("p:spTree")?;
+            let mut count = 0;
+            for frame in tree.children.iter().filter(|n| n.name == "p:graphicFrame") {
+                let data = frame.one("a:graphic")?.one("a:graphicData")?;
+                if let Some(c) = data.child("c:chart") {
+                    order(data, "c:chart")?;
+                    c.leaf("c:chart", &["r:id"])?;
+                    require(prefix(doc.profile, data.get("uri")?) == Some("c"))?;
+                    let key = c.get("r:id")?;
+                    doc.resolve(owner, key, "chart")?;
+                    count += usize::from(id == key);
+                }
+            }
+            require(count == 1)?;
+            let chart = doc.root(&link.path)?;
+            let plot = chart.one("c:chart")?.one("c:plotArea")?;
+            if let Some(ext) = chart.child("c:externalData") {
+                let rel = chart.one("c:externalData")?.get("r:id")?;
+                let book = doc
+                    .resolve(&link.path, rel, "package")
+                    .map_err(|_| ext.err(Fault::Invalid))?;
+                require(doc.single(&link.path, "package")? == book)?;
+            } else {
+                require(doc.related(&link.path, "package").is_empty())?;
+            }
+            chart_axes(plot)?;
+            found = true;
+        }
+    }
+    // An unsigned axis is necessary, not sufficient for chart support.
+    if found {
+        Err(UNSUPPORTED)
+    } else {
+        Ok(())
+    }
+}
+
+pub(super) fn parse(doc: &mut Input, files: &Files) -> Result<(), LoadError> {
+    let mut left = 32768;
+    let mut pictures = 0u64;
+    for (path, entry) in files {
+        if path == MANIFEST || path.ends_with(".rels") {
+            continue;
+        }
+        let ty = &doc.types[path];
+        let id = entry.id;
+        let opc = at_part(id, Stage::Opc);
+        let structure = at_part(id, Stage::Structure);
+        if !path.ends_with(".xml") {
+            match ty.as_str() {
+                "image/png" => {
+                    let (w, h) = media::png(&entry.bytes).map_err(structure)?;
+                    pictures += u64::from(w) * u64::from(h);
+                    if pictures > 4 << 20 {
+                        return Err(opc(LIMIT));
+                    }
+                }
+                EMBED => {
+                    // An embedded object is never executed or recursively opened.
+                    // It can occur only behind a chart, which cannot be accepted here.
+                    require(entry.bytes.starts_with(b"PK\x03\x04")).map_err(opc)?;
+                }
+                _ => binary_part(ty, &entry.bytes).map_err(opc)?,
+            }
+            doc.roots.insert(path.clone(), marker(id, ty, 0));
+            continue;
+        }
+        let role = expected(ty);
+        let style = role == Ok("w:styles") || ty == EFFECTS;
+        let mut part = document::parse_limited(entry, if style { 12000 } else { 4096 })
+            .map_err(at_part(id, Stage::Xml))?;
+        if doc.trial_safe {
+            doc.trial_safe = guard::inspect(&part, ty);
+        }
+        if matches!(role, Ok("w:document" | "w:styles" | "w:hdr" | "w:ftr"))
+            || ty == EFFECTS
+            || matches!(
+                ty.strip_prefix(MIME),
+                Some(
+                    "wordprocessingml.numbering+xml"
+                        | "wordprocessingml.fontTable+xml"
+                        | "wordprocessingml.webSettings+xml"
+                )
+            )
+        {
+            part.unused_word_ignorable()
+                .map_err(at_part(id, Stage::Mce))?;
+        }
+        let n = if let Ok(root) = role {
+            let selected = crate::mce::select(&part, &[]).map_err(at_part(id, Stage::Mce))?;
+            let n = node(doc.profile, id, selected, &mut left).map_err(&structure)?;
+            if root == "a:theme" {
+                if n.child("a:objectDefaults").is_some()
+                    || n.child("a:extraClrSchemeLst").is_some()
+                    || n.child("a:themeElements")
+                        .and_then(|e| e.child("a:clrScheme"))
+                        .is_some_and(|p| p.children.iter().any(|c| c.child("a:sysClr").is_some()))
+                {
+                    if doc.profile != Profile::Transitional {
+                        return Err(structure(UNSUPPORTED));
+                    }
+                    theme::check(&n).map_err(at_part(id, Stage::Xsd))?;
+                } else {
+                    let checked =
+                        crate::mce::select(&part, &[]).map_err(at_part(id, Stage::Mce))?;
+                    crate::structure::selected(id, checked, doc.profile, Role::Theme)
+                        .map_err(at_part(id, Stage::Xsd))?;
+                }
+            }
+            if n.name != root {
+                return Err(at(Stage::Structure)(n.err(Fault::Invalid)));
+            }
+            n
+        } else {
+            auxiliary(&part, doc.profile, ty).map_err(structure)?
+        };
+        doc.roots.insert(path.clone(), n);
+    }
+    check_charts(doc).map_err(at(Stage::Structure))?;
+    Ok(())
+}

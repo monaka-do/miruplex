@@ -1,0 +1,58 @@
+{
+  "wasm": "f55f8d6ac5cb81d7cc14306bbf5e56d2bae990db61a3877464efbc7701dd1526",
+  "paragraphs": 25,
+  "blocks": 14,
+  "controls": 18,
+  "rows": 4,
+  "matched_cells": 12,
+  "empty_cells": 4,
+  "bullets_and_tabs": [
+    7,
+    8
+  ],
+  "exact_xml_with_bullets_and_tabs": true,
+  "normalized_pdf_match": true,
+  "length": 389,
+  "omissions": [
+    {
+      "block": 0,
+      "kind": "footer"
+    },
+    {
+      "block": 4,
+      "kind": "image"
+    },
+    {
+      "block": 5,
+      "kind": "format"
+    },
+    {
+      "block": 6,
+      "kind": "format"
+    },
+    {
+      "block": 7,
+      "kind": "format"
+    },
+    {
+      "block": 8,
+      "kind": "format"
+    },
+    {
+      "block": 9,
+      "kind": "format"
+    },
+    {
+      "block": 10,
+      "kind": "format"
+    },
+    {
+      "block": 12,
+      "kind": "format"
+    },
+    {
+      "block": 13,
+      "kind": "format"
+    }
+  ]
+}

@@ -73,7 +73,7 @@ def check():
       <w:num w:numId="9"><w:abstractNumId w:val="5"/></w:num></w:numbering>"""
     body = ''.join(f'<w:p><w:pPr><w:numPr><w:numId w:val="{i}"/></w:numPr></w:pPr>{visible}</w:p>'
                    for i in (7, 9, 7))
-    assert text(read(with_part(body, 'numbering', numbering))).replace(' ', '') == "8.A8.A9.A"
+    assert text(read(with_part(body, 'numbering', numbering)))== "8.\tA8.\tA9.\tA"
 
     # CT-159: overriding numId 7 must leave the shared definition and numId 9 intact.
     override = '<w:lvlOverride w:ilvl="0"><w:startOverride w:val="3"/></w:lvlOverride>'
@@ -82,8 +82,8 @@ def check():
                    f'<w:r><w:t>{label}</w:t></w:r></w:p>'
                    for i, label in ((7, '確認'), (9, '東'), (7, '承認'), (9, '西')))
     result = read(with_part(body, 'numbering', overridden))
-    assert [''.join(r['text'] for r in p['runs']).replace(' ', '') for p in result['blocks']] == [
-        '3.確認', '8.東', '4.承認', '9.西']
+    assert [''.join(r['text'] for r in p['runs']) for p in result['blocks']] == [
+        '3.\t確認', '8.\t東', '4.\t承認', '9.\t西']
 
     # CT-160: the heading after the merged cell and its value occupy column three.
     table = """<w:tbl><w:tblGrid><w:gridCol/><w:gridCol/><w:gridCol/></w:tblGrid>

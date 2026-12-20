@@ -1,0 +1,31 @@
+{
+  "tools/harness/output.py": {
+    "id": "cf8e593af33940eb9688426d0fb4dfce",
+    "task": "lean-feedback",
+    "idea": "原案 chart_coverage｜last_successf…",
+    "check": "失敗時の3表示を比較",
+    "reason": "2文書とも明示。合成例で詳細・完全表示の旧checksと失敗履…",
+    "source": "evidence/lean-harness/measure.py",
+    "cost_basis": "estimate",
+    "expected": 78,
+    "actual": 78,
+    "delta": 0,
+    "critical": null,
+    "retrospective": false
+  },
+  "docs/TOKEN-STUDY.md": {
+    "id": "7f9460530c4d4b798c6dcf8c6dd2ccb1",
+    "task": "token-study",
+    "idea": "原案 pptx_coverage｜進捗照会は状態・担当・未処理…",
+    "check": "25件の復帰一致と未処理・採点待ちあり時の確認",
+    "reason": "25件の過去記録で概要と詳細の差17197。実作業でも復元を照…",
+    "source": "evidence/lean-harness/live.json",
+    "cost_basis": "estimate",
+    "expected": 73,
+    "actual": 86,
+    "delta": 13,
+    "critical": null,
+    "retrospective": false
+  },
+  "src/unrelated.rs": null
+}

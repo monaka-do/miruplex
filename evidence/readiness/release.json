@@ -1,0 +1,16 @@
+{
+  "exit_code": 1,
+  "blockers": [
+    "CT-156",
+    "CT-157",
+    "CT-158",
+    "CT-159",
+    "CT-160",
+    "CT-161",
+    "CT-162",
+    "CT-163",
+    "CT-166",
+    "CT-167"
+  ],
+  "approval": "separate-review-required"
+}

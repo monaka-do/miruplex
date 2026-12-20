@@ -1,0 +1,5526 @@
+{
+  "wasm": "a896090a9070f4610cbf55cd6c9ff4e4bb8a79b420e90d983c70cd69e28bd705",
+  "binary": "65449eb29ada8fde87092eae673cadaccb1ebcf1c1aa1385a4472774bbe7cfe6",
+  "truth": "036a2cb7e1533b6a77d7ee67cdd401fb4459413672d2bb2e0caa0a1231888863",
+  "rule": "W-DRAW-ID-01/0.2",
+  "native": {
+    "quarter/sample.docx": {
+      "sha256": "204e4d2578395a86829176409975f27fbcb727ccbdbaac01ff53fb888e0c631c",
+      "strict": {
+        "status": "invalid",
+        "stage": "Structure",
+        "part": 15,
+        "byte": 1453
+      },
+      "rule": "W-DRAW-ID-01/0.2",
+      "count": 4,
+      "retained": true,
+      "match": true,
+      "changesSha256": "98b5f63bc632021a10f5352b071553c3cb06281fe9e348ae9200a5b6339201ac"
+    },
+    "quarter/variant.docx": {
+      "sha256": "9d2afe60fb453f3db5ec1abeee29683af01d1e305b6076b26de76df538e94a2c",
+      "strict": {
+        "status": "invalid",
+        "stage": "Structure",
+        "part": 15,
+        "byte": 1453
+      },
+      "rule": "W-DRAW-ID-01/0.2",
+      "count": 4,
+      "retained": true,
+      "match": true,
+      "changesSha256": "dbe54c8fd8a74035f61ee80595f2bce39de4399789acff79bb4111f7f2adfe84"
+    }
+  },
+  "checks": {
+    "reverse": {
+      "sha256": "0a8d7bfd32b1f7996f72fbd3a0bc01ac51105bbb4fd980acaf0a087254d7ca3e",
+      "strict": {
+        "status": "invalid",
+        "stage": "Structure",
+        "part": 10,
+        "byte": 1453
+      },
+      "rule": "W-DRAW-ID-01/0.2",
+      "count": 4,
+      "retained": true,
+      "match": true,
+      "changesSha256": "735b8f1dfadca4a4630a4f12bd130f9a4dc0ddb01b166d0f5a88481e76346686"
+    },
+    "frame-only": {
+      "sha256": "ec1978af4f2b3f6936eaf6f112ea50a52a807b83903ea1d6ae633fb4c993803d",
+      "strict": {
+        "status": "invalid",
+        "stage": "Structure",
+        "part": 15,
+        "byte": 1453
+      },
+      "rule": "W-DRAW-ID-01/0.2",
+      "count": 1,
+      "retained": true,
+      "match": true,
+      "changesSha256": "7a5af351e67e979426f8cf67319205ac93f180f2ca70f5d16a1906f4df6796d6"
+    },
+    "picture-only": {
+      "sha256": "af53bcb9dde119891071b51ea6dce8c112a8a7095a70add3b95043c6bd3c577d",
+      "strict": {
+        "status": "invalid",
+        "stage": "Structure",
+        "part": 15,
+        "byte": 1686
+      },
+      "rule": "W-DRAW-ID-01/0.2",
+      "count": 1,
+      "retained": true,
+      "match": true,
+      "changesSha256": "8897281ecc1e7a8db7e5a2e5be7fc8324c7db5389ae62a87f5b7835a964ddb0a"
+    },
+    "reserve-later": {
+      "sha256": "2d45562b6a40e87259b726163fdbd08a4d9e2b4423933f79d775f6d11168e274",
+      "strict": {
+        "status": "invalid",
+        "stage": "Structure",
+        "part": 15,
+        "byte": 1453
+      },
+      "rule": "W-DRAW-ID-01/0.2",
+      "count": 3,
+      "retained": true,
+      "match": true,
+      "changesSha256": "e4ccea142d07728dbe84ec1c7c7aaf3ea9f3d36d6816842aae3927c7cfb9391c"
+    },
+    "uint-max": {
+      "sha256": "054b51e06c893920a841384cbeb40cbb134dcd5624f00427cb29fe2b236f4e3f",
+      "strict": {
+        "status": "invalid",
+        "stage": "Structure",
+        "part": 15,
+        "byte": 1453
+      },
+      "rule": "W-DRAW-ID-01/0.2",
+      "count": 3,
+      "retained": true,
+      "match": true,
+      "changesSha256": "11e94c7483a838b0124b4381697c65e68167203f43166a0e88dbf8ab5ae2aeeb"
+    },
+    "reference": {
+      "sha256": "b12b3fbc1ca1660932b93a332247208de23995918a98aa4cd003a3392a96602f",
+      "strict": {
+        "byte": 1453,
+        "part": 15,
+        "stage": "Structure",
+        "status": "invalid"
+      }
+    },
+    "padded": {
+      "sha256": "fa88a840c08a0ba2a65b9f20cbcbc41f9810b635e97074f1551848746bb95c4b",
+      "strict": {
+        "byte": 1453,
+        "part": 15,
+        "stage": "Structure",
+        "status": "invalid"
+      }
+    },
+    "plus": {
+      "sha256": "3ac183ca499596f7a65e5c92325593add7d77dca374e5168baeb85c745478291",
+      "strict": {
+        "byte": 0,
+        "part": 0,
+        "stage": "Structure",
+        "status": "invalid"
+      }
+    },
+    "space": {
+      "sha256": "8eba998ab681f964201916b1b63d4651a88fff15babb2194fcd361cc563fa1f5",
+      "strict": {
+        "byte": 0,
+        "part": 0,
+        "stage": "Structure",
+        "status": "invalid"
+      }
+    },
+    "out-of-range": {
+      "sha256": "5635e0bfadbbfa06b8631f17ef22431ed353f5152512e21aef1e22772504f7d5",
+      "strict": {
+        "byte": 0,
+        "part": 0,
+        "stage": "Structure",
+        "status": "limit"
+      }
+    },
+    "cross-kind": {
+      "sha256": "57449b87b38eff5d159f08698831c5110e79cb19fda9725ec4815d88ef4f4a6b",
+      "strict": {
+        "byte": 1686,
+        "part": 15,
+        "stage": "Structure",
+        "status": "invalid"
+      }
+    },
+    "wrong-tab": {
+      "sha256": "95520f6dcbd3f3b6c21df25aad2cc53ddd1e4e9e35fa80bd9563e03790b3d34d",
+      "strict": {
+        "byte": 1453,
+        "part": 15,
+        "stage": "Structure",
+        "status": "invalid"
+      }
+    },
+    "two-tab": {
+      "sha256": "351a72ae34c3a063bfb2eb6cecbea4a7cdc4003c6879afbe1a0f9bf413c76f9a",
+      "strict": {
+        "byte": 1453,
+        "part": 15,
+        "stage": "Structure",
+        "status": "invalid"
+      }
+    },
+    "charset": {
+      "sha256": "09b22b99fae8b22ae53ac3b9f66aa76d4a3a646254a3fc4fa18eeb30f8b9fe2a",
+      "strict": {
+        "byte": 1453,
+        "part": 15,
+        "stage": "Structure",
+        "status": "invalid"
+      }
+    },
+    "size": {
+      "sha256": "dc3c8a2cfa08a30c82025b5d3540486c374d315a628bd74d1d46d640e9a8888f",
+      "strict": {
+        "byte": 1453,
+        "part": 15,
+        "stage": "Structure",
+        "status": "invalid"
+      }
+    },
+    "date": {
+      "sha256": "e139487c93dea5c3a1cc10b63cec9de6be9d2ebec9e083d87ccbde0446334765",
+      "strict": {
+        "byte": 1453,
+        "part": 15,
+        "stage": "Structure",
+        "status": "invalid"
+      }
+    },
+    "hidden-frame": {
+      "sha256": "86cb0164c1096d147012cd616e45a53e9bb24757f9a56ed345d42cef190be28d",
+      "strict": {
+        "byte": 1453,
+        "part": 15,
+        "stage": "Structure",
+        "status": "invalid"
+      }
+    },
+    "hidden-picture": {
+      "sha256": "ae1da31a8d438c02651a9e154a72f8175ce92b240a351c0cb95db2f820fd79cb",
+      "strict": {
+        "byte": 1453,
+        "part": 15,
+        "stage": "Structure",
+        "status": "invalid"
+      }
+    },
+    "hidden-run": {
+      "sha256": "fc0d4e0fd84ce7e8f77e01bf45d9b890a4deb7e3188e9818dac8542aab806d6a",
+      "strict": {
+        "byte": 1479,
+        "part": 15,
+        "stage": "Structure",
+        "status": "invalid"
+      }
+    },
+    "late-reference": {
+      "sha256": "f20d9af34c341e69b7559591b9762d1fcfdf8e55b6bc331455e077d2915a0449",
+      "strict": {
+        "byte": 1453,
+        "part": 15,
+        "stage": "Structure",
+        "status": "invalid"
+      }
+    },
+    "late-field": {
+      "sha256": "41245486d41cf1810dbea9f55ed6f5f63b7b601c0967e101863da45cd6d6ffde",
+      "strict": {
+        "byte": 1453,
+        "part": 15,
+        "stage": "Structure",
+        "status": "invalid"
+      }
+    },
+    "late-unknown": {
+      "sha256": "fe7ac560f4a490bf2e9ce90aa3bf493473265768eb1588e6536af3bef405ed6a",
+      "strict": {
+        "byte": 1453,
+        "part": 15,
+        "stage": "Structure",
+        "status": "invalid"
+      }
+    },
+    "missing-id": {
+      "sha256": "d5e38630c00d4cfa2e260fd40ca5235e15587962f25bc60b95fbc5ee8b03feb8",
+      "strict": {
+        "byte": 1453,
+        "part": 15,
+        "stage": "Structure",
+        "status": "invalid"
+      }
+    },
+    "aux-id": {
+      "sha256": "0d8930fee3addbd8cdf8c04ae996a81b59ec3d6a630ed47eace359ccf9bcfcd1",
+      "strict": {
+        "byte": 1453,
+        "part": 15,
+        "stage": "Structure",
+        "status": "invalid"
+      }
+    },
+    "unknown-reference": {
+      "sha256": "e2919daef8c8458e5321d812ed09e5545cd4fa1da583c869db276cf33a027b8b",
+      "strict": {
+        "byte": 1453,
+        "part": 15,
+        "stage": "Structure",
+        "status": "invalid"
+      }
+    },
+    "connection": {
+      "sha256": "cbb038ee3d2b51e757c2db2074a1e2d7973b3a59fb578239ead70132f9063166",
+      "strict": {
+        "byte": 681,
+        "part": 20,
+        "stage": "Structure",
+        "status": "unsupported"
+      }
+    },
+    "alternate": {
+      "sha256": "0a731e1b66ab99aea8a424d825e1df9727c9125a6165f9952f1a8dc6e0034520",
+      "strict": {
+        "byte": 438119,
+        "part": 22,
+        "stage": "Structure",
+        "status": "unsupported"
+      }
+    },
+    "external": {
+      "sha256": "447e6d5a8eaca9fafa1c36ddf55bb2f5b2ff3e1570d883e22401041d59a4e5e8",
+      "strict": {
+        "byte": 140,
+        "part": 10,
+        "stage": "Opc",
+        "status": "forbidden"
+      }
+    },
+    "same-owner": {
+      "sha256": "3ee17e0a2afdb0e3b43370a45e681917f48fcf4077c334543e66e4f66fddc295",
+      "strict": {
+        "byte": 11101,
+        "part": 12,
+        "stage": "Structure",
+        "status": "invalid"
+      }
+    },
+    "later-png": {
+      "sha256": "12210020d2576b2d03eed57ac6a789b68ab5ed3c3786c8dcbdaa19828eb6189f",
+      "strict": {
+        "byte": 0,
+        "part": 18,
+        "stage": "Structure",
+        "status": "invalid"
+      }
+    },
+    "over-budget": {
+      "sha256": "9d308bf0419d62fb116795efbaf9e64c0a28d08b81984549c78b5bbdd773d473",
+      "strict": {
+        "byte": 0,
+        "part": 0,
+        "stage": "Zip",
+        "status": "limit"
+      }
+    },
+    "drawingId/customXml/item1.xml": {
+      "sha256": "54c1c8180490bf60b803b89b3014eab7012b10da445f43ec9b097165a2f72ff5",
+      "strict": {
+        "byte": 1453,
+        "part": 15,
+        "stage": "Structure",
+        "status": "invalid"
+      }
+    },
+    "drawingId/customXml/itemProps1.xml": {
+      "sha256": "eb4f0b09b640c9ac62b5405ac0f7e7756fe2ab0275fec92c205901a4f07efdbb",
+      "strict": {
+        "byte": 1453,
+        "part": 15,
+        "stage": "Structure",
+        "status": "invalid"
+      }
+    },
+    "drawingId/docProps/app.xml": {
+      "sha256": "05db39fee878e90aa5e11627b0a71ec391149e7ca93cb2ec424457bf3855a9f9",
+      "strict": {
+        "byte": 1453,
+        "part": 15,
+        "stage": "Structure",
+        "status": "invalid"
+      }
+    },
+    "drawingId/docProps/core.xml": {
+      "sha256": "b5abc1cb3d3f46acf23d0af7f1636d8753b13c61b7660f0f2540203329e8e188",
+      "strict": {
+        "byte": 1453,
+        "part": 15,
+        "stage": "Structure",
+        "status": "invalid"
+      }
+    },
+    "drawingId/word/document.xml": {
+      "sha256": "56b77febc10bfcd5c787d59efd35ff8689d5e630c68a234929840f6f86e42d27",
+      "strict": {
+        "byte": 56,
+        "part": 12,
+        "stage": "Structure",
+        "status": "unsupported"
+      }
+    },
+    "drawingId/word/fontTable.xml": {
+      "sha256": "045984c74b16596bc6e7509109f7d784880e68f65d2f59e0e72c071d6aa464c8",
+      "strict": {
+        "byte": 56,
+        "part": 13,
+        "stage": "Structure",
+        "status": "unsupported"
+      }
+    },
+    "drawingId/word/footer1.xml": {
+      "sha256": "5f5e0102579bced9819328cb2668ddf9ed8691adf184090c7afc171085dc7ab0",
+      "strict": {
+        "byte": 1453,
+        "part": 15,
+        "stage": "Structure",
+        "status": "invalid"
+      }
+    },
+    "drawingId/word/header1.xml": {
+      "sha256": "676c5dc90a0b50dd319b570cea38045aef91c5dd01f3f9f7b05b6bcaea449583",
+      "strict": {
+        "byte": 56,
+        "part": 15,
+        "stage": "Structure",
+        "status": "unsupported"
+      }
+    },
+    "drawingId/word/numbering.xml": {
+      "sha256": "b25c69c1b3dc88b491f410221d5d0737e6c2f580934fac7ff3d60dc9113d343d",
+      "strict": {
+        "byte": 56,
+        "part": 19,
+        "stage": "Structure",
+        "status": "unsupported"
+      }
+    },
+    "drawingId/word/settings.xml": {
+      "sha256": "3cf09a38bb7a4cfed36540b086512f8877b26db66ccba7e249e0734864492fbd",
+      "strict": {
+        "byte": 1453,
+        "part": 15,
+        "stage": "Structure",
+        "status": "invalid"
+      }
+    },
+    "drawingId/word/styles.xml": {
+      "sha256": "f3cacb5234b94c8084fe21158ade01ef8097c95daa6e9e0ae5b65b26ac5157bd",
+      "strict": {
+        "byte": 56,
+        "part": 21,
+        "stage": "Structure",
+        "status": "unsupported"
+      }
+    },
+    "drawingId/word/stylesWithEffects.xml": {
+      "sha256": "65352a23fa49c885720e82a4c4d0e289feccdf9c281858ab57f5be7a47395c1f",
+      "strict": {
+        "byte": 56,
+        "part": 22,
+        "stage": "Structure",
+        "status": "unsupported"
+      }
+    },
+    "drawingId/word/theme/theme1.xml": {
+      "sha256": "2345164ba2f16c5bb94cfa10e220e962e3cd802bb696fa28bcac59a4aa9e007e",
+      "strict": {
+        "byte": 56,
+        "part": 23,
+        "stage": "Xsd",
+        "status": "unsupported"
+      }
+    },
+    "drawingId/word/webSettings.xml": {
+      "sha256": "1f4c20802a800a58b3abebdd5fa6fea6d598bdf5aac9fe33004a8eee4ca1363c",
+      "strict": {
+        "byte": 56,
+        "part": 24,
+        "stage": "Structure",
+        "status": "unsupported"
+      }
+    },
+    "unchanged/distinct/quarter/sample.docx": {
+      "sha256": "65227c084ee0a4c0b55fe793b475b8ded7b3bbc799f15477af9f63000db0a4f0",
+      "status": "strict"
+    },
+    "unchanged/distinct/quarter/variant.docx": {
+      "sha256": "bc69de7b5e35d28512aa213da0a26e41f8063ccf65c3b5e9455791d5f7f2c82b",
+      "status": "strict"
+    },
+    "unchanged/quarter/sample.xlsx": {
+      "sha256": "595038d12ca5f8a50e5019910eedb9a199c33d91c5c8b24b084140a2028b9252",
+      "status": "strict"
+    },
+    "unchanged/quarter/variant.xlsx": {
+      "sha256": "affa8e790f5e9350f987f01d438023b4b179623bd3ccf1c120a5345d291396f6",
+      "status": "strict"
+    },
+    "unchanged/quarter/sample.pptx": {
+      "sha256": "33455845953440256c84d3224cd5a9e61d5875a39834bd0a08bddfbdf7969f5b",
+      "status": "invalid"
+    },
+    "unchanged/quarter/variant.pptx": {
+      "sha256": "fc79017837f38b3d47bbc8df699452957d3f81a388a6f2fd702487bf07d23b28",
+      "status": "invalid"
+    },
+    "unchanged/examples/plan.docx": {
+      "sha256": "b271bd8f62ff7f3e9506c9208bd0b9e6aaacbdf9c9b720e6e1734a5706793fbc",
+      "status": "strict"
+    },
+    "unchanged/examples/tracker.xlsx": {
+      "sha256": "9460c0c5ea1dfc6f3896137d41a8ec42707d8f1802c24ca56e5c762dcbbd2b24",
+      "status": "strict"
+    },
+    "unchanged/examples/meeting.pptx": {
+      "sha256": "cdb9188e2920673e41d877c95d3223610e0964b6677cbe2d8cb880b9e53045f6",
+      "status": "strict"
+    },
+    "unchanged/CT-176/title.pptx": {
+      "sha256": "f79ce78d8af0596d467d0778c0069575b29b80787632d3cf833be236e72c5ef6",
+      "status": "strict"
+    }
+  },
+  "documents": {
+    "quarter/sample.docx": {
+      "sha256": "204e4d2578395a86829176409975f27fbcb727ccbdbaac01ff53fb888e0c631c",
+      "load": "trial",
+      "pages": [
+        {
+          "position": 1,
+          "mode": "trial",
+          "result": "ok",
+          "state": {
+            "trial": {
+              "count": 4,
+              "rule": "W-DRAW-ID-01/0.2",
+              "sourceSha256": "204e4d2578395a86829176409975f27fbcb727ccbdbaac01ff53fb888e0c631c"
+            },
+            "documentId": 1,
+            "position": 1,
+            "requested": 1,
+            "generation": 2,
+            "committed": 2,
+            "load": "trial",
+            "history": 1,
+            "live": 0,
+            "queue": 0,
+            "reserved": 35651584,
+            "budget": 268435456,
+            "peak": 127926272,
+            "executions": 2,
+            "releases": 2,
+            "lastWasmBytes": 8519680
+          },
+          "workerSha256": "469bedf483033a6910086ad55100594e8bd4c68093bdd8c9b9a7daa7ccedd5b9",
+          "png": "quarter-sample.docx-1.png",
+          "pngSha256": "6c077cd4e0936030c28bd5694f6bf9b10b6181b0873cde8ec704dacfa24d2c2d",
+          "size": [
+            793.7333333333333,
+            1122.5333333333333
+          ],
+          "elements": [
+            {
+              "id": "1/header/p1",
+              "order": 0,
+              "kind": "paragraph",
+              "box": [
+                192.78228759765625,
+                80.00839233398438,
+                521.5379028320312,
+                37.794578552246094
+              ],
+              "D": true,
+              "graphemes": 14,
+              "minContrast": 159
+            },
+            {
+              "id": "1/header/p1/image1",
+              "order": 1,
+              "kind": "image",
+              "box": [
+                79.39854431152344,
+                80.00839233398438,
+                113.38374328613281,
+                37.794578552246094
+              ],
+              "D": true,
+              "rgbSha256": "508fc9fe92bafc99ec511472f3617d0f2747414eab405cbf6940dad3ebc1ff2d",
+              "maxChannelMeanError": 8.146583564173591
+            },
+            {
+              "id": "1/body/p1",
+              "order": 2,
+              "kind": "paragraph",
+              "box": [
+                79.39854431152344,
+                152.94039916992188,
+                634.9216918945312,
+                34.499359130859375
+              ],
+              "D": true,
+              "graphemes": 13,
+              "minContrast": 234
+            },
+            {
+              "id": "1/body/p2",
+              "order": 3,
+              "kind": "paragraph",
+              "box": [
+                79.39854431152344,
+                200.77284240722656,
+                634.9216918945312,
+                22.99957275390625
+              ],
+              "D": true,
+              "graphemes": 55,
+              "minContrast": 230
+            },
+            {
+              "id": "1/body/p3",
+              "order": 4,
+              "kind": "paragraph",
+              "box": [
+                79.39854431152344,
+                237.1055145263672,
+                634.9216918945312,
+                24.916213989257812
+              ],
+              "D": true,
+              "graphemes": 14,
+              "minContrast": 247
+            },
+            {
+              "id": "1/table1/r1c1",
+              "order": 5,
+              "kind": "cell",
+              "box": [
+                79.39854431152344,
+                275.35479736328125,
+                143.59735107421875,
+                24.666229248046875
+              ],
+              "D": true,
+              "graphemes": 3,
+              "minContrast": 200
+            },
+            {
+              "id": "1/table1/r1c2",
+              "order": 6,
+              "kind": "cell",
+              "box": [
+                222.9958953857422,
+                275.35479736328125,
+                120.93113708496094,
+                24.666229248046875
+              ],
+              "D": true,
+              "graphemes": 2,
+              "minContrast": 200
+            },
+            {
+              "id": "1/table1/r1c3",
+              "order": 7,
+              "kind": "cell",
+              "box": [
+                343.927001953125,
+                275.35479736328125,
+                120.93109130859375,
+                24.666229248046875
+              ],
+              "D": true,
+              "graphemes": 2,
+              "minContrast": 200
+            },
+            {
+              "id": "1/table1/r1c4",
+              "order": 8,
+              "kind": "cell",
+              "box": [
+                464.8581237792969,
+                275.35479736328125,
+                120.93112182617188,
+                24.666229248046875
+              ],
+              "D": true,
+              "graphemes": 2,
+              "minContrast": 200
+            },
+            {
+              "id": "1/table1/r1c5",
+              "order": 9,
+              "kind": "cell",
+              "box": [
+                585.7892456054688,
+                275.35479736328125,
+                128.53094482421875,
+                24.666229248046875
+              ],
+              "D": true,
+              "graphemes": 3,
+              "minContrast": 200
+            },
+            {
+              "id": "1/table1/r2c1",
+              "order": 10,
+              "kind": "cell",
+              "box": [
+                79.39854431152344,
+                300.0210266113281,
+                143.59735107421875,
+                24.66619873046875
+              ],
+              "D": true,
+              "graphemes": 2,
+              "minContrast": 157
+            },
+            {
+              "id": "1/table1/r2c2",
+              "order": 11,
+              "kind": "cell",
+              "box": [
+                222.9958953857422,
+                300.0210266113281,
+                120.93113708496094,
+                24.66619873046875
+              ],
+              "D": true,
+              "graphemes": 5,
+              "minContrast": 147
+            },
+            {
+              "id": "1/table1/r2c3",
+              "order": 12,
+              "kind": "cell",
+              "box": [
+                343.927001953125,
+                300.0210266113281,
+                120.93109130859375,
+                24.66619873046875
+              ],
+              "D": true,
+              "graphemes": 5,
+              "minContrast": 147
+            },
+            {
+              "id": "1/table1/r2c4",
+              "order": 13,
+              "kind": "cell",
+              "box": [
+                464.8581237792969,
+                300.0210266113281,
+                120.93112182617188,
+                24.66619873046875
+              ],
+              "D": true,
+              "graphemes": 3,
+              "minContrast": 129
+            },
+            {
+              "id": "1/table1/r2c5",
+              "order": 14,
+              "kind": "cell",
+              "box": [
+                585.7892456054688,
+                300.0210266113281,
+                128.53094482421875,
+                24.66619873046875
+              ],
+              "D": true,
+              "graphemes": 5,
+              "minContrast": 141
+            },
+            {
+              "id": "1/table1/r3c1",
+              "order": 15,
+              "kind": "cell",
+              "box": [
+                79.39854431152344,
+                324.6872253417969,
+                143.59735107421875,
+                24.66619873046875
+              ],
+              "D": true,
+              "graphemes": 2,
+              "minContrast": 200
+            },
+            {
+              "id": "1/table1/r3c2",
+              "order": 16,
+              "kind": "cell",
+              "box": [
+                222.9958953857422,
+                324.6872253417969,
+                120.93113708496094,
+                24.66619873046875
+              ],
+              "D": true,
+              "graphemes": 5,
+              "minContrast": 188
+            },
+            {
+              "id": "1/table1/r3c3",
+              "order": 17,
+              "kind": "cell",
+              "box": [
+                343.927001953125,
+                324.6872253417969,
+                120.93109130859375,
+                24.66619873046875
+              ],
+              "D": true,
+              "graphemes": 5,
+              "minContrast": 188
+            },
+            {
+              "id": "1/table1/r3c4",
+              "order": 18,
+              "kind": "cell",
+              "box": [
+                464.8581237792969,
+                324.6872253417969,
+                120.93112182617188,
+                24.66619873046875
+              ],
+              "D": true,
+              "graphemes": 3,
+              "minContrast": 188
+            },
+            {
+              "id": "1/table1/r3c5",
+              "order": 19,
+              "kind": "cell",
+              "box": [
+                585.7892456054688,
+                324.6872253417969,
+                128.53094482421875,
+                24.66619873046875
+              ],
+              "D": true,
+              "graphemes": 6,
+              "minContrast": 171
+            },
+            {
+              "id": "1/table1/r4c1",
+              "order": 20,
+              "kind": "cell",
+              "box": [
+                79.39854431152344,
+                349.35345458984375,
+                143.59735107421875,
+                24.66619873046875
+              ],
+              "D": true,
+              "graphemes": 2,
+              "minContrast": 157
+            },
+            {
+              "id": "1/table1/r4c2",
+              "order": 21,
+              "kind": "cell",
+              "box": [
+                222.9958953857422,
+                349.35345458984375,
+                120.93113708496094,
+                24.66619873046875
+              ],
+              "D": true,
+              "graphemes": 5,
+              "minContrast": 147
+            },
+            {
+              "id": "1/table1/r4c3",
+              "order": 22,
+              "kind": "cell",
+              "box": [
+                343.927001953125,
+                349.35345458984375,
+                120.93109130859375,
+                24.66619873046875
+              ],
+              "D": true,
+              "graphemes": 5,
+              "minContrast": 147
+            },
+            {
+              "id": "1/table1/r4c4",
+              "order": 23,
+              "kind": "cell",
+              "box": [
+                464.8581237792969,
+                349.35345458984375,
+                120.93112182617188,
+                24.66619873046875
+              ],
+              "D": true,
+              "graphemes": 4,
+              "minContrast": 151
+            },
+            {
+              "id": "1/table1/r4c5",
+              "order": 24,
+              "kind": "cell",
+              "box": [
+                585.7892456054688,
+                349.35345458984375,
+                128.53094482421875,
+                24.66619873046875
+              ],
+              "D": true,
+              "graphemes": 6,
+              "minContrast": 134
+            },
+            {
+              "id": "1/table1/r5c1",
+              "order": 25,
+              "kind": "cell",
+              "box": [
+                79.39854431152344,
+                374.0196533203125,
+                143.59735107421875,
+                24.66619873046875
+              ],
+              "D": true,
+              "graphemes": 4,
+              "minContrast": 200
+            },
+            {
+              "id": "1/table1/r5c2",
+              "order": 26,
+              "kind": "cell",
+              "box": [
+                222.9958953857422,
+                374.0196533203125,
+                120.93113708496094,
+                24.66619873046875
+              ],
+              "D": true,
+              "graphemes": 5,
+              "minContrast": 187
+            },
+            {
+              "id": "1/table1/r5c3",
+              "order": 27,
+              "kind": "cell",
+              "box": [
+                343.927001953125,
+                374.0196533203125,
+                120.93109130859375,
+                24.66619873046875
+              ],
+              "D": true,
+              "graphemes": 5,
+              "minContrast": 187
+            },
+            {
+              "id": "1/table1/r5c4",
+              "order": 28,
+              "kind": "cell",
+              "box": [
+                464.8581237792969,
+                374.0196533203125,
+                120.93112182617188,
+                24.66619873046875
+              ],
+              "D": true,
+              "graphemes": 4,
+              "minContrast": 192
+            },
+            {
+              "id": "1/table1/r5c5",
+              "order": 29,
+              "kind": "cell",
+              "box": [
+                585.7892456054688,
+                374.0196533203125,
+                128.53094482421875,
+                24.66619873046875
+              ],
+              "D": true,
+              "graphemes": 6,
+              "minContrast": 171
+            },
+            {
+              "id": "1/body/p4",
+              "order": 30,
+              "kind": "paragraph",
+              "box": [
+                79.39854431152344,
+                398.68585205078125,
+                634.9216918945312,
+                24.91619873046875
+              ],
+              "D": true,
+              "graphemes": 12,
+              "minContrast": 247
+            },
+            {
+              "id": "1/body/p5",
+              "order": 31,
+              "kind": "paragraph",
+              "box": [
+                79.39854431152344,
+                436.9351501464844,
+                634.9216918945312,
+                19.16632080078125
+              ],
+              "D": true,
+              "graphemes": 53,
+              "minContrast": 165
+            },
+            {
+              "id": "1/body/p6",
+              "order": 32,
+              "kind": "paragraph",
+              "box": [
+                79.39854431152344,
+                469.4345703125,
+                634.9216918945312,
+                19.166290283203125
+              ],
+              "D": true,
+              "graphemes": 68,
+              "minContrast": 154
+            },
+            {
+              "id": "1/body/p7",
+              "order": 33,
+              "kind": "paragraph",
+              "box": [
+                79.39854431152344,
+                501.9339599609375,
+                634.9216918945312,
+                22.99957275390625
+              ],
+              "D": true,
+              "graphemes": 30,
+              "minContrast": 151
+            },
+            {
+              "id": "1/footer/p1",
+              "order": 34,
+              "kind": "paragraph",
+              "box": [
+                192.78228759765625,
+                1068.728271484375,
+                521.5379028320312,
+                37.7945556640625
+              ],
+              "D": true,
+              "graphemes": 17,
+              "minContrast": 247
+            },
+            {
+              "id": "1/footer/p1/image1",
+              "order": 35,
+              "kind": "image",
+              "box": [
+                79.39854431152344,
+                1068.728271484375,
+                113.38374328613281,
+                37.7945556640625
+              ],
+              "D": true,
+              "rgbSha256": "c33f474d8b82005fbdf9404b6017867cebf784eb81ac2f8360a3dd4f373a4dd9",
+              "maxChannelMeanError": 7.512145748987854
+            }
+          ],
+          "selectionAndAX": true,
+          "visibleNoticePixels": 2292,
+          "notice": "描画番号の重複を閲覧中だけ調整しました。原本は変更していません",
+          "svgSha256": "455262553f11f43f8a9ed0157214e0e96e6c00b5550cf1ad25dbc2f0677a0227"
+        },
+        {
+          "position": 2,
+          "mode": "trial",
+          "result": "ok",
+          "state": {
+            "trial": {
+              "count": 4,
+              "rule": "W-DRAW-ID-01/0.2",
+              "sourceSha256": "204e4d2578395a86829176409975f27fbcb727ccbdbaac01ff53fb888e0c631c"
+            },
+            "documentId": 1,
+            "position": 2,
+            "requested": 2,
+            "generation": 3,
+            "committed": 3,
+            "load": "trial",
+            "history": 2,
+            "live": 0,
+            "queue": 0,
+            "reserved": 35651584,
+            "budget": 268435456,
+            "peak": 163577856,
+            "executions": 3,
+            "releases": 3,
+            "lastWasmBytes": 8519680
+          },
+          "workerSha256": "da499b2a7f628e220dbfa7bbc16773a76ff32da6bda28563a61579cd90567ee6",
+          "png": "quarter-sample.docx-2.png",
+          "pngSha256": "a96d61706b7432a915117d74b07147abca6a525fc163f1423ad2a453d8fdc5bb",
+          "size": [
+            793.7333333333333,
+            1122.5333333333333
+          ],
+          "elements": [
+            {
+              "id": "2/header/p1",
+              "order": 0,
+              "kind": "paragraph",
+              "box": [
+                192.78228759765625,
+                80.00839233398438,
+                521.5379028320312,
+                37.794578552246094
+              ],
+              "D": true,
+              "graphemes": 14,
+              "minContrast": 159
+            },
+            {
+              "id": "2/header/p1/image1",
+              "order": 1,
+              "kind": "image",
+              "box": [
+                79.39854431152344,
+                80.00839233398438,
+                113.38374328613281,
+                37.794578552246094
+              ],
+              "D": true,
+              "rgbSha256": "508fc9fe92bafc99ec511472f3617d0f2747414eab405cbf6940dad3ebc1ff2d",
+              "maxChannelMeanError": 8.146583564173591
+            },
+            {
+              "id": "2/body/p9",
+              "order": 2,
+              "kind": "paragraph",
+              "box": [
+                79.39854431152344,
+                152.94039916992188,
+                634.9216918945312,
+                34.499359130859375
+              ],
+              "D": true,
+              "graphemes": 11,
+              "minContrast": 234
+            },
+            {
+              "id": "2/body/p10",
+              "order": 3,
+              "kind": "paragraph",
+              "box": [
+                79.39854431152344,
+                200.77284240722656,
+                634.9216918945312,
+                19.16632080078125
+              ],
+              "D": true,
+              "graphemes": 36,
+              "minContrast": 173
+            },
+            {
+              "id": "2/body/p11",
+              "order": 4,
+              "kind": "paragraph",
+              "box": [
+                79.39854431152344,
+                233.27224731445312,
+                634.9216918945312,
+                24.916229248046875
+              ],
+              "D": true,
+              "graphemes": 9,
+              "minContrast": 247
+            },
+            {
+              "id": "2/table2/r1c1",
+              "order": 5,
+              "kind": "cell",
+              "box": [
+                79.39854431152344,
+                271.52154541015625,
+                102.0540771484375,
+                24.66619873046875
+              ],
+              "D": true,
+              "graphemes": 2,
+              "minContrast": 200
+            },
+            {
+              "id": "2/table2/r1c2",
+              "order": 6,
+              "kind": "cell",
+              "box": [
+                181.45260620117188,
+                271.52154541015625,
+                283.4317321777344,
+                24.66619873046875
+              ],
+              "D": true,
+              "graphemes": 4,
+              "minContrast": 200
+            },
+            {
+              "id": "2/table2/r1c3",
+              "order": 7,
+              "kind": "cell",
+              "box": [
+                464.8843078613281,
+                271.52154541015625,
+                136.04989624023438,
+                24.66619873046875
+              ],
+              "D": true,
+              "graphemes": 2,
+              "minContrast": 200
+            },
+            {
+              "id": "2/table2/r1c4",
+              "order": 8,
+              "kind": "cell",
+              "box": [
+                600.9342041015625,
+                271.52154541015625,
+                113.38604736328125,
+                24.66619873046875
+              ],
+              "D": true,
+              "graphemes": 2,
+              "minContrast": 200
+            },
+            {
+              "id": "2/table2/r2c1",
+              "order": 9,
+              "kind": "cell",
+              "box": [
+                79.39854431152344,
+                296.187744140625,
+                102.0540771484375,
+                49.332427978515625
+              ],
+              "D": true,
+              "graphemes": 2,
+              "minContrast": 157
+            },
+            {
+              "id": "2/table2/r2c2",
+              "order": 10,
+              "kind": "cell",
+              "box": [
+                181.45260620117188,
+                296.187744140625,
+                283.4317321777344,
+                24.66619873046875
+              ],
+              "D": true,
+              "graphemes": 13,
+              "minContrast": 147
+            },
+            {
+              "id": "2/table2/r2c3",
+              "order": 11,
+              "kind": "cell",
+              "box": [
+                464.8843078613281,
+                296.187744140625,
+                136.04989624023438,
+                24.66619873046875
+              ],
+              "D": true,
+              "graphemes": 4,
+              "minContrast": 151
+            },
+            {
+              "id": "2/table2/r2c4",
+              "order": 12,
+              "kind": "cell",
+              "box": [
+                600.9342041015625,
+                296.187744140625,
+                113.38604736328125,
+                24.66619873046875
+              ],
+              "D": true,
+              "graphemes": 5,
+              "minContrast": 155
+            },
+            {
+              "id": "2/table2/r3c2",
+              "order": 13,
+              "kind": "cell",
+              "box": [
+                181.45260620117188,
+                320.8539733886719,
+                283.4317321777344,
+                24.66619873046875
+              ],
+              "D": true,
+              "graphemes": 11,
+              "minContrast": 186
+            },
+            {
+              "id": "2/table2/r3c3",
+              "order": 14,
+              "kind": "cell",
+              "box": [
+                464.8843078613281,
+                320.8539733886719,
+                136.04989624023438,
+                24.66619873046875
+              ],
+              "D": true,
+              "graphemes": 4,
+              "minContrast": 192
+            },
+            {
+              "id": "2/table2/r3c4",
+              "order": 15,
+              "kind": "cell",
+              "box": [
+                600.9342041015625,
+                320.8539733886719,
+                113.38604736328125,
+                24.66619873046875
+              ],
+              "D": true,
+              "graphemes": 5,
+              "minContrast": 198
+            },
+            {
+              "id": "2/table2/r4c1",
+              "order": 16,
+              "kind": "cell",
+              "box": [
+                79.39854431152344,
+                345.5201721191406,
+                102.0540771484375,
+                24.66619873046875
+              ],
+              "D": true,
+              "graphemes": 2,
+              "minContrast": 157
+            },
+            {
+              "id": "2/table2/r4c2",
+              "order": 17,
+              "kind": "cell",
+              "box": [
+                181.45260620117188,
+                345.5201721191406,
+                283.4317321777344,
+                24.66619873046875
+              ],
+              "D": true,
+              "graphemes": 13,
+              "minContrast": 144
+            },
+            {
+              "id": "2/table2/r4c3",
+              "order": 18,
+              "kind": "cell",
+              "box": [
+                464.8843078613281,
+                345.5201721191406,
+                136.04989624023438,
+                24.66619873046875
+              ],
+              "D": true,
+              "graphemes": 6,
+              "minContrast": 151
+            },
+            {
+              "id": "2/table2/r4c4",
+              "order": 19,
+              "kind": "cell",
+              "box": [
+                600.9342041015625,
+                345.5201721191406,
+                113.38604736328125,
+                24.66619873046875
+              ],
+              "D": true,
+              "graphemes": 5,
+              "minContrast": 155
+            },
+            {
+              "id": "2/table2/r5c1",
+              "order": 20,
+              "kind": "cell",
+              "box": [
+                79.39854431152344,
+                370.1863708496094,
+                102.0540771484375,
+                24.66619873046875
+              ],
+              "D": true,
+              "graphemes": 2,
+              "minContrast": 200
+            },
+            {
+              "id": "2/table2/r5c2",
+              "order": 21,
+              "kind": "cell",
+              "box": [
+                181.45260620117188,
+                370.1863708496094,
+                283.4317321777344,
+                24.66619873046875
+              ],
+              "D": true,
+              "graphemes": 12,
+              "minContrast": 193
+            },
+            {
+              "id": "2/table2/r5c3",
+              "order": 22,
+              "kind": "cell",
+              "box": [
+                464.8843078613281,
+                370.1863708496094,
+                136.04989624023438,
+                24.66619873046875
+              ],
+              "D": true,
+              "graphemes": 4,
+              "minContrast": 190
+            },
+            {
+              "id": "2/table2/r5c4",
+              "order": 23,
+              "kind": "cell",
+              "box": [
+                600.9342041015625,
+                370.1863708496094,
+                113.38604736328125,
+                24.66619873046875
+              ],
+              "D": true,
+              "graphemes": 5,
+              "minContrast": 193
+            },
+            {
+              "id": "2/table2/r6c1",
+              "order": 24,
+              "kind": "cell",
+              "box": [
+                79.39854431152344,
+                394.85260009765625,
+                102.0540771484375,
+                24.666229248046875
+              ],
+              "D": true,
+              "graphemes": 4,
+              "minContrast": 157
+            },
+            {
+              "id": "2/table2/r6c2",
+              "order": 25,
+              "kind": "cell",
+              "box": [
+                181.45260620117188,
+                394.85260009765625,
+                532.8675537109375,
+                24.666229248046875
+              ],
+              "D": true,
+              "graphemes": 22,
+              "minContrast": 147
+            },
+            {
+              "id": "2/body/p12",
+              "order": 26,
+              "kind": "paragraph",
+              "box": [
+                79.39854431152344,
+                419.5188293457031,
+                634.9216918945312,
+                24.91619873046875
+              ],
+              "D": true,
+              "graphemes": 10,
+              "minContrast": 247
+            },
+            {
+              "id": "2/body/p13",
+              "order": 27,
+              "kind": "paragraph",
+              "box": [
+                79.39854431152344,
+                457.76812744140625,
+                634.9216918945312,
+                19.166290283203125
+              ],
+              "D": true,
+              "graphemes": 50,
+              "minContrast": 159
+            },
+            {
+              "id": "2/body/p14",
+              "order": 28,
+              "kind": "paragraph",
+              "box": [
+                79.39854431152344,
+                490.26751708984375,
+                634.9216918945312,
+                19.166290283203125
+              ],
+              "D": true,
+              "graphemes": 27,
+              "minContrast": 138
+            },
+            {
+              "id": "2/body/p15/image1",
+              "order": 29,
+              "kind": "image",
+              "box": [
+                79.39854431152344,
+                522.7669067382812,
+                540.4624633789062,
+                94.58099365234375
+              ],
+              "D": true,
+              "rgbSha256": "1008f6abe52e3ed58d3f8d2eaa9b4ee06ffbca5bccb207578ff8ffc19aca5f89",
+              "maxChannelMeanError": 3.2583949476278495
+            },
+            {
+              "id": "2/body/p16",
+              "order": 30,
+              "kind": "paragraph",
+              "box": [
+                79.39854431152344,
+                630.6809692382812,
+                634.9216918945312,
+                19.16632080078125
+              ],
+              "D": true,
+              "graphemes": 37,
+              "minContrast": 255
+            },
+            {
+              "id": "2/footer/p1",
+              "order": 31,
+              "kind": "paragraph",
+              "box": [
+                192.78228759765625,
+                1068.728271484375,
+                521.5379028320312,
+                37.7945556640625
+              ],
+              "D": true,
+              "graphemes": 17,
+              "minContrast": 247
+            },
+            {
+              "id": "2/footer/p1/image1",
+              "order": 32,
+              "kind": "image",
+              "box": [
+                79.39854431152344,
+                1068.728271484375,
+                113.38374328613281,
+                37.7945556640625
+              ],
+              "D": true,
+              "rgbSha256": "c33f474d8b82005fbdf9404b6017867cebf784eb81ac2f8360a3dd4f373a4dd9",
+              "maxChannelMeanError": 7.512145748987854
+            }
+          ],
+          "selectionAndAX": true,
+          "visibleNoticePixels": 2292,
+          "notice": "描画番号の重複を閲覧中だけ調整しました。原本は変更していません",
+          "svgSha256": "876aa45e2e84e096ab4513a34398c4e8d0ba3be849a2b8a598a37811db8e5b13"
+        }
+      ]
+    },
+    "quarter/variant.docx": {
+      "sha256": "9d2afe60fb453f3db5ec1abeee29683af01d1e305b6076b26de76df538e94a2c",
+      "load": "trial",
+      "pages": [
+        {
+          "position": 1,
+          "mode": "trial",
+          "result": "ok",
+          "state": {
+            "trial": {
+              "count": 4,
+              "rule": "W-DRAW-ID-01/0.2",
+              "sourceSha256": "9d2afe60fb453f3db5ec1abeee29683af01d1e305b6076b26de76df538e94a2c"
+            },
+            "documentId": 2,
+            "position": 1,
+            "requested": 1,
+            "generation": 8,
+            "committed": 8,
+            "load": "trial",
+            "history": 1,
+            "live": 0,
+            "queue": 0,
+            "reserved": 35651584,
+            "budget": 268435456,
+            "peak": 163577856,
+            "executions": 8,
+            "releases": 8,
+            "lastWasmBytes": 8519680
+          },
+          "workerSha256": "d437527af4e4ae93ee802f05a428aa011c8f30729e5f60f4763f8e5c847e1549",
+          "png": "quarter-variant.docx-1.png",
+          "pngSha256": "e1a1837b8ddbf5c12a1c32b7f94c518be1cc8f9f96732cdccda439397026c0a8",
+          "size": [
+            793.7333333333333,
+            1122.5333333333333
+          ],
+          "elements": [
+            {
+              "id": "1/header/p1",
+              "order": 0,
+              "kind": "paragraph",
+              "box": [
+                192.78228759765625,
+                80.00839233398438,
+                521.5379028320312,
+                37.794578552246094
+              ],
+              "D": true,
+              "graphemes": 14,
+              "minContrast": 159
+            },
+            {
+              "id": "1/header/p1/image1",
+              "order": 1,
+              "kind": "image",
+              "box": [
+                79.39854431152344,
+                80.00839233398438,
+                113.38374328613281,
+                37.794578552246094
+              ],
+              "D": true,
+              "rgbSha256": "508fc9fe92bafc99ec511472f3617d0f2747414eab405cbf6940dad3ebc1ff2d",
+              "maxChannelMeanError": 8.146583564173591
+            },
+            {
+              "id": "1/body/p1",
+              "order": 2,
+              "kind": "paragraph",
+              "box": [
+                79.39854431152344,
+                152.94039916992188,
+                634.9216918945312,
+                34.499359130859375
+              ],
+              "D": true,
+              "graphemes": 13,
+              "minContrast": 236
+            },
+            {
+              "id": "1/body/p2",
+              "order": 3,
+              "kind": "paragraph",
+              "box": [
+                79.39854431152344,
+                200.77284240722656,
+                634.9216918945312,
+                22.99957275390625
+              ],
+              "D": true,
+              "graphemes": 55,
+              "minContrast": 230
+            },
+            {
+              "id": "1/body/p3",
+              "order": 4,
+              "kind": "paragraph",
+              "box": [
+                79.39854431152344,
+                237.1055145263672,
+                634.9216918945312,
+                24.916213989257812
+              ],
+              "D": true,
+              "graphemes": 14,
+              "minContrast": 247
+            },
+            {
+              "id": "1/table1/r1c1",
+              "order": 5,
+              "kind": "cell",
+              "box": [
+                79.39854431152344,
+                275.35479736328125,
+                143.59735107421875,
+                24.666229248046875
+              ],
+              "D": true,
+              "graphemes": 3,
+              "minContrast": 200
+            },
+            {
+              "id": "1/table1/r1c2",
+              "order": 6,
+              "kind": "cell",
+              "box": [
+                222.9958953857422,
+                275.35479736328125,
+                120.93113708496094,
+                24.666229248046875
+              ],
+              "D": true,
+              "graphemes": 2,
+              "minContrast": 200
+            },
+            {
+              "id": "1/table1/r1c3",
+              "order": 7,
+              "kind": "cell",
+              "box": [
+                343.927001953125,
+                275.35479736328125,
+                120.93109130859375,
+                24.666229248046875
+              ],
+              "D": true,
+              "graphemes": 2,
+              "minContrast": 200
+            },
+            {
+              "id": "1/table1/r1c4",
+              "order": 8,
+              "kind": "cell",
+              "box": [
+                464.8581237792969,
+                275.35479736328125,
+                120.93112182617188,
+                24.666229248046875
+              ],
+              "D": true,
+              "graphemes": 2,
+              "minContrast": 200
+            },
+            {
+              "id": "1/table1/r1c5",
+              "order": 9,
+              "kind": "cell",
+              "box": [
+                585.7892456054688,
+                275.35479736328125,
+                128.53094482421875,
+                24.666229248046875
+              ],
+              "D": true,
+              "graphemes": 3,
+              "minContrast": 200
+            },
+            {
+              "id": "1/table1/r2c1",
+              "order": 10,
+              "kind": "cell",
+              "box": [
+                79.39854431152344,
+                300.0210266113281,
+                143.59735107421875,
+                24.66619873046875
+              ],
+              "D": true,
+              "graphemes": 2,
+              "minContrast": 157
+            },
+            {
+              "id": "1/table1/r2c2",
+              "order": 11,
+              "kind": "cell",
+              "box": [
+                222.9958953857422,
+                300.0210266113281,
+                120.93113708496094,
+                24.66619873046875
+              ],
+              "D": true,
+              "graphemes": 5,
+              "minContrast": 147
+            },
+            {
+              "id": "1/table1/r2c3",
+              "order": 12,
+              "kind": "cell",
+              "box": [
+                343.927001953125,
+                300.0210266113281,
+                120.93109130859375,
+                24.66619873046875
+              ],
+              "D": true,
+              "graphemes": 5,
+              "minContrast": 147
+            },
+            {
+              "id": "1/table1/r2c4",
+              "order": 13,
+              "kind": "cell",
+              "box": [
+                464.8581237792969,
+                300.0210266113281,
+                120.93112182617188,
+                24.66619873046875
+              ],
+              "D": true,
+              "graphemes": 3,
+              "minContrast": 129
+            },
+            {
+              "id": "1/table1/r2c5",
+              "order": 14,
+              "kind": "cell",
+              "box": [
+                585.7892456054688,
+                300.0210266113281,
+                128.53094482421875,
+                24.66619873046875
+              ],
+              "D": true,
+              "graphemes": 5,
+              "minContrast": 141
+            },
+            {
+              "id": "1/table1/r3c1",
+              "order": 15,
+              "kind": "cell",
+              "box": [
+                79.39854431152344,
+                324.6872253417969,
+                143.59735107421875,
+                24.66619873046875
+              ],
+              "D": true,
+              "graphemes": 2,
+              "minContrast": 200
+            },
+            {
+              "id": "1/table1/r3c2",
+              "order": 16,
+              "kind": "cell",
+              "box": [
+                222.9958953857422,
+                324.6872253417969,
+                120.93113708496094,
+                24.66619873046875
+              ],
+              "D": true,
+              "graphemes": 5,
+              "minContrast": 188
+            },
+            {
+              "id": "1/table1/r3c3",
+              "order": 17,
+              "kind": "cell",
+              "box": [
+                343.927001953125,
+                324.6872253417969,
+                120.93109130859375,
+                24.66619873046875
+              ],
+              "D": true,
+              "graphemes": 5,
+              "minContrast": 188
+            },
+            {
+              "id": "1/table1/r3c4",
+              "order": 18,
+              "kind": "cell",
+              "box": [
+                464.8581237792969,
+                324.6872253417969,
+                120.93112182617188,
+                24.66619873046875
+              ],
+              "D": true,
+              "graphemes": 3,
+              "minContrast": 188
+            },
+            {
+              "id": "1/table1/r3c5",
+              "order": 19,
+              "kind": "cell",
+              "box": [
+                585.7892456054688,
+                324.6872253417969,
+                128.53094482421875,
+                24.66619873046875
+              ],
+              "D": true,
+              "graphemes": 6,
+              "minContrast": 171
+            },
+            {
+              "id": "1/table1/r4c1",
+              "order": 20,
+              "kind": "cell",
+              "box": [
+                79.39854431152344,
+                349.35345458984375,
+                143.59735107421875,
+                24.66619873046875
+              ],
+              "D": true,
+              "graphemes": 2,
+              "minContrast": 157
+            },
+            {
+              "id": "1/table1/r4c2",
+              "order": 21,
+              "kind": "cell",
+              "box": [
+                222.9958953857422,
+                349.35345458984375,
+                120.93113708496094,
+                24.66619873046875
+              ],
+              "D": true,
+              "graphemes": 5,
+              "minContrast": 147
+            },
+            {
+              "id": "1/table1/r4c3",
+              "order": 22,
+              "kind": "cell",
+              "box": [
+                343.927001953125,
+                349.35345458984375,
+                120.93109130859375,
+                24.66619873046875
+              ],
+              "D": true,
+              "graphemes": 5,
+              "minContrast": 147
+            },
+            {
+              "id": "1/table1/r4c4",
+              "order": 23,
+              "kind": "cell",
+              "box": [
+                464.8581237792969,
+                349.35345458984375,
+                120.93112182617188,
+                24.66619873046875
+              ],
+              "D": true,
+              "graphemes": 4,
+              "minContrast": 151
+            },
+            {
+              "id": "1/table1/r4c5",
+              "order": 24,
+              "kind": "cell",
+              "box": [
+                585.7892456054688,
+                349.35345458984375,
+                128.53094482421875,
+                24.66619873046875
+              ],
+              "D": true,
+              "graphemes": 6,
+              "minContrast": 134
+            },
+            {
+              "id": "1/table1/r5c1",
+              "order": 25,
+              "kind": "cell",
+              "box": [
+                79.39854431152344,
+                374.0196533203125,
+                143.59735107421875,
+                24.66619873046875
+              ],
+              "D": true,
+              "graphemes": 4,
+              "minContrast": 200
+            },
+            {
+              "id": "1/table1/r5c2",
+              "order": 26,
+              "kind": "cell",
+              "box": [
+                222.9958953857422,
+                374.0196533203125,
+                120.93113708496094,
+                24.66619873046875
+              ],
+              "D": true,
+              "graphemes": 5,
+              "minContrast": 187
+            },
+            {
+              "id": "1/table1/r5c3",
+              "order": 27,
+              "kind": "cell",
+              "box": [
+                343.927001953125,
+                374.0196533203125,
+                120.93109130859375,
+                24.66619873046875
+              ],
+              "D": true,
+              "graphemes": 5,
+              "minContrast": 187
+            },
+            {
+              "id": "1/table1/r5c4",
+              "order": 28,
+              "kind": "cell",
+              "box": [
+                464.8581237792969,
+                374.0196533203125,
+                120.93112182617188,
+                24.66619873046875
+              ],
+              "D": true,
+              "graphemes": 4,
+              "minContrast": 192
+            },
+            {
+              "id": "1/table1/r5c5",
+              "order": 29,
+              "kind": "cell",
+              "box": [
+                585.7892456054688,
+                374.0196533203125,
+                128.53094482421875,
+                24.66619873046875
+              ],
+              "D": true,
+              "graphemes": 6,
+              "minContrast": 171
+            },
+            {
+              "id": "1/body/p4",
+              "order": 30,
+              "kind": "paragraph",
+              "box": [
+                79.39854431152344,
+                398.68585205078125,
+                634.9216918945312,
+                24.91619873046875
+              ],
+              "D": true,
+              "graphemes": 12,
+              "minContrast": 247
+            },
+            {
+              "id": "1/body/p5",
+              "order": 31,
+              "kind": "paragraph",
+              "box": [
+                79.39854431152344,
+                436.9351501464844,
+                634.9216918945312,
+                19.16632080078125
+              ],
+              "D": true,
+              "graphemes": 53,
+              "minContrast": 165
+            },
+            {
+              "id": "1/body/p6",
+              "order": 32,
+              "kind": "paragraph",
+              "box": [
+                79.39854431152344,
+                469.4345703125,
+                634.9216918945312,
+                19.166290283203125
+              ],
+              "D": true,
+              "graphemes": 68,
+              "minContrast": 154
+            },
+            {
+              "id": "1/body/p7",
+              "order": 33,
+              "kind": "paragraph",
+              "box": [
+                79.39854431152344,
+                501.9339599609375,
+                634.9216918945312,
+                22.99957275390625
+              ],
+              "D": true,
+              "graphemes": 30,
+              "minContrast": 151
+            },
+            {
+              "id": "1/footer/p1",
+              "order": 34,
+              "kind": "paragraph",
+              "box": [
+                192.78228759765625,
+                1068.728271484375,
+                521.5379028320312,
+                37.7945556640625
+              ],
+              "D": true,
+              "graphemes": 17,
+              "minContrast": 247
+            },
+            {
+              "id": "1/footer/p1/image1",
+              "order": 35,
+              "kind": "image",
+              "box": [
+                79.39854431152344,
+                1068.728271484375,
+                113.38374328613281,
+                37.7945556640625
+              ],
+              "D": true,
+              "rgbSha256": "c33f474d8b82005fbdf9404b6017867cebf784eb81ac2f8360a3dd4f373a4dd9",
+              "maxChannelMeanError": 7.512145748987854
+            }
+          ],
+          "selectionAndAX": true,
+          "visibleNoticePixels": 2292,
+          "notice": "描画番号の重複を閲覧中だけ調整しました。原本は変更していません",
+          "svgSha256": "add8ae918094f6b6c748d48451979474333f26bb0cd425227595f0f1c947c49f"
+        },
+        {
+          "position": 2,
+          "mode": "trial",
+          "result": "ok",
+          "state": {
+            "trial": {
+              "count": 4,
+              "rule": "W-DRAW-ID-01/0.2",
+              "sourceSha256": "9d2afe60fb453f3db5ec1abeee29683af01d1e305b6076b26de76df538e94a2c"
+            },
+            "documentId": 2,
+            "position": 2,
+            "requested": 2,
+            "generation": 9,
+            "committed": 9,
+            "load": "trial",
+            "history": 2,
+            "live": 0,
+            "queue": 0,
+            "reserved": 35651584,
+            "budget": 268435456,
+            "peak": 163577856,
+            "executions": 9,
+            "releases": 9,
+            "lastWasmBytes": 8519680
+          },
+          "workerSha256": "da499b2a7f628e220dbfa7bbc16773a76ff32da6bda28563a61579cd90567ee6",
+          "png": "quarter-variant.docx-2.png",
+          "pngSha256": "a96d61706b7432a915117d74b07147abca6a525fc163f1423ad2a453d8fdc5bb",
+          "size": [
+            793.7333333333333,
+            1122.5333333333333
+          ],
+          "elements": [
+            {
+              "id": "2/header/p1",
+              "order": 0,
+              "kind": "paragraph",
+              "box": [
+                192.78228759765625,
+                80.00839233398438,
+                521.5379028320312,
+                37.794578552246094
+              ],
+              "D": true,
+              "graphemes": 14,
+              "minContrast": 159
+            },
+            {
+              "id": "2/header/p1/image1",
+              "order": 1,
+              "kind": "image",
+              "box": [
+                79.39854431152344,
+                80.00839233398438,
+                113.38374328613281,
+                37.794578552246094
+              ],
+              "D": true,
+              "rgbSha256": "508fc9fe92bafc99ec511472f3617d0f2747414eab405cbf6940dad3ebc1ff2d",
+              "maxChannelMeanError": 8.146583564173591
+            },
+            {
+              "id": "2/body/p9",
+              "order": 2,
+              "kind": "paragraph",
+              "box": [
+                79.39854431152344,
+                152.94039916992188,
+                634.9216918945312,
+                34.499359130859375
+              ],
+              "D": true,
+              "graphemes": 11,
+              "minContrast": 234
+            },
+            {
+              "id": "2/body/p10",
+              "order": 3,
+              "kind": "paragraph",
+              "box": [
+                79.39854431152344,
+                200.77284240722656,
+                634.9216918945312,
+                19.16632080078125
+              ],
+              "D": true,
+              "graphemes": 36,
+              "minContrast": 173
+            },
+            {
+              "id": "2/body/p11",
+              "order": 4,
+              "kind": "paragraph",
+              "box": [
+                79.39854431152344,
+                233.27224731445312,
+                634.9216918945312,
+                24.916229248046875
+              ],
+              "D": true,
+              "graphemes": 9,
+              "minContrast": 247
+            },
+            {
+              "id": "2/table2/r1c1",
+              "order": 5,
+              "kind": "cell",
+              "box": [
+                79.39854431152344,
+                271.52154541015625,
+                102.0540771484375,
+                24.66619873046875
+              ],
+              "D": true,
+              "graphemes": 2,
+              "minContrast": 200
+            },
+            {
+              "id": "2/table2/r1c2",
+              "order": 6,
+              "kind": "cell",
+              "box": [
+                181.45260620117188,
+                271.52154541015625,
+                283.4317321777344,
+                24.66619873046875
+              ],
+              "D": true,
+              "graphemes": 4,
+              "minContrast": 200
+            },
+            {
+              "id": "2/table2/r1c3",
+              "order": 7,
+              "kind": "cell",
+              "box": [
+                464.8843078613281,
+                271.52154541015625,
+                136.04989624023438,
+                24.66619873046875
+              ],
+              "D": true,
+              "graphemes": 2,
+              "minContrast": 200
+            },
+            {
+              "id": "2/table2/r1c4",
+              "order": 8,
+              "kind": "cell",
+              "box": [
+                600.9342041015625,
+                271.52154541015625,
+                113.38604736328125,
+                24.66619873046875
+              ],
+              "D": true,
+              "graphemes": 2,
+              "minContrast": 200
+            },
+            {
+              "id": "2/table2/r2c1",
+              "order": 9,
+              "kind": "cell",
+              "box": [
+                79.39854431152344,
+                296.187744140625,
+                102.0540771484375,
+                49.332427978515625
+              ],
+              "D": true,
+              "graphemes": 2,
+              "minContrast": 157
+            },
+            {
+              "id": "2/table2/r2c2",
+              "order": 10,
+              "kind": "cell",
+              "box": [
+                181.45260620117188,
+                296.187744140625,
+                283.4317321777344,
+                24.66619873046875
+              ],
+              "D": true,
+              "graphemes": 13,
+              "minContrast": 147
+            },
+            {
+              "id": "2/table2/r2c3",
+              "order": 11,
+              "kind": "cell",
+              "box": [
+                464.8843078613281,
+                296.187744140625,
+                136.04989624023438,
+                24.66619873046875
+              ],
+              "D": true,
+              "graphemes": 4,
+              "minContrast": 151
+            },
+            {
+              "id": "2/table2/r2c4",
+              "order": 12,
+              "kind": "cell",
+              "box": [
+                600.9342041015625,
+                296.187744140625,
+                113.38604736328125,
+                24.66619873046875
+              ],
+              "D": true,
+              "graphemes": 5,
+              "minContrast": 155
+            },
+            {
+              "id": "2/table2/r3c2",
+              "order": 13,
+              "kind": "cell",
+              "box": [
+                181.45260620117188,
+                320.8539733886719,
+                283.4317321777344,
+                24.66619873046875
+              ],
+              "D": true,
+              "graphemes": 11,
+              "minContrast": 186
+            },
+            {
+              "id": "2/table2/r3c3",
+              "order": 14,
+              "kind": "cell",
+              "box": [
+                464.8843078613281,
+                320.8539733886719,
+                136.04989624023438,
+                24.66619873046875
+              ],
+              "D": true,
+              "graphemes": 4,
+              "minContrast": 192
+            },
+            {
+              "id": "2/table2/r3c4",
+              "order": 15,
+              "kind": "cell",
+              "box": [
+                600.9342041015625,
+                320.8539733886719,
+                113.38604736328125,
+                24.66619873046875
+              ],
+              "D": true,
+              "graphemes": 5,
+              "minContrast": 198
+            },
+            {
+              "id": "2/table2/r4c1",
+              "order": 16,
+              "kind": "cell",
+              "box": [
+                79.39854431152344,
+                345.5201721191406,
+                102.0540771484375,
+                24.66619873046875
+              ],
+              "D": true,
+              "graphemes": 2,
+              "minContrast": 157
+            },
+            {
+              "id": "2/table2/r4c2",
+              "order": 17,
+              "kind": "cell",
+              "box": [
+                181.45260620117188,
+                345.5201721191406,
+                283.4317321777344,
+                24.66619873046875
+              ],
+              "D": true,
+              "graphemes": 13,
+              "minContrast": 144
+            },
+            {
+              "id": "2/table2/r4c3",
+              "order": 18,
+              "kind": "cell",
+              "box": [
+                464.8843078613281,
+                345.5201721191406,
+                136.04989624023438,
+                24.66619873046875
+              ],
+              "D": true,
+              "graphemes": 6,
+              "minContrast": 151
+            },
+            {
+              "id": "2/table2/r4c4",
+              "order": 19,
+              "kind": "cell",
+              "box": [
+                600.9342041015625,
+                345.5201721191406,
+                113.38604736328125,
+                24.66619873046875
+              ],
+              "D": true,
+              "graphemes": 5,
+              "minContrast": 155
+            },
+            {
+              "id": "2/table2/r5c1",
+              "order": 20,
+              "kind": "cell",
+              "box": [
+                79.39854431152344,
+                370.1863708496094,
+                102.0540771484375,
+                24.66619873046875
+              ],
+              "D": true,
+              "graphemes": 2,
+              "minContrast": 200
+            },
+            {
+              "id": "2/table2/r5c2",
+              "order": 21,
+              "kind": "cell",
+              "box": [
+                181.45260620117188,
+                370.1863708496094,
+                283.4317321777344,
+                24.66619873046875
+              ],
+              "D": true,
+              "graphemes": 12,
+              "minContrast": 193
+            },
+            {
+              "id": "2/table2/r5c3",
+              "order": 22,
+              "kind": "cell",
+              "box": [
+                464.8843078613281,
+                370.1863708496094,
+                136.04989624023438,
+                24.66619873046875
+              ],
+              "D": true,
+              "graphemes": 4,
+              "minContrast": 190
+            },
+            {
+              "id": "2/table2/r5c4",
+              "order": 23,
+              "kind": "cell",
+              "box": [
+                600.9342041015625,
+                370.1863708496094,
+                113.38604736328125,
+                24.66619873046875
+              ],
+              "D": true,
+              "graphemes": 5,
+              "minContrast": 193
+            },
+            {
+              "id": "2/table2/r6c1",
+              "order": 24,
+              "kind": "cell",
+              "box": [
+                79.39854431152344,
+                394.85260009765625,
+                102.0540771484375,
+                24.666229248046875
+              ],
+              "D": true,
+              "graphemes": 4,
+              "minContrast": 157
+            },
+            {
+              "id": "2/table2/r6c2",
+              "order": 25,
+              "kind": "cell",
+              "box": [
+                181.45260620117188,
+                394.85260009765625,
+                532.8675537109375,
+                24.666229248046875
+              ],
+              "D": true,
+              "graphemes": 22,
+              "minContrast": 147
+            },
+            {
+              "id": "2/body/p12",
+              "order": 26,
+              "kind": "paragraph",
+              "box": [
+                79.39854431152344,
+                419.5188293457031,
+                634.9216918945312,
+                24.91619873046875
+              ],
+              "D": true,
+              "graphemes": 10,
+              "minContrast": 247
+            },
+            {
+              "id": "2/body/p13",
+              "order": 27,
+              "kind": "paragraph",
+              "box": [
+                79.39854431152344,
+                457.76812744140625,
+                634.9216918945312,
+                19.166290283203125
+              ],
+              "D": true,
+              "graphemes": 50,
+              "minContrast": 159
+            },
+            {
+              "id": "2/body/p14",
+              "order": 28,
+              "kind": "paragraph",
+              "box": [
+                79.39854431152344,
+                490.26751708984375,
+                634.9216918945312,
+                19.166290283203125
+              ],
+              "D": true,
+              "graphemes": 27,
+              "minContrast": 138
+            },
+            {
+              "id": "2/body/p15/image1",
+              "order": 29,
+              "kind": "image",
+              "box": [
+                79.39854431152344,
+                522.7669067382812,
+                540.4624633789062,
+                94.58099365234375
+              ],
+              "D": true,
+              "rgbSha256": "1008f6abe52e3ed58d3f8d2eaa9b4ee06ffbca5bccb207578ff8ffc19aca5f89",
+              "maxChannelMeanError": 3.2583949476278495
+            },
+            {
+              "id": "2/body/p16",
+              "order": 30,
+              "kind": "paragraph",
+              "box": [
+                79.39854431152344,
+                630.6809692382812,
+                634.9216918945312,
+                19.16632080078125
+              ],
+              "D": true,
+              "graphemes": 37,
+              "minContrast": 255
+            },
+            {
+              "id": "2/footer/p1",
+              "order": 31,
+              "kind": "paragraph",
+              "box": [
+                192.78228759765625,
+                1068.728271484375,
+                521.5379028320312,
+                37.7945556640625
+              ],
+              "D": true,
+              "graphemes": 17,
+              "minContrast": 247
+            },
+            {
+              "id": "2/footer/p1/image1",
+              "order": 32,
+              "kind": "image",
+              "box": [
+                79.39854431152344,
+                1068.728271484375,
+                113.38374328613281,
+                37.7945556640625
+              ],
+              "D": true,
+              "rgbSha256": "c33f474d8b82005fbdf9404b6017867cebf784eb81ac2f8360a3dd4f373a4dd9",
+              "maxChannelMeanError": 7.512145748987854
+            }
+          ],
+          "selectionAndAX": true,
+          "visibleNoticePixels": 2292,
+          "notice": "描画番号の重複を閲覧中だけ調整しました。原本は変更していません",
+          "svgSha256": "876aa45e2e84e096ab4513a34398c4e8d0ba3be849a2b8a598a37811db8e5b13"
+        }
+      ]
+    }
+  },
+  "samples": {
+    "before/quarter/sample.docx": {
+      "position": 1,
+      "mode": "strict",
+      "result": "structure:invalid",
+      "state": {
+        "documentId": 1,
+        "position": null,
+        "requested": 1,
+        "generation": 1,
+        "committed": 0,
+        "load": "rejected",
+        "history": 0,
+        "live": 0,
+        "queue": 0,
+        "reserved": 0,
+        "budget": 268435456,
+        "peak": 127926272,
+        "executions": 1,
+        "releases": 1,
+        "lastWasmBytes": 8519680
+      },
+      "workerSha256": "bcf5dc22d8edc44cce25714f260201ec5899cafbae97f935a89e3668f6594b1d",
+      "png": "before-quarter-sample.docx-1.png",
+      "pngSha256": "0faca7fefb35bbf5888871aaf6a8e956159af23a57d1b26746ab7fc646f8c23f",
+      "elements": [],
+      "size": null
+    },
+    "after/quarter/sample.docx": {
+      "position": 2,
+      "mode": "strict",
+      "result": "structure:invalid",
+      "state": {
+        "documentId": 1,
+        "position": null,
+        "requested": 2,
+        "generation": 4,
+        "committed": 0,
+        "load": "rejected",
+        "history": 0,
+        "live": 0,
+        "queue": 0,
+        "reserved": 0,
+        "budget": 268435456,
+        "peak": 163577856,
+        "executions": 4,
+        "releases": 4,
+        "lastWasmBytes": 8519680
+      },
+      "workerSha256": "bcf5dc22d8edc44cce25714f260201ec5899cafbae97f935a89e3668f6594b1d",
+      "png": "after-quarter-sample.docx-2.png",
+      "pngSha256": "0faca7fefb35bbf5888871aaf6a8e956159af23a57d1b26746ab7fc646f8c23f",
+      "elements": [],
+      "size": null
+    },
+    "control/quarter/sample.docx/1": {
+      "position": 1,
+      "mode": "control",
+      "result": "ok",
+      "state": {
+        "documentId": 11,
+        "position": 1,
+        "requested": 1,
+        "generation": 5,
+        "committed": 5,
+        "load": "strict",
+        "history": 1,
+        "live": 0,
+        "queue": 0,
+        "reserved": 35651584,
+        "budget": 268435456,
+        "peak": 163577856,
+        "executions": 5,
+        "releases": 5,
+        "lastWasmBytes": 8519680
+      },
+      "workerSha256": "b8dd8acbece39a3477ad9dfec778496e22ada6335fc4b00d4aacef0c2d5cd1ae",
+      "png": "control-quarter-sample.docx-1-1.png",
+      "pngSha256": "719346f922b73dbd338f94f2314f8b8e5f3a859fcef444d9bd0ac106245d3fc0",
+      "elements": [
+        {
+          "id": "1/header/p1",
+          "order": 0,
+          "kind": "paragraph",
+          "box": [
+            192.78228759765625,
+            48.00839614868164,
+            521.5379028320312,
+            37.79457473754883
+          ],
+          "D": true,
+          "graphemes": 14,
+          "minContrast": 159
+        },
+        {
+          "id": "1/header/p1/image1",
+          "order": 1,
+          "kind": "image",
+          "box": [
+            79.39854431152344,
+            48.00839614868164,
+            113.38374328613281,
+            37.79457473754883
+          ],
+          "D": true,
+          "rgbSha256": "508fc9fe92bafc99ec511472f3617d0f2747414eab405cbf6940dad3ebc1ff2d",
+          "maxChannelMeanError": 8.146583564173591
+        },
+        {
+          "id": "1/body/p1",
+          "order": 2,
+          "kind": "paragraph",
+          "box": [
+            79.39854431152344,
+            120.94039154052734,
+            634.9216918945312,
+            34.499366760253906
+          ],
+          "D": true,
+          "graphemes": 13,
+          "minContrast": 234
+        },
+        {
+          "id": "1/body/p2",
+          "order": 3,
+          "kind": "paragraph",
+          "box": [
+            79.39854431152344,
+            168.77284240722656,
+            634.9216918945312,
+            22.99957275390625
+          ],
+          "D": true,
+          "graphemes": 55,
+          "minContrast": 230
+        },
+        {
+          "id": "1/body/p3",
+          "order": 4,
+          "kind": "paragraph",
+          "box": [
+            79.39854431152344,
+            205.1055145263672,
+            634.9216918945312,
+            24.916213989257812
+          ],
+          "D": true,
+          "graphemes": 14,
+          "minContrast": 247
+        },
+        {
+          "id": "1/table1/r1c1",
+          "order": 5,
+          "kind": "cell",
+          "box": [
+            79.39854431152344,
+            243.3548126220703,
+            143.59735107421875,
+            24.666213989257812
+          ],
+          "D": true,
+          "graphemes": 3,
+          "minContrast": 200
+        },
+        {
+          "id": "1/table1/r1c2",
+          "order": 6,
+          "kind": "cell",
+          "box": [
+            222.9958953857422,
+            243.3548126220703,
+            120.93113708496094,
+            24.666213989257812
+          ],
+          "D": true,
+          "graphemes": 2,
+          "minContrast": 200
+        },
+        {
+          "id": "1/table1/r1c3",
+          "order": 7,
+          "kind": "cell",
+          "box": [
+            343.927001953125,
+            243.3548126220703,
+            120.93109130859375,
+            24.666213989257812
+          ],
+          "D": true,
+          "graphemes": 2,
+          "minContrast": 200
+        },
+        {
+          "id": "1/table1/r1c4",
+          "order": 8,
+          "kind": "cell",
+          "box": [
+            464.8581237792969,
+            243.3548126220703,
+            120.93112182617188,
+            24.666213989257812
+          ],
+          "D": true,
+          "graphemes": 2,
+          "minContrast": 200
+        },
+        {
+          "id": "1/table1/r1c5",
+          "order": 9,
+          "kind": "cell",
+          "box": [
+            585.7892456054688,
+            243.3548126220703,
+            128.53094482421875,
+            24.666213989257812
+          ],
+          "D": true,
+          "graphemes": 3,
+          "minContrast": 200
+        },
+        {
+          "id": "1/table1/r2c1",
+          "order": 10,
+          "kind": "cell",
+          "box": [
+            79.39854431152344,
+            268.0210266113281,
+            143.59735107421875,
+            24.66619873046875
+          ],
+          "D": true,
+          "graphemes": 2,
+          "minContrast": 157
+        },
+        {
+          "id": "1/table1/r2c2",
+          "order": 11,
+          "kind": "cell",
+          "box": [
+            222.9958953857422,
+            268.0210266113281,
+            120.93113708496094,
+            24.66619873046875
+          ],
+          "D": true,
+          "graphemes": 5,
+          "minContrast": 147
+        },
+        {
+          "id": "1/table1/r2c3",
+          "order": 12,
+          "kind": "cell",
+          "box": [
+            343.927001953125,
+            268.0210266113281,
+            120.93109130859375,
+            24.66619873046875
+          ],
+          "D": true,
+          "graphemes": 5,
+          "minContrast": 147
+        },
+        {
+          "id": "1/table1/r2c4",
+          "order": 13,
+          "kind": "cell",
+          "box": [
+            464.8581237792969,
+            268.0210266113281,
+            120.93112182617188,
+            24.66619873046875
+          ],
+          "D": true,
+          "graphemes": 3,
+          "minContrast": 129
+        },
+        {
+          "id": "1/table1/r2c5",
+          "order": 14,
+          "kind": "cell",
+          "box": [
+            585.7892456054688,
+            268.0210266113281,
+            128.53094482421875,
+            24.66619873046875
+          ],
+          "D": true,
+          "graphemes": 5,
+          "minContrast": 141
+        },
+        {
+          "id": "1/table1/r3c1",
+          "order": 15,
+          "kind": "cell",
+          "box": [
+            79.39854431152344,
+            292.6872253417969,
+            143.59735107421875,
+            24.66619873046875
+          ],
+          "D": true,
+          "graphemes": 2,
+          "minContrast": 200
+        },
+        {
+          "id": "1/table1/r3c2",
+          "order": 16,
+          "kind": "cell",
+          "box": [
+            222.9958953857422,
+            292.6872253417969,
+            120.93113708496094,
+            24.66619873046875
+          ],
+          "D": true,
+          "graphemes": 5,
+          "minContrast": 188
+        },
+        {
+          "id": "1/table1/r3c3",
+          "order": 17,
+          "kind": "cell",
+          "box": [
+            343.927001953125,
+            292.6872253417969,
+            120.93109130859375,
+            24.66619873046875
+          ],
+          "D": true,
+          "graphemes": 5,
+          "minContrast": 188
+        },
+        {
+          "id": "1/table1/r3c4",
+          "order": 18,
+          "kind": "cell",
+          "box": [
+            464.8581237792969,
+            292.6872253417969,
+            120.93112182617188,
+            24.66619873046875
+          ],
+          "D": true,
+          "graphemes": 3,
+          "minContrast": 188
+        },
+        {
+          "id": "1/table1/r3c5",
+          "order": 19,
+          "kind": "cell",
+          "box": [
+            585.7892456054688,
+            292.6872253417969,
+            128.53094482421875,
+            24.66619873046875
+          ],
+          "D": true,
+          "graphemes": 6,
+          "minContrast": 171
+        },
+        {
+          "id": "1/table1/r4c1",
+          "order": 20,
+          "kind": "cell",
+          "box": [
+            79.39854431152344,
+            317.35345458984375,
+            143.59735107421875,
+            24.66619873046875
+          ],
+          "D": true,
+          "graphemes": 2,
+          "minContrast": 157
+        },
+        {
+          "id": "1/table1/r4c2",
+          "order": 21,
+          "kind": "cell",
+          "box": [
+            222.9958953857422,
+            317.35345458984375,
+            120.93113708496094,
+            24.66619873046875
+          ],
+          "D": true,
+          "graphemes": 5,
+          "minContrast": 147
+        },
+        {
+          "id": "1/table1/r4c3",
+          "order": 22,
+          "kind": "cell",
+          "box": [
+            343.927001953125,
+            317.35345458984375,
+            120.93109130859375,
+            24.66619873046875
+          ],
+          "D": true,
+          "graphemes": 5,
+          "minContrast": 147
+        },
+        {
+          "id": "1/table1/r4c4",
+          "order": 23,
+          "kind": "cell",
+          "box": [
+            464.8581237792969,
+            317.35345458984375,
+            120.93112182617188,
+            24.66619873046875
+          ],
+          "D": true,
+          "graphemes": 4,
+          "minContrast": 151
+        },
+        {
+          "id": "1/table1/r4c5",
+          "order": 24,
+          "kind": "cell",
+          "box": [
+            585.7892456054688,
+            317.35345458984375,
+            128.53094482421875,
+            24.66619873046875
+          ],
+          "D": true,
+          "graphemes": 6,
+          "minContrast": 134
+        },
+        {
+          "id": "1/table1/r5c1",
+          "order": 25,
+          "kind": "cell",
+          "box": [
+            79.39854431152344,
+            342.0196533203125,
+            143.59735107421875,
+            24.66619873046875
+          ],
+          "D": true,
+          "graphemes": 4,
+          "minContrast": 200
+        },
+        {
+          "id": "1/table1/r5c2",
+          "order": 26,
+          "kind": "cell",
+          "box": [
+            222.9958953857422,
+            342.0196533203125,
+            120.93113708496094,
+            24.66619873046875
+          ],
+          "D": true,
+          "graphemes": 5,
+          "minContrast": 187
+        },
+        {
+          "id": "1/table1/r5c3",
+          "order": 27,
+          "kind": "cell",
+          "box": [
+            343.927001953125,
+            342.0196533203125,
+            120.93109130859375,
+            24.66619873046875
+          ],
+          "D": true,
+          "graphemes": 5,
+          "minContrast": 187
+        },
+        {
+          "id": "1/table1/r5c4",
+          "order": 28,
+          "kind": "cell",
+          "box": [
+            464.8581237792969,
+            342.0196533203125,
+            120.93112182617188,
+            24.66619873046875
+          ],
+          "D": true,
+          "graphemes": 4,
+          "minContrast": 192
+        },
+        {
+          "id": "1/table1/r5c5",
+          "order": 29,
+          "kind": "cell",
+          "box": [
+            585.7892456054688,
+            342.0196533203125,
+            128.53094482421875,
+            24.66619873046875
+          ],
+          "D": true,
+          "graphemes": 6,
+          "minContrast": 171
+        },
+        {
+          "id": "1/body/p4",
+          "order": 30,
+          "kind": "paragraph",
+          "box": [
+            79.39854431152344,
+            366.68585205078125,
+            634.9216918945312,
+            24.91619873046875
+          ],
+          "D": true,
+          "graphemes": 12,
+          "minContrast": 247
+        },
+        {
+          "id": "1/body/p5",
+          "order": 31,
+          "kind": "paragraph",
+          "box": [
+            79.39854431152344,
+            404.9351501464844,
+            634.9216918945312,
+            19.16632080078125
+          ],
+          "D": true,
+          "graphemes": 53,
+          "minContrast": 165
+        },
+        {
+          "id": "1/body/p6",
+          "order": 32,
+          "kind": "paragraph",
+          "box": [
+            79.39854431152344,
+            437.4345703125,
+            634.9216918945312,
+            19.166290283203125
+          ],
+          "D": true,
+          "graphemes": 68,
+          "minContrast": 154
+        },
+        {
+          "id": "1/body/p7",
+          "order": 33,
+          "kind": "paragraph",
+          "box": [
+            79.39854431152344,
+            469.9339599609375,
+            634.9216918945312,
+            22.99957275390625
+          ],
+          "D": true,
+          "graphemes": 30,
+          "minContrast": 151
+        },
+        {
+          "id": "1/footer/p1",
+          "order": 34,
+          "kind": "paragraph",
+          "box": [
+            192.78228759765625,
+            1036.728271484375,
+            521.5379028320312,
+            37.7945556640625
+          ],
+          "D": true,
+          "graphemes": 17,
+          "minContrast": 247
+        },
+        {
+          "id": "1/footer/p1/image1",
+          "order": 35,
+          "kind": "image",
+          "box": [
+            79.39854431152344,
+            1036.728271484375,
+            113.38374328613281,
+            37.7945556640625
+          ],
+          "D": true,
+          "rgbSha256": "c33f474d8b82005fbdf9404b6017867cebf784eb81ac2f8360a3dd4f373a4dd9",
+          "maxChannelMeanError": 7.512145748987854
+        }
+      ],
+      "size": [
+        793.7333333333333,
+        1122.5333333333333
+      ],
+      "selectionAndAX": true,
+      "notice": null,
+      "svgSha256": "455262553f11f43f8a9ed0157214e0e96e6c00b5550cf1ad25dbc2f0677a0227"
+    },
+    "control/quarter/sample.docx/2": {
+      "position": 2,
+      "mode": "control",
+      "result": "ok",
+      "state": {
+        "documentId": 11,
+        "position": 2,
+        "requested": 2,
+        "generation": 6,
+        "committed": 6,
+        "load": "strict",
+        "history": 2,
+        "live": 0,
+        "queue": 0,
+        "reserved": 35651584,
+        "budget": 268435456,
+        "peak": 163577856,
+        "executions": 6,
+        "releases": 6,
+        "lastWasmBytes": 8519680
+      },
+      "workerSha256": "44f8fd71d3fa90a70472093a38ecda2af8cc245f82538acf94503d4566771c19",
+      "png": "control-quarter-sample.docx-2-2.png",
+      "pngSha256": "69a2bf2dd559b3af17be42ccfd9486ca4a37d063de4bbfe5c3ed90b0a973ef9e",
+      "elements": [
+        {
+          "id": "2/header/p1",
+          "order": 0,
+          "kind": "paragraph",
+          "box": [
+            192.78228759765625,
+            48.00839614868164,
+            521.5379028320312,
+            37.79457473754883
+          ],
+          "D": true,
+          "graphemes": 14,
+          "minContrast": 159
+        },
+        {
+          "id": "2/header/p1/image1",
+          "order": 1,
+          "kind": "image",
+          "box": [
+            79.39854431152344,
+            48.00839614868164,
+            113.38374328613281,
+            37.79457473754883
+          ],
+          "D": true,
+          "rgbSha256": "508fc9fe92bafc99ec511472f3617d0f2747414eab405cbf6940dad3ebc1ff2d",
+          "maxChannelMeanError": 8.146583564173591
+        },
+        {
+          "id": "2/body/p9",
+          "order": 2,
+          "kind": "paragraph",
+          "box": [
+            79.39854431152344,
+            120.94039154052734,
+            634.9216918945312,
+            34.499366760253906
+          ],
+          "D": true,
+          "graphemes": 11,
+          "minContrast": 234
+        },
+        {
+          "id": "2/body/p10",
+          "order": 3,
+          "kind": "paragraph",
+          "box": [
+            79.39854431152344,
+            168.77284240722656,
+            634.9216918945312,
+            19.16632080078125
+          ],
+          "D": true,
+          "graphemes": 36,
+          "minContrast": 173
+        },
+        {
+          "id": "2/body/p11",
+          "order": 4,
+          "kind": "paragraph",
+          "box": [
+            79.39854431152344,
+            201.27224731445312,
+            634.9216918945312,
+            24.916213989257812
+          ],
+          "D": true,
+          "graphemes": 9,
+          "minContrast": 247
+        },
+        {
+          "id": "2/table2/r1c1",
+          "order": 5,
+          "kind": "cell",
+          "box": [
+            79.39854431152344,
+            239.52154541015625,
+            102.0540771484375,
+            24.66619873046875
+          ],
+          "D": true,
+          "graphemes": 2,
+          "minContrast": 200
+        },
+        {
+          "id": "2/table2/r1c2",
+          "order": 6,
+          "kind": "cell",
+          "box": [
+            181.45260620117188,
+            239.52154541015625,
+            283.4317321777344,
+            24.66619873046875
+          ],
+          "D": true,
+          "graphemes": 4,
+          "minContrast": 200
+        },
+        {
+          "id": "2/table2/r1c3",
+          "order": 7,
+          "kind": "cell",
+          "box": [
+            464.8843078613281,
+            239.52154541015625,
+            136.04989624023438,
+            24.66619873046875
+          ],
+          "D": true,
+          "graphemes": 2,
+          "minContrast": 200
+        },
+        {
+          "id": "2/table2/r1c4",
+          "order": 8,
+          "kind": "cell",
+          "box": [
+            600.9342041015625,
+            239.52154541015625,
+            113.38604736328125,
+            24.66619873046875
+          ],
+          "D": true,
+          "graphemes": 2,
+          "minContrast": 200
+        },
+        {
+          "id": "2/table2/r2c1",
+          "order": 9,
+          "kind": "cell",
+          "box": [
+            79.39854431152344,
+            264.187744140625,
+            102.0540771484375,
+            49.332427978515625
+          ],
+          "D": true,
+          "graphemes": 2,
+          "minContrast": 157
+        },
+        {
+          "id": "2/table2/r2c2",
+          "order": 10,
+          "kind": "cell",
+          "box": [
+            181.45260620117188,
+            264.187744140625,
+            283.4317321777344,
+            24.66619873046875
+          ],
+          "D": true,
+          "graphemes": 13,
+          "minContrast": 147
+        },
+        {
+          "id": "2/table2/r2c3",
+          "order": 11,
+          "kind": "cell",
+          "box": [
+            464.8843078613281,
+            264.187744140625,
+            136.04989624023438,
+            24.66619873046875
+          ],
+          "D": true,
+          "graphemes": 4,
+          "minContrast": 151
+        },
+        {
+          "id": "2/table2/r2c4",
+          "order": 12,
+          "kind": "cell",
+          "box": [
+            600.9342041015625,
+            264.187744140625,
+            113.38604736328125,
+            24.66619873046875
+          ],
+          "D": true,
+          "graphemes": 5,
+          "minContrast": 155
+        },
+        {
+          "id": "2/table2/r3c2",
+          "order": 13,
+          "kind": "cell",
+          "box": [
+            181.45260620117188,
+            288.8539733886719,
+            283.4317321777344,
+            24.66619873046875
+          ],
+          "D": true,
+          "graphemes": 11,
+          "minContrast": 186
+        },
+        {
+          "id": "2/table2/r3c3",
+          "order": 14,
+          "kind": "cell",
+          "box": [
+            464.8843078613281,
+            288.8539733886719,
+            136.04989624023438,
+            24.66619873046875
+          ],
+          "D": true,
+          "graphemes": 4,
+          "minContrast": 192
+        },
+        {
+          "id": "2/table2/r3c4",
+          "order": 15,
+          "kind": "cell",
+          "box": [
+            600.9342041015625,
+            288.8539733886719,
+            113.38604736328125,
+            24.66619873046875
+          ],
+          "D": true,
+          "graphemes": 5,
+          "minContrast": 198
+        },
+        {
+          "id": "2/table2/r4c1",
+          "order": 16,
+          "kind": "cell",
+          "box": [
+            79.39854431152344,
+            313.5201721191406,
+            102.0540771484375,
+            24.66619873046875
+          ],
+          "D": true,
+          "graphemes": 2,
+          "minContrast": 157
+        },
+        {
+          "id": "2/table2/r4c2",
+          "order": 17,
+          "kind": "cell",
+          "box": [
+            181.45260620117188,
+            313.5201721191406,
+            283.4317321777344,
+            24.66619873046875
+          ],
+          "D": true,
+          "graphemes": 13,
+          "minContrast": 144
+        },
+        {
+          "id": "2/table2/r4c3",
+          "order": 18,
+          "kind": "cell",
+          "box": [
+            464.8843078613281,
+            313.5201721191406,
+            136.04989624023438,
+            24.66619873046875
+          ],
+          "D": true,
+          "graphemes": 6,
+          "minContrast": 151
+        },
+        {
+          "id": "2/table2/r4c4",
+          "order": 19,
+          "kind": "cell",
+          "box": [
+            600.9342041015625,
+            313.5201721191406,
+            113.38604736328125,
+            24.66619873046875
+          ],
+          "D": true,
+          "graphemes": 5,
+          "minContrast": 155
+        },
+        {
+          "id": "2/table2/r5c1",
+          "order": 20,
+          "kind": "cell",
+          "box": [
+            79.39854431152344,
+            338.1863708496094,
+            102.0540771484375,
+            24.66619873046875
+          ],
+          "D": true,
+          "graphemes": 2,
+          "minContrast": 200
+        },
+        {
+          "id": "2/table2/r5c2",
+          "order": 21,
+          "kind": "cell",
+          "box": [
+            181.45260620117188,
+            338.1863708496094,
+            283.4317321777344,
+            24.66619873046875
+          ],
+          "D": true,
+          "graphemes": 12,
+          "minContrast": 193
+        },
+        {
+          "id": "2/table2/r5c3",
+          "order": 22,
+          "kind": "cell",
+          "box": [
+            464.8843078613281,
+            338.1863708496094,
+            136.04989624023438,
+            24.66619873046875
+          ],
+          "D": true,
+          "graphemes": 4,
+          "minContrast": 190
+        },
+        {
+          "id": "2/table2/r5c4",
+          "order": 23,
+          "kind": "cell",
+          "box": [
+            600.9342041015625,
+            338.1863708496094,
+            113.38604736328125,
+            24.66619873046875
+          ],
+          "D": true,
+          "graphemes": 5,
+          "minContrast": 193
+        },
+        {
+          "id": "2/table2/r6c1",
+          "order": 24,
+          "kind": "cell",
+          "box": [
+            79.39854431152344,
+            362.85260009765625,
+            102.0540771484375,
+            24.666229248046875
+          ],
+          "D": true,
+          "graphemes": 4,
+          "minContrast": 157
+        },
+        {
+          "id": "2/table2/r6c2",
+          "order": 25,
+          "kind": "cell",
+          "box": [
+            181.45260620117188,
+            362.85260009765625,
+            532.8675537109375,
+            24.666229248046875
+          ],
+          "D": true,
+          "graphemes": 22,
+          "minContrast": 147
+        },
+        {
+          "id": "2/body/p12",
+          "order": 26,
+          "kind": "paragraph",
+          "box": [
+            79.39854431152344,
+            387.5188293457031,
+            634.9216918945312,
+            24.91619873046875
+          ],
+          "D": true,
+          "graphemes": 10,
+          "minContrast": 247
+        },
+        {
+          "id": "2/body/p13",
+          "order": 27,
+          "kind": "paragraph",
+          "box": [
+            79.39854431152344,
+            425.76812744140625,
+            634.9216918945312,
+            19.166290283203125
+          ],
+          "D": true,
+          "graphemes": 50,
+          "minContrast": 159
+        },
+        {
+          "id": "2/body/p14",
+          "order": 28,
+          "kind": "paragraph",
+          "box": [
+            79.39854431152344,
+            458.26751708984375,
+            634.9216918945312,
+            19.166290283203125
+          ],
+          "D": true,
+          "graphemes": 27,
+          "minContrast": 138
+        },
+        {
+          "id": "2/body/p15/image1",
+          "order": 29,
+          "kind": "image",
+          "box": [
+            79.39854431152344,
+            490.76690673828125,
+            540.4624633789062,
+            94.58099365234375
+          ],
+          "D": true,
+          "rgbSha256": "1008f6abe52e3ed58d3f8d2eaa9b4ee06ffbca5bccb207578ff8ffc19aca5f89",
+          "maxChannelMeanError": 3.2583949476278495
+        },
+        {
+          "id": "2/body/p16",
+          "order": 30,
+          "kind": "paragraph",
+          "box": [
+            79.39854431152344,
+            598.6809692382812,
+            634.9216918945312,
+            19.16632080078125
+          ],
+          "D": true,
+          "graphemes": 37,
+          "minContrast": 255
+        },
+        {
+          "id": "2/footer/p1",
+          "order": 31,
+          "kind": "paragraph",
+          "box": [
+            192.78228759765625,
+            1036.728271484375,
+            521.5379028320312,
+            37.7945556640625
+          ],
+          "D": true,
+          "graphemes": 17,
+          "minContrast": 247
+        },
+        {
+          "id": "2/footer/p1/image1",
+          "order": 32,
+          "kind": "image",
+          "box": [
+            79.39854431152344,
+            1036.728271484375,
+            113.38374328613281,
+            37.7945556640625
+          ],
+          "D": true,
+          "rgbSha256": "c33f474d8b82005fbdf9404b6017867cebf784eb81ac2f8360a3dd4f373a4dd9",
+          "maxChannelMeanError": 7.512145748987854
+        }
+      ],
+      "size": [
+        793.7333333333333,
+        1122.5333333333333
+      ],
+      "selectionAndAX": true,
+      "notice": null,
+      "svgSha256": "876aa45e2e84e096ab4513a34398c4e8d0ba3be849a2b8a598a37811db8e5b13"
+    },
+    "before/quarter/variant.docx": {
+      "position": 1,
+      "mode": "strict",
+      "result": "structure:invalid",
+      "state": {
+        "documentId": 2,
+        "position": null,
+        "requested": 1,
+        "generation": 7,
+        "committed": 0,
+        "load": "rejected",
+        "history": 0,
+        "live": 0,
+        "queue": 0,
+        "reserved": 0,
+        "budget": 268435456,
+        "peak": 163577856,
+        "executions": 7,
+        "releases": 7,
+        "lastWasmBytes": 8519680
+      },
+      "workerSha256": "bcf5dc22d8edc44cce25714f260201ec5899cafbae97f935a89e3668f6594b1d",
+      "png": "before-quarter-variant.docx-1.png",
+      "pngSha256": "0faca7fefb35bbf5888871aaf6a8e956159af23a57d1b26746ab7fc646f8c23f",
+      "elements": [],
+      "size": null
+    },
+    "after/quarter/variant.docx": {
+      "position": 2,
+      "mode": "strict",
+      "result": "structure:invalid",
+      "state": {
+        "documentId": 2,
+        "position": null,
+        "requested": 2,
+        "generation": 10,
+        "committed": 0,
+        "load": "rejected",
+        "history": 0,
+        "live": 0,
+        "queue": 0,
+        "reserved": 0,
+        "budget": 268435456,
+        "peak": 163577856,
+        "executions": 10,
+        "releases": 10,
+        "lastWasmBytes": 8519680
+      },
+      "workerSha256": "bcf5dc22d8edc44cce25714f260201ec5899cafbae97f935a89e3668f6594b1d",
+      "png": "after-quarter-variant.docx-2.png",
+      "pngSha256": "0faca7fefb35bbf5888871aaf6a8e956159af23a57d1b26746ab7fc646f8c23f",
+      "elements": [],
+      "size": null
+    },
+    "control/quarter/variant.docx/1": {
+      "position": 1,
+      "mode": "control",
+      "result": "ok",
+      "state": {
+        "documentId": 12,
+        "position": 1,
+        "requested": 1,
+        "generation": 11,
+        "committed": 11,
+        "load": "strict",
+        "history": 1,
+        "live": 0,
+        "queue": 0,
+        "reserved": 35651584,
+        "budget": 268435456,
+        "peak": 163577856,
+        "executions": 11,
+        "releases": 11,
+        "lastWasmBytes": 8519680
+      },
+      "workerSha256": "1b18ea5daa832f3eeaf6aa661b3b71b43e0aa7ca54cca4c56f93bff3ad559d15",
+      "png": "control-quarter-variant.docx-1-1.png",
+      "pngSha256": "9a00ef4347498f2a949f691433c4f65fb8ab21d9fe72dc5feea9834657c3d58c",
+      "elements": [
+        {
+          "id": "1/header/p1",
+          "order": 0,
+          "kind": "paragraph",
+          "box": [
+            192.78228759765625,
+            48.00839614868164,
+            521.5379028320312,
+            37.79457473754883
+          ],
+          "D": true,
+          "graphemes": 14,
+          "minContrast": 159
+        },
+        {
+          "id": "1/header/p1/image1",
+          "order": 1,
+          "kind": "image",
+          "box": [
+            79.39854431152344,
+            48.00839614868164,
+            113.38374328613281,
+            37.79457473754883
+          ],
+          "D": true,
+          "rgbSha256": "508fc9fe92bafc99ec511472f3617d0f2747414eab405cbf6940dad3ebc1ff2d",
+          "maxChannelMeanError": 8.146583564173591
+        },
+        {
+          "id": "1/body/p1",
+          "order": 2,
+          "kind": "paragraph",
+          "box": [
+            79.39854431152344,
+            120.94039154052734,
+            634.9216918945312,
+            34.499366760253906
+          ],
+          "D": true,
+          "graphemes": 13,
+          "minContrast": 236
+        },
+        {
+          "id": "1/body/p2",
+          "order": 3,
+          "kind": "paragraph",
+          "box": [
+            79.39854431152344,
+            168.77284240722656,
+            634.9216918945312,
+            22.99957275390625
+          ],
+          "D": true,
+          "graphemes": 55,
+          "minContrast": 230
+        },
+        {
+          "id": "1/body/p3",
+          "order": 4,
+          "kind": "paragraph",
+          "box": [
+            79.39854431152344,
+            205.1055145263672,
+            634.9216918945312,
+            24.916213989257812
+          ],
+          "D": true,
+          "graphemes": 14,
+          "minContrast": 247
+        },
+        {
+          "id": "1/table1/r1c1",
+          "order": 5,
+          "kind": "cell",
+          "box": [
+            79.39854431152344,
+            243.3548126220703,
+            143.59735107421875,
+            24.666213989257812
+          ],
+          "D": true,
+          "graphemes": 3,
+          "minContrast": 200
+        },
+        {
+          "id": "1/table1/r1c2",
+          "order": 6,
+          "kind": "cell",
+          "box": [
+            222.9958953857422,
+            243.3548126220703,
+            120.93113708496094,
+            24.666213989257812
+          ],
+          "D": true,
+          "graphemes": 2,
+          "minContrast": 200
+        },
+        {
+          "id": "1/table1/r1c3",
+          "order": 7,
+          "kind": "cell",
+          "box": [
+            343.927001953125,
+            243.3548126220703,
+            120.93109130859375,
+            24.666213989257812
+          ],
+          "D": true,
+          "graphemes": 2,
+          "minContrast": 200
+        },
+        {
+          "id": "1/table1/r1c4",
+          "order": 8,
+          "kind": "cell",
+          "box": [
+            464.8581237792969,
+            243.3548126220703,
+            120.93112182617188,
+            24.666213989257812
+          ],
+          "D": true,
+          "graphemes": 2,
+          "minContrast": 200
+        },
+        {
+          "id": "1/table1/r1c5",
+          "order": 9,
+          "kind": "cell",
+          "box": [
+            585.7892456054688,
+            243.3548126220703,
+            128.53094482421875,
+            24.666213989257812
+          ],
+          "D": true,
+          "graphemes": 3,
+          "minContrast": 200
+        },
+        {
+          "id": "1/table1/r2c1",
+          "order": 10,
+          "kind": "cell",
+          "box": [
+            79.39854431152344,
+            268.0210266113281,
+            143.59735107421875,
+            24.66619873046875
+          ],
+          "D": true,
+          "graphemes": 2,
+          "minContrast": 157
+        },
+        {
+          "id": "1/table1/r2c2",
+          "order": 11,
+          "kind": "cell",
+          "box": [
+            222.9958953857422,
+            268.0210266113281,
+            120.93113708496094,
+            24.66619873046875
+          ],
+          "D": true,
+          "graphemes": 5,
+          "minContrast": 147
+        },
+        {
+          "id": "1/table1/r2c3",
+          "order": 12,
+          "kind": "cell",
+          "box": [
+            343.927001953125,
+            268.0210266113281,
+            120.93109130859375,
+            24.66619873046875
+          ],
+          "D": true,
+          "graphemes": 5,
+          "minContrast": 147
+        },
+        {
+          "id": "1/table1/r2c4",
+          "order": 13,
+          "kind": "cell",
+          "box": [
+            464.8581237792969,
+            268.0210266113281,
+            120.93112182617188,
+            24.66619873046875
+          ],
+          "D": true,
+          "graphemes": 3,
+          "minContrast": 129
+        },
+        {
+          "id": "1/table1/r2c5",
+          "order": 14,
+          "kind": "cell",
+          "box": [
+            585.7892456054688,
+            268.0210266113281,
+            128.53094482421875,
+            24.66619873046875
+          ],
+          "D": true,
+          "graphemes": 5,
+          "minContrast": 141
+        },
+        {
+          "id": "1/table1/r3c1",
+          "order": 15,
+          "kind": "cell",
+          "box": [
+            79.39854431152344,
+            292.6872253417969,
+            143.59735107421875,
+            24.66619873046875
+          ],
+          "D": true,
+          "graphemes": 2,
+          "minContrast": 200
+        },
+        {
+          "id": "1/table1/r3c2",
+          "order": 16,
+          "kind": "cell",
+          "box": [
+            222.9958953857422,
+            292.6872253417969,
+            120.93113708496094,
+            24.66619873046875
+          ],
+          "D": true,
+          "graphemes": 5,
+          "minContrast": 188
+        },
+        {
+          "id": "1/table1/r3c3",
+          "order": 17,
+          "kind": "cell",
+          "box": [
+            343.927001953125,
+            292.6872253417969,
+            120.93109130859375,
+            24.66619873046875
+          ],
+          "D": true,
+          "graphemes": 5,
+          "minContrast": 188
+        },
+        {
+          "id": "1/table1/r3c4",
+          "order": 18,
+          "kind": "cell",
+          "box": [
+            464.8581237792969,
+            292.6872253417969,
+            120.93112182617188,
+            24.66619873046875
+          ],
+          "D": true,
+          "graphemes": 3,
+          "minContrast": 188
+        },
+        {
+          "id": "1/table1/r3c5",
+          "order": 19,
+          "kind": "cell",
+          "box": [
+            585.7892456054688,
+            292.6872253417969,
+            128.53094482421875,
+            24.66619873046875
+          ],
+          "D": true,
+          "graphemes": 6,
+          "minContrast": 171
+        },
+        {
+          "id": "1/table1/r4c1",
+          "order": 20,
+          "kind": "cell",
+          "box": [
+            79.39854431152344,
+            317.35345458984375,
+            143.59735107421875,
+            24.66619873046875
+          ],
+          "D": true,
+          "graphemes": 2,
+          "minContrast": 157
+        },
+        {
+          "id": "1/table1/r4c2",
+          "order": 21,
+          "kind": "cell",
+          "box": [
+            222.9958953857422,
+            317.35345458984375,
+            120.93113708496094,
+            24.66619873046875
+          ],
+          "D": true,
+          "graphemes": 5,
+          "minContrast": 147
+        },
+        {
+          "id": "1/table1/r4c3",
+          "order": 22,
+          "kind": "cell",
+          "box": [
+            343.927001953125,
+            317.35345458984375,
+            120.93109130859375,
+            24.66619873046875
+          ],
+          "D": true,
+          "graphemes": 5,
+          "minContrast": 147
+        },
+        {
+          "id": "1/table1/r4c4",
+          "order": 23,
+          "kind": "cell",
+          "box": [
+            464.8581237792969,
+            317.35345458984375,
+            120.93112182617188,
+            24.66619873046875
+          ],
+          "D": true,
+          "graphemes": 4,
+          "minContrast": 151
+        },
+        {
+          "id": "1/table1/r4c5",
+          "order": 24,
+          "kind": "cell",
+          "box": [
+            585.7892456054688,
+            317.35345458984375,
+            128.53094482421875,
+            24.66619873046875
+          ],
+          "D": true,
+          "graphemes": 6,
+          "minContrast": 134
+        },
+        {
+          "id": "1/table1/r5c1",
+          "order": 25,
+          "kind": "cell",
+          "box": [
+            79.39854431152344,
+            342.0196533203125,
+            143.59735107421875,
+            24.66619873046875
+          ],
+          "D": true,
+          "graphemes": 4,
+          "minContrast": 200
+        },
+        {
+          "id": "1/table1/r5c2",
+          "order": 26,
+          "kind": "cell",
+          "box": [
+            222.9958953857422,
+            342.0196533203125,
+            120.93113708496094,
+            24.66619873046875
+          ],
+          "D": true,
+          "graphemes": 5,
+          "minContrast": 187
+        },
+        {
+          "id": "1/table1/r5c3",
+          "order": 27,
+          "kind": "cell",
+          "box": [
+            343.927001953125,
+            342.0196533203125,
+            120.93109130859375,
+            24.66619873046875
+          ],
+          "D": true,
+          "graphemes": 5,
+          "minContrast": 187
+        },
+        {
+          "id": "1/table1/r5c4",
+          "order": 28,
+          "kind": "cell",
+          "box": [
+            464.8581237792969,
+            342.0196533203125,
+            120.93112182617188,
+            24.66619873046875
+          ],
+          "D": true,
+          "graphemes": 4,
+          "minContrast": 192
+        },
+        {
+          "id": "1/table1/r5c5",
+          "order": 29,
+          "kind": "cell",
+          "box": [
+            585.7892456054688,
+            342.0196533203125,
+            128.53094482421875,
+            24.66619873046875
+          ],
+          "D": true,
+          "graphemes": 6,
+          "minContrast": 171
+        },
+        {
+          "id": "1/body/p4",
+          "order": 30,
+          "kind": "paragraph",
+          "box": [
+            79.39854431152344,
+            366.68585205078125,
+            634.9216918945312,
+            24.91619873046875
+          ],
+          "D": true,
+          "graphemes": 12,
+          "minContrast": 247
+        },
+        {
+          "id": "1/body/p5",
+          "order": 31,
+          "kind": "paragraph",
+          "box": [
+            79.39854431152344,
+            404.9351501464844,
+            634.9216918945312,
+            19.16632080078125
+          ],
+          "D": true,
+          "graphemes": 53,
+          "minContrast": 165
+        },
+        {
+          "id": "1/body/p6",
+          "order": 32,
+          "kind": "paragraph",
+          "box": [
+            79.39854431152344,
+            437.4345703125,
+            634.9216918945312,
+            19.166290283203125
+          ],
+          "D": true,
+          "graphemes": 68,
+          "minContrast": 154
+        },
+        {
+          "id": "1/body/p7",
+          "order": 33,
+          "kind": "paragraph",
+          "box": [
+            79.39854431152344,
+            469.9339599609375,
+            634.9216918945312,
+            22.99957275390625
+          ],
+          "D": true,
+          "graphemes": 30,
+          "minContrast": 151
+        },
+        {
+          "id": "1/footer/p1",
+          "order": 34,
+          "kind": "paragraph",
+          "box": [
+            192.78228759765625,
+            1036.728271484375,
+            521.5379028320312,
+            37.7945556640625
+          ],
+          "D": true,
+          "graphemes": 17,
+          "minContrast": 247
+        },
+        {
+          "id": "1/footer/p1/image1",
+          "order": 35,
+          "kind": "image",
+          "box": [
+            79.39854431152344,
+            1036.728271484375,
+            113.38374328613281,
+            37.7945556640625
+          ],
+          "D": true,
+          "rgbSha256": "c33f474d8b82005fbdf9404b6017867cebf784eb81ac2f8360a3dd4f373a4dd9",
+          "maxChannelMeanError": 7.512145748987854
+        }
+      ],
+      "size": [
+        793.7333333333333,
+        1122.5333333333333
+      ],
+      "selectionAndAX": true,
+      "notice": null,
+      "svgSha256": "add8ae918094f6b6c748d48451979474333f26bb0cd425227595f0f1c947c49f"
+    },
+    "control/quarter/variant.docx/2": {
+      "position": 2,
+      "mode": "control",
+      "result": "ok",
+      "state": {
+        "documentId": 12,
+        "position": 2,
+        "requested": 2,
+        "generation": 12,
+        "committed": 12,
+        "load": "strict",
+        "history": 2,
+        "live": 0,
+        "queue": 0,
+        "reserved": 35651584,
+        "budget": 268435456,
+        "peak": 163577856,
+        "executions": 12,
+        "releases": 12,
+        "lastWasmBytes": 8519680
+      },
+      "workerSha256": "44f8fd71d3fa90a70472093a38ecda2af8cc245f82538acf94503d4566771c19",
+      "png": "control-quarter-variant.docx-2-2.png",
+      "pngSha256": "69a2bf2dd559b3af17be42ccfd9486ca4a37d063de4bbfe5c3ed90b0a973ef9e",
+      "elements": [
+        {
+          "id": "2/header/p1",
+          "order": 0,
+          "kind": "paragraph",
+          "box": [
+            192.78228759765625,
+            48.00839614868164,
+            521.5379028320312,
+            37.79457473754883
+          ],
+          "D": true,
+          "graphemes": 14,
+          "minContrast": 159
+        },
+        {
+          "id": "2/header/p1/image1",
+          "order": 1,
+          "kind": "image",
+          "box": [
+            79.39854431152344,
+            48.00839614868164,
+            113.38374328613281,
+            37.79457473754883
+          ],
+          "D": true,
+          "rgbSha256": "508fc9fe92bafc99ec511472f3617d0f2747414eab405cbf6940dad3ebc1ff2d",
+          "maxChannelMeanError": 8.146583564173591
+        },
+        {
+          "id": "2/body/p9",
+          "order": 2,
+          "kind": "paragraph",
+          "box": [
+            79.39854431152344,
+            120.94039154052734,
+            634.9216918945312,
+            34.499366760253906
+          ],
+          "D": true,
+          "graphemes": 11,
+          "minContrast": 234
+        },
+        {
+          "id": "2/body/p10",
+          "order": 3,
+          "kind": "paragraph",
+          "box": [
+            79.39854431152344,
+            168.77284240722656,
+            634.9216918945312,
+            19.16632080078125
+          ],
+          "D": true,
+          "graphemes": 36,
+          "minContrast": 173
+        },
+        {
+          "id": "2/body/p11",
+          "order": 4,
+          "kind": "paragraph",
+          "box": [
+            79.39854431152344,
+            201.27224731445312,
+            634.9216918945312,
+            24.916213989257812
+          ],
+          "D": true,
+          "graphemes": 9,
+          "minContrast": 247
+        },
+        {
+          "id": "2/table2/r1c1",
+          "order": 5,
+          "kind": "cell",
+          "box": [
+            79.39854431152344,
+            239.52154541015625,
+            102.0540771484375,
+            24.66619873046875
+          ],
+          "D": true,
+          "graphemes": 2,
+          "minContrast": 200
+        },
+        {
+          "id": "2/table2/r1c2",
+          "order": 6,
+          "kind": "cell",
+          "box": [
+            181.45260620117188,
+            239.52154541015625,
+            283.4317321777344,
+            24.66619873046875
+          ],
+          "D": true,
+          "graphemes": 4,
+          "minContrast": 200
+        },
+        {
+          "id": "2/table2/r1c3",
+          "order": 7,
+          "kind": "cell",
+          "box": [
+            464.8843078613281,
+            239.52154541015625,
+            136.04989624023438,
+            24.66619873046875
+          ],
+          "D": true,
+          "graphemes": 2,
+          "minContrast": 200
+        },
+        {
+          "id": "2/table2/r1c4",
+          "order": 8,
+          "kind": "cell",
+          "box": [
+            600.9342041015625,
+            239.52154541015625,
+            113.38604736328125,
+            24.66619873046875
+          ],
+          "D": true,
+          "graphemes": 2,
+          "minContrast": 200
+        },
+        {
+          "id": "2/table2/r2c1",
+          "order": 9,
+          "kind": "cell",
+          "box": [
+            79.39854431152344,
+            264.187744140625,
+            102.0540771484375,
+            49.332427978515625
+          ],
+          "D": true,
+          "graphemes": 2,
+          "minContrast": 157
+        },
+        {
+          "id": "2/table2/r2c2",
+          "order": 10,
+          "kind": "cell",
+          "box": [
+            181.45260620117188,
+            264.187744140625,
+            283.4317321777344,
+            24.66619873046875
+          ],
+          "D": true,
+          "graphemes": 13,
+          "minContrast": 147
+        },
+        {
+          "id": "2/table2/r2c3",
+          "order": 11,
+          "kind": "cell",
+          "box": [
+            464.8843078613281,
+            264.187744140625,
+            136.04989624023438,
+            24.66619873046875
+          ],
+          "D": true,
+          "graphemes": 4,
+          "minContrast": 151
+        },
+        {
+          "id": "2/table2/r2c4",
+          "order": 12,
+          "kind": "cell",
+          "box": [
+            600.9342041015625,
+            264.187744140625,
+            113.38604736328125,
+            24.66619873046875
+          ],
+          "D": true,
+          "graphemes": 5,
+          "minContrast": 155
+        },
+        {
+          "id": "2/table2/r3c2",
+          "order": 13,
+          "kind": "cell",
+          "box": [
+            181.45260620117188,
+            288.8539733886719,
+            283.4317321777344,
+            24.66619873046875
+          ],
+          "D": true,
+          "graphemes": 11,
+          "minContrast": 186
+        },
+        {
+          "id": "2/table2/r3c3",
+          "order": 14,
+          "kind": "cell",
+          "box": [
+            464.8843078613281,
+            288.8539733886719,
+            136.04989624023438,
+            24.66619873046875
+          ],
+          "D": true,
+          "graphemes": 4,
+          "minContrast": 192
+        },
+        {
+          "id": "2/table2/r3c4",
+          "order": 15,
+          "kind": "cell",
+          "box": [
+            600.9342041015625,
+            288.8539733886719,
+            113.38604736328125,
+            24.66619873046875
+          ],
+          "D": true,
+          "graphemes": 5,
+          "minContrast": 198
+        },
+        {
+          "id": "2/table2/r4c1",
+          "order": 16,
+          "kind": "cell",
+          "box": [
+            79.39854431152344,
+            313.5201721191406,
+            102.0540771484375,
+            24.66619873046875
+          ],
+          "D": true,
+          "graphemes": 2,
+          "minContrast": 157
+        },
+        {
+          "id": "2/table2/r4c2",
+          "order": 17,
+          "kind": "cell",
+          "box": [
+            181.45260620117188,
+            313.5201721191406,
+            283.4317321777344,
+            24.66619873046875
+          ],
+          "D": true,
+          "graphemes": 13,
+          "minContrast": 144
+        },
+        {
+          "id": "2/table2/r4c3",
+          "order": 18,
+          "kind": "cell",
+          "box": [
+            464.8843078613281,
+            313.5201721191406,
+            136.04989624023438,
+            24.66619873046875
+          ],
+          "D": true,
+          "graphemes": 6,
+          "minContrast": 151
+        },
+        {
+          "id": "2/table2/r4c4",
+          "order": 19,
+          "kind": "cell",
+          "box": [
+            600.9342041015625,
+            313.5201721191406,
+            113.38604736328125,
+            24.66619873046875
+          ],
+          "D": true,
+          "graphemes": 5,
+          "minContrast": 155
+        },
+        {
+          "id": "2/table2/r5c1",
+          "order": 20,
+          "kind": "cell",
+          "box": [
+            79.39854431152344,
+            338.1863708496094,
+            102.0540771484375,
+            24.66619873046875
+          ],
+          "D": true,
+          "graphemes": 2,
+          "minContrast": 200
+        },
+        {
+          "id": "2/table2/r5c2",
+          "order": 21,
+          "kind": "cell",
+          "box": [
+            181.45260620117188,
+            338.1863708496094,
+            283.4317321777344,
+            24.66619873046875
+          ],
+          "D": true,
+          "graphemes": 12,
+          "minContrast": 193
+        },
+        {
+          "id": "2/table2/r5c3",
+          "order": 22,
+          "kind": "cell",
+          "box": [
+            464.8843078613281,
+            338.1863708496094,
+            136.04989624023438,
+            24.66619873046875
+          ],
+          "D": true,
+          "graphemes": 4,
+          "minContrast": 190
+        },
+        {
+          "id": "2/table2/r5c4",
+          "order": 23,
+          "kind": "cell",
+          "box": [
+            600.9342041015625,
+            338.1863708496094,
+            113.38604736328125,
+            24.66619873046875
+          ],
+          "D": true,
+          "graphemes": 5,
+          "minContrast": 193
+        },
+        {
+          "id": "2/table2/r6c1",
+          "order": 24,
+          "kind": "cell",
+          "box": [
+            79.39854431152344,
+            362.85260009765625,
+            102.0540771484375,
+            24.666229248046875
+          ],
+          "D": true,
+          "graphemes": 4,
+          "minContrast": 157
+        },
+        {
+          "id": "2/table2/r6c2",
+          "order": 25,
+          "kind": "cell",
+          "box": [
+            181.45260620117188,
+            362.85260009765625,
+            532.8675537109375,
+            24.666229248046875
+          ],
+          "D": true,
+          "graphemes": 22,
+          "minContrast": 147
+        },
+        {
+          "id": "2/body/p12",
+          "order": 26,
+          "kind": "paragraph",
+          "box": [
+            79.39854431152344,
+            387.5188293457031,
+            634.9216918945312,
+            24.91619873046875
+          ],
+          "D": true,
+          "graphemes": 10,
+          "minContrast": 247
+        },
+        {
+          "id": "2/body/p13",
+          "order": 27,
+          "kind": "paragraph",
+          "box": [
+            79.39854431152344,
+            425.76812744140625,
+            634.9216918945312,
+            19.166290283203125
+          ],
+          "D": true,
+          "graphemes": 50,
+          "minContrast": 159
+        },
+        {
+          "id": "2/body/p14",
+          "order": 28,
+          "kind": "paragraph",
+          "box": [
+            79.39854431152344,
+            458.26751708984375,
+            634.9216918945312,
+            19.166290283203125
+          ],
+          "D": true,
+          "graphemes": 27,
+          "minContrast": 138
+        },
+        {
+          "id": "2/body/p15/image1",
+          "order": 29,
+          "kind": "image",
+          "box": [
+            79.39854431152344,
+            490.76690673828125,
+            540.4624633789062,
+            94.58099365234375
+          ],
+          "D": true,
+          "rgbSha256": "1008f6abe52e3ed58d3f8d2eaa9b4ee06ffbca5bccb207578ff8ffc19aca5f89",
+          "maxChannelMeanError": 3.2583949476278495
+        },
+        {
+          "id": "2/body/p16",
+          "order": 30,
+          "kind": "paragraph",
+          "box": [
+            79.39854431152344,
+            598.6809692382812,
+            634.9216918945312,
+            19.16632080078125
+          ],
+          "D": true,
+          "graphemes": 37,
+          "minContrast": 255
+        },
+        {
+          "id": "2/footer/p1",
+          "order": 31,
+          "kind": "paragraph",
+          "box": [
+            192.78228759765625,
+            1036.728271484375,
+            521.5379028320312,
+            37.7945556640625
+          ],
+          "D": true,
+          "graphemes": 17,
+          "minContrast": 247
+        },
+        {
+          "id": "2/footer/p1/image1",
+          "order": 32,
+          "kind": "image",
+          "box": [
+            79.39854431152344,
+            1036.728271484375,
+            113.38374328613281,
+            37.7945556640625
+          ],
+          "D": true,
+          "rgbSha256": "c33f474d8b82005fbdf9404b6017867cebf784eb81ac2f8360a3dd4f373a4dd9",
+          "maxChannelMeanError": 7.512145748987854
+        }
+      ],
+      "size": [
+        793.7333333333333,
+        1122.5333333333333
+      ],
+      "selectionAndAX": true,
+      "notice": null,
+      "svgSha256": "876aa45e2e84e096ab4513a34398c4e8d0ba3be849a2b8a598a37811db8e5b13"
+    },
+    "late-reference": {
+      "position": 1,
+      "mode": "denied",
+      "result": "structure:invalid",
+      "state": {
+        "documentId": 34,
+        "position": null,
+        "requested": 1,
+        "generation": 13,
+        "committed": 0,
+        "load": "rejected",
+        "history": 0,
+        "live": 0,
+        "queue": 0,
+        "reserved": 0,
+        "budget": 268435456,
+        "peak": 163577856,
+        "executions": 13,
+        "releases": 13,
+        "lastWasmBytes": 8519680
+      },
+      "workerSha256": "bcf5dc22d8edc44cce25714f260201ec5899cafbae97f935a89e3668f6594b1d",
+      "png": "late-reference-1.png",
+      "pngSha256": "0faca7fefb35bbf5888871aaf6a8e956159af23a57d1b26746ab7fc646f8c23f",
+      "elements": [],
+      "size": null
+    },
+    "unknown-reference": {
+      "position": 1,
+      "mode": "denied",
+      "result": "structure:invalid",
+      "state": {
+        "documentId": 39,
+        "position": null,
+        "requested": 1,
+        "generation": 14,
+        "committed": 0,
+        "load": "rejected",
+        "history": 0,
+        "live": 0,
+        "queue": 0,
+        "reserved": 0,
+        "budget": 268435456,
+        "peak": 163577856,
+        "executions": 14,
+        "releases": 14,
+        "lastWasmBytes": 8519680
+      },
+      "workerSha256": "bcf5dc22d8edc44cce25714f260201ec5899cafbae97f935a89e3668f6594b1d",
+      "png": "unknown-reference-1.png",
+      "pngSha256": "0faca7fefb35bbf5888871aaf6a8e956159af23a57d1b26746ab7fc646f8c23f",
+      "elements": [],
+      "size": null
+    },
+    "later-png": {
+      "position": 1,
+      "mode": "denied",
+      "result": "structure:invalid",
+      "state": {
+        "documentId": 44,
+        "position": null,
+        "requested": 1,
+        "generation": 15,
+        "committed": 0,
+        "load": "rejected",
+        "history": 0,
+        "live": 0,
+        "queue": 0,
+        "reserved": 0,
+        "budget": 268435456,
+        "peak": 163577856,
+        "executions": 15,
+        "releases": 15,
+        "lastWasmBytes": 3407872
+      },
+      "workerSha256": "bcf5dc22d8edc44cce25714f260201ec5899cafbae97f935a89e3668f6594b1d",
+      "png": "later-png-1.png",
+      "pngSha256": "0faca7fefb35bbf5888871aaf6a8e956159af23a57d1b26746ab7fc646f8c23f",
+      "elements": [],
+      "size": null
+    },
+    "outside": {
+      "position": 3,
+      "mode": "outside",
+      "result": "meaning:invalid-reference",
+      "state": {
+        "documentId": 50,
+        "position": null,
+        "requested": 3,
+        "generation": 16,
+        "committed": 0,
+        "load": "rejected",
+        "history": 0,
+        "live": 0,
+        "queue": 0,
+        "reserved": 0,
+        "budget": 268435456,
+        "peak": 163577856,
+        "executions": 16,
+        "releases": 16,
+        "lastWasmBytes": 8519680
+      },
+      "workerSha256": "6c2df41a44fc68450ac1e3ca8c7272244b34cd28df82b5f0ad2038416e09a0fc",
+      "png": "outside-3.png",
+      "pngSha256": "0faca7fefb35bbf5888871aaf6a8e956159af23a57d1b26746ab7fc646f8c23f",
+      "elements": [],
+      "size": null
+    },
+    "hidden-notice0": {
+      "position": 1,
+      "mode": "hidden-notice",
+      "result": "viewer:invalid",
+      "state": {
+        "documentId": 51,
+        "position": null,
+        "requested": 1,
+        "generation": 17,
+        "committed": 0,
+        "load": "rejected",
+        "history": 0,
+        "live": 0,
+        "queue": 0,
+        "reserved": 0,
+        "budget": 268435456,
+        "peak": 163577856,
+        "executions": 17,
+        "releases": 17,
+        "lastWasmBytes": 8519680
+      },
+      "workerSha256": "469bedf483033a6910086ad55100594e8bd4c68093bdd8c9b9a7daa7ccedd5b9",
+      "png": "hidden-notice0-1.png",
+      "pngSha256": "0faca7fefb35bbf5888871aaf6a8e956159af23a57d1b26746ab7fc646f8c23f",
+      "elements": [],
+      "size": null
+    },
+    "hidden-notice1": {
+      "position": 1,
+      "mode": "hidden-notice",
+      "result": "viewer:invalid",
+      "state": {
+        "documentId": 52,
+        "position": null,
+        "requested": 1,
+        "generation": 18,
+        "committed": 0,
+        "load": "rejected",
+        "history": 0,
+        "live": 0,
+        "queue": 0,
+        "reserved": 0,
+        "budget": 268435456,
+        "peak": 163577856,
+        "executions": 18,
+        "releases": 18,
+        "lastWasmBytes": 8519680
+      },
+      "workerSha256": "469bedf483033a6910086ad55100594e8bd4c68093bdd8c9b9a7daa7ccedd5b9",
+      "png": "hidden-notice1-1.png",
+      "pngSha256": "0faca7fefb35bbf5888871aaf6a8e956159af23a57d1b26746ab7fc646f8c23f",
+      "elements": [],
+      "size": null
+    },
+    "recovery": {
+      "position": 1,
+      "mode": "control",
+      "result": "ok",
+      "state": {
+        "documentId": 53,
+        "position": 1,
+        "requested": 1,
+        "generation": 19,
+        "committed": 19,
+        "load": "strict",
+        "history": 1,
+        "live": 0,
+        "queue": 0,
+        "reserved": 35651584,
+        "budget": 268435456,
+        "peak": 163577856,
+        "executions": 19,
+        "releases": 19,
+        "lastWasmBytes": 8519680
+      },
+      "workerSha256": "b8dd8acbece39a3477ad9dfec778496e22ada6335fc4b00d4aacef0c2d5cd1ae",
+      "png": "recovery-1.png",
+      "pngSha256": "719346f922b73dbd338f94f2314f8b8e5f3a859fcef444d9bd0ac106245d3fc0",
+      "elements": [
+        {
+          "id": "1/header/p1",
+          "order": 0,
+          "kind": "paragraph",
+          "box": [
+            192.78228759765625,
+            48.00839614868164,
+            521.5379028320312,
+            37.79457473754883
+          ],
+          "D": true,
+          "graphemes": 14,
+          "minContrast": 159
+        },
+        {
+          "id": "1/header/p1/image1",
+          "order": 1,
+          "kind": "image",
+          "box": [
+            79.39854431152344,
+            48.00839614868164,
+            113.38374328613281,
+            37.79457473754883
+          ],
+          "D": true,
+          "rgbSha256": "508fc9fe92bafc99ec511472f3617d0f2747414eab405cbf6940dad3ebc1ff2d",
+          "maxChannelMeanError": 8.146583564173591
+        },
+        {
+          "id": "1/body/p1",
+          "order": 2,
+          "kind": "paragraph",
+          "box": [
+            79.39854431152344,
+            120.94039154052734,
+            634.9216918945312,
+            34.499366760253906
+          ],
+          "D": true,
+          "graphemes": 13,
+          "minContrast": 234
+        },
+        {
+          "id": "1/body/p2",
+          "order": 3,
+          "kind": "paragraph",
+          "box": [
+            79.39854431152344,
+            168.77284240722656,
+            634.9216918945312,
+            22.99957275390625
+          ],
+          "D": true,
+          "graphemes": 55,
+          "minContrast": 230
+        },
+        {
+          "id": "1/body/p3",
+          "order": 4,
+          "kind": "paragraph",
+          "box": [
+            79.39854431152344,
+            205.1055145263672,
+            634.9216918945312,
+            24.916213989257812
+          ],
+          "D": true,
+          "graphemes": 14,
+          "minContrast": 247
+        },
+        {
+          "id": "1/table1/r1c1",
+          "order": 5,
+          "kind": "cell",
+          "box": [
+            79.39854431152344,
+            243.3548126220703,
+            143.59735107421875,
+            24.666213989257812
+          ],
+          "D": true,
+          "graphemes": 3,
+          "minContrast": 200
+        },
+        {
+          "id": "1/table1/r1c2",
+          "order": 6,
+          "kind": "cell",
+          "box": [
+            222.9958953857422,
+            243.3548126220703,
+            120.93113708496094,
+            24.666213989257812
+          ],
+          "D": true,
+          "graphemes": 2,
+          "minContrast": 200
+        },
+        {
+          "id": "1/table1/r1c3",
+          "order": 7,
+          "kind": "cell",
+          "box": [
+            343.927001953125,
+            243.3548126220703,
+            120.93109130859375,
+            24.666213989257812
+          ],
+          "D": true,
+          "graphemes": 2,
+          "minContrast": 200
+        },
+        {
+          "id": "1/table1/r1c4",
+          "order": 8,
+          "kind": "cell",
+          "box": [
+            464.8581237792969,
+            243.3548126220703,
+            120.93112182617188,
+            24.666213989257812
+          ],
+          "D": true,
+          "graphemes": 2,
+          "minContrast": 200
+        },
+        {
+          "id": "1/table1/r1c5",
+          "order": 9,
+          "kind": "cell",
+          "box": [
+            585.7892456054688,
+            243.3548126220703,
+            128.53094482421875,
+            24.666213989257812
+          ],
+          "D": true,
+          "graphemes": 3,
+          "minContrast": 200
+        },
+        {
+          "id": "1/table1/r2c1",
+          "order": 10,
+          "kind": "cell",
+          "box": [
+            79.39854431152344,
+            268.0210266113281,
+            143.59735107421875,
+            24.66619873046875
+          ],
+          "D": true,
+          "graphemes": 2,
+          "minContrast": 157
+        },
+        {
+          "id": "1/table1/r2c2",
+          "order": 11,
+          "kind": "cell",
+          "box": [
+            222.9958953857422,
+            268.0210266113281,
+            120.93113708496094,
+            24.66619873046875
+          ],
+          "D": true,
+          "graphemes": 5,
+          "minContrast": 147
+        },
+        {
+          "id": "1/table1/r2c3",
+          "order": 12,
+          "kind": "cell",
+          "box": [
+            343.927001953125,
+            268.0210266113281,
+            120.93109130859375,
+            24.66619873046875
+          ],
+          "D": true,
+          "graphemes": 5,
+          "minContrast": 147
+        },
+        {
+          "id": "1/table1/r2c4",
+          "order": 13,
+          "kind": "cell",
+          "box": [
+            464.8581237792969,
+            268.0210266113281,
+            120.93112182617188,
+            24.66619873046875
+          ],
+          "D": true,
+          "graphemes": 3,
+          "minContrast": 129
+        },
+        {
+          "id": "1/table1/r2c5",
+          "order": 14,
+          "kind": "cell",
+          "box": [
+            585.7892456054688,
+            268.0210266113281,
+            128.53094482421875,
+            24.66619873046875
+          ],
+          "D": true,
+          "graphemes": 5,
+          "minContrast": 141
+        },
+        {
+          "id": "1/table1/r3c1",
+          "order": 15,
+          "kind": "cell",
+          "box": [
+            79.39854431152344,
+            292.6872253417969,
+            143.59735107421875,
+            24.66619873046875
+          ],
+          "D": true,
+          "graphemes": 2,
+          "minContrast": 200
+        },
+        {
+          "id": "1/table1/r3c2",
+          "order": 16,
+          "kind": "cell",
+          "box": [
+            222.9958953857422,
+            292.6872253417969,
+            120.93113708496094,
+            24.66619873046875
+          ],
+          "D": true,
+          "graphemes": 5,
+          "minContrast": 188
+        },
+        {
+          "id": "1/table1/r3c3",
+          "order": 17,
+          "kind": "cell",
+          "box": [
+            343.927001953125,
+            292.6872253417969,
+            120.93109130859375,
+            24.66619873046875
+          ],
+          "D": true,
+          "graphemes": 5,
+          "minContrast": 188
+        },
+        {
+          "id": "1/table1/r3c4",
+          "order": 18,
+          "kind": "cell",
+          "box": [
+            464.8581237792969,
+            292.6872253417969,
+            120.93112182617188,
+            24.66619873046875
+          ],
+          "D": true,
+          "graphemes": 3,
+          "minContrast": 188
+        },
+        {
+          "id": "1/table1/r3c5",
+          "order": 19,
+          "kind": "cell",
+          "box": [
+            585.7892456054688,
+            292.6872253417969,
+            128.53094482421875,
+            24.66619873046875
+          ],
+          "D": true,
+          "graphemes": 6,
+          "minContrast": 171
+        },
+        {
+          "id": "1/table1/r4c1",
+          "order": 20,
+          "kind": "cell",
+          "box": [
+            79.39854431152344,
+            317.35345458984375,
+            143.59735107421875,
+            24.66619873046875
+          ],
+          "D": true,
+          "graphemes": 2,
+          "minContrast": 157
+        },
+        {
+          "id": "1/table1/r4c2",
+          "order": 21,
+          "kind": "cell",
+          "box": [
+            222.9958953857422,
+            317.35345458984375,
+            120.93113708496094,
+            24.66619873046875
+          ],
+          "D": true,
+          "graphemes": 5,
+          "minContrast": 147
+        },
+        {
+          "id": "1/table1/r4c3",
+          "order": 22,
+          "kind": "cell",
+          "box": [
+            343.927001953125,
+            317.35345458984375,
+            120.93109130859375,
+            24.66619873046875
+          ],
+          "D": true,
+          "graphemes": 5,
+          "minContrast": 147
+        },
+        {
+          "id": "1/table1/r4c4",
+          "order": 23,
+          "kind": "cell",
+          "box": [
+            464.8581237792969,
+            317.35345458984375,
+            120.93112182617188,
+            24.66619873046875
+          ],
+          "D": true,
+          "graphemes": 4,
+          "minContrast": 151
+        },
+        {
+          "id": "1/table1/r4c5",
+          "order": 24,
+          "kind": "cell",
+          "box": [
+            585.7892456054688,
+            317.35345458984375,
+            128.53094482421875,
+            24.66619873046875
+          ],
+          "D": true,
+          "graphemes": 6,
+          "minContrast": 134
+        },
+        {
+          "id": "1/table1/r5c1",
+          "order": 25,
+          "kind": "cell",
+          "box": [
+            79.39854431152344,
+            342.0196533203125,
+            143.59735107421875,
+            24.66619873046875
+          ],
+          "D": true,
+          "graphemes": 4,
+          "minContrast": 200
+        },
+        {
+          "id": "1/table1/r5c2",
+          "order": 26,
+          "kind": "cell",
+          "box": [
+            222.9958953857422,
+            342.0196533203125,
+            120.93113708496094,
+            24.66619873046875
+          ],
+          "D": true,
+          "graphemes": 5,
+          "minContrast": 187
+        },
+        {
+          "id": "1/table1/r5c3",
+          "order": 27,
+          "kind": "cell",
+          "box": [
+            343.927001953125,
+            342.0196533203125,
+            120.93109130859375,
+            24.66619873046875
+          ],
+          "D": true,
+          "graphemes": 5,
+          "minContrast": 187
+        },
+        {
+          "id": "1/table1/r5c4",
+          "order": 28,
+          "kind": "cell",
+          "box": [
+            464.8581237792969,
+            342.0196533203125,
+            120.93112182617188,
+            24.66619873046875
+          ],
+          "D": true,
+          "graphemes": 4,
+          "minContrast": 192
+        },
+        {
+          "id": "1/table1/r5c5",
+          "order": 29,
+          "kind": "cell",
+          "box": [
+            585.7892456054688,
+            342.0196533203125,
+            128.53094482421875,
+            24.66619873046875
+          ],
+          "D": true,
+          "graphemes": 6,
+          "minContrast": 171
+        },
+        {
+          "id": "1/body/p4",
+          "order": 30,
+          "kind": "paragraph",
+          "box": [
+            79.39854431152344,
+            366.68585205078125,
+            634.9216918945312,
+            24.91619873046875
+          ],
+          "D": true,
+          "graphemes": 12,
+          "minContrast": 247
+        },
+        {
+          "id": "1/body/p5",
+          "order": 31,
+          "kind": "paragraph",
+          "box": [
+            79.39854431152344,
+            404.9351501464844,
+            634.9216918945312,
+            19.16632080078125
+          ],
+          "D": true,
+          "graphemes": 53,
+          "minContrast": 165
+        },
+        {
+          "id": "1/body/p6",
+          "order": 32,
+          "kind": "paragraph",
+          "box": [
+            79.39854431152344,
+            437.4345703125,
+            634.9216918945312,
+            19.166290283203125
+          ],
+          "D": true,
+          "graphemes": 68,
+          "minContrast": 154
+        },
+        {
+          "id": "1/body/p7",
+          "order": 33,
+          "kind": "paragraph",
+          "box": [
+            79.39854431152344,
+            469.9339599609375,
+            634.9216918945312,
+            22.99957275390625
+          ],
+          "D": true,
+          "graphemes": 30,
+          "minContrast": 151
+        },
+        {
+          "id": "1/footer/p1",
+          "order": 34,
+          "kind": "paragraph",
+          "box": [
+            192.78228759765625,
+            1036.728271484375,
+            521.5379028320312,
+            37.7945556640625
+          ],
+          "D": true,
+          "graphemes": 17,
+          "minContrast": 247
+        },
+        {
+          "id": "1/footer/p1/image1",
+          "order": 35,
+          "kind": "image",
+          "box": [
+            79.39854431152344,
+            1036.728271484375,
+            113.38374328613281,
+            37.7945556640625
+          ],
+          "D": true,
+          "rgbSha256": "c33f474d8b82005fbdf9404b6017867cebf784eb81ac2f8360a3dd4f373a4dd9",
+          "maxChannelMeanError": 7.512145748987854
+        }
+      ],
+      "size": [
+        793.7333333333333,
+        1122.5333333333333
+      ],
+      "selectionAndAX": true,
+      "notice": null,
+      "svgSha256": "455262553f11f43f8a9ed0157214e0e96e6c00b5550cf1ad25dbc2f0677a0227"
+    }
+  },
+  "scope": "experimental only",
+  "browser": "156.0.8078.79",
+  "platformFont": {
+    "familyName": "Liberation Sans",
+    "postScriptName": "LiberationSans",
+    "isCustomFont": false,
+    "glyphCount": 9
+  },
+  "network": {
+    "responses": 19,
+    "blocked": 0,
+    "paths": {
+      "/": 1,
+      "/view.js": 20,
+      "/worker.js": 19,
+      "/wasm.wasm": 19
+    }
+  },
+  "total": {
+    "N": 138,
+    "D": 138,
+    "E": 100.0,
+    "Q": null,
+    "F": null,
+    "S": null,
+    "V": null,
+    "fidelityUnchecked": 138,
+    "images": 10,
+    "loads": {
+      "trial": 2
+    },
+    "visiblePages": 4,
+    "recoveries": 0
+  }
+}

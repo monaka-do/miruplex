@@ -1,0 +1,14 @@
+id	axis	clause	xml	rule	profile	impl	code	test	note
+C01	S	11.3.10,12.3.23,13.3.6	document/workbook/presentation	3形式の主部品で名前空間とルート局所名を併せて識別する	Both	full	src/ooxml/parts.rs:134	rust:c01_three_main_types_both_classes	ISO 主部品ごとの正例と異なる名前空間・局所名を両区分で確認。文書全体の区分判定ではない
+C02	S	7.1,10.2	各部品の複合型と子要素	前処理後の全部品を各XSDの内容モデルと照合する	Strict	partial	src/ooxml/schema.rs:38,src/ooxml/preview.rs:298	-	XSD 限定語彙のinspectと実際の読込は別。全型・全順序の検査はない
+C03	S	10.2	mc:AlternateContent/mc:Choice	対応する最初の候補を選択し未対応なら代替枝を選ぶ	Other	partial	src/ooxml/mce.rs:191	-	製品 Part 3 本文未照合。c02_first_choice_all_requires_and_fallback は限定試験
+C04	I	10.2	mc:Ignorable,mc:ProcessContent	互換性属性の有効範囲を入れ子ごとに扱う	Other	partial	src/ooxml/mce.rs:117	-	製品 Part 3 本文未照合。個別リーダーへの一律適用は未確認
+C05	R	9.3,22.8.2.1	.rels/Relationship@Id	同じ関係IDを異なる所有部品で区別して明示参照を解決する	Both	full	src/ooxml/parts.rs:240	rust:c01_source_local_ids_external_and_budget	ISO 両区分で主部品とスライドの同一IDの実体が異なる。別文書からの参照も拒否
+C06	R	9.3	.rels/Relationship@Type	単一の内部部品をIDの命名によらず関係種別で暗黙参照する	Both	full	src/ooxml/parts.rs:195	rust:implicit_ok_arbitrary_id,rust:implicit_reject_ambiguous_external_missing_and_mime	ISO 両区分で任意IDと数値風ID、欠落・不正MIME・曖昧な宛先を区別。形式別の許容多重度は別
+C07	R	9.3,15.2.14	.rels/Relationship@TargetMode	外部宛先の取得をせず内部参照と区別する	Both	full	src/ooxml/parts.rs:249	rust:c01_source_local_ids_external_and_budget	製品 両区分で内部の読み出しと外部を示す列挙値を対照。ネットワーク遮断の証明ではない
+C08	R	9.2.7	.rels/Relationship@Type	未知の関係が追加されても既知部品を読める	Strict	unknown	src/ooxml/parts.rs:227	-	ISO 遅延解決での影響範囲は未確認
+C09	D	9.3	.rels/Relationship@TargetMode	モード未指定の内部参照と明示Internalを同等に扱う	Other	unknown	src/ooxml/parts.rs:227	-	製品 OPCの既定値は Part 2 本文未照合。未指定とExternalの比較だけでは不足
+C10	D	9.3,12.3.20	.rels/Relationship@Type	省略できる関連部品は当該所有者で関係なしの場合のみ欠落と区別する	Both	full	src/ooxml/parts.rs:201	rust:nextpart_ok_optional_is_source_scoped_and_required_stays_required,rust:nextpart_reject_damaged_ambiguous_or_foreign_dependency	製品 必須と任意のAPIで有無と破損・別所有者を両区分で対照。既定の表示書式は別
+C11	R	9.2.4	未参照部品	関係の対象外の未知部品を無視し表示内容を保つ	Strict	unknown	src/ooxml/parts.rs:125	-	ISO アーカイブの安全上限と到達性は別。未参照部品を足した対照が必要
+C12	I	14.2.8,14.2.9	スライド等から参照する a:themeOverride 部品	部品に適用されるテーマの上書きを解決する	Strict	none	src/ooxml/scene.rs:711	-	ISO clrMapOvrによる色対応とは別。themeOverride部品を解決しない
+C13	V	15.2.14,20.2	a:blip	同じ内部PNGを3形式の図の位置・範囲に合わせて表示する	Strict	partial	src/ooxml/preview.rs:299,src/ooxml/preview.rs:322	-	製品 Word・PPTXの画像経路があってもExcelのオブジェクト表示は範囲外

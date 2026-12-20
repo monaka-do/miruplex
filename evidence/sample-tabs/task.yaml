@@ -1,0 +1,5 @@
+- id: sample-tabs
+  priority: 0
+  goal: パスワード付き3形式デモにページ内サンプル切替を追加
+  files: [demo/private/tabs/samples.py, demo/private/tabs/tabs.js, demo/private/tabs/tabs.css, demo/private/tabs/build.py, demo/private/tabs/check.py, demo/private/tabs/README.md]
+  acceptance: 同じ画面でWord・Excel・PowerPointの合成サンプルを実エンジンで表示し、選択状態・キーボード・連打・ローカル選択・クリアと2幅の表示を確認。既存配信と認証を維持。

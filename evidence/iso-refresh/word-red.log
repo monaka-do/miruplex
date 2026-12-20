@@ -1,0 +1,37 @@
+   Compiling miruplex v0.0.0 (/workspace/ooxml-docs)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 6.82s
+     Running unittests src/lib.rs (target/debug/deps/miruplex-d915f5f75633ae7d)
+
+running 4 tests
+test ooxml::word::tests::refresh_word_break_before_selects_first_even_and_default_headers ... FAILED
+test ooxml::word::tests::refresh_word_break_before_boundaries ... FAILED
+test ooxml::word::tests::refresh_word_body_paragraph_properties_preserve_visible_content ... FAILED
+test ooxml::word::tests::refresh_word_invalid_or_out_of_scope_layout ... ok
+
+failures:
+
+---- ooxml::word::tests::refresh_word_break_before_selects_first_even_and_default_headers stdout ----
+
+thread 'ooxml::word::tests::refresh_word_break_before_selects_first_even_and_default_headers' panicked at src/ooxml/word.rs:1147:46:
+called `Result::unwrap()` on an `Err` value: Unsupported
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- ooxml::word::tests::refresh_word_break_before_boundaries stdout ----
+
+thread 'ooxml::word::tests::refresh_word_break_before_boundaries' panicked at src/ooxml/word.rs:1076:31:
+called `Result::unwrap()` on an `Err` value: Unsupported
+
+---- ooxml::word::tests::refresh_word_body_paragraph_properties_preserve_visible_content stdout ----
+
+thread 'ooxml::word::tests::refresh_word_body_paragraph_properties_preserve_visible_content' panicked at src/ooxml/word.rs:1006:54:
+called `Result::unwrap()` on an `Err` value: Unsupported
+
+
+failures:
+    ooxml::word::tests::refresh_word_body_paragraph_properties_preserve_visible_content
+    ooxml::word::tests::refresh_word_break_before_boundaries
+    ooxml::word::tests::refresh_word_break_before_selects_first_even_and_default_headers
+
+test result: FAILED. 1 passed; 3 failed; 0 ignored; 0 measured; 244 filtered out; finished in 0.07s
+
+error: test failed, to rerun pass `--lib`

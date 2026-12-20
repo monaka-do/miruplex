@@ -1,0 +1,387 @@
+{
+  "binary": "46e965a2a33772e639a1110d0e9b436f896e3328012845a5fdbd36601051104c",
+  "documents": {
+    "meeting": {
+      "sha256": "cdb9188e2920673e41d877c95d3223610e0964b6677cbe2d8cb880b9e53045f6",
+      "status": "strict",
+      "count": 12,
+      "sample": {
+        "rect": [
+          53.333333333333336,
+          245.33333333333334,
+          373.3333333333333,
+          106.66666666666667
+        ],
+        "text": "9分",
+        "ink": "15344B",
+        "px": 40.0,
+        "bold": true,
+        "align": 0,
+        "fill": "FFFFFF"
+      },
+      "sameSampleAsOriginal": true
+    },
+    "defaults": {
+      "sha256": "14527f8fb53f1dc1a7740c45800415326747986faea2d428c08867b90211c1cc",
+      "status": "strict",
+      "count": 12,
+      "sample": {
+        "rect": [
+          53.333333333333336,
+          245.33333333333334,
+          373.3333333333333,
+          106.66666666666667
+        ],
+        "text": "9分",
+        "ink": "15344B",
+        "px": 40.0,
+        "bold": true,
+        "align": 0,
+        "fill": "FFFFFF"
+      },
+      "sameSampleAsOriginal": true
+    },
+    "zero": {
+      "sha256": "8642589c005031e9dbf1a47d1f8bfd660796e61aea2b2fc5df469e4b8e7f9b0b",
+      "status": "strict",
+      "count": 12,
+      "sample": {
+        "rect": [
+          53.333333333333336,
+          245.33333333333334,
+          373.3333333333333,
+          106.66666666666667
+        ],
+        "text": "9分",
+        "ink": "15344B",
+        "px": 40.0,
+        "bold": true,
+        "align": 0,
+        "fill": "FFFFFF"
+      },
+      "sameSampleAsOriginal": true
+    },
+    "center": {
+      "sha256": "1718e536df0a24723831daf3ff6a314304daf08a6848d1b71054f840a63da50d",
+      "status": "strict",
+      "count": 12,
+      "sample": {
+        "rect": [
+          53.333333333333336,
+          245.33333333333334,
+          373.3333333333333,
+          106.66666666666667
+        ],
+        "text": "9分",
+        "ink": "15344B",
+        "px": 40.0,
+        "bold": true,
+        "align": 1,
+        "fill": "FFFFFF"
+      },
+      "sameSampleAsOriginal": false
+    },
+    "bottom": {
+      "sha256": "356293f96e6a96677138d22575daac095f451e3818cd82a7024a07390ed31fe9",
+      "status": "strict",
+      "count": 12,
+      "sample": {
+        "rect": [
+          53.333333333333336,
+          245.33333333333334,
+          373.3333333333333,
+          106.66666666666667
+        ],
+        "text": "9分",
+        "ink": "15344B",
+        "px": 40.0,
+        "bold": true,
+        "align": 2,
+        "fill": "FFFFFF"
+      },
+      "sameSampleAsOriginal": false
+    },
+    "first": {
+      "sha256": "1e46c5a94e5a17d49d40a3dccc0402ded7c6b35ed01cce4e134d627fc0f9462c",
+      "status": "strict",
+      "count": 12,
+      "sample": {
+        "rect": [
+          53.333333333333336,
+          245.33333333333334,
+          373.3333333333333,
+          106.66666666666667
+        ],
+        "text": "9分",
+        "ink": "15344B",
+        "px": 40.0,
+        "bold": true,
+        "align": 0,
+        "fill": "FFFFFF"
+      },
+      "sameSampleAsOriginal": true
+    },
+    "index-zero": {
+      "sha256": "64452ef597f55a403477e5ef18e974340eb615a6e194ebc98d07874a69d7c1cd",
+      "status": "strict",
+      "count": 12,
+      "sample": {
+        "rect": [
+          53.333333333333336,
+          245.33333333333334,
+          373.3333333333333,
+          106.66666666666667
+        ],
+        "text": "9分",
+        "ink": "15344B",
+        "px": 40.0,
+        "bold": true,
+        "align": 0,
+        "fill": "FFFFFF"
+      },
+      "sameSampleAsOriginal": true
+    },
+    "empty": {
+      "sha256": "761e073313bc9d2259ccd7d4728da207bf2aeb1bea0be435861dd3164c6b7448",
+      "status": "unsupported",
+      "count": 0,
+      "sample": {},
+      "sameSampleAsOriginal": false
+    },
+    "direct": {
+      "sha256": "61975757bad1ed2854772b2d53b95f33a98f120b208d91626b65c4da847da501",
+      "status": "unsupported",
+      "count": 0,
+      "sample": {},
+      "sameSampleAsOriginal": false
+    },
+    "horizontal": {
+      "sha256": "d77e8cbb7f09bfa024bf1ff1b2ced10c9bd1df062f1fa1d092b8af58f266a7c0",
+      "status": "strict",
+      "count": 12,
+      "sample": {
+        "rect": [
+          53.333333333333336,
+          245.33333333333334,
+          373.3333333333333,
+          106.66666666666667
+        ],
+        "text": "9分",
+        "ink": "15344B",
+        "px": 40.0,
+        "bold": true,
+        "align": 0,
+        "fill": "FFFFFF"
+      },
+      "sameSampleAsOriginal": true
+    },
+    "inset-unit": {
+      "sha256": "f4b0e233131df738cd52fe678808fff790886e751a155ed654d3b9e13ef160f5",
+      "status": "invalid",
+      "count": 0,
+      "sample": {},
+      "sameSampleAsOriginal": false
+    },
+    "alpha-unit": {
+      "sha256": "308f6bc48dceb114acb53b0ade61580e827bfe75c986ea92768d01cc3d4deb04",
+      "status": "invalid",
+      "count": 0,
+      "sample": {},
+      "sameSampleAsOriginal": false
+    },
+    "direct-alpha-unit": {
+      "sha256": "c7e00e87d7e4b314d584f2da47ce6d1dc0e2fa2e935ddd8e68fdac142e22350f",
+      "status": "unsupported",
+      "count": 0,
+      "sample": {},
+      "sameSampleAsOriginal": false
+    },
+    "bad-index": {
+      "sha256": "07d66e39e784d525fcd8dee1feebc272636bd529dcf1dff5729f715dc14acee4",
+      "status": "invalid",
+      "count": 0,
+      "sample": {},
+      "sameSampleAsOriginal": false
+    },
+    "negative": {
+      "sha256": "2e5ada481e12677a7a8117045e8cf15f2e2dea5b349c45af0d6416e1cedb5fe5",
+      "status": "strict",
+      "count": 12,
+      "sample": {
+        "rect": [
+          53.333333333333336,
+          245.33333333333334,
+          373.3333333333333,
+          106.66666666666667
+        ],
+        "text": "9分",
+        "ink": "15344B",
+        "px": 40.0,
+        "bold": true,
+        "align": 0,
+        "fill": "FFFFFF"
+      },
+      "sameSampleAsOriginal": true
+    },
+    "no-width": {
+      "sha256": "d31420575e35927b62f2fd26df5d46b65fc7354a38fd72fa74b6a74131da8e45",
+      "status": "strict",
+      "count": 12,
+      "sample": {
+        "rect": [
+          53.333333333333336,
+          245.33333333333334,
+          373.3333333333333,
+          106.66666666666667
+        ],
+        "text": "9分",
+        "ink": "15344B",
+        "px": 40.0,
+        "bold": true,
+        "align": 0,
+        "fill": "FFFFFF"
+      },
+      "sameSampleAsOriginal": true
+    },
+    "no-height": {
+      "sha256": "7b47c9a2c118dff60795e7936770ca83a9b60cdb5eb1b0dbe7aaf4da04468ccf",
+      "status": "strict",
+      "count": 12,
+      "sample": {
+        "rect": [
+          53.333333333333336,
+          245.33333333333334,
+          373.3333333333333,
+          106.66666666666667
+        ],
+        "text": "9分",
+        "ink": "15344B",
+        "px": 40.0,
+        "bold": true,
+        "align": 0,
+        "fill": "FFFFFF"
+      },
+      "sameSampleAsOriginal": true
+    },
+    "distance": {
+      "sha256": "80f4ec0db5158106f4a5b29727a64a7e5c58c0f536f2133540658c35fe73e6d9",
+      "status": "strict",
+      "count": 12,
+      "sample": {
+        "rect": [
+          53.333333333333336,
+          245.33333333333334,
+          373.3333333333333,
+          106.66666666666667
+        ],
+        "text": "9分",
+        "ink": "15344B",
+        "px": 40.0,
+        "bold": true,
+        "align": 0,
+        "fill": "FFFFFF"
+      },
+      "sameSampleAsOriginal": true
+    },
+    "blur": {
+      "sha256": "2f447d1f3afef943d7219adaf9166aef593514fb54fb4a12ef4862844760a641",
+      "status": "strict",
+      "count": 12,
+      "sample": {
+        "rect": [
+          53.333333333333336,
+          245.33333333333334,
+          373.3333333333333,
+          106.66666666666667
+        ],
+        "text": "9分",
+        "ink": "15344B",
+        "px": 40.0,
+        "bold": true,
+        "align": 0,
+        "fill": "FFFFFF"
+      },
+      "sameSampleAsOriginal": true
+    },
+    "master": {
+      "sha256": "eeb100b32090e834fd88bc68a141e6749fbda0b35ede1d87cbcaa2c17fad155a",
+      "status": "strict",
+      "count": 2,
+      "sample": {
+        "rect": [
+          72.0,
+          223.66666666666666,
+          816.0,
+          154.33333333333334
+        ],
+        "text": "月次報告",
+        "ink": "000000",
+        "px": 58.666666666666664,
+        "bold": false,
+        "align": 1,
+        "fill": null
+      },
+      "sameSampleAsOriginal": true
+    },
+    "layout": {
+      "sha256": "ddbbfd3b30dd18d8f488e1b908c8d430e3e61a361a82a4435195426333648643",
+      "status": "strict",
+      "count": 2,
+      "sample": {
+        "rect": [
+          72.0,
+          223.66666666666666,
+          816.0,
+          154.33333333333334
+        ],
+        "text": "月次報告",
+        "ink": "000000",
+        "px": 58.666666666666664,
+        "bold": false,
+        "align": 1,
+        "fill": null
+      },
+      "sameSampleAsOriginal": true
+    },
+    "slide": {
+      "sha256": "d78249678adb15060b412abff02876cf3be1009b0f6bcb3264c8be5b058d7d12",
+      "status": "strict",
+      "count": 2,
+      "sample": {
+        "rect": [
+          72.0,
+          223.66666666666666,
+          816.0,
+          154.33333333333334
+        ],
+        "text": "月次報告",
+        "ink": "000000",
+        "px": 58.666666666666664,
+        "bold": false,
+        "align": 1,
+        "fill": null
+      },
+      "sameSampleAsOriginal": true
+    },
+    "title": {
+      "sha256": "f79ce78d8af0596d467d0778c0069575b29b80787632d3cf833be236e72c5ef6",
+      "status": "strict",
+      "count": 2,
+      "sample": {
+        "rect": [
+          72.0,
+          223.66666666666666,
+          816.0,
+          154.33333333333334
+        ],
+        "text": "月次報告",
+        "ink": "000000",
+        "px": 58.666666666666664,
+        "bold": false,
+        "align": 1,
+        "fill": null
+      },
+      "sameSampleAsOriginal": true
+    }
+  }
+}

@@ -1,0 +1,24 @@
+- id: second-w02
+  priority: 1
+  goal: Wordのスタイルと非表示、フィールド命令の除去
+  acceptance: 両区分で既定・親子・直接指定、命令と結果、破損拒否。出力をブラウザ試験へ渡す
+  files: [src/ooxml/visibility.rs]
+  checks: [work]
+- id: second-x02
+  priority: 2
+  goal: Excel保存値と表示値の分離
+  acceptance: 両区分で空・0・式保存結果欠落、共有文字列、日付基準、%と時刻、不正索引を検査
+  files: [src/ooxml/values.rs]
+  checks: [work]
+- id: second-p02
+  priority: 3
+  goal: PPTXの入れ子グループ・配色・プレースホルダー
+  acceptance: 両区分で回転反転の行列・原点変換・順序・色と拒否、比較用シーン出力
+  files: [src/ooxml/scene.rs]
+  checks: [work]
+- id: second-harness
+  priority: 4
+  goal: 種別から一意な内部部品を解決し、3形式の正常・拒否の必須化とW02・P02のブラウザ対照、改善提案の評価
+  acceptance: 関係の重複・外部・型不一致と未実行を拒否し表示・読み上げ・画像差を照合、試験運用の記録を残す
+  files: [src/ooxml/parts.rs, src/ooxml/mod.rs, tools/prototype_checks.py, tools/test_prototype_checks.py, tools/second_browser.py, tools/verify.py]
+  checks: [work]

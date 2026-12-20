@@ -1,0 +1,24 @@
+{
+  "stage": "drawing",
+  "developer": "draw+viewer+root",
+  "reviewer": "integrationreview",
+  "accepted": "固定1ページ資源なしのみ。文字座標・spanを再照合。Rust7件、WASM34+15件、ブラウザ34組と異常13件、制御下のViewer15拒否・25要求。",
+  "utc": "2026-12-20T11:10:26.734867+00:00",
+  "sha256": {
+    "src/rebuild/src/drawing.rs": "fea8d8d73e35522b09070f8ddc0297617e2388eae5948a422f63467d4398d237",
+    "src/rebuild/tests/drawing.rs": "2a69554d84b1ce7cf546a796cc8d0ec47c936056d13337d4269a9b3e78734993",
+    "src/rebuild/src/bridge.rs": "9778d4e45f82b0f4ae20253bd93ec30254467d0396a9f27521598a5659272e85",
+    "src/rebuild/src/lib.rs": "846aeadde16d2a3e393fda8710e1880db04f781b7b6919aba1977bf85e675461",
+    "src/rebuild/examples/inspect.rs": "04ca7ab35aba510176a2570e38fd2d90cb80eda9d367daa3802453f3e19eb336",
+    "src/rebuild/examples/wasm.rs": "6a7417ac0991225c6e0250ae281f8fc9dc297becf01c905bd2f3d9f4b03dc901",
+    "src/rebuild/Cargo.toml": "0e47cdaf0c7cbcccc2fa8a17273b91e574d77ffafc0266f4d203f1cfcbdfb645",
+    "src/rebuild/Cargo.lock": "90a778506795baff2e252ca15f61acbf3ec27685504de185b91982324aa75cee",
+    "web/rebuild/worker.ts": "c63579dd4197adeb8e26f86c24651f1ceae6db201f26d3359be1909fc2fee4bd",
+    "web/rebuild/view.ts": "a76486f5af79a0b797d581ec80cd7a4477c0e6d5d1e5db1171764c986f82995d",
+    "tools/rebuild/build.sh": "1297fe8236b81063b87b9b1ff29b9cffe4d68fca4fde8694112a7e252dbd1054",
+    "tools/rebuild/verify.py": "43b6c124af673d4deb4dd18d0da8f4003502ff43fe21609ed117c738821a8aae",
+    "evidence/rebuild-next/browser.py": "6a9c0278f3ac66d991d6f5d90d4f42b2b85f218c7fcbeb6d7bb6ad19d17e9acc",
+    "evidence/rebuild-next/wasm_review.py": "7f7e52b14cdd7d3b9dd9eced82eac431276b0ef7c4c67c136e013772a76d04db",
+    "evidence/rebuild-next/viewer_review.mjs": "0e39dd671a0ebab2f10fc2532d9fad73647da85ff27853d7c1ca1ed918f3661b"
+  }
+}

@@ -1,0 +1,82 @@
+{
+  "task": {
+    "id": "harness-efficiency-study",
+    "priority": 1,
+    "goal": "既存ログから重複検証と品質維持条件を調査。実装変更なし",
+    "acceptance": "入力・実行内容・結果の一致と限界を区別。削減候補の上限と残す検査を独立照合",
+    "files": [
+      "docs/HARNESS-EFFICIENCY.md"
+    ],
+    "checks": [
+      "work",
+      "design"
+    ]
+  },
+  "stage": "done",
+  "dev": "drawing_coverage",
+  "reviewer": "harness_review",
+  "history": [
+    {
+      "action": "submit",
+      "actor": "drawing_coverage",
+      "note": "成功20件を実ログで照合。実行先のみ正規化した一致7件を候補とし環境未証明のため省略しない。"
+    },
+    {
+      "action": "approve",
+      "actor": "harness_review",
+      "note": "20件の原ログから13組、後続7回、255／604コマンド、471.557／1132.423秒を独立再集計。環境の一致は未確認で参考上限に限定。検査・個別審査を維持。"
+    }
+  ],
+  "checks": "PASS checks=12 browser=0 png=0 | target/verify/tmpqkbse8a0/checks.log",
+  "submitted": {
+    "docs/HARNESS-EFFICIENCY.md": "ede49af93704c6c2fe386d54eeacf592a5494c21ee704036885ec9fa937ba32f"
+  },
+  "inputs": "97c786b85795a192f216355f2d1d9d83cf1ca37ff31a03cfce91b49538a470fa",
+  "proposal": [
+    {
+      "id": "fe8c867d8ac24bbcb6e4b8122fd26edf",
+      "created": "2026-12-19T23:25:25+00:00",
+      "status": "deferred",
+      "peer": "harness_review",
+      "category": "ハーネス",
+      "files": [
+        "docs/HARNESS-EFFICIENCY.md"
+      ],
+      "cases": [],
+      "history": [
+        {
+          "actor": "coordinator",
+          "decision": "deferred",
+          "reason": "機能追加は停止中。既存の独立審査を保ち、環境差・失敗・欠測時の再検証を確認できるまで運用を切り替えない。",
+          "at": "2026-12-19T23:25:25+00:00"
+        }
+      ],
+      "task": "harness-efficiency-study",
+      "author": "drawing_coverage",
+      "idea": "同じ確定入力と同じ展開済み検証計画を持つ並行タスクを一括実行し個別審査を維持",
+      "basis": "承認20件で13入力、最大7回・255/604コマンドが重複候補、ただし生ログの完全一致なし",
+      "check": "環境・成果物の指紋と通常実行の差分を検査し、不一致時は再実行",
+      "scores": {
+        "expected": {
+          "version": 1,
+          "actor": "coordinator",
+          "at": "2026-12-19T23:25:25+00:00",
+          "retrospective": false,
+          "ratings": {
+            "impact": 4,
+            "evidence": 4,
+            "reach": 5,
+            "efficiency": 3,
+            "safety": 2,
+            "testability": 4
+          },
+          "total": 76,
+          "critical": null,
+          "reason": "3形式で重複候補が大きいが実行環境が一致した証拠はなく、別条件の結果を流用するリスクを考慮。",
+          "source": "evidence/harness-efficiency/runs.json",
+          "cost_basis": "estimate"
+        }
+      }
+    }
+  ]
+}

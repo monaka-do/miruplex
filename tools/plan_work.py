@@ -7,6 +7,7 @@ from check_policy import required_checks
 
 # Only files executed by the associated suite. No path comes from ledger text.
 ROUTES = {
+    "excel": {None: "excel/contract.py"},
     "word": {None: "word/boundaries.py"},
     "shared": {
         "scheduling": "phase52-cancel.mjs", "resources": "budget.test.mjs",

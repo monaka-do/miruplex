@@ -1,0 +1,6 @@
+- id: rebuild-load-plan
+  priority: 1
+  goal: 3形式の公開計画に厳密解析・互換解析の読み込み成功定義と検査・集計・停止条件を追加
+  files: [docs/rebuild/release/README.md, docs/rebuild/release/formats.md, docs/rebuild/release/backlog.json, docs/rebuild/release/first.yaml, docs/rebuild/release/rendering.md, docs/rebuild/release/loading.md]
+  checks: [spec, work, design]
+  acceptance: 5層契約と語彙区分・MCEに整合し、成功・部分・拒否・未確認、互換の適用境界と二重計上防止を具体化。読み込み・表示・忠実度の3指標を工程と実例に反映し、旧95条件と22作業の依存・実資料保留を維持。独立レビューと数例検算。製品・配信変更なし

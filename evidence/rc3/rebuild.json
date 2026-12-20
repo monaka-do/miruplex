@@ -1,0 +1,64 @@
+{
+  "status": "pass",
+  "proof": "/workspace/ooxml-docs/target/verify/tmpgdqbzq3f/rebuild.json",
+  "wasm": "0b06f6be467bc299a419e612bfc1e93cf347445e0610dfa9da0b70acdbdba766",
+  "assets": {
+    "index.html": "4c2ceae3f41f278a442107dd9d8c68b23f5634097908b9d9c44c29b12197a888",
+    "view.js": "9cbee71bf7e81a426a557e68281f268c3fcf0babf838ce4fd65ec962bd9f1f0f",
+    "worker.js": "0d557f380ea117f7988fe2fd13824039e4d5f55176f1bd3ea52d26de2e324eb9",
+    "wasm.wasm": "0b06f6be467bc299a419e612bfc1e93cf347445e0610dfa9da0b70acdbdba766"
+  },
+  "pins": "a9dc1f8b47b5a65ee422d55f5c485ab5757f36844a694d43d40f49cbd7b8dd2f",
+  "groups": [
+    34,
+    70
+  ],
+  "reading": {
+    "load": "34311bf27faa34524cf42c052bd33e388ad47ad00a21e46bfef6554cbb96bc75",
+    "limits": "0b0dc4bf1fcf7d83e2df11c909ee29b80e62c4f1f5add3cf939b97172c13782c"
+  },
+  "display": {
+    "origins": "d3f2fea797711c4c1c1322e85becfd806a2df5e2f8e832e750398726bdc64a42",
+    "screen": "c7495970e061a99d40af89f8c1eb9c0a7d51eae45fd6e4e5ec269a96ee9ace23",
+    "recovery": "961d9f8112bb98b45c1651e9c403565ef0d3a96a6478d1bcd128a7b72a975e6f"
+  },
+  "browser": {
+    "environment": "R0",
+    "playwright": "1.53.0",
+    "wasm": "0b06f6be467bc299a419e612bfc1e93cf347445e0610dfa9da0b70acdbdba766",
+    "font": {
+      "family": "Liberation Sans",
+      "style": "Regular",
+      "file": "LiberationSans-Regular.ttf",
+      "sha256": "bade59d822652f76e6941aa87b40a87c13d1cc70db98ededb5011127efafd1d3"
+    },
+    "groups": {
+      "vertical": {
+        "total": 34,
+        "displayed": 18,
+        "font": {
+          "familyName": "Liberation Sans",
+          "postScriptName": "LiberationSans",
+          "isCustomFont": false,
+          "glyphCount": 9
+        },
+        "responses": 41,
+        "sha256": "b51ea2bb7e84c4281023f917de8805f07ff81f7ba2229b179d6fcf75e7f9fd3b"
+      },
+      "inheritance": {
+        "total": 70,
+        "displayed": 44,
+        "font": {
+          "familyName": "Liberation Sans",
+          "postScriptName": "LiberationSans",
+          "isCustomFont": false,
+          "glyphCount": 9
+        },
+        "responses": 70,
+        "sha256": "461b8d6862b74f9dfda9aee0667e98dfef8fafa21a07c6817812bab671d1ed0a"
+      }
+    },
+    "browser": "156.0.8078.79"
+  },
+  "xsd": 47
+}

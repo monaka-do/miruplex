@@ -1,0 +1,106 @@
+{
+  "task": {
+    "id": "rebuild-rc-checks",
+    "priority": 1,
+    "goal": "R1 新エンジンの必須試験をローカルとCIの自動選択へ追加し、機械入力や旧WASM、XSD未照合の取り違えを検出する",
+    "files": [
+      "tools/verify.py",
+      "tools/test_check_policy.py",
+      "tools/check_policy.py",
+      "tools/rebuild/check_candidate.py",
+      "tests/rebuild/candidate_browser.py",
+      "tests/rebuild/test_candidate.py",
+      "tests/rebuild/inputs.json",
+      "docs/rebuild/release/checks.md",
+      "docs/semantics/baseline.json"
+    ],
+    "checks": [
+      "spec",
+      "work",
+      "design",
+      "build",
+      "rust",
+      "preview",
+      "word",
+      "excel",
+      "pptx_browser",
+      "rebuild"
+    ],
+    "acceptance": "新層・機械入力・試験定義の変更で新専用試験と既存3形式の和集合。allで一度のみ選択。XSD欠落、証拠すり替え、未実行、古いWASM、分母変更・同率の経路退行を検出し、3形式と新経路の対照を実行。配信は変更しない"
+  },
+  "dev": "root",
+  "reviewer": "rc1review",
+  "stage": "done",
+  "snapshot": "target/work/rebuild-rc-checks-s4ukglj0",
+  "initial": {
+    "tools/verify.py": "8deafc26e279dbbf7ddf7403bca834b43a10c285fc95cecb40fe482fd9a4fd0e",
+    "tools/test_check_policy.py": "dc5599c7defc28785a6fc429f92c767e67b8b3090ae29b7347a5248798739fc1",
+    "tools/check_policy.py": "700074a1cbfff4d4071b7cd1f840d52432a8bb3c2dd9c6579dcff153b51513ae",
+    "tools/rebuild/check_candidate.py": null,
+    "tests/rebuild/candidate_browser.py": null,
+    "tests/rebuild/test_candidate.py": null,
+    "tests/rebuild/inputs.json": null,
+    "docs/rebuild/release/checks.md": null,
+    "docs/semantics/baseline.json": "9ee7894673dd054d846fe151aa12b710b967fd46af484f9ec78b490c6e674b14"
+  },
+  "history": [
+    {
+      "action": "submit",
+      "actor": "root",
+      "note": "新試験と既存3形式を自動選択。XSD、実行別完了票、候補・配信バイト・実画面照合。意味監査2入力の更新を独立審査済み。"
+    },
+    {
+      "action": "changes",
+      "actor": "rc1review",
+      "note": "旧出力なしの環境でtarget/rc0未作成、ビルド前WASM読込みの2点を修正。空ディレクトリ対照を追加。"
+    },
+    {
+      "action": "submit",
+      "actor": "root",
+      "note": "空の出力先に対応、WASM生成後の対照実施に修正。新試験と既存3形式を自動選択。XSD、実行別完了票、候補・配信バイト・実画面照合。意味監査2入力の更新を独立審査済み。"
+    },
+    {
+      "action": "approve",
+      "actor": "rc1review",
+      "note": "新規出力先での再提出43検査、37入力、XSD47、34・70組の画面、旧95条件一致を独立確認。CI実機は未判定"
+    }
+  ],
+  "telemetry": 1,
+  "hints": [],
+  "submitted": {
+    "tools/verify.py": "a1edb221ced9b40d1f250d558bcde59286be1ff4f2745188798a17ae070cb017",
+    "tools/test_check_policy.py": "250071be0256d2b846ed88ef4dc5fd0278162b1d48aad1c87a1c3ea13910ba9f",
+    "tools/check_policy.py": "36af2bddf38b5412497780ad4177ee726675ba1bbf517a4f0dfa6199d821e92e",
+    "tools/rebuild/check_candidate.py": "abc0c2617b0a076796b911780ae6e2a166b232d057151bdb807a94482b8e9c22",
+    "tests/rebuild/candidate_browser.py": "90147e583776eed9a0c1fccc609e446441d54242a3f6d99371c7900c595998a4",
+    "tests/rebuild/test_candidate.py": "6acd2684930e461078b6a6ea8d8e6c50363119dfbe284ae06a5d6757e7a14ffb",
+    "tests/rebuild/inputs.json": "a9dc1f8b47b5a65ee422d55f5c485ab5757f36844a694d43d40f49cbd7b8dd2f",
+    "docs/rebuild/release/checks.md": "d20ae48c5fbc79cfbfd893f6f5b40a8f993440f03c982829b6f0ad2f7629231a",
+    "docs/semantics/baseline.json": "0ad48c9b2544d21d555aa5d46c2e99bc4da5b26f3e73be496e3f60314a969272"
+  },
+  "inputs": "4995b9b60ea6ba37087dde735230b3e63d46ace7be86a8f90c97e12be64b24ec",
+  "changed": [
+    "docs/rebuild/release/checks.md",
+    "docs/semantics/baseline.json",
+    "tests/rebuild/candidate_browser.py",
+    "tests/rebuild/inputs.json",
+    "tests/rebuild/test_candidate.py",
+    "tools/check_policy.py",
+    "tools/rebuild/check_candidate.py",
+    "tools/test_check_policy.py",
+    "tools/verify.py"
+  ],
+  "executed": [
+    "spec",
+    "work",
+    "design",
+    "build",
+    "rust",
+    "preview",
+    "word",
+    "excel",
+    "pptx_browser",
+    "rebuild"
+  ],
+  "checks": "OOXML audit evidence 95 / 183 passed CT-176 CT-177 CT-178\nPASS checks=43 browser=2 png=13 | target/verify/tmpbr8i4_vh/checks.log"
+}

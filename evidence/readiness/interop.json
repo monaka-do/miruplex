@@ -1,0 +1,17 @@
+{
+  "sha256": "f55f8d6ac5cb81d7cc14306bbf5e56d2bae990db61a3877464efbc7701dd1526",
+  "writers": {
+    "python-docx": "1.2.0",
+    "python-pptx": "1.0.2",
+    "openpyxl": "3.1.5",
+    "XlsxWriter": "3.2.9"
+  },
+  "cases": {
+    "docx-paragraph": "ok",
+    "docx-table": "ok",
+    "xlsxwriter": "ok",
+    "openpyxl": "ok",
+    "pptx-rect": "ok",
+    "pptx-text": "ok"
+  }
+}

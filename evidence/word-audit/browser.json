@@ -1,0 +1,209 @@
+{
+  "chromium": "156.0.8078.79",
+  "legacy": [
+    {
+      "case": "inherit",
+      "visible": "A",
+      "selection": "A",
+      "notice": "簡易表示 ・ 画面幅に合わせて文字を折り返します。",
+      "marker": {
+        "worker": false,
+        "visible": false,
+        "selection": false,
+        "accessibility": false
+      },
+      "heading": 0,
+      "rowspan": []
+    },
+    {
+      "case": "both_true",
+      "visible": "AMASK",
+      "selection": "AMASK",
+      "notice": "部分表示 ・ 省略した項目は 本文1番目の書式 です。",
+      "marker": {
+        "worker": true,
+        "visible": true,
+        "selection": true,
+        "accessibility": true
+      },
+      "heading": 0,
+      "rowspan": []
+    },
+    {
+      "case": "child_false",
+      "visible": "A",
+      "selection": "A",
+      "notice": "簡易表示 ・ 画面幅に合わせて文字を折り返します。",
+      "marker": {
+        "worker": false,
+        "visible": false,
+        "selection": false,
+        "accessibility": false
+      },
+      "heading": 0,
+      "rowspan": []
+    },
+    {
+      "case": "default_true",
+      "visible": "MASK",
+      "selection": "MASK",
+      "notice": "簡易表示 ・ 画面幅に合わせて文字を折り返します。",
+      "marker": {
+        "worker": true,
+        "visible": true,
+        "selection": true,
+        "accessibility": true
+      },
+      "heading": 0,
+      "rowspan": []
+    },
+    {
+      "case": "outline_9",
+      "visible": "A",
+      "selection": "A",
+      "notice": "部分表示 ・ 省略した項目は 本文1番目の書式 です。",
+      "marker": {
+        "worker": false,
+        "visible": false,
+        "selection": false,
+        "accessibility": false
+      },
+      "heading": 1,
+      "rowspan": []
+    },
+    {
+      "case": "cell_sdt_1",
+      "visible": "",
+      "selection": "",
+      "notice": "部分表示 ・ 省略した項目は 本文1番目の未対応の内容、本文1番目の書式 です。",
+      "marker": {
+        "worker": false,
+        "visible": false,
+        "selection": false,
+        "accessibility": false
+      },
+      "heading": 0,
+      "rowspan": [
+        1
+      ]
+    },
+    {
+      "case": "vertical",
+      "visible": "",
+      "selection": "",
+      "notice": "DOCXを開けませんでした。対応していない文書形式や書式を含むため、表示を停止しました。",
+      "marker": {
+        "worker": false,
+        "visible": false,
+        "selection": false,
+        "accessibility": false
+      },
+      "heading": 0,
+      "rowspan": []
+    }
+  ],
+  "common": [
+    {
+      "case": "inherit",
+      "visible": "A",
+      "selection": "A",
+      "notice": "本文 を部分表示しています。",
+      "marker": {
+        "worker": false,
+        "visible": false,
+        "selection": false,
+        "accessibility": false
+      },
+      "heading": 0,
+      "rowspan": []
+    },
+    {
+      "case": "both_true",
+      "visible": "A",
+      "selection": "A",
+      "notice": "本文 を部分表示しています。",
+      "marker": {
+        "worker": false,
+        "visible": false,
+        "selection": false,
+        "accessibility": false
+      },
+      "heading": 0,
+      "rowspan": []
+    },
+    {
+      "case": "child_false",
+      "visible": "AMASK",
+      "selection": "AMASK",
+      "notice": "本文 を部分表示しています。",
+      "marker": {
+        "worker": true,
+        "visible": true,
+        "selection": true,
+        "accessibility": true
+      },
+      "heading": 0,
+      "rowspan": []
+    },
+    {
+      "case": "default_true",
+      "visible": "",
+      "selection": "",
+      "notice": "本文 を部分表示しています。",
+      "marker": {
+        "worker": false,
+        "visible": false,
+        "selection": false,
+        "accessibility": false
+      },
+      "heading": 0,
+      "rowspan": []
+    },
+    {
+      "case": "outline_9",
+      "visible": "",
+      "selection": "",
+      "notice": "この文書には検証版で扱えない形式や機能があります。",
+      "marker": {
+        "worker": false,
+        "visible": false,
+        "selection": false,
+        "accessibility": false
+      },
+      "heading": 0,
+      "rowspan": []
+    },
+    {
+      "case": "cell_sdt_1",
+      "visible": "A",
+      "selection": "A\n",
+      "notice": "本文 を部分表示しています。",
+      "marker": {
+        "worker": false,
+        "visible": false,
+        "selection": false,
+        "accessibility": false
+      },
+      "heading": 0,
+      "rowspan": [
+        1
+      ]
+    },
+    {
+      "case": "vertical",
+      "visible": "A\n",
+      "selection": "A\n",
+      "notice": "本文 を部分表示しています。",
+      "marker": {
+        "worker": false,
+        "visible": false,
+        "selection": false,
+        "accessibility": false
+      },
+      "heading": 0,
+      "rowspan": [
+        2
+      ]
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "stage": "structure",
+  "developer": "schema",
+  "reviewer": "structreview",
+  "accepted": "合成4部品種別の対象XSD部分。22/6組、追加342一致。未対応10、参照器誤受理6を合格外。型と既定宣言を別検査。",
+  "utc": "2026-12-20T10:53:50.134986+00:00",
+  "sha256": {
+    "src/rebuild/src/schema.rs": "fe4a8881534c7a1e98cde0b0deb04cddde92270d20073099742616ba94bf3e4c",
+    "src/rebuild/src/structure.rs": "fc26714d9f502a8268db629451992ddb64143fc2f35301dda1f18f18d576ecba",
+    "src/rebuild/tests/structure.rs": "737918d20b3ad04c63058d8aa0bae86c4d2537f58856201d7b80d0a25ffefb55",
+    "tools/rebuild/schema.py": "92d5e991b984b907a86c862953efe50b8bfe6e15476da8295cda851f893afb70",
+    "evidence/rebuild-next/structure-final.log": "b2ef664fb95f52c9c72b7bbcd41688340481c07bb08b0bf54a07cd4255843641"
+  }
+}

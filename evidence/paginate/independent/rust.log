@@ -1,0 +1,19 @@
+   Compiling rebuild-xml v0.1.0 (/workspace/ooxml-docs/src/rebuild)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.81s
+     Running unittests src/lib.rs (target/rebuild-vertical/debug/deps/rebuild_xml-e5ae30945c5ae405)
+
+running 11 tests
+test package::office::story::tests::flow_cannot_expand_into_margins_or_lose_a_cell_boundary ... ok
+test package::office::story::palette::hsl_endpoints_and_identity ... ok
+test package::office::story::tests::inherited_vanish_and_direct_override_are_run_scoped ... ok
+test package::office::story::tests::malformed_style_graph_stops_even_before_projection ... ok
+test package::office::story::tests::never_flatten_deleted_or_unvalidated_hidden_content ... ok
+test package::office::story::tests::only_explicit_standalone_page_break_can_split_pages ... ok
+test package::office::story::tests::reject_ambiguous_or_unbounded_virtual_blocks ... ok
+test package::office::story::tests::pagination_inherits_only_paragraph_properties_and_explicit_false_wins ... ok
+test package::office::story::tests::first_line_and_auto_pitch_survive_placement ... ok
+test package::office::story::tests::toggles_resolve_once_per_style_level ... ok
+test package::office::story::tests::virtual_body_is_bounded_and_restarts_after_explicit_breaks ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 46 filtered out; finished in 0.02s
+

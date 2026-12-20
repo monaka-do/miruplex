@@ -1,0 +1,189 @@
+{
+  "CT-176": {
+    "error": "broken"
+  },
+  "slide": {
+    "items": [
+      {
+        "color": "3366CC",
+        "points": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            1333500.0,
+            0.0
+          ],
+          [
+            1333500.0,
+            857250.0
+          ],
+          [
+            0.0,
+            857250.0
+          ]
+        ],
+        "type": "rect"
+      },
+      {
+        "points": [
+          [
+            571500.0,
+            381000.0
+          ],
+          [
+            2381250.0,
+            381000.0
+          ],
+          [
+            2381250.0,
+            1333500.0
+          ],
+          [
+            571500.0,
+            1333500.0
+          ]
+        ],
+        "series": [
+          [
+            12.0
+          ],
+          [
+            -2.5
+          ]
+        ],
+        "type": "chart"
+      },
+      {
+        "color": "22AA66",
+        "points": [
+          [
+            2190750.0,
+            1047750.0
+          ],
+          [
+            2914650.0,
+            1047750.0
+          ],
+          [
+            2914650.0,
+            1600200.0
+          ],
+          [
+            2190750.0,
+            1600200.0
+          ]
+        ],
+        "type": "rect"
+      }
+    ],
+    "kind": 3,
+    "size": [
+      3810000.0,
+      2857500.0
+    ]
+  },
+  "strict-explicit": {
+    "bounds": [
+      0,
+      0,
+      2,
+      1
+    ],
+    "cells": [
+      {
+        "rect": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "text": "1"
+      },
+      {
+        "rect": [
+          1,
+          0,
+          2,
+          1
+        ],
+        "text": "2"
+      }
+    ],
+    "kind": 2
+  },
+  "strict-grid1": {
+    "error": "broken"
+  },
+  "strict-grid2": {
+    "blocks": [
+      {
+        "rows": [
+          [
+            {
+              "colspan": 2,
+              "rowspan": 1,
+              "text": "AB"
+            }
+          ]
+        ]
+      }
+    ],
+    "kind": 1
+  },
+  "strict-omitted": {
+    "error": "unsupported"
+  },
+  "trans-explicit": {
+    "bounds": [
+      0,
+      0,
+      2,
+      1
+    ],
+    "cells": [
+      {
+        "rect": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "text": "1"
+      },
+      {
+        "rect": [
+          1,
+          0,
+          2,
+          1
+        ],
+        "text": "2"
+      }
+    ],
+    "kind": 2
+  },
+  "trans-grid1": {
+    "error": "broken"
+  },
+  "trans-grid2": {
+    "blocks": [
+      {
+        "rows": [
+          [
+            {
+              "colspan": 2,
+              "rowspan": 1,
+              "text": "AB"
+            }
+          ]
+        ]
+      }
+    ],
+    "kind": 1
+  },
+  "trans-omitted": {
+    "error": "unsupported"
+  }
+}

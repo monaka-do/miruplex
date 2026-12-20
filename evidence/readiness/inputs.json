@@ -1,0 +1,12 @@
+{
+  "docs/OOXML-PREVIEW.md": "177658033e4bba5532ecec25880b42fe60c7261c0e32331aeae498cb66709f33",
+  "docs/WORD-READINESS.md": "5bcaa315f1f97d8310648f60e4b66f38ffe1547e3acd5aa4835fd2357c02e096",
+  "src/ooxml/numbering.rs": "e419fc28a16cf49cdd8f8d35e16549bc54a29729d76f14377622e2bf7fc3bfa9",
+  "src/ooxml/preview.rs": "0660b1013321b385907370cfb64a723cd7bf5e9ade9cdabadeb453c58c94165c",
+  "src/ooxml/visibility.rs": "c9117ed0042a83205807da7eba9cf8074e345448ea0739b954d6a8b6d1afccc6",
+  "src/ooxml/word.rs": "ef3a570c0893761786b2a6f0e5b445c652cc08c209d296962fde9c10ca057140",
+  "tests/ooxml/readiness.py": "d148b273e48431dd4f14d28af294e267d747b068ecde91d7c8ad2c173fa5db84",
+  "tests/ooxml/word_gate.py": "0cc4b48ea562bb72b4b533b98e57fe72ba47b004e5dfb256405427ff7e775aad",
+  "web/ooxml/app.js": "adc9625cfcc96eb3bf456ec4871c98d77183e42fad9a0a4ec47601385d5c74f3",
+  "web/ooxml/view.css": "32e88fbbf56971833b1f2be33fddd496e841617b2a4897d2bcde28e6c5438331"
+}

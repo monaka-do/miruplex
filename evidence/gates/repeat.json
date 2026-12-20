@@ -1,0 +1,103 @@
+{
+  "assets": {
+    "_headers": "73eb20ebf74b77acdfc0f2236c34420ae70e4beca4a57c20d870419d7ebb7f96",
+    "app.js": "e851af1c9a0baa1f8907d98890b06060d627fca07ef00390b869822648d93f06",
+    "engine.wasm": "231891489c98f4823bb440579a047c6f37cfb582bec2c31bf7fd1d43d07eff1a",
+    "index.html": "ea344c87ec2b23d7fded475c24225b945df44342d37dd8aed3d59810650e4182",
+    "view.css": "b12ccc42d57b1fd33701125e7d3ec1024762c5dc6a51c4abbd6e582f88506217",
+    "worker.js": "e0c8c6f45c0a6d0afcb38aed2339a66f85e94e1ee4c7b6097a59eae6168f010d"
+  },
+  "browser": "156.0.8078.79",
+  "cycles": [
+    {
+      "pss": 270829568,
+      "Documents": 4,
+      "Nodes": 10175,
+      "JSHeapUsedSize": 4557696
+    },
+    {
+      "pss": 295262208,
+      "Documents": 4,
+      "Nodes": 20191,
+      "JSHeapUsedSize": 6486228
+    },
+    {
+      "pss": 317942784,
+      "Documents": 1,
+      "Nodes": 10146,
+      "JSHeapUsedSize": 1933636
+    },
+    {
+      "pss": 320374784,
+      "Documents": 1,
+      "Nodes": 20162,
+      "JSHeapUsedSize": 4621920
+    },
+    {
+      "pss": 357560320,
+      "Documents": 1,
+      "Nodes": 10147,
+      "JSHeapUsedSize": 5261808
+    },
+    {
+      "pss": 358753280,
+      "Documents": 1,
+      "Nodes": 20163,
+      "JSHeapUsedSize": 4861460
+    },
+    {
+      "pss": 330017792,
+      "Documents": 1,
+      "Nodes": 10147,
+      "JSHeapUsedSize": 5288132
+    },
+    {
+      "pss": 325121024,
+      "Documents": 1,
+      "Nodes": 20163,
+      "JSHeapUsedSize": 4981676
+    },
+    {
+      "pss": 323050496,
+      "Documents": 1,
+      "Nodes": 10147,
+      "JSHeapUsedSize": 5347860
+    },
+    {
+      "pss": 329477120,
+      "Documents": 1,
+      "Nodes": 20163,
+      "JSHeapUsedSize": 5051196
+    },
+    {
+      "pss": 323090432,
+      "Documents": 1,
+      "Nodes": 10147,
+      "JSHeapUsedSize": 5378584
+    },
+    {
+      "pss": 321131520,
+      "Documents": 1,
+      "Nodes": 10146,
+      "JSHeapUsedSize": 2225300
+    }
+  ],
+  "before": {
+    "pss": 225827840,
+    "Documents": 4,
+    "Nodes": 146,
+    "JSHeapUsedSize": 1192344
+  },
+  "idle": {
+    "pss": 321574912,
+    "Documents": 1,
+    "Nodes": 10146,
+    "JSHeapUsedSize": 2225300
+  },
+  "forced_gc": {
+    "pss": 248903680,
+    "Documents": 1,
+    "Nodes": 143,
+    "JSHeapUsedSize": 1619076
+  }
+}

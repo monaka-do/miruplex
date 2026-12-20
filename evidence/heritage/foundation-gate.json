@@ -1,0 +1,18 @@
+{
+  "stage": "foundation",
+  "developer": "schemax+opcx+root",
+  "reviewer": "foundationreview",
+  "accepted": "H1、数値IDのXML空白と正号の扱い修正後、各語彙の構造172・型2・OPC43件で再審査",
+  "utc": "2026-12-20T11:23:54.814968+00:00",
+  "sha256": {
+    "src/rebuild/src/lib.rs": "4609fba8392bb11910cf9f264cd57d55c6476fe306fa40c5341d10d4d0580c1e",
+    "src/rebuild/src/structure.rs": "57d78fea7f498932f787064071e4b43438a29ccb23e814d10191c3a1ea8f011a",
+    "src/rebuild/src/schema.rs": "1bf0cd66759343ddfd063a9c468d349d351675934818c13207ad6bded1c171be",
+    "src/rebuild/src/package.rs": "6a9d23f39f86bdd45bcfd4b6767f3307ee178088e1f774a720a454860bed50fd",
+    "tools/rebuild/schema.py": "6af0664b48eb7d49302b9981abf7dbcb51500beb4cbf6f5f61c4704f89a3f750",
+    "tools/rebuild/inheritance.py": "512fc06554cf7cc2d55500da66fb89173acea168969511e9fc6e5bf408e6f5c7",
+    "src/rebuild/tests/ancestry_structure.rs": "5b5f96b24e94c0249caffdb958e4dbca12b93c8f1e9fe39a4be5647706f33eea",
+    "src/rebuild/tests/package.rs": "88fe54852a7b22ce4b19eda8dd5ef1412b62ea69195adb4168f80d6e72a5ab23",
+    "evidence/heritage/foundation.py": "a3f3c0d59d84d3cbae272ff2445d1aa8f1141d1a11ae3de49cf3fa15492c7fba"
+  }
+}

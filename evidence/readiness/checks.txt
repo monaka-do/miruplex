@@ -1,0 +1,184 @@
+Integrated run
+PASS checks=47 browser=38 png=41
++ /workspace/.miruplex-tools/venv/bin/python3 tests/excel/contract.py
++ /workspace/.miruplex-tools/venv/bin/python3 tools/check_design.py
++ /workspace/.miruplex-tools/venv/bin/python3 tools/test_design.py
++ /workspace/.miruplex-tools/venv/bin/python3 tests/word/build.py
++ cargo test --manifest-path target/word/Cargo.toml
++ cargo clippy --manifest-path target/word/Cargo.toml
++ cargo clippy --manifest-path target/word/Cargo.toml
++ /workspace/.miruplex-tools/venv/bin/python3 tests/word/boundaries.py
++ /workspace/.miruplex-tools/venv/bin/python3 tests/word/limits.py
++ /workspace/.miruplex-tools/venv/bin/python3 tests/word/check.py
++ /workspace/.miruplex-tools/venv/bin/python3 tests/word/acceptance.py
++ /workspace/.miruplex-tools/venv/bin/python3 tests/word/access.py
++ /workspace/.miruplex-tools/venv/bin/python3 tests/word/delivery.py
++ /workspace/.miruplex-tools/venv/bin/python3 tests/word/corpus.py --self-test
++ /workspace/.miruplex-tools/venv/bin/python3 tools/word_contract.py
++ /workspace/.miruplex-tools/venv/bin/python3 tests/word/test_timing.py
++ /workspace/.miruplex-tools/venv/bin/python3 tests/word/timing.py
++ /workspace/.miruplex-tools/venv/bin/python3 tools/check.py
++ /workspace/.miruplex-tools/venv/bin/python3 tools/check_tracking.py
++ /workspace/.miruplex-tools/venv/bin/python3 tools/test_tracking.py
++ /workspace/.miruplex-tools/venv/bin/python3 tools/test_cases.py
++ /workspace/.miruplex-tools/venv/bin/python3 tools/test_dashboard.py
++ /workspace/.miruplex-tools/venv/bin/python3 tools/check_phase41.py
++ /workspace/.miruplex-tools/venv/bin/python3 tools/test_investigate.py
++ /workspace/.miruplex-tools/venv/bin/python3 tools/test_work.py
++ /workspace/.miruplex-tools/venv/bin/python3 tools/test_check_policy.py
++ /workspace/.miruplex-tools/venv/bin/python3 tools/test_prototype_checks.py
++ /workspace/.miruplex-tools/venv/bin/python3 tools/test_word_contract.py
++ /workspace/.miruplex-tools/venv/bin/python3 tools/test_plan_work.py
++ /workspace/.miruplex-tools/venv/bin/python3 tools/test_review_finding.py
++ /workspace/.miruplex-tools/venv/bin/python3 tools/test_regressions.py
++ /workspace/.miruplex-tools/venv/bin/python3 tools/test_review_memory.py
++ /workspace/.miruplex-tools/venv/bin/python3 tools/test_work_metrics.py
++ /workspace/.miruplex-tools/venv/bin/python3 tools/test_foundation.py
++ cargo fmt --check
++ cargo test --locked
++ /workspace/.miruplex-tools/venv/bin/python3 tools/prototype_checks.py
++ cargo check --locked --target
++ npm run build
++ /workspace/.miruplex-tools/venv/bin/python3 tools/ooxml/release.py
++ /workspace/.miruplex-tools/venv/bin/python3 tests/ooxml/preview.py
++ /workspace/.miruplex-tools/venv/bin/python3 tests/ooxml/word_gate.py
++ /workspace/.miruplex-tools/venv/bin/python3 tools/demo.py
++ /workspace/.miruplex-tools/venv/bin/python3 tests/demo_browser.py
++ /workspace/.miruplex-tools/venv/bin/python3 tools/regressions.py
++ npm test
++ node tests/phase52-cancel.mjs dist
++ /workspace/.miruplex-tools/venv/bin/python3 tools/second_browser.py /workspace/ooxml-docs/target/verify/tmpffqca9oa/projection
++ /workspace/.miruplex-tools/venv/bin/python3 -u /workspace/ooxml-docs/target/verify/tmpffqca9oa/tests/build_browser.py
++ /workspace/.miruplex-tools/venv/bin/python3 -u /workspace/ooxml-docs/target/verify/tmpffqca9oa/tests/pptx_browser.py
++ /workspace/.miruplex-tools/venv/bin/python3 -u /workspace/ooxml-docs/target/verify/tmpffqca9oa/tests/typography_browser.py
++ /workspace/.miruplex-tools/venv/bin/python3 -u /workspace/ooxml-docs/target/verify/tmpffqca9oa/tests/screenshots.py
++ /workspace/.miruplex-tools/venv/bin/python3 -u /workspace/ooxml-docs/target/verify/tmpffqca9oa/tests/charts_browser.py
++ /workspace/.miruplex-tools/venv/bin/python3 -u /workspace/ooxml-docs/target/verify/tmpffqca9oa/tests/phase4_browser.py
++ /workspace/.miruplex-tools/venv/bin/python3 -u /workspace/ooxml-docs/target/verify/tmpffqca9oa/tests/image_batches.py
++ /workspace/.miruplex-tools/venv/bin/python3 -u /workspace/ooxml-docs/target/verify/tmpffqca9oa/tests/solid_browser.py
++ /workspace/.miruplex-tools/venv/bin/python3 -u /workspace/ooxml-docs/target/verify/tmpffqca9oa/tests/depth_browser.py
++ /workspace/.miruplex-tools/venv/bin/python3 -u /workspace/ooxml-docs/target/verify/tmpffqca9oa/tests/paragraph_browser.py
++ /workspace/.miruplex-tools/venv/bin/python3 -u /workspace/ooxml-docs/target/verify/tmpffqca9oa/tests/wrap_browser.py
++ /workspace/.miruplex-tools/venv/bin/python3 -u /workspace/ooxml-docs/target/verify/tmpffqca9oa/tests/vertical_browser.py
++ /workspace/.miruplex-tools/venv/bin/python3 -u /workspace/ooxml-docs/target/verify/tmpffqca9oa/tests/vertical_columns_browser.py
++ /workspace/.miruplex-tools/venv/bin/python3 -u /workspace/ooxml-docs/target/verify/tmpffqca9oa/tests/picture_bullet_browser.py
++ /workspace/.miruplex-tools/venv/bin/python3 -u /workspace/ooxml-docs/target/verify/tmpffqca9oa/tests/links_browser.py
++ /workspace/.miruplex-tools/venv/bin/python3 -u /workspace/ooxml-docs/target/verify/tmpffqca9oa/tests/projection_browser.py
++ /workspace/.miruplex-tools/venv/bin/python3 -u /workspace/ooxml-docs/target/verify/tmpffqca9oa/tests/metafile_browser.py
++ /workspace/.miruplex-tools/venv/bin/python3 -u /workspace/ooxml-docs/target/verify/tmpffqca9oa/tests/map_browser.py
++ /workspace/.miruplex-tools/venv/bin/python3 -u /workspace/ooxml-docs/target/verify/tmpffqca9oa/tests/gradient_browser.py
++ /workspace/.miruplex-tools/venv/bin/python3 -u /workspace/ooxml-docs/target/verify/tmpffqca9oa/tests/template_browser.py
++ /workspace/.miruplex-tools/venv/bin/python3 -u /workspace/ooxml-docs/target/verify/tmpffqca9oa/tests/outline_browser.py
++ /workspace/.miruplex-tools/venv/bin/python3 -u /workspace/ooxml-docs/target/verify/tmpffqca9oa/tests/overflow_browser.py
++ /workspace/.miruplex-tools/venv/bin/python3 -u /workspace/ooxml-docs/target/verify/tmpffqca9oa/tests/fidelity_browser.py
++ /workspace/.miruplex-tools/venv/bin/python3 -u /workspace/ooxml-docs/target/verify/tmpffqca9oa/tests/presets_browser.py
++ /workspace/.miruplex-tools/venv/bin/python3 -u /workspace/ooxml-docs/target/verify/tmpffqca9oa/tests/chart_columns_browser.py
++ /workspace/.miruplex-tools/venv/bin/python3 -u /workspace/ooxml-docs/target/verify/tmpffqca9oa/tests/point_styles_browser.py
++ /workspace/.miruplex-tools/venv/bin/python3 -u /workspace/ooxml-docs/target/verify/tmpffqca9oa/tests/budget_browser.py
++ /workspace/.miruplex-tools/venv/bin/python3 -u /workspace/ooxml-docs/target/verify/tmpffqca9oa/tests/resources_browser.py
++ /workspace/.miruplex-tools/venv/bin/python3 -u /workspace/ooxml-docs/target/verify/tmpffqca9oa/tests/challenge_browser.py
++ /workspace/.miruplex-tools/venv/bin/python3 -u /workspace/ooxml-docs/target/verify/tmpffqca9oa/tests/diagnostics_browser.py
++ /workspace/.miruplex-tools/venv/bin/python3 -u /workspace/ooxml-docs/target/verify/tmpffqca9oa/tests/quality_browser.py
++ /workspace/.miruplex-tools/venv/bin/python3 -u /workspace/ooxml-docs/target/verify/tmpffqca9oa/tests/paint_browser.py
++ /workspace/.miruplex-tools/venv/bin/python3 -u /workspace/ooxml-docs/target/verify/tmpffqca9oa/tests/plots_browser.py
++ /workspace/.miruplex-tools/venv/bin/python3 -u /workspace/ooxml-docs/target/verify/tmpffqca9oa/tests/transform_browser.py
++ /workspace/.miruplex-tools/venv/bin/python3 -u /workspace/ooxml-docs/target/verify/tmpffqca9oa/tests/effects_browser.py
++ /workspace/.miruplex-tools/venv/bin/python3 -u /workspace/ooxml-docs/target/verify/tmpffqca9oa/tests/strokes_browser.py
++ /workspace/.miruplex-tools/venv/bin/python3 -u /workspace/ooxml-docs/target/verify/tmpffqca9oa/tests/paragraph_layout_browser.py
+test ooxml::excel::tests::x01_ok_empty_merge_with_and_without_explicit_origin ... ok
+test ooxml::excel::tests::x01_ok_sparse_clipping_and_retained_capacity ... ok
+test ooxml::excel::tests::x01_reject_duplicate_outside_view_bad_address_or_wrong_link ... ok
+test ooxml::job::tests::c04_cancel_three_mib_replay_eight_mib ... ok
+test ooxml::job::tests::c04_crc_and_size_fail_closed ... ok
+test ooxml::job::tests::c04_generation_change_and_cancel_after_crc ... ok
+test ooxml::job::tests::c04_reservation_bounds_and_drop ... ok
+test ooxml::job::tests::c04_stored_deflated_chunk_boundaries ... ok
+test ooxml::mce::tests::c02_first_choice_all_requires_and_fallback ... ok
+test ooxml::mce::tests::c02_invalid_branches_limits_and_abort ... ok
+test ooxml::mce::tests::c02_namespace_and_attribute_identity ... ok
+test ooxml::mce::tests::c02_scoped_ignorable_process_content_and_must_understand ... ok
+test ooxml::numbering::tests::interop_docx_style_bullet_requires_matching_level_and_font ... ok
+test ooxml::numbering::tests::lists_decimal_suffix_and_default ... ok
+test ooxml::numbering::tests::lists_unique_style_across_levels_ignorable_attributes ... ok
+test ooxml::numbering::tests::numbering_instances_and_rejections ... ok
+test ooxml::parts::tests::c01_path_cycle_and_shared_descendant ... ok
+test ooxml::parts::tests::c01_reject_wrong_types_missing_duplicate_and_escape ... ok
+test ooxml::parts::tests::c01_source_local_ids_external_and_budget ... ok
+test ooxml::parts::tests::c01_three_main_types_both_classes ... ok
+test ooxml::parts::tests::c04_cumulative_bound_including_repeated_reads ... ok
+test ooxml::parts::tests::implicit_ok_arbitrary_id ... ok
+test ooxml::parts::tests::implicit_reject_ambiguous_external_missing_and_mime ... ok
+test ooxml::parts::tests::nextpart_ok_optional_is_source_scoped_and_required_stays_required ... ok
+test ooxml::parts::tests::nextpart_reject_damaged_ambiguous_or_foreign_dependency ... ok
+test ooxml::preview::tests::preview_bounds_and_display_only ... ok
+test ooxml::preview::tests::preview_merged_grid ... ok
+test ooxml::preview::tests::preview_paragraph_limit ... ok
+test ooxml::preview::tests::preview_utf16_marks_after_hidden_and_merged_cell ... ok
+test ooxml::preview::tests::preview_worker_consumes_input_and_clears_previous_result ... ok
+test ooxml::scene::tests::interop_slide_ok_branch_selection ... ok
+test ooxml::scene::tests::interop_slide_ok_simple_and_empty ... ok
+test ooxml::scene::tests::interop_slide_reject_invisible_inherited_labels ... ok
+test ooxml::scene::tests::interop_slide_reject_text_limits ... ok
+test ooxml::scene::tests::interop_slide_reject_unsafe_or_unknown_text ... ok
+test ooxml::scene::tests::jointslides_ok_ignore_unselected_frame_only ... ok
+test ooxml::scene::tests::jointslides_ok_ordered_scene ... ok
+test ooxml::scene::tests::jointslides_reject_broken_selected_frame ... ok
+test ooxml::scene::tests::nextpptx_mce_parse_count_and_events ... ok
+test ooxml::scene::tests::nextpptx_reject_invalid_mce_theme_and_xml ... ok
+test ooxml::scene::tests::p02_ok_index_once_for_twice_the_references ... ok
+test ooxml::scene::tests::p02_ok_scene ... ok
+test ooxml::scene::tests::p02_reject_duplicate_placeholder_and_theme_modifier ... ok
+test ooxml::scene::tests::p02_reject_invalid_dependencies ... ok
+test ooxml::scene::tests::preview_slides_reject_hidden ... ok
+test ooxml::schema::tests::c03_control_context ... ok
+test ooxml::schema::tests::c03_order_and_bounds ... ok
+test ooxml::schema::tests::c03_sheets ... ok
+test ooxml::schema::tests::c03_stream_limits ... ok
+test ooxml::slides::tests::p01_ok_chart_or_image_once ... ok
+test ooxml::slides::tests::p01_reject_selected_branch_without_substitution ... ok
+test ooxml::slides::tests::p01_reject_split_numeric_sources_and_truncated_png ... ok
+test ooxml::trial::integration_mistyped_selected_relationship ... ok
+test ooxml::trial::integration_selected_content_only ... ok
+test ooxml::values::tests::jointexcel_ok_clipped_values ... ok
+test ooxml::values::tests::jointexcel_reject_bad_origin_overlap_bad_style_and_duplicate ... ok
+test ooxml::values::tests::nextexcel_ok_sparse_shared_index_and_reuse ... ok
+test ooxml::values::tests::nextexcel_reject_invalid_unselected_structure ... ok
+test ooxml::values::tests::nextexcel_reject_malformed_table_only_when_shared_cell_requested ... ok
+test ooxml::values::tests::nextexcel_reject_remote_index_only_when_requested ... ok
+test ooxml::values::tests::preview_excel_reject_hidden ... ok
+test ooxml::values::tests::x02_ok_percent_rounds_ties_away_from_zero ... ok
+test ooxml::values::tests::x02_ok_saved_display_and_formula ... ok
+test ooxml::values::tests::x02_reject_bad_indices_duplicates_and_nonfinite ... ok
+test ooxml::visibility::tests::interop_docx_layout_and_unsupported_style_boundaries ... ok
+test ooxml::visibility::tests::jointword_ok_visible_controls_and_merged_cells ... ok
+test ooxml::visibility::tests::jointword_reject_invalid_cell_after_valid_prefix ... ok
+test ooxml::visibility::tests::jointword_reject_visible_bytes_over_story_limit ... ok
+test ooxml::visibility::tests::nextword_ok_merged_paragraph_reset ... ok
+test ooxml::visibility::tests::nextword_ok_no_styles ... ok
+test ooxml::visibility::tests::nextword_reject_declaration_without_part_or_relationship ... ok
+test ooxml::visibility::tests::nextword_reject_missing_style_and_invalid_dependencies ... ok
+test ooxml::visibility::tests::nextword_reject_orphan_case_variant ... ok
+test ooxml::visibility::tests::ready_emphasis_toggle_hierarchy_and_hidden_text ... ok
+test ooxml::visibility::tests::ready_outline_explicit_inherited_reset_and_invalid ... ok
+test ooxml::visibility::tests::ready_style_caps_off_preserves_independent_vanish ... ok
+test ooxml::visibility::tests::ready_style_missing_paragraph_and_defaults ... ok
+test ooxml::visibility::tests::ready_style_table_and_visible_breaks ... ok
+test ooxml::visibility::tests::ready_style_table_reference_and_visibility ... ok
+test ooxml::visibility::tests::ready_style_unused_caps_and_active_rejection ... ok
+test ooxml::visibility::tests::w02_ok_cached_and_visible_only ... ok
+test ooxml::visibility::tests::w02_ok_toggle_levels ... ok
+test ooxml::visibility::tests::w02_reject_cycles_and_invalid_fields ... ok
+test ooxml::visibility::tests::wordflow_ok_final_rows_without_grid ... ok
+test ooxml::visibility::tests::wordflow_ok_named_style_and_revisions ... ok
+test ooxml::visibility::tests::wordflow_reject_invalid_metadata_and_ambiguous_revisions ... ok
+test ooxml::word::tests::story_ok_inline_image_table_footer_and_visibility ... ok
+test ooxml::word::tests::story_ok_visible_utf8_marks_after_numbering_and_in_tables ... ok
+test ooxml::word::tests::story_reject_inconsistent_mce_capabilities ... ok
+test ooxml::word::tests::story_reject_unsafe_picture_references_and_overflow ... ok
+test ooxml::word::tests::w01_ok_controls_and_merged_grid ... ok
+test ooxml::word::tests::w01_reject_duplicate_wrong_context_or_invalid_merge ... ok
+Supplemental checks
+cargo clippy --locked --all-targets -- -D warnings : pass
+cargo clippy --locked --target wasm32-unknown-unknown --lib --features ooxml-prototype -- -D warnings : pass
+python3 -O tests/ooxml/word_gate.py : exit 1 Assertions must be enabled
+python3 -O evidence/readiness/attachment.py : exit 1 Assertions must be enabled

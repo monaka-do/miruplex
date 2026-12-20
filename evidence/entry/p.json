@@ -1,0 +1,1138 @@
+{
+  "Strict/base": {
+    "sha256": "aadb8027d97a97296bfa70342e1d38b3046346843549c80be2a6cf00d47517f2",
+    "invalidXsd": [],
+    "load": "strict",
+    "slides": [
+      [
+        [
+          "HEAD2",
+          [
+            96,
+            96,
+            384,
+            96
+          ],
+          "0000CC",
+          44,
+          "l2.xml",
+          "m.xml"
+        ],
+        [
+          "SUB2",
+          [
+            96,
+            288,
+            384,
+            96
+          ],
+          "FFFFFF",
+          18,
+          "l2.xml",
+          "s2.xml"
+        ]
+      ],
+      [
+        [
+          "HEAD1",
+          [
+            96,
+            48,
+            384,
+            96
+          ],
+          "CC0000",
+          44,
+          "l1.xml",
+          "m.xml"
+        ],
+        [
+          "SUB1",
+          [
+            96,
+            288,
+            384,
+            96
+          ],
+          "FFFFFF",
+          18,
+          "l1.xml",
+          "s1.xml"
+        ]
+      ]
+    ],
+    "N": 4
+  },
+  "Strict/layout-zero": {
+    "sha256": "07fd791dfc47debcd917b7feda61c47401459e0a33121671a8a839721dad82ba",
+    "invalidXsd": [],
+    "load": "strict",
+    "slides": [
+      [
+        [
+          "HEAD2",
+          [
+            96,
+            96,
+            384,
+            96
+          ],
+          "0000CC",
+          44,
+          "l2.xml",
+          "m.xml"
+        ],
+        [
+          "SUB2",
+          [
+            96,
+            288,
+            384,
+            96
+          ],
+          "FFFFFF",
+          18,
+          "l2.xml",
+          "s2.xml"
+        ]
+      ],
+      [
+        [
+          "HEAD1",
+          [
+            96,
+            48,
+            384,
+            96
+          ],
+          "CC0000",
+          44,
+          "l1.xml",
+          "m.xml"
+        ],
+        [
+          "SUB1",
+          [
+            96,
+            288,
+            384,
+            96
+          ],
+          "FFFFFF",
+          18,
+          "l1.xml",
+          "s1.xml"
+        ]
+      ]
+    ],
+    "N": 4
+  },
+  "Strict/master-one": {
+    "sha256": "7cb9dbd2fa8e7ad810e5670970d35767dadd751c75d9d7b973e2d92d0622c0bb",
+    "invalidXsd": [],
+    "load": "hold",
+    "layer": "master-key",
+    "candidate": "title role only"
+  },
+  "Strict/master-duplicate": {
+    "sha256": "a236d15c7bf0a4a237fd5066c0fb8891de4305b9ce15c460454aeb3026cd406f",
+    "invalidXsd": [],
+    "load": "stop",
+    "layer": "ambiguous-or-unmatched"
+  },
+  "Strict/master-type": {
+    "sha256": "a1c079e025209e903480fbf288047f8ab59b845972a46258dd5d0a94717d2cdb",
+    "invalidXsd": [],
+    "load": "reject",
+    "layer": "role"
+  },
+  "Strict/layout-duplicate": {
+    "sha256": "cf8f3f1be8746d76d18ee7b12438583086a03c0b7f534d200c7bcb11be94bc0f",
+    "invalidXsd": [],
+    "load": "stop",
+    "layer": "ambiguous-or-unmatched"
+  },
+  "Strict/layout-wrong": {
+    "sha256": "0b13c3e828c153e32ea80d73ad43d0741730869063ca4ddbe92575bfebc4df60",
+    "invalidXsd": [],
+    "load": "stop",
+    "layer": "ambiguous-or-unmatched"
+  },
+  "Strict/master-36": {
+    "sha256": "ca8c0dfa4f79f9c66d8c5ca4b15b14af3881fe5ec62e36f14fbe89f892d0bb76",
+    "invalidXsd": [],
+    "load": "strict",
+    "slides": [
+      [
+        [
+          "HEAD2",
+          [
+            96,
+            96,
+            384,
+            96
+          ],
+          "0000CC",
+          36,
+          "l2.xml",
+          "m.xml"
+        ],
+        [
+          "SUB2",
+          [
+            96,
+            288,
+            384,
+            96
+          ],
+          "FFFFFF",
+          18,
+          "l2.xml",
+          "s2.xml"
+        ]
+      ],
+      [
+        [
+          "HEAD1",
+          [
+            96,
+            48,
+            384,
+            96
+          ],
+          "CC0000",
+          36,
+          "l1.xml",
+          "m.xml"
+        ],
+        [
+          "SUB1",
+          [
+            96,
+            288,
+            384,
+            96
+          ],
+          "FFFFFF",
+          18,
+          "l1.xml",
+          "s1.xml"
+        ]
+      ]
+    ],
+    "N": 4
+  },
+  "Strict/run-24": {
+    "sha256": "b5e4557d169d04d64f5f32e6db4e432d93674814386ee9fd7042aedbee27114d",
+    "invalidXsd": [],
+    "load": "strict",
+    "slides": [
+      [
+        [
+          "HEAD2",
+          [
+            96,
+            96,
+            384,
+            96
+          ],
+          "0000CC",
+          44,
+          "l2.xml",
+          "m.xml"
+        ],
+        [
+          "SUB2",
+          [
+            96,
+            288,
+            384,
+            96
+          ],
+          "FFFFFF",
+          18,
+          "l2.xml",
+          "s2.xml"
+        ]
+      ],
+      [
+        [
+          "HEAD1",
+          [
+            96,
+            48,
+            384,
+            96
+          ],
+          "CC0000",
+          24,
+          "l1.xml",
+          "s1.xml"
+        ],
+        [
+          "SUB1",
+          [
+            96,
+            288,
+            384,
+            96
+          ],
+          "FFFFFF",
+          18,
+          "l1.xml",
+          "s1.xml"
+        ]
+      ]
+    ],
+    "N": 4
+  },
+  "Strict/parent-color": {
+    "sha256": "2cbc9b7bbfc015824c6fcdddacdd416fc4cdcde3738ae1a827af568cd724f097",
+    "invalidXsd": [],
+    "load": "strict",
+    "slides": [
+      [
+        [
+          "HEAD2",
+          [
+            96,
+            96,
+            384,
+            96
+          ],
+          "0000CC",
+          44,
+          "l2.xml",
+          "m.xml"
+        ],
+        [
+          "SUB2",
+          [
+            96,
+            288,
+            384,
+            96
+          ],
+          "FFFFFF",
+          18,
+          "l2.xml",
+          "s2.xml"
+        ]
+      ],
+      [
+        [
+          "HEAD1",
+          [
+            96,
+            48,
+            384,
+            96
+          ],
+          "0000CC",
+          44,
+          "l1.xml",
+          "m.xml"
+        ],
+        [
+          "SUB1",
+          [
+            96,
+            288,
+            384,
+            96
+          ],
+          "FFFFFF",
+          18,
+          "l1.xml",
+          "s1.xml"
+        ]
+      ]
+    ],
+    "N": 4
+  },
+  "Strict/direct-color": {
+    "sha256": "e22c439ffb388d3d574e110fc608dc39d1b7df4eb90ce16b9cdd33e7784719d7",
+    "invalidXsd": [],
+    "load": "strict",
+    "slides": [
+      [
+        [
+          "HEAD2",
+          [
+            96,
+            96,
+            384,
+            96
+          ],
+          "0000CC",
+          44,
+          "l2.xml",
+          "m.xml"
+        ],
+        [
+          "SUB2",
+          [
+            96,
+            288,
+            384,
+            96
+          ],
+          "FFFFFF",
+          18,
+          "l2.xml",
+          "s2.xml"
+        ]
+      ],
+      [
+        [
+          "HEAD1",
+          [
+            96,
+            48,
+            384,
+            96
+          ],
+          "006600",
+          44,
+          "s1.xml",
+          "m.xml"
+        ],
+        [
+          "SUB1",
+          [
+            96,
+            288,
+            384,
+            96
+          ],
+          "FFFFFF",
+          18,
+          "l1.xml",
+          "s1.xml"
+        ]
+      ]
+    ],
+    "N": 4
+  },
+  "Strict/hide-slide": {
+    "sha256": "6ea31d864174292e1eb4ce7240ceb790a48a8d91e1914600e4858861dcef69f1",
+    "invalidXsd": [],
+    "load": "strict",
+    "slides": [
+      [
+        [
+          "HEAD2",
+          [
+            96,
+            96,
+            384,
+            96
+          ],
+          "0000CC",
+          44,
+          "l2.xml",
+          "m.xml"
+        ],
+        [
+          "SUB2",
+          [
+            96,
+            288,
+            384,
+            96
+          ],
+          "FFFFFF",
+          18,
+          "l2.xml",
+          "s2.xml"
+        ]
+      ],
+      []
+    ],
+    "N": 2
+  },
+  "Strict/hide-title": {
+    "sha256": "1e270b863ad88070217328b44b0c51b9df2fca7d09d9dc1b094ce22cc76dd910",
+    "invalidXsd": [],
+    "load": "strict",
+    "slides": [
+      [
+        [
+          "HEAD2",
+          [
+            96,
+            96,
+            384,
+            96
+          ],
+          "0000CC",
+          44,
+          "l2.xml",
+          "m.xml"
+        ],
+        [
+          "SUB2",
+          [
+            96,
+            288,
+            384,
+            96
+          ],
+          "FFFFFF",
+          18,
+          "l2.xml",
+          "s2.xml"
+        ]
+      ],
+      [
+        [
+          "SUB1",
+          [
+            96,
+            288,
+            384,
+            96
+          ],
+          "FFFFFF",
+          18,
+          "l1.xml",
+          "s1.xml"
+        ]
+      ]
+    ],
+    "N": 3
+  },
+  "Strict/outside": {
+    "sha256": "1bd1b3ff541cb125bb1038e5d364ce6512b80d0274e2c89bb0120ce8a474c677",
+    "invalidXsd": [],
+    "load": "strict",
+    "slides": [
+      [
+        [
+          "HEAD2",
+          [
+            96,
+            96,
+            384,
+            96
+          ],
+          "0000CC",
+          44,
+          "l2.xml",
+          "m.xml"
+        ],
+        [
+          "SUB2",
+          [
+            96,
+            288,
+            384,
+            96
+          ],
+          "FFFFFF",
+          18,
+          "l2.xml",
+          "s2.xml"
+        ]
+      ],
+      [
+        [
+          "SUB1",
+          [
+            96,
+            288,
+            384,
+            96
+          ],
+          "FFFFFF",
+          18,
+          "l1.xml",
+          "s1.xml"
+        ]
+      ]
+    ],
+    "N": 3
+  },
+  "Strict/missing-spPr": {
+    "sha256": "06c6f2b360c38a2b9638f064d1a5ea7014e65c93a5445c21d96d4e3544d0d705",
+    "invalidXsd": [
+      "s1.xml"
+    ],
+    "load": "reject",
+    "layer": "XSD"
+  },
+  "Strict/late-key": {
+    "sha256": "0642aabf4620e3558d8cc68a14b81d41d669a924f1833820458c14406c32ab88",
+    "invalidXsd": [],
+    "load": "reject",
+    "layer": "reference"
+  },
+  "Transitional/base": {
+    "sha256": "0bcd35431d7aab2ced3344df5f69ad85f2ef38a58a2db16fad71dc5a17cb7c8c",
+    "invalidXsd": [],
+    "load": "strict",
+    "slides": [
+      [
+        [
+          "HEAD2",
+          [
+            96,
+            96,
+            384,
+            96
+          ],
+          "0000CC",
+          44,
+          "l2.xml",
+          "m.xml"
+        ],
+        [
+          "SUB2",
+          [
+            96,
+            288,
+            384,
+            96
+          ],
+          "FFFFFF",
+          18,
+          "l2.xml",
+          "s2.xml"
+        ]
+      ],
+      [
+        [
+          "HEAD1",
+          [
+            96,
+            48,
+            384,
+            96
+          ],
+          "CC0000",
+          44,
+          "l1.xml",
+          "m.xml"
+        ],
+        [
+          "SUB1",
+          [
+            96,
+            288,
+            384,
+            96
+          ],
+          "FFFFFF",
+          18,
+          "l1.xml",
+          "s1.xml"
+        ]
+      ]
+    ],
+    "N": 4
+  },
+  "Transitional/layout-zero": {
+    "sha256": "1fbdf2fd23e14bc33f2d9f9f6eb25f67fcb3d4bb7b565feab9cba122e1206dd2",
+    "invalidXsd": [],
+    "load": "strict",
+    "slides": [
+      [
+        [
+          "HEAD2",
+          [
+            96,
+            96,
+            384,
+            96
+          ],
+          "0000CC",
+          44,
+          "l2.xml",
+          "m.xml"
+        ],
+        [
+          "SUB2",
+          [
+            96,
+            288,
+            384,
+            96
+          ],
+          "FFFFFF",
+          18,
+          "l2.xml",
+          "s2.xml"
+        ]
+      ],
+      [
+        [
+          "HEAD1",
+          [
+            96,
+            48,
+            384,
+            96
+          ],
+          "CC0000",
+          44,
+          "l1.xml",
+          "m.xml"
+        ],
+        [
+          "SUB1",
+          [
+            96,
+            288,
+            384,
+            96
+          ],
+          "FFFFFF",
+          18,
+          "l1.xml",
+          "s1.xml"
+        ]
+      ]
+    ],
+    "N": 4
+  },
+  "Transitional/master-one": {
+    "sha256": "b259c5d79cd228a5d35b750a38598af7d36d425fb78d382b0d002e1b79639d6a",
+    "invalidXsd": [],
+    "load": "hold",
+    "layer": "master-key",
+    "candidate": "title role only"
+  },
+  "Transitional/master-duplicate": {
+    "sha256": "a14c127fad76e446f621c09edcf7f957ea6d860182b038ef2087f2580ee0e0a8",
+    "invalidXsd": [],
+    "load": "stop",
+    "layer": "ambiguous-or-unmatched"
+  },
+  "Transitional/master-type": {
+    "sha256": "64c3092aedac20f36f9243586058616c835214f212430e7cddc3102127ff81c5",
+    "invalidXsd": [],
+    "load": "reject",
+    "layer": "role"
+  },
+  "Transitional/layout-duplicate": {
+    "sha256": "57c805ac028bafa4a19bd8f12a97fb5697ba42d8dd37bdf842127e91faaffe3a",
+    "invalidXsd": [],
+    "load": "stop",
+    "layer": "ambiguous-or-unmatched"
+  },
+  "Transitional/layout-wrong": {
+    "sha256": "fd6e73f725a536754bf7bfd2b3fec2ba6c1adc3d6c2af88f1d43ce4f8819a03e",
+    "invalidXsd": [],
+    "load": "stop",
+    "layer": "ambiguous-or-unmatched"
+  },
+  "Transitional/master-36": {
+    "sha256": "dc54c0a083950c471801df2c55a5abfc8f385fc628719c3b2a2eb4127683cdd9",
+    "invalidXsd": [],
+    "load": "strict",
+    "slides": [
+      [
+        [
+          "HEAD2",
+          [
+            96,
+            96,
+            384,
+            96
+          ],
+          "0000CC",
+          36,
+          "l2.xml",
+          "m.xml"
+        ],
+        [
+          "SUB2",
+          [
+            96,
+            288,
+            384,
+            96
+          ],
+          "FFFFFF",
+          18,
+          "l2.xml",
+          "s2.xml"
+        ]
+      ],
+      [
+        [
+          "HEAD1",
+          [
+            96,
+            48,
+            384,
+            96
+          ],
+          "CC0000",
+          36,
+          "l1.xml",
+          "m.xml"
+        ],
+        [
+          "SUB1",
+          [
+            96,
+            288,
+            384,
+            96
+          ],
+          "FFFFFF",
+          18,
+          "l1.xml",
+          "s1.xml"
+        ]
+      ]
+    ],
+    "N": 4
+  },
+  "Transitional/run-24": {
+    "sha256": "09d76329269b7b8995b5c4936a0aa92e19e7d6c75efcc8842b97d1b5e719db63",
+    "invalidXsd": [],
+    "load": "strict",
+    "slides": [
+      [
+        [
+          "HEAD2",
+          [
+            96,
+            96,
+            384,
+            96
+          ],
+          "0000CC",
+          44,
+          "l2.xml",
+          "m.xml"
+        ],
+        [
+          "SUB2",
+          [
+            96,
+            288,
+            384,
+            96
+          ],
+          "FFFFFF",
+          18,
+          "l2.xml",
+          "s2.xml"
+        ]
+      ],
+      [
+        [
+          "HEAD1",
+          [
+            96,
+            48,
+            384,
+            96
+          ],
+          "CC0000",
+          24,
+          "l1.xml",
+          "s1.xml"
+        ],
+        [
+          "SUB1",
+          [
+            96,
+            288,
+            384,
+            96
+          ],
+          "FFFFFF",
+          18,
+          "l1.xml",
+          "s1.xml"
+        ]
+      ]
+    ],
+    "N": 4
+  },
+  "Transitional/parent-color": {
+    "sha256": "697cbfff3368f2aaba9ed54b9cfc62dcc680866d1cd93b6a71a7c6291d515282",
+    "invalidXsd": [],
+    "load": "strict",
+    "slides": [
+      [
+        [
+          "HEAD2",
+          [
+            96,
+            96,
+            384,
+            96
+          ],
+          "0000CC",
+          44,
+          "l2.xml",
+          "m.xml"
+        ],
+        [
+          "SUB2",
+          [
+            96,
+            288,
+            384,
+            96
+          ],
+          "FFFFFF",
+          18,
+          "l2.xml",
+          "s2.xml"
+        ]
+      ],
+      [
+        [
+          "HEAD1",
+          [
+            96,
+            48,
+            384,
+            96
+          ],
+          "0000CC",
+          44,
+          "l1.xml",
+          "m.xml"
+        ],
+        [
+          "SUB1",
+          [
+            96,
+            288,
+            384,
+            96
+          ],
+          "FFFFFF",
+          18,
+          "l1.xml",
+          "s1.xml"
+        ]
+      ]
+    ],
+    "N": 4
+  },
+  "Transitional/direct-color": {
+    "sha256": "d14a425a59cf6ee3500d40be242ecffc2e824798a1874bfaf5252fb64f027890",
+    "invalidXsd": [],
+    "load": "strict",
+    "slides": [
+      [
+        [
+          "HEAD2",
+          [
+            96,
+            96,
+            384,
+            96
+          ],
+          "0000CC",
+          44,
+          "l2.xml",
+          "m.xml"
+        ],
+        [
+          "SUB2",
+          [
+            96,
+            288,
+            384,
+            96
+          ],
+          "FFFFFF",
+          18,
+          "l2.xml",
+          "s2.xml"
+        ]
+      ],
+      [
+        [
+          "HEAD1",
+          [
+            96,
+            48,
+            384,
+            96
+          ],
+          "006600",
+          44,
+          "s1.xml",
+          "m.xml"
+        ],
+        [
+          "SUB1",
+          [
+            96,
+            288,
+            384,
+            96
+          ],
+          "FFFFFF",
+          18,
+          "l1.xml",
+          "s1.xml"
+        ]
+      ]
+    ],
+    "N": 4
+  },
+  "Transitional/hide-slide": {
+    "sha256": "14cd296aee270416347769d9249e124d89a35782b43c35430f101200ffdda0fb",
+    "invalidXsd": [],
+    "load": "strict",
+    "slides": [
+      [
+        [
+          "HEAD2",
+          [
+            96,
+            96,
+            384,
+            96
+          ],
+          "0000CC",
+          44,
+          "l2.xml",
+          "m.xml"
+        ],
+        [
+          "SUB2",
+          [
+            96,
+            288,
+            384,
+            96
+          ],
+          "FFFFFF",
+          18,
+          "l2.xml",
+          "s2.xml"
+        ]
+      ],
+      []
+    ],
+    "N": 2
+  },
+  "Transitional/hide-title": {
+    "sha256": "c716878724bf7368600c2a996d51f30a8f502f35905c21ce5ad74e650a230ebb",
+    "invalidXsd": [],
+    "load": "strict",
+    "slides": [
+      [
+        [
+          "HEAD2",
+          [
+            96,
+            96,
+            384,
+            96
+          ],
+          "0000CC",
+          44,
+          "l2.xml",
+          "m.xml"
+        ],
+        [
+          "SUB2",
+          [
+            96,
+            288,
+            384,
+            96
+          ],
+          "FFFFFF",
+          18,
+          "l2.xml",
+          "s2.xml"
+        ]
+      ],
+      [
+        [
+          "SUB1",
+          [
+            96,
+            288,
+            384,
+            96
+          ],
+          "FFFFFF",
+          18,
+          "l1.xml",
+          "s1.xml"
+        ]
+      ]
+    ],
+    "N": 3
+  },
+  "Transitional/outside": {
+    "sha256": "60e848934b448c2ea546170e8108c2d588d55c6ce392645032e222728248a722",
+    "invalidXsd": [],
+    "load": "strict",
+    "slides": [
+      [
+        [
+          "HEAD2",
+          [
+            96,
+            96,
+            384,
+            96
+          ],
+          "0000CC",
+          44,
+          "l2.xml",
+          "m.xml"
+        ],
+        [
+          "SUB2",
+          [
+            96,
+            288,
+            384,
+            96
+          ],
+          "FFFFFF",
+          18,
+          "l2.xml",
+          "s2.xml"
+        ]
+      ],
+      [
+        [
+          "SUB1",
+          [
+            96,
+            288,
+            384,
+            96
+          ],
+          "FFFFFF",
+          18,
+          "l1.xml",
+          "s1.xml"
+        ]
+      ]
+    ],
+    "N": 3
+  },
+  "Transitional/missing-spPr": {
+    "sha256": "1ad2d61ead8ce94549dbda389cda073c7187027ac211b7e35b3f132be503613d",
+    "invalidXsd": [
+      "s1.xml"
+    ],
+    "load": "reject",
+    "layer": "XSD"
+  },
+  "Transitional/late-key": {
+    "sha256": "6fbee1d2ebb6a16614dc3b89e5c76a839407bdeced2494371025000a20409731",
+    "invalidXsd": [],
+    "load": "reject",
+    "layer": "reference"
+  }
+}

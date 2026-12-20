@@ -1,0 +1,481 @@
+{
+  "by_status": {
+    "implemented": 8,
+    "deferred": 1
+  },
+  "by_category": {
+    "安全性": 1,
+    "機能": 1,
+    "仕様準拠": 1,
+    "テスト": 2,
+    "性能": 1,
+    "表示品質": 1,
+    "ハーネス": 2
+  },
+  "grouped_status": {
+    "implemented": 6,
+    "deferred": 1
+  },
+  "groups": {
+    "implicit": [
+      "019fa69f8ca5473280151753ac553de9",
+      "c6cd033389a045378f041bcd67e39fc7",
+      "8ffbdbb3fb564f149f90a64358003983"
+    ],
+    "8d8f8738": [
+      "8d8f8738b00f41eebd9249fb47435e95"
+    ],
+    "d57efe38": [
+      "d57efe38f5694480b901ceecba0ce155"
+    ],
+    "1e0d1455": [
+      "1e0d145541224eac871b72eba44e990f"
+    ],
+    "60568007": [
+      "60568007a78b4739898f3b51b3583883"
+    ],
+    "b88b69a1": [
+      "b88b69a1741d495fb289b4c9e71406ab"
+    ],
+    "922a7301": [
+      "922a7301242d48019083027917341b3e"
+    ]
+  },
+  "shown_at_review": 9,
+  "cli_operations": 26,
+  "cli_seconds": 4.986,
+  "events": [
+    [
+      "019fa69f8ca5473280151753ac553de9",
+      "propose",
+      "pending",
+      0.201
+    ],
+    [
+      "019fa69f8ca5473280151753ac553de9",
+      "triage",
+      "candidate",
+      0.207
+    ],
+    [
+      "c6cd033389a045378f041bcd67e39fc7",
+      "propose",
+      "pending",
+      0.165
+    ],
+    [
+      "c6cd033389a045378f041bcd67e39fc7",
+      "triage",
+      "candidate",
+      0.228
+    ],
+    [
+      "8ffbdbb3fb564f149f90a64358003983",
+      "propose",
+      "pending",
+      0.169
+    ],
+    [
+      "8ffbdbb3fb564f149f90a64358003983",
+      "triage",
+      "candidate",
+      0.186
+    ],
+    [
+      "8d8f8738b00f41eebd9249fb47435e95",
+      "propose",
+      "pending",
+      0.192
+    ],
+    [
+      "8d8f8738b00f41eebd9249fb47435e95",
+      "triage",
+      "candidate",
+      0.169
+    ],
+    [
+      "d57efe38f5694480b901ceecba0ce155",
+      "propose",
+      "pending",
+      0.213
+    ],
+    [
+      "d57efe38f5694480b901ceecba0ce155",
+      "triage",
+      "candidate",
+      0.2
+    ],
+    [
+      "1e0d145541224eac871b72eba44e990f",
+      "propose",
+      "pending",
+      0.155
+    ],
+    [
+      "1e0d145541224eac871b72eba44e990f",
+      "triage",
+      "candidate",
+      0.157
+    ],
+    [
+      "60568007a78b4739898f3b51b3583883",
+      "propose",
+      "pending",
+      0.324
+    ],
+    [
+      "60568007a78b4739898f3b51b3583883",
+      "triage",
+      "candidate",
+      0.167
+    ],
+    [
+      "b88b69a1741d495fb289b4c9e71406ab",
+      "propose",
+      "pending",
+      0.156
+    ],
+    [
+      "b88b69a1741d495fb289b4c9e71406ab",
+      "triage",
+      "candidate",
+      0.191
+    ],
+    [
+      "922a7301242d48019083027917341b3e",
+      "propose",
+      "pending",
+      0.224
+    ],
+    [
+      "922a7301242d48019083027917341b3e",
+      "triage",
+      "deferred",
+      0.198
+    ],
+    [
+      "b88b69a1741d495fb289b4c9e71406ab",
+      "triage",
+      "implemented",
+      0.165
+    ],
+    [
+      "019fa69f8ca5473280151753ac553de9",
+      "triage",
+      "implemented",
+      0.214
+    ],
+    [
+      "8d8f8738b00f41eebd9249fb47435e95",
+      "triage",
+      "implemented",
+      0.164
+    ],
+    [
+      "c6cd033389a045378f041bcd67e39fc7",
+      "triage",
+      "implemented",
+      0.188
+    ],
+    [
+      "d57efe38f5694480b901ceecba0ce155",
+      "triage",
+      "implemented",
+      0.162
+    ],
+    [
+      "8ffbdbb3fb564f149f90a64358003983",
+      "triage",
+      "implemented",
+      0.17
+    ],
+    [
+      "1e0d145541224eac871b72eba44e990f",
+      "triage",
+      "implemented",
+      0.195
+    ],
+    [
+      "60568007a78b4739898f3b51b3583883",
+      "triage",
+      "implemented",
+      0.226
+    ]
+  ],
+  "proposals": [
+    {
+      "id": "019fa69f8ca5473280151753ac553de9",
+      "created": "2026-12-19T23:02:25+00:00",
+      "status": "implemented",
+      "peer": "word_coverage",
+      "category": "安全性",
+      "files": [
+        "src/ooxml/visibility.rs"
+      ],
+      "cases": [],
+      "history": [
+        {
+          "actor": "coordinator",
+          "decision": "candidate",
+          "reason": "W02とX02の共通要求。一意な関係で安全に読み取るため今回の共通作業へ追加",
+          "at": "2026-12-19T23:02:25+00:00"
+        },
+        {
+          "actor": "coordinator",
+          "decision": "implemented",
+          "reason": "second-w02 一意なstyles関係 target/verify/tmp0qqxteaf/checks.log",
+          "at": "2026-12-19T23:10:31+00:00"
+        }
+      ],
+      "task": "second-w02",
+      "author": "word_fix",
+      "idea": "Document に関係種別と MIME から一意な内部部品を取得する API を追加",
+      "basis": "styles のように主 XML に関係 ID が現れないケースで取り違えや重複を検出できる",
+      "check": "任意 ID の単一関係を許可し、重複・外部・異なる型を拒否する両区分の合成試験"
+    },
+    {
+      "id": "c6cd033389a045378f041bcd67e39fc7",
+      "created": "2026-12-19T23:02:26+00:00",
+      "status": "implemented",
+      "peer": "cloudflare_research",
+      "category": "機能",
+      "files": [
+        "src/ooxml/values.rs"
+      ],
+      "cases": [],
+      "history": [
+        {
+          "actor": "coordinator",
+          "decision": "candidate",
+          "reason": "W02の提案と統合。X02で共有文字列と書式のIDに依存しないことを確認",
+          "at": "2026-12-19T23:02:26+00:00"
+        },
+        {
+          "actor": "coordinator",
+          "decision": "implemented",
+          "reason": "second-x02 一意な共有文字列・スタイル関係 target/verify/tmppgwzuxip/checks.log",
+          "at": "2026-12-19T23:12:07+00:00"
+        }
+      ],
+      "task": "second-x02",
+      "author": "drawing_coverage",
+      "idea": "Documentに関係種別で一意の参照を引くメソッドを追加",
+      "basis": "共有文字列と書式の関係IDはworkbook.xml本文に出ないため現在は呼出側がIDを渡す必要あり",
+      "check": "ID差し替え、同種重複、外部参照の拒否を確認"
+    },
+    {
+      "id": "8ffbdbb3fb564f149f90a64358003983",
+      "created": "2026-12-19T23:02:45+00:00",
+      "status": "implemented",
+      "peer": "chart_coverage",
+      "category": "仕様準拠",
+      "files": [
+        "src/ooxml/scene.rs"
+      ],
+      "cases": [],
+      "history": [
+        {
+          "actor": "coordinator",
+          "decision": "candidate",
+          "reason": "W02・X02と統合。主部品以外でも同じ種別解決を利用できることを試す",
+          "at": "2026-12-19T23:02:45+00:00"
+        },
+        {
+          "actor": "coordinator",
+          "decision": "implemented",
+          "reason": "second-p02 一意なレイアウト・マスター・テーマ関係 target/verify/tmp37kcqwai/checks.log",
+          "at": "2026-12-19T23:13:57+00:00"
+        }
+      ],
+      "task": "second-p02",
+      "author": "pptx_coverage",
+      "idea": "Documentに参照種別による一意な依存先の取得を追加",
+      "basis": "暗黙参照をIDの事前知識なしでたどれる",
+      "check": "別ID、重複、外部関係の各合成例で確認"
+    },
+    {
+      "id": "8d8f8738b00f41eebd9249fb47435e95",
+      "created": "2026-12-19T23:05:00+00:00",
+      "status": "implemented",
+      "peer": "word_fix",
+      "category": "テスト",
+      "files": [
+        "src/ooxml/visibility.rs"
+      ],
+      "cases": [],
+      "history": [
+        {
+          "actor": "coordinator",
+          "decision": "candidate",
+          "reason": "§17.7.3の原文を照合し、情報漏れを防ぐ境界試験として取り込む",
+          "at": "2026-12-19T23:05:00+00:00"
+        },
+        {
+          "actor": "coordinator",
+          "decision": "implemented",
+          "reason": "second-w02 4条件の規格対照・DOMとAX target/verify/tmp0qqxteaf/checks.log",
+          "at": "2026-12-19T23:10:32+00:00"
+        }
+      ],
+      "task": "second-w02",
+      "author": "word_coverage",
+      "idea": "既定true＋段落true、親子true同士、親true子false、段落true＋文字trueを独立した入力で両区分に追加",
+      "basis": "複数の反転誤りが相殺されるのを防ぐ",
+      "check": "4例の期待値を順に非表示・非表示・表示・表示として照合"
+    },
+    {
+      "id": "d57efe38f5694480b901ceecba0ce155",
+      "created": "2026-12-19T23:05:01+00:00",
+      "status": "implemented",
+      "peer": "drawing_coverage",
+      "category": "テスト",
+      "files": [
+        "src/ooxml/values.rs"
+      ],
+      "cases": [],
+      "history": [
+        {
+          "actor": "coordinator",
+          "decision": "candidate",
+          "reason": "正負6入力で丸めの境界を守る。値の保存も別途対照",
+          "at": "2026-12-19T23:05:01+00:00"
+        },
+        {
+          "actor": "coordinator",
+          "decision": "implemented",
+          "reason": "second-x02 正負の境界6件と元値 target/verify/tmppgwzuxip/checks.log",
+          "at": "2026-12-19T23:12:07+00:00"
+        }
+      ],
+      "task": "second-x02",
+      "author": "cloudflare_research",
+      "idea": "% 表示に正負の丸め境界とその前後の試験を追加",
+      "basis": "0.125 だけでは小数第2位の丸め差を検出できない",
+      "check": "0.1224・0.1225・0.1226 と負側の Excel 表示および保存値を照合"
+    },
+    {
+      "id": "1e0d145541224eac871b72eba44e990f",
+      "created": "2026-12-19T23:05:27+00:00",
+      "status": "implemented",
+      "peer": "pptx_coverage",
+      "category": "性能",
+      "files": [
+        "src/ooxml/scene.rs"
+      ],
+      "cases": [],
+      "history": [
+        {
+          "actor": "coordinator",
+          "decision": "candidate",
+          "reason": "通常図形の誤拒否を直す際に探索の繰り返しも防ぐ",
+          "at": "2026-12-19T23:05:27+00:00"
+        },
+        {
+          "actor": "coordinator",
+          "decision": "implemented",
+          "reason": "second-p02 参照8件と16件で探索各2件 target/verify/tmp37kcqwai/checks.log",
+          "at": "2026-12-19T23:13:57+00:00"
+        }
+      ],
+      "task": "second-p02",
+      "author": "chart_coverage",
+      "idea": "レイアウトの ph だけを idx ごとに一度索引化する",
+      "basis": "現状は各参照ごとに全図形を線形探索する",
+      "check": "通常図形混在・重複 idx・参照数2倍の入力で判定と走査件数を確認"
+    },
+    {
+      "id": "60568007a78b4739898f3b51b3583883",
+      "created": "2026-12-19T23:05:28+00:00",
+      "status": "implemented",
+      "peer": "pptx_coverage",
+      "category": "表示品質",
+      "files": [
+        "src/ooxml/scene.rs"
+      ],
+      "cases": [],
+      "history": [
+        {
+          "actor": "coordinator",
+          "decision": "candidate",
+          "reason": "未検証の配色を返さずに拒否する",
+          "at": "2026-12-19T23:05:28+00:00"
+        },
+        {
+          "actor": "coordinator",
+          "decision": "implemented",
+          "reason": "second-p02 テーマのalphaを拒否 target/verify/tmp37kcqwai/checks.log",
+          "at": "2026-12-19T23:13:58+00:00"
+        }
+      ],
+      "task": "second-p02",
+      "author": "chart_coverage",
+      "idea": "テーマ内の srgbClr にも色変換子の拒否条件を適用する",
+      "basis": "直指定の tint・alpha は拒否する一方でテーマ経由だと未変換の色を返す",
+      "check": "accent2 の srgbClr に alpha を追加し Unsupported を確認"
+    },
+    {
+      "id": "b88b69a1741d495fb289b4c9e71406ab",
+      "created": "2026-12-19T23:06:51+00:00",
+      "status": "implemented",
+      "peer": "root",
+      "category": "ハーネス",
+      "files": [
+        "src/ooxml/parts.rs",
+        "src/ooxml/mod.rs",
+        "tools/prototype_checks.py",
+        "tools/test_prototype_checks.py",
+        "tools/second_browser.py",
+        "tools/verify.py"
+      ],
+      "cases": [],
+      "history": [
+        {
+          "actor": "coordinator",
+          "decision": "candidate",
+          "reason": "初回実測は画像5件に対して0件と表示。再帰集計を採用",
+          "at": "2026-12-19T23:06:51+00:00"
+        },
+        {
+          "actor": "coordinator",
+          "decision": "implemented",
+          "reason": "second-harness PNG再帰件数と実ファイル5件が一致 target/verify/tmpupzj9248/checks.log",
+          "at": "2026-12-19T23:08:50+00:00"
+        }
+      ],
+      "task": "second-harness",
+      "author": "harness_review",
+      "idea": "tools/verify.py の画像件数を rglob('*.png') で集計する",
+      "basis": "現状は second/ 配下5枚が集計外で png=0 と報告される",
+      "check": "rust pptx_browser 実行後に PASS の画像件数と保存先の再帰件数を照合"
+    },
+    {
+      "id": "922a7301242d48019083027917341b3e",
+      "created": "2026-12-19T23:07:06+00:00",
+      "status": "deferred",
+      "peer": "root",
+      "category": "ハーネス",
+      "files": [
+        "src/ooxml/parts.rs",
+        "src/ooxml/mod.rs",
+        "tools/prototype_checks.py",
+        "tools/test_prototype_checks.py",
+        "tools/second_browser.py",
+        "tools/verify.py"
+      ],
+      "cases": [],
+      "history": [
+        {
+          "actor": "coordinator",
+          "decision": "deferred",
+          "reason": "今回の4作業は共通Rust変更により全形式を選定済み。選定規則の変更は担当範囲外。次回の検証ツール単独変更の前に費用と実行対象を再評価する",
+          "at": "2026-12-19T23:07:06+00:00"
+        }
+      ],
+      "task": "second-harness",
+      "author": "harness_review",
+      "idea": "tools/second_browser.py・prototype_checks.py の単独変更にも ALL_FORMATS を割り当てる",
+      "basis": "現状 check_policy.py の tools 汎用分岐では spec/work だけでブラウザ対照が動かない",
+      "check": "各ファイルのみを入力して rust・build・pptx_browser・word・excel の自動選択を検査"
+    }
+  ]
+}

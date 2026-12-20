@@ -1,0 +1,111 @@
+{
+  "wasm": "6d14457c1c313c793446901a1d3b7a657caf9cdf234453b95cbb4b9813dc835b",
+  "runs": [
+    {
+      "width": 390,
+      "name": "docx-paragraph.docx",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "name": "docx-table.docx",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "name": "openpyxl.xlsx",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "name": "xlsxwriter.xlsx",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "name": "pptx-rect.pptx",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "name": "pptx-text.pptx",
+      "passed": true
+    },
+    {
+      "width": 390,
+      "name": "three.pptx",
+      "passed": true
+    },
+    {
+      "width": 550,
+      "name": "docx-paragraph.docx",
+      "passed": true
+    },
+    {
+      "width": 550,
+      "name": "docx-table.docx",
+      "passed": true
+    },
+    {
+      "width": 550,
+      "name": "openpyxl.xlsx",
+      "passed": true
+    },
+    {
+      "width": 550,
+      "name": "xlsxwriter.xlsx",
+      "passed": true
+    },
+    {
+      "width": 550,
+      "name": "pptx-rect.pptx",
+      "passed": true
+    },
+    {
+      "width": 550,
+      "name": "pptx-text.pptx",
+      "passed": true
+    },
+    {
+      "width": 550,
+      "name": "three.pptx",
+      "passed": true
+    },
+    {
+      "width": 1100,
+      "name": "docx-paragraph.docx",
+      "passed": true
+    },
+    {
+      "width": 1100,
+      "name": "docx-table.docx",
+      "passed": true
+    },
+    {
+      "width": 1100,
+      "name": "openpyxl.xlsx",
+      "passed": true
+    },
+    {
+      "width": 1100,
+      "name": "xlsxwriter.xlsx",
+      "passed": true
+    },
+    {
+      "width": 1100,
+      "name": "pptx-rect.pptx",
+      "passed": true
+    },
+    {
+      "width": 1100,
+      "name": "pptx-text.pptx",
+      "passed": true
+    },
+    {
+      "width": 1100,
+      "name": "three.pptx",
+      "passed": true
+    }
+  ],
+  "chromium": "156.0.8078.79"
+}

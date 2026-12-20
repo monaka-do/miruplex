@@ -1,0 +1,11 @@
+- id: joint-trial
+  priority: 1
+  goal: W01＋W02、X01＋X02、P01＋P02をタスク別に統合して独立審査し、確定版で1回の全検証
+  acceptance: 両区分の実入力、正常・拒否、非露出、表示値と範囲、形状と系列順、既存試験名と成果物、効率の評価
+  files: [src/ooxml/word.rs, src/ooxml/visibility.rs, src/ooxml/excel.rs, src/ooxml/values.rs, src/ooxml/slides.rs, src/ooxml/scene.rs, tools/second_browser.py]
+  checks: [work, spec, rust, build, excel, word, pptx_browser, design]
+  subtasks:
+    - {id: W01+W02, dev: word_fix, reviewer: word_coverage, files: [src/ooxml/word.rs, src/ooxml/visibility.rs]}
+    - {id: X01+X02, dev: drawing_coverage, reviewer: cloudflare_research, files: [src/ooxml/excel.rs, src/ooxml/values.rs]}
+    - {id: P01+P02, dev: pptx_coverage, reviewer: chart_coverage, files: [src/ooxml/slides.rs, src/ooxml/scene.rs]}
+    - {id: browser, dev: root, reviewer: harness_review, files: [tools/second_browser.py]}

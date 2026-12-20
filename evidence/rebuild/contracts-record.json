@@ -1,0 +1,70 @@
+{
+  "task": {
+    "id": "rebuild-contracts",
+    "priority": 1,
+    "goal": "5層と境界の責務、入出力、事前に判定可能な合格条件を確定する",
+    "files": [
+      "docs/rebuild/layers.md"
+    ],
+    "checks": [
+      "spec",
+      "design",
+      "work"
+    ],
+    "acceptance": "3形式、5層、異常系、安全性、反例、34対照の根拠、層間整合と初回実装範囲を独立審査。全層承認まで実装なし"
+  },
+  "dev": "root",
+  "reviewer": "gatekeeper",
+  "stage": "done",
+  "snapshot": "target/work/rebuild-contracts-_ltdvz4u",
+  "initial": {
+    "docs/rebuild/layers.md": null
+  },
+  "history": [
+    {
+      "action": "submit",
+      "actor": "root",
+      "note": "docs/rebuild/layers.md の5層、初回L1a、34対照と追加異常系、合意と保留を明示。実装未着手。"
+    },
+    {
+      "action": "changes",
+      "actor": "gatekeeper",
+      "note": "Mainの予約権とWorkerの割当、可視命令と資源の境界、PML部品入替、Excel辞書化で消える順序・重複、画面の判定条件を明記して再審査。"
+    },
+    {
+      "action": "submit",
+      "actor": "root",
+      "note": "1.1で予約権、位置と正規化、MCEと部品役割、可視資源、表示の独立照合条件を修正。実装未着手。"
+    },
+    {
+      "action": "changes",
+      "actor": "gatekeeper",
+      "note": "追加指摘。正規のMasterとLayoutの相互参照と、不正な継承依存の循環を区別する。"
+    },
+    {
+      "action": "submit",
+      "actor": "root",
+      "note": "1.2で合法な部品往復と継承の循環依存の区別を追加。全層の再審査。"
+    },
+    {
+      "action": "approve",
+      "actor": "gatekeeper",
+      "note": "試作版1.2 f41aef70 のL1〜5全契約を承認。予約権・資源対応・停止境界・位置・役割・順序を確認。xmlaudit、displayauditも承認。L1a実装着手可。"
+    }
+  ],
+  "telemetry": 1,
+  "hints": [],
+  "submitted": {
+    "docs/rebuild/layers.md": "f41aef709a4895964b754aef0241b61200df28b5abe32e40de9a43176c582da4"
+  },
+  "inputs": "6b997aec1a279d429d5fa55a30e5a442ef35705753626b1802fe5cd7c8142e45",
+  "changed": [
+    "docs/rebuild/layers.md"
+  ],
+  "executed": [
+    "spec",
+    "design",
+    "work"
+  ],
+  "checks": "PASS checks=19 browser=0 png=0 | target/verify/tmpzgqbfihh/checks.log"
+}

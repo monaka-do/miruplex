@@ -1,0 +1,275 @@
+[
+  {
+    "task": {
+      "id": "second-w02",
+      "priority": 1,
+      "goal": "Wordのスタイルと非表示、フィールド命令の除去",
+      "acceptance": "両区分で既定・親子・直接指定、命令と結果、破損拒否。出力をブラウザ試験へ渡す",
+      "files": [
+        "src/ooxml/visibility.rs"
+      ],
+      "checks": [
+        "work",
+        "build",
+        "excel",
+        "pptx_browser",
+        "rust",
+        "word"
+      ]
+    },
+    "dev": "word_fix",
+    "reviewer": "word_coverage",
+    "stage": "done",
+    "history": [
+      {
+        "action": "submit",
+        "actor": "word_fix",
+        "note": "§17.7.3で非表示の優先順を修正。両区分のスタイル4条件・命令と結果・循環拒否・応答と読み上げ対象を照合。"
+      },
+      {
+        "action": "approve",
+        "actor": "word_coverage",
+        "note": "既定値と継承による露出は修正済み。両区分の3試験・ブラウザと反転変異検出を確認。W01統合試作可。表や入力欄は別途非露出を検査。"
+      }
+    ],
+    "submitted": {
+      "src/ooxml/visibility.rs": "3ebb46e600cdc8295f3ba7cd7749670919285844943059147ed2773829910e6d"
+    },
+    "inputs": "4668bfd51ba5e04257b63268492d7b2c56fd3624ffc06969a6e8041019220351",
+    "executed": [
+      "work",
+      "build",
+      "excel",
+      "pptx_browser",
+      "rust",
+      "word",
+      "spec"
+    ],
+    "checks": "PASS checks=35 browser=2 png=5 | target/verify/tmp0qqxteaf/checks.log",
+    "results": [
+      "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 153 filtered out; finished in 0.00s",
+      "test result: ok. 19 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s",
+      "Word contract PASS cases=8 widths=2",
+      "test result: ok. 154 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.82s",
+      "test result: ok. 40 passed; 0 failed; 0 ignored; 0 measured; 114 filtered out; finished in 0.71s",
+      "OOXML executed {'x01': 3, 'c04': 6, 'c02': 4, 'c01': 4, 'implicit': 2, 'p02': 4, 'c03': 4, 'p01': 3, 'integration': 2, 'x02': 3, 'w02': 3, 'w01': 2}",
+      "Projection PASS Chromium 156.0.8078.79 W02 response DOM AX diagnostics console x2; P02 scene x3; changed pixels 0"
+    ]
+  },
+  {
+    "task": {
+      "id": "second-x02",
+      "priority": 2,
+      "goal": "Excel保存値と表示値の分離",
+      "acceptance": "両区分で空・0・式保存結果欠落、共有文字列、日付基準、%と時刻、不正索引を検査",
+      "files": [
+        "src/ooxml/values.rs"
+      ],
+      "checks": [
+        "work",
+        "build",
+        "excel",
+        "pptx_browser",
+        "rust",
+        "word"
+      ]
+    },
+    "dev": "drawing_coverage",
+    "reviewer": "cloudflare_research",
+    "stage": "done",
+    "history": [
+      {
+        "action": "submit",
+        "actor": "drawing_coverage",
+        "note": "両区分の保存値と書式、共有文字列、日付、未計算、正負の丸め境界と不正な索引等の拒否を確認。"
+      },
+      {
+        "action": "approve",
+        "actor": "cloudflare_research",
+        "note": "正負の丸め境界、原値、両区分の空・未計算・書式・拒否と変異検出を確認。X01限定統合試作可。実機互換は未判定。"
+      }
+    ],
+    "submitted": {
+      "src/ooxml/values.rs": "33662e555be88097343f162332ca1d561a6546b643e5d9b935ee6792fced274b"
+    },
+    "inputs": "4668bfd51ba5e04257b63268492d7b2c56fd3624ffc06969a6e8041019220351",
+    "executed": [
+      "work",
+      "build",
+      "excel",
+      "pptx_browser",
+      "rust",
+      "word",
+      "spec"
+    ],
+    "checks": "PASS checks=35 browser=2 png=5 | target/verify/tmppgwzuxip/checks.log",
+    "results": [
+      "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 153 filtered out; finished in 0.00s",
+      "test result: ok. 19 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s",
+      "Word contract PASS cases=8 widths=2",
+      "test result: ok. 154 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.87s",
+      "test result: ok. 40 passed; 0 failed; 0 ignored; 0 measured; 114 filtered out; finished in 0.62s",
+      "OOXML executed {'x01': 3, 'c04': 6, 'c02': 4, 'c01': 4, 'implicit': 2, 'p02': 4, 'c03': 4, 'p01': 3, 'integration': 2, 'x02': 3, 'w02': 3, 'w01': 2}",
+      "Projection PASS Chromium 156.0.8078.79 W02 response DOM AX diagnostics console x2; P02 scene x3; changed pixels 0"
+    ]
+  },
+  {
+    "task": {
+      "id": "second-p02",
+      "priority": 3,
+      "goal": "PPTXの入れ子グループ・配色・プレースホルダー",
+      "acceptance": "両区分で回転反転の行列・原点変換・順序・色と拒否、比較用シーン出力",
+      "files": [
+        "src/ooxml/scene.rs"
+      ],
+      "checks": [
+        "work",
+        "build",
+        "excel",
+        "pptx_browser",
+        "rust",
+        "word"
+      ]
+    },
+    "dev": "pptx_coverage",
+    "reviewer": "chart_coverage",
+    "stage": "done",
+    "history": [
+      {
+        "action": "submit",
+        "actor": "pptx_coverage",
+        "note": "二重グループ、配色・プレースホルダーの対照。通常図形混在・重複・テーマ色変換の指摘に対処し新旧3図形を比較。"
+      },
+      {
+        "action": "approve",
+        "actor": "chart_coverage",
+        "note": "4試験合格。通常図形混在、参照8/16件で走査2件、重複・テーマ修飾拒否と変異検出、新旧画像0画素差。限定統合試作へ進行可。"
+      }
+    ],
+    "submitted": {
+      "src/ooxml/scene.rs": "6f1a4f48709c9123675d11282987323e307b9f2e53c1ea1ed7b460ffc9a5eba4"
+    },
+    "inputs": "4668bfd51ba5e04257b63268492d7b2c56fd3624ffc06969a6e8041019220351",
+    "executed": [
+      "work",
+      "build",
+      "excel",
+      "pptx_browser",
+      "rust",
+      "word",
+      "spec"
+    ],
+    "checks": "PASS checks=35 browser=2 png=5 | target/verify/tmp37kcqwai/checks.log",
+    "results": [
+      "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 153 filtered out; finished in 0.00s",
+      "test result: ok. 19 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.19s",
+      "Word contract PASS cases=8 widths=2",
+      "test result: ok. 154 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.88s",
+      "test result: ok. 40 passed; 0 failed; 0 ignored; 0 measured; 114 filtered out; finished in 0.75s",
+      "OOXML executed {'x01': 3, 'c04': 6, 'c02': 4, 'c01': 4, 'implicit': 2, 'p02': 4, 'c03': 4, 'p01': 3, 'integration': 2, 'x02': 3, 'w02': 3, 'w01': 2}",
+      "Projection PASS Chromium 156.0.8078.79 W02 response DOM AX diagnostics console x2; P02 scene x3; changed pixels 0"
+    ]
+  },
+  {
+    "task": {
+      "id": "second-harness",
+      "priority": 4,
+      "goal": "3形式の正常・拒否の必須化とW02・P02のブラウザ対照、改善提案の評価",
+      "acceptance": "未実行を拒否し表示・読み上げ・画像差を照合、試験運用の記録を残す",
+      "files": [
+        "src/ooxml/mod.rs",
+        "tools/prototype_checks.py",
+        "tools/test_prototype_checks.py",
+        "tools/second_browser.py",
+        "tools/verify.py"
+      ],
+      "checks": [
+        "work",
+        "build",
+        "excel",
+        "pptx_browser",
+        "rust",
+        "spec",
+        "word"
+      ]
+    },
+    "dev": "root",
+    "reviewer": "harness_review",
+    "stage": "cancelled",
+    "history": [
+      {
+        "action": "cancel",
+        "actor": "coordinator",
+        "note": "着手前に同じ提案が2形式から届いたため対象に部品解決を加えて再割当"
+      }
+    ]
+  },
+  {
+    "task": {
+      "id": "second-harness",
+      "priority": 4,
+      "goal": "種別から一意な内部部品を解決し、3形式の正常・拒否の必須化とW02・P02のブラウザ対照、改善提案の評価",
+      "acceptance": "関係の重複・外部・型不一致と未実行を拒否し表示・読み上げ・画像差を照合、試験運用の記録を残す",
+      "files": [
+        "src/ooxml/parts.rs",
+        "src/ooxml/mod.rs",
+        "tools/prototype_checks.py",
+        "tools/test_prototype_checks.py",
+        "tools/second_browser.py",
+        "tools/verify.py"
+      ],
+      "checks": [
+        "work",
+        "build",
+        "excel",
+        "pptx_browser",
+        "rust",
+        "spec",
+        "word"
+      ]
+    },
+    "dev": "root",
+    "reviewer": "harness_review",
+    "stage": "done",
+    "history": [
+      {
+        "action": "submit",
+        "actor": "root",
+        "note": "共通の暗黙参照を実装、19群の欠落対照、Word両区分のDOMとAX、PPTXの旧SVGと新図形の比較、画像件数を再帰集計。"
+      },
+      {
+        "action": "approve",
+        "actor": "harness_review",
+        "note": "暗黙参照拒否と変異、19通りの欠落、両区分のWord出力、PPTXの画像差分0、保存5枚の集計を確認。形式別の正式判定へ。"
+      }
+    ],
+    "submitted": {
+      "src/ooxml/parts.rs": "1ed190bb932a054c954247b00258a58eae7d86dd86c50039a7deea73ac12af2d",
+      "src/ooxml/mod.rs": "9bf8e5a528b26cee3dc450e4a3866ee7e26d0a90a5511a98d8e29f9788a087c8",
+      "tools/prototype_checks.py": "167a2d19f93d8f0143b4e66444df2331c77c54129293b9b8d4e0321d13ba04aa",
+      "tools/test_prototype_checks.py": "04afa30c012c55aae67d3e8840f87d4d75da1be26dd0b52daf1f6e7b351b63fe",
+      "tools/second_browser.py": "dce3d61f1a21d5f2bbbf3aa780a81096cc625362623b3d5104e42363b2b26d30",
+      "tools/verify.py": "967359e3530b4483ec2fcb6103e20fa3ba0f8dd54e6616439f91d3bb825d83e4"
+    },
+    "inputs": "4668bfd51ba5e04257b63268492d7b2c56fd3624ffc06969a6e8041019220351",
+    "executed": [
+      "work",
+      "build",
+      "excel",
+      "pptx_browser",
+      "rust",
+      "spec",
+      "word"
+    ],
+    "checks": "PASS checks=35 browser=2 png=5 | target/verify/tmpupzj9248/checks.log",
+    "results": [
+      "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 153 filtered out; finished in 0.00s",
+      "test result: ok. 19 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.14s",
+      "Word contract PASS cases=8 widths=2",
+      "test result: ok. 154 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.84s",
+      "test result: ok. 40 passed; 0 failed; 0 ignored; 0 measured; 114 filtered out; finished in 0.62s",
+      "OOXML executed {'x01': 3, 'c04': 6, 'c02': 4, 'c01': 4, 'implicit': 2, 'p02': 4, 'c03': 4, 'p01': 3, 'integration': 2, 'x02': 3, 'w02': 3, 'w01': 2}",
+      "Projection PASS Chromium 156.0.8078.79 W02 response DOM AX diagnostics console x2; P02 scene x3; changed pixels 0"
+    ]
+  }
+]

@@ -1,0 +1,404 @@
+{
+  "assets": {
+    "index.html": "bb04e7eb0fc3a98b0714891be6532698869162224f03f8226a441df71f2c23db",
+    "worker.js": "1a91b28d81e9205aab9f44563ceaa464a8b2856d10c9916e4649b43d4714918b",
+    "engine.wasm": "64b451ca15757dfa32869a09318eb838445d5945151c0fccea2116ba74902fcb",
+    "view.css": "e68f405513fd3cfc3fd0adcfa4a7aff284592ef39ef30598da88f2038d8b9114",
+    "_headers": "73eb20ebf74b77acdfc0f2236c34420ae70e4beca4a57c20d870419d7ebb7f96",
+    "app.js": "9412c380f492aa25d5c4e61ba1cbf1294bbf96f4bc0c702df7143fe09e265b0e"
+  },
+  "browser": "156.0.8078.79",
+  "runs": {
+    "390": [
+      {
+        "case": "xlsx-direct",
+        "range": "A1:H20",
+        "status": "unsupported"
+      },
+      {
+        "case": "xlsx-row",
+        "range": "A1:H20",
+        "status": "unsupported"
+      },
+      {
+        "case": "xlsx-column",
+        "range": "A1:H20",
+        "status": "unsupported"
+      },
+      {
+        "case": "xlsx-conditional",
+        "range": "A1:H20",
+        "status": "unsupported"
+      },
+      {
+        "case": "xlsx-plain",
+        "range": "A1:H20",
+        "status": "ready"
+      },
+      {
+        "case": "xlsx-transitional-merged-row",
+        "range": "B2:C2",
+        "status": "unsupported"
+      },
+      {
+        "case": "xlsx-transitional-merged-column",
+        "range": "B2:C2",
+        "status": "unsupported"
+      },
+      {
+        "case": "xlsx-transitional-merged-conditional",
+        "range": "B2:C2",
+        "status": "unsupported"
+      },
+      {
+        "case": "xlsx-transitional-merged-plain",
+        "range": "B2:C2",
+        "status": "ready"
+      },
+      {
+        "case": "xlsx-transitional-zeros",
+        "range": "A1:H20",
+        "status": "ready"
+      },
+      {
+        "case": "xlsx-transitional-on-zeros",
+        "range": "A1:H20",
+        "status": "ready"
+      },
+      {
+        "case": "xlsx-transitional-default-zeros",
+        "range": "A1:H20",
+        "status": "ready"
+      },
+      {
+        "case": "xlsx-transitional-dates-1900",
+        "range": "A1:H20",
+        "status": "ready"
+      },
+      {
+        "case": "xlsx-transitional-dates-1904",
+        "range": "A1:H20",
+        "status": "ready"
+      },
+      {
+        "case": "ppt-transitional-mce-transform",
+        "range": "",
+        "status": "unsupported"
+      },
+      {
+        "case": "ppt-transitional-only-chart",
+        "range": "",
+        "status": "ready"
+      },
+      {
+        "case": "ppt-transitional-only-label",
+        "range": "",
+        "status": "ready"
+      },
+      {
+        "case": "ppt-transitional-partial",
+        "range": "",
+        "status": "unsupported"
+      },
+      {
+        "case": "ppt-transitional-outside",
+        "range": "",
+        "status": "ready"
+      },
+      {
+        "case": "ppt-transitional-inside",
+        "range": "",
+        "status": "ready"
+      },
+      {
+        "case": "xlsx-strict-merged-row",
+        "range": "B2:C2",
+        "status": "unsupported"
+      },
+      {
+        "case": "xlsx-strict-merged-column",
+        "range": "B2:C2",
+        "status": "unsupported"
+      },
+      {
+        "case": "xlsx-strict-merged-conditional",
+        "range": "B2:C2",
+        "status": "unsupported"
+      },
+      {
+        "case": "xlsx-strict-merged-plain",
+        "range": "B2:C2",
+        "status": "ready"
+      },
+      {
+        "case": "xlsx-strict-zeros",
+        "range": "A1:H20",
+        "status": "ready"
+      },
+      {
+        "case": "xlsx-strict-on-zeros",
+        "range": "A1:H20",
+        "status": "ready"
+      },
+      {
+        "case": "xlsx-strict-default-zeros",
+        "range": "A1:H20",
+        "status": "ready"
+      },
+      {
+        "case": "xlsx-strict-dates-1900",
+        "range": "A1:H20",
+        "status": "ready"
+      },
+      {
+        "case": "xlsx-strict-dates-1904",
+        "range": "A1:H20",
+        "status": "ready"
+      },
+      {
+        "case": "ppt-strict-mce-transform",
+        "range": "",
+        "status": "unsupported"
+      },
+      {
+        "case": "ppt-strict-only-chart",
+        "range": "",
+        "status": "ready"
+      },
+      {
+        "case": "ppt-strict-only-label",
+        "range": "",
+        "status": "ready"
+      },
+      {
+        "case": "ppt-strict-partial",
+        "range": "",
+        "status": "unsupported"
+      },
+      {
+        "case": "ppt-strict-outside",
+        "range": "",
+        "status": "ready"
+      },
+      {
+        "case": "ppt-strict-inside",
+        "range": "",
+        "status": "ready"
+      },
+      {
+        "case": "ppt-outside",
+        "range": "",
+        "status": "ready"
+      },
+      {
+        "case": "ppt-blank",
+        "range": "",
+        "status": "ready"
+      },
+      {
+        "case": "ppt-visible",
+        "range": "",
+        "status": "ready"
+      }
+    ],
+    "1100": [
+      {
+        "case": "xlsx-direct",
+        "range": "A1:H20",
+        "status": "unsupported"
+      },
+      {
+        "case": "xlsx-row",
+        "range": "A1:H20",
+        "status": "unsupported"
+      },
+      {
+        "case": "xlsx-column",
+        "range": "A1:H20",
+        "status": "unsupported"
+      },
+      {
+        "case": "xlsx-conditional",
+        "range": "A1:H20",
+        "status": "unsupported"
+      },
+      {
+        "case": "xlsx-plain",
+        "range": "A1:H20",
+        "status": "ready"
+      },
+      {
+        "case": "xlsx-transitional-merged-row",
+        "range": "B2:C2",
+        "status": "unsupported"
+      },
+      {
+        "case": "xlsx-transitional-merged-column",
+        "range": "B2:C2",
+        "status": "unsupported"
+      },
+      {
+        "case": "xlsx-transitional-merged-conditional",
+        "range": "B2:C2",
+        "status": "unsupported"
+      },
+      {
+        "case": "xlsx-transitional-merged-plain",
+        "range": "B2:C2",
+        "status": "ready"
+      },
+      {
+        "case": "xlsx-transitional-zeros",
+        "range": "A1:H20",
+        "status": "ready"
+      },
+      {
+        "case": "xlsx-transitional-on-zeros",
+        "range": "A1:H20",
+        "status": "ready"
+      },
+      {
+        "case": "xlsx-transitional-default-zeros",
+        "range": "A1:H20",
+        "status": "ready"
+      },
+      {
+        "case": "xlsx-transitional-dates-1900",
+        "range": "A1:H20",
+        "status": "ready"
+      },
+      {
+        "case": "xlsx-transitional-dates-1904",
+        "range": "A1:H20",
+        "status": "ready"
+      },
+      {
+        "case": "ppt-transitional-mce-transform",
+        "range": "",
+        "status": "unsupported"
+      },
+      {
+        "case": "ppt-transitional-only-chart",
+        "range": "",
+        "status": "ready"
+      },
+      {
+        "case": "ppt-transitional-only-label",
+        "range": "",
+        "status": "ready"
+      },
+      {
+        "case": "ppt-transitional-partial",
+        "range": "",
+        "status": "unsupported"
+      },
+      {
+        "case": "ppt-transitional-outside",
+        "range": "",
+        "status": "ready"
+      },
+      {
+        "case": "ppt-transitional-inside",
+        "range": "",
+        "status": "ready"
+      },
+      {
+        "case": "xlsx-strict-merged-row",
+        "range": "B2:C2",
+        "status": "unsupported"
+      },
+      {
+        "case": "xlsx-strict-merged-column",
+        "range": "B2:C2",
+        "status": "unsupported"
+      },
+      {
+        "case": "xlsx-strict-merged-conditional",
+        "range": "B2:C2",
+        "status": "unsupported"
+      },
+      {
+        "case": "xlsx-strict-merged-plain",
+        "range": "B2:C2",
+        "status": "ready"
+      },
+      {
+        "case": "xlsx-strict-zeros",
+        "range": "A1:H20",
+        "status": "ready"
+      },
+      {
+        "case": "xlsx-strict-on-zeros",
+        "range": "A1:H20",
+        "status": "ready"
+      },
+      {
+        "case": "xlsx-strict-default-zeros",
+        "range": "A1:H20",
+        "status": "ready"
+      },
+      {
+        "case": "xlsx-strict-dates-1900",
+        "range": "A1:H20",
+        "status": "ready"
+      },
+      {
+        "case": "xlsx-strict-dates-1904",
+        "range": "A1:H20",
+        "status": "ready"
+      },
+      {
+        "case": "ppt-strict-mce-transform",
+        "range": "",
+        "status": "unsupported"
+      },
+      {
+        "case": "ppt-strict-only-chart",
+        "range": "",
+        "status": "ready"
+      },
+      {
+        "case": "ppt-strict-only-label",
+        "range": "",
+        "status": "ready"
+      },
+      {
+        "case": "ppt-strict-partial",
+        "range": "",
+        "status": "unsupported"
+      },
+      {
+        "case": "ppt-strict-outside",
+        "range": "",
+        "status": "ready"
+      },
+      {
+        "case": "ppt-strict-inside",
+        "range": "",
+        "status": "ready"
+      },
+      {
+        "case": "ppt-outside",
+        "range": "",
+        "status": "ready"
+      },
+      {
+        "case": "ppt-blank",
+        "range": "",
+        "status": "ready"
+      },
+      {
+        "case": "ppt-visible",
+        "range": "",
+        "status": "ready"
+      }
+    ]
+  },
+  "wasm": 38,
+  "channels": [
+    "worker",
+    "DOM",
+    "selection",
+    "aria_snapshot"
+  ]
+}

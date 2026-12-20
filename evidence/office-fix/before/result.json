@@ -1,0 +1,182 @@
+{
+  "browser": "156.0.8078.79",
+  "wasm": "43105398d151c73cc25880fd4c81401a3866601e7605cb538208bc2cb23ee0ff",
+  "runs": [
+    {
+      "width": 390,
+      "results": [
+        {
+          "key": "sample-docx-1",
+          "state": "ready",
+          "sha256": "204e4d2578395a86829176409975f27fbcb727ccbdbaac01ff53fb888e0c631c",
+          "canvases": 4,
+          "svgText": 0,
+          "color": "rgb(24, 45, 67)",
+          "band": "rgba(0, 0, 0, 0)"
+        },
+        {
+          "key": "variant-docx-1",
+          "state": "error",
+          "sha256": "9d2afe60fb453f3db5ec1abeee29683af01d1e305b6076b26de76df538e94a2c"
+        },
+        {
+          "key": "sample-xlsx-1",
+          "state": "ready",
+          "sha256": "595038d12ca5f8a50e5019910eedb9a199c33d91c5c8b24b084140a2028b9252",
+          "canvases": 0,
+          "svgText": 0,
+          "fill": "rgba(0, 0, 0, 0)"
+        },
+        {
+          "key": "sample-xlsx-2",
+          "state": "ready",
+          "sha256": "595038d12ca5f8a50e5019910eedb9a199c33d91c5c8b24b084140a2028b9252",
+          "canvases": 0,
+          "svgText": 0,
+          "fill": "rgba(0, 0, 0, 0)"
+        },
+        {
+          "key": "variant-xlsx-1",
+          "state": "error",
+          "sha256": "affa8e790f5e9350f987f01d438023b4b179623bd3ccf1c120a5345d291396f6"
+        },
+        {
+          "key": "variant-xlsx-2",
+          "state": "ready",
+          "sha256": "affa8e790f5e9350f987f01d438023b4b179623bd3ccf1c120a5345d291396f6",
+          "canvases": 0,
+          "svgText": 0,
+          "fill": "rgba(0, 0, 0, 0)"
+        },
+        {
+          "key": "sample-pptx-1",
+          "state": "ready",
+          "sha256": "33455845953440256c84d3224cd5a9e61d5875a39834bd0a08bddfbdf7969f5b",
+          "canvases": 0,
+          "svgText": 0
+        },
+        {
+          "key": "sample-pptx-2",
+          "state": "ready",
+          "sha256": "33455845953440256c84d3224cd5a9e61d5875a39834bd0a08bddfbdf7969f5b",
+          "canvases": 0,
+          "svgText": 0
+        },
+        {
+          "key": "sample-pptx-3",
+          "state": "ready",
+          "sha256": "33455845953440256c84d3224cd5a9e61d5875a39834bd0a08bddfbdf7969f5b",
+          "canvases": 0,
+          "svgText": 0
+        },
+        {
+          "key": "variant-pptx-1",
+          "state": "error",
+          "sha256": "fc79017837f38b3d47bbc8df699452957d3f81a388a6f2fd702487bf07d23b28"
+        },
+        {
+          "key": "variant-pptx-2",
+          "state": "ready",
+          "sha256": "fc79017837f38b3d47bbc8df699452957d3f81a388a6f2fd702487bf07d23b28",
+          "canvases": 0,
+          "svgText": 0
+        },
+        {
+          "key": "variant-pptx-3",
+          "state": "ready",
+          "sha256": "fc79017837f38b3d47bbc8df699452957d3f81a388a6f2fd702487bf07d23b28",
+          "canvases": 0,
+          "svgText": 0
+        }
+      ]
+    },
+    {
+      "width": 1100,
+      "results": [
+        {
+          "key": "sample-docx-1",
+          "state": "ready",
+          "sha256": "204e4d2578395a86829176409975f27fbcb727ccbdbaac01ff53fb888e0c631c",
+          "canvases": 4,
+          "svgText": 0,
+          "color": "rgb(24, 45, 67)",
+          "band": "rgba(0, 0, 0, 0)"
+        },
+        {
+          "key": "variant-docx-1",
+          "state": "error",
+          "sha256": "9d2afe60fb453f3db5ec1abeee29683af01d1e305b6076b26de76df538e94a2c"
+        },
+        {
+          "key": "sample-xlsx-1",
+          "state": "ready",
+          "sha256": "595038d12ca5f8a50e5019910eedb9a199c33d91c5c8b24b084140a2028b9252",
+          "canvases": 0,
+          "svgText": 0,
+          "fill": "rgba(0, 0, 0, 0)"
+        },
+        {
+          "key": "sample-xlsx-2",
+          "state": "ready",
+          "sha256": "595038d12ca5f8a50e5019910eedb9a199c33d91c5c8b24b084140a2028b9252",
+          "canvases": 0,
+          "svgText": 0,
+          "fill": "rgba(0, 0, 0, 0)"
+        },
+        {
+          "key": "variant-xlsx-1",
+          "state": "error",
+          "sha256": "affa8e790f5e9350f987f01d438023b4b179623bd3ccf1c120a5345d291396f6"
+        },
+        {
+          "key": "variant-xlsx-2",
+          "state": "ready",
+          "sha256": "affa8e790f5e9350f987f01d438023b4b179623bd3ccf1c120a5345d291396f6",
+          "canvases": 0,
+          "svgText": 0,
+          "fill": "rgba(0, 0, 0, 0)"
+        },
+        {
+          "key": "sample-pptx-1",
+          "state": "ready",
+          "sha256": "33455845953440256c84d3224cd5a9e61d5875a39834bd0a08bddfbdf7969f5b",
+          "canvases": 0,
+          "svgText": 0
+        },
+        {
+          "key": "sample-pptx-2",
+          "state": "ready",
+          "sha256": "33455845953440256c84d3224cd5a9e61d5875a39834bd0a08bddfbdf7969f5b",
+          "canvases": 0,
+          "svgText": 0
+        },
+        {
+          "key": "sample-pptx-3",
+          "state": "ready",
+          "sha256": "33455845953440256c84d3224cd5a9e61d5875a39834bd0a08bddfbdf7969f5b",
+          "canvases": 0,
+          "svgText": 0
+        },
+        {
+          "key": "variant-pptx-1",
+          "state": "error",
+          "sha256": "fc79017837f38b3d47bbc8df699452957d3f81a388a6f2fd702487bf07d23b28"
+        },
+        {
+          "key": "variant-pptx-2",
+          "state": "ready",
+          "sha256": "fc79017837f38b3d47bbc8df699452957d3f81a388a6f2fd702487bf07d23b28",
+          "canvases": 0,
+          "svgText": 0
+        },
+        {
+          "key": "variant-pptx-3",
+          "state": "ready",
+          "sha256": "fc79017837f38b3d47bbc8df699452957d3f81a388a6f2fd702487bf07d23b28",
+          "canvases": 0,
+          "svgText": 0
+        }
+      ]
+    }
+  ]
+}

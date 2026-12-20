@@ -1,0 +1,81 @@
+{
+  "status": "pass",
+  "proof": "/workspace/ooxml-docs/target/verify/tmp4goo917o/rebuild.json",
+  "wasm": "a896090a9070f4610cbf55cd6c9ff4e4bb8a79b420e90d983c70cd69e28bd705",
+  "assets": {
+    "index.html": "4c2ceae3f41f278a442107dd9d8c68b23f5634097908b9d9c44c29b12197a888",
+    "view.js": "67e35d2bc6f999cc65bfd36696f55d8cf044f92f95cfbcbe1740a577a1c474b2",
+    "worker.js": "6e6668b3fede00e85e375614eead3238188fefc337bbb5ce25059008db189af5",
+    "wasm.wasm": "a896090a9070f4610cbf55cd6c9ff4e4bb8a79b420e90d983c70cd69e28bd705"
+  },
+  "pins": "a9dc1f8b47b5a65ee422d55f5c485ab5757f36844a694d43d40f49cbd7b8dd2f",
+  "groups": [
+    34,
+    70
+  ],
+  "reading": {
+    "load": "428669b6f0307a83ceccf041175a5c03744d2ad91b3e743cf30b5a1c1e39b4bc",
+    "limits": "ac18dca9ff1f88fc27ceef24800e7591e09b63b7838878979b38eaae09466c48"
+  },
+  "display": {
+    "origins": "d9aca4766e2981ef47bc0bb54c27099e59426f8c78b1d819e5698661b3278d5d",
+    "screen": "42da93ec5dce382bfec1257979e9f4cb9f686d3afcfb2e46320c648b56056577",
+    "recovery": "da43f8cb8085038a2f2ce689b17c3b36892b0f5d76e748f706b4e61bc0a233ff"
+  },
+  "formats": {
+    "native": "4cc573dae3bcd387fbc83bd6f4df255920dcc0b5687c36726482c7cc35f41189",
+    "screen": "afa9939bcd7c5b1e05d80e31e2c2df2ad67fab5a0d26196670fa0e43e9acd2ed",
+    "pins": "ff27e38172e2711cf7f6b7af659f8951559561a3e992145678765aafbd32ecd9"
+  },
+  "rich": {
+    "native": "5b85eaaa1c350932ae6affad1250733f22a7d35c16fbe525cbe79f2bf89b49c8",
+    "screen": "aaa748c182336bf9b12d6b323e9164e19ff3c072df81639673e92cd6f5843d3d"
+  },
+  "advance": {
+    "word": "a9b36af08ba75b456a42f1fd87897efb3788d92fb6e66ea13a8a198ba719303e",
+    "slides": "3200788589601d901dd882f53652a6f9de9a82902722f2005a87cde89bfc7282",
+    "excel": "a1c24c17e1289201a3595e929b15205c3300f1dc387db3275b46af39c77ad390",
+    "before": "6525089ae140761b6a39602f332159fc50e4b3035c57fafc6c6554b94daf558d",
+    "current": "3e311d178a542d3e95ca8cad83e2f3cbdd71b02ac1ef9e478349a2210cf4816b",
+    "fidelity": "11e74d1a463fed7308f38cfae8525088dabe5cd53444803bc7f0422b348b7342"
+  },
+  "browser": {
+    "environment": "R0",
+    "playwright": "1.53.0",
+    "wasm": "a896090a9070f4610cbf55cd6c9ff4e4bb8a79b420e90d983c70cd69e28bd705",
+    "font": {
+      "family": "Liberation Sans",
+      "style": "Regular",
+      "file": "LiberationSans-Regular.ttf",
+      "sha256": "bade59d822652f76e6941aa87b40a87c13d1cc70db98ededb5011127efafd1d3"
+    },
+    "groups": {
+      "vertical": {
+        "total": 34,
+        "displayed": 18,
+        "font": {
+          "familyName": "Liberation Sans",
+          "postScriptName": "LiberationSans",
+          "isCustomFont": false,
+          "glyphCount": 9
+        },
+        "responses": 41,
+        "sha256": "b51ea2bb7e84c4281023f917de8805f07ff81f7ba2229b179d6fcf75e7f9fd3b"
+      },
+      "inheritance": {
+        "total": 70,
+        "displayed": 44,
+        "font": {
+          "familyName": "Liberation Sans",
+          "postScriptName": "LiberationSans",
+          "isCustomFont": false,
+          "glyphCount": 9
+        },
+        "responses": 70,
+        "sha256": "461b8d6862b74f9dfda9aee0667e98dfef8fafa21a07c6817812bab671d1ed0a"
+      }
+    },
+    "browser": "156.0.8078.79"
+  },
+  "xsd": 47
+}

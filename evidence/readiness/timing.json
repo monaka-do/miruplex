@@ -1,0 +1,10 @@
+{
+  "common": {
+    "sample": 217.5,
+    "paragraphs": 602.3
+  },
+  "legacy": {
+    "sample": 125.1,
+    "paragraphs": 695.1
+  }
+}

@@ -1,0 +1,503 @@
+{
+  "encoding": "o200k_base",
+  "summary": {
+    "paired": {
+      "develop": {
+        "original": 7011,
+        "minimal": 5399,
+        "delta": 1612,
+        "count": 22,
+        "median": 69.0,
+        "minimum": 55,
+        "maximum": 209
+      },
+      "review": {
+        "original": 11949,
+        "minimal": 9212,
+        "delta": 2737,
+        "count": 22,
+        "median": 106.5,
+        "minimum": 77,
+        "maximum": 329
+      },
+      "both": {
+        "original": 18960,
+        "minimal": 14611,
+        "delta": 4349,
+        "count": 22,
+        "median": 177.0,
+        "minimum": 132,
+        "maximum": 538
+      }
+    },
+    "second": {
+      "develop": {
+        "original": 1574,
+        "minimal": 1282,
+        "delta": 292,
+        "count": 4,
+        "median": 70.0,
+        "minimum": 70,
+        "maximum": 82
+      },
+      "review": {
+        "original": 3148,
+        "minimal": 2490,
+        "delta": 658,
+        "count": 4,
+        "median": 163.0,
+        "minimum": 156,
+        "maximum": 176
+      },
+      "both": {
+        "original": 4722,
+        "minimal": 3772,
+        "delta": 950,
+        "count": 4,
+        "median": 236.5,
+        "minimum": 226,
+        "maximum": 251
+      }
+    },
+    "joint": {
+      "develop": {
+        "original": 842,
+        "minimal": 633,
+        "delta": 209,
+        "count": 1,
+        "median": 209,
+        "minimum": 209,
+        "maximum": 209
+      },
+      "review": {
+        "original": 1344,
+        "minimal": 1015,
+        "delta": 329,
+        "count": 1,
+        "median": 329,
+        "minimum": 329,
+        "maximum": 329
+      },
+      "both": {
+        "original": 2186,
+        "minimal": 1648,
+        "delta": 538,
+        "count": 1,
+        "median": 538,
+        "minimum": 538,
+        "maximum": 538
+      }
+    },
+    "recent_sample": {
+      "develop": {
+        "original": 2416,
+        "minimal": 1915,
+        "delta": 501,
+        "count": 5,
+        "median": 70,
+        "minimum": 70,
+        "maximum": 209
+      },
+      "review": {
+        "original": 4492,
+        "minimal": 3505,
+        "delta": 987,
+        "count": 5,
+        "median": 169,
+        "minimum": 156,
+        "maximum": 329
+      },
+      "both": {
+        "original": 6908,
+        "minimal": 5420,
+        "delta": 1488,
+        "count": 5,
+        "median": 246,
+        "minimum": 226,
+        "maximum": 538
+      }
+    }
+  },
+  "pairs": {
+    "h01-catalog": {
+      "develop": {
+        "path": "target/catalog-start.json",
+        "sha256": "e29fdaed4a9500c13e582c995931051fd129bc142d23eef44d3c6dab59859db2",
+        "original": 244,
+        "minimal": 183,
+        "delta": 61
+      },
+      "review": {
+        "path": "target/catalog-submit.json",
+        "sha256": "cbf08d38d8129550470c405a6cab61c1bd72b72c7377e7f73871add3b035ff4a",
+        "original": 368,
+        "minimal": 279,
+        "delta": 89
+      }
+    },
+    "excel-contract": {
+      "develop": {
+        "path": "target/excel-start.json",
+        "sha256": "9e4f8cc9d9b943868e14f9bca50c1be87f360cf4365624af7700329b4a86d5de",
+        "original": 246,
+        "minimal": 185,
+        "delta": 61
+      },
+      "review": {
+        "path": "target/excel-submit.json",
+        "sha256": "23e344a0af2af9f19234035780da06f9e8fb0a981b2602ec452ca3807ee93f4e",
+        "original": 364,
+        "minimal": 279,
+        "delta": 85
+      }
+    },
+    "design-contract": {
+      "develop": {
+        "path": "target/g2-start.json",
+        "sha256": "f8a27bde0c98b82c72b140ac72e57d8207809f3237b6c01b03aeed11c68dda56",
+        "original": 220,
+        "minimal": 165,
+        "delta": 55
+      },
+      "review": {
+        "path": "target/g2.json",
+        "sha256": "7aad00175d945ae6b5e42eaa2d60b0e9b837b4ff0f6689d63b57ef83f498c9d0",
+        "original": 332,
+        "minimal": 255,
+        "delta": 77
+      }
+    },
+    "design-rollout": {
+      "develop": {
+        "path": "target/g3-start.json",
+        "sha256": "9bc3c892dc01034ae0c8c5b55833ba99fb82ff22ba696f85fcf3c549b57c7bd8",
+        "original": 244,
+        "minimal": 183,
+        "delta": 61
+      },
+      "review": {
+        "path": "target/g3.json",
+        "sha256": "c011f629d24b2732733d8c06f5036691ef114cd3d8445f8dd573e75eaaafb893",
+        "original": 386,
+        "minimal": 297,
+        "delta": 89
+      }
+    },
+    "h01-policy": {
+      "develop": {
+        "path": "target/h01-start.json",
+        "sha256": "31b22dbb6bf71fc29148d6c245ac86282d0b637e6a5a81c34821bcf2c66b0022",
+        "original": 290,
+        "minimal": 221,
+        "delta": 69
+      },
+      "review": {
+        "path": "target/h01-submit.json",
+        "sha256": "7019bdd4de45b02d1587275ead463983df3f6bd9441d3eb9dc19ce97be952f8f",
+        "original": 450,
+        "minimal": 345,
+        "delta": 105
+      }
+    },
+    "core-c01": {
+      "develop": {
+        "path": "target/proto/core-c01-start.json",
+        "sha256": "04e629e13ae760f06f01a44b50a9d06f8eb18c311ccaae3f9cad892d1bcbd749",
+        "original": 266,
+        "minimal": 197,
+        "delta": 69
+      },
+      "review": {
+        "path": "target/proto/core-c01.json",
+        "sha256": "33c8423eb5e463343ecda9ab3f0cf649f616d677373f6916a3936c5021b02752",
+        "original": 451,
+        "minimal": 338,
+        "delta": 113
+      }
+    },
+    "core-c02": {
+      "develop": {
+        "path": "target/proto/core-c02-start.json",
+        "sha256": "68bf043dbf39b7bea946e7b0fdf5702b4daecafb6c50caaf18b2f7d17b54fcd4",
+        "original": 260,
+        "minimal": 191,
+        "delta": 69
+      },
+      "review": {
+        "path": "target/proto/core-c02.json",
+        "sha256": "e7fa1c367413b1c19dd831c4d51bb5fda72f46c0bffa0d94fa35336e98dfe9d1",
+        "original": 416,
+        "minimal": 311,
+        "delta": 105
+      }
+    },
+    "core-c03": {
+      "develop": {
+        "path": "target/proto/core-c03-start.json",
+        "sha256": "e681878203786a6b2e1f7b8df8bc89a7581cda48bbc5098d86dce04227c65a5e",
+        "original": 266,
+        "minimal": 195,
+        "delta": 71
+      },
+      "review": {
+        "path": "target/proto/core-c03.json",
+        "sha256": "781cc07cd75d486a7bd47cef46fc5b71286554956db0b29f8686186cf67531a1",
+        "original": 448,
+        "minimal": 339,
+        "delta": 109
+      }
+    },
+    "core-c04": {
+      "develop": {
+        "path": "target/proto/core-c04-start.json",
+        "sha256": "e58ab857b11aa71f9a801beeb48300b303a81f953c01d7f94482bc70818bdfdb",
+        "original": 291,
+        "minimal": 218,
+        "delta": 73
+      },
+      "review": {
+        "path": "target/proto/core-c04.json",
+        "sha256": "1faf4f0ef7e00c78ece0e98de76e94c128b107204e3f1f6c5ea3e7b9a8352a9f",
+        "original": 472,
+        "minimal": 359,
+        "delta": 113
+      }
+    },
+    "core-checks": {
+      "develop": {
+        "path": "target/proto/core-checks-start.json",
+        "sha256": "2b3c4e79b5100f5e52af33270c099a4d702ffdec2cfee415e6fd9cf8f57ca21b",
+        "original": 238,
+        "minimal": 179,
+        "delta": 59
+      },
+      "review": {
+        "path": "target/proto/core-checks.json",
+        "sha256": "4fe255b78101f1154218ccb016d01ee676be661ed0e11514ce794926847ec061",
+        "original": 422,
+        "minimal": 319,
+        "delta": 103
+      }
+    },
+    "core-integration": {
+      "develop": {
+        "path": "target/proto/core-integration-start.json",
+        "sha256": "7bb9b7f8f6f3a45f2c79700918baad743136ae8ccce3d9094cf0b6dde98e6a1f",
+        "original": 274,
+        "minimal": 205,
+        "delta": 69
+      },
+      "review": {
+        "path": "target/proto/core-integration.json",
+        "sha256": "94e946af044ab3b7cd46876f67032cec9e541f7a6e5218a5449423d263954e5d",
+        "original": 434,
+        "minimal": 329,
+        "delta": 105
+      }
+    },
+    "format-x01": {
+      "develop": {
+        "path": "target/proto/drawing_coverage-assign.json",
+        "sha256": "7fe5386d840d493401c8a9108dcd6dac42e15a2b02c6d0fb35e2945b53baead1",
+        "original": 243,
+        "minimal": 180,
+        "delta": 63
+      },
+      "review": {
+        "path": "target/proto/format-x01.json",
+        "sha256": "80cd036fb224fa95e23ffd8eff2cd63ac5e9f0aac6dc7fa157661b430de0e5b9",
+        "original": 437,
+        "minimal": 332,
+        "delta": 105
+      }
+    },
+    "format-checks": {
+      "develop": {
+        "path": "target/proto/format-checks-start.json",
+        "sha256": "afa10f591cbb7564497bdf265b631c61ee3758b8081ccf24a3398644b5982419",
+        "original": 247,
+        "minimal": 178,
+        "delta": 69
+      },
+      "review": {
+        "path": "target/proto/format-checks.json",
+        "sha256": "5537e8c575c1e3497a155fe130d3d14f3508c747f4eec0adb40b44b515b6eac6",
+        "original": 427,
+        "minimal": 316,
+        "delta": 111
+      }
+    },
+    "format-p01": {
+      "review": {
+        "path": "target/proto/format-p01.json",
+        "sha256": "b51b935a227b7f0dfb4e5384bb4ad95f7e83f3c29c6a953dc888586b59cb9a0a",
+        "original": 419,
+        "minimal": 314,
+        "delta": 105
+      },
+      "develop": {
+        "path": "target/proto/pptx_coverage-assign.json",
+        "sha256": "2e5d0280b280f31140e7776ef459d90b1c31aa944a03579677d5c7db447f8a4a",
+        "original": 239,
+        "minimal": 176,
+        "delta": 63
+      }
+    },
+    "format-w01": {
+      "review": {
+        "path": "target/proto/format-w01.json",
+        "sha256": "23a1746c49c31519e29f74767d258fc7d9551f1016aca3d5e8e4f3e6a5856297",
+        "original": 422,
+        "minimal": 317,
+        "delta": 105
+      },
+      "develop": {
+        "path": "target/proto/word_fix-assign.json",
+        "sha256": "9b06c5291330a21ee82beb527dba7f34820bb3e3392e009f24c52737010bee57",
+        "original": 242,
+        "minimal": 179,
+        "delta": 63
+      }
+    },
+    "joint-trial": {
+      "develop": {
+        "path": "target/joint/start.json",
+        "sha256": "06f0149b8b0eb28d4b3f0fd28e275dfe9e329d66a53582b3328b046f56c61f81",
+        "original": 842,
+        "minimal": 633,
+        "delta": 209
+      },
+      "review": {
+        "path": "target/joint/submitted.json",
+        "sha256": "359e0de72e8db085030d71a52a64b2948cc51669b1e6ae7c88d9d14b1fee523e",
+        "original": 1344,
+        "minimal": 1015,
+        "delta": 329
+      }
+    },
+    "harness-efficiency-study": {
+      "develop": {
+        "path": "target/efficiency/assign.json",
+        "sha256": "d9e74450b877a56132ae0d99986fd07052ae15bf6776e17438c3a0251f26d5cd",
+        "original": 368,
+        "minimal": 306,
+        "delta": 62
+      },
+      "review": {
+        "path": "target/efficiency/submitted.json",
+        "sha256": "a77e55d961b6e67a18edef44ff93f4dfe7499b277ea58f349393cd4160948f79",
+        "original": 635,
+        "minimal": 512,
+        "delta": 123
+      }
+    },
+    "second-x02": {
+      "develop": {
+        "path": "target/second/drawing_coverage.json",
+        "sha256": "6adb5f8e986fc2c941972998609e6f0447488341a4196fcfb280946d49eba199",
+        "original": 368,
+        "minimal": 298,
+        "delta": 70
+      },
+      "review": {
+        "path": "target/second/submit-x02.json",
+        "sha256": "5f742e753862504d10a8fa1e2e835923841ebfc26e51278ab5a8135a6c42ca31",
+        "original": 731,
+        "minimal": 575,
+        "delta": 156
+      }
+    },
+    "second-p02": {
+      "develop": {
+        "path": "target/second/pptx_coverage.json",
+        "sha256": "9ecaa66b29cf8f50089b3f548d30c337af01fa94f6db4f25e63fde4bf69de8d4",
+        "original": 377,
+        "minimal": 307,
+        "delta": 70
+      },
+      "review": {
+        "path": "target/second/submit-p02.json",
+        "sha256": "2968bf28f5f0a5c47d58a6e19827ccc567e5fe0099d595be8abedb3850134cdc",
+        "original": 818,
+        "minimal": 642,
+        "delta": 176
+      }
+    },
+    "second-harness": {
+      "develop": {
+        "path": "target/second/root.json",
+        "sha256": "4b4283284ff2c222b112b36c578a1f5fa0a8580ac69a0a07006f2c8fef9547e1",
+        "original": 454,
+        "minimal": 372,
+        "delta": 82
+      },
+      "review": {
+        "path": "target/second/submit-harness.json",
+        "sha256": "f1a32257b7572212b51d4913ca056c1f3f1a0dc256dc2e51295c4d302240f4f6",
+        "original": 835,
+        "minimal": 666,
+        "delta": 169
+      }
+    },
+    "second-w02": {
+      "review": {
+        "path": "target/second/submit-w02.json",
+        "sha256": "026d015780298e932d3a6c1d2d4654f30df86e07a45a94d6656d6a7cbf289b34",
+        "original": 764,
+        "minimal": 607,
+        "delta": 157
+      },
+      "develop": {
+        "path": "target/second/word_fix.json",
+        "sha256": "03f2b5852a1167d6575782ee2fcb29282be532f1c6fa7d459813125ca4217912",
+        "original": 375,
+        "minimal": 305,
+        "delta": 70
+      }
+    },
+    "quality-batch-trial": {
+      "develop": {
+        "path": "target/quality/assigned.json",
+        "sha256": "6a1aabaa7f84dccd513eb6cc1ffe98b720e3b59d5e7b9f32516ac72a193d08d3",
+        "original": 417,
+        "minimal": 343,
+        "delta": 74
+      },
+      "review": {
+        "path": "target/quality/submitted.json",
+        "sha256": "349f75bd15c57eee256b836565004f1610d1befc472cf6e5b9d54980963c4dcd",
+        "original": 574,
+        "minimal": 466,
+        "delta": 108
+      }
+    }
+  },
+  "unpaired": [
+    "design-basis"
+  ],
+  "logs": {
+    "second": [
+      7103,
+      7103,
+      7105,
+      7101
+    ],
+    "joint": 7577
+  },
+  "check_lines": {
+    "order": [
+      "joint-trial",
+      "second-x02",
+      "second-p02",
+      "second-harness",
+      "second-w02"
+    ],
+    "tokens": [
+      25,
+      25,
+      23,
+      24,
+      24
+    ]
+  }
+}

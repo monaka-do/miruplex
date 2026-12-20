@@ -1,0 +1,11 @@
+- id: semantic-fix
+  priority: 0
+  cases: [CT-176, CT-178, CT-177]
+  goal: タイトル継承・セル番地省略・結合セル不足列をISO/IEC 29500の意味規則に照らして共通版で修正し、拒否検出を値の正解照合に変更する
+  files: [src/ooxml/scene.rs, src/ooxml/scene/placeholder.rs, src/ooxml/preview.rs, src/ooxml/values.rs, src/ooxml/excel.rs, src/ooxml/word.rs, src/ooxml/word/stories.rs, web/ooxml/app.js, web/ooxml/view.css, tests/ooxml/candidate.py, tests/ooxml/semantic_fix.py, tools/harness/semantics.py, tools/test_semantics.py, tools/word_contract.py, docs/agent-workflow.md, docs/semantics/word.tsv, docs/semantics/pptx.tsv, docs/semantics/excel.tsv, docs/semantics/shared.tsv, docs/semantics/baseline.json, docs/OOXML-PREVIEW.md, tracking/cases.yaml]
+  checks: [spec, design, work, rust, build, pptx_browser, excel, word, preview]
+  acceptance: CT-176合成資料の正しい位置と表示内容、X34の番地推定、W42の2列補完を共通版で確認。対照と異常入力・上限、同一候補の両幅ブラウザ、既存試験を維持。独立審査を経てのみ加点。実資料12件・公開は保留。
+  subtasks:
+    - {id: pptx, dev: sempptx, reviewer: revpptx, files: [src/ooxml/scene.rs, src/ooxml/scene/placeholder.rs, src/ooxml/preview.rs, web/ooxml/app.js]}
+    - {id: excel, dev: semexcel, reviewer: revexcel, files: [src/ooxml/values.rs, src/ooxml/excel.rs]}
+    - {id: word, dev: semword, reviewer: revword, files: [src/ooxml/word.rs, src/ooxml/word/stories.rs]}

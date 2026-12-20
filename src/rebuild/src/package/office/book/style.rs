@@ -1,0 +1,381 @@
+//! §18.8.45. Resolve parent and cell XFs once, including references on unused styles.
+use super::*;
+
+#[derive(Clone, Copy)]
+pub(super) enum Format {
+    General,
+    Date,
+    Time,
+    Percent,
+}
+
+#[derive(Clone)]
+pub(super) struct Style {
+    pub px: f64,
+    pub bold: bool,
+    pub italic: bool,
+    pub ink: String,
+    pub fill: Option<String>,
+    pub border: bool,
+    pub align: Option<u8>,
+    pub wrap: bool,
+    pub fmt: Format,
+    pub origins: BTreeMap<String, Origin>,
+}
+impl Default for Style {
+    fn default() -> Self {
+        Self {
+            px: 11. * 4. / 3.,
+            bold: false,
+            italic: false,
+            ink: "000000".into(),
+            fill: None,
+            border: false,
+            align: None,
+            wrap: false,
+            fmt: Format::General,
+            origins: BTreeMap::new(),
+        }
+    }
+}
+
+fn list<'a>(root: &'a Node, key: &str, child: &str) -> Checked<&'a [Node]> {
+    let n = root.one(key)?;
+    n.check(key, &["count"])?;
+    count(n)?;
+    require(n.children.iter().all(|v| v.name == child))?;
+    Ok(&n.children)
+}
+fn color(c: &Node) -> Checked<String> {
+    c.leaf(&c.name, &["rgb"])?;
+    let argb = c.get("rgb")?;
+    require(argb.len() == 8 && argb.bytes().all(|v| v.is_ascii_hexdigit()))?;
+    if !argb.starts_with("FF") {
+        return Err(UNSUPPORTED);
+    }
+    Ok(argb[2..].to_ascii_uppercase())
+}
+
+fn font(n: &Node, theme: Option<&Node>) -> Checked<Style> {
+    n.check("x:font", &[])?;
+    let mut s = Style::default();
+    s.origins.insert("font".into(), explicit(n));
+    let mut keys = BTreeSet::new();
+    for p in &n.children {
+        require(keys.insert(&p.name))?;
+        if p.name == "x:color" {
+            s.ink = if p.attr("theme").is_some() {
+                p.leaf("x:color", &["theme"])?;
+                if index(p, "theme")? != 1 {
+                    return Err(UNSUPPORTED);
+                }
+                let dark = theme
+                    .ok_or(INVALID)?
+                    .one("a:themeElements")?
+                    .one("a:clrScheme")?
+                    .one("a:dk1")?;
+                require(dark.children.len() == 1)?;
+                let sys = dark.one("a:sysClr")?;
+                sys.leaf("a:sysClr", &["val", "lastClr"])?;
+                if sys.get("val")? != "windowText" {
+                    return Err(UNSUPPORTED);
+                }
+                let hex = sys.get("lastClr")?;
+                require(hex.len() == 6 && hex.bytes().all(|b| b.is_ascii_hexdigit()))?;
+                s.origins.insert("theme".into(), explicit(sys));
+                hex.to_ascii_uppercase()
+            } else {
+                color(p)?
+            };
+            continue;
+        }
+        p.leaf(&p.name, &["val"])?;
+        match p.name.as_str() {
+            "x:b" => s.bold = flag(p, "val", true)?,
+            "x:i" => s.italic = flag(p, "val", true)?,
+            "x:sz" => {
+                s.px = number(p.get("val")?)? * 4. / 3.;
+                require((1.0..=512.).contains(&s.px))?;
+            }
+            "x:name" => require(!p.get("val")?.is_empty())?,
+            "x:family" => {
+                p.get("val")?.parse::<i32>().map_err(|_| INVALID)?;
+            }
+            "x:scheme" => require(matches!(p.get("val")?, "minor" | "major" | "none"))?,
+            _ => return Err(UNSUPPORTED),
+        }
+    }
+    Ok(s)
+}
+
+fn fill(n: &Node) -> Checked<Option<String>> {
+    n.check("x:fill", &[])?;
+    sequence(n, &["x:patternFill"])?;
+    let p = n.one("x:patternFill")?;
+    p.check("x:patternFill", &["patternType"])?;
+    match p.attr("patternType").unwrap_or("none") {
+        "none" | "gray125" => {
+            require(p.children.is_empty())?;
+            Ok(None)
+        }
+        "solid" => {
+            sequence(p, &["x:fgColor", "x:bgColor"])?;
+            if let Some(b) = p.child("x:bgColor") {
+                b.leaf("x:bgColor", &["indexed"])?;
+                if index(b, "indexed")? != 64 {
+                    return Err(UNSUPPORTED);
+                }
+            }
+            color(p.one("x:fgColor")?).map(Some)
+        }
+        _ => Err(UNSUPPORTED),
+    }
+}
+fn border(n: &Node) -> Checked<bool> {
+    n.check("x:border", &[])?;
+    sequence(n, &["x:left", "x:right", "x:top", "x:bottom", "x:diagonal"])?;
+    let mut edges = 0;
+    for s in &n.children {
+        s.check(&s.name, &["style"])?;
+        match s.attr("style").unwrap_or("none") {
+            "none" => require(s.children.is_empty())?,
+            "thin" if s.name != "x:diagonal" => {
+                sequence(s, &["x:color"])?;
+                if let Some(c) = s.child("x:color") {
+                    color(c)?;
+                }
+                edges += 1;
+            }
+            _ => return Err(UNSUPPORTED),
+        }
+    }
+    if edges != 0 && edges != 4 {
+        return Err(UNSUPPORTED);
+    }
+    Ok(edges == 4)
+}
+
+struct Tables<'a> {
+    formats: BTreeMap<usize, (Format, Origin)>,
+    fonts: Vec<Style>,
+    fills: Vec<Option<String>>,
+    borders: Vec<bool>,
+    parts: [&'a [Node]; 3],
+}
+
+impl Tables<'_> {
+    fn xf(&self, n: &Node, parents: Option<&[Style]>) -> Checked<Style> {
+        n.check(
+            "x:xf",
+            &[
+                "xfId",
+                "numFmtId",
+                "fontId",
+                "fillId",
+                "borderId",
+                "applyFont",
+                "applyFill",
+                "applyBorder",
+                "applyAlignment",
+                "applyNumberFormat",
+            ],
+        )?;
+        sequence(n, &["x:alignment"])?;
+        let base = if n.attr("xfId").is_some() {
+            Some(
+                parents
+                    .ok_or(INVALID)?
+                    .get(index(n, "xfId")?)
+                    .ok_or(INVALID)?,
+            )
+        } else {
+            None
+        };
+        // Validate the local value even if the group inherits from the parent.
+        let id = |key: &str| {
+            n.attr(key)
+                .map(uint)
+                .transpose()
+                .map(|v| v.unwrap_or(0) as usize)
+        };
+        let local = |key: &str, apply: &str| -> Checked<bool> {
+            let set = flag(n, apply, n.attr(key).is_some())?;
+            if n.attr(apply).is_some() && (parents.is_none() || (base.is_none() && !set)) {
+                return Err(UNSUPPORTED);
+            }
+            Ok(base.is_none() || set)
+        };
+        let f = id("fontId")?;
+        let mut s = self.fonts.get(f).ok_or(INVALID)?.clone();
+        if let Some(b) = base {
+            if !local("fontId", "applyFont")? {
+                s.px = b.px;
+                s.bold = b.bold;
+                s.italic = b.italic;
+                s.ink = b.ink.clone();
+                s.origins.clear();
+                for k in ["font", "theme"] {
+                    if let Some(v) = b.origins.get(k) {
+                        s.origins.insert(k.into(), *v);
+                    }
+                }
+            }
+            s.origins.insert("parentXf".into(), b.origins["xf"]);
+        } else {
+            local("fontId", "applyFont")?;
+        }
+        s.origins.insert("xf".into(), explicit(n));
+        let fill_id = id("fillId")?;
+        s.fill = self.fills.get(fill_id).ok_or(INVALID)?.clone();
+        s.origins
+            .insert("fill".into(), explicit(&self.parts[1][fill_id]));
+        if !local("fillId", "applyFill")? {
+            let b = base.ok_or(INVALID)?;
+            s.fill = b.fill.clone();
+            s.origins.insert("fill".into(), b.origins["fill"]);
+        } else if self.parts[1][fill_id]
+            .one("x:patternFill")?
+            .attr("patternType")
+            == Some("gray125")
+        {
+            return Err(UNSUPPORTED);
+        }
+        let border_id = id("borderId")?;
+        s.border = *self.borders.get(border_id).ok_or(INVALID)?;
+        s.origins
+            .insert("border".into(), explicit(&self.parts[2][border_id]));
+        if !local("borderId", "applyBorder")? {
+            let b = base.ok_or(INVALID)?;
+            s.border = b.border;
+            s.origins.insert("border".into(), b.origins["border"]);
+        }
+        let fmt_id = id("numFmtId")?;
+        let (fmt, origin) = match fmt_id {
+            0 => (Format::General, n.origin("numFmtId")),
+            1..=163 => return Err(UNSUPPORTED),
+            _ => *self.formats.get(&fmt_id).ok_or(INVALID)?,
+        };
+        s.fmt = fmt;
+        s.origins.insert("format".into(), origin);
+        if !local("numFmtId", "applyNumberFormat")? {
+            let b = base.ok_or(INVALID)?;
+            s.fmt = b.fmt;
+            s.origins.insert("format".into(), b.origins["format"]);
+        }
+        let a = n.child("x:alignment");
+        if let Some(p) = a {
+            p.leaf("x:alignment", &["vertical", "horizontal", "wrapText"])?;
+            if !matches!(p.attr("vertical"), None | Some("center")) {
+                return Err(UNSUPPORTED);
+            }
+            s.wrap = flag(p, "wrapText", false)?;
+            s.align = match p.attr("horizontal").unwrap_or("general") {
+                "general" => None,
+                "left" => Some(0),
+                "center" => Some(1),
+                "right" => Some(2),
+                _ => return Err(UNSUPPORTED),
+            };
+        }
+        let apply = flag(n, "applyAlignment", a.is_some())?;
+        if n.attr("applyAlignment").is_some() && (parents.is_none() || (base.is_none() && !apply)) {
+            return Err(UNSUPPORTED);
+        }
+        s.origins
+            .insert("applyAlignment".into(), n.origin("applyAlignment"));
+        let wrap_origin = if let Some(b) = base.filter(|_| !apply) {
+            s.align = b.align;
+            s.wrap = b.wrap;
+            b.origins["wrapText"]
+        } else {
+            a.unwrap_or(n).origin("wrapText")
+        };
+        s.origins.insert("wrapText".into(), wrap_origin);
+        Ok(s)
+    }
+}
+
+pub(super) fn parse(doc: &Input) -> Checked<Vec<Style>> {
+    let theme = related(doc, "theme")?;
+    let Some(root) = related(doc, "styles")? else {
+        return Ok(vec![Style::default()]);
+    };
+    root.check("x:styleSheet", &[])?;
+    sequence(
+        root,
+        &[
+            "x:numFmts",
+            "x:fonts",
+            "x:fills",
+            "x:borders",
+            "x:cellStyleXfs",
+            "x:cellXfs",
+            "x:cellStyles",
+            "x:dxfs",
+            "x:tableStyles",
+        ],
+    )?;
+    let mut formats = BTreeMap::new();
+    if root.child("x:numFmts").is_some() {
+        for n in list(root, "x:numFmts", "x:numFmt")? {
+            n.leaf("x:numFmt", &["numFmtId", "formatCode"])?;
+            let id = index(n, "numFmtId")?;
+            if id < 164 {
+                return Err(UNSUPPORTED);
+            }
+            let fmt = match n.get("formatCode")? {
+                "yyyy-mm-dd" => Format::Date,
+                "hh:mm" => Format::Time,
+                "0.0%" => Format::Percent,
+                "General" => Format::General,
+                _ => return Err(UNSUPPORTED),
+            };
+            require(formats.insert(id, (fmt, explicit(n))).is_none())?;
+        }
+    }
+    let parts = [
+        list(root, "x:fonts", "x:font")?,
+        list(root, "x:fills", "x:fill")?,
+        list(root, "x:borders", "x:border")?,
+    ];
+    let tab = Tables {
+        formats,
+        fonts: parts[0]
+            .iter()
+            .map(|n| font(n, theme))
+            .collect::<Checked<_>>()?,
+        fills: parts[1].iter().map(fill).collect::<Checked<_>>()?,
+        borders: parts[2].iter().map(border).collect::<Checked<_>>()?,
+        parts,
+    };
+    let parents = list(root, "x:cellStyleXfs", "x:xf")?
+        .iter()
+        .map(|n| tab.xf(n, None))
+        .collect::<Checked<Vec<_>>>()?;
+    let styles = list(root, "x:cellXfs", "x:xf")?
+        .iter()
+        .map(|n| tab.xf(n, Some(&parents)))
+        .collect::<Checked<Vec<_>>>()?;
+    require(!styles.is_empty())?;
+    if root.child("x:cellStyles").is_some() {
+        for n in list(root, "x:cellStyles", "x:cellStyle")? {
+            n.leaf("x:cellStyle", &["name", "xfId", "builtinId"])?;
+            require(index(n, "xfId")? < parents.len())?;
+            if let Some(s) = n.attr("builtinId") {
+                uint(s)?;
+            }
+        }
+    }
+    for key in ["x:dxfs", "x:tableStyles"] {
+        if let Some(n) = root.child(key) {
+            let attrs: &[&str] = if key == "x:dxfs" {
+                &["count"]
+            } else {
+                &["count", "defaultTableStyle", "defaultPivotStyle"]
+            };
+            n.leaf(key, attrs)?;
+            count(n)?;
+        }
+    }
+    Ok(styles)
+}

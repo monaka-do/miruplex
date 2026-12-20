@@ -1,0 +1,128 @@
+[
+  {
+    "file": "sample.docx",
+    "label": "original",
+    "part": "word/document.xml",
+    "valid": false,
+    "xsd": "wml.xsd",
+    "xsd_sha256": "4112072b459b7a4b9fe31562223945124102185d1ad113178c4a642d11e97153",
+    "diagnostics": [
+      "Element '{http://schemas.openxmlformats.org/wordprocessingml/2006/main}document', attribute '{http://schemas.openxmlformats.org/markup-compatibility/2006}Ignorable': The attribute '{http://schemas.openxmlformats.org/markup-compatibility/2006}Ignorable' is not allowed."
+    ]
+  },
+  {
+    "file": "sample.docx",
+    "label": "without-root-mc-directive",
+    "part": "word/document.xml",
+    "valid": true,
+    "xsd": "wml.xsd",
+    "xsd_sha256": "4112072b459b7a4b9fe31562223945124102185d1ad113178c4a642d11e97153",
+    "diagnostics": []
+  },
+  {
+    "file": "variant.docx",
+    "label": "original",
+    "part": "word/document.xml",
+    "valid": false,
+    "xsd": "wml.xsd",
+    "xsd_sha256": "4112072b459b7a4b9fe31562223945124102185d1ad113178c4a642d11e97153",
+    "diagnostics": [
+      "Element '{http://schemas.openxmlformats.org/wordprocessingml/2006/main}document', attribute '{http://schemas.openxmlformats.org/markup-compatibility/2006}Ignorable': The attribute '{http://schemas.openxmlformats.org/markup-compatibility/2006}Ignorable' is not allowed."
+    ]
+  },
+  {
+    "file": "variant.docx",
+    "label": "without-root-mc-directive",
+    "part": "word/document.xml",
+    "valid": true,
+    "xsd": "wml.xsd",
+    "xsd_sha256": "4112072b459b7a4b9fe31562223945124102185d1ad113178c4a642d11e97153",
+    "diagnostics": []
+  },
+  {
+    "file": "sample.xlsx",
+    "label": "original",
+    "part": "xl/worksheets/sheet1.xml",
+    "valid": true,
+    "xsd": "sml.xsd",
+    "xsd_sha256": "beffeed56945c22a77440122c8bdc426f3fcbe7f3b12ea0976c770d1f8d54578",
+    "diagnostics": []
+  },
+  {
+    "file": "variant.xlsx",
+    "label": "original",
+    "part": "xl/worksheets/sheet1.xml",
+    "valid": true,
+    "xsd": "sml.xsd",
+    "xsd_sha256": "beffeed56945c22a77440122c8bdc426f3fcbe7f3b12ea0976c770d1f8d54578",
+    "diagnostics": []
+  },
+  {
+    "file": "sample.pptx",
+    "label": "original",
+    "part": "ppt/slides/slide1.xml",
+    "valid": true,
+    "xsd": "pml.xsd",
+    "xsd_sha256": "d173c3e5d61e42e2e3a97226c632fd2ab7cc481fc4e492365b87024ab546daff",
+    "diagnostics": []
+  },
+  {
+    "file": "variant.pptx",
+    "label": "original",
+    "part": "ppt/slides/slide1.xml",
+    "valid": true,
+    "xsd": "pml.xsd",
+    "xsd_sha256": "d173c3e5d61e42e2e3a97226c632fd2ab7cc481fc4e492365b87024ab546daff",
+    "diagnostics": []
+  },
+  {
+    "file": "sample.pptx",
+    "label": "original",
+    "part": "ppt/charts/chart1.xml",
+    "valid": false,
+    "xsd": "dml-chart.xsd",
+    "xsd_sha256": "41b93bd8857cc68b1e43be2806a872d736a9bdd6566900062d8fdb57d7bbb354",
+    "diagnostics": [
+      "Element '{http://schemas.openxmlformats.org/drawingml/2006/chart}axId', attribute 'val': '-2068027336' is not a valid value of the atomic type 'xs:unsignedInt'.",
+      "Element '{http://schemas.openxmlformats.org/drawingml/2006/chart}axId', attribute 'val': '-2113994440' is not a valid value of the atomic type 'xs:unsignedInt'.",
+      "Element '{http://schemas.openxmlformats.org/drawingml/2006/chart}axId', attribute 'val': '-2068027336' is not a valid value of the atomic type 'xs:unsignedInt'.",
+      "Element '{http://schemas.openxmlformats.org/drawingml/2006/chart}crossAx', attribute 'val': '-2113994440' is not a valid value of the atomic type 'xs:unsignedInt'.",
+      "Element '{http://schemas.openxmlformats.org/drawingml/2006/chart}axId', attribute 'val': '-2113994440' is not a valid value of the atomic type 'xs:unsignedInt'.",
+      "Element '{http://schemas.openxmlformats.org/drawingml/2006/chart}crossAx', attribute 'val': '-2068027336' is not a valid value of the atomic type 'xs:unsignedInt'."
+    ]
+  },
+  {
+    "file": "sample.pptx",
+    "label": "unsigned-control",
+    "part": "ppt/charts/chart1.xml",
+    "valid": true,
+    "xsd": "dml-chart.xsd",
+    "xsd_sha256": "41b93bd8857cc68b1e43be2806a872d736a9bdd6566900062d8fdb57d7bbb354",
+    "diagnostics": []
+  },
+  {
+    "file": "variant.pptx",
+    "label": "original",
+    "part": "ppt/charts/chart1.xml",
+    "valid": false,
+    "xsd": "dml-chart.xsd",
+    "xsd_sha256": "41b93bd8857cc68b1e43be2806a872d736a9bdd6566900062d8fdb57d7bbb354",
+    "diagnostics": [
+      "Element '{http://schemas.openxmlformats.org/drawingml/2006/chart}axId', attribute 'val': '-2068027336' is not a valid value of the atomic type 'xs:unsignedInt'.",
+      "Element '{http://schemas.openxmlformats.org/drawingml/2006/chart}axId', attribute 'val': '-2113994440' is not a valid value of the atomic type 'xs:unsignedInt'.",
+      "Element '{http://schemas.openxmlformats.org/drawingml/2006/chart}axId', attribute 'val': '-2068027336' is not a valid value of the atomic type 'xs:unsignedInt'.",
+      "Element '{http://schemas.openxmlformats.org/drawingml/2006/chart}crossAx', attribute 'val': '-2113994440' is not a valid value of the atomic type 'xs:unsignedInt'.",
+      "Element '{http://schemas.openxmlformats.org/drawingml/2006/chart}axId', attribute 'val': '-2113994440' is not a valid value of the atomic type 'xs:unsignedInt'.",
+      "Element '{http://schemas.openxmlformats.org/drawingml/2006/chart}crossAx', attribute 'val': '-2068027336' is not a valid value of the atomic type 'xs:unsignedInt'."
+    ]
+  },
+  {
+    "file": "variant.pptx",
+    "label": "unsigned-control",
+    "part": "ppt/charts/chart1.xml",
+    "valid": true,
+    "xsd": "dml-chart.xsd",
+    "xsd_sha256": "41b93bd8857cc68b1e43be2806a872d736a9bdd6566900062d8fdb57d7bbb354",
+    "diagnostics": []
+  }
+]

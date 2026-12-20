@@ -1,0 +1,30 @@
+{
+  "approve": {
+    "output": [
+      "word_fix",
+      "word_coverage",
+      "進行・再検査・停止・保留・原本復元を確認"
+    ],
+    "linkage": [
+      "drawing_coverage",
+      "cloudflare_research",
+      "実装・採点済み限定と関連条件、検査・台帳の独立性を確認"
+    ],
+    "integration": [
+      "root",
+      "chart_coverage",
+      "両CLI、配布版、失敗時と入力境界の試験、文書追記後の再審査を含む"
+    ]
+  },
+  "sha256": {
+    "tools/harness/output.py": "8fab373e0feb02ea8b7915709b6447874034f90ef99d0cc87970e85e916b256c",
+    "tools/harness/proposals.py": "596b052c0432d786b3b9b2a5859a859863f0fdbecd316927d0ff61575b8fb579",
+    "tools/harness/__main__.py": "ae9f1d3eb9b18697e814c59c6d30e557b3b6796d41a31682504d1f15e3164a27",
+    "tools/work.py": "3eda24b41e2ee1b7e59f5bc7367d11d42e6a60cea0f38a51868f913e256e767e",
+    "tools/export_harness.py": "8718f58e157bc5bf9e76ec5483d4746843642cfa3a058cf02e79accd43468664",
+    "tools/test_work.py": "a038eadb73f7302f97c2a6be59cab6040643d0bab3a0718a9e6b085e0a4115a8",
+    "tools/test_foundation.py": "38f4b2a20f2890d48774f722fac4bdbd2b7325971e96f659eb7de581fdca1552",
+    "docs/agent-workflow.md": "0a4e549cbc82dc948c768f92ae58e1faedd05b0ee535ea9666f790ab61f1e44a",
+    "tools/starter/README.md": "df3a9235ab70902d3deb13a0be2309a1d36009813466673e46da5b04d1167296"
+  }
+}

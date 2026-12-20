@@ -1,0 +1,13 @@
+{
+  "stage": "package",
+  "developer": "opc",
+  "reviewer": "boundaryreview",
+  "accepted": "合成ZIP32・OPC、独立111件一致。再審査10試験。DTDと外部参照をForbiddenに修正。",
+  "utc": "2026-12-20T10:57:36.131501+00:00",
+  "sha256": {
+    "src/rebuild/src/package.rs": "9fcd38c6514651dab4593a4da83ee7d11fe494ede18faa3078e49a6f7396b0b1",
+    "src/rebuild/tests/package.rs": "f5ea3b1be5ee0b9314d722b6cedb3415258897b516650c7d80582c0727becfe1",
+    "evidence/rebuild-next/package-check.rs": "bb651f233abf981e3ce1d8395ed974b0fe7f6bb758d7e44c519a07a49d1a5072",
+    "evidence/rebuild-next/package_checks.py": "b9166ee9bf34e64e81f38b8bd71703c2c4f0d80bcb967b0e43c7f09cb3590966"
+  }
+}

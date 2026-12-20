@@ -1,0 +1,80 @@
+[
+  {
+    "id": "30bdd9d1ff2f4ee0a85a282c1d9dc910",
+    "task": "word-audit",
+    "category": "テスト",
+    "idea": "原案 word_coverage｜非表示の検査で期待文字と識別文字の不在をWASM応答で別々に照合",
+    "status": "implemented",
+    "expected": 94,
+    "actual": 97,
+    "delta": 3,
+    "retrospective": false,
+    "critical": null,
+    "recommendation": "優先採用候補"
+  },
+  {
+    "id": "17b3948487b64edcb01e0e1bc90eae11",
+    "task": "word-audit",
+    "category": "ドキュメント",
+    "idea": "原案 chart_coverage｜アウトライン2件を規格とUI仮説に分離",
+    "status": "implemented",
+    "expected": 80,
+    "actual": 84,
+    "delta": 4,
+    "retrospective": false,
+    "critical": null,
+    "recommendation": "採用候補"
+  },
+  {
+    "id": "37e1d510c767461793a8737c23f1dc9b",
+    "task": "word-audit",
+    "category": "テスト",
+    "idea": "原案 drawing_coverage｜用語集と保存SDTに同じ文字を入れ本文とセルで重複や欠落を検査",
+    "status": "deferred",
+    "expected": 82,
+    "actual": null,
+    "delta": null,
+    "retrospective": false,
+    "critical": null,
+    "recommendation": "採用候補"
+  },
+  {
+    "id": "b7570c66aec04d0283367d2cee97a74b",
+    "task": "word-audit",
+    "category": "機能",
+    "idea": "原案 word_fix｜未参照の文字スタイルcapsと使用中の指定を区別しテスト",
+    "status": "deferred",
+    "expected": 86,
+    "actual": null,
+    "delta": null,
+    "retrospective": false,
+    "critical": null,
+    "recommendation": "優先採用候補"
+  },
+  {
+    "id": "3e8087bb45b7436f8782b1fe0f989bf6",
+    "task": "word-audit",
+    "category": "テスト",
+    "idea": "原案 pptx_coverage｜各復元対照に元件数と残存件数を別々に集計し0件は根拠から除外",
+    "status": "implemented",
+    "expected": 88,
+    "actual": 88,
+    "delta": 0,
+    "retrospective": false,
+    "critical": null,
+    "recommendation": "優先採用候補"
+  },
+  {
+    "id": "13d60f4d67724c6885e4f70a28c916a2",
+    "task": "word-audit",
+    "category": "テスト",
+    "idea": "原案 harness_review｜比較の期待値と規格から導いた固定4例を照合",
+    "status": "implemented",
+    "expected": 88,
+    "actual": 88,
+    "delta": 0,
+    "retrospective": false,
+    "critical": null,
+    "recommendation": "優先採用候補"
+  }
+]

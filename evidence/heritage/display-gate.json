@@ -1,0 +1,16 @@
+{
+  "stage": "display",
+  "developer": "root",
+  "reviewer": "finalcheck",
+  "accepted": "44表示と26表示維持、比較画像の太字解消後に6枠の全画素が一致。前の34組は不変",
+  "utc": "2026-12-20T11:29:59.862029+00:00",
+  "sha256": {
+    "evidence/heritage/display.py": "09928c4d153faf4f53b08124def618107e44a8b0b896504e95bc35edd539c74c",
+    "evidence/heritage/outputs.py": "96a01e79d0cd5ff6e816f32010639bfc4cc14215ad1b4ff9b1ec6e2dc3020f74",
+    "evidence/heritage/environment.md": "8f75123e8e7154bc0ba05c6afe13d22c73119882541f5ea27f9e24d39769b53b",
+    "evidence/heritage/display.json": "461b8d6862b74f9dfda9aee0667e98dfef8fafa21a07c6817812bab671d1ed0a",
+    "evidence/heritage/screens/mapping.png": "054c30c12cadbb9e3cb952ab042e605ee710729afcb625f3677bcac62895a0ea",
+    "evidence/heritage/verify.sh": "425e182db213be42dddbab0de0147c50f4c53585b59ab77574f22c69e27fe62e",
+    "evidence/heritage/gates.py": "244cfe3316ab34aeed832c9d0d61b503afcade75454dc3aedde36420c772f73e"
+  }
+}

@@ -62,9 +62,11 @@ def register(root, data):
     doc = ledger.load(path)
     ledger.check(doc)
     cases = doc["cases"]
-    current = len(cases)
-    if {r["id"] for r in cases} != {f"CT-{i:02d}" for i in range(1, current+1)}:
-        raise ValueError("non-contiguous ledger")
+    retired = doc.get("retired", {})
+    current = len(cases) + len(retired)
+    for key, old in retired.items():
+        if old["title"].strip().casefold() == data["title"].strip().casefold():
+            raise ValueError(f"duplicate finding: reopen {key}")
     for row in cases:
         if (row["title"].strip().casefold() == data["title"].strip().casefold()
                 or row.get("regression_test") == data["test"]

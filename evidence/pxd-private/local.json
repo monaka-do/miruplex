@@ -1,0 +1,17 @@
+{
+  "browser": "156.0.8078.79",
+  "screens": {
+    "390": {
+      "pptx": "27fe71c7d0a417affca4663a5fff69c205fbb18c91539dc3c2f20193814a9150",
+      "rotation": "8667d1eae3512dce1cbe44bd4400db414e593edf61b714cceef27c6d524e58d0",
+      "excel": "5036a5c5388988b070ac98643fafdc8991de9159f65e517430227f8908083698",
+      "word": "7ba5b851f53c7992208feb6d9eae7dc7ddcc37a8dd85d17cc462aff796d44653"
+    },
+    "1100": {
+      "pptx": "2081de64c60265bad40b17719a7cf5eb4d3f477f4c8d333dc37d9732ed95f893",
+      "rotation": "959113bbb5c43e741cc596a50bdf2cfe724fd14b068cdd97cf7494aa32d1ce9c",
+      "excel": "db0d8fe078faf4221ed39071b46c881bca4b860c1b42e121d30a397d4ac994f8",
+      "word": "78676293b2adfa0609fd9aa9101d52d0ae46e5d592a7c309446828ffcb8267c0"
+    }
+  }
+}

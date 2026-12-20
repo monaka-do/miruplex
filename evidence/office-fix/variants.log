@@ -1,0 +1,4 @@
+PASS variant.docx 9d2afe60fb453f3db5ec1abeee29683af01d1e305b6076b26de76df538e94a2c rgb(19, 105, 92)
+PASS variant.xlsx affa8e790f5e9350f987f01d438023b4b179623bd3ccf1c120a5345d291396f6 未達
+PASS variant.pptx fc79017837f38b3d47bbc8df699452957d3f81a388a6f2fd702487bf07d23b28 700
+PASS no unexpected requests or page errors

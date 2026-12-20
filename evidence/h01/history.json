@@ -1,0 +1,188 @@
+[
+  {
+    "task": {
+      "id": "excel-contract",
+      "priority": 0,
+      "goal": "Excel 合成XLSX・期待値・変異検出と既存Rust OPCの実行を組にする",
+      "acceptance": "X01 X02 のセル・参照・結合・保存値を確認し、空試験や一形式の未実装を合格扱いしない",
+      "files": [
+        "tests/excel/contract.py",
+        "tools/verify.py",
+        "tools/check_policy.py"
+      ],
+      "checks": [
+        "excel",
+        "work",
+        "spec"
+      ]
+    },
+    "dev": "chart_coverage",
+    "reviewer": "drawing_coverage",
+    "stage": "done",
+    "snapshot": "target/work/excel-contract-aep7wl1x",
+    "initial": {
+      "tests/excel/contract.py": null,
+      "tools/verify.py": "ca3a396906bb28bf68326a333dd3f0c18b0007c0f84d57dbcfeb6fff81e11fe4",
+      "tools/check_policy.py": "4d2348e3cbafee7af3f5efa88add866157b0bafc43644c61a776ae6de0989f79"
+    },
+    "history": [
+      {
+        "action": "submit",
+        "actor": "chart_coverage",
+        "note": "合成XLSXのX01 X02と4負例、既存Rust OPC 1件必須を検査。製品読取とメモリピークは対象外。"
+      },
+      {
+        "action": "approve",
+        "actor": "drawing_coverage",
+        "note": "合成X01/X02と4変異、Rust OPC実行と0件拒否、登録経路を確認。別fixtureと製品未実装の範囲を明記。"
+      }
+    ],
+    "telemetry": 1,
+    "hints": [],
+    "submitted": {
+      "tests/excel/contract.py": "15f3e5fc6bcd6ee90d4f17b23b8f30f76b40c26ca610e117af97f037c8e171ea",
+      "tools/verify.py": "ca3a396906bb28bf68326a333dd3f0c18b0007c0f84d57dbcfeb6fff81e11fe4",
+      "tools/check_policy.py": "4d2348e3cbafee7af3f5efa88add866157b0bafc43644c61a776ae6de0989f79"
+    },
+    "inputs": "81ca08b0269bc4793ce63d39c74aa1c7663cec99358c1f9151e839a892ca0d7b",
+    "changed": [
+      "tests/excel/contract.py"
+    ],
+    "executed": [
+      "excel",
+      "work",
+      "spec"
+    ],
+    "checks": "PASS checks=16 browser=0 png=0 | target/verify/tmp7jh0dd0h/checks.log"
+  },
+  {
+    "task": {
+      "id": "h01-policy",
+      "priority": 1,
+      "goal": "共通ファイルとshared反例の変更でWord、Excel、PPTXの検証を選び、Excel自動起票も可能にする",
+      "acceptance": "各形式の単独選定、割当と実差分の合算、3形式の各1件を取り除いた変異の拒否、実際の3形式実行",
+      "files": [
+        "tools/check_policy.py",
+        "tools/plan_work.py",
+        "tools/test_check_policy.py",
+        "tools/test_plan_work.py",
+        "tools/test_work.py",
+        "tools/verify.py",
+        "docs/agent-workflow.md"
+      ],
+      "checks": [
+        "spec",
+        "work",
+        "design"
+      ]
+    },
+    "dev": "root",
+    "reviewer": "word_coverage",
+    "stage": "done",
+    "snapshot": "target/work/h01-policy-9lvrcd8j",
+    "initial": {
+      "tools/check_policy.py": "4d2348e3cbafee7af3f5efa88add866157b0bafc43644c61a776ae6de0989f79",
+      "tools/plan_work.py": "d34fe258ed1c4581d26bd3ac40f7f6f9d4567cd176ce3c6fcbdf0935616513a7",
+      "tools/test_check_policy.py": "7710d37b4bb88556c58ba520422768816ed450873d1fab6298fae1a8221a3f05",
+      "tools/test_plan_work.py": "0f50943f330250f15e88181250d69efebe6be163a42bc107977d56c09612a25e",
+      "tools/test_work.py": "995667c5f60e7df13ddea05b7efad9374acde48f23959e094a826b77ce6e2dac",
+      "tools/verify.py": "ca3a396906bb28bf68326a333dd3f0c18b0007c0f84d57dbcfeb6fff81e11fe4",
+      "docs/agent-workflow.md": "dbe8bb69f461a45c1ba4a4004c8c910dc07d585c7d1966ae6d25ebf30cbe4320"
+    },
+    "history": [
+      {
+        "action": "submit",
+        "actor": "root",
+        "note": "Excelの台帳経路と3形式選択を実装。合成割当・追加変更を試験し、各形式の脱落を22条件で全て拒否。"
+      },
+      {
+        "action": "approve",
+        "actor": "word_coverage",
+        "note": "3形式単独選定と追加差分、自動起票を確認。各形式を抜いた22条件で検出し実行も成功。ルート・specの手動割当を別途確認。"
+      }
+    ],
+    "telemetry": 1,
+    "hints": [],
+    "submitted": {
+      "tools/check_policy.py": "c425882a60650a5816610a83d1a0e9850b54420241eac798cb69fcfc0fe89b8b",
+      "tools/plan_work.py": "cb2f92f139dde77e5190e07dc01a32f7d548774b8aa08eec7a0e5717383bfdf3",
+      "tools/test_check_policy.py": "fea393d440e0bf96a1d10e9f648ebe142c8b97806cb51a9ea75b141ecbf89b52",
+      "tools/test_plan_work.py": "53f56c0233c13c3554754073b4e6161d4ca45a84df1974aad848d4462b4c0957",
+      "tools/test_work.py": "85698766280a302df75d94767ba18a2d90c8d8eda31283feb047589d53267402",
+      "tools/verify.py": "f2567b6e09ee51f7a1bd561550e898167c5ec9f8efb4f4659870fadc5bd19ce3",
+      "docs/agent-workflow.md": "2bbec68aeba56e9154da3bd248ab8a41f9e588a68f1857e74f3341a0cefc86df"
+    },
+    "inputs": "4a29ce9aab6c8b45dd3dccafd9262e1c0407eb575c8631e2a21bd14e9eb611e0",
+    "changed": [
+      "docs/agent-workflow.md",
+      "tools/check_policy.py",
+      "tools/plan_work.py",
+      "tools/test_check_policy.py",
+      "tools/test_plan_work.py",
+      "tools/test_work.py",
+      "tools/verify.py"
+    ],
+    "executed": [
+      "spec",
+      "work",
+      "design"
+    ],
+    "checks": "PASS checks=17 browser=0 png=0 | target/verify/tmpvhhjqvol/checks.log"
+  },
+  {
+    "task": {
+      "id": "h01-catalog",
+      "priority": 2,
+      "goal": "ルートの共通依存とspec/ooxmlの手動割当で3形式選定を可能にする",
+      "acceptance": "明示したファイル・配下のみ許可し、対象外のパスを拒否。手動割当・実差分・検証の経路を確認する",
+      "files": [
+        "tools/work.py",
+        "tools/test_work.py"
+      ],
+      "checks": [
+        "spec",
+        "work",
+        "design",
+        "excel"
+      ]
+    },
+    "dev": "root",
+    "reviewer": "pptx_coverage",
+    "stage": "done",
+    "snapshot": "target/work/h01-catalog-tyyl6gxq",
+    "initial": {
+      "tools/work.py": "38c04faf4ec649241381199384d85b35b7acc4c68ade5c554f8ead019ade1541",
+      "tools/test_work.py": "85698766280a302df75d94767ba18a2d90c8d8eda31283feb047589d53267402"
+    },
+    "history": [
+      {
+        "action": "submit",
+        "actor": "root",
+        "note": "共通依存7ファイルとspec/ooxml/を手動割当に対応。選定・内容変更の検出と対象外パスの拒否を検証"
+      },
+      {
+        "action": "approve",
+        "actor": "pptx_coverage",
+        "note": "共通依存7ファイルとspec/ooxml配下の手動割当、対象外の拒否、3形式の選定・実行・各形式欠落検出を確認。H01は試作開始条件を満たす。"
+      }
+    ],
+    "telemetry": 1,
+    "hints": [],
+    "submitted": {
+      "tools/work.py": "b4d219af18452c4292dbf2e6035a241b719aa6ec43c8dcfa91f31847fe6cef0d",
+      "tools/test_work.py": "3bcf3f352ffa71d4ffc736cd2438e30ed9fec69719c8bf541cf373ccd4dccc28"
+    },
+    "inputs": "43ae66c33fc8599eab09935a433098a27763dc8fc19be9ed66204a4090875b3a",
+    "changed": [
+      "tools/test_work.py",
+      "tools/work.py"
+    ],
+    "executed": [
+      "spec",
+      "work",
+      "design",
+      "excel"
+    ],
+    "checks": "PASS checks=18 browser=0 png=0 | target/verify/tmp0sp9dy0g/checks.log"
+  }
+]

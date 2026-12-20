@@ -1,0 +1,66 @@
+[
+  {
+    "module": "baseline",
+    "change": [
+      "",
+      ""
+    ],
+    "expected": "",
+    "ran": 8,
+    "failed": [],
+    "exit": 0
+  },
+  {
+    "module": "word",
+    "change": [
+      "visibility.append(&mut text, value)?",
+      "text.push_str(value)"
+    ],
+    "expected": "jointword_reject_visible_bytes_over_story_limit",
+    "ran": 8,
+    "failed": [
+      "ooxml::visibility::tests::jointword_reject_visible_bytes_over_story_limit"
+    ],
+    "exit": 101
+  },
+  {
+    "module": "visibility",
+    "change": [
+      "if hidden || self.fields.contains(&true) {",
+      "if self.fields.contains(&true) {"
+    ],
+    "expected": "jointword_ok_visible_controls_and_merged_cells",
+    "ran": 8,
+    "failed": [
+      "ooxml::visibility::tests::jointword_ok_visible_controls_and_merged_cells",
+      "ooxml::visibility::tests::jointword_reject_visible_bytes_over_story_limit"
+    ],
+    "exit": 101
+  },
+  {
+    "module": "excel",
+    "change": [
+      "area.intersect(view).filter(|_| area.0 == origin)",
+      "area.intersect(view)"
+    ],
+    "expected": "jointexcel_ok_clipped_values",
+    "ran": 8,
+    "failed": [
+      "ooxml::values::tests::jointexcel_ok_clipped_values"
+    ],
+    "exit": 101
+  },
+  {
+    "module": "scene",
+    "change": [
+      "v.is_element() && (selected.is_empty() || selected.contains(&v.range().start))",
+      "v.is_element()"
+    ],
+    "expected": "jointslides_ok_ignore_unselected_frame_only",
+    "ran": 8,
+    "failed": [
+      "ooxml::scene::tests::jointslides_ok_ignore_unselected_frame_only"
+    ],
+    "exit": 101
+  }
+]

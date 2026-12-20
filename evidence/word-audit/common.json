@@ -1,0 +1,159 @@
+{
+  "overlap_controls": {
+    "mixed": {
+      "count": 2,
+      "retained": 1,
+      "eligible": true
+    },
+    "nested": {
+      "count": 1,
+      "retained": 0,
+      "eligible": false
+    },
+    "separate": {
+      "count": 1,
+      "retained": 1,
+      "eligible": true
+    }
+  },
+  "first_counts": {
+    "caps": {
+      "count": 3,
+      "retained": 1
+    },
+    "noProof": {
+      "count": 4,
+      "retained": 1
+    }
+  },
+  "original": "unsupported",
+  "plain_original_styles": "unsupported",
+  "plain_empty_styles": "accepted",
+  "plain_reduced_styles": "accepted",
+  "first_caps_only": "unsupported",
+  "original_story_reduced_styles": "unsupported",
+  "simplified_story_with_lists": "unsupported",
+  "simplified_story_without_lists": "accepted",
+  "styles": {
+    "rPr/caps": {
+      "count": 3,
+      "retained": 3,
+      "restored": "unsupported"
+    },
+    "table-style/pPr/ind": {
+      "count": 1,
+      "retained": 1,
+      "restored": "unsupported"
+    },
+    "tblStylePr/trPr": {
+      "count": 1,
+      "retained": 1,
+      "restored": "unsupported"
+    },
+    "tcBorders/tl2br": {
+      "count": 1,
+      "retained": 1,
+      "restored": "unsupported"
+    },
+    "tcBorders/tr2bl": {
+      "count": 1,
+      "retained": 1,
+      "restored": "unsupported"
+    },
+    "tblStylePr/pPr/wordWrap": {
+      "count": 1,
+      "retained": 1,
+      "restored": "unsupported"
+    },
+    "tblStylePr/pPr/ind": {
+      "count": 1,
+      "retained": 1,
+      "restored": "unsupported"
+    },
+    "tblStylePr/pPr/jc": {
+      "count": 1,
+      "retained": 1,
+      "restored": "unsupported"
+    }
+  },
+  "story": {
+    "rPr/noProof": {
+      "count": 4,
+      "retained": 4,
+      "restored": "unsupported"
+    },
+    "rPr/lang": {
+      "count": 1,
+      "retained": 1,
+      "restored": "unsupported"
+    },
+    "r/drawing": {
+      "count": 1,
+      "retained": 1,
+      "restored": "unsupported"
+    },
+    "rPr/rFonts": {
+      "count": 44,
+      "retained": 43,
+      "restored": "unsupported"
+    },
+    "pPr/rPr": {
+      "count": 1,
+      "retained": 1,
+      "restored": "unsupported"
+    },
+    "tblPr/tblStyle": {
+      "count": 1,
+      "retained": 1,
+      "restored": "unsupported"
+    },
+    "tblPr/tblCaption": {
+      "count": 1,
+      "retained": 1,
+      "restored": "unsupported"
+    },
+    "trPr/cnfStyle": {
+      "count": 1,
+      "retained": 1,
+      "restored": "unsupported"
+    },
+    "tcPr/cnfStyle": {
+      "count": 4,
+      "retained": 4,
+      "restored": "unsupported"
+    },
+    "pPr/cnfStyle": {
+      "count": 8,
+      "retained": 8,
+      "restored": "unsupported"
+    },
+    "sectPr/footerReference": {
+      "count": 1,
+      "retained": 1,
+      "restored": "unsupported"
+    },
+    "sectPr/titlePg": {
+      "count": 1,
+      "retained": 1,
+      "restored": "unsupported"
+    }
+  },
+  "numbering": {
+    "root_attributes": 1,
+    "root_ignorable": true,
+    "definitions": 16,
+    "levels": 64
+  },
+  "reachable_caps": 0,
+  "first_caps_position": 718,
+  "direct_list_paragraphs": 2,
+  "first_noProof_only": "unsupported",
+  "controls": {
+    "empty": "accepted",
+    "caps": "unsupported",
+    "hidden": "accepted",
+    "unknown": "unsupported",
+    "list": "accepted",
+    "list_ignorable": "unsupported"
+  }
+}

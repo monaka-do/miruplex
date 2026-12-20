@@ -1,0 +1,636 @@
+{
+  "baseline": "e50528bba162e60ec5270def8078616979c99b32126e4e32181ece404620cd72",
+  "controls": {
+    "CT-176": {
+      "error": "broken"
+    },
+    "slide": {
+      "items": [
+        {
+          "color": "3366CC",
+          "points": [
+            [
+              0.0,
+              0.0
+            ],
+            [
+              1333500.0,
+              0.0
+            ],
+            [
+              1333500.0,
+              857250.0
+            ],
+            [
+              0.0,
+              857250.0
+            ]
+          ],
+          "type": "rect"
+        },
+        {
+          "points": [
+            [
+              571500.0,
+              381000.0
+            ],
+            [
+              2381250.0,
+              381000.0
+            ],
+            [
+              2381250.0,
+              1333500.0
+            ],
+            [
+              571500.0,
+              1333500.0
+            ]
+          ],
+          "series": [
+            [
+              12.0
+            ],
+            [
+              -2.5
+            ]
+          ],
+          "type": "chart"
+        },
+        {
+          "color": "22AA66",
+          "points": [
+            [
+              2190750.0,
+              1047750.0
+            ],
+            [
+              2914650.0,
+              1047750.0
+            ],
+            [
+              2914650.0,
+              1600200.0
+            ],
+            [
+              2190750.0,
+              1600200.0
+            ]
+          ],
+          "type": "rect"
+        }
+      ],
+      "kind": 3,
+      "size": [
+        3810000.0,
+        2857500.0
+      ]
+    },
+    "strict-explicit": {
+      "bounds": [
+        0,
+        0,
+        2,
+        1
+      ],
+      "cells": [
+        {
+          "rect": [
+            0,
+            0,
+            1,
+            1
+          ],
+          "text": "1"
+        },
+        {
+          "rect": [
+            1,
+            0,
+            2,
+            1
+          ],
+          "text": "2"
+        }
+      ],
+      "kind": 2
+    },
+    "strict-grid1": {
+      "error": "broken"
+    },
+    "strict-grid2": {
+      "blocks": [
+        {
+          "rows": [
+            [
+              {
+                "colspan": 2,
+                "rowspan": 1,
+                "text": "AB"
+              }
+            ]
+          ]
+        }
+      ],
+      "kind": 1
+    },
+    "strict-omitted": {
+      "error": "unsupported"
+    },
+    "trans-explicit": {
+      "bounds": [
+        0,
+        0,
+        2,
+        1
+      ],
+      "cells": [
+        {
+          "rect": [
+            0,
+            0,
+            1,
+            1
+          ],
+          "text": "1"
+        },
+        {
+          "rect": [
+            1,
+            0,
+            2,
+            1
+          ],
+          "text": "2"
+        }
+      ],
+      "kind": 2
+    },
+    "trans-grid1": {
+      "error": "broken"
+    },
+    "trans-grid2": {
+      "blocks": [
+        {
+          "rows": [
+            [
+              {
+                "colspan": 2,
+                "rowspan": 1,
+                "text": "AB"
+              }
+            ]
+          ]
+        }
+      ],
+      "kind": 1
+    },
+    "trans-omitted": {
+      "error": "unsupported"
+    }
+  },
+  "log": "de6eee3bdf78a2ecc92549c6c5584af0c443c09fe918070aaf0629534cd5214a",
+  "reached": [
+    "rust:c01_source_local_ids_external_and_budget",
+    "rust:c01_three_main_types_both_classes",
+    "rust:ct_160_horizontal_span_keeps_third_column",
+    "rust:excel_formats_guard_implicit_and_clipped_merge_origins",
+    "rust:excel_sheet_view_zero_and_clipped_formula",
+    "rust:hf_section_attributes_and_filtered_page_breaks",
+    "rust:implicit_ok_arbitrary_id",
+    "rust:implicit_reject_ambiguous_external_missing_and_mime",
+    "rust:interop_slide_ok_simple_and_empty",
+    "rust:interop_slide_reject_unsafe_or_unknown_text",
+    "rust:jointexcel_ok_clipped_values",
+    "rust:jointslides_ok_ordered_scene",
+    "rust:jointslides_reject_broken_selected_frame",
+    "rust:lists_decimal_suffix_and_default",
+    "rust:nextexcel_ok_sparse_shared_index_and_reuse",
+    "rust:nextexcel_reject_invalid_unselected_structure",
+    "rust:nextexcel_reject_remote_index_only_when_requested",
+    "rust:nextpart_ok_optional_is_source_scoped_and_required_stays_required",
+    "rust:nextpart_reject_damaged_ambiguous_or_foreign_dependency",
+    "rust:numbering_instances_and_rejections",
+    "rust:office_excel_logical_and_physical_border_directions",
+    "rust:office_excel_styles_project_only_visible_merged_origins",
+    "rust:office_slide_bold_visibility_and_color",
+    "rust:office_word_visible_color_cascade_and_table",
+    "rust:p01_reject_split_numeric_sources_and_truncated_png",
+    "rust:p02_ok_scene",
+    "rust:preview_excel_reject_hidden",
+    "rust:preview_slides_reject_hidden",
+    "rust:ready_emphasis_toggle_hierarchy_and_hidden_text",
+    "rust:ready_outline_explicit_inherited_reset_and_invalid",
+    "rust:refresh_excel_boolean_only_and_cached",
+    "rust:refresh_excel_italic_wrap_inheritance_and_reset",
+    "rust:refresh_excel_reject_malformed_boolean",
+    "rust:refresh_slides_reject_unsafe_or_mixed",
+    "rust:refresh_slides_uniform_font_size",
+    "rust:refresh_word_body_paragraph_properties_preserve_visible_content",
+    "rust:refresh_word_break_before_boundaries",
+    "rust:w01_ok_controls_and_merged_grid",
+    "rust:w01_reject_duplicate_wrong_context_or_invalid_merge",
+    "rust:w02_ok_toggle_levels",
+    "rust:x02_ok_saved_display_and_formula",
+    "rust:x02_reject_bad_indices_duplicates_and_nonfinite",
+    "tests/ooxml/headers.py:191",
+    "tests/ooxml/headers.py:204",
+    "tests/ooxml/headers.py:213",
+    "tests/ooxml/headers.py:221",
+    "tests/ooxml/meaning.py:197",
+    "tests/ooxml/meaning.py:220",
+    "tests/ooxml/office.py:188",
+    "tests/ooxml/office.py:190",
+    "tests/ooxml/office.py:192",
+    "tests/ooxml/office.py:200",
+    "tests/ooxml/office.py:203",
+    "tests/ooxml/office.py:209",
+    "tests/ooxml/office.py:212",
+    "tests/ooxml/office.py:213",
+    "tests/ooxml/office.py:214",
+    "tests/ooxml/office.py:216",
+    "tests/ooxml/office.py:228",
+    "tests/ooxml/office.py:236",
+    "tests/ooxml/office.py:238",
+    "tests/ooxml/prepub.py:216",
+    "tests/ooxml/preview.py:181",
+    "tests/ooxml/preview.py:186",
+    "tests/ooxml/refresh.py:148",
+    "tests/ooxml/refresh.py:149",
+    "tests/ooxml/refresh.py:150",
+    "tests/ooxml/refresh.py:151",
+    "tests/ooxml/refresh.py:152",
+    "tests/ooxml/refresh.py:153",
+    "tests/ooxml/refresh.py:155",
+    "tests/ooxml/refresh.py:159",
+    "tests/ooxml/refresh.py:161",
+    "tests/ooxml/refresh.py:162",
+    "tests/ooxml/refresh.py:170",
+    "tests/ooxml/refresh.py:171",
+    "tests/ooxml/refresh.py:174",
+    "tests/ooxml/refresh.py:176",
+    "tests/ooxml/refresh.py:177",
+    "tests/ooxml/refresh.py:179",
+    "tests/ooxml/refresh.py:180",
+    "tests/ooxml/refresh.py:181"
+  ],
+  "rules": 183,
+  "suites": [
+    "build",
+    "design",
+    "excel",
+    "pptx_browser",
+    "preview",
+    "regressions",
+    "rust",
+    "spec",
+    "word",
+    "work"
+  ],
+  "summary": {
+    "all": {
+      "D": {
+        "implemented": 20,
+        "total": 26,
+        "verified": 10
+      },
+      "I": {
+        "implemented": 19,
+        "total": 32,
+        "verified": 12
+      },
+      "R": {
+        "implemented": 17,
+        "total": 25,
+        "verified": 12
+      },
+      "S": {
+        "implemented": 25,
+        "total": 32,
+        "verified": 19
+      },
+      "V": {
+        "implemented": 33,
+        "total": 68,
+        "verified": 28
+      },
+      "all": {
+        "implemented": 114,
+        "total": 183,
+        "verified": 81
+      },
+      "iso": {
+        "implemented": 67,
+        "total": 121,
+        "verified": 49
+      },
+      "meaning": {
+        "implemented": 89,
+        "total": 151,
+        "verified": 62
+      },
+      "other": {
+        "implemented": 0,
+        "total": 3,
+        "verified": 0
+      },
+      "part1_scope": {
+        "implemented": 89,
+        "total": 149,
+        "verified": 62
+      }
+    },
+    "excel": {
+      "D": {
+        "implemented": 5,
+        "total": 8,
+        "verified": 2
+      },
+      "I": {
+        "implemented": 8,
+        "total": 9,
+        "verified": 6
+      },
+      "R": {
+        "implemented": 5,
+        "total": 7,
+        "verified": 4
+      },
+      "S": {
+        "implemented": 7,
+        "total": 9,
+        "verified": 5
+      },
+      "V": {
+        "implemented": 12,
+        "total": 22,
+        "verified": 10
+      },
+      "all": {
+        "implemented": 37,
+        "total": 55,
+        "verified": 27
+      },
+      "iso": {
+        "implemented": 19,
+        "total": 34,
+        "verified": 15
+      },
+      "meaning": {
+        "implemented": 30,
+        "total": 46,
+        "verified": 22
+      },
+      "other": {
+        "implemented": 0,
+        "total": 0,
+        "verified": 0
+      },
+      "part1_scope": {
+        "implemented": 30,
+        "total": 46,
+        "verified": 22
+      }
+    },
+    "pptx": {
+      "D": {
+        "implemented": 6,
+        "total": 7,
+        "verified": 3
+      },
+      "I": {
+        "implemented": 3,
+        "total": 9,
+        "verified": 0
+      },
+      "R": {
+        "implemented": 6,
+        "total": 8,
+        "verified": 2
+      },
+      "S": {
+        "implemented": 11,
+        "total": 13,
+        "verified": 8
+      },
+      "V": {
+        "implemented": 7,
+        "total": 23,
+        "verified": 5
+      },
+      "all": {
+        "implemented": 33,
+        "total": 60,
+        "verified": 18
+      },
+      "iso": {
+        "implemented": 17,
+        "total": 39,
+        "verified": 9
+      },
+      "meaning": {
+        "implemented": 22,
+        "total": 47,
+        "verified": 10
+      },
+      "other": {
+        "implemented": 0,
+        "total": 0,
+        "verified": 0
+      },
+      "part1_scope": {
+        "implemented": 22,
+        "total": 47,
+        "verified": 10
+      }
+    },
+    "shared": {
+      "D": {
+        "implemented": 1,
+        "total": 2,
+        "verified": 1
+      },
+      "I": {
+        "implemented": 0,
+        "total": 2,
+        "verified": 0
+      },
+      "R": {
+        "implemented": 3,
+        "total": 5,
+        "verified": 3
+      },
+      "S": {
+        "implemented": 1,
+        "total": 3,
+        "verified": 1
+      },
+      "V": {
+        "implemented": 0,
+        "total": 1,
+        "verified": 0
+      },
+      "all": {
+        "implemented": 5,
+        "total": 13,
+        "verified": 5
+      },
+      "iso": {
+        "implemented": 2,
+        "total": 5,
+        "verified": 2
+      },
+      "meaning": {
+        "implemented": 4,
+        "total": 10,
+        "verified": 4
+      },
+      "other": {
+        "implemented": 0,
+        "total": 3,
+        "verified": 0
+      },
+      "part1_scope": {
+        "implemented": 4,
+        "total": 8,
+        "verified": 4
+      }
+    },
+    "word": {
+      "D": {
+        "implemented": 8,
+        "total": 9,
+        "verified": 4
+      },
+      "I": {
+        "implemented": 8,
+        "total": 12,
+        "verified": 6
+      },
+      "R": {
+        "implemented": 3,
+        "total": 5,
+        "verified": 3
+      },
+      "S": {
+        "implemented": 6,
+        "total": 7,
+        "verified": 5
+      },
+      "V": {
+        "implemented": 14,
+        "total": 22,
+        "verified": 13
+      },
+      "all": {
+        "implemented": 39,
+        "total": 55,
+        "verified": 31
+      },
+      "iso": {
+        "implemented": 29,
+        "total": 43,
+        "verified": 23
+      },
+      "meaning": {
+        "implemented": 33,
+        "total": 48,
+        "verified": 26
+      },
+      "other": {
+        "implemented": 0,
+        "total": 0,
+        "verified": 0
+      },
+      "part1_scope": {
+        "implemented": 33,
+        "total": 48,
+        "verified": 26
+      }
+    }
+  },
+  "verified": [
+    "C01",
+    "C05",
+    "C06",
+    "C07",
+    "C10",
+    "P02",
+    "P04",
+    "P09",
+    "P14",
+    "P15",
+    "P16",
+    "P18",
+    "P19",
+    "P20",
+    "P21",
+    "P26",
+    "P27",
+    "P43",
+    "P44",
+    "P51",
+    "P52",
+    "P55",
+    "P56",
+    "W01",
+    "W03",
+    "W04",
+    "W05",
+    "W06",
+    "W07",
+    "W08",
+    "W09",
+    "W10",
+    "W11",
+    "W12",
+    "W14",
+    "W18",
+    "W19",
+    "W23",
+    "W26",
+    "W27",
+    "W29",
+    "W30",
+    "W31",
+    "W33",
+    "W34",
+    "W35",
+    "W38",
+    "W39",
+    "W43",
+    "W46",
+    "W47",
+    "W53",
+    "W54",
+    "W55",
+    "X01",
+    "X02",
+    "X03",
+    "X05",
+    "X06",
+    "X07",
+    "X08",
+    "X09",
+    "X11",
+    "X17",
+    "X20",
+    "X22",
+    "X23",
+    "X26",
+    "X27",
+    "X30",
+    "X38",
+    "X39",
+    "X40",
+    "X41",
+    "X44",
+    "X46",
+    "X47",
+    "X49",
+    "X50",
+    "X51",
+    "X55"
+  ],
+  "wasm": "d8c8b7d8933bfabf71538735e1b9bfa478b82bee38fa00a99fd40e8ae2f41d5e"
+}

@@ -1,0 +1,130 @@
+{
+  "stage": "review",
+  "snapshot": "target/work/prepub-j5_my_s7",
+  "agent": "harness_review",
+  "task": {
+    "id": "prepub",
+    "priority": 0,
+    "goal": "共通版の公開前課題を段階ごとに独立審査し、実資料12件保留のまま到達判定する",
+    "files": [
+      "src/ooxml/excel.rs",
+      "src/ooxml/values.rs",
+      "src/ooxml/scene.rs",
+      "src/ooxml/slides.rs",
+      "src/ooxml/preview.rs",
+      "src/ooxml/word.rs",
+      "src/ooxml/word/stories.rs",
+      "src/ooxml/word/media.rs",
+      "src/ooxml/visibility.rs",
+      "web/ooxml/index.html",
+      "web/ooxml/app.js",
+      "web/ooxml/view.css",
+      "web/ooxml/worker.js",
+      "tests/ooxml/prepub.py",
+      "tests/ooxml/preview.py",
+      "tests/ooxml/headers.py",
+      "tests/ooxml/interaction.py",
+      "tests/ooxml/word_images.py",
+      "tests/ooxml/compatibility.py",
+      "tests/ooxml/candidate.py",
+      "tests/ooxml/fixtures.py",
+      "docs/OOXML-PREVIEW.md",
+      "docs/OOXML-PUBLICATION-ISSUES.md",
+      "docs/OOXML-PREPUB.md",
+      "tracking/cases.yaml"
+    ],
+    "acceptance": "ISO/IEC 29500を基準に書式・枠外の意図しない表示を防ぎ可視対照を保持。Word画像負荷・操作、3形式の互換性と案内を改善。段階別独立レビューと統合版での3形式必須検査、残る条件と公開判定を記録。実資料12件保留で配信は変更しない。",
+    "checks": [
+      "build",
+      "design",
+      "excel",
+      "node",
+      "pptx_browser",
+      "preview",
+      "rust",
+      "spec",
+      "word",
+      "work"
+    ]
+  },
+  "instruction": "編集せず根拠・回帰・セキュリティを確認し、approve または changes と理由を返す。",
+  "last": {
+    "action": "submit",
+    "actor": "root",
+    "note": "前回はWord本試験・260要求・停止復旧まで合格、独立撮影工程の30秒タイムアウトを調査し同一条件で再試験。初回は常時表示のExcel案内がWord検査語に一致。案内を修正し、同じ検査で22件と限定測定に合格、全件を再提出。ISO 29500-1基準でExcel書式・ゼロ・日付とPPTX枠外・MCEを修正し、Wordの本文識別と画像解放を強化。段階審査の差戻し2件を再確認し、配布ZIP ef9994d8ea219b91 の検証へ。実資料12件保留。改善提案4d2f・b4a8・d345・f813・d6f5・dbd5・653d・4065を実装。"
+  },
+  "hints": [],
+  "findings": [],
+  "changed": [
+    "counterexamples.md",
+    "docs/OOXML-PREPUB.md",
+    "docs/OOXML-PREVIEW.md",
+    "docs/OOXML-PUBLICATION-ISSUES.md",
+    "src/ooxml/excel.rs",
+    "src/ooxml/scene.rs",
+    "src/ooxml/values.rs",
+    "tests/ooxml/candidate.py",
+    "tests/ooxml/prepub.py",
+    "tests/ooxml/word_images.py",
+    "tracking/cases.yaml",
+    "web/ooxml/app.js",
+    "web/ooxml/index.html",
+    "web/ooxml/view.css"
+  ],
+  "executed": [
+    "build",
+    "design",
+    "excel",
+    "node",
+    "pptx_browser",
+    "preview",
+    "rust",
+    "spec",
+    "word",
+    "work"
+  ],
+  "checks": "PASS checks=43 browser=2 png=13 | target/verify/tmpmg4d8fqw/checks.log",
+  "untrusted_proposals": [
+    {
+      "id": "3515b4f559164ee4854476303b700a0b",
+      "task": "engine-next",
+      "status": "deferred",
+      "category": "テスト",
+      "idea": "原案 chart_coverage｜解析回数の観測をpackage::parse自体に置く",
+      "assessment": {
+        "expected": 79,
+        "actual": null,
+        "delta": null,
+        "retrospective": false,
+        "critical": null,
+        "recommendation": "採用候補"
+      },
+      "subtask": "pptx",
+      "files": [
+        "src/ooxml/mce.rs",
+        "src/ooxml/scene.rs"
+      ]
+    }
+  ],
+  "untrusted_feedback": {
+    "id": "eeebb42a08ea4f4f86bcaceb5a113013",
+    "task": "joint-trial",
+    "idea": "原案 word_fix｜Document::optional_…",
+    "subtask": "W01+W02",
+    "files": [
+      "src/ooxml/word.rs",
+      "src/ooxml/visibility.rs"
+    ],
+    "check": "関係なし・無関係のみ・正常・壊れた参照・外部・重複を両区分で照合",
+    "reason": "任意関係の不在と破損を区別。大小違いによる非表示の露出を再現後…",
+    "source": "evidence/next-engine/word-case.…",
+    "cost_basis": "estimate",
+    "expected": 76,
+    "actual": 92,
+    "delta": 16,
+    "critical": "security",
+    "retrospective": false
+  },
+  "proposal_prompt": "改善案があれば作業中でも親へ1行ずつ「改善提案｜カテゴリ｜案｜効果の根拠｜確認方法」の形式で返す。主な改善目的を1つ選ぶ（機能、仕様準拠、表示品質、性能、安全性、使いやすさ、保守性、テスト、ハーネス、ドキュメント、その他）。提案は参考情報。担当外の実装はしない。不具合や阻害事項は別に報告する。",
+  "open_proposals": 7
+}

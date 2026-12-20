@@ -1,0 +1,403 @@
+{
+  "engine": "43105398d151c73cc25880fd4c81401a3866601e7605cb538208bc2cb23ee0ff",
+  "runs": [
+    {
+      "strict": false,
+      "key": "far",
+      "area": "XFD1048576",
+      "result": {
+        "bounds": [
+          16383,
+          1048575,
+          16384,
+          1048576
+        ],
+        "cells": [
+          {
+            "rect": [
+              16383,
+              1048575,
+              16384,
+              1048576
+            ],
+            "text": "72523"
+          }
+        ],
+        "kind": 2
+      }
+    },
+    {
+      "strict": false,
+      "key": "merges-511",
+      "area": "B1",
+      "result": {
+        "bounds": [
+          1,
+          0,
+          2,
+          1
+        ],
+        "cells": [
+          {
+            "rect": [
+              1,
+              0,
+              2,
+              1
+            ],
+            "text": "72523"
+          }
+        ],
+        "kind": 2
+      }
+    },
+    {
+      "strict": false,
+      "key": "merges-512",
+      "area": "B1",
+      "result": {
+        "bounds": [
+          1,
+          0,
+          2,
+          1
+        ],
+        "cells": [
+          {
+            "rect": [
+              1,
+              0,
+              2,
+              1
+            ],
+            "text": "72523"
+          }
+        ],
+        "kind": 2
+      }
+    },
+    {
+      "strict": false,
+      "key": "merges-513",
+      "area": "B1",
+      "result": {
+        "error": "limit"
+      }
+    },
+    {
+      "strict": false,
+      "key": "cells-65535",
+      "area": "A1",
+      "result": {
+        "bounds": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "cells": [
+          {
+            "rect": [
+              0,
+              0,
+              1,
+              1
+            ],
+            "text": "72523"
+          }
+        ],
+        "kind": 2
+      }
+    },
+    {
+      "strict": false,
+      "key": "cells-65536",
+      "area": "A1",
+      "result": {
+        "bounds": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "cells": [
+          {
+            "rect": [
+              0,
+              0,
+              1,
+              1
+            ],
+            "text": "72523"
+          }
+        ],
+        "kind": 2
+      }
+    },
+    {
+      "strict": false,
+      "key": "cells-65537",
+      "area": "A1",
+      "result": {
+        "error": "limit"
+      }
+    },
+    {
+      "strict": false,
+      "key": "bytes-8388607",
+      "area": "A1",
+      "result": {
+        "bounds": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "cells": [
+          {
+            "rect": [
+              0,
+              0,
+              1,
+              1
+            ],
+            "text": "72523"
+          }
+        ],
+        "kind": 2
+      }
+    },
+    {
+      "strict": false,
+      "key": "bytes-8388608",
+      "area": "A1",
+      "result": {
+        "bounds": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "cells": [
+          {
+            "rect": [
+              0,
+              0,
+              1,
+              1
+            ],
+            "text": "72523"
+          }
+        ],
+        "kind": 2
+      }
+    },
+    {
+      "strict": false,
+      "key": "bytes-8388609",
+      "area": "A1",
+      "result": {
+        "error": "limit"
+      }
+    },
+    {
+      "strict": true,
+      "key": "far",
+      "area": "XFD1048576",
+      "result": {
+        "bounds": [
+          16383,
+          1048575,
+          16384,
+          1048576
+        ],
+        "cells": [
+          {
+            "rect": [
+              16383,
+              1048575,
+              16384,
+              1048576
+            ],
+            "text": "72523"
+          }
+        ],
+        "kind": 2
+      }
+    },
+    {
+      "strict": true,
+      "key": "merges-511",
+      "area": "B1",
+      "result": {
+        "bounds": [
+          1,
+          0,
+          2,
+          1
+        ],
+        "cells": [
+          {
+            "rect": [
+              1,
+              0,
+              2,
+              1
+            ],
+            "text": "72523"
+          }
+        ],
+        "kind": 2
+      }
+    },
+    {
+      "strict": true,
+      "key": "merges-512",
+      "area": "B1",
+      "result": {
+        "bounds": [
+          1,
+          0,
+          2,
+          1
+        ],
+        "cells": [
+          {
+            "rect": [
+              1,
+              0,
+              2,
+              1
+            ],
+            "text": "72523"
+          }
+        ],
+        "kind": 2
+      }
+    },
+    {
+      "strict": true,
+      "key": "merges-513",
+      "area": "B1",
+      "result": {
+        "error": "limit"
+      }
+    },
+    {
+      "strict": true,
+      "key": "cells-65535",
+      "area": "A1",
+      "result": {
+        "bounds": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "cells": [
+          {
+            "rect": [
+              0,
+              0,
+              1,
+              1
+            ],
+            "text": "72523"
+          }
+        ],
+        "kind": 2
+      }
+    },
+    {
+      "strict": true,
+      "key": "cells-65536",
+      "area": "A1",
+      "result": {
+        "bounds": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "cells": [
+          {
+            "rect": [
+              0,
+              0,
+              1,
+              1
+            ],
+            "text": "72523"
+          }
+        ],
+        "kind": 2
+      }
+    },
+    {
+      "strict": true,
+      "key": "cells-65537",
+      "area": "A1",
+      "result": {
+        "error": "limit"
+      }
+    },
+    {
+      "strict": true,
+      "key": "bytes-8388607",
+      "area": "A1",
+      "result": {
+        "bounds": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "cells": [
+          {
+            "rect": [
+              0,
+              0,
+              1,
+              1
+            ],
+            "text": "72523"
+          }
+        ],
+        "kind": 2
+      }
+    },
+    {
+      "strict": true,
+      "key": "bytes-8388608",
+      "area": "A1",
+      "result": {
+        "bounds": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "cells": [
+          {
+            "rect": [
+              0,
+              0,
+              1,
+              1
+            ],
+            "text": "72523"
+          }
+        ],
+        "kind": 2
+      }
+    },
+    {
+      "strict": true,
+      "key": "bytes-8388609",
+      "area": "A1",
+      "result": {
+        "error": "limit"
+      }
+    }
+  ]
+}

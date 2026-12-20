@@ -1,0 +1,12 @@
+{
+  "stage": "meaning",
+  "developer": "meaning",
+  "reviewer": "meanreview",
+  "accepted": "独立150組、型4組。絶対・混合と先頭0を修正。承認対象は単一表、数値、1段の表題のみ。",
+  "utc": "2026-12-20T11:00:22.489824+00:00",
+  "sha256": {
+    "src/rebuild/src/meaning.rs": "192eca33a7a4c2b9d86dc38532b4fbdb378d00a29b6bdd32446aec1e497f210e",
+    "src/rebuild/tests/meaning.rs": "e6f364425e8ae44a6c966eaa207ea1f19abdc537da7568d3d8cbd7120aec5be1",
+    "evidence/rebuild-next/meaning_checks.py": "262df71f234b98a5141ffc0a3384dbb26e243ef94bc1c060d5cc6b89e99a4ec2"
+  }
+}

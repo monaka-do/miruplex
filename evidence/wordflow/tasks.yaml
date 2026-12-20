@@ -1,0 +1,6 @@
+- id: rebuild-wordflow
+  priority: 1
+  goal: Word CT-213の左右4px差と横圧縮をOOXMLで再現、修正。各段階の独立審査と同一のレポート3形式による実測
+  files: [web/rebuild/view.ts, tests/rebuild/requests.mjs, tests/rebuild/rich_screen.py, tests/rebuild/advance_fidelity.py, tools/rebuild/check_candidate.py, docs/rebuild/release/wordflow.md]
+  checks: [spec, work, design, rust, build, preview, word, excel, pptx_browser, rebuild]
+  acceptance: 原本の文言と既存の必須試験を維持。字下げと配置を照合。文字欠落・重なり・横圧縮を防止。他形式と試験互換を回帰検査。配信や実資料12件は対象外

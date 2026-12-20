@@ -1,0 +1,827 @@
+
++ /workspace/.miruplex-tools/venv/bin/python3 tests/excel/contract.py
+X01/X02 synthetic fixture oracle only. Excel product reader/rendering is NOT implemented.
+test_reject (__main__.Contract.test_reject) ... ok
+test_rust_opc (__main__.Contract.test_rust_opc) ...     Finished `test` profile [unoptimized + debuginfo] target(s) in 0.03s
+     Running unittests src/lib.rs (target/debug/deps/miruplex-a4f796e32b44d3d6)
+ok
+test_x01 (__main__.Contract.test_x01) ... ok
+test_x02 (__main__.Contract.test_x02) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.166s
+
+OK
+
+running 1 test
+test opc::tests::workbook_relationship_ids_are_local_and_external_targets_are_discarded ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 257 filtered out; finished in 0.00s
+
+
+
++ /workspace/.miruplex-tools/venv/bin/python3 tools/check_design.py
+Design structure OK. Product behavior not assessed.
+
++ /workspace/.miruplex-tools/venv/bin/python3 tools/test_design.py
+....
+----------------------------------------------------------------------
+Ran 4 tests in 0.016s
+
+OK
+
++ /workspace/.miruplex-tools/venv/bin/python3 tests/word/build.py
+   Compiling miruplex v0.0.0 (/workspace/ooxml-docs/target/word)
+    Finished `release` profile [optimized] target(s) in 4.88s
+
++ cargo test --manifest-path target/word/Cargo.toml --locked --offline --target-dir target/word/build --lib
+   Compiling miruplex v0.0.0 (/workspace/ooxml-docs/target/word)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.10s
+     Running unittests src/lib.rs (target/word/build/debug/deps/miruplex-175c8f33659c1f88)
+
+running 23 tests
+test opc::tests::nextopc_detect_declared_type_without_guessing_names ... ok
+test opc::tests::word_main_needs_no_part_relationships ... ok
+test package::tests::paths ... ok
+test opc::tests::reject_duplicate_content_types ... ok
+test package::zip_limits::cumulative_keeps_repeated_reads ... ok
+test opc::tests::workbook_relationship_ids_are_local_and_external_targets_are_discarded ... ok
+test package::zip_limits::duplicate_rejected ... ok
+test package::zip_limits::declared_size_bounds ... ok
+test package::zip_limits::reopen_keeps_expansion_limit ... ok
+test opc::tests::reject_ambiguous_external_and_missing_main ... ok
+test unit::ct_156_direct_hidden ... ok
+test unit::ct_157_inherited_hidden ... ok
+test unit::ct_158_final_revision ... ok
+test unit::ct_160_spanned_header ... ok
+test unit::ct_157_nearest_explicit_style ... ok
+test unit::ct_161_ambiguous_alternate_is_rejected ... ok
+test unit::ct_162_deleted_row ... ok
+test unit::ct_163_field_instruction ... ok
+test unit::ct_159_numbered_paragraphs ... ok
+test unit::ct_164_cached_controls ... ok
+test unit::ct_165_style_bullet_requires_matching_level ... ok
+test package::tests::xml_limits ... ok
+test unit::response_limit_includes_json_quotes ... ok
+
+test result: ok. 23 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.19s
+
+
++ cargo clippy --manifest-path target/word/Cargo.toml --locked --offline --target-dir target/word/build --lib --tests -- -D warnings
+    Checking miruplex v0.0.0 (/workspace/ooxml-docs/target/word)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.48s
+
++ cargo clippy --manifest-path target/word/Cargo.toml --locked --offline --target-dir target/word/build --lib --target wasm32-unknown-unknown --release -- -D warnings
+    Checking miruplex v0.0.0 (/workspace/ooxml-docs/target/word)
+    Finished `release` profile [optimized] target(s) in 0.53s
+
++ /workspace/.miruplex-tools/venv/bin/python3 tests/word/boundaries.py
+PASS Word WASM boundaries
+
++ /workspace/.miruplex-tools/venv/bin/python3 tests/word/limits.py
+PASS Word input / XML / extracted text / nodes / rows / columns
+
++ /workspace/.miruplex-tools/venv/bin/python3 tests/word/check.py
+PASS 156.0.8078.79 DOCX / HTML / limits / external resources / replacement
+
++ /workspace/.miruplex-tools/venv/bin/python3 tests/word/acceptance.py
+PASS W1–W3 156.0.8078.79 semantics / isolation / replies / cancellation
+
++ /workspace/.miruplex-tools/venv/bin/python3 tests/word/access.py
+W4 390 passed
+W4 1100 passed
+W4 550 passed
+
++ /workspace/.miruplex-tools/venv/bin/python3 tests/word/delivery.py
+PASS W7 loopback / headers / denied / mixed generation / stop / restore f95d33d2141b5c97a8fd8319a04266658d354b94eaab1da84d89ebec705ccc1d
+
++ /workspace/.miruplex-tools/venv/bin/python3 tests/word/corpus.py --self-test
+W6 synthetic self-test PASS samples=12 widths=2 real=0
+
++ /workspace/.miruplex-tools/venv/bin/python3 tools/word_contract.py
+156.0.8078.79
+width 1100
+controls PASS [1, 1]
+styleBullet PASS []
+basic PASS [1, 1, 1]
+deletedRow PASS [1]
+fieldCode PASS []
+hidden PASS []
+styled PASS []
+revision PASS []
+numbering PASS []
+merge PASS [2, 1]
+alternate PASS (rejected)
+width 390
+controls PASS [1, 1]
+styleBullet PASS []
+basic PASS [1, 1, 1]
+deletedRow PASS [1]
+fieldCode PASS []
+hidden PASS []
+styled PASS []
+revision PASS []
+numbering PASS []
+merge PASS [2, 1]
+alternate PASS (rejected)
+Failed checks 0
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.03s
+     Running unittests src/lib.rs (target/debug/deps/miruplex-d915f5f75633ae7d)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.05s
+     Running unittests src/lib.rs (target/debug/deps/miruplex-d915f5f75633ae7d)
+Word contract PASS cases=10 widths=2 common_native=2
+
++ /workspace/.miruplex-tools/venv/bin/python3 tools/check.py
+OK: 10 specs, 179 cases indexed, 6 navigation + 6 cache examples
+
++ /workspace/.miruplex-tools/venv/bin/python3 tools/check_tracking.py
+Traceability OK {'identified': 18, 'proved': 21, 'specified': 8, 'tested': 122, 'resolved': 10}
+
++ /workspace/.miruplex-tools/venv/bin/python3 tools/test_tracking.py
+......
+----------------------------------------------------------------------
+Ran 6 tests in 1.117s
+
+OK
+
++ /workspace/.miruplex-tools/venv/bin/python3 tools/test_cases.py
+....
+----------------------------------------------------------------------
+Ran 4 tests in 0.481s
+
+OK
+
++ /workspace/.miruplex-tools/venv/bin/python3 tools/test_dashboard.py
+..
+----------------------------------------------------------------------
+Ran 2 tests in 0.001s
+
+OK
+
++ /workspace/.miruplex-tools/venv/bin/python3 tools/check_phase41.py
+a first 20 dom=36.2/72.9 frame=59.7/92.9 decode=0/0 wasm=9.3/12.4 media=0.1/0.1 svg=0.8/3.2
+a text 40 dom=2.1/3.8 frame=29.2/30.6 decode=0/0 wasm=1/1.4 media=0/0 svg=0.4/0.8
+a gallery 40 dom=413.6/422.2 frame=430.3/431.8 decode=407.2/413.3 wasm=0.9/1.5 media=4.1/6.2 svg=0.4/0.7
+a dense 40 dom=6.3/9.8 frame=29.8/35.6 decode=0/0 wasm=2.4/3.3 media=0/0 svg=3/5.2
+a uhd 40 dom=96.7/163.6 frame=113.2/187 decode=83/150.9 wasm=0.8/1.5 media=11.6/14.8 svg=0.3/0.4
+b first 20 dom=34.1/43.9 frame=55.3/63.7 decode=0/0.1 wasm=8.3/10.3 media=0/0.1 svg=0.8/2.8
+b text 40 dom=1.9/2.9 frame=29.9/30.7 decode=0/0 wasm=0.9/1.4 media=0/0 svg=0.4/0.6
+b gallery 40 dom=97.2/113.5 frame=113.8/130.2 decode=91.2/107.2 wasm=0.9/1.2 media=4/5.6 svg=0.4/0.6
+b dense 40 dom=6.1/9.6 frame=30.1/33.5 decode=0/0.1 wasm=2.5/3.4 media=0/0.1 svg=2.8/4.5
+b uhd 40 dom=80.5/143.5 frame=97/146.9 decode=67.4/129.6 wasm=0.9/1.1 media=11.3/14.6 svg=0.3/0.4
+OK ABBA samples, URL counts, screenshot hashes and build differences
+
++ /workspace/.miruplex-tools/venv/bin/python3 tools/test_work.py
+............................
+----------------------------------------------------------------------
+Ran 28 tests in 0.566s
+
+OK
+
++ /workspace/.miruplex-tools/venv/bin/python3 tools/test_semantics.py
+.........
+----------------------------------------------------------------------
+Ran 9 tests in 0.409s
+
+OK
+
++ /workspace/.miruplex-tools/venv/bin/python3 tools/test_check_policy.py
+.........
+----------------------------------------------------------------------
+Ran 9 tests in 0.010s
+
+OK
+
++ /workspace/.miruplex-tools/venv/bin/python3 tools/test_prototype_checks.py
+....
+----------------------------------------------------------------------
+Ran 4 tests in 0.002s
+
+OK
+
++ /workspace/.miruplex-tools/venv/bin/python3 tools/test_word_contract.py
+.....
+----------------------------------------------------------------------
+Ran 5 tests in 0.003s
+
+OK
+
++ /workspace/.miruplex-tools/venv/bin/python3 tools/test_plan_work.py
+...
+----------------------------------------------------------------------
+Ran 3 tests in 0.478s
+
+OK
+
++ /workspace/.miruplex-tools/venv/bin/python3 tools/test_review_finding.py
+....
+----------------------------------------------------------------------
+Ran 4 tests in 1.187s
+
+OK
+
++ /workspace/.miruplex-tools/venv/bin/python3 tools/test_regressions.py
+..
+----------------------------------------------------------------------
+Ran 2 tests in 1.260s
+
+OK
+
++ /workspace/.miruplex-tools/venv/bin/python3 tools/test_review_memory.py
+...
+----------------------------------------------------------------------
+Ran 3 tests in 0.001s
+
+OK
+
++ /workspace/.miruplex-tools/venv/bin/python3 tools/test_work_metrics.py
+..
+----------------------------------------------------------------------
+Ran 2 tests in 0.000s
+
+OK
+
++ /workspace/.miruplex-tools/venv/bin/python3 tools/test_foundation.py
+..........
+----------------------------------------------------------------------
+Ran 10 tests in 7.731s
+
+OK
+
++ cargo fmt --check
+
++ cargo test --locked
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.02s
+     Running unittests src/lib.rs (target/debug/deps/miruplex-a4f796e32b44d3d6)
+
+running 258 tests
+test drawing::tests::ct150_line_layers_inherit_independent_properties ... ok
+test ooxml::excel::tests::ct_166_visible_column_merge_outside_view ... ok
+test ooxml::excel::tests::x01_ok_empty_merge_with_and_without_explicit_origin ... ok
+test ooxml::excel::tests::x01_reject_duplicate_outside_view_bad_address_or_wrong_link ... ok
+test ooxml::job::tests::c04_crc_and_size_fail_closed ... ok
+test ooxml::job::tests::c04_reservation_bounds_and_drop ... ok
+test ooxml::job::tests::c04_generation_change_and_cancel_after_crc ... ok
+test ooxml::mce::tests::c02_first_choice_all_requires_and_fallback ... ok
+test ooxml::mce::tests::c02_invalid_branches_limits_and_abort ... ok
+test ooxml::mce::tests::c02_namespace_and_attribute_identity ... ok
+test ooxml::mce::tests::c02_scoped_ignorable_process_content_and_must_understand ... ok
+test ooxml::numbering::tests::interop_docx_style_bullet_requires_matching_level_and_font ... ok
+test ooxml::numbering::tests::lists_decimal_suffix_and_default ... ok
+test ooxml::excel::tests::x01_ok_sparse_clipping_and_retained_capacity ... ok
+test ooxml::numbering::tests::lists_unique_style_across_levels_ignorable_attributes ... ok
+test ooxml::numbering::tests::numbering_instances_and_rejections ... ok
+test ooxml::parts::tests::c01_path_cycle_and_shared_descendant ... ok
+test ooxml::parts::tests::c01_source_local_ids_external_and_budget ... ok
+test ooxml::parts::tests::c01_reject_wrong_types_missing_duplicate_and_escape ... ok
+test ooxml::parts::tests::c04_cumulative_bound_including_repeated_reads ... ok
+test ooxml::parts::tests::c01_three_main_types_both_classes ... ok
+test ooxml::parts::tests::implicit_ok_arbitrary_id ... ok
+test ooxml::parts::tests::implicit_reject_ambiguous_external_missing_and_mime ... ok
+test ooxml::parts::tests::nextpart_ok_optional_is_source_scoped_and_required_stays_required ... ok
+test ooxml::scene::paint::tests::office_slide_column_names_only_when_shown ... ok
+test ooxml::scene::paint::tests::office_slide_no_cropped_or_modified_bitmap ... ok
+test ooxml::parts::tests::nextpart_reject_damaged_ambiguous_or_foreign_dependency ... ok
+test ooxml::scene::tests::interop_slide_ok_branch_selection ... ok
+test ooxml::job::tests::c04_stored_deflated_chunk_boundaries ... ok
+test ooxml::scene::tests::interop_slide_ok_simple_and_empty ... ok
+test ooxml::scene::tests::interop_slide_reject_text_limits ... ok
+test ooxml::scene::tests::interop_slide_reject_invisible_inherited_labels ... ok
+test ooxml::scene::tests::interop_slide_reject_unsafe_or_unknown_text ... ok
+test ooxml::scene::tests::jointslides_ok_ordered_scene ... ok
+test ooxml::scene::tests::jointslides_ok_ignore_unselected_frame_only ... ok
+test ooxml::scene::tests::nextpptx_reject_invalid_mce_theme_and_xml ... ok
+test ooxml::scene::tests::jointslides_reject_broken_selected_frame ... ok
+test ooxml::scene::tests::office_slide_bold_visibility_and_color ... ok
+test ooxml::scene::tests::p02_ok_scene ... ok
+test ooxml::scene::tests::p02_ok_index_once_for_twice_the_references ... ok
+test ooxml::scene::tests::p02_reject_duplicate_placeholder_and_theme_modifier ... ok
+test ooxml::scene::tests::p02_reject_invalid_dependencies ... ok
+test ooxml::scene::tests::prepub_slide_chart_and_fallback_after_nested_groups ... ok
+test ooxml::scene::tests::prepub_slide_extent_missing_duplicate_and_bounds ... ok
+test ooxml::scene::tests::prepub_slide_label_after_rotation ... ok
+test ooxml::scene::tests::preview_slides_reject_hidden ... ok
+test ooxml::scene::tests::refresh_slides_combined ... ok
+test ooxml::scene::tests::prepub_slide_root_coordinates_after_mce_and_layout ... ok
+test ooxml::scene::tests::refresh_slides_left_inset ... ok
+test ooxml::scene::tests::refresh_slides_line_breaks ... ok
+test ooxml::scene::tests::refresh_slides_uniform_font_size ... ok
+test ooxml::scene::tests::nextpptx_mce_parse_count_and_events ... ok
+test ooxml::scene::tests::semantic_title_inheritance ... ok
+test ooxml::scene::tests::refresh_slides_reject_unsafe_or_mixed ... ok
+test ooxml::schema::tests::c03_control_context ... ok
+test ooxml::schema::tests::c03_order_and_bounds ... ok
+test ooxml::schema::tests::c03_sheets ... ok
+test ooxml::scene::tests::semantic_title_pages ... ok
+test ooxml::schema::tests::c03_stream_limits ... ok
+test ooxml::slides::tests::p01_ok_chart_or_image_once ... ok
+test ooxml::slides::tests::p01_reject_split_numeric_sources_and_truncated_png ... ok
+test ooxml::trial::integration_mistyped_selected_relationship ... ok
+test ooxml::slides::tests::p01_reject_selected_branch_without_substitution ... ok
+test ooxml::trial::integration_selected_content_only ... ok
+test ooxml::values::tests::ct178_clipped_inferred_merge_and_limits ... ok
+test ooxml::job::tests::c04_cancel_three_mib_replay_eight_mib ... ok
+test ooxml::values::tests::ct178_omitted_coordinates_match_explicit_sparse_rows ... ok
+test ooxml::values::tests::ct178_qualified_address_is_not_omitted ... ok
+test ooxml::values::tests::ct178_row_heights_follow_omitted_row_numbers ... ok
+test ooxml::values::tests::ct178_styles_cached_values_and_private_text_stay_in_their_cells ... ok
+test ooxml::values::tests::ct178_invalid_coordinates_fail_even_outside_view ... ok
+test ooxml::values::tests::ct178_unordered_explicit_coordinates_reset_the_cursor ... ok
+test ooxml::values::tests::excel_saved_errors_dates_and_unsupported_formats ... ok
+test ooxml::scene::tests::semantic_title_rejects_unsafe ... ok
+test ooxml::values::tests::excel_formats_guard_implicit_and_clipped_merge_origins ... ok
+test ooxml::values::tests::jointexcel_ok_clipped_values ... ok
+test ooxml::values::tests::excel_serial_epochs_and_limits ... ok
+test ooxml::values::tests::jointexcel_reject_bad_origin_overlap_bad_style_and_duplicate ... ok
+test ooxml::values::tests::excel_sheet_view_zero_and_clipped_formula ... ok
+test ooxml::values::tests::nextexcel_reject_malformed_table_only_when_shared_cell_requested ... ok
+test ooxml::values::tests::nextexcel_reject_invalid_unselected_structure ... ok
+test ooxml::values::tests::nextexcel_reject_remote_index_only_when_requested ... ok
+test ooxml::values::tests::office_excel_logical_and_physical_border_directions ... ok
+test ooxml::values::tests::office_excel_formula_strings_are_literal_cached_values ... ok
+test ooxml::values::tests::office_excel_styles_project_only_visible_merged_origins ... ok
+test ooxml::values::tests::nextexcel_ok_sparse_shared_index_and_reuse ... ok
+test ooxml::values::tests::refresh_excel_boolean_only_and_cached ... ok
+test ooxml::values::tests::refresh_excel_boolean_explicit_alignment_and_zero ... ok
+test ooxml::values::tests::refresh_excel_italic_wrap_inheritance_and_reset ... ok
+test ooxml::values::tests::refresh_excel_reject_invalid_style_flags ... ok
+test ooxml::values::tests::x02_ok_percent_rounds_ties_away_from_zero ... ok
+test ooxml::values::tests::refresh_excel_reject_malformed_boolean ... ok
+test ooxml::values::tests::x02_ok_saved_display_and_formula ... ok
+test ooxml::values::tests::x02_reject_bad_indices_duplicates_and_nonfinite ... ok
+test ooxml::visibility::tests::jointword_ok_visible_controls_and_merged_cells ... ok
+test ooxml::values::tests::preview_excel_reject_hidden ... ok
+test ooxml::visibility::tests::jointword_reject_invalid_cell_after_valid_prefix ... ok
+test ooxml::visibility::tests::interop_docx_layout_and_unsupported_style_boundaries ... ok
+test ooxml::visibility::tests::nextword_ok_merged_paragraph_reset ... ok
+test ooxml::visibility::tests::nextword_reject_declaration_without_part_or_relationship ... ok
+test ooxml::visibility::tests::nextword_ok_no_styles ... ok
+test ooxml::visibility::tests::nextword_reject_orphan_case_variant ... ok
+test ooxml::visibility::tests::ready_emphasis_toggle_hierarchy_and_hidden_text ... ok
+test ooxml::visibility::tests::nextword_reject_missing_style_and_invalid_dependencies ... ok
+test ooxml::visibility::tests::ready_style_caps_off_preserves_independent_vanish ... ok
+test ooxml::visibility::tests::ready_style_missing_paragraph_and_defaults ... ok
+test ooxml::visibility::tests::ready_outline_explicit_inherited_reset_and_invalid ... ok
+test ooxml::visibility::tests::ready_style_table_reference_and_visibility ... ok
+test ooxml::visibility::tests::ready_style_table_and_visible_breaks ... ok
+test ooxml::visibility::tests::w02_ok_cached_and_visible_only ... ok
+test ooxml::visibility::tests::ready_style_unused_caps_and_active_rejection ... ok
+test ooxml::visibility::tests::w02_ok_toggle_levels ... ok
+test ooxml::visibility::tests::wordflow_ok_final_rows_without_grid ... ok
+test ooxml::visibility::tests::wordflow_ok_named_style_and_revisions ... ok
+test ooxml::visibility::tests::w02_reject_cycles_and_invalid_fields ... ok
+test ooxml::word::media::tests::hf_media_bad_framing_and_limits ... ok
+test ooxml::visibility::tests::wordflow_reject_invalid_metadata_and_ambiguous_revisions ... ok
+test ooxml::word::media::tests::hf_media_declared_dimensions_and_extensions ... ok
+test ooxml::word::media::tests::hf_media_scoped_sources_and_dedup ... ok
+test ooxml::word::stories::tests::hf_plan_blanks_and_duplicates ... ok
+test ooxml::word::stories::tests::hf_plan_inherit_and_reenable ... ok
+test ooxml::word::tests::ct_160_horizontal_span_keeps_third_column ... ok
+test ooxml::word::tests::ct_177_both_neighbors_keep_positions_and_formatting ... ok
+test ooxml::word::tests::ct_177_deleted_rows_do_not_define_the_grid ... ok
+test ooxml::word::tests::ct_177_expansion_limits_and_malformed_grids ... ok
+test ooxml::word::tests::ct_177_grid_expansion ... ok
+test ooxml::word::tests::ct_177_grid_order_and_omitted_unit_span ... ok
+test ooxml::word::tests::ct_177_vertical_merge_is_not_a_padding_cell ... ok
+test ooxml::word::tests::hf_section_attributes_and_filtered_page_breaks ... ok
+test ooxml::word::media::tests::hf_media_brand_png ... ok
+test ooxml::word::tests::office_word_inline_image_uses_visible_body_only ... ok
+test ooxml::word::tests::refresh_word_body_paragraph_properties_preserve_visible_content ... ok
+test ooxml::word::tests::office_word_visible_color_cascade_and_table ... ok
+test ooxml::word::tests::refresh_word_break_before_selects_first_even_and_default_headers ... ok
+test ooxml::word::tests::refresh_word_break_before_boundaries ... ok
+test ooxml::word::tests::story_ok_inline_image_table_footer_and_visibility ... ok
+test ooxml::word::tests::story_ok_visible_utf8_marks_after_numbering_and_in_tables ... ok
+test ooxml::word::tests::refresh_word_invalid_or_out_of_scope_layout ... ok
+test ooxml::word::tests::story_reject_inconsistent_mce_capabilities ... ok
+test ooxml::word::tests::w01_ok_controls_and_merged_grid ... ok
+test ooxml::word::tests::w01_reject_duplicate_wrong_context_or_invalid_merge ... ok
+test opc::tests::nextopc_detect_declared_type_without_guessing_names ... ok
+test opc::tests::reject_ambiguous_external_and_missing_main ... ok
+test opc::tests::reject_duplicate_content_types ... ok
+test opc::tests::word_main_needs_no_part_relationships ... ok
+test opc::tests::workbook_relationship_ids_are_local_and_external_targets_are_discarded ... ok
+test package::tests::paths ... ok
+test ooxml::word::tests::story_reject_unsafe_picture_references_and_overflow ... ok
+test package::zip_limits::cumulative_keeps_repeated_reads ... ok
+test package::zip_limits::declared_size_bounds ... ok
+test package::zip_limits::duplicate_rejected ... ok
+test package::zip_limits::reopen_keeps_expansion_limit ... ok
+test pptx::inherited::tests::ct119_theme_image_scope_and_explicit_background ... ok
+test package::tests::xml_limits ... ok
+test pptx::inherited::tests::reuse_only_matching_parts_and_clear_missing_ancestors ... ok
+test pptx::render::charts::analysis::tests::coefficients ... ok
+test pptx::render::charts::analysis::tests::error_range ... ok
+test pptx::render::charts::analysis::tests::exponential_r2 ... ok
+test pptx::render::charts::axes::depth_tests::ct67_only_undefined_trailing_zero_is_optional ... ok
+test pptx::render::charts::axes::tests::ct135_bubble_auto_axes_and_fixed_interval ... ok
+test pptx::render::charts::axes::tests::ct87_auto_range_keeps_zero_and_respects_explicit_bounds ... ok
+test pptx::render::charts::axes::tests::reject_invalid_or_excessive_ticks ... ok
+test pptx::render::charts::axes::tests::reversed_percent_axis_and_clip_guard ... ok
+test pptx::inherited::tests::oversized_and_invalid_parts_are_not_retained ... ok
+test pptx::render::charts::extended::map::tests::ct69_decode_checked_points ... ok
+test pptx::render::charts::extended::tests::ct63_bins_and_quartiles ... ok
+test pptx::render::charts::extended::tests::ct63_read_actual_chart_data ... ok
+test pptx::render::charts::extended::tests::ct89_rectangles_partition_parent_by_weight ... ok
+test pptx::render::charts::more_tests::ct62_ring_has_inner_boundary ... ok
+test pptx::render::charts::decorations::tests::ct135_theme_auto_title_and_no_implicit_pie_legend ... ok
+test pptx::render::charts::more_tests::ct88_theme_accent_and_fallback ... ok
+test pptx::render::charts::more_tests::ct62_stack_signed_values ... ok
+test pptx::render::charts::more_tests::ct95_96_reverse_bars_and_explicit_bounds ... ok
+test pptx::render::charts::more_tests::ct98_point_label_overrides_and_bad_index ... ok
+test pptx::render::charts::more_tests::point_cache_preserves_order_and_rejects_duplicate_or_missing_indices ... ok
+test pptx::render::charts::more_tests::ct99_101_color_format_hidden_axis_and_absent_legend ... ok
+test pptx::render::charts::more_tests::unknown_chart_kind_is_an_unsupported_drawing ... ok
+test pptx::render::charts::parse::tests::ct132_normalize_each_category_keep_raw_labels ... ok
+test pptx::render::charts::polar::tests::ct136_filled_radar_uses_series_paint_and_grid_order ... ok
+test pptx::render::charts::parse::tests::ct132_unsupported_inputs_and_clipped_ranges ... ok
+test pptx::render::charts::polar::tests::ct136_marker_radar_stays_unfilled ... ok
+test pptx::render::charts::solid::tests::ct42_both_amount_and_share ... ok
+test pptx::render::charts::solid::tests::ct91_projection_respects_view_and_fits_extreme_depth ... ok
+test pptx::render::charts::solid::tests::ct92_interpolate_both_band_edges ... ok
+test pptx::render::charts::solid::tests::ct93_perspective_pie_keeps_category_labels ... ok
+test pptx::render::charts::solid::tests::incomplete_depth_series_and_missing_values_fail ... ok
+test pptx::render::charts::solid::tests::sort_faces_and_preserve_the_front_measurement ... ok
+test pptx::render::charts::solid::tests::wrapped_front_half_and_single_slice ... ok
+test pptx::render::compatibility_tests::ct60_require_embedded_picture ... ok
+test pptx::render::compatibility_tests::ct61_master_uses_footer_type ... ok
+test pptx::render::charts::solid::tests::ct142_radial_faces_only_on_exploded_wedges ... ok
+test pptx::render::diagnostics::ct137_quality_is_scoped_deduplicated_and_bounded ... ok
+test pptx::render::diagnostics::tests::ct133_diagnostics_contain_only_codes_and_bounded_numbers ... ok
+test pptx::render::effects::tests::ct109_depth_directions ... ok
+test pptx::render::effects::tests::ct108_camera_is_independent_of_material ... ok
+test pptx::render::effects::tests::ct110_rotated_depth_is_bounded ... ok
+test pptx::render::effects::tests::ct139_bounded_effect_list ... ok
+test pptx::render::effects::tests::ct139_off_axis_and_default_bevel ... ok
+test pptx::render::fidelity::ct73_to_78_paint_geometry_and_color ... ok
+test pptx::render::fidelity::ct81_connector_and_tip ... ok
+test pptx::render::fidelity::ct82_font_without_color_inherits ... ok
+test pptx::render::fidelity::ct90_paragraphs_share_column_context ... ok
+test pptx::render::geometry::tests::ct131_freeform_arcs ... ok
+test pptx::render::geometry::tests::ct134_custom_path_fill_modes ... ok
+test pptx::render::geometry::tests::ct141_nonuniform_path_preserves_arc_angles ... ok
+test pptx::render::geometry::tests::ct52_paths_reject_non_numeric_and_unknown_geometry ... ok
+test pptx::render::geometry::tests::ct56_optional_viewport ... ok
+test pptx::render::gradient::tests::cap_stops ... ok
+test pptx::render::gradient::tests::ct112_transparent_stops_retain_rgb ... ok
+test pptx::render::gradient::tests::ct140_hatches_are_distinct_and_unknown_patterns_are_reported ... ok
+test pptx::render::gradient::tests::theme_and_alpha ... ok
+test pptx::render::lines::tests::ct123_shape_dash_scales_and_respects_explicit_solid ... ok
+test pptx::render::lines::tests::ct125_stroke_and_fill_have_independent_opacity ... ok
+test pptx::render::lines::tests::ct141_caps_preserve_custom_period_and_override_theme ... ok
+test pptx::render::lines::tests::ct141_compound_line_tracks_normal_and_keeps_one_arrow ... ok
+test pptx::render::lines::tests::ct141_invalid_or_long_cycles_fall_back_without_unsafe_svg ... ok
+test pptx::render::lines::tests::ct150_round_shaft_stays_under_arrow_tips ... ok
+test pptx::render::metafile::tests::ct64_sniff_and_bound ... ok
+test pptx::render::metafile::tests::ct65_count_does_not_replace_eof ... ok
+test pptx::render::metafile::tests::ct66_state_and_points_are_bounded ... ok
+test pptx::render::partial::tests::ct129_split_pie_requires_complete_data ... ok
+test pptx::render::partial::tests::ct129_unknown_preset_rolls_back_only_its_own_items ... ok
+test pptx::render::phase4_tests::ct40_titles_values_and_legend ... ok
+test pptx::render::phase4_tests::ct41_duplicate_diagram_text_and_empty_tree ... ok
+test pptx::render::geometry::tests::ct131_arc_path_budget ... ok
+test pptx::render::presets::tests::ct130_adjustments_change_wave_and_callout_bounds ... ok
+test pptx::render::presets::tests::compressed_presets_match_all_source_definitions ... ok
+test pptx::render::presets::tests::ct130_math_not_equal_uses_tangent_and_frame_has_hole ... ok
+test pptx::render::presets::tests::ct83_elliptic_hole_and_signed_adjustment ... ok
+test pptx::render::presets::tests::ct84_facets_have_separate_shading_and_outline ... ok
+test pptx::render::presets::tests::ct85_triangle_text_inside_lower_half ... ok
+test pptx::render::presets::tests::ct94_97_rounded_tail_and_down_arrow ... ok
+test pptx::render::presets::tests::preset_cache_shares_only_definitions ... ok
+test pptx::render::regression::ct120_map_colors_inheritance_and_swaps ... ok
+test pptx::render::regression::ct36_line_does_not_take_a_bar_slot ... ok
+test pptx::render::regression::ct37_only_pair_lengths_must_match ... ok
+test pptx::render::regression::ct38_inherit_each_text_property ... ok
+test pptx::render::regression::ct39_missing_axes_are_not_invented ... ok
+test pptx::render::table::tests::ct144_distinguish_table_ink_and_font_reference ... ok
+test pptx::render::text::tests::ct111_spacing_indents_and_list_numbers ... ok
+test pptx::render::text::tests::ct111_suppress_outer_spacing_only ... ok
+test pptx::render::text::tests::ct115_vertical_list_margins ... ok
+test pptx::render::text::tests::ct118_relationship_scope_and_overrides ... ok
+test pptx::render::text::tests::ct121_title_anchor_precedence ... ok
+test pptx::render::text::tests::ct124_wrap_anchor_on_first_run_only ... ok
+test pptx::render::transform::tests::ct143_group_bounds_keep_coordinate_limit ... ok
+test pptx::render::transform::tests::ct143_group_order_and_orientation ... ok
+test pptx::render::typography::tests::ct113_link_style_and_safe_destination ... ok
+test pptx::render::typography::tests::ct116_picture_bullet_embeds_only_shared_media_id ... ok
+test pptx::render::typography::tests::ct50_decorations_are_numeric_and_untrusted_text_is_escaped ... ok
+test pptx::render::typography::tests::ct51_math_fraction_and_invalid_input ... ok
+test pptx::render::vector::tests::ct57_rebuild_or_reject ... ok
+test pptx::render::visibility::tests::visibility_is_scoped_to_the_owning_shape ... ok
+test session::tests::failed_open_does_not_install_a_document ... ok
+test tests::worker_error_responses_keep_their_public_codes ... ok
+test pptx::render::presets::tests::ct130_every_preset_draws_finite_paths ... ok
+test ooxml::values::tests::ct178_inferred_cells_still_count_outside_view ... ok
+test ooxml::visibility::tests::jointword_reject_visible_bytes_over_story_limit ... ok
+
+test result: ok. 258 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.28s
+
+
++ /workspace/.miruplex-tools/venv/bin/python3 tools/prototype_checks.py
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.04s
+     Running unittests src/lib.rs (target/debug/deps/miruplex-d915f5f75633ae7d)
+
+running 151 tests
+test ooxml::excel::tests::ct_166_visible_column_merge_outside_view ... ok
+test ooxml::excel::tests::x01_ok_empty_merge_with_and_without_explicit_origin ... ok
+test ooxml::excel::tests::x01_ok_sparse_clipping_and_retained_capacity ... ok
+test ooxml::excel::tests::x01_reject_duplicate_outside_view_bad_address_or_wrong_link ... ok
+test ooxml::job::tests::c04_crc_and_size_fail_closed ... ok
+test ooxml::job::tests::c04_reservation_bounds_and_drop ... ok
+test ooxml::job::tests::c04_generation_change_and_cancel_after_crc ... ok
+test ooxml::mce::tests::c02_first_choice_all_requires_and_fallback ... ok
+test ooxml::mce::tests::c02_namespace_and_attribute_identity ... ok
+test ooxml::mce::tests::c02_invalid_branches_limits_and_abort ... ok
+test ooxml::mce::tests::c02_scoped_ignorable_process_content_and_must_understand ... ok
+test ooxml::numbering::tests::interop_docx_style_bullet_requires_matching_level_and_font ... ok
+test ooxml::numbering::tests::lists_decimal_suffix_and_default ... ok
+test ooxml::numbering::tests::lists_unique_style_across_levels_ignorable_attributes ... ok
+test ooxml::numbering::tests::numbering_instances_and_rejections ... ok
+test ooxml::parts::tests::c01_path_cycle_and_shared_descendant ... ok
+test ooxml::parts::tests::c01_reject_wrong_types_missing_duplicate_and_escape ... ok
+test ooxml::parts::tests::c01_source_local_ids_external_and_budget ... ok
+test ooxml::parts::tests::c04_cumulative_bound_including_repeated_reads ... ok
+test ooxml::parts::tests::implicit_ok_arbitrary_id ... ok
+test ooxml::parts::tests::c01_three_main_types_both_classes ... ok
+test ooxml::parts::tests::nextpart_ok_optional_is_source_scoped_and_required_stays_required ... ok
+test ooxml::parts::tests::implicit_reject_ambiguous_external_missing_and_mime ... ok
+test ooxml::job::tests::c04_stored_deflated_chunk_boundaries ... ok
+test ooxml::parts::tests::nextpart_reject_damaged_ambiguous_or_foreign_dependency ... ok
+test ooxml::preview::tests::preview_header_rows_merged_cells ... ok
+test ooxml::preview::tests::preview_merged_grid ... ok
+test ooxml::preview::tests::preview_header_rows_final_contiguous_prefix ... ok
+test ooxml::preview::tests::preview_utf16_marks_after_hidden_and_merged_cell ... ok
+test ooxml::preview::tests::preview_worker_consumes_input_and_clears_previous_result ... ok
+test ooxml::preview::tests::refresh_word_projection_units_and_reset ... ok
+test ooxml::scene::paint::tests::office_slide_column_names_only_when_shown ... ok
+test ooxml::scene::paint::tests::office_slide_no_cropped_or_modified_bitmap ... ok
+test ooxml::scene::tests::interop_slide_ok_branch_selection ... ok
+test ooxml::scene::tests::interop_slide_ok_simple_and_empty ... ok
+test ooxml::preview::tests::preview_bounds_and_display_only ... ok
+test ooxml::scene::tests::interop_slide_reject_invisible_inherited_labels ... ok
+test ooxml::preview::tests::preview_paragraph_limit ... ok
+test ooxml::scene::tests::interop_slide_reject_text_limits ... ok
+test ooxml::scene::tests::interop_slide_reject_unsafe_or_unknown_text ... ok
+test ooxml::scene::tests::jointslides_ok_ignore_unselected_frame_only ... ok
+test ooxml::scene::tests::jointslides_ok_ordered_scene ... ok
+test ooxml::scene::tests::jointslides_reject_broken_selected_frame ... ok
+test ooxml::scene::tests::nextpptx_reject_invalid_mce_theme_and_xml ... ok
+test ooxml::scene::tests::p02_ok_index_once_for_twice_the_references ... ok
+test ooxml::scene::tests::p02_ok_scene ... ok
+test ooxml::scene::tests::p02_reject_duplicate_placeholder_and_theme_modifier ... ok
+test ooxml::scene::tests::office_slide_bold_visibility_and_color ... ok
+test ooxml::scene::tests::p02_reject_invalid_dependencies ... ok
+test ooxml::scene::tests::prepub_slide_extent_missing_duplicate_and_bounds ... ok
+test ooxml::scene::tests::prepub_slide_chart_and_fallback_after_nested_groups ... ok
+test ooxml::scene::tests::nextpptx_mce_parse_count_and_events ... ok
+test ooxml::scene::tests::preview_slides_reject_hidden ... ok
+test ooxml::scene::tests::refresh_slides_combined ... ok
+test ooxml::scene::tests::refresh_slides_left_inset ... ok
+test ooxml::job::tests::c04_cancel_three_mib_replay_eight_mib ... ok
+test ooxml::scene::tests::refresh_slides_line_breaks ... ok
+test ooxml::scene::tests::prepub_slide_label_after_rotation ... ok
+test ooxml::scene::tests::prepub_slide_root_coordinates_after_mce_and_layout ... ok
+test ooxml::scene::tests::refresh_slides_uniform_font_size ... ok
+test ooxml::scene::tests::semantic_title_pages ... ok
+test ooxml::schema::tests::c03_control_context ... ok
+test ooxml::schema::tests::c03_order_and_bounds ... ok
+test ooxml::schema::tests::c03_sheets ... ok
+test ooxml::schema::tests::c03_stream_limits ... ok
+test ooxml::slides::tests::p01_ok_chart_or_image_once ... ok
+test ooxml::scene::tests::semantic_title_inheritance ... ok
+test ooxml::slides::tests::p01_reject_split_numeric_sources_and_truncated_png ... ok
+test ooxml::trial::integration_mistyped_selected_relationship ... ok
+test ooxml::slides::tests::p01_reject_selected_branch_without_substitution ... ok
+test ooxml::trial::integration_selected_content_only ... ok
+test ooxml::values::tests::ct178_clipped_inferred_merge_and_limits ... ok
+test ooxml::scene::tests::refresh_slides_reject_unsafe_or_mixed ... ok
+test ooxml::values::tests::ct178_omitted_coordinates_match_explicit_sparse_rows ... ok
+test ooxml::scene::tests::semantic_title_rejects_unsafe ... ok
+test ooxml::values::tests::ct178_qualified_address_is_not_omitted ... ok
+test ooxml::values::tests::ct178_row_heights_follow_omitted_row_numbers ... ok
+test ooxml::values::tests::ct178_styles_cached_values_and_private_text_stay_in_their_cells ... ok
+test ooxml::values::tests::ct178_unordered_explicit_coordinates_reset_the_cursor ... ok
+test ooxml::values::tests::ct178_invalid_coordinates_fail_even_outside_view ... ok
+test ooxml::values::tests::excel_saved_errors_dates_and_unsupported_formats ... ok
+test ooxml::values::tests::excel_sheet_view_zero_and_clipped_formula ... ok
+test ooxml::values::tests::jointexcel_ok_clipped_values ... ok
+test ooxml::values::tests::jointexcel_reject_bad_origin_overlap_bad_style_and_duplicate ... ok
+test ooxml::values::tests::excel_serial_epochs_and_limits ... ok
+test ooxml::values::tests::excel_formats_guard_implicit_and_clipped_merge_origins ... ok
+test ooxml::values::tests::nextexcel_reject_malformed_table_only_when_shared_cell_requested ... ok
+test ooxml::values::tests::nextexcel_reject_invalid_unselected_structure ... ok
+test ooxml::values::tests::nextexcel_reject_remote_index_only_when_requested ... ok
+test ooxml::values::tests::office_excel_formula_strings_are_literal_cached_values ... ok
+test ooxml::values::tests::office_excel_styles_project_only_visible_merged_origins ... ok
+test ooxml::values::tests::office_excel_logical_and_physical_border_directions ... ok
+test ooxml::values::tests::nextexcel_ok_sparse_shared_index_and_reuse ... ok
+test ooxml::values::tests::refresh_excel_boolean_explicit_alignment_and_zero ... ok
+test ooxml::values::tests::refresh_excel_boolean_only_and_cached ... ok
+test ooxml::values::tests::refresh_excel_italic_wrap_inheritance_and_reset ... ok
+test ooxml::values::tests::refresh_excel_reject_invalid_style_flags ... ok
+test ooxml::values::tests::x02_ok_percent_rounds_ties_away_from_zero ... ok
+test ooxml::values::tests::x02_ok_saved_display_and_formula ... ok
+test ooxml::values::tests::refresh_excel_reject_malformed_boolean ... ok
+test ooxml::values::tests::x02_reject_bad_indices_duplicates_and_nonfinite ... ok
+test ooxml::values::tests::preview_excel_reject_hidden ... ok
+test ooxml::visibility::tests::jointword_ok_visible_controls_and_merged_cells ... ok
+test ooxml::visibility::tests::interop_docx_layout_and_unsupported_style_boundaries ... ok
+test ooxml::visibility::tests::nextword_ok_merged_paragraph_reset ... ok
+test ooxml::visibility::tests::nextword_ok_no_styles ... ok
+test ooxml::visibility::tests::nextword_reject_declaration_without_part_or_relationship ... ok
+test ooxml::visibility::tests::jointword_reject_invalid_cell_after_valid_prefix ... ok
+test ooxml::visibility::tests::nextword_reject_orphan_case_variant ... ok
+test ooxml::visibility::tests::ready_emphasis_toggle_hierarchy_and_hidden_text ... ok
+test ooxml::visibility::tests::nextword_reject_missing_style_and_invalid_dependencies ... ok
+test ooxml::visibility::tests::ready_outline_explicit_inherited_reset_and_invalid ... ok
+test ooxml::visibility::tests::ready_style_caps_off_preserves_independent_vanish ... ok
+test ooxml::visibility::tests::ready_style_missing_paragraph_and_defaults ... ok
+test ooxml::visibility::tests::ready_style_table_reference_and_visibility ... ok
+test ooxml::visibility::tests::ready_style_table_and_visible_breaks ... ok
+test ooxml::visibility::tests::ready_style_unused_caps_and_active_rejection ... ok
+test ooxml::visibility::tests::w02_ok_cached_and_visible_only ... ok
+test ooxml::visibility::tests::w02_ok_toggle_levels ... ok
+test ooxml::visibility::tests::wordflow_ok_final_rows_without_grid ... ok
+test ooxml::visibility::tests::w02_reject_cycles_and_invalid_fields ... ok
+test ooxml::visibility::tests::wordflow_ok_named_style_and_revisions ... ok
+test ooxml::word::media::tests::hf_media_bad_framing_and_limits ... ok
+test ooxml::visibility::tests::wordflow_reject_invalid_metadata_and_ambiguous_revisions ... ok
+test ooxml::word::media::tests::hf_media_declared_dimensions_and_extensions ... ok
+test ooxml::word::media::tests::hf_media_scoped_sources_and_dedup ... ok
+test ooxml::word::stories::tests::hf_plan_blanks_and_duplicates ... ok
+test ooxml::word::stories::tests::hf_plan_inherit_and_reenable ... ok
+test ooxml::word::tests::ct_160_horizontal_span_keeps_third_column ... ok
+test ooxml::word::tests::ct_177_both_neighbors_keep_positions_and_formatting ... ok
+test ooxml::word::tests::ct_177_deleted_rows_do_not_define_the_grid ... ok
+test ooxml::word::tests::ct_177_expansion_limits_and_malformed_grids ... ok
+test ooxml::word::tests::ct_177_grid_expansion ... ok
+test ooxml::word::media::tests::hf_media_brand_png ... ok
+test ooxml::word::tests::ct_177_grid_order_and_omitted_unit_span ... ok
+test ooxml::word::tests::ct_177_vertical_merge_is_not_a_padding_cell ... ok
+test ooxml::word::tests::hf_section_attributes_and_filtered_page_breaks ... ok
+test ooxml::word::tests::office_word_visible_color_cascade_and_table ... ok
+test ooxml::word::tests::office_word_inline_image_uses_visible_body_only ... ok
+test ooxml::word::tests::refresh_word_body_paragraph_properties_preserve_visible_content ... ok
+test ooxml::word::tests::refresh_word_break_before_selects_first_even_and_default_headers ... ok
+test ooxml::word::tests::refresh_word_break_before_boundaries ... ok
+test ooxml::word::tests::story_ok_inline_image_table_footer_and_visibility ... ok
+test ooxml::word::tests::refresh_word_invalid_or_out_of_scope_layout ... ok
+test ooxml::word::tests::story_ok_visible_utf8_marks_after_numbering_and_in_tables ... ok
+test ooxml::word::tests::story_reject_inconsistent_mce_capabilities ... ok
+test ooxml::word::tests::story_reject_unsafe_picture_references_and_overflow ... ok
+test ooxml::word::tests::w01_ok_controls_and_merged_grid ... ok
+test ooxml::word::tests::w01_reject_duplicate_wrong_context_or_invalid_merge ... ok
+test ooxml::visibility::tests::jointword_reject_visible_bytes_over_story_limit ... ok
+test ooxml::values::tests::ct178_inferred_cells_still_count_outside_view ... ok
+
+test result: ok. 151 passed; 0 failed; 0 ignored; 0 measured; 115 filtered out; finished in 3.00s
+
+
+OOXML executed {'ct': 8, 'x01': 3, 'c04': 6, 'c02': 4, 'interop': 7, 'lists': 2, 'numbering': 1, 'c01': 4, 'implicit': 2, 'nextpart': 2, 'preview': 9, 'refresh': 15, 'office': 8, 'jointslides': 3, 'nextpptx': 2, 'p02': 4, 'prepub': 4, 'semantic': 3, 'c03': 4, 'p01': 3, 'integration': 2, 'ct178': 8, 'excel': 4, 'jointexcel': 2, 'nextexcel': 4, 'x02': 3, 'jointword': 3, 'nextword': 5, 'ready': 7, 'w02': 3, 'wordflow': 3, 'hf': 7, 'story': 4, 'w01': 2}
+
++ cargo check --locked --target wasm32-unknown-unknown --features ooxml-prototype
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.05s
+
++ npm run build
+
+> build
+> cargo build --locked --release --target wasm32-unknown-unknown --target-dir target && tsc && node tools/package.mjs
+
+    Finished `release` profile [optimized] target(s) in 0.03s
+
++ /workspace/.miruplex-tools/venv/bin/python3 tools/regressions.py
+
++ npm test
+
+> test
+> node --test tests/build.test.mjs tests/budget.test.mjs
+
+TAP version 13
+# Subtest: CT-25 rejected overlap preserves the old owner and balance
+ok 1 - CT-25 rejected overlap preserves the old owner and balance
+  ---
+  duration_ms: 3.711201
+  type: 'test'
+  ...
+# Subtest: CT-28 capacity is included once and hard bound enforced
+ok 2 - CT-28 capacity is included once and hard bound enforced
+  ---
+  duration_ms: 40.571241
+  type: 'test'
+  ...
+# Subtest: Image overlap, arithmetic and stale release fail closed
+ok 3 - Image overlap, arithmetic and stale release fail closed
+  ---
+  duration_ms: 0.545761
+  type: 'test'
+  ...
+# Subtest: CT-43 a rejected decode does not end the remaining leases
+ok 4 - CT-43 a rejected decode does not end the remaining leases
+  ---
+  duration_ms: 36.737958
+  type: 'test'
+  ...
+# Subtest: CT-152 image planning reads the viewport once only for nonempty batches
+ok 5 - CT-152 image planning reads the viewport once only for nonempty batches
+  ---
+  duration_ms: 0.312771
+  type: 'test'
+  ...
+# Subtest: CT-151 viewport fit uses both dimensions, DPR and source-capped demand
+ok 6 - CT-151 viewport fit uses both dimensions, DPR and source-capped demand
+  ---
+  duration_ms: 0.51916
+  type: 'test'
+  ...
+# Subtest: Image stages preserve aspect ratio, cap at source, fall back and reject unsafe peaks
+ok 7 - Image stages preserve aspect ratio, cap at source, fall back and reject unsafe peaks
+  ---
+  duration_ms: 0.289739
+  type: 'test'
+  ...
+# Subtest: Fast encoding spends only spare workspace and keeps the original quality
+ok 8 - Fast encoding spends only spare workspace and keeps the original quality
+  ---
+  duration_ms: 0.455694
+  type: 'test'
+  ...
+# Subtest: 応答照合は同じ要求番号でも対象の全座標が一致する場合に限る
+ok 9 - 応答照合は同じ要求番号でも対象の全座標が一致する場合に限る
+  ---
+  duration_ms: 0.625287
+  type: 'test'
+  ...
+# Subtest: 形式の確定後に対象を選択し、不正な対象と別スライドの応答を拒否
+ok 10 - 形式の確定後に対象を選択し、不正な対象と別スライドの応答を拒否
+  ---
+  duration_ms: 4.245882
+  type: 'test'
+  ...
+# Subtest: CT-114 書式境界をまたぐ単語を再計測せず次行に送る
+ok 11 - CT-114 書式境界をまたぐ単語を再計測せず次行に送る
+  ---
+  duration_ms: 1.167438
+  type: 'test'
+  ...
+# Subtest: CT-117 和欧混植で行頭禁則を保ち、連続する空白は詰めない
+ok 12 - CT-117 和欧混植で行頭禁則を保ち、連続する空白は詰めない
+  ---
+  duration_ms: 1.075918
+  type: 'test'
+  ...
+# Subtest: タブの右揃えに後続の書式を含め、縦書きの方向を反映する
+ok 13 - タブの右揃えに後続の書式を含め、縦書きの方向を反映する
+  ---
+  duration_ms: 0.445616
+  type: 'test'
+  ...
+# Subtest: 配布用 WASM が単独で起動し、整数を受け渡せる
+ok 14 - 配布用 WASM が単独で起動し、整数を受け渡せる
+  ---
+  duration_ms: 21.28742
+  type: 'test'
+  ...
+# Subtest: WASM rejects oversized input before allocation and invalid slide access
+ok 15 - WASM rejects oversized input before allocation and invalid slide access
+  ---
+  duration_ms: 18.397595
+  type: 'test'
+  ...
+# Subtest: Workerの失効応答を破棄し、別の要求への応答で展開予算を戻さない
+ok 16 - Workerの失効応答を破棄し、別の要求への応答で展開予算を戻さない
+  ---
+  duration_ms: 5.825637
+  type: 'test'
+  ...
+1..16
+# tests 16
+# suites 0
+# pass 16
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 281.653149
+
++ node tests/phase52-cancel.mjs dist
+dist { encoded: 0, closed: 1, discarded: true }
+
++ /workspace/.miruplex-tools/venv/bin/python3 tools/second_browser.py /workspace/ooxml-docs/target/verify/tmpu8magpo8/projection
+Projection PASS Chromium 156.0.8078.79 W02 response DOM AX diagnostics console x2; P02 scene x3; changed pixels 0
+Joint PASS Word DOM AX merges; Excel grid values; PPTX frame overlap and series x2
+Optional styles PASS Word response DOM AX diagnostics console x2
+
++ /workspace/.miruplex-tools/venv/bin/python3 -u /workspace/ooxml-docs/target/verify/tmpu8magpo8/tests/pptx_browser.py
+OK text + picture + table + chart 38077 bytes expanded, image 1441130
+OK Chromium 156.0.8078.79 python-pptx, EMU, layout, circular navigation
+OK CT-06: latest request only
+OK stored ZIP and reversed slide order
+OK lazy slide error and recovery
+OK missing image/chart: slide failure isolated
+OK invalid packages, no external request, file replacement
+
++ /workspace/.miruplex-tools/venv/bin/python3 -u /workspace/ooxml-docs/target/verify/tmpu8magpo8/tests/links_browser.py
+CT-113: inert external link, keyboard, picture and button jumps
+
++ /workspace/.miruplex-tools/venv/bin/python3 -u /workspace/ooxml-docs/target/verify/tmpu8magpo8/tests/effects_browser.py
+CT-139 combined effects, bevel, projection and 3 WordArt envelopes passed

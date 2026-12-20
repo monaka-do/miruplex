@@ -1,0 +1,129 @@
+{
+  "browser": "156.0.8078.79",
+  "assets": {
+    "_headers": "73eb20ebf74b77acdfc0f2236c34420ae70e4beca4a57c20d870419d7ebb7f96",
+    "app.js": "0ddea5a188c66adfef0ee7db6d13fe8f051727ed36680e3522890ac9e97e9bb2",
+    "engine.wasm": "d8c8b7d8933bfabf71538735e1b9bfa478b82bee38fa00a99fd40e8ae2f41d5e",
+    "index.html": "caec62037cdbed47b9b52002d55797421dee3d6189e28def16099443c2f74e08",
+    "view.css": "e68f405513fd3cfc3fd0adcfa4a7aff284592ef39ef30598da88f2038d8b9114",
+    "worker.js": "0c1d974fc1d9ff036bee31696328781e0df8f8d4fcad3905f8b28b58b6da958a"
+  },
+  "runs": [
+    {
+      "width": 390,
+      "zoom": 1,
+      "viewport": [
+        390,
+        840,
+        1,
+        1
+      ],
+      "status": {
+        "success": "本文を表示しました。",
+        "partial": "本文を部分表示しています。一部の書式を省略しました。",
+        "reject": "この文書には検証版で扱えない形式や機能があります。"
+      },
+      "heading_level": 2,
+      "columnheaders": 20,
+      "cells": 420,
+      "scroll_end": [
+        868,
+        749
+      ],
+      "final_cell": {
+        "stable": 8,
+        "left": 301.09375,
+        "right": 361.09375,
+        "top": 628.40625,
+        "bottom": 690.90625,
+        "scrollY": 576
+      },
+      "layout": "ok",
+      "screenshots": [
+        "interaction-390-1x-success.png",
+        "interaction-390-1x-end.png",
+        "interaction-390-1x-partial.png",
+        "interaction-390-1x-reject.png",
+        "interaction-390-1x-recovery.png"
+      ]
+    },
+    {
+      "width": 1100,
+      "zoom": 1,
+      "viewport": [
+        1100,
+        840,
+        1,
+        1
+      ],
+      "status": {
+        "success": "本文を表示しました。",
+        "partial": "本文を部分表示しています。一部の書式を省略しました。",
+        "reject": "この文書には検証版で扱えない形式や機能があります。"
+      },
+      "heading_level": 2,
+      "columnheaders": 20,
+      "cells": 420,
+      "scroll_end": [
+        247,
+        707
+      ],
+      "final_cell": {
+        "stable": 8,
+        "left": 966.5,
+        "right": 1026.5,
+        "top": 655.78125,
+        "bottom": 718.28125,
+        "scrollY": 342
+      },
+      "layout": "ok",
+      "screenshots": [
+        "interaction-1100-1x-success.png",
+        "interaction-1100-1x-end.png",
+        "interaction-1100-1x-partial.png",
+        "interaction-1100-1x-reject.png",
+        "interaction-1100-1x-recovery.png"
+      ]
+    },
+    {
+      "width": 1100,
+      "zoom": 2,
+      "viewport": [
+        550,
+        420,
+        2,
+        1
+      ],
+      "status": {
+        "success": "本文を表示しました。",
+        "partial": "本文を部分表示しています。一部の書式を省略しました。",
+        "reject": "この文書には検証版で扱えない形式や機能があります。"
+      },
+      "heading_level": 2,
+      "columnheaders": 20,
+      "cells": 420,
+      "scroll_end": [
+        721,
+        1014.5
+      ],
+      "final_cell": {
+        "stable": 8,
+        "left": 454.5,
+        "right": 514.5,
+        "top": 230.5390625,
+        "bottom": 293.0390625,
+        "scrollY": 566.5
+      },
+      "layout": "ok",
+      "screenshots": [
+        "interaction-1100-2x-success.png",
+        "interaction-1100-2x-end.png",
+        "interaction-1100-2x-partial.png",
+        "interaction-1100-2x-reject.png",
+        "interaction-1100-2x-recovery.png"
+      ]
+    }
+  ],
+  "zoom_method": "Chromium partition.default_zoom_level",
+  "scope": "Synthetic DOCX; keyboard opens chooser, Playwright supplies bytes. AX tree only; no OS picker or spoken output."
+}

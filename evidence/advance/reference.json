@@ -1,0 +1,1275 @@
+{
+  "version": 1,
+  "dpi": 96,
+  "documents": {
+    "examples/plan.docx": {
+      "sha256": "b271bd8f62ff7f3e9506c9208bd0b9e6aaacbdf9c9b720e6e1734a5706793fbc",
+      "size": [
+        816.0,
+        1056.0
+      ],
+      "visible": {
+        "1/body/p1": {
+          "page": 1,
+          "kind": "paragraph",
+          "text": "港町ロースタリー　／　業務改善室",
+          "px": 13.333333333333334,
+          "halfPoints": 20,
+          "fill": null,
+          "ink": "006E63",
+          "bold": true,
+          "align": "left",
+          "breakBefore": false,
+          "firstLine": 0.0,
+          "before": 8.0,
+          "after": 5.333333333333333,
+          "lineFactor": 1.25,
+          "explicitLines": [
+            "港町ロースタリー　／　業務改善室"
+          ],
+          "rect": null,
+          "content": [
+            120.0,
+            96.0,
+            576.0,
+            864.0
+          ]
+        },
+        "1/body/p2": {
+          "page": 1,
+          "kind": "paragraph",
+          "text": "昼休みの受け取り時間を短くする",
+          "px": 26.666666666666668,
+          "halfPoints": 40,
+          "fill": null,
+          "ink": "15344B",
+          "bold": true,
+          "align": "center",
+          "breakBefore": false,
+          "firstLine": 0.0,
+          "before": 8.0,
+          "after": 18.666666666666668,
+          "lineFactor": 1.25,
+          "explicitLines": [
+            "昼休みの受け取り時間を短くする"
+          ],
+          "rect": null,
+          "content": [
+            120.0,
+            96.0,
+            576.0,
+            864.0
+          ]
+        },
+        "1/body/p3": {
+          "page": 1,
+          "kind": "paragraph",
+          "text": "2026年7月10日　試行計画　01",
+          "px": 13.333333333333334,
+          "halfPoints": 20,
+          "fill": null,
+          "ink": "006E63",
+          "bold": false,
+          "align": "right",
+          "breakBefore": false,
+          "firstLine": 0.0,
+          "before": 8.0,
+          "after": 5.333333333333333,
+          "lineFactor": 1.25,
+          "explicitLines": [
+            "2026年7月10日　試行計画　01"
+          ],
+          "rect": null,
+          "content": [
+            120.0,
+            96.0,
+            576.0,
+            864.0
+          ]
+        },
+        "1/body/p4": {
+          "page": 1,
+          "kind": "paragraph",
+          "text": "1　試行の目的",
+          "px": 18.666666666666668,
+          "halfPoints": 28,
+          "fill": null,
+          "ink": "006E63",
+          "bold": true,
+          "align": "left",
+          "breakBefore": false,
+          "firstLine": 0.0,
+          "before": 18.666666666666668,
+          "after": 5.333333333333333,
+          "lineFactor": 1.25,
+          "explicitLines": [
+            "1　試行の目的"
+          ],
+          "rect": null,
+          "content": [
+            120.0,
+            96.0,
+            576.0,
+            864.0
+          ]
+        },
+        "1/body/p5": {
+          "page": 1,
+          "kind": "paragraph",
+          "text": "中央店では正午に注文が集中し、受け取りまで平均9分かかります。注文口と受取口を分け、平均6分以内を目指します。",
+          "px": 14.666666666666666,
+          "halfPoints": 22,
+          "fill": null,
+          "ink": "15344B",
+          "bold": false,
+          "align": "left",
+          "breakBefore": false,
+          "firstLine": 21.333333333333332,
+          "before": 8.0,
+          "after": 5.333333333333333,
+          "lineFactor": 1.25,
+          "explicitLines": [
+            "中央店では正午に注文が集中し、受け取りまで平均9分かかります。注文口と受取口を分け、平均6分以内を目指します。"
+          ],
+          "rect": null,
+          "content": [
+            120.0,
+            96.0,
+            576.0,
+            864.0
+          ]
+        },
+        "1/body/p6": {
+          "page": 1,
+          "kind": "paragraph",
+          "text": "2　測定の手順",
+          "px": 18.666666666666668,
+          "halfPoints": 28,
+          "fill": null,
+          "ink": "006E63",
+          "bold": true,
+          "align": "left",
+          "breakBefore": false,
+          "firstLine": 0.0,
+          "before": 18.666666666666668,
+          "after": 5.333333333333333,
+          "lineFactor": 1.25,
+          "explicitLines": [
+            "2　測定の手順"
+          ],
+          "rect": null,
+          "content": [
+            120.0,
+            96.0,
+            576.0,
+            864.0
+          ]
+        },
+        "1/body/p7": {
+          "page": 1,
+          "kind": "paragraph",
+          "text": "平日の11時30分から13時30分に、注文時刻と受け渡し時刻を記録します。個人名は記録しません。",
+          "px": 14.666666666666666,
+          "halfPoints": 22,
+          "fill": null,
+          "ink": "15344B",
+          "bold": false,
+          "align": "left",
+          "breakBefore": false,
+          "firstLine": 21.333333333333332,
+          "before": 8.0,
+          "after": 5.333333333333333,
+          "lineFactor": 1.25,
+          "explicitLines": [
+            "平日の11時30分から13時30分に、注文時刻と受け渡し時刻を記録します。個人名は記録しません。"
+          ],
+          "rect": null,
+          "content": [
+            120.0,
+            96.0,
+            576.0,
+            864.0
+          ]
+        },
+        "1/body/p8": {
+          "page": 1,
+          "kind": "paragraph",
+          "text": "3　費用と判断基準",
+          "px": 18.666666666666668,
+          "halfPoints": 28,
+          "fill": null,
+          "ink": "006E63",
+          "bold": true,
+          "align": "left",
+          "breakBefore": false,
+          "firstLine": 0.0,
+          "before": 18.666666666666668,
+          "after": 5.333333333333333,
+          "lineFactor": 1.25,
+          "explicitLines": [
+            "3　費用と判断基準"
+          ],
+          "rect": null,
+          "content": [
+            120.0,
+            96.0,
+            576.0,
+            864.0
+          ]
+        },
+        "1/body/p9": {
+          "page": 1,
+          "kind": "paragraph",
+          "text": "仮設と案内板、応援の合計は18万円です。待ち時間に加え、商品の誤渡しが増えていないかを確認します。",
+          "px": 14.666666666666666,
+          "halfPoints": 22,
+          "fill": null,
+          "ink": "15344B",
+          "bold": false,
+          "align": "left",
+          "breakBefore": false,
+          "firstLine": 21.333333333333332,
+          "before": 8.0,
+          "after": 5.333333333333333,
+          "lineFactor": 1.25,
+          "explicitLines": [
+            "仮設と案内板、応援の合計は18万円です。待ち時間に加え、商品の誤渡しが増えていないかを確認します。"
+          ],
+          "rect": null,
+          "content": [
+            120.0,
+            96.0,
+            576.0,
+            864.0
+          ]
+        },
+        "2/body/p10": {
+          "page": 2,
+          "kind": "paragraph",
+          "text": "付録　初日の担当表",
+          "px": 24.0,
+          "halfPoints": 36,
+          "fill": null,
+          "ink": "15344B",
+          "bold": true,
+          "align": "left",
+          "breakBefore": true,
+          "firstLine": 0.0,
+          "before": 8.0,
+          "after": 18.666666666666668,
+          "lineFactor": 1.25,
+          "explicitLines": [
+            "付録　初日の担当表"
+          ],
+          "rect": null,
+          "content": [
+            120.0,
+            96.0,
+            576.0,
+            864.0
+          ]
+        },
+        "2/body/p11": {
+          "page": 2,
+          "kind": "paragraph",
+          "text": "開店前　店長",
+          "px": 17.333333333333332,
+          "halfPoints": 26,
+          "fill": null,
+          "ink": "006E63",
+          "bold": true,
+          "align": "left",
+          "breakBefore": false,
+          "firstLine": 0.0,
+          "before": 8.0,
+          "after": 5.333333333333333,
+          "lineFactor": 1.25,
+          "explicitLines": [
+            "開店前　店長"
+          ],
+          "rect": null,
+          "content": [
+            120.0,
+            96.0,
+            576.0,
+            864.0
+          ]
+        },
+        "2/body/p12": {
+          "page": 2,
+          "kind": "paragraph",
+          "text": "受取口を設置し、注文番号の読合せを行います。",
+          "px": 14.666666666666666,
+          "halfPoints": 22,
+          "fill": null,
+          "ink": "15344B",
+          "bold": false,
+          "align": "left",
+          "breakBefore": false,
+          "firstLine": 21.333333333333332,
+          "before": 8.0,
+          "after": 5.333333333333333,
+          "lineFactor": 1.25,
+          "explicitLines": [
+            "受取口を設置し、注文番号の読合せを行います。"
+          ],
+          "rect": null,
+          "content": [
+            120.0,
+            96.0,
+            576.0,
+            864.0
+          ]
+        },
+        "2/body/p13": {
+          "page": 2,
+          "kind": "paragraph",
+          "text": "昼休み　フロア担当",
+          "px": 17.333333333333332,
+          "halfPoints": 26,
+          "fill": null,
+          "ink": "006E63",
+          "bold": true,
+          "align": "left",
+          "breakBefore": false,
+          "firstLine": 0.0,
+          "before": 8.0,
+          "after": 5.333333333333333,
+          "lineFactor": 1.25,
+          "explicitLines": [
+            "昼休み　フロア担当"
+          ],
+          "rect": null,
+          "content": [
+            120.0,
+            96.0,
+            576.0,
+            864.0
+          ]
+        },
+        "2/body/p14": {
+          "page": 2,
+          "kind": "paragraph",
+          "text": "列の最後尾で案内し、混雑時は応援を依頼します。",
+          "px": 14.666666666666666,
+          "halfPoints": 22,
+          "fill": null,
+          "ink": "15344B",
+          "bold": false,
+          "align": "left",
+          "breakBefore": false,
+          "firstLine": 21.333333333333332,
+          "before": 8.0,
+          "after": 5.333333333333333,
+          "lineFactor": 1.25,
+          "explicitLines": [
+            "列の最後尾で案内し、混雑時は応援を依頼します。"
+          ],
+          "rect": null,
+          "content": [
+            120.0,
+            96.0,
+            576.0,
+            864.0
+          ]
+        },
+        "2/body/p15": {
+          "page": 2,
+          "kind": "paragraph",
+          "text": "閉店後　記録担当",
+          "px": 17.333333333333332,
+          "halfPoints": 26,
+          "fill": null,
+          "ink": "006E63",
+          "bold": true,
+          "align": "left",
+          "breakBefore": false,
+          "firstLine": 0.0,
+          "before": 8.0,
+          "after": 5.333333333333333,
+          "lineFactor": 1.25,
+          "explicitLines": [
+            "閉店後　記録担当"
+          ],
+          "rect": null,
+          "content": [
+            120.0,
+            96.0,
+            576.0,
+            864.0
+          ]
+        },
+        "2/body/p16": {
+          "page": 2,
+          "kind": "paragraph",
+          "text": "欠測の有無を確認し、注文数と平均待ち時間を集計します。",
+          "px": 14.666666666666666,
+          "halfPoints": 22,
+          "fill": null,
+          "ink": "15344B",
+          "bold": false,
+          "align": "left",
+          "breakBefore": false,
+          "firstLine": 21.333333333333332,
+          "before": 8.0,
+          "after": 5.333333333333333,
+          "lineFactor": 1.25,
+          "explicitLines": [
+            "欠測の有無を確認し、注文数と平均待ち時間を集計します。"
+          ],
+          "rect": null,
+          "content": [
+            120.0,
+            96.0,
+            576.0,
+            864.0
+          ]
+        }
+      }
+    },
+    "examples/tracker.xlsx": {
+      "sha256": "9460c0c5ea1dfc6f3896137d41a8ec42707d8f1802c24ca56e5c762dcbbd2b24",
+      "size": [
+        758,
+        394.6666666666667
+      ],
+      "visible": {
+        "準備状況/B3": {
+          "page": 1,
+          "kind": "cell",
+          "text": "受取口の仮設と足元の安全点検",
+          "chars": 14,
+          "row": 3,
+          "col": 2,
+          "px": 14.666666666666666,
+          "bold": false,
+          "ink": "15344B",
+          "fill": "F0F6F6",
+          "align": "left",
+          "vertical": "center",
+          "rect": [
+            103,
+            73.33333333333333,
+            173,
+            57.333333333333336
+          ],
+          "style": 4,
+          "explicitLines": [
+            "受取口の仮設と足元の安全点検"
+          ],
+          "wrap": true,
+          "stored": "8",
+          "formula": false,
+          "cache": null
+        },
+        "準備状況/B4": {
+          "page": 1,
+          "kind": "cell",
+          "text": "最後尾と受取口に案内板を設置",
+          "chars": 14,
+          "row": 4,
+          "col": 2,
+          "px": 14.666666666666666,
+          "bold": false,
+          "ink": "15344B",
+          "fill": "FFFFFF",
+          "align": "left",
+          "vertical": "center",
+          "rect": [
+            103,
+            130.66666666666666,
+            173,
+            57.333333333333336
+          ],
+          "style": 9,
+          "explicitLines": [
+            "最後尾と受取口に案内板を設置"
+          ],
+          "wrap": true,
+          "stored": "12",
+          "formula": false,
+          "cache": null
+        },
+        "準備状況/B5": {
+          "page": 1,
+          "kind": "cell",
+          "text": "昼休みの応援シフトを確定",
+          "chars": 12,
+          "row": 5,
+          "col": 2,
+          "px": 14.666666666666666,
+          "bold": false,
+          "ink": "15344B",
+          "fill": "F0F6F6",
+          "align": "left",
+          "vertical": "center",
+          "rect": [
+            103,
+            188.0,
+            173,
+            57.333333333333336
+          ],
+          "style": 4,
+          "explicitLines": [
+            "昼休みの応援シフトを確定"
+          ],
+          "wrap": true,
+          "stored": "16",
+          "formula": false,
+          "cache": null
+        },
+        "準備状況/B6": {
+          "page": 1,
+          "kind": "cell",
+          "text": "注文番号と商品の読合せ訓練",
+          "chars": 13,
+          "row": 6,
+          "col": 2,
+          "px": 14.666666666666666,
+          "bold": false,
+          "ink": "15344B",
+          "fill": "FFFFFF",
+          "align": "left",
+          "vertical": "center",
+          "rect": [
+            103,
+            245.33333333333334,
+            173,
+            57.333333333333336
+          ],
+          "style": 9,
+          "explicitLines": [
+            "注文番号と商品の読合せ訓練"
+          ],
+          "wrap": true,
+          "stored": "20",
+          "formula": false,
+          "cache": null
+        },
+        "準備状況/B7": {
+          "page": 1,
+          "kind": "cell",
+          "text": "時間記録表の準備と記入方法の確認",
+          "chars": 16,
+          "row": 7,
+          "col": 2,
+          "px": 14.666666666666666,
+          "bold": false,
+          "ink": "15344B",
+          "fill": "F0F6F6",
+          "align": "left",
+          "vertical": "center",
+          "rect": [
+            103,
+            302.6666666666667,
+            173,
+            57.333333333333336
+          ],
+          "style": 4,
+          "explicitLines": [
+            "時間記録表の準備と記入方法の確認"
+          ],
+          "wrap": true,
+          "stored": "23",
+          "formula": false,
+          "cache": null
+        },
+        "準備状況/E8": {
+          "page": 1,
+          "kind": "cell",
+          "text": "18",
+          "chars": 2,
+          "row": 8,
+          "col": 5,
+          "px": 14.666666666666666,
+          "bold": true,
+          "ink": "FFFFFF",
+          "fill": "15344B",
+          "align": "right",
+          "vertical": "center",
+          "rect": [
+            482,
+            360.0,
+            103,
+            34.666666666666664
+          ],
+          "style": 1,
+          "explicitLines": [
+            "18"
+          ],
+          "wrap": false,
+          "stored": "18",
+          "formula": true,
+          "cache": "18"
+        }
+      }
+    },
+    "examples/meeting.pptx": {
+      "sha256": "cdb9188e2920673e41d877c95d3223610e0964b6677cbe2d8cb880b9e53045f6",
+      "size": [
+        1280.0,
+        720.0
+      ],
+      "visible": {
+        "1/shape2": {
+          "page": 1,
+          "kind": "shape",
+          "text": "",
+          "ink": null,
+          "bold": null,
+          "px": null,
+          "fill": "F0F6F6",
+          "align": null,
+          "anchor": "ctr",
+          "emu": [
+            0,
+            0,
+            12192000,
+            6858000
+          ],
+          "rect": [
+            0.0,
+            0.0,
+            1280.0,
+            720.0
+          ],
+          "insets": [
+            9.6,
+            4.8,
+            9.6,
+            4.8
+          ],
+          "insetsEmu": [
+            91440,
+            45720,
+            91440,
+            45720
+          ],
+          "explicitInsets": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "shadow": {
+            "idx": 2,
+            "dir": 5400000,
+            "dist": 23000,
+            "blurRad": 40000,
+            "color": "000000",
+            "opacity": 0.35,
+            "dx": 0,
+            "dy": 2.4146981627296586,
+            "blurRadius": 4.199475065616798
+          },
+          "explicitLines": []
+        },
+        "1/shape3": {
+          "page": 1,
+          "kind": "shape",
+          "text": "中央店　昼休みの受け取り時間を短縮",
+          "ink": "FFFFFF",
+          "bold": true,
+          "px": 37.333333333333336,
+          "fill": "15344B",
+          "align": "left",
+          "anchor": "ctr",
+          "emu": [
+            0,
+            0,
+            12192000,
+            1333500
+          ],
+          "rect": [
+            0.0,
+            0.0,
+            1280.0,
+            140.0
+          ],
+          "insets": [
+            56.0,
+            4.8,
+            9.6,
+            4.8
+          ],
+          "insetsEmu": [
+            533400,
+            45720,
+            91440,
+            45720
+          ],
+          "explicitInsets": [
+            true,
+            false,
+            false,
+            false
+          ],
+          "shadow": {
+            "idx": 2,
+            "dir": 5400000,
+            "dist": 23000,
+            "blurRad": 40000,
+            "color": "000000",
+            "opacity": 0.35,
+            "dx": 0,
+            "dy": 2.4146981627296586,
+            "blurRadius": 4.199475065616798
+          },
+          "explicitLines": [
+            "中央店　昼休みの受け取り時間を短縮"
+          ]
+        },
+        "1/shape4": {
+          "page": 1,
+          "kind": "shape",
+          "text": "",
+          "ink": null,
+          "bold": null,
+          "px": null,
+          "fill": "006E63",
+          "align": null,
+          "anchor": "ctr",
+          "emu": [
+            0,
+            1333500,
+            12192000,
+            76200
+          ],
+          "rect": [
+            0.0,
+            140.0,
+            1280.0,
+            8.0
+          ],
+          "insets": [
+            9.6,
+            4.8,
+            9.6,
+            4.8
+          ],
+          "insetsEmu": [
+            91440,
+            45720,
+            91440,
+            45720
+          ],
+          "explicitInsets": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "shadow": {
+            "idx": 2,
+            "dir": 5400000,
+            "dist": 23000,
+            "blurRad": 40000,
+            "color": "000000",
+            "opacity": 0.35,
+            "dx": 0,
+            "dy": 2.4146981627296586,
+            "blurRadius": 4.199475065616798
+          },
+          "explicitLines": []
+        },
+        "1/shape5": {
+          "page": 1,
+          "kind": "shape",
+          "text": "現状の平均",
+          "ink": "FFFFFF",
+          "bold": true,
+          "px": 21.333333333333332,
+          "fill": "15344B",
+          "align": "left",
+          "anchor": "ctr",
+          "emu": [
+            508000,
+            1803400,
+            3556000,
+            533400
+          ],
+          "rect": [
+            53.333333333333336,
+            189.33333333333334,
+            373.3333333333333,
+            56.0
+          ],
+          "insets": [
+            21.333333333333332,
+            4.8,
+            9.6,
+            4.8
+          ],
+          "insetsEmu": [
+            203200,
+            45720,
+            91440,
+            45720
+          ],
+          "explicitInsets": [
+            true,
+            false,
+            false,
+            false
+          ],
+          "shadow": {
+            "idx": 2,
+            "dir": 5400000,
+            "dist": 23000,
+            "blurRad": 40000,
+            "color": "000000",
+            "opacity": 0.35,
+            "dx": 0,
+            "dy": 2.4146981627296586,
+            "blurRadius": 4.199475065616798
+          },
+          "explicitLines": [
+            "現状の平均"
+          ]
+        },
+        "1/shape6": {
+          "page": 1,
+          "kind": "shape",
+          "text": "9分",
+          "ink": "15344B",
+          "bold": true,
+          "px": 40.0,
+          "fill": "FFFFFF",
+          "align": "left",
+          "anchor": "ctr",
+          "emu": [
+            508000,
+            2336800,
+            3556000,
+            1016000
+          ],
+          "rect": [
+            53.333333333333336,
+            245.33333333333334,
+            373.3333333333333,
+            106.66666666666667
+          ],
+          "insets": [
+            21.333333333333332,
+            4.8,
+            9.6,
+            4.8
+          ],
+          "insetsEmu": [
+            203200,
+            45720,
+            91440,
+            45720
+          ],
+          "explicitInsets": [
+            true,
+            false,
+            false,
+            false
+          ],
+          "shadow": {
+            "idx": 2,
+            "dir": 5400000,
+            "dist": 23000,
+            "blurRad": 40000,
+            "color": "000000",
+            "opacity": 0.35,
+            "dx": 0,
+            "dy": 2.4146981627296586,
+            "blurRadius": 4.199475065616798
+          },
+          "explicitLines": [
+            "9分"
+          ]
+        },
+        "1/shape7": {
+          "page": 1,
+          "kind": "shape",
+          "text": "試行目標",
+          "ink": "FFFFFF",
+          "bold": true,
+          "px": 21.333333333333332,
+          "fill": "006E63",
+          "align": "left",
+          "anchor": "ctr",
+          "emu": [
+            4318000,
+            1803400,
+            3556000,
+            533400
+          ],
+          "rect": [
+            453.3333333333333,
+            189.33333333333334,
+            373.3333333333333,
+            56.0
+          ],
+          "insets": [
+            21.333333333333332,
+            4.8,
+            9.6,
+            4.8
+          ],
+          "insetsEmu": [
+            203200,
+            45720,
+            91440,
+            45720
+          ],
+          "explicitInsets": [
+            true,
+            false,
+            false,
+            false
+          ],
+          "shadow": {
+            "idx": 2,
+            "dir": 5400000,
+            "dist": 23000,
+            "blurRad": 40000,
+            "color": "000000",
+            "opacity": 0.35,
+            "dx": 0,
+            "dy": 2.4146981627296586,
+            "blurRadius": 4.199475065616798
+          },
+          "explicitLines": [
+            "試行目標"
+          ]
+        },
+        "1/shape8": {
+          "page": 1,
+          "kind": "shape",
+          "text": "6分以内",
+          "ink": "006E63",
+          "bold": true,
+          "px": 40.0,
+          "fill": "FFFFFF",
+          "align": "left",
+          "anchor": "ctr",
+          "emu": [
+            4318000,
+            2336800,
+            3556000,
+            1016000
+          ],
+          "rect": [
+            453.3333333333333,
+            245.33333333333334,
+            373.3333333333333,
+            106.66666666666667
+          ],
+          "insets": [
+            21.333333333333332,
+            4.8,
+            9.6,
+            4.8
+          ],
+          "insetsEmu": [
+            203200,
+            45720,
+            91440,
+            45720
+          ],
+          "explicitInsets": [
+            true,
+            false,
+            false,
+            false
+          ],
+          "shadow": {
+            "idx": 2,
+            "dir": 5400000,
+            "dist": 23000,
+            "blurRad": 40000,
+            "color": "000000",
+            "opacity": 0.35,
+            "dx": 0,
+            "dy": 2.4146981627296586,
+            "blurRadius": 4.199475065616798
+          },
+          "explicitLines": [
+            "6分以内"
+          ]
+        },
+        "1/shape9": {
+          "page": 1,
+          "kind": "shape",
+          "text": "予算",
+          "ink": "FFFFFF",
+          "bold": true,
+          "px": 21.333333333333332,
+          "fill": "9B4323",
+          "align": "left",
+          "anchor": "ctr",
+          "emu": [
+            8128000,
+            1803400,
+            3556000,
+            533400
+          ],
+          "rect": [
+            853.3333333333334,
+            189.33333333333334,
+            373.3333333333333,
+            56.0
+          ],
+          "insets": [
+            21.333333333333332,
+            4.8,
+            9.6,
+            4.8
+          ],
+          "insetsEmu": [
+            203200,
+            45720,
+            91440,
+            45720
+          ],
+          "explicitInsets": [
+            true,
+            false,
+            false,
+            false
+          ],
+          "shadow": {
+            "idx": 2,
+            "dir": 5400000,
+            "dist": 23000,
+            "blurRad": 40000,
+            "color": "000000",
+            "opacity": 0.35,
+            "dx": 0,
+            "dy": 2.4146981627296586,
+            "blurRadius": 4.199475065616798
+          },
+          "explicitLines": [
+            "予算"
+          ]
+        },
+        "1/shape10": {
+          "page": 1,
+          "kind": "shape",
+          "text": "18万円",
+          "ink": "9B4323",
+          "bold": true,
+          "px": 40.0,
+          "fill": "FFFFFF",
+          "align": "left",
+          "anchor": "ctr",
+          "emu": [
+            8128000,
+            2336800,
+            3556000,
+            1016000
+          ],
+          "rect": [
+            853.3333333333334,
+            245.33333333333334,
+            373.3333333333333,
+            106.66666666666667
+          ],
+          "insets": [
+            21.333333333333332,
+            4.8,
+            9.6,
+            4.8
+          ],
+          "insetsEmu": [
+            203200,
+            45720,
+            91440,
+            45720
+          ],
+          "explicitInsets": [
+            true,
+            false,
+            false,
+            false
+          ],
+          "shadow": {
+            "idx": 2,
+            "dir": 5400000,
+            "dist": 23000,
+            "blurRad": 40000,
+            "color": "000000",
+            "opacity": 0.35,
+            "dx": 0,
+            "dy": 2.4146981627296586,
+            "blurRadius": 4.199475065616798
+          },
+          "explicitLines": [
+            "18万円"
+          ]
+        },
+        "1/shape11": {
+          "page": 1,
+          "kind": "shape",
+          "text": "7月13日から平日昼に試行\n注文口と受取口を分け、待ち時間を測定",
+          "ink": "15344B",
+          "bold": false,
+          "px": 24.0,
+          "fill": "FFFFFF",
+          "align": "left",
+          "anchor": "ctr",
+          "emu": [
+            508000,
+            3721100,
+            7366000,
+            1828800
+          ],
+          "rect": [
+            53.333333333333336,
+            390.6666666666667,
+            773.3333333333334,
+            192.0
+          ],
+          "insets": [
+            29.333333333333332,
+            4.8,
+            9.6,
+            4.8
+          ],
+          "insetsEmu": [
+            279400,
+            45720,
+            91440,
+            45720
+          ],
+          "explicitInsets": [
+            true,
+            false,
+            false,
+            false
+          ],
+          "shadow": {
+            "idx": 2,
+            "dir": 5400000,
+            "dist": 23000,
+            "blurRad": 40000,
+            "color": "000000",
+            "opacity": 0.35,
+            "dx": 0,
+            "dy": 2.4146981627296586,
+            "blurRadius": 4.199475065616798
+          },
+          "explicitLines": [
+            "7月13日から平日昼に試行",
+            "注文口と受取口を分け、待ち時間を測定"
+          ]
+        },
+        "1/shape12": {
+          "page": 1,
+          "kind": "shape",
+          "text": "7月31日\n継続可否を判断",
+          "ink": "FFFFFF",
+          "bold": true,
+          "px": 28.0,
+          "fill": "006E63",
+          "align": "left",
+          "anchor": "ctr",
+          "emu": [
+            8128000,
+            3721100,
+            3556000,
+            1828800
+          ],
+          "rect": [
+            853.3333333333334,
+            390.6666666666667,
+            373.3333333333333,
+            192.0
+          ],
+          "insets": [
+            29.333333333333332,
+            4.8,
+            9.6,
+            4.8
+          ],
+          "insetsEmu": [
+            279400,
+            45720,
+            91440,
+            45720
+          ],
+          "explicitInsets": [
+            true,
+            false,
+            false,
+            false
+          ],
+          "shadow": {
+            "idx": 2,
+            "dir": 5400000,
+            "dist": 23000,
+            "blurRad": 40000,
+            "color": "000000",
+            "opacity": 0.35,
+            "dx": 0,
+            "dy": 2.4146981627296586,
+            "blurRadius": 4.199475065616798
+          },
+          "explicitLines": [
+            "7月31日",
+            "継続可否を判断"
+          ]
+        },
+        "1/shape13": {
+          "page": 1,
+          "kind": "shape",
+          "text": "港町ロースタリー　／　店舗運営会議　　2026.07",
+          "ink": "FFFFFF",
+          "bold": false,
+          "px": 17.333333333333332,
+          "fill": "15344B",
+          "align": "left",
+          "anchor": "ctr",
+          "emu": [
+            0,
+            6172200,
+            12192000,
+            685800
+          ],
+          "rect": [
+            0.0,
+            648.0,
+            1280.0,
+            72.0
+          ],
+          "insets": [
+            53.333333333333336,
+            4.8,
+            9.6,
+            4.8
+          ],
+          "insetsEmu": [
+            508000,
+            45720,
+            91440,
+            45720
+          ],
+          "explicitInsets": [
+            true,
+            false,
+            false,
+            false
+          ],
+          "shadow": {
+            "idx": 2,
+            "dir": 5400000,
+            "dist": 23000,
+            "blurRad": 40000,
+            "color": "000000",
+            "opacity": 0.35,
+            "dx": 0,
+            "dy": 2.4146981627296586,
+            "blurRadius": 4.199475065616798
+          },
+          "explicitLines": [
+            "港町ロースタリー　／　店舗運営会議　　2026.07"
+          ]
+        }
+      }
+    }
+  }
+}

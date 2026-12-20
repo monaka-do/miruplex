@@ -1,0 +1,23 @@
+{
+  "scope-advice": [
+    ["scope","drawing_coverage","cloudflare_research","approve","指定外と曖昧な範囲を拒否、親権限を維持"],
+    ["portable","root","harness_review","changes→approve","改行や501文字の兄弟IDを読込時にも拒否"]
+  ],
+  "engine-release": [
+    ["wasm","word_fix","word_coverage","changes→approve","選択された非表示シート、行、列、スライドの出力を拒否。CT-166/167"],
+    ["viewer","drawing_coverage","cloudflare_research","approve","入力、Worker世代、検査済み描画、通信先を確認"],
+    ["browser","pptx_coverage","chart_coverage","changes→approve","通信中断前に終了確認、再選択とタイムアウト、仮認証、同一オリジンでの取得を検査。Workerの認証設定変更はroot"],
+    ["wordflow","drawing_coverage","word_coverage","approve","挿入・削除・削除行とセル幅を限定"],
+    ["numbering","root","word_coverage","changes→approve","未対応の理解必須属性を含む番号定義を拒否"],
+    ["wordgate","word_fix","chart_coverage","approve","8件と削除リスト、代替資料の計測を分離"],
+    ["package","root","harness_review","approve","6資産、配布物のハッシュ、メモリ超過・試作公開判定"],
+    ["tracking","cloudflare_research","harness_review","approve","CT-166/167の限定対象と初版再現を確認。spec/benchmark-plan.yaml と counterexamples.md も確認"],
+    ["CT-164/165","root","harness_review","approve","初回の連番検査失敗後に19489ebを参照し、旧Wordの実装・試験・5点の証跡を照合"]
+  ],
+  "engine-interop": [
+    ["docx","word_fix","word_coverage","changes→approve","直接numPrの黒丸は拒否、試験用標準入力を除去"],
+    ["slide","pptx_coverage","chart_coverage","changes→approve","既定書式・マスター・テーマの継承候補で透明な文字を拒否"],
+    ["checks","root","harness_review","approve","既存10項目、削除リスト、矩形文字・HTML・フィールド。追加で図形番号と出現回数を検査"],
+    ["tracking","cloudflare_research","harness_review","approve","CT-168を記録、DOCXの通常段落と表の件は別途候補として保管"]
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "baseline": "e599fc9",
+  "files": 20,
+  "changes": {
+    "miruplex.wasm": {
+      "before": "6897738cd4ca86010865daf192d5e523289bcbdb59dfefe1b32213516cd6d470",
+      "after": "d68b9d5e3677cb30bb4d3ecffe88da42d39b2255ec4d5f2ce64bc208385659fe",
+      "oldBytes": 1079013,
+      "newBytes": 1079013,
+      "offsets": [
+        [
+          919225,
+          133,
+          154
+        ]
+      ],
+      "count": 1
+    }
+  }
+}

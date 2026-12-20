@@ -1,0 +1,6 @@
+- id: rebuild-inheritance
+  priority: 1
+  goal: 合成PPTXの表題プレースホルダーについてマスター・テーマと色マップに継承範囲を広げる
+  files: [docs/rebuild/inheritance.md, src/rebuild/src/lib.rs, src/rebuild/src/structure.rs, src/rebuild/src/schema.rs, tools/rebuild/schema.py, src/rebuild/src/package.rs, src/rebuild/src/meaning.rs, src/rebuild/src/bridge.rs, src/rebuild/tests/inheritance.rs, src/rebuild/tests/package.rs, tools/rebuild/inheritance.py]
+  checks: [spec, work, design]
+  acceptance: 設計1.2と規格原文を照合し各工程で独立レビュー。StrictとTransitionalで値・出所・停止・画面を検査。従来の34組を維持し3形式の回帰を統合後1回実施。実資料・公開は除外
