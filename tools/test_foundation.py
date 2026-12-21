@@ -57,6 +57,14 @@ class ExportTest(unittest.TestCase):
         self.assertEqual(result.returncode != 0, fail, result.stderr or result.stdout)
         return result.stderr if fail else json.loads(result.stdout)
 
+    def test_block_and_reopen(self):
+        cycle = ("cycle", "dev", "peer")
+        self.cli(*cycle, "--max-attempts", "1")
+        self.assertEqual(self.cli("cancel", "trim-label", "retry")["stage"], "blocked")
+        self.assertEqual(self.cli("plan"), [])
+        self.assertEqual(self.cli(*cycle)["next"], "idle")
+        self.assertEqual(self.cli(*cycle, "--reopen", "new input")["stage"], "develop")
+
     def test_lifecycle(self):
         job = self.cli("cycle", "dev", "peer")
         self.assertEqual(job["task"]["cases"], ["LABEL-1"])

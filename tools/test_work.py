@@ -301,12 +301,59 @@ class WorkTest(unittest.TestCase):
             self.step("submit", "a")
         self.assertEqual(self.job["stage"], "develop")
 
-    def test_cancel_and_reassign(self):
+    def test_cancel_and_reassign_below_limit(self):
         cancel(self.state, "first", "developer unavailable")
         new = assign(self.root, self.jobs, self.state, ["a", "c"])
         self.assertEqual(handoff(new)["agent"], "a")
         self.assertEqual(self.job["stage"], "cancelled")
         self.assertEqual(len(self.state), 2)
+
+    def test_legacy_cancel_history(self):
+        # Original state files have one record per archive, no aggregate counter.
+        old = dict(self.job, stage="cancelled", history=[dict(action="cancel")])
+        for key in ("attempts", "max_attempts", "baseline"):
+            del old[key]
+        (self.root/"state.json").write_text(json.dumps({f"archive/{i}": old for i in range(4)}))
+        with locked(self.root) as state:
+            row = assign(self.root, self.jobs, state, ["a", "b"])
+            self.assertEqual(row["attempts"], 4)
+            self.assertEqual(cancel(state, "first", "stop")["stage"], "blocked")
+        with locked(self.root) as state:
+            self.assertEqual(state["first"]["attempts"], 5)
+            with self.assertRaises(ValueError):
+                cancel(state, "first", "cannot clear blocked")
+            # The blocked job must not reserve its pair or its file.
+            self.assertEqual(assign(self.root, self.jobs, state, ["a", "b"])["task"]["id"], "later")
+
+    @patch("work.run_checks", return_value=SimpleNamespace(returncode=1, stdout="FAIL"))
+    def test_checks_and_cancellations_share_limit(self, run):
+        self.file.write_text("change")
+        with self.assertRaises(work.CheckFailed):
+            self.step("submit", "a")
+        cancel(self.state, "first", "retry")
+        self.job = assign(self.root, self.jobs, self.state, ["a", "b"])
+        self.assertEqual(self.job["attempts"], 2)
+        self.file.write_text("new")
+        for _ in range(3):
+            with self.assertRaises(work.CheckFailed):
+                self.step("submit", "a")
+        self.assertEqual(self.job["stage"], "blocked")
+        with self.assertRaises(ValueError):
+            self.step("submit", "a")
+        self.assertEqual(run.call_count, 4)
+
+    @patch("work.run_checks", return_value=SimpleNamespace(returncode=0, stdout="ok"))
+    def test_last_success_allows_review_only(self, run):
+        for decision, expected in (("approve", "done"), ("changes", "blocked")):
+            state = {}
+            job = assign(self.root, self.jobs, state, ["a", "b"], max_attempts=1)
+            self.file.write_text(decision)
+            advance(self.root, job, "submit", "a", "last try")
+            with self.assertRaisesRegex(ValueError, "attempt limit"):
+                advance(self.root, job, "recheck", "a", "extra check")
+            advance(self.root, job, decision, "b", "review")
+            self.assertEqual(job["stage"], expected)
+        self.assertEqual(run.call_count, 2)
 
     @patch("work.subprocess.run")
     def test_recheck_shared_inputs(self, run):
@@ -609,6 +656,86 @@ class ProposalTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "改善カテゴリ"):
             self.cli("submit", "one", "dev", "ok\n改善提案｜不明｜A｜B｜C")
         self.assertEqual(self.cli("proposals"), [updated])
+
+    def automatic_case(self):
+        case = dict(id="CT-999", scope="word", category="tables", priority="P1",
+                    title="sample", target_version="v1", release_blocker=True,
+                    verification={}, status="identified", fixtures=[], targets=[],
+                    resolution=dict(criterion="check layout"))
+        mock = patch("work.load_cases", return_value=[case])
+        mock.start()
+        self.addCleanup(mock.stop)
+        return case
+
+    def test_cancel_cycle_stops_at_limit(self):
+        case = self.automatic_case()
+        cycle = ("cycle", "alice", "bob", "--scope", "word")
+        task = self.cli(*cycle)["task"]["id"]
+        for attempt in range(5):
+            result = self.cli("cancel", task, "escalated")
+            if attempt < 4:
+                self.assertEqual(self.cli(*cycle)["task"]["id"], task)
+        self.assertEqual(result["stage"], "blocked")
+        self.assertEqual(self.cli(*cycle)["next"], "idle")
+        self.assertEqual(self.cli("plan"), [])
+        with self.assertRaises(work.core.NoTask):
+            self.cli("assign", "other", "peer2", "--auto")
+        # A new automatic task hash must not be a way around the limit.
+        case.update(target_version="v2", status="specified")
+        self.assertNotEqual(work.task_id(case), task)
+        self.assertEqual(self.cli("plan"), [])
+        self.assertEqual(self.cli(*cycle)["next"], "idle")
+        case["resolution"]["criterion"] = "check size"
+        self.assertEqual(self.cli(*cycle)["stage"], "develop")
+
+    def test_reopen_with_reason(self):
+        case = self.automatic_case()
+        cycle = ("cycle", "alice", "bob", "--scope", "word")
+        task = self.cli(*cycle, "--max-attempts", "2")["task"]["id"]
+        self.cli("cancel", task, "retry")
+        case["target_version"] = "v2"
+        second = self.cli(*cycle)["task"]["id"]
+        self.assertNotEqual(task, second)
+        task = second
+        self.assertEqual(self.cli("cancel", task, "stop")["stage"], "blocked")
+        self.assertEqual(self.cli(*cycle, "--max-attempts", "9")["next"], "idle")
+        with self.assertRaises(ValueError):
+            self.cli(*cycle, "--reopen", "  ")
+        self.assertEqual(self.cli(*cycle, "--reopen", "new evidence")["stage"], "develop")
+        row = self.cli("status", "--task", task)["active_and_done"][task]
+        self.assertEqual(row["attempts"], 0)
+        self.assertEqual(row["history"][-1]["note"], "new evidence")
+        self.assertEqual(self.cli("cancel", task, "retry")["stage"], "cancelled")
+
+    def test_last_review_becomes_stale(self):
+        self.automatic_case()
+        cycle = ("cycle", "alice", "bob", "--scope", "word")
+        task = self.cli(*cycle, "--max-attempts", "1")["task"]
+        source = self.root / task["files"][0]
+        source.parent.mkdir(parents=True)
+        source.write_text("first")
+        with patch("work.run_checks", return_value=SimpleNamespace(returncode=0, stdout="ok")):
+            self.assertEqual(self.cli("submit", task["id"], "alice", "last")["stage"], "review")
+        source.write_text("second")
+        self.assertEqual(self.cli(*cycle)["stage"], "blocked")
+        self.assertEqual(self.cli(*cycle)["next"], "idle")
+
+    def test_manual_reopen_only_selected_task(self):
+        self.cli("cancel", "one", "hold")
+        with self.assertRaises(ValueError):
+            self.cli("assign", "dev", "peer", "--max-attempts", "0")
+        for key in ("one", "two"):
+            for _ in range(4 if key == "one" else 1):
+                self.cli("assign", "dev", "peer", "--max-attempts", "1")
+                result = self.cli("cancel", key, "stop")
+            self.assertEqual(result["stage"], "blocked")
+        with self.assertRaises(ValueError):
+            self.cli("assign", "dev", "peer", "--reopen", "ambiguous")
+        self.cli("assign", "dev", "peer", "--reopen", "reason", "--task", "two")
+        jobs = self.cli("status", "--brief")["active_and_done"]
+        self.assertEqual(jobs["one"]["stage"], "blocked")
+        self.assertEqual(jobs["two"]["stage"], "develop")
+        self.assertEqual(jobs["two"]["attempts"], 0)
 
     def test_failure_cancellation_and_plan(self):
         from harness.core import CheckFailed

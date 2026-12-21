@@ -6401,24 +6401,38 @@ cases:
   release_blocker: false
   title: 取消後に同じ作業を同じペアに再発行し続ける
   target_version: harness-H1
-  status: modeled
+  status: tested
   targets: [HARNESS-01]
   fixtures: [H01]
   model: formal/tla/Harness.tla
-  assumptions: 作業2件・ペア2組。割当・検査処理・レビューに弱い公平性を仮定し、取消と検査の通算上限を仮に5とする。
+  assumptions: 作業2件・ペア2組。割当・検査処理・レビューに弱い公平性を仮定し、取消と検査の通算既定上限を5とする。
   resolution:
     policy: proposed
     criterion: 取消前の試行もIDごとに通算し、上限で blocked にして再発行を止める。H1の再開条件も実装試験で確認する。
   verification:
     lean: {required: false, status: not_required, reason: T1ではTLCによる有限検査を用いる}
-    unit_test: {required: true, status: pending, evidence: []}
-    integration_test: {required: true, status: pending, evidence: []}
+    unit_test:
+      required: true
+      status: passed
+      version: harness-H1
+      command: python3 tools/test_work.py WorkTest.test_cancel_and_reassign_below_limit WorkTest.test_legacy_cancel_history WorkTest.test_checks_and_cancellations_share_limit WorkTest.test_last_success_allows_review_only
+      evidence: [formal/tla/README.md]
+    integration_test:
+      required: true
+      status: passed
+      version: harness-H1
+      command: python3 tools/test_work.py ProposalTest.test_cancel_cycle_stops_at_limit ProposalTest.test_reopen_with_reason ProposalTest.test_manual_reopen_only_selected_task ProposalTest.test_last_review_becomes_stale
+      evidence: [formal/tla/README.md]
     benchmark: {required: false, status: not_required, reason: 割当の停止性を判定する}
   history:
   - version: ab2e357
     from: identified
     to: modeled
     reason: 同一ペアで3回再発行。HarnessBefore と HarnessNoLimit で Finishes 違反。再現手順は formal/tla/README.md。H1実装は未検証。
+  - version: harness-H1
+    from: modeled
+    to: tested
+    reason: 既定5回で停止。判定条件の変更と理由付き再開、旧履歴の通算、最終提出の承認・差し戻しを合成作業で検査。
 - id: CT-220
   scope: shared
   category: scheduling

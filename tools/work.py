@@ -84,6 +84,7 @@ def catalog(root, *, scope=None, category=None, blockers=False):
                 if case not in ledger:
                     raise ValueError(f"{key}: unknown case {case}")
             rows = [ledger[i] for i in ids]
+            task["criteria"] = {r["id"]: r["resolution"]["criterion"] for r in rows if "resolution" in r}
             task.setdefault("priority", min(int(r["priority"][1:]) for r in rows))
             if filtered and select(rows, scope=scope, category=category, blockers=blockers):
                 eligible.add(key)
@@ -128,7 +129,7 @@ def inputs(root):
     return digest(manifest(root))
 
 
-def assign(root, tasks, state, agents):
+def assign(root, tasks, state, agents, **options):
     for task in tasks.values():
         require_editable(task["files"])
     path = root/"tracking/review-hints.yaml"
@@ -136,7 +137,7 @@ def assign(root, tasks, state, agents):
     if path.is_file():
         known = {row["id"] for row in load_cases()}
         validate_guidance(guidance, known)
-    return core.assign(root, tasks, state, agents, manifest=manifest, guidance=guidance)
+    return core.assign(root, tasks, state, agents, manifest=manifest, guidance=guidance, **options)
 
 
 def select_checks(root, row, changes):
@@ -162,24 +163,29 @@ def advance(root, row, action, actor, note, *, cases=(), finding=False):
                         select_checks=select_checks, run_checks=run_checks)
 
 
-def cycle(state, agents, filters):
+def cycle(state, agents, filters, **options):
     """Resume one pair in its authorized scope, or take the next available investigation."""
     rows = select(load_cases(), **filters)
     ids = {r["id"] for r in rows}
     for row in state.values():
-        if row["stage"] in ("done", "cancelled"):
+        if row["stage"] in core.TERMINAL:
             continue
         if [row["dev"], row["reviewer"]] == agents:
+            if options.get("reopen") is not None:
+                raise ValueError("agent already assigned")
             if not row.get("automatic") or not ids.intersection(row["task"]["cases"]):
                 raise ValueError("pair already assigned outside these filters")
             if not any(task_id(r) == row["task"]["id"] for r in rows):
                 return dict(next="escalate", reason="ledger changed; replan")
             if row["stage"] == "review" and row["inputs"] != inputs(ROOT) and not needs_attention(row):
+                if core.exhausted(row):
+                    return handoff(core.block(row))
                 return dict(next="recheck", agent=row["dev"], task=row["task"], reason="inputs changed")
             return handoff(row)
-    tasks = {t["id"]: t for t in plan(rows, state, catalog(ROOT))}
+    generated = plan(rows, state, catalog(ROOT), reopen=options.get("reopen") is not None)
+    tasks = {t["id"]: t for t in generated}
     try:
-        row = assign(ROOT, tasks, state, agents)
+        row = assign(ROOT, tasks, state, agents, **options)
     except core.NoTask:
         return dict(next="idle", reason="no available automatic investigation")
     row["automatic"] = True
@@ -198,6 +204,8 @@ def main():
     proposals.commands(commands, preview)
     resume = commands.add_parser("cycle", allow_abbrev=False)
     resume.add_argument("agents", nargs=2)
+    for parser in (dispatch, resume):
+        core.retry_options(parser)
     for parser in (dispatch, preview, resume):
         parser.add_argument("--scope", required=parser is resume, help="関連反例の対象形式")
         parser.add_argument("--category", help="関連反例の主カテゴリ")
@@ -224,20 +232,23 @@ def main():
         filters = dict(scope=args.scope, category=args.category, blockers=args.blockers) if args.action in ("assign", "plan", "cycle") else {}
         tasks = catalog(ROOT, **filters) if args.action not in ("cancel", *proposals.ACTIONS) else {}
         automatic = args.action == "plan" or getattr(args, "auto", False)
+        options = {}
+        if args.action in ("assign", "cycle"):
+            options = dict(max_attempts=args.max_attempts, reopen=args.reopen, task_id=args.task)
         if automatic:
             rows = select(load_cases(), **filters)
-            generated = plan(rows, state, catalog(ROOT))
+            generated = plan(rows, state, catalog(ROOT), reopen=options.get("reopen") is not None)
             tasks = {t["id"]: t for t in generated}
         if args.action in proposals.ACTIONS:
             result = board.dispatch(args)
         elif args.action == "metrics":
             result = metrics(state)
         elif args.action == "cycle":
-            result = cycle(state, args.agents, filters)
+            result = cycle(state, args.agents, filters, **options)
         elif args.action == "plan":
             result = generated
         elif args.action == "assign":
-            result = assign(ROOT, tasks, state, args.agents)
+            result = assign(ROOT, tasks, state, args.agents, **options)
             if automatic:
                 result["automatic"] = True
         elif args.action == "cancel":
@@ -245,7 +256,7 @@ def main():
                 raise ValueError("no such assignment")
             result = cancel(state, args.task, args.note)
         elif args.action == "status":
-            result = dict(active_and_done=state, pending=[k for k in tasks if k not in state])
+            result = dict(active_and_done=state, pending=[k for k, t in tasks.items() if core.eligible(state, t)])
         else:
             row = state.get(args.task)
             if row and row.get("automatic"):
@@ -253,8 +264,12 @@ def main():
                 if not current or plan([current], {}, {}) != [row["task"]]:
                     raise ValueError("automatic task changed; cancel and replan")
                 tasks[args.task] = row["task"]
+            # A pre-H1 manual assignment did not snapshot linked criteria.
+            if row and args.task in tasks and "criteria" not in row["task"]:
+                tasks[args.task].pop("criteria", None)
             if row is None or row["task"] != tasks.get(args.task):
                 raise ValueError("missing assignment or task definition changed")
+            baseline = row.get("baseline")
             try:
                 result = advance(ROOT, row, args.action, args.actor, args.note,
                                  cases=getattr(args, "case", ()), finding=bool(getattr(args, "finding", None)))
@@ -268,7 +283,7 @@ def main():
                 # A reviewer may supply one new failing test, never alter reviewed inputs.
                 new_test = data.get("test")
                 if (isinstance(new_test, str) and new_test.startswith("tests/regressions/")
-                        and new_test not in row["baseline"]):
+                        and new_test not in baseline):
                     current.pop(new_test, None)
                 if row["inputs"] not in (digest(current), inputs(ROOT)):
                     raise ValueError("inputs changed before finding; recheck")

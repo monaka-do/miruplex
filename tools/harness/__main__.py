@@ -117,26 +117,32 @@ class Project:
     def dispatch(self, args, state):
         action = args.action
         if action == "status":
-            return dict(active_and_done=state, pending=[k for k in self.tasks if k not in state])
+            return dict(active_and_done=state, pending=[k for k, t in self.tasks.items() if core.eligible(state, t)])
         if action == "metrics":
             return metrics(state)
         if action == "plan":
-            return sorted((t for k, t in self.tasks.items() if k not in state), key=lambda t: t["priority"])
+            return sorted((t for t in self.tasks.values() if core.eligible(state, t)),
+                          key=lambda t: t["priority"])
         if action == "cycle":
             for row in state.values():
-                if row["stage"] in ("cancelled", "done"):
+                if row["stage"] in core.TERMINAL:
                     continue
                 if [row["dev"], row["reviewer"]] == args.agents:
+                    if args.reopen is not None:
+                        raise ValueError("agent already assigned")
                     if row["task"] != self.tasks.get(row["task"]["id"]):
                         return {"next": "escalate", "reason": "task changed"}
                     if needs_attention(row):
                         return core.handoff(row)
                     if row["stage"] == "review" and row["inputs"] != core.digest(self.manifest(self.root)):
+                        if core.exhausted(row):
+                            return core.handoff(core.block(row))
                         return {"next": "recheck", "task": row["task"], "agent": row["dev"]}
                     return core.handoff(row)
             try:
                 row = core.assign(self.root, self.tasks, state, args.agents,
-                                  manifest=self.manifest, guidance=self.guidance)
+                                  manifest=self.manifest, guidance=self.guidance,
+                                  max_attempts=args.max_attempts, reopen=args.reopen, task_id=args.task)
             except core.NoTask:
                 return {"next": "idle"}
             return core.handoff(row)
@@ -147,6 +153,8 @@ class Project:
         row = state[args.task]
         if row["task"] != self.tasks.get(args.task):
             raise ValueError("assignment changed, cancel and replan")
+        if row["stage"] in core.TERMINAL:
+            raise ValueError("assignment is closed")
         if action in ("submit", "recheck") and (
                 self.manifest(self.root)["harness.json"] != row["baseline"].get("harness.json")):
             raise ValueError("verification configuration changed; cancel and replan")
@@ -162,7 +170,9 @@ def main():
     proposals.commands(sub, sub.add_parser("plan"))
     for name in ("metrics", "verify", "probe"):
         sub.add_parser(name)
-    sub.add_parser("cycle").add_argument("agents", nargs=2)
+    cycle = sub.add_parser("cycle")
+    cycle.add_argument("agents", nargs=2)
+    core.retry_options(cycle)
     for action in ("submit", "approve", "recheck", "changes", "cancel"):
         cmd = sub.add_parser(action)
         cmd.add_argument("task")

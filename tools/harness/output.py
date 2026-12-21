@@ -19,7 +19,7 @@ def dumps(result, pretty=False):
 
 
 def _job(row):
-    info = {k: row[k] for k in ("stage", "dev", "reviewer", "checks") if k in row}
+    info = {k: row[k] for k in ("stage", "dev", "reviewer", "checks", "attempts", "max_attempts") if k in row}
     task = row["task"]
     info["id"] = task["id"]
     if task.get("subtasks"):
@@ -33,7 +33,7 @@ def _job(row):
     failures = [e for e in history if e["action"] == "check_failed"]
     if failures:
         info["failed_checks"] = len(failures)
-    if row["stage"] not in ("done", "cancelled"):
+    if row["stage"] not in core.TERMINAL:
         handoff = core.handoff(row)
         info.update(next=handoff.get("next", row["stage"]), agent=handoff.get("agent"))
     return info

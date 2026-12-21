@@ -53,7 +53,7 @@ def review_hints(task, state, guidance=()) -> list[dict]:
 
 def needs_attention(row) -> bool:
     """Pause automatic retries only. A coordinator can still investigate."""
-    if row["stage"] in ("done", "cancelled"):
+    if row["stage"] in ("done", "cancelled", "blocked"):
         return False
     actions = [event["action"] for event in row["history"]]
     return ((row["stage"] == "revise" and actions.count("changes") >= 2)

@@ -11,6 +11,78 @@ from uuid import uuid4
 from .memory import needs_attention, review_hints
 
 
+DEFAULT_MAX_ATTEMPTS = 5
+TERMINAL = ("done", "cancelled", "blocked")
+
+
+def attempt_key(task):
+    # The auto task ID also hashes version and verification metadata.
+    return task.get("auto_case", task["id"])
+
+
+def previous(state, task):
+    """Last assignment in this task's series, including archived cancellations."""
+    key = attempt_key(task)
+    for row in reversed(state.values()):
+        if attempt_key(row["task"]) == key:
+            return row
+    return {}
+
+
+def load_attempts(state):
+    """Upgrade pre-H1 histories once, in insertion order, without losing retries."""
+    totals = {}
+    for row in state.values():
+        task = row["task"]
+        if row.get("automatic") and "auto_case" not in task:
+            task["auto_case"] = task["cases"][0]
+            criterion, sep, _ = task["acceptance"].partition(" 対象版 ")
+            if sep:
+                task["criteria"] = {task["auto_case"]: criterion}
+        key = attempt_key(task)
+        if "attempts" not in row:
+            actions = ("submit", "recheck", "check_failed", "cancel")
+            count = sum(e["action"] in actions for e in row["history"])
+            row["attempts"] = totals.get(key, 0) + count
+            row["max_attempts"] = DEFAULT_MAX_ATTEMPTS
+            pending_review = (row["stage"] == "review" and row["history"]
+                              and row["history"][-1]["action"] in ("submit", "recheck"))
+            if row["stage"] != "done" and not pending_review and exhausted(row):
+                block(row)
+        totals[key] = 0 if row["stage"] == "done" else row["attempts"]
+
+
+def eligible(state, task, *, reopen=False):
+    current = state.get(task["id"])
+    if current and current["stage"] != "blocked":
+        return False
+    last = previous(state, task)
+    blocked = last.get("stage") == "blocked"
+    if reopen:
+        return blocked
+    if not blocked:
+        return True
+    before = last["task"].get("criteria", {})
+    after = task.get("criteria", {})
+    return any(before[k] != after[k] for k in before.keys() & after.keys())
+
+
+def exhausted(row):
+    return row["attempts"] >= row["max_attempts"]
+
+
+def block(row):
+    row["stage"] = "blocked"
+    row.pop("baseline", None)
+    return row
+
+
+def retry_options(parser):
+    parser.add_argument("--max-attempts", type=int, help="新規作業・再開時の試行上限")
+    parser.add_argument("--reopen", metavar="REASON", help="理由を記録して blocked を再開")
+    parser.add_argument("--task", help="再開する作業IDまたは自動作業の反例ID")
+
+
 @contextmanager
 def locked(folder):
     if folder.resolve() != folder or any((folder/f).is_symlink() for f in ("state.json", "lock")):
@@ -20,6 +92,7 @@ def locked(folder):
     with (folder/"lock").open("a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
         state = json.loads(path.read_text()) if path.exists() else {}
+        load_attempts(state)
         yield state
         with NamedTemporaryFile("w", dir=folder, delete=False) as tmp:
             json.dump(state, tmp, ensure_ascii=False, indent=2)
@@ -40,11 +113,14 @@ def digest(files):
 
 def cancel(state, key, note):
     row = state[key]
-    if row["stage"] == "done" or not note.strip():
+    if row["stage"] in TERMINAL or not note.strip():
         raise ValueError("only cancel unfinished work with a reason")
     row.pop("baseline", None)
     row["stage"] = "cancelled"
     row["history"].append(dict(action="cancel", actor="coordinator", note=note))
+    row["attempts"] = min(row["attempts"] + 1, row["max_attempts"])
+    if exhausted(row):
+        return block(row)
     state["archive/" + uuid4().hex] = state.pop(key)
     return row
 
@@ -53,18 +129,28 @@ class NoTask(ValueError):
     """No eligible assignment is currently available."""
 
 
-def assign(root, tasks, state, agents, *, manifest, guidance=()):
+def assign(root, tasks, state, agents, *, manifest, guidance=(), max_attempts=None,
+           reopen=None, task_id=None):
     dev, reviewer = agents
     if dev == reviewer or not all(re.fullmatch("[a-z][a-z0-9_-]*", a) for a in agents):
         raise ValueError("two distinct agent names required")
-    active = [row for row in state.values() if row["stage"] not in ("done", "cancelled")]
+    if max_attempts is not None and (type(max_attempts) is not int or max_attempts < 1):
+        raise ValueError("max-attempts must be positive")
+    if task_id is not None and reopen is None:
+        raise ValueError("--task requires --reopen")
+    candidates = [t for t in tasks.values()
+                  if (task_id is None or task_id in (t["id"], attempt_key(t)))
+                  and eligible(state, t, reopen=reopen is not None)]
+    if reopen is not None and (not reopen.strip() or len(candidates) != 1):
+        raise ValueError("--reopen requires a reason and one blocked task (use --task)")
+    active = [row for row in state.values() if row["stage"] not in TERMINAL]
     if any({dev, reviewer} & {r["dev"], r["reviewer"]} for r in active):
         raise ValueError("agent already assigned")
     busy = {case for row in active for case in row["task"].get("cases", []) + row.get("findings", [])}
-    for task in sorted(tasks.values(), key=lambda t: t["priority"]):
+    for task in sorted(candidates, key=lambda t: t["priority"]):
         if not busy.isdisjoint(task.get("cases", [])):
             continue
-        if task["id"] in state or any(set(task["files"]) & set(r["task"]["files"]) for r in active):
+        if any(set(task["files"]) & set(r["task"]["files"]) for r in active):
             continue
         if not re.fullmatch("[a-z][a-z0-9-]*", task["id"]):
             raise ValueError("invalid task id")
@@ -85,6 +171,17 @@ def assign(root, tasks, state, agents, *, manifest, guidance=()):
         row = dict(task=task, dev=dev, reviewer=reviewer, stage="develop",
                    snapshot=str(snapshot.relative_to(root)),
                    initial=fingerprint(snapshot, task), baseline=manifest(root), history=[])
+        last = previous(state, task)
+        resume = last.get("stage") == "cancelled"
+        row["attempts"] = last["attempts"] if resume else 0
+        row["max_attempts"] = (last["max_attempts"] if resume else
+                               max_attempts or DEFAULT_MAX_ATTEMPTS)
+        if last.get("stage") == "blocked":
+            reason = reopen if reopen is not None else "ledger criterion changed"
+            row["history"].append(dict(action="reopen", actor="coordinator", note=reason))
+            old_id = last["task"]["id"]
+            if state.get(old_id) is last:
+                state["archive/" + uuid4().hex] = state.pop(old_id)
         row.update(telemetry=1, hints=review_hints(task, state, guidance))
         state[task["id"]] = row
         return row
@@ -98,6 +195,8 @@ class CheckFailed(ValueError):
 def advance(root, row, action, actor, note, *, manifest, select_checks, run_checks, cases=(), finding=False):
     if action not in {"approve", "changes", "submit", "recheck"}:
         raise ValueError("unknown transition")
+    if row["stage"] in TERMINAL:
+        raise ValueError("assignment is closed")
     if action == "changes" and len(row["task"].get("cases", [])) > 1 and not cases and not finding:
         raise ValueError("specify --case or a new finding for a multi-case review")
     if cases and (action != "changes" or len(set(cases)) != len(cases)
@@ -116,6 +215,10 @@ def advance(root, row, action, actor, note, *, manifest, select_checks, run_chec
             raise ValueError("legacy assignment lacks baseline; cancel and reassign")
         current = manifest(root)
         context = digest(current)
+        if exhausted(row):
+            if row.get("submitted") != version or row.get("inputs") != context:
+                return block(row)
+            raise ValueError("attempt limit reached; review the current submission")
         base = row["baseline"]
         changes = sorted(k for k in base.keys() | current.keys() if base.get(k) != current.get(k))
         checks = list(dict.fromkeys(task["checks"] + select_checks(root, row, changes)))
@@ -124,9 +227,12 @@ def advance(root, row, action, actor, note, *, manifest, select_checks, run_chec
         if version == row["initial"] or (action == "submit" and version == row.get("submitted")):
             raise ValueError("no revision in assigned files")
         test = run_checks(root, checks)
+        row["attempts"] += 1
         if test.returncode or version != fingerprint(root, task) or context != digest(manifest(root)):
             row["history"].append(dict(action="check_failed", actor=actor, suites=checks,
                                        reason="failed" if test.returncode else "inputs_changed"))
+            if exhausted(row):
+                block(row)
             raise CheckFailed("checks failed or files changed during checks: " + test.stdout[-500:])
         row.update(stage="review", submitted=version, inputs=context, changed=changes, executed=checks, checks=test.stdout.strip()[-500:])
     else:
@@ -144,12 +250,17 @@ def advance(root, row, action, actor, note, *, manifest, select_checks, run_chec
     if cases:
         event["cases"] = list(cases)
     row["history"].append(event)
+    if action == "changes" and exhausted(row):
+        block(row)
     return row
 
 
 def handoff(row):
     stage = row["stage"]
-    if stage in ("done", "cancelled"):
+    if stage == "blocked":
+        return dict(stage=stage, task=row["task"]["id"], next="assign",
+                    attempts=row["attempts"], max_attempts=row["max_attempts"])
+    if stage in TERMINAL:
         return {"stage": stage, "task": row["task"]["id"], "next": "assign"}
     if needs_attention(row):
         return dict(stage=stage, task=row["task"], next="escalate", last=row["history"][-1],

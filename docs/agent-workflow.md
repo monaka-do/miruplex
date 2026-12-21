@@ -77,7 +77,16 @@ python tools/verify.py spec investigation
 4. レビュー担当は編集せず、仕様、回帰、セキュリティ、試験で検出できない問題を調べる。指摘時は親が `python tools/work.py changes TASK reviewer1 '具体的な不備と再現条件'` を実行し、出力を元の開発者に戻す。ファイルの再変更後に手順3から繰り返す。同じ指摘が解消しない場合は原因を切り分け、未解決として残す。
 5. レビュー後に親も結果を確認し、承認時だけ `python tools/work.py approve TASK reviewer1 '確認結果と残る制約'` を実行する。共通のソースや試験が変わっていれば `python tools/work.py recheck TASK dev1 '再検証の理由'` で再提出し、新しいレビューを受ける。依頼範囲に次の作業がある場合だけ手順1へ戻る。
 
-担当が離脱した場合や定義の変更が必要な場合は、編集停止を確かめてから `python tools/work.py cancel TASK '理由と引き継ぎ事項'` で履歴を保存し、再割り当てする。コード変更は取り消されない。TASK は課題の id に置き換える。
+担当が離脱した場合や定義の変更が必要な場合は、編集停止を確かめてから `python tools/work.py cancel TASK '理由と引き継ぎ事項'` で履歴を保存する。コード変更は取り消されない。TASK は課題の id に置き換える。
+
+### 試行上限と再開（H1・CT-219）
+
+手動作業は作業ID、自動作業は反例IDで試行を通算する。検査を実行した submit・recheck と cancel がそれぞれ1回。失敗時も1回とし、引数の誤りや割り当て自体は数えない。既定は5回で、新規割り当て・再開時の assign または cycle に `--max-attempts 3` のように正の整数を渡せる。上限未満の取消は archive に移し、再割り当て時に残り回数を引き継ぐ。途中で上限を指定し直しても引き継いだ値は変わらない。
+
+上限に達すると blocked になり、担当とファイルを解放する。最後の検査に成功した現行版は承認できるが、差し戻しや入力変更で再検査が必要になれば停止する。停止した作業は `status --brief` で確認する。plan・assign・cycle で自動的に再発行されない。再開時には旧記録を archive に残す。
+
+- 紐付いた反例の `resolution.criterion` が変わると、新しい条件で割り当てられる。対象版、検証状態、優先度だけの変更では解除しない。
+- 親が理由を明示して再開するときは、例えば `python tools/work.py cycle dev1 reviewer1 --scope shared --task CT-219 --reopen '再現条件を確認した'` のように指定する。手動作業では `python tools/work.py assign dev1 reviewer1 --task TASK --reopen '担当を変更した'` を使う。候補が1件なら `--task` は省略できる。理由は新しい作業の履歴に残す。
 
 状態は Git 管理外の target/work/state.json に保存する。試験中は同じ作業ツリーでのキュー更新が直列化される。完了はローカルの検査とレビューに限る。共通入力の検査は tracking/cases.yaml、tracking/categories.yaml、src、web、assets、tests、tools、formal、demo、docs、spec、counterexamples.md と直下の build.rs、JSON、TOML、lock ファイルを対象とし、依存パッケージや端末の入れ替えは別途確認する。親は完了した作業を一覧から外し、継続に必要な記録を HANDOFF.md に残す。反例台帳・CI・公開の手順は独立している。
 

@@ -52,7 +52,7 @@ Word 自動改ページは[設計と範囲](docs/rebuild/release/paginate.md)、
 
 ## 引き継ぐ結果と制約
 
-T1 で [ハーネスの有限モデル](formal/tla/README.md) を追加した。CT-219・CT-220 は modeled。試行上限と理由付き override の案を検査した。Python との対応は未証明で、H1・H4 の実装と回帰試験は残る。各実装後にモデルの仮定と照合し、`python3 tools/check_tla.py` で再検査する。
+T1 で [ハーネスの有限モデル](formal/tla/README.md) を追加した。H1 で CT-219 は tested。取消と検査を通算して既定5回で停止する。[再開条件と手順](docs/agent-workflow.md#試行上限と再開h1ct-219)を参照。Python との対応は未証明。CT-220 は modeled のままで、H4 の実装後にモデルの仮定と照合し、`python3 tools/check_tla.py` で再検査する。
 
 - [非公開デモ](evidence/private-demo/README.md) は合成資料で両形式の切り替えを確認済み。公開用 target/pages と分離。実資料、個別の環境設定、認証情報は持ち込まない。
 - [Word の判定票](evidence/word-candidate/README.md) と [PPTX 性能](evidence/word-candidate/pptx-performance.md) を参照。Word は実資料12件、実機・読み上げ、メモリ予算、配信・復旧と承認が未完了。`python tools/cases.py --check-release word` は公開阻害8件で終了コード1が想定される。
