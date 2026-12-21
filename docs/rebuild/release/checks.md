@@ -22,4 +22,10 @@
 
 `rebuild-fontations` では通常名 `Liberation Sans` と上記の表記だけを許可し、どちらにも PostScript名 `LiberationSans` を要求する。実測値は変換せず記録する。`python -B tests/rebuild/test_candidate.py GateTest.test_browser_font_identity` で修正前の失敗を再現し、修正後は2表記を受理した。別のファミリーや太字、未知の接尾辞、PostScript名の欠落・不一致、カスタムフォント、字形なし、使用フォントが0件または複数の計9条件は拒否した。CI 応答を使った単体試験と、実際の CI での合否は別に記録する。
 
-同じ修正で `python tools/verify.py rebuild` と `python tools/verify.py spec` が手元で合格した。Chromium 156.0.8078.79 では基本34件と継承70件の両方で、上記の文字列を通常名の Liberation Sans、PostScript名 `LiberationSans`、9字形と確認した。Chromium 138 の実行結果は未確認。
+同じ修正で `python tools/verify.py rebuild` と `python tools/verify.py spec` が手元で合格した。Chromium 156.0.8078.79 では基本34件と継承70件の両方で、上記の文字列を通常名の Liberation Sans、PostScript名 `LiberationSans`、9字形と確認した。この段階では Chromium 138 の実行結果は未確認だった。
+
+コミット `376bdc1` の CI #83（実行 `50725469978`、ジョブ `156527178657`）は最初の検査を通過したが、後続の描画検査で同じ表記差により停止した。`P1/Strict/base/s2.xml/shape2` の `HEAD2` は Liberation Sans (Fontations)、PostScript名 LiberationSans、5字形だった。実測値を `appearance` に渡すと修正前は偽、共通化後は真となった。
+
+`rebuild-fontations-shared` では [フォントの共通判定](../../../tests/rebuild/platform_fonts.py) を起動時、3形式の行別検査、Wordの改ページ検査に使う。比較時だけ末尾の ` (Fontations)` を1回除き、期待したファミリー名と太さに対応するPostScript名を完全一致で検査する。対象は Liberation Sans と Noto Sans CJK JP の通常・太字、Noto Color Emoji の通常。重複や想定外のフォント、カスタムフォント、字形数ゼロは拒否する。行別検査ではファミリーごとの字形数も照合する。元の観測データと画面の合格条件は維持する。
+
+`python -B tests/rebuild/test_candidate.py` で11件合格。新しい行別試験は修正前に2件とも失敗し、修正後に合格した。日本語・絵文字の接尾辞付きデータは合成対照で、CI #83の失敗箇所で観測したのは欧文の通常書体のみ。

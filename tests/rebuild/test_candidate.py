@@ -35,6 +35,56 @@ class GateTest(unittest.TestCase):
             with self.subTest(fonts=fonts), self.assertRaises(AssertionError):
                 probe(fonts)
 
+    def test_format_font_identity(self):
+        from format_screen import appearance
+
+        # CT-221: CI #83, P1/Strict/base/s2.xml/shape2.
+        row = json.loads((ROOT/'evidence/entry/geometry.json').read_text())[
+            'expectations']['P1/Strict/base/s2.xml/shape2']
+        font = dict(familyName='Liberation Sans (Fontations)', postScriptName='LiberationSans',
+                    isCustomFont=False, glyphCount=5)
+        line = dict(text='HEAD2', font='"Liberation Sans"', weight='400', size=58.6667,
+                    ink='rgb(255, 255, 255)', fonts=[font])
+        self.assertTrue(appearance(line, row))
+        self.assertEqual(font['familyName'], 'Liberation Sans (Fontations)')
+        bold = dict(font, postScriptName='LiberationSans-Bold')
+        self.assertTrue(appearance(dict(line, weight='700', fonts=[bold]), dict(row, bold=True)))
+        for fonts in ([bold], [dict(font, glyphCount=4)], [dict(font, postScriptName='ArialMT')],
+                      [dict(font, familyName='Liberation Sans'), font]):
+            with self.subTest(fonts=fonts):
+                self.assertFalse(appearance(dict(line, fonts=fonts), row))
+
+    def test_japanese_and_emoji_fonts(self):
+        from format_screen import appearance
+
+        families = ['Noto Sans CJK JP', 'Noto Color Emoji']
+        row = dict(font=families, bold=False, px=16, ink='000000')
+        jp = dict(familyName='Noto Sans CJK JP (Fontations)', postScriptName='NotoSansCJKjp-Regular',
+                  glyphCount=2, isCustomFont=False)
+        emoji = dict(familyName='Noto Color Emoji (Fontations)', postScriptName='NotoColorEmoji',
+                     glyphCount=1, isCustomFont=False)
+        line = dict(text='日本😀', font=', '.join(families), weight='400', size=16,
+                    ink='rgb(0, 0, 0)', fonts=[emoji, jp])
+        self.assertTrue(appearance(line, row))
+        for fonts in ([jp], [jp, dict(emoji, isCustomFont=True)],
+                      [dict(jp, postScriptName='NotoSansCJKsc-Regular'), emoji],
+                      [dict(jp, glyphCount=1), dict(emoji, glyphCount=2)]):
+            with self.subTest(fonts=fonts):
+                self.assertFalse(appearance(dict(line, fonts=fonts), row))
+
+    def test_pagination_face_and_weight(self):
+        from platform_fonts import matches_fonts
+
+        expected = {'Noto Sans CJK JP': None}
+        for label in ('Noto Sans CJK JP', 'Noto Sans CJK JP (Fontations)'):
+            font = dict(familyName=label, postScriptName='NotoSansCJKjp-Bold',
+                        glyphCount=4, isCustomFont=False)
+            self.assertTrue(matches_fonts([font], expected, bold=True))
+            self.assertFalse(matches_fonts([font], expected, bold=False))
+            self.assertFalse(matches_fonts([dict(font, glyphCount=0)], expected, bold=True))
+            self.assertFalse(matches_fonts([dict(font, postScriptName='Arial-BoldMT')],
+                                           expected, bold=True))
+
     def test_measurement_platforms(self):
         from advance_fidelity import comparable
         local = dict(browser='156.0.8078.79',font={'familyName':'A'})

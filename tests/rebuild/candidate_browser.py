@@ -12,6 +12,8 @@ from threading import Thread
 
 from playwright.sync_api import sync_playwright
 
+from platform_fonts import matches_fonts
+
 ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT / 'evidence/rebuild-next'), str(ROOT / 'evidence/heritage')]
 import browser as vertical
@@ -64,11 +66,7 @@ def browser_font(page, session):
     root = session.send('DOM.getDocument')['root']['nodeId']
     node = session.send('DOM.querySelector', {'nodeId': root, 'selector': '#probe'})
     fonts = session.send('CSS.getPlatformFontsForNode', node)['fonts']
-    # CT-221: Chromium may append its font backend to the family name.
-    ensure(len(fonts) == 1
-           and fonts[0]['familyName'] in ('Liberation Sans', 'Liberation Sans (Fontations)')
-           and fonts[0].get('postScriptName') == 'LiberationSans'
-           and fonts[0]['glyphCount'] > 0 and not fonts[0]['isCustomFont'], fonts)
+    ensure(matches_fonts(fonts, {'Liberation Sans': None}, bold=False), fonts)
     page.evaluate("document.getElementById('probe').remove()")
     session.send('CSS.disable')
     session.send('DOM.disable')

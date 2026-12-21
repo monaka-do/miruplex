@@ -13,6 +13,8 @@ from xml.etree import ElementTree as ET
 from PIL import Image, ImageChops
 from playwright.sync_api import sync_playwright
 
+from platform_fonts import matches_fonts
+
 from advance_fidelity import comparable
 from candidate_browser import CandidateHandler, ROOT, WASM, browser_font, ensure, vertical
 from format_screen import AUDIT, OPEN, fonts_for_lines
@@ -123,11 +125,15 @@ def inspect_page(page,session,tag,key,pos,frag,pg,index_range,expected_lines,con
            and [n['name']['value'] for n in ax if not n['ignored'] and n['role']['value']=='StaticText']==lines,
            (tag,'selection and accessible text'))
     fonts_for_lines(session,obs)
-    faces = [l['fonts'] for r in rows for l in r['lines']]
-    families = {f['familyName'] for line in faces for f in line}
-    ensure(families=={'Noto Sans CJK JP'} and all(
-        len(line)==1 and line[0]['glyphCount']>0 and not line[0]['isCustomFont']
-        for line in faces),(tag,'Japanese font substitution',families))
+    faces = []
+    for i, row in zip(indices, rows, strict=True):
+        for line in row['lines']:
+            fonts = line['fonts']
+            ensure(matches_fonts(fonts, {'Noto Sans CJK JP': None}, bold=items[i]['bold']),
+                   (tag, 'Japanese font substitution', fonts))
+            faces.append(fonts)
+    ensure(faces, (tag, 'no rendered text'))
+    families = {font['familyName'] for line in faces for font in line}
     png = page.screenshot(full_page=True)
     (OUT/'screen'/(tag+'.png')).write_bytes(png)
     image = Image.open(BytesIO(png)).convert('RGB')

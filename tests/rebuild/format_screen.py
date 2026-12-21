@@ -14,6 +14,8 @@ from threading import Thread
 from PIL import Image, ImageColor
 from playwright.sync_api import sync_playwright
 
+from platform_fonts import matches_fonts
+
 from candidate_browser import CandidateHandler, ROOT, WASM, browser_font, ensure, vertical
 from formats import trials, display_mutations
 from itertools import chain
@@ -133,9 +135,7 @@ def appearance(line, row):
     # These samples contain only single-codepoint graphemes. The only color
     # glyph is U+1F600. Match the actual renderer, including its bold face.
     faces = Counter(families[-1] if c=='😀' else families[0] for c in line['text'])
-    used = {f['familyName']:f['glyphCount'] for f in line['fonts']}
-    return (used==faces and all(not f['isCustomFont'] and
-            ('Bold' in f['postScriptName'])==row['bold'] for f in line['fonts'])
+    return (matches_fonts(line['fonts'], faces, bold=row['bold'])
             and [f.strip(' "') for f in line['font'].split(',')]==families
             and line['weight']==('700' if row['bold'] else '400')
             and abs(line['size']-row['px'])<=.01 and line['ink']=='rgb'+str(rgb(row['ink'])))

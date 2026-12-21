@@ -6466,20 +6466,20 @@ cases:
   priority: P1
   release_blocker: false
   title: CIのフォント名に付く Fontations の表記で候補検査が停止
-  target_version: rebuild-fontations
+  target_version: rebuild-fontations-shared
   status: specified
   targets: [LC-01, EC-01]
   fixtures: [B01]
   resolution:
     policy: agreed
-    criterion: 通常名と Fontations 付きの Liberation Sans だけを認め、PostScript名、単一フォント、描画字形、システムフォントの条件を必須とする。
+    criterion: 初期検査と3形式の描画検査で通常名と Fontations 付きの表記だけを認め、期待するファミリー・太さに対応するPostScript名、描画字形、システムフォントの条件を共通に検査する。
   verification:
     lean: {required: false, status: not_required, reason: Chromiumが返すフォント情報の照合}
     unit_test:
       required: true
       status: passed
-      version: rebuild-fontations
-      command: python -B tests/rebuild/test_candidate.py GateTest.test_browser_font_identity
+      version: rebuild-fontations-shared
+      command: python -B tests/rebuild/test_candidate.py
       evidence: [docs/rebuild/release/checks.md]
     integration_test: {required: true, status: pending, evidence: []}
     benchmark: {required: false, status: not_required, reason: フォントの同一性を検査する}
@@ -6488,3 +6488,7 @@ cases:
     from: identified
     to: specified
     reason: 805a98c の Actions 実行 50717866676 で失敗。CI 応答を再現する単体試験を追加。Chromium 138 での再検査は未確認。
+  - version: rebuild-fontations-shared
+    from: specified
+    to: specified
+    reason: 376bdc1 の CI #83 で初期検査を通過後、PPTX行別検査で同じ表記差を確認。3形式と改ページを共通化。従来の単体試験は rebuild-fontations で合格。両版の記録は docs/rebuild/release/checks.md。
