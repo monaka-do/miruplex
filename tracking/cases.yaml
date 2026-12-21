@@ -6393,3 +6393,55 @@ cases:
     to: specified
   regression_test: tests/regressions/test_paginate.py
   regression_digest: c105dd9d5cde0d75a8eef92c573d0d5c5235b34db563875ca2ab19e59d626650
+- id: CT-219
+  scope: shared
+  category: scheduling
+  tags: []
+  priority: P1
+  release_blocker: false
+  title: 取消後に同じ作業を同じペアに再発行し続ける
+  target_version: harness-H1
+  status: modeled
+  targets: [HARNESS-01]
+  fixtures: [H01]
+  model: formal/tla/Harness.tla
+  assumptions: 作業2件・ペア2組。割当・検査処理・レビューに弱い公平性を仮定し、取消と検査の通算上限を仮に5とする。
+  resolution:
+    policy: proposed
+    criterion: 取消前の試行もIDごとに通算し、上限で blocked にして再発行を止める。H1の再開条件も実装試験で確認する。
+  verification:
+    lean: {required: false, status: not_required, reason: T1ではTLCによる有限検査を用いる}
+    unit_test: {required: true, status: pending, evidence: []}
+    integration_test: {required: true, status: pending, evidence: []}
+    benchmark: {required: false, status: not_required, reason: 割当の停止性を判定する}
+  history:
+  - version: ab2e357
+    from: identified
+    to: modeled
+    reason: 同一ペアで3回再発行。HarnessBefore と HarnessNoLimit で Finishes 違反。再現手順は formal/tla/README.md。H1実装は未検証。
+- id: CT-220
+  scope: shared
+  category: scheduling
+  tags: []
+  priority: P1
+  release_blocker: false
+  title: escalate 後も明示の許可なしに再提出できる
+  target_version: harness-H4
+  status: modeled
+  targets: [HARNESS-02]
+  fixtures: [H01]
+  model: formal/tla/Harness.tla
+  assumptions: 差し戻し2回以上かつ revise、または検査失敗が3回連続。override は有効な理由の有無に抽象化する。
+  resolution:
+    policy: proposed
+    criterion: needs_attention 中は submit と recheck を拒否し、理由付き override の場合のみ許可し理由を履歴に残す。
+  verification:
+    lean: {required: false, status: not_required, reason: T1ではTLCによる有限検査を用いる}
+    unit_test: {required: true, status: pending, evidence: []}
+    integration_test: {required: true, status: pending, evidence: []}
+    benchmark: {required: false, status: not_required, reason: 提出の許可条件を判定する}
+  history:
+  - version: ab2e357
+    from: identified
+    to: modeled
+    reason: 連続失敗後も4回目の検査を実行。HarnessNoAttention で AttentionSafe 違反。再現手順は formal/tla/README.md。H4実装は未検証。

@@ -100,6 +100,7 @@
 - 取り消し、cycle、取り消しを上限まで繰り返すと、作業が blocked になる試験がある。
 - `--reopen` で再開できる試験がある。
 - `test_cancel_and_reassign` を、上限未満の再割り当てだけを確かめる試験に分けている。
+- 実装後に T1 のモデルと処理の対応を再確認し、`python3 tools/check_tla.py` の修正後の設定（`Harness.cfg`）が違反なしで完走する。
 - `python tools/verify.py work` が通る。
 
 ### H2　検査そのものを書き換えても承認まで進める
@@ -146,7 +147,10 @@
 - needs_attention の状態では、`--override 理由` のない submit と recheck を拒否する。
 - 反例ごとの総試行回数の上限は、H1 と同じ仕組みで扱う。
 
-**完了条件**　override なしでは拒否され、override 付きでは進み、その理由が履歴に残る試験がある。
+**完了条件**
+
+- override なしでは拒否され、override 付きでは進み、その理由が履歴に残る試験がある。
+- 実装後に T1 のモデルと処理の対応を再確認し、`python3 tools/check_tla.py` の修正後の設定（`Harness.cfg`）が違反なしで完走する。
 
 ### H5　子エージェントの返信をシェル引数で渡している
 

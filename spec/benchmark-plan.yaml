@@ -31,4 +31,5 @@ fixtures:
   X01: 共通エンジン試作専用の合成XLSX。tests/ooxml/fixtures.py の excel でシート・行・列の非表示を検査。
   W01: Word試作専用の合成DOCX。tests/word/preflight.py の本文・非表示・変更履歴・番号・表。PPTX性能判定には含めない。
   B01: 共通版の四半期報告。合成した3形式の原本と変更例は evidence/office-fix/fixtures.zip。tests/ooxml/office.py で検査。
+  H01: T1専用の合成作業2件・担当2組。formal/tla/Harness.tla で取消と再発行、検査・レビューを検査する。
 case_registry: tracking/cases.yaml

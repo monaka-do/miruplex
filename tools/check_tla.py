@@ -1,4 +1,4 @@
-"""Check the preview model and prove the harness detects three injected faults."""
+"""Check Preview and Harness, including their negative controls."""
 import hashlib
 from pathlib import Path
 import re
@@ -15,26 +15,34 @@ URL = "https://github.com/tlaplus/tlaplus/releases/download/v1.8.0/tla2tools.jar
 SHA = "b6cd3c359d6b9f5ee8af6699fb8e0e87606cbbff644954fbe79fd8f4b68da6f7"
 
 
-def check(fault, expected):
-    config = (MODEL / "Preview.cfg").read_text()
+def check(model, *, config=None, fault=None, invariant=None, temporal=None):
+    config = config or model
+    name = fault or config
+    settings = (MODEL / f"{config}.cfg").read_text()
     if fault:
-        config = config.replace(f"{fault} = FALSE", f"{fault} = TRUE")
-    log = OUT / ((fault or "Preview") + ".log")
+        settings = settings.replace(f"{fault} = FALSE", f"{fault} = TRUE")
+    log = OUT / f"{name}.log"
     with TemporaryDirectory() as tmp, log.open("wb") as output:
-        shutil.copy(MODEL / "Preview.tla", tmp)
-        (Path(tmp) / "Preview.cfg").write_text(config)
+        shutil.copy(MODEL / f"{model}.tla", tmp)
+        (Path(tmp) / f"{model}.cfg").write_text(settings)
         cmd = ["java", "-XX:+UseParallelGC", "-Xmx512m", "-cp", str(JAR),
-               "tlc2.TLC", "-workers", "1", "Preview"]
+               "tlc2.TLC", "-workers", "1", model]
         result = subprocess.run(cmd, cwd=tmp, stdout=output, stderr=subprocess.STDOUT, timeout=120)
     text = log.read_text()
-    if expected:
-        if result.returncode == 12 and f"Invariant {expected} is violated" in text:
-            print(f"PASS {fault} -> {expected} ({len(re.findall('^State ', text, re.M))} states)")
+    code = result.returncode
+    if invariant or temporal:
+        # TLC v1.8.0 returned 13 for Finishes in HarnessBefore.
+        expected, message = ((13, f"Temporal property {temporal} was violated.") if temporal
+                             else (12, f"Invariant {invariant} is violated."))
+        if code == expected and f"Error: {message}" in text.splitlines():
+            states = len(re.findall("^State ", text, re.M))
+            print(f"PASS {name} -> {message} (exit={code}, {states} states)")
             return
-    elif result.returncode == 0 and "Model checking completed. No error" in text:
-        print("PASS", next(line for line in text.splitlines() if re.match(r"^[0-9]+ states generated", line)))
+    elif code == 0 and "Model checking completed. No error" in text:
+        summary = next(line for line in text.splitlines() if re.match(r"^[0-9]+ states generated", line))
+        print(f"PASS {name} (exit=0) {summary}")
         return
-    raise SystemExit(f"{log.name} exit={result.returncode}\n{text[-950:]}")
+    raise SystemExit(f"{log.name} exit={code}\n{text[-950:]}")
 
 
 if __name__ == "__main__":
@@ -47,7 +55,11 @@ if __name__ == "__main__":
         JAR.write_bytes(data)
     if hashlib.sha256(JAR.read_bytes()).hexdigest() != SHA:
         raise SystemExit("Unexpected TLC jar digest")
-    check("", "")
-    check("EarlyRelease", "LeaseSafe")
-    check("IgnoreOverlap", "WithinBudget")
-    check("IgnoreCancel", "NoStale")
+    check("Preview")
+    check("Preview", fault="EarlyRelease", invariant="LeaseSafe")
+    check("Preview", fault="IgnoreOverlap", invariant="WithinBudget")
+    check("Preview", fault="IgnoreCancel", invariant="NoStale")
+    check("Harness", config="HarnessBefore", temporal="Finishes")
+    check("Harness")
+    check("Harness", config="HarnessNoLimit", temporal="Finishes")
+    check("Harness", config="HarnessNoAttention", invariant="AttentionSafe")

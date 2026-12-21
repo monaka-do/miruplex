@@ -71,3 +71,5 @@ properties:
   GROW-01: 拡張前の増分予約または最大量の先取り。拡張後の旧ビュー使用禁止
   VIEW-01: 確定表示と最新要求を分離。失敗と旧完了は確定位置・履歴を更新しない
   PERF-01: 同一環境での性能比較では、中央値の悪化幅と反復時の悪化頻度を独立に判定する（試行）
+  HARNESS-01: T1の弱い公平性の下で各作業が最終的に done か blocked に達する。
+  HARNESS-02: needs_attention 中は理由付きの override がない submit と recheck を受け付けない。

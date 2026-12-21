@@ -1,8 +1,8 @@
-# Phase 5 の有限モデル検査
+# Preview と Harness の有限モデル検査
 
 Java 21とPython 3.10以降の環境でルートから `python3 tools/check_tla.py` を実行する。初回はTLA+ Tools v1.8.0を取得し、SHA-256で照合する。ログと反例の経路は target/tla/ に残る。GitHub ActionsのTLA+ジョブも同じ検査を行う。
 
-## 範囲
+## Preview の範囲
 
 v0.8 run13の web/main.ts、web/view.ts、web/budget.ts の処理を手で抽象化した。既存のWASM予約を差し引いた仮の予算10に対して、旧表示6、次の候補4、その次の候補5を使う。初回成功なら4＋5で収まり、失敗または取消なら6＋5で拒否する。実機の上限値は変更しない。
 
@@ -25,3 +25,40 @@ v0.8 run13の web/main.ts、web/view.ts、web/budget.ts の処理を手で抽象
 コードとモデルの対応証明、同一スライドの再要求、Worker異常、複数文書、物理メモリ量、未完了のLean検査は対象外。CT-43のLean、CT-25の性能検証、CT-06の再要求を含む競合試験は引き続き必要。
 
 2026-12-17に [v1.8.0 の配布物](https://github.com/tlaplus/tlaplus/releases/tag/v1.8.0) を再確認。GitHub Releases API の asset 888255022 の SHA-256 と配布ファイルが一致し、リリースノートの SHA-1 とも一致。固定値の変更後も既存キャッシュを含めて SHA-256 を照合する。古いJARが残る場合は target/tla/tla2tools.jar のみを退避して再取得する。
+
+## T1 ハーネスの状態遷移
+
+[Harness.tla](Harness.tla) は `ab2e357` の自動作業を、独立した作業ID 2件、開発者とレビュー担当の固定ペア2組で抽象化する。未割当から始め、担当中は develop、review、revise のいずれかになる。done と blocked は終端とする。cancelled は取り消した記録が archive にあり、元のIDが空いた状態を表す。
+
+| アクション | Python との対応 | モデルでの効果 |
+|---|---|---|
+| Dispatch / Assign | `work.cycle` → `work.assign` → `core.assign` | 空きペアに未割当または取消済みのIDを渡す。総試行回数を引き継ぎ、今回の履歴を初期化する。 |
+| Cancel | `core.cancel` | 記録を archive に移して担当を解放する。UUIDや本文を捨て、取消済みIDの集合を残す。 |
+| Verify / Check | `work.advance` → `core.advance` | develop・revise なら submit、review なら recheck。成功・失敗・inputs_changed を非決定的に選ぶ。成功時だけ現行版を検査済みにして review へ進む。 |
+| Edit | `work.cycle` の inputs 比較、`core.advance` の fingerprint・manifest 照合で観測する外部変更 | 検査に通った後で入力が変わり、検査済みの版と一致しなくなる。 |
+| Review / Approve・Changes | `work.advance` → `core.advance` | 現行版の検査成功時だけ承認できる。差し戻しも選べる。承認で担当を解放し、差し戻しでは担当を保つ。 |
+| Process / NeedsAttention | `core.handoff`、`work.cycle`、`harness.memory.needs_attention` | 検査を続けるか、要対応時に取り消す。H4案では要対応中の検査に理由付き override を要する。 |
+| Block | H1案の `work.cycle`・`core.assign` と H4案の `core.advance` | 上限に達し承認可能な提出がなければ blocked に移して再割当を止める。現行版で成功した最後の提出はレビューできる。 |
+
+検査中の入力変更も現行実装どおり check_failed として扱う。再検査の失敗後は過去の提出を承認できない。履歴は差し戻し累計2回、連続失敗3回でそれぞれ飽和させる。revise で差し戻し累計2回以上、または作業中に検査が3回以上連続失敗すると要対応になる。検査成功・差し戻しで連続失敗数をリセットする。
+
+試行上限は**モデル用の仮定**で、検査実行と取消を各1回、計5回までとした。提出前の取消も数え、再発行しても総数を戻さない。上限なしの設定では5以上を同じ値に集約し、操作を引き続き許す。製品の既定値や数え方はH1・H4実装時に照合する。
+
+- PairExclusive・TaskExclusive・Ownership でペアと作業の重複、および担当中の作業と割当記録の一致を検査する。ApprovedCurrent は承認時の検査結果、AttentionSafe は検査**直前**の要対応状態と明示の許可を検査する。
+- Finishes は各作業がいずれ done または blocked に到達することを要求する。各作業の割当、検査処理、レビューが連続して可能ならいずれ実行されると仮定する（弱い公平性）。検査処理には上限到達時の停止、要対応時の取消も含む。成功・承認・override がいつか選ばれるとは仮定しない。
+- コードとモデルの対応の証明、提案台帳、ファイル内容の差分の判定、検査コマンド自体の信頼性、実際の理由文の保存、明示的な再開や台帳変更後の別の作業期間は対象外。単体・統合試験は別に必要となる。
+
+### 再現と比較
+
+ルートで `python3 tools/check_tla.py` を実行する。Preview の4設定に続けて次の4設定を検査し、`target/tla/<設定名>.log` に経路を保存する。負の検査では違反名と終了コードの両方を照合する。活性違反の13は固定JARで修正前の設定を先に実行して実測した。
+
+| 設定 | 試行上限 | 要対応時の拒否 | TLC v1.8.0 での判定 |
+|---|---|---|---|
+| HarnessBefore | 無 | 無 | CT-219、Finishes 違反、終了13（経路13状態）。修正前には AttentionSafe を要求しない。 |
+| Harness | 有 | 有 | 修正案で387,045状態生成、重複を除き61,582状態、残り0。違反なし、終了0。 |
+| HarnessNoLimit | 無 | 有 | CT-219、Finishes 違反、終了13（経路23状態）。 |
+| HarnessNoAttention | 有 | 無 | CT-220、AttentionSafe 違反、終了12（経路6状態）。 |
+
+CT-219 では作業2を承認した後、作業1で検査失敗 → 取消 → 同じペア2への再発行 → 検査失敗と循環した。CT-220 では検査が3回失敗した後、許可のない4回目の提出で review に進んだ。TLC が提示する経路は探索順により異なる。
+
+Python 側の再現には `tools/test_work.py` の `WorkTest.setUp` の合成作業 first を使った。ファイルを変更して `work.subprocess.run` を終了1に固定し、`step("submit", "a")` を3回失敗させる。handoff が escalate を返しても4回目も検査され check_failed が残る。理由を指定して cancel し、同じペア a・b で assign を呼ぶ。これを3回反復すると archive が1、2、3件と増え、毎回 first が戻った。有限回の観測と、上記のモデル上の循環は区別する。
