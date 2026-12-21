@@ -1,0 +1,130 @@
+"""A1. Build the native office example before running this file."""
+from hashlib import sha256
+import json
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import unittest
+
+ROOT = Path(__file__).resolve().parents[2]
+SCRIPT = ROOT / "tools/rebuild/load_summary.py"
+sys.path.insert(0, str(SCRIPT.parent))
+
+
+class SummaryTests(unittest.TestCase):
+    def test_private_directory(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            directory = Path(tmp)
+            data = b"private-content"
+            (directory / "secret.DOCX").write_bytes(data)
+            (directory / "ignore.txt").write_bytes(data)
+            sub = directory / "secret"
+            sub.mkdir()
+            (sub / "copy.pptx").write_bytes(data)
+            (sub / "link.xlsx").symlink_to(directory / "secret.DOCX")
+            clean = ROOT / "evidence/iso-refresh/examples/tracker.xlsx"
+            (sub / "accepted.xlsx").write_bytes(clean.read_bytes())
+            result = subprocess.run([sys.executable, SCRIPT, directory],
+                                    capture_output=True, check=True)
+            self.assertEqual(result.stderr, b"")
+            for token in (b"secret", b"private-content", b"model", b"pages", b".xlsx"):
+                self.assertNotIn(token, result.stdout)
+            report = json.loads(result.stdout)
+            self.assertEqual((report["opened"], report["total"]), (1, 3))
+            self.assertEqual(report["rejections"], [{"reason": "Zip.invalid", "count": 2}])
+            rejected = [r for r in report["documents"] if r["stage"] == "Zip"]
+            self.assertEqual(len(rejected), 2)
+            for row in rejected:
+                self.assertEqual(row["sha256"], sha256(data).hexdigest())
+                self.assertIsNone(row["part"])
+                self.assertEqual(row["reason"], "Zip.invalid")
+
+    def test_read_is_distinct_from_layout(self):
+        from load_summary import diagnostic
+        self.assertEqual(diagnostic(dict(load="strict", stage="Layout", status="limit")),
+                         ("Read", "strict", None))
+        self.assertEqual(diagnostic(dict(stage="Structure", status="invalid", part=8)),
+                         ("Structure", "Structure.invalid", 8))
+        with self.assertRaises(ValueError):
+            diagnostic(dict(stage="private", status="invalid", part=8))
+
+    def test_frozen_inputs(self):
+        from load_summary import baseline, summarize
+        result = summarize(baseline())
+        self.assertEqual(result["total"], 20)
+        hashes = [r["sha256"] for r in result["documents"]]
+        self.assertEqual(hashes, sorted(set(hashes)))
+        counts = [c["count"] for c in result["rejections"]]
+        self.assertEqual(counts, sorted(counts, reverse=True))
+        self.assertEqual(sum(counts) + result["opened"], result["total"])
+        self.assertTrue(any(r["part"] == 8 and r["reason"] == "Structure.invalid"
+                            for r in result["documents"]))
+
+    def test_isolate_structure_stops(self):
+        """One synthetic change per accepted control. Keep outside the A1 denominator."""
+        from io import BytesIO
+        from zipfile import ZipFile
+        from load_summary import summarize
+
+        book = ROOT / "evidence/iso-refresh/examples/tracker.xlsx"
+        deck = ROOT / "evidence/ppt-compat/title.pptx"
+        variants = (
+            (book, "xl/workbook.xml", b'_xlnm.Print_Area', b'_xlnm.Print_Titles', "unsupported"),
+            (book, "xl/styles.xml", b'<alignment ', b'<alignment indent="1" ', "unsupported"),
+            (deck, "ppt/slides/slide1.xml", b'<p:spTree>',
+             b'<p:bg><p:bgPr><a:solidFill><a:srgbClr val="FFFFFF"/></a:solidFill>'
+             b'</p:bgPr></p:bg><p:spTree>', "invalid"),
+        )
+        self.assertEqual(summarize([book.read_bytes(), deck.read_bytes()])["opened"], 2)
+        for source, part, old, new, status in variants:
+            with self.subTest(part=part):
+                out = BytesIO()
+                with ZipFile(source) as src, ZipFile(out, "w") as dst:
+                    for entry in src.infolist():
+                        raw = src.read(entry)
+                        if entry.filename == part:
+                            self.assertIn(old, raw)
+                            raw = raw.replace(old, new, 1)
+                            if part == "xl/workbook.xml":
+                                raw = raw.replace(b'!$A$1:$F$8', b'!$1:$1')
+                        dst.writestr(entry, raw)
+                row = summarize([out.getvalue()])["documents"][0]
+                self.assertEqual(row["reason"], "Structure." + status)
+
+    def test_drawing_id_estimate(self):
+        """A2 forecast only. Controls never replace the measured inputs."""
+        from io import BytesIO
+        from zipfile import ZipFile
+        from load_summary import summarize
+
+        with ZipFile(ROOT / "evidence/office-fix/fixtures.zip") as corpus:
+            for name in ("sample.docx", "variant.docx"):
+                for both in (False, True):
+                    out = BytesIO()
+                    with ZipFile(BytesIO(corpus.read(name))) as src, ZipFile(out, "w") as dst:
+                        for entry in src.infolist():
+                            raw = src.read(entry)
+                            index = {"word/header1.xml": 2, "word/footer1.xml": 3}.get(entry.filename)
+                            if index:
+                                ids = [("wp:docPr", 1)]
+                                if both:
+                                    ids.append(("pic:cNvPr", 0))
+                                for tag, old in ids:
+                                    token = f'<{tag} id="{old}"'.encode()
+                                    self.assertEqual(raw.count(token), 1)
+                                    raw = raw.replace(token, f'<{tag} id="{index}"'.encode())
+                            dst.writestr(entry, raw)
+                    self.assertEqual(summarize([out.getvalue()])["opened"], int(both))
+
+    def test_missing_input_fails_without_disclosure(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            for candidate in (Path(tmp), Path(tmp) / "secret"):
+                result = subprocess.run([sys.executable, SCRIPT, candidate], capture_output=True)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertNotIn(tmp.encode(), result.stderr)
+                self.assertFalse(result.stdout)
+
+
+if __name__ == "__main__":
+    unittest.main()

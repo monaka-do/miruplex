@@ -6985,3 +6985,78 @@ cases:
     from: specified
     to: tested
     reason: 合成作業で両方を拒否し、リポジトリ内の相対参照は通過した。
+- id: CT-238
+  scope: excel
+  category: tables
+  tags: []
+  priority: P1
+  release_blocker: false
+  title: 印刷タイトルでブックを拒否
+  target_version: d68b199
+  status: identified
+  targets: [EC-01, EC-02]
+  fixtures: [A01]
+  assumptions: A1 の合成対照。読み込みの最初の停止に限定。
+  resolution:
+    policy: proposed
+    criterion: 印刷用の定義名を区別して参照と適用範囲を検査する。
+  verification:
+    lean: {required: false, status: not_required, reason: 読み込みの合成対照}
+    unit_test: {required: true, status: pending, evidence: []}
+    integration_test: {required: true, status: pending, evidence: []}
+    benchmark: {required: false, status: not_required, reason: 数値変更や性能の採否を含めない}
+  history:
+  - version: d68b199
+    from: identified
+    to: identified
+    reason: A1 の test_isolate_structure_stops で受理する対照と比較。
+- id: CT-239
+  scope: excel
+  category: tables
+  tags: []
+  priority: P1
+  release_blocker: false
+  title: 配置の字下げ属性で拒否
+  target_version: d68b199
+  status: identified
+  targets: [EC-01, EC-02]
+  fixtures: [A01]
+  assumptions: A1 の合成対照。読み込みの最初の停止に限定。
+  resolution:
+    policy: proposed
+    criterion: 配置と字下げを検証し、書式を反映する。
+  verification:
+    lean: {required: false, status: not_required, reason: 読み込みの合成対照}
+    unit_test: {required: true, status: pending, evidence: []}
+    integration_test: {required: true, status: pending, evidence: []}
+    benchmark: {required: false, status: not_required, reason: 数値変更や性能の採否を含めない}
+  history:
+  - version: d68b199
+    from: identified
+    to: identified
+    reason: A1 の test_isolate_structure_stops で受理する対照と比較。
+- id: CT-240
+  scope: pptx
+  category: drawing
+  tags: []
+  priority: P1
+  release_blocker: false
+  title: スライドの直接指定背景で拒否
+  target_version: d68b199
+  status: identified
+  targets: [EC-01, EC-02]
+  fixtures: [A01]
+  assumptions: A1 の合成対照。読み込みの最初の停止に限定。
+  resolution:
+    policy: proposed
+    criterion: 背景の参照と直接指定を区別し、正しい色を適用する。
+  verification:
+    lean: {required: false, status: not_required, reason: 読み込みの合成対照}
+    unit_test: {required: true, status: pending, evidence: []}
+    integration_test: {required: true, status: pending, evidence: []}
+    benchmark: {required: false, status: not_required, reason: 数値変更や性能の採否を含めない}
+  history:
+  - version: d68b199
+    from: identified
+    to: identified
+    reason: A1 の test_isolate_structure_stops で受理する対照と比較。
