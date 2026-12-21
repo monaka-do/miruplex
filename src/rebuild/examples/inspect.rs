@@ -1,5 +1,5 @@
 #![forbid(unsafe_code)]
-use rebuild_xml::{structure, xml, Fault, Profile, Role};
+use rebuild_xml::{structure, xml, Profile, Role};
 use std::io::{self, Read};
 
 fn classify(data: &[u8], profile: Profile, role: Role) -> &'static str {
@@ -16,12 +16,7 @@ fn classify(data: &[u8], profile: Profile, role: Role) -> &'static str {
     };
     match structure::validate(&part, profile, role, &[]) {
         Ok(_) => "ok",
-        Err(e) => match e.kind {
-            Fault::Invalid => "invalid",
-            Fault::Forbidden => "forbidden",
-            Fault::Unsupported => "unsupported",
-            Fault::Limit => "limit",
-        },
+        Err(e) => e.kind.code(),
     }
 }
 

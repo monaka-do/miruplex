@@ -26,7 +26,21 @@ pub enum Fault {
     Forbidden,
     Invalid,
     Unsupported,
+    UnsupportedCmykJpeg,
+    UnsupportedPng16,
     Limit,
+}
+impl Fault {
+    pub fn code(self) -> &'static str {
+        match self {
+            Self::Invalid => "invalid",
+            Self::Limit => "limit",
+            Self::Unsupported => "unsupported",
+            Self::UnsupportedCmykJpeg => "unsupported-cmyk-jpeg",
+            Self::UnsupportedPng16 => "unsupported-png16",
+            Self::Forbidden => "forbidden",
+        }
+    }
 }
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Error {

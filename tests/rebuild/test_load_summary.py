@@ -49,6 +49,12 @@ class SummaryTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             diagnostic(dict(stage="private", status="invalid", part=8))
 
+    def test_image_rejections(self):
+        from load_summary import diagnostic
+        for reason in ("unsupported-png16", "unsupported-cmyk-jpeg"):
+            self.assertEqual(diagnostic(dict(stage="Structure", status=reason, part=3)),
+                             ("Structure", "Structure." + reason, 3))
+
     def test_frozen_inputs(self):
         from load_summary import baseline, summarize
         result = summarize(baseline())

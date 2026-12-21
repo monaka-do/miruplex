@@ -87,13 +87,11 @@ fn render(document: bool) -> u32 {
             return 0;
         };
         let (result, loaded) = if document {
-            use rebuild_xml::{package,Fault};
+            use rebuild_xml::package;
             match package::load(bytes) {
                 Ok(doc) => (rebuild_xml::bridge::render_loaded(&doc), true),
                 Err(stop)=> {
-                    let reason=match stop.error.kind {
-                        Fault::Limit=>"limit", Fault::Invalid=>"invalid",Fault::Unsupported=>"unsupported",Fault::Forbidden=>"forbidden"
-                    };
+                    let reason=stop.error.kind.code();
                     let stage=match stop.stage {
                         package::Stage::Zip|package::Stage::Opc=>"package",
                         package::Stage::Xml=>"xml",
@@ -185,10 +183,7 @@ fn section(position: u32, trial: bool) -> u32 {
                     Stage::Xml => "xml",
                     _ => "structure",
                 };
-                (
-                    serde_json::json!({(stage):format!("{:?}", e.error.kind).to_ascii_lowercase()}),
-                    0,
-                )
+                (serde_json::json!({(stage):e.error.kind.code()}), 0)
             }
         };
         let mut result = value.to_string();

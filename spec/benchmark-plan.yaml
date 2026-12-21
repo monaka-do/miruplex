@@ -34,4 +34,5 @@ fixtures:
   H01: T1専用の合成作業2件・担当2組。formal/tla/Harness.tla で取消と再発行、検査・レビューを検査する。
   DOC01: evidence/load-plan/test_links.py の合成公開計画、見出し、2行のコードとツリー外の合成ファイル。
   A01: tests/rebuild/test_load_summary.py で生成する合成ブック・スライドの単一変更対照。
+  A03: tests/rebuild/images.py と image_controls.py の合成 Word および media.rs の画像対照。
 case_registry: tracking/cases.yaml

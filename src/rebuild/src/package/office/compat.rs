@@ -240,7 +240,12 @@ fn trial(
     )
 }
 
-pub(super) fn project(doc: &Input, files: &Files) -> Checked<(Projection, Option<Value>)> {
+pub(super) struct Trial {
+    pub(super) details: Value,
+    pub(super) original: Error,
+}
+
+pub(super) fn project(doc: &Input, files: &Files) -> Checked<(Projection, Option<Trial>)> {
     let mut ids = DrawingIds {
         trace: Some(Vec::new()),
         ..Default::default()
@@ -262,7 +267,13 @@ pub(super) fn project(doc: &Input, files: &Files) -> Checked<(Projection, Option
         error,
     )
     .map_err(|_| error)?;
-    Ok((Ok(pages), Some(details)))
+    Ok((
+        Ok(pages),
+        Some(Trial {
+            details,
+            original: error,
+        }),
+    ))
 }
 
 #[cfg(test)]

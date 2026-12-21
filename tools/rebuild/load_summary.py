@@ -13,7 +13,7 @@ import sys
 ROOT = Path(__file__).resolve().parents[2]
 OFFICE = ROOT / "target/rebuild-vertical/debug/examples/office"
 STAGES = {"Zip", "Opc", "Xml", "Mce", "Xsd", "Structure"}
-ERRORS = {"limit", "unsupported", "invalid", "forbidden"}
+ERRORS = {"limit", "unsupported", "invalid", "forbidden", "unsupported-png16", "unsupported-cmyk-jpeg"}
 
 
 def baseline():

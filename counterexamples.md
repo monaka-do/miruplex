@@ -240,3 +240,10 @@
 - CT-238　印刷タイトルでブックを拒否。合成ブックの印刷範囲を印刷タイトル（先頭行）に変更すると Structure.unsupported。A1 の a214c5e35e、U16。
 - CT-239　配置の字下げ属性で拒否。同じ対照の最初の alignment に indent=1 を追加すると Structure.unsupported。A1 の 40cc3a87dc、U18。
 - CT-240　スライドの直接指定背景で拒否。合成スライドの spTree 直前に bg/bgPr/solidFill で白を指定すると Structure.invalid。A1 の a3ae9e37cc、U20。
+- CT-241　Word のヘッダーの JPEG 画像を拒否。ベースライン .jpeg は package:invalid、プログレッシブ .jpg は package:unsupported。 [A3 の合成対照](docs/rebuild/a3.md)。
+- CT-242　PNG のパレット・グレー・透過・Adam7 を拒否。RGB8 対照の画像だけを各形式に変更すると structure:unsupported。透明度が異なる同色の画素も区別する。 [A3 の合成対照](docs/rebuild/a3.md)。
+- CT-243　JPEG の偽寸法や途中切断を受理。初版で幅96を48に変更、または走査データを途中で切り EOI を付け直しても読める。 [A3 の合成対照](docs/rebuild/a3.md)。
+- CT-244　不正な PNG パレットや必須チャンクを受理。初版で PLTE を1色に減らして範囲外を参照、tRNS を過長にする、未知の必須 TEST を追加の各例で CRC を再計算すると通過。 [A3 の合成対照](docs/rebuild/a3.md)。
+- CT-245　複数のサムネイルを許容。初版で文書の関係に別の JPEG サムネイルを追加すると通過。 [A3 の合成対照](docs/rebuild/a3.md)。
+- CT-246　レイアウト停止が画像破損を隠す。初版で用紙高さを3000に変更しヘッダー画像の IEND を除くと Layout.unsupported で読込成功となる。 [A3 の合成対照](docs/rebuild/a3.md)。
+- CT-247　描画 ID の重複がある合成 Word で、後続 PNG の行フィルタだけを壊すと、A3 初回提出で通常の部品15・位置1453に対して互換試行は部品18・位置0を返す。試行が後続の画像で失敗したときも通常の診断を保持する。tests/rebuild/advance_word.py の later-png。

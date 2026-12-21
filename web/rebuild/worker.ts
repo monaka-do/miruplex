@@ -29,7 +29,7 @@ function region(engine: Engine, ptr: number, size: number): Uint8Array {
 }
 
 const stages = new Set(["package", "xml", "structure", "meaning", "layout", "drawing"]);
-const reasons = new Set(["invalid", "unsupported", "forbidden", "limit", "suppressed", "invalid-reference"]);
+const reasons = new Set(["invalid", "unsupported", "unsupported-cmyk-jpeg", "unsupported-png16", "forbidden", "limit", "suppressed", "invalid-reference"]);
 
 function diagnostic(source: string): string {
     // bridge の出力に限定。キーの別表記や重複を JSON.parse より先に拒否。
@@ -65,8 +65,8 @@ interface Receipt {
     pixels?: Uint8Array[];
 }
 
-// 新規の URL は作らず、検査済み RGB PNG のみを Worker 内で復号する。
-async function decode({ bytes, width, height }: Raster) {
+// 新規の URL は作らず、検査済み RGB/RGBA PNG のみを Worker 内で復号する。
+async function decode({ bytes, width, height, alpha }: Raster) {
     const blob = new Blob([bytes], { type: "image/png" });
     const bitmap = await createImageBitmap(blob, { colorSpaceConversion: "none" });
     let canvas: OffscreenCanvas | undefined;
@@ -76,18 +76,20 @@ async function decode({ bytes, width, height }: Raster) {
         canvas = new OffscreenCanvas(width, Math.min(height, 16));
         const ctx = canvas.getContext("2d", { willReadFrequently: true });
         if (!ctx) throw new Error("canvas");
-        const rgb = new Uint8Array(3 * width * height);
+        const rgb = new Uint8Array((alpha ? 4 : 3) * width * height);
         let j = 0;
         for (let y = 0; y < height; y += 16) {
             const rows = Math.min(16, height - y);
+            if (alpha) ctx.clearRect(0, 0, width, rows);
             ctx.drawImage(bitmap, 0, y, width, rows, 0, 0, width, rows);
             const rgba = ctx.getImageData(0, 0, width, rows).data;
             if (rgba.length !== width * rows * 4) throw new Error("image length");
             for (let i = 0; i < rgba.length; i += 4) {
-                if (rgba[i+3] !== 255) throw new Error("image alpha");
+                if (!alpha && rgba[i+3] !== 255) throw new Error("image alpha");
                 rgb[j++] = rgba[i];
                 rgb[j++] = rgba[i+1];
                 rgb[j++] = rgba[i+2];
+                if (alpha) rgb[j++] = rgba[i+3];
             }
         }
         return rgb;

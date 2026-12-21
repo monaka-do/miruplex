@@ -559,7 +559,7 @@ fn decode(method: u16, data: &[u8], size: usize) -> Checked<Vec<u8>> {
 }
 
 fn extended_binary(path: &str) -> bool {
-    path.ends_with(".png") || path.ends_with(".xlsx")
+    path.ends_with(".png") || path.ends_with(".jpg") || path.ends_with(".xlsx")
 }
 
 fn binary(path: &str) -> bool {

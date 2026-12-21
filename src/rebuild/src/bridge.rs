@@ -7,12 +7,7 @@ use crate::{package, structure, xml, Error, Fault, Role};
 use serde_json::{json, Value};
 
 fn code(f: Fault) -> &'static str {
-    match f {
-        Fault::Limit => "limit",
-        Fault::Invalid => "invalid",
-        Fault::Forbidden => "forbidden",
-        Fault::Unsupported => "unsupported",
-    }
+    f.code()
 }
 
 fn xml_error(e: xml::XmlError) -> Error {

@@ -201,11 +201,12 @@ pub(super) fn verify(doc: &Input, files: &Files) -> Checked<()> {
         return Err(UNSUPPORTED);
     }
     // OPC part ownership and relationship domains were verified by parse_graph.
-    // No opaque binaries except the validated PNG and inert thumbnail.
+    // No opaque binaries except the validated images and inert thumbnail.
     for (path, n) in &doc.roots {
         if !path.ends_with(".xml") {
             let kind = match n.name.as_str() {
                 "image/png" => "image",
+                "image/jpeg" if doc.picture(path) => "image",
                 "image/jpeg" => "thumbnail",
                 _ => return Err(UNSUPPORTED),
             };

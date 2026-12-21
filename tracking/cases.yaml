@@ -7060,3 +7060,263 @@ cases:
     from: identified
     to: identified
     reason: A1 の test_isolate_structure_stops で受理する対照と比較。
+- id: CT-241
+  scope: word
+  category: media
+  tags: []
+  priority: P1
+  release_blocker: false
+  title: Word のヘッダーの JPEG 画像を拒否
+  target_version: a3-images-v1
+  status: tested
+  targets: [EC-01, EC-02]
+  fixtures: [A03]
+  assumptions: 合成 Word の行内画像とサムネイル。対象は A3 の統合版。
+  resolution:
+    policy: proposed
+    criterion: 両形式を画像部品として検査し、合成画像の画素を表示する。
+  verification:
+    lean: {required: false, status: not_required, reason: 画像形式と文書読み込みの合成対照}
+    unit_test:
+      required: true
+      status: passed
+      version: a3-images-v1
+      command: cargo test --locked --manifest-path src/rebuild/Cargo.toml --target-dir target/rebuild-vertical
+      evidence: [docs/rebuild/a3.md]
+    integration_test:
+      required: true
+      status: passed
+      version: a3-images-v1
+      command: python tools/regressions.py tests/regressions/test_a3_images.py && python -B tests/rebuild/images.py
+      evidence: [docs/rebuild/a3.md]
+    benchmark: {required: false, status: not_required, reason: 性能の優劣を判定しない}
+  history:
+  - version: d68b199
+    from: identified
+    to: specified
+    reason: A3 で再現し拒否と表示の条件を区別。
+  - version: a3-images-v1
+    from: specified
+    to: tested
+    reason: 画像単体と Word の文書対照で確認。公開判定は別途。
+  regression_test: tests/regressions/test_a3_images.py
+  regression_digest: 3303a65f7131a26d6357156f89cb9018d7e22b236e8a3e8d77d8af807cd5f71f
+- id: CT-242
+  scope: word
+  category: media
+  tags: []
+  priority: P1
+  release_blocker: false
+  title: PNG のパレット・グレー・透過・Adam7 を拒否
+  target_version: a3-images-v1
+  status: tested
+  targets: [EC-01, EC-02]
+  fixtures: [A03]
+  assumptions: 合成 Word の行内画像とサムネイル。対象は A3 の統合版。
+  resolution:
+    policy: proposed
+    criterion: 4形式を検査・表示し、透明度を保持する。
+  verification:
+    lean: {required: false, status: not_required, reason: 画像形式と文書読み込みの合成対照}
+    unit_test:
+      required: true
+      status: passed
+      version: a3-images-v1
+      command: cargo test --locked --manifest-path src/rebuild/Cargo.toml --target-dir target/rebuild-vertical
+      evidence: [docs/rebuild/a3.md]
+    integration_test:
+      required: true
+      status: passed
+      version: a3-images-v1
+      command: python tools/regressions.py tests/regressions/test_a3_images.py && python -B tests/rebuild/images.py
+      evidence: [docs/rebuild/a3.md]
+    benchmark: {required: false, status: not_required, reason: 性能の優劣を判定しない}
+  history:
+  - version: d68b199
+    from: identified
+    to: specified
+    reason: A3 で再現し拒否と表示の条件を区別。
+  - version: a3-images-v1
+    from: specified
+    to: tested
+    reason: 画像単体と Word の文書対照で確認。公開判定は別途。
+  regression_test: tests/regressions/test_a3_images.py
+  regression_digest: ee6d1b8c034f6333bc90fb80d7e4b0704b8ddb55fb700e59d1e8a8904cc86d1a
+- id: CT-243
+  scope: word
+  category: media
+  tags: []
+  priority: P1
+  release_blocker: false
+  title: JPEG の偽寸法や途中切断を受理
+  target_version: a3-images-v1
+  status: tested
+  targets: [EC-01, EC-02]
+  fixtures: [A03]
+  assumptions: 合成 Word の行内画像とサムネイル。対象は A3 の統合版。
+  resolution:
+    policy: proposed
+    criterion: 符号化単位数・走査の終端が不整合なら拒否する。
+  verification:
+    lean: {required: false, status: not_required, reason: 画像形式と文書読み込みの合成対照}
+    unit_test:
+      required: true
+      status: passed
+      version: a3-images-v1
+      command: cargo test --locked --manifest-path src/rebuild/Cargo.toml --target-dir target/rebuild-vertical
+      evidence: [docs/rebuild/a3.md]
+    integration_test:
+      required: true
+      status: passed
+      version: a3-images-v1
+      command: python tools/regressions.py tests/regressions/test_a3_images.py && python -B tests/rebuild/images.py
+      evidence: [docs/rebuild/a3.md]
+    benchmark: {required: false, status: not_required, reason: 性能の優劣を判定しない}
+  history:
+  - version: a3-prototype
+    from: identified
+    to: specified
+    reason: A3 で再現し拒否と表示の条件を区別。
+  - version: a3-images-v1
+    from: specified
+    to: tested
+    reason: 画像単体と Word の文書対照で確認。公開判定は別途。
+  regression_test: tests/regressions/test_a3_images.py
+  regression_digest: 985d60d9097bc1231961cd473ea32823823da2a54ae794d3e7328ff8a1130f53
+- id: CT-244
+  scope: word
+  category: media
+  tags: []
+  priority: P1
+  release_blocker: false
+  title: 不正な PNG パレットや必須チャンクを受理
+  target_version: a3-images-v1
+  status: tested
+  targets: [EC-01, EC-02]
+  fixtures: [A03]
+  assumptions: 合成 Word の行内画像とサムネイル。対象は A3 の統合版。
+  resolution:
+    policy: proposed
+    criterion: 色数・添字・透明度・必須チャンクを検査して停止する。
+  verification:
+    lean: {required: false, status: not_required, reason: 画像形式と文書読み込みの合成対照}
+    unit_test:
+      required: true
+      status: passed
+      version: a3-images-v1
+      command: cargo test --locked --manifest-path src/rebuild/Cargo.toml --target-dir target/rebuild-vertical
+      evidence: [docs/rebuild/a3.md]
+    integration_test:
+      required: true
+      status: passed
+      version: a3-images-v1
+      command: python tools/regressions.py tests/regressions/test_a3_images.py
+      evidence: [docs/rebuild/a3.md]
+    benchmark: {required: false, status: not_required, reason: 性能の優劣を判定しない}
+  history:
+  - version: a3-prototype
+    from: identified
+    to: specified
+    reason: A3 で再現し拒否と表示の条件を区別。
+  - version: a3-images-v1
+    from: specified
+    to: tested
+    reason: 画像単体と Word の文書対照で確認。公開判定は別途。
+  regression_test: tests/regressions/test_a3_images.py
+  regression_digest: b07a0eb93bf09b91f80cfa97cad64b882fc0582e6a9f51ac36bd4026786997e6
+- id: CT-245
+  scope: word
+  category: media
+  tags: []
+  priority: P1
+  release_blocker: false
+  title: 複数のサムネイルを許容
+  target_version: a3-images-v1
+  status: specified
+  targets: [EC-01, EC-02]
+  fixtures: [A03]
+  assumptions: 合成 Word の行内画像とサムネイル。対象は A3 の統合版。
+  resolution:
+    policy: proposed
+    criterion: 画像関係を複数使えてもサムネイルの重複を拒否する。
+  verification:
+    lean: {required: false, status: not_required, reason: 画像形式と文書読み込みの合成対照}
+    unit_test: {required: true, status: pending, evidence: []}
+    integration_test:
+      required: true
+      status: passed
+      version: a3-images-v1
+      command: python tools/regressions.py tests/regressions/test_a3_images.py
+      evidence: [docs/rebuild/a3.md]
+    benchmark: {required: false, status: not_required, reason: 性能の優劣を判定しない}
+  history:
+  - version: a3-prototype
+    from: identified
+    to: specified
+    reason: A3 で再現し拒否と表示の条件を区別。
+  regression_test: tests/regressions/test_a3_images.py
+  regression_digest: a0618aa32a39ceba2a1934f7a29bceb708f269076b3ee049a7ce05f4a983d67a
+- id: CT-246
+  scope: word
+  category: media
+  tags: []
+  priority: P1
+  release_blocker: false
+  title: レイアウト停止が画像破損を隠す
+  target_version: a3-images-v1
+  status: specified
+  targets: [EC-01, EC-02]
+  fixtures: [A03]
+  assumptions: 合成 Word の行内画像とサムネイル。対象は A3 の統合版。
+  resolution:
+    policy: proposed
+    criterion: レイアウト停止時も画像破損は読み込み時に拒否する。
+  verification:
+    lean: {required: false, status: not_required, reason: 画像形式と文書読み込みの合成対照}
+    unit_test: {required: true, status: pending, evidence: []}
+    integration_test:
+      required: true
+      status: passed
+      version: a3-images-v1
+      command: python tools/regressions.py tests/regressions/test_a3_images.py
+      evidence: [docs/rebuild/a3.md]
+    benchmark: {required: false, status: not_required, reason: 性能の優劣を判定しない}
+  history:
+  - version: a3-prototype
+    from: identified
+    to: specified
+    reason: A3 で再現し拒否と表示の条件を区別。
+  regression_test: tests/regressions/test_a3_images.py
+  regression_digest: 6b33720f6b647309f31e6a38b46a9a29f488c9d9bd60e152b350555819388879
+- id: CT-247
+  scope: word
+  category: media
+  tags: []
+  priority: P1
+  release_blocker: false
+  title: 後続の画像破損で互換試行の診断が通常経路と異なる
+  target_version: a3-images-v1
+  status: specified
+  targets: [EC-01, EC-02]
+  fixtures: [A03]
+  assumptions: 合成 Word の行内画像とサムネイル。対象は A3 の統合版。
+  resolution:
+    policy: proposed
+    criterion: 画像が壊れていたら試行を拒否し、通常解析と同じ部品と位置を返す。
+  verification:
+    lean: {required: false, status: not_required, reason: 画像形式と文書読み込みの合成対照}
+    unit_test: {required: true, status: pending, evidence: []}
+    integration_test:
+      required: true
+      status: passed
+      version: a3-images-v1
+      command: python tools/regressions.py tests/regressions/test_a3_images.py
+      evidence: [docs/rebuild/a3.md]
+    benchmark: {required: false, status: not_required, reason: 性能の優劣を判定しない}
+  history:
+  - version: a3-first-submit
+    from: identified
+    to: specified
+    reason: A3 で再現し拒否と表示の条件を区別。
+  regression_test: tests/regressions/test_a3_images.py
+  regression_digest: 9b0f7c93b51a2dbc7a6d4a51df6dff6d40bd142481ab3aa9d25d9f85a3153047

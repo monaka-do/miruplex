@@ -260,8 +260,8 @@ pub(super) fn parse(doc: &mut Input, files: &Files) -> Result<(), LoadError> {
         let structure = at_part(id, Stage::Structure);
         if !path.ends_with(".xml") {
             match ty.as_str() {
-                "image/png" => {
-                    let (w, h) = media::png(&entry.bytes).map_err(structure)?;
+                "image/png" | "image/jpeg" if doc.picture(path) => {
+                    let (w, h) = media::dimensions(ty, &entry.bytes).map_err(structure)?;
                     pictures += u64::from(w) * u64::from(h);
                     if pictures > 4 << 20 {
                         return Err(opc(LIMIT));

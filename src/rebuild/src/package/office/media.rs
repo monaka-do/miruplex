@@ -1,8 +1,8 @@
-//! ISO/IEC 29500-1 §15.2.14 の画像部品。PNG のうち、ISO/IEC 15948
-//! §§5, 9–11 の RGB8・非インターレース、付加チャンクなしに限定する。
+//! ISO/IEC 29500-1 §15.2.14. Embedded JPEG (T.81) and PNG (ISO/IEC 15948).
 use super::{consume, require, Checked, INVALID, LIMIT, UNSUPPORTED};
 use flate2::{Decompress, FlushDecompress, Status};
 
+mod entropy;
 const SIGNATURE: &[u8] = b"\x89PNG\r\n\x1a\n";
 
 fn number(input: &mut &[u8]) -> Checked<u32> {
@@ -193,6 +193,24 @@ mod tests {
     }
 
     #[test]
+    fn palette_and_critical_chunks_are_checked_before_expansion() {
+        let header = [0, 0, 0, 1, 0, 0, 0, 1, 1, 3, 0, 0, 0];
+        let image = |extra: Vec<u8>, index| {
+            let stream = [
+                part(b"PLTE", &[0, 0, 0]),
+                extra,
+                part(b"IDAT", &deflate(&[0, index])),
+            ]
+            .concat();
+            normalize("image/png", &file(&header, &stream))
+        };
+        assert!(image(vec![], 0).is_ok());
+        assert_eq!(image(vec![], 128), Err(INVALID));
+        assert_eq!(image(part(b"tRNS", &[1, 2]), 0), Err(INVALID));
+        assert_eq!(image(part(b"TEST", &[0]), 0), Err(UNSUPPORTED));
+    }
+
+    #[test]
     fn standard_base64() {
         for (data, expected) in [
             ("", ""),
@@ -205,4 +223,396 @@ mod tests {
         }
         assert_eq!(encode(&[251, 255, 254]), "+//+");
     }
+}
+
+#[cfg(test)]
+mod a3 {
+    use super::super::*;
+    #[test]
+    fn translucent_image_part_is_accepted() {
+        let path = "word/media/alpha.png".to_owned();
+        let bytes = vec![
+            137, 80, 78, 71, 13, 10, 26, 10, 0, 0, 0, 13, 73, 72, 68, 82, 0, 0, 0, 1, 0, 0, 0, 1,
+            8, 6, 0, 0, 0, 31, 21, 196, 137, 0, 0, 0, 13, 73, 68, 65, 84, 120, 156, 99, 248, 207,
+            192, 208, 0, 0, 4, 129, 1, 128, 44, 85, 206, 176, 0, 0, 0, 0, 73, 69, 78, 68, 174, 66,
+            96, 130,
+        ];
+        let mut doc = Input {
+            trial_safe: false,
+            profile: Profile::Transitional,
+            main: "word/document.xml".into(),
+            roots: BTreeMap::new(),
+            links: BTreeMap::new(),
+            types: BTreeMap::from([(path.clone(), "image/png".into())]),
+        };
+        let mut files = Files::from([(path, Entry { id: 1, bytes })]);
+        extended::parse(&mut doc, &files).unwrap();
+        let mut bytes = files.pop_first().unwrap().1.bytes;
+        let out = media::normalize("image/png", &bytes).unwrap();
+        let mut reader = png::Decoder::new(&out[..]).read_info().unwrap();
+        let mut pixel = [0; 4];
+        reader.next_frame(&mut pixel).unwrap();
+        assert_eq!(pixel, [255, 0, 0, 128]);
+        for len in 0..bytes.len() {
+            assert!(media::normalize("image/png", &bytes[..len]).is_err());
+        }
+        bytes[19] = 2;
+        let crc = crc32fast::hash(&bytes[12..29]);
+        bytes[29..33].copy_from_slice(&crc.to_be_bytes());
+        assert_eq!(media::normalize("image/png", &bytes), Err(INVALID));
+        bytes[24] = 16;
+        let crc = crc32fast::hash(&bytes[12..29]);
+        bytes[29..33].copy_from_slice(&crc.to_be_bytes());
+        assert_eq!(
+            media::normalize("image/png", &bytes)
+                .unwrap_err()
+                .kind
+                .code(),
+            "unsupported-png16"
+        );
+    }
+
+    #[test]
+    fn screen_totals_count_every_placement_before_expansion() {
+        for n in [31, 32, 33] {
+            let mut screen = media::Screen::default();
+            let result = (0..n).try_for_each(|_| screen.add(1, 1, 1));
+            assert_eq!(result, if n <= 32 { Ok(()) } else { Err(LIMIT) });
+        }
+        for extra in [0, 1, 2] {
+            let expected = if extra <= 1 { Ok(()) } else { Err(LIMIT) };
+            let mut size = media::Screen::default();
+            size.add(media::BYTES - 2, 1, 1).unwrap();
+            assert_eq!(size.add(1 + extra, 1, 1), expected);
+            let mut pixels = media::Screen::default();
+            pixels.add(1, 1024, 1023).unwrap();
+            assert_eq!(pixels.add(1, 1023 + extra as u32, 1), expected);
+        }
+    }
+
+    // One grey block, one-bit DC=0 and AC EOB Huffman codes (T.81 F.1).
+    fn grey() -> Vec<u8> {
+        let mut data = vec![255, 216, 255, 219, 0, 67, 0];
+        data.extend([1; 64]);
+        data.extend([255, 192, 0, 11, 8, 0, 8, 0, 8, 1, 1, 17, 0, 255, 196, 0, 38]);
+        for table in [0, 16] {
+            data.extend([table, 1]);
+            data.extend([0; 16]);
+        }
+        data.extend([255, 218, 0, 8, 1, 1, 0, 0, 63, 0, 63, 255, 217]);
+        data
+    }
+
+    #[test]
+    fn image_requires_exact_jpeg_scan() {
+        let data = grey();
+        assert!(media::normalize("image/jpeg", &data).is_ok());
+        for len in 0..data.len() {
+            assert!(media::normalize("image/jpeg", &data[..len]).is_err());
+        }
+        let mut forged = data.clone();
+        forged[79] = 16;
+        assert_eq!(media::normalize("image/jpeg", &forged), Err(INVALID));
+        let mut extra = data.clone();
+        extra.insert(extra.len() - 2, 0);
+        assert_eq!(media::normalize("image/jpeg", &extra), Err(INVALID));
+        let mut cmyk = data[..71].to_vec();
+        cmyk.extend([
+            255, 192, 0, 20, 8, 0, 8, 0, 8, 4, 1, 17, 0, 2, 17, 0, 3, 17, 0, 4, 17, 0,
+        ]);
+        assert_eq!(
+            media::dimensions("image/jpeg", &cmyk)
+                .unwrap_err()
+                .kind
+                .code(),
+            "unsupported-cmyk-jpeg"
+        );
+    }
+}
+
+pub(super) const BYTES: usize = 512 << 10;
+const PIXELS: u64 = 1 << 20;
+#[derive(Default)]
+pub(super) struct Screen {
+    count: usize,
+    compressed: usize,
+    pixels: u64,
+}
+
+impl Screen {
+    pub(super) fn add(&mut self, bytes: usize, w: u32, h: u32) -> Checked<()> {
+        self.count += 1;
+        self.compressed += bytes;
+        self.pixels += u64::from(w) * u64::from(h);
+        // Every expanded surface uses at most four bytes per pixel (4 MiB).
+        if self.count > 32 || self.compressed > BYTES || self.pixels > PIXELS {
+            return Err(LIMIT);
+        }
+        Ok(())
+    }
+}
+
+pub(super) fn dimensions(mime: &str, data: &[u8]) -> Checked<(u32, u32)> {
+    use crate::Fault;
+    if data.len() > BYTES {
+        return Err(LIMIT);
+    }
+    let (w, h) = match mime {
+        "image/png" => {
+            let mut rest = data.strip_prefix(SIGNATURE).ok_or(INVALID)?;
+            let (kind, mut hdr) = chunk(&mut rest)?;
+            require(kind == b"IHDR" && hdr.len() == 13)?;
+            let size = (number(&mut hdr)?, number(&mut hdr)?);
+            if hdr[0] == 16 {
+                return Err(crate::Error {
+                    kind: Fault::UnsupportedPng16,
+                    ..INVALID
+                });
+            }
+            require(
+                matches!((hdr[0], hdr[1]), (1 | 2 | 4 | 8, 0 | 3) | (8, 2 | 4 | 6))
+                    && hdr[2..4] == [0, 0]
+                    && hdr[4] <= 1,
+            )?;
+            size
+        }
+        "image/jpeg" => {
+            let mut decoder = jpeg_decoder::Decoder::new(data);
+            decoder.read_info().map_err(|_| INVALID)?;
+            let info = decoder.info().ok_or(INVALID)?;
+            if info.pixel_format == jpeg_decoder::PixelFormat::CMYK32 {
+                return Err(crate::Error {
+                    kind: Fault::UnsupportedCmykJpeg,
+                    ..INVALID
+                });
+            }
+            (u32::from(info.width), u32::from(info.height))
+        }
+        _ => return Err(INVALID),
+    };
+    require(w != 0 && h != 0)?;
+    if w > 4096 || h > 4096 || u64::from(w) * u64::from(h) > PIXELS {
+        return Err(LIMIT);
+    }
+    Ok((w, h))
+}
+
+// T.81 Annex B. Restrict the frame type, scan count, and require a final
+// EOI at the exact end. The decoder itself accepts trailing data.
+fn jpeg(data: &[u8]) -> Checked<(usize, Vec<u8>)> {
+    let mut input = data.strip_prefix(&[255, 216]).ok_or(INVALID)?;
+    let mut frame = entropy::Frame::default();
+    let mut scans = 0;
+    let mut channels = 0;
+    loop {
+        require(consume(&mut input, 1)? == [255])?;
+        while input.first() == Some(&255) {
+            input = &input[1..];
+        }
+        let kind = consume(&mut input, 1)?[0];
+        if kind == 217 {
+            require(scans > 0 && input.is_empty() && frame.complete())?;
+            break;
+        }
+        let size = u16::from_be_bytes(consume(&mut input, 2)?.try_into().map_err(|_| INVALID)?);
+        let segment = consume(&mut input, usize::from(size.checked_sub(2).ok_or(INVALID)?))?;
+        match kind {
+            0xc0 | 0xc2 => {
+                require(channels == 0 && segment.len() >= 6 && segment[0] == 8)?;
+                channels = usize::from(segment[5]);
+                require(matches!(channels, 1 | 3) && segment.len() == 6 + channels * 3)?;
+                frame.start(segment, kind == 0xc2)?;
+            }
+            0xda => {
+                require(channels > 0)?;
+                scans += 1;
+                if scans > 64 {
+                    return Err(LIMIT);
+                }
+                let start = input;
+                while !input.is_empty() {
+                    if input[0] != 255 {
+                        input = &input[1..];
+                    } else if matches!(input.get(1), Some(0 | 0xd0..=0xd7)) {
+                        input = &input[2..];
+                    } else {
+                        break;
+                    }
+                }
+                frame.scan(segment, &start[..start.len() - input.len()])?;
+            }
+            0xc4 => frame.tables(segment)?,
+            0xdd => frame.restart(segment)?,
+            0xdb | 0xe0..=0xef | 0xfe => (),
+            _ => return Err(UNSUPPORTED),
+        }
+    }
+    let mut decoder = jpeg_decoder::Decoder::new(data);
+    decoder.set_max_decoding_buffer_size(3 << 20);
+    Ok((channels, decoder.decode().map_err(|_| INVALID)?))
+}
+
+fn expanded_png(data: &[u8], w: u32, h: u32) -> Checked<(usize, Vec<u8>)> {
+    let mut rest = &data[SIGNATURE.len()..];
+    let (_, hdr) = chunk(&mut rest)?;
+    let mut stream = Vec::new();
+    let mut ended = false;
+    let mut started = false;
+    let mut after_data = false;
+    let mut palette = None;
+    let mut alpha = None;
+    while !rest.is_empty() {
+        let (name, body) = chunk(&mut rest)?;
+        match name {
+            b"PLTE" => {
+                require(
+                    !started
+                        && palette.is_none()
+                        && alpha.is_none()
+                        && matches!(hdr[9], 2 | 3 | 6)
+                        && !body.is_empty()
+                        && body.len() % 3 == 0
+                        && body.len() <= 3 * (1usize << hdr[8]),
+                )?;
+                palette = Some(body);
+            }
+            b"tRNS" => {
+                require(
+                    !started
+                        && alpha.is_none()
+                        && match hdr[9] {
+                            0 => {
+                                body.len() == 2
+                                    && u16::from_be_bytes([body[0], body[1]]) < (1 << hdr[8])
+                            }
+                            2 => body.len() == 6 && body.iter().step_by(2).all(|&b| b == 0),
+                            3 => {
+                                !body.is_empty()
+                                    && palette.is_some_and(|p| body.len() <= p.len() / 3)
+                            }
+                            _ => false,
+                        },
+                )?;
+                alpha = Some(body);
+            }
+            b"IDAT" => {
+                require(!after_data && (hdr[9] != 3 || palette.is_some()))?;
+                started = true;
+                stream.extend_from_slice(body);
+            }
+            b"IHDR" => return Err(INVALID),
+            b"acTL" | b"fcTL" | b"fdAT" => return Err(UNSUPPORTED),
+            b"IEND" => {
+                require(body.is_empty() && rest.is_empty())?;
+                ended = true;
+            }
+            _ if name[0].is_ascii_uppercase() => return Err(UNSUPPORTED),
+            _ => after_data = started,
+        }
+    }
+    require(ended && !stream.is_empty())?;
+    // ISO/IEC 15948 §8.2. The entire zlib stream must produce exactly the
+    // expected rows, including the filter byte for every non-empty Adam7 row.
+    let passes: &[(usize, usize, usize, usize)] = if hdr[12] == 0 {
+        &[(0, 0, 1, 1)]
+    } else {
+        &[
+            (0, 0, 8, 8),
+            (4, 0, 8, 8),
+            (0, 4, 4, 8),
+            (2, 0, 4, 4),
+            (0, 2, 2, 4),
+            (1, 0, 2, 2),
+            (0, 1, 1, 2),
+        ]
+    };
+    let bits = usize::from(hdr[8])
+        * match hdr[9] {
+            0 | 3 => 1,
+            2 => 3,
+            4 => 2,
+            6 => 4,
+            _ => return Err(INVALID),
+        };
+    let mut expected = 0;
+    for &(x, y, dx, dy) in passes {
+        let columns = (w as usize).saturating_sub(x).div_ceil(dx);
+        if columns > 0 {
+            expected +=
+                (1 + (columns * bits).div_ceil(8)) * (h as usize).saturating_sub(y).div_ceil(dy);
+        }
+    }
+    let mut zlib = Decompress::new(true);
+    let status = zlib
+        .decompress(&stream, &mut vec![0; expected + 1], FlushDecompress::Finish)
+        .map_err(|_| INVALID)?;
+    require(
+        status == Status::StreamEnd
+            && zlib.total_in() == stream.len() as u64
+            && zlib.total_out() == expected as u64,
+    )?;
+    let mut decoder = png::Decoder::new(data);
+    decoder.set_limits(png::Limits { bytes: 8 << 20 });
+    decoder.set_ignore_text_chunk(true);
+    decoder.set_ignore_iccp_chunk(true);
+    // Keep packed palette indices until every reference has been checked.
+    if hdr[9] != 3 {
+        decoder.set_transformations(png::Transformations::EXPAND);
+    }
+    let mut reader = decoder.read_info().map_err(|_| INVALID)?;
+    let mut raw = vec![0; reader.output_buffer_size()];
+    let out = reader.next_frame(&mut raw).map_err(|_| INVALID)?;
+    reader.finish().map_err(|_| INVALID)?;
+    require(out.width == w && out.height == h)?;
+    if hdr[9] == 3 {
+        let colors = palette.ok_or(INVALID)?;
+        let opacity = alpha.unwrap_or(&[]);
+        let mut rgba = Vec::with_capacity((4 * w * h) as usize);
+        for row in raw.chunks_exact(out.line_size) {
+            for x in 0..w as usize {
+                let shift = 8 - bits - (x * bits) % 8;
+                let index = usize::from(row[x * bits / 8] >> shift) & ((1 << bits) - 1);
+                rgba.extend_from_slice(colors.get(index * 3..index * 3 + 3).ok_or(INVALID)?);
+                rgba.push(opacity.get(index).copied().unwrap_or(255));
+            }
+        }
+        return Ok((4, rgba));
+    }
+    require(out.bit_depth == png::BitDepth::Eight)?;
+    Ok((out.color_type.samples(), raw))
+}
+
+pub(super) fn normalize(mime: &str, data: &[u8]) -> Checked<Vec<u8>> {
+    let (w, h) = dimensions(mime, data)?;
+    let (channels, raw) = if mime == "image/jpeg" {
+        jpeg(data)?
+    } else {
+        match png(data) {
+            Ok(_) => return Ok(data.to_vec()),
+            Err(UNSUPPORTED) => expanded_png(data, w, h)?,
+            Err(e) => return Err(e),
+        }
+    };
+    let pixels = (w * h) as usize;
+    require(raw.len() == pixels * channels && (1..=4).contains(&channels))?;
+    let mut rgba = Vec::with_capacity(pixels * 4);
+    for sample in raw.chunks_exact(channels) {
+        match *sample {
+            [gray] => rgba.extend([gray, gray, gray, 255]),
+            [gray, a] => rgba.extend([gray, gray, gray, a]),
+            [r, g, b] => rgba.extend([r, g, b, 255]),
+            _ => rgba.extend_from_slice(sample),
+        }
+    }
+    let mut out = Vec::new();
+    let mut encoder = png::Encoder::new(&mut out, w, h);
+    encoder.set_color(png::ColorType::Rgba);
+    encoder.set_depth(png::BitDepth::Eight);
+    let mut writer = encoder.write_header().map_err(|_| INVALID)?;
+    writer.write_image_data(&rgba).map_err(|_| INVALID)?;
+    writer.finish().map_err(|_| INVALID)?;
+    if out.len() > BYTES {
+        return Err(LIMIT);
+    }
+    Ok(out)
 }

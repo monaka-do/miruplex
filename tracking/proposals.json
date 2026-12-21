@@ -10370,5 +10370,82 @@
         "cost_basis": "estimate"
       }
     }
+  },
+  {
+    "id": "f02f6a1a132841b8b6344fca27bedd04",
+    "created": "2026-12-21T11:52:43+00:00",
+    "status": "implemented",
+    "peer": "a3qa",
+    "category": "テスト",
+    "files": [
+      "src/rebuild/Cargo.toml",
+      "src/rebuild/Cargo.lock",
+      "src/rebuild/src/package/office/media.rs",
+      "src/rebuild/src/package/office/extended.rs",
+      "src/rebuild/src/package/office/guard.rs",
+      "src/rebuild/src/package/office.rs",
+      "tests/rebuild/images.py",
+      "docs/rebuild/a3.md"
+    ],
+    "cases": [],
+    "history": [
+      {
+        "actor": "coordinator",
+        "decision": "candidate",
+        "reason": "A3破損入力の既定検査に加えて再確認する",
+        "at": "2026-12-21T11:53:11+00:00"
+      },
+      {
+        "actor": "coordinator",
+        "decision": "implemented",
+        "reason": "A3で破損7件のブラウザ対照に追加し、a3qaが両JPEG形式の別変形でも拒否を確認した",
+        "at": "2026-12-21T11:57:09+00:00"
+      }
+    ],
+    "task": "a3",
+    "author": "a3dev",
+    "idea": "JPEG受入試験でEOIを残す切断とMCU数の増減を必須化",
+    "basis": "通常切断の試験だけではデコーダーのゼロ埋め誤受理を見落とした",
+    "check": "images.pyの7件の破損試験で照合",
+    "scores": {
+      "expected": {
+        "version": 1,
+        "actor": "coordinator",
+        "at": "2026-12-21T11:53:00+00:00",
+        "retrospective": true,
+        "ratings": {
+          "impact": 4,
+          "evidence": 5,
+          "reach": 2,
+          "efficiency": 4,
+          "safety": 5,
+          "testability": 5
+        },
+        "total": 82,
+        "critical": null,
+        "reason": "既に再現したJPEG誤受理を回帰検知。Word画像に限定。実装後に登録したため見込みは事後推定。",
+        "source": "初版WASM 29895338 の画像対照7件",
+        "cost_basis": "estimate"
+      },
+      "actual": {
+        "version": 1,
+        "actor": "coordinator",
+        "at": "2026-12-21T11:57:09+00:00",
+        "retrospective": false,
+        "ratings": {
+          "impact": 4,
+          "evidence": 5,
+          "reach": 2,
+          "efficiency": 4,
+          "safety": 5,
+          "testability": 5
+        },
+        "total": 82,
+        "critical": null,
+        "reason": "初版で7件中5件の誤受理を検出、修正版全拒否と別変形を確認。工数は推定。",
+        "source": "tests/rebuild/images.py とa3qaの2形式×6変形の再検査",
+        "cost_basis": "estimate"
+      }
+    }
   }
 ]

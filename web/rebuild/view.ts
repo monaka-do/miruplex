@@ -166,7 +166,7 @@ const template = 2 * mib;
 const reservation = 88 * mib + display + template;
 let reserved = 0;
 const font = '16px "Liberation Sans"';
-const failure = /^(?:(?:package|xml|structure|meaning|layout|drawing):(?:invalid|unsupported|forbidden|limit|suppressed|invalid-reference)|worker:(?:limit|invalid|failed))$/;
+const failure = /^(?:(?:package|xml|structure|meaning|layout|drawing):(?:invalid|unsupported|unsupported-cmyk-jpeg|unsupported-png16|forbidden|limit|suppressed|invalid-reference)|worker:(?:limit|invalid|failed))$/;
 
 interface Request {
     worker?: Worker;
@@ -417,6 +417,7 @@ function color(value: unknown) {
 // Worker・表示側とも、画像の種類・符号化・寸法を PNG 本体から検査する。
 // 圧縮列の展開とフィルタの検証は WASM、実画素の取得は Worker のみ。
 export interface Raster {
+    alpha: boolean;
     bytes: Uint8Array<ArrayBuffer>;
     width: number;
     height: number;
@@ -443,13 +444,14 @@ function png(base64: string): Raster {
         offset = end + 4;
         return length;
     }
-    requireValid(chunk("IHDR") === 13 && data.startsWith("\x08\x02\0\0\0", 24));
+    requireValid(chunk("IHDR") === 13 && bytes[24] === 8 &&
+        (bytes[25] === 2 || bytes[25] === 6) && data.startsWith("\0\0\0", 26));
     const width = view.getUint32(16), height = view.getUint32(20);
     requireValid(width > 0 && width <= 4096 && height > 0 && height <= 4096 && width * height <= mib);
     let compressed = 0;
     do { compressed += chunk("IDAT"); } while (data.startsWith("IDAT", offset + 4));
     requireValid(compressed > 0 && chunk("IEND") === 0 && offset === bytes.length);
-    return { bytes, width, height };
+    return { bytes, width, height, alpha: bytes[25] === 6 };
 }
 
 export function validateSection(source: string, position: number, images: Raster[] = [], trial = false): Section {
@@ -620,19 +622,22 @@ export function imagePaths(images: Raster[], pixels: unknown) {
     }
     requireValid(Array.isArray(pixels) && pixels.length === images.length);
     let runs = 0, colors = 0;
-    return images.map(({ width, height }, index) => {
+    return images.map(({ width, height, alpha }, index) => {
+        const stride = alpha ? 4 : 3;
         const rgb = pixels[index];
         requireValid(rgb instanceof Uint8Array && rgb.buffer instanceof ArrayBuffer &&
-            rgb.byteLength === rgb.buffer.byteLength && rgb.byteLength === 3 * width * height);
+            rgb.byteLength === rgb.buffer.byteLength && rgb.byteLength === stride * width * height);
         const paths = new Map<number, string>();
         let offset = 0;
         for (let y = 0; y < height; y++) {
             for (let x = 0; x < width;) {
                 const start = x;
                 const r = rgb[offset], g = rgb[offset+1], b = rgb[offset+2];
-                do { x++; offset += 3; }
-                while (x < width && r === rgb[offset] && g === rgb[offset+1] && b === rgb[offset+2]);
-                const color = (r << 16) + (g << 8) + b;
+                const a = alpha ? rgb[offset+3] : 255;
+                do { x++; offset += stride; }
+                while (x < width && r === rgb[offset] && g === rgb[offset+1] && b === rgb[offset+2] &&
+                       (!alpha || a === rgb[offset+3]));
+                const color = (a << 24) | (r << 16) | (g << 8) | b;
                 const path = paths.get(color);
                 if (++runs > 32768 || (!path && ++colors > 4096)) throw new RangeError("image limit");
                 paths.set(color, (path ?? "") + "M" + start + " " + y + "h" + (x-start) + "v1H" + start + "z");
@@ -1013,7 +1018,11 @@ function drawSection({ kind, items, size: dimensions }: Section, rasters: Return
                     transform: "scale(" + w/raw.width + " " + h/raw.height + ")",
                 });
                 for (const [color, d] of raw.paths) {
-                    group.append(element("path", { fill: "#" + color.toString(16).padStart(6, "0").toUpperCase(), d }));
+                    const fill = "#" + (color & 0xffffff).toString(16).padStart(6, "0").toUpperCase();
+                    const path = element("path", { fill, d });
+                    const opacity = color >>> 24;
+                    if (opacity !== 255) path.setAttribute("fill-opacity", String(opacity / 255));
+                    group.append(path);
                 }
                 box.append(group);
             } else if (text || (sheet && (item as SheetItem).missing)) {

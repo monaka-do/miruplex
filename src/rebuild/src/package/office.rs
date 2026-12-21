@@ -25,10 +25,19 @@ struct Input {
     types: BTreeMap<String, String>,
 }
 impl Input {
+    // A JPEG thumbnail stays opaque unless it is also referenced as a picture.
+    fn picture(&self, path: &str) -> bool {
+        self.types[path] == "image/png"
+            || self
+                .links
+                .values()
+                .flat_map(|links| links.values())
+                .any(|link| link.path == path && link.kind.ends_with("/image"))
+    }
     fn image(&self, owner: &str, id: &str) -> Checked<u64> {
         let path = self.resolve(owner, id, "image")?;
         let n = self.root(path)?;
-        require(n.name == "image/png")?;
+        require(matches!(n.name.as_str(), "image/png" | "image/jpeg"))?;
         Ok(n.part)
     }
     fn root(&self, path: &str) -> Checked<&Node> {
@@ -236,6 +245,7 @@ fn expected(mime: &str) -> Checked<&'static str> {
 // a separate outcome even when its finite display policy stops the request.
 type Projection = Checked<Vec<Page>>;
 pub struct Book {
+    pictures: BTreeMap<u64, Vec<u8>>,
     trial: Option<Value>,
     model: Input,
     files: Files,
@@ -334,6 +344,9 @@ fn read_with(bytes: &[u8], try_ids: bool) -> Result<Book, LoadError> {
         _ => return Err(at(Stage::Structure)(INVALID)),
     };
     let pages = pages.map_err(at(Stage::Structure))?;
+    // A later image failure cancels a trial with the original strict diagnostic.
+    let pictures = prepare_pictures(&pages, &files, &doc)
+        .map_err(|error| at(Stage::Structure)(trial.as_ref().map_or(error, |t| t.original)))?;
     let pages = pages.and_then(|pages| {
         // Accepted trials have already passed validate under the original ID diagnostic.
         if trial.is_none() {
@@ -342,13 +355,67 @@ fn read_with(bytes: &[u8], try_ids: bool) -> Result<Book, LoadError> {
         Ok(pages)
     });
     Ok(Book {
-        trial,
+        pictures,
+        trial: trial.map(|t| t.details),
         files,
         kind,
         pages,
         model: doc,
     })
 }
+
+fn prepare_pictures(
+    pages: &Projection,
+    files: &Files,
+    doc: &Input,
+) -> Checked<BTreeMap<u64, Vec<u8>>> {
+    // Count each placement on every page before allocating any pixel plane.
+    // Preserve original package bytes for provenance and normalize only the wire data.
+    let mut pictures = BTreeMap::new();
+    if let Ok(pages) = pages {
+        for page in pages {
+            let mut budget = media::Screen::default();
+            for id in page.items.iter().filter_map(|i| i.image) {
+                let (path, entry) = files.iter().find(|(_, f)| f.id == id).ok_or(INVALID)?;
+                if !doc.picture(path) {
+                    return Err(INVALID);
+                }
+                let (w, h) = media::dimensions(&doc.types[path], &entry.bytes)?;
+                budget.add(entry.bytes.len(), w, h)?;
+            }
+        }
+    }
+    // A layout stop does not relax validation of unused or invisible images.
+    for (path, entry) in files {
+        if doc
+            .types
+            .get(path)
+            .is_some_and(|ty| matches!(ty.as_str(), "image/png" | "image/jpeg"))
+            && doc.picture(path)
+        {
+            let bytes = media::normalize(&doc.types[path], &entry.bytes).map_err(|mut error| {
+                error.part_id = entry.id;
+                error
+            })?;
+            pictures.insert(entry.id, bytes);
+        }
+    }
+    if let Ok(pages) = pages {
+        for page in pages {
+            let total: usize = page
+                .items
+                .iter()
+                .filter_map(|item| item.image)
+                .map(|id| pictures[&id].len())
+                .sum();
+            if total > media::BYTES {
+                return Err(LIMIT);
+            }
+        }
+    }
+    Ok(pictures)
+}
+
 fn validate(kind: &str, pages: &[Page], files: &Files, doc: &Input) -> Checked<()> {
     let sizes: BTreeMap<_, _> = files.values().map(|e| (e.id, e.bytes.len())).collect();
     let mut count = 0;
@@ -367,11 +434,9 @@ fn validate(kind: &str, pages: &[Page], files: &Files, doc: &Input) -> Checked<(
         if rich && kind == "word" {
             story::check_page(&p.items, height)?;
         }
-        let mut image_bytes = 0;
-        let mut images = 0;
         let mut shadows = 0;
         let mut shadow_area = 0.;
-        let mut pixels = 0u64;
+
         for item in &p.items {
             require(
                 (!item.sources.is_empty() && (rich || item.sources.first() == Some(&p.part)))
@@ -387,34 +452,10 @@ fn validate(kind: &str, pages: &[Page], files: &Files, doc: &Input) -> Checked<(
                 }))?;
             }
             if let Some(id) = item.image {
-                images += 1;
-                if images > 32 {
-                    return Err(LIMIT);
-                }
-                let (path, entry) = files.iter().find(|(_, f)| f.id == id).ok_or(INVALID)?;
-                require(doc.types.get(path).is_some_and(|ty| ty == "image/png"))?;
-                let data = &entry.bytes;
-                require(rich && item.text.is_empty() && item.sources.contains(&id))?;
-                image_bytes += data.len();
-                if image_bytes > 512 << 10 {
-                    return Err(LIMIT);
-                }
-                let w = u32::from_be_bytes(
-                    data.get(16..20)
-                        .ok_or(INVALID)?
-                        .try_into()
-                        .map_err(|_| INVALID)?,
-                );
-                let h = u32::from_be_bytes(
-                    data.get(20..24)
-                        .ok_or(INVALID)?
-                        .try_into()
-                        .map_err(|_| INVALID)?,
-                );
-                pixels += u64::from(w) * u64::from(h);
-                if pixels > 1 << 20 {
-                    return Err(LIMIT);
-                }
+                let (path, _) = files.iter().find(|(_, f)| f.id == id).ok_or(INVALID)?;
+                require(
+                    rich && item.text.is_empty() && item.sources.contains(&id) && doc.picture(path),
+                )?;
             }
             total += item.text.len();
             count += 1;
@@ -486,7 +527,7 @@ fn validate(kind: &str, pages: &[Page], files: &Files, doc: &Input) -> Checked<(
 }
 use serde_json::{json, Value};
 impl Item {
-    fn wire(&self, rich: bool, files: Option<&Files>) -> Value {
+    fn wire(&self, rich: bool, files: Option<&BTreeMap<u64, Vec<u8>>>) -> Value {
         let mut v = json!({"text":self.text,"rect":self.rect,"px":self.px,"bold":self.bold,"fill":self.fill,"ink":self.ink,
             "row":self.row,"col":self.col,"span":self.span,"turn":self.turn});
         if rich {
@@ -510,9 +551,8 @@ impl Item {
             v["rowSpan"] = json!(self.row_span);
             v["image"] = match (self.image, files) {
                 (Some(id), Some(fs)) => fs
-                    .values()
-                    .find(|f| f.id == id)
-                    .map_or(Value::Null, |e| Value::String(media::encode(&e.bytes))),
+                    .get(&id)
+                    .map_or(Value::Null, |bytes| Value::String(media::encode(bytes))),
                 _ => json!(self.image),
             };
         }
@@ -536,7 +576,7 @@ impl Book {
         match position.checked_sub(1).and_then(|i| pages.get(i as usize)) {
             Some(p) if p.hidden => json!({"meaning":"suppressed"}),
             Some(p) => {
-                let mut v = json!({"kind":self.kind,"position":position,"items":p.items.iter().map(|i|i.wire(p.size.is_some(),Some(&self.files))).collect::<Vec<_>>()});
+                let mut v = json!({"kind":self.kind,"position":position,"items":p.items.iter().map(|i|i.wire(p.size.is_some(),Some(&self.pictures))).collect::<Vec<_>>()});
                 if let Some(size) = p.size {
                     v["size"] = json!(size)
                 }

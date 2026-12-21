@@ -510,6 +510,8 @@ def verify_candidate(proof, work):
     formats = format_controls(xsd, build, work)
     rich = rich_controls(build,work)
     invoke(*PY, 'tests/rebuild/test_load_summary.py')
+    invoke(*PY, 'tests/rebuild/image_controls.py', CARGO/'debug/examples/office')
+    invoke(*PY, 'tests/rebuild/images.py')
     advance = advance_controls(build,work)
     wordflow = wordflow_controls(build,work)
     paginate, ui = pagination_controls(build,work)

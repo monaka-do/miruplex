@@ -32,6 +32,7 @@ fn content_types(files: &Files, multi: bool) -> Checked<BTreeMap<String, String>
                     "rels" => require(mime == REL_TYPE)?,
                     "xml" => require(mime == XML)?,
                     "jpeg" => require(mime == JPEG)?,
+                    "jpg" if multi => require(mime == JPEG)?,
                     "bin" => require(mime == PRINTER)?,
                     "png" if multi => require(mime == PNG)?,
                     "xlsx" if multi => require(mime == EMBEDDED)?,
@@ -61,6 +62,7 @@ fn content_types(files: &Files, multi: bool) -> Checked<BTreeMap<String, String>
         require(match ext {
             "rels" => mime == REL_TYPE,
             "jpeg" => mime == JPEG,
+            "jpg" if multi => mime == JPEG,
             "bin" => mime == PRINTER,
             "png" if multi => mime == PNG,
             "xlsx" if multi => mime == EMBEDDED,
@@ -200,7 +202,9 @@ pub(super) fn parse_graph(files: &Files, multi: bool) -> Checked<Graph> {
                 }
                 Some("header") => require(owner == WORD && dest == HDR)?,
                 Some("footer") => require(owner == WORD && dest == FTR)?,
-                Some("image") => require(matches!(owner, WORD | HDR | FTR | SLIDE) && dest == PNG)?,
+                Some("image") => require(
+                    matches!(owner, WORD | HDR | FTR | SLIDE) && matches!(dest, PNG | JPEG),
+                )?,
                 Some("chart") => require(owner == SLIDE && dest == CHART)?,
                 Some("package") => require(owner == CHART && dest == EMBEDDED)?,
                 _ => check_edge(owner, &link.kind, dest, ns)?,
@@ -209,7 +213,8 @@ pub(super) fn parse_graph(files: &Files, multi: bool) -> Checked<Graph> {
             // 早期群では1シート・1スライド・1マスターまで。マスター下は複数可。
             if !(roles.insert(dest)
                 || owner == MASTER && dest == LAYOUT
-                || multi && matches!(dest, PNG | CHART | HDR | FTR)
+                || extra == Some("image")
+                || multi && matches!(dest, CHART | HDR | FTR)
                 || multi && matches!((owner, dest), (EXCEL, SHEET) | (PPT, SLIDE) | (PPT, MASTER)))
             {
                 return Err(

@@ -14,7 +14,7 @@ fn main() {
     };
     let out = match entry(&raw) {
         Err(e) => {
-            serde_json::json!({"status":format!("{:?}",e.error.kind).to_ascii_lowercase(),"stage":format!("{:?}",e.stage),"part":e.error.part_id,"byte":e.error.byte})
+            serde_json::json!({"status":e.error.kind.code(),"stage":format!("{:?}",e.stage),"part":e.error.part_id,"byte":e.error.byte})
         }
         Ok(doc) => {
             let mut zip = zip::ZipArchive::new(Cursor::new(raw)).unwrap();
