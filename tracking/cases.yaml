@@ -6590,24 +6590,38 @@ cases:
   priority: P1
   release_blocker: false
   title: 未使用の既定内容型で拒否
-  target_version: "7211301"
-  status: identified
+  target_version: a4-opc-v1
+  status: tested
   targets: [EC-01, EC-02]
-  fixtures: [B01]
-  assumptions: A0 の合成対照 U03。先に検出した条件のみ。詳細は docs/rebuild/release/loading.md。
+  fixtures: [B01, A04]
+  assumptions: A0 の U03 と A4 の合成対照。検証範囲は docs/rebuild/a4.md。
   resolution:
     policy: proposed
     criterion: 正当な未使用 Default だけで停止しない。重複定義とは区別
   verification:
     lean: {required: false, status: not_required, reason: 読み込みの合成対照}
-    unit_test: {required: true, status: pending, evidence: []}
-    integration_test: {required: true, status: pending, evidence: []}
+    unit_test:
+      required: true
+      status: passed
+      version: a4-opc-v1
+      command: cd src/rebuild && cargo test --locked --lib ct_224
+      evidence: [docs/rebuild/a4.md]
+    integration_test:
+      required: true
+      status: passed
+      version: a4-opc-v1
+      command: python -B tests/rebuild/a4.py
+      evidence: [docs/rebuild/a4.md]
     benchmark: {required: false, status: not_required, reason: 数値変更や性能の採否を含めない}
   history:
   - version: "7211301"
     from: identified
     to: identified
     reason: Opc / unsupported。停止の再現のみで対策は未検証。
+  - version: a4-opc-v1
+    from: identified
+    to: tested
+    reason: A4 の共通 OPC 単体試験と合成原本の読み込み・保持・表示項目を照合。
 - id: CT-225
   scope: shared
   category: interaction
@@ -6615,24 +6629,38 @@ cases:
   priority: P1
   release_blocker: false
   title: Override の ASCII 大小文字差だけで拒否
-  target_version: "7211301"
-  status: identified
+  target_version: a4-opc-v1
+  status: tested
   targets: [EC-01, EC-02]
-  fixtures: [B01]
-  assumptions: A0 の合成対照 U03。先に検出した条件のみ。詳細は docs/rebuild/release/loading.md。
+  fixtures: [B01, A04]
+  assumptions: A0 の U03 と A4 の合成対照。検証範囲は docs/rebuild/a4.md。
   resolution:
     policy: proposed
     criterion: Part 2 §7.2.3.5 の比較で一意に同じ型を得る
   verification:
     lean: {required: false, status: not_required, reason: 読み込みの合成対照}
-    unit_test: {required: true, status: pending, evidence: []}
-    integration_test: {required: true, status: pending, evidence: []}
+    unit_test:
+      required: true
+      status: passed
+      version: a4-opc-v1
+      command: cd src/rebuild && cargo test --locked --lib ct_225
+      evidence: [docs/rebuild/a4.md]
+    integration_test:
+      required: true
+      status: passed
+      version: a4-opc-v1
+      command: python -B tests/rebuild/a4.py
+      evidence: [docs/rebuild/a4.md]
     benchmark: {required: false, status: not_required, reason: 数値変更や性能の採否を含めない}
   history:
   - version: "7211301"
     from: identified
     to: identified
     reason: Opc / invalid。停止の再現のみで対策は未検証。
+  - version: a4-opc-v1
+    from: identified
+    to: tested
+    reason: A4 の共通 OPC 単体試験と合成原本の読み込み・保持・表示項目を照合。
 - id: CT-226
   scope: shared
   category: interaction

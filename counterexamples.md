@@ -223,8 +223,8 @@
 - CT-221　CIのChromium 138で合成文字列 LRTITLE09 を描画すると、Liberation Sans のファミリー名に (Fontations) が付き、候補検査が停止する。初期検査を直してもPPTXの HEAD2 で再現。通常名とこの表記に限り、ファミリー・太さに対応するPostScript名と字形数を共通の処理で照合する。
 - CT-222　合成検証器の SUITES を空にすると提出・承認まで進む。既存試験の assert 削除、担当外の README.md 削除も無許可で通る。検査前に停止し、許可時は対象と理由を残す（H2）。
 - CT-223　返信中の引用符でコマンドの引数が途切れる。両CLIで --note-file が未認識。合成の引用符、$()、改行を含む返信をファイルと標準入力から読み、履歴と照合する（H5）。
-- CT-224　未使用の既定内容型で拒否。X に実体のない jpg → image/jpeg または zpq → application/x-test の Default を追加。jpeg → image/jpeg は通過。Opc / unsupported。A0 の [合成対照](docs/rebuild/release/loading.md#合成入力による対照と引き継ぎ) U03。
-- CT-225　Override の ASCII 大小文字差だけで拒否。X の Override の /xl/workbook.xml を /XL/WORKBOOK.XML に変更。実体名は固定。Opc / invalid。A0 の [合成対照](docs/rebuild/release/loading.md#合成入力による対照と引き継ぎ) U03。
+- CT-224　未使用の既定内容型で拒否。X に実体のない jpg → image/jpeg または zpq → application/x-test の Default を追加。jpeg → image/jpeg は通過。Opc / unsupported。A0 の [合成対照](docs/rebuild/release/loading.md#合成入力による対照と引き継ぎ) U03。 [A4 の再測定](docs/rebuild/a4.md)。
+- CT-225　Override の ASCII 大小文字差だけで拒否。X の Override の /xl/workbook.xml を /XL/WORKBOOK.XML に変更。実体名は固定。Opc / invalid。A0 の [合成対照](docs/rebuild/release/loading.md#合成入力による対照と引き継ぎ) U03。 [A4 の再測定](docs/rebuild/a4.md)。
 - CT-226　関係の対象でない部品で拒否。X に part.xml（内容は <x/>、既存の xml Default を利用）を追加。Opc / invalid。A0 の [合成対照](docs/rebuild/release/loading.md#合成入力による対照と引き継ぎ) U04。
 - CT-227　未知の関係型で文書全体が停止。直前の X + part.xml に _rels/.rels から Id=rX、Type=https://example.invalid/r、Target=part.xml の内部関係を追加。Opc / invalid。A0 の [合成対照](docs/rebuild/release/loading.md#合成入力による対照と引き継ぎ) U04。
 - CT-228　空の関係部品を拒否。X に xl/worksheets/_rels/sheet1.xml.rels を追加し、関係名前空間の空の Relationships を置く。Opc / invalid。A0 の [合成対照](docs/rebuild/release/loading.md#合成入力による対照と引き継ぎ) U03。

@@ -17,9 +17,92 @@ const JPEG: &str = "image/jpeg";
 const PRINTER: &str =
     "application/vnd.openxmlformats-officedocument.presentationml.printerSettings";
 
+// Part 2:2021 §§6.2.3, 7.2.3.2.1. Validate the declaration even if no
+// member will consume it. Never use a media type as a dispatch instruction.
+fn media_type(value: &str) -> Checked<()> {
+    fn name(s: &str) -> bool {
+        (1..=127).contains(&s.len())
+            && s.as_bytes()[0].is_ascii_alphanumeric()
+            && s.bytes()
+                .all(|b| b.is_ascii_alphanumeric() || b"!#$&^_.+-".contains(&b))
+    }
+    fn token(b: u8) -> bool {
+        b.is_ascii_graphic() && !br#"()<>@,;:\"/[]?="#.contains(&b)
+    }
+    let end = value.find(';').unwrap_or(value.len());
+    let base = &value[..end];
+    let (kind, subtype) = base.split_once('/').ok_or(INVALID)?;
+    require(name(kind) && name(subtype))?;
+    let mut rest = &value[end..];
+    if rest.is_empty() {
+        return Ok(());
+    }
+    // OPC-defined media types have no parameters (§6.2.3).
+    require(
+        !base
+            .to_ascii_lowercase()
+            .starts_with("application/vnd.openxmlformats-package."),
+    )?;
+    let mut keys = BTreeSet::new();
+    while !rest.is_empty() {
+        rest = rest
+            .strip_prefix(';')
+            .ok_or(INVALID)?
+            .trim_start_matches([' ', '\t']);
+        let (key, tail) = rest.split_once('=').ok_or(INVALID)?;
+        require(
+            !key.is_empty() && key.bytes().all(token) && keys.insert(key.to_ascii_lowercase()),
+        )?;
+        if let Some(quoted) = tail.strip_prefix('"') {
+            let mut bytes = quoted.bytes();
+            loop {
+                match bytes.next().ok_or(INVALID)? {
+                    b'"' => break,
+                    b'\\' => require(matches!(bytes.next(), Some(32..=126)))?,
+                    32..=126 => (),
+                    _ => return Err(INVALID),
+                }
+            }
+            rest = &quoted[quoted.len() - bytes.len()..];
+        } else {
+            let len = tail.bytes().take_while(|&b| token(b)).count();
+            require(len > 0)?;
+            rest = &tail[len..];
+        }
+    }
+    Ok(())
+}
+
+// The archive reader accepts ASCII part names. A suffix is taken only from
+// the final segment, and ASCII case is insignificant (§7.2.3.5).
+fn extension(path: &str) -> Checked<String> {
+    let file = path.rsplit('/').next().ok_or(INVALID)?;
+    Ok(file.rsplit_once('.').ok_or(INVALID)?.1.to_ascii_lowercase())
+}
+
+fn check_default(ext: &str, mime: &str, multi: bool) -> Checked<()> {
+    match ext {
+        "rels" => require(mime == REL_TYPE),
+        "xml" => require(mime == XML),
+        "jpeg" => require(mime == JPEG),
+        "jpg" if multi => require(mime == JPEG),
+        "bin" => require(mime == PRINTER),
+        "png" if multi => require(mime == PNG),
+        "xlsx" if multi => require(mime == EMBEDDED),
+        _ => Err(UNSUPPORTED),
+    }
+}
+
 fn content_types(files: &Files, multi: bool) -> Checked<BTreeMap<String, String>> {
     let part = metadata(files.get(MANIFEST).ok_or(INVALID)?)?;
     let mut tags = Tags::root(&part, TYPES, "Types")?;
+    // Inventory all physical members, including orphans and overridden parts.
+    let mut names = BTreeSet::new();
+    let mut present = BTreeSet::new();
+    for path in files.keys().filter(|p| *p != MANIFEST) {
+        require(names.insert(path.to_ascii_lowercase()))?;
+        present.insert(extension(path)?);
+    }
     let mut defaults = BTreeMap::new();
     let mut overrides = BTreeMap::new();
     while let Some(name) = tags.peek()? {
@@ -28,47 +111,49 @@ fn content_types(files: &Files, multi: bool) -> Checked<BTreeMap<String, String>
                 let row = tags.empty(name, &["Extension", "ContentType"])?;
                 let ext = get(row, "Extension")?.to_ascii_lowercase();
                 let mime = get(row, "ContentType")?;
-                match ext.as_str() {
-                    "rels" => require(mime == REL_TYPE)?,
-                    "xml" => require(mime == XML)?,
-                    "jpeg" => require(mime == JPEG)?,
-                    "jpg" if multi => require(mime == JPEG)?,
-                    "bin" => require(mime == PRINTER)?,
-                    "png" if multi => require(mime == PNG)?,
-                    "xlsx" if multi => require(mime == EMBEDDED)?,
-                    _ => return Err(UNSUPPORTED),
-                }
+                require(
+                    !ext.is_empty()
+                        && ext
+                            .bytes()
+                            .all(|b| b.is_ascii_alphanumeric() || b"!$&'()*+,-:;=@_~".contains(&b)),
+                )?;
+                media_type(mime)?;
                 require(defaults.insert(ext, mime).is_none())?;
             }
             "Override" => {
                 let row = tags.empty(name, &["PartName", "ContentType"])?;
                 let key = get(row, "PartName")?.strip_prefix('/').ok_or(INVALID)?;
-                require(key != MANIFEST && files.contains_key(key))?;
-                require(overrides.insert(key, get(row, "ContentType")?).is_none())?;
+                let key = key.to_ascii_lowercase();
+                require(names.contains(&key))?;
+                let mime = get(row, "ContentType")?;
+                media_type(mime)?;
+                require(overrides.insert(key, mime).is_none())?;
             }
             _ => return Err(UNSUPPORTED),
         }
     }
     tags.end()?;
 
+    // The original stream remains in Files. Only absent extensions bypass
+    // the capability check, never declaration syntax or uniqueness.
+    for (ext, mime) in &defaults {
+        if present.contains(ext) {
+            check_default(ext, mime, multi)?;
+        }
+    }
     let mut types = BTreeMap::new();
     for path in files.keys().filter(|p| *p != MANIFEST) {
-        let ext = path.rsplit_once('.').ok_or(INVALID)?.1;
+        let ext = extension(path)?;
         let mime = *overrides
-            .get(path.as_str())
-            .or_else(|| defaults.get(ext))
+            .get(&path.to_ascii_lowercase())
+            .or_else(|| defaults.get(&ext))
             .ok_or(INVALID)?;
         // XML 部品の正確な MIME は下で所有者・関係型と一緒に検査。
-        require(match ext {
-            "rels" => mime == REL_TYPE,
-            "jpeg" => mime == JPEG,
-            "jpg" if multi => mime == JPEG,
-            "bin" => mime == PRINTER,
-            "png" if multi => mime == PNG,
-            "xlsx" if multi => mime == EMBEDDED,
-            "xml" => mime == XML || mime.ends_with("+xml") && mime != REL_TYPE,
-            _ => false,
-        })?;
+        if ext == "xml" {
+            require(mime == XML || mime.ends_with("+xml") && mime != REL_TYPE)?;
+        } else {
+            check_default(&ext, mime, multi)?;
+        }
         types.insert(path.clone(), mime.to_owned());
     }
     Ok(types)
@@ -298,4 +383,115 @@ fn ct_245_two_distinct_thumbnails_are_invalid() {
         r#"<Relationship Id="two" Type="{RELS}/metadata/thumbnail" Target="two.jpeg"/>"#
     ));
     assert_eq!(parse_graph(&files, true).err(), Some(INVALID));
+}
+
+#[cfg(test)]
+mod content_type_tests {
+    use super::*;
+
+    // Exercise OPC directly. Some unsupported extensions would already stop
+    // at the independent ZIP admission check in an end-to-end test.
+    fn files(path: &str, rows: &str) -> Files {
+        Files::from([
+            (
+                MANIFEST.into(),
+                Entry {
+                    id: 1,
+                    bytes: format!(r#"<Types xmlns="{TYPES}">{rows}</Types>"#).into_bytes(),
+                },
+            ),
+            (
+                path.into(),
+                Entry {
+                    id: 2,
+                    bytes: vec![],
+                },
+            ),
+        ])
+    }
+
+    const MAIN: &str = r#"<Override PartName="/main.xml" ContentType="application/xml"/>"#;
+
+    #[test]
+    fn ct_224_absent_extension_only() {
+        let row = r#"<Default Extension="webp" ContentType="image/webp"/>"#;
+        let mut parts = files("main.xml", &format!("{MAIN}{row}"));
+        let original = parts[MANIFEST].bytes.clone();
+        let types = content_types(&parts, true).unwrap();
+        assert_eq!(types.len(), 1);
+        assert_eq!(types["main.xml"], XML);
+        assert_eq!(parts[MANIFEST].bytes, original);
+        parts.insert(
+            "drawings/a.WeBP".into(),
+            Entry {
+                id: 3,
+                bytes: vec![],
+            },
+        );
+        assert_eq!(content_types(&parts, true), Err(UNSUPPORTED));
+
+        // Even if the final type comes from Override, this extension exists.
+        let png = r#"<Override PartName="/p.png" ContentType="image/png"/>"#;
+        let bad = r#"<Default Extension="png" ContentType="image/webp"/>"#;
+        assert_eq!(
+            content_types(&files("p.PNG", &format!("{bad}{png}")), true),
+            Err(INVALID)
+        );
+        let bad_jpg = r#"<Default Extension="jpg" ContentType="image/jpg"/>"#;
+        assert_eq!(content_types(&files("p.jpg", bad_jpg), true), Err(INVALID));
+        assert_eq!(content_types(&files("p.jpg", MAIN), true), Err(INVALID));
+        assert_eq!(content_types(&files("p.jpg", row), true), Err(INVALID));
+    }
+
+    #[test]
+    fn ct_225_override_ascii_and_uniqueness() {
+        let lower = r#"<Default Extension="xml" ContentType="application/xml"/>"#;
+        let upper = format!(r#"<Override PartName="/MAIN.XML" ContentType="{WORD}"/>"#);
+        for rows in [format!("{lower}{upper}"), format!("{upper}{lower}")] {
+            let parts = files("main.xml", &rows);
+            assert_eq!(content_types(&parts, true).unwrap()["main.xml"], WORD);
+        }
+        for rows in [
+            format!("{MAIN}{upper}"),
+            format!(
+                "{lower}{}",
+                lower.replace("Extension=\"xml\"", "Extension=\"Xml\"")
+            ),
+        ] {
+            assert_eq!(content_types(&files("main.xml", &rows), true), Err(INVALID));
+        }
+    }
+
+    #[test]
+    fn validate_even_unapplied_rows() {
+        for value in [
+            "image/webp",
+            "application/x-test",
+            "text/plain; charset=utf-8",
+            r#"application/x-a;v="a;b";z=two"#,
+        ] {
+            assert!(media_type(value).is_ok(), "{value}");
+        }
+        for value in [
+            "image/*",
+            "/png",
+            "image",
+            "image/",
+            "image/a/b",
+            "image/x y",
+            "text/plain;",
+            "text/plain;v=",
+            "text/plain;v=1;V=2",
+            r#"text/plain;v="open"#,
+            r#"text/plain;v="x"bad"#,
+        ] {
+            assert!(media_type(value).is_err(), "{value}");
+        }
+        assert!(media_type(&format!("{REL_TYPE};x=y")).is_err());
+        let invalid = r#"<Default Extension="nope" ContentType="bad"/>"#;
+        assert_eq!(
+            content_types(&files("main.xml", &format!("{MAIN}{invalid}")), true),
+            Err(INVALID)
+        );
+    }
 }
