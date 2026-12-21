@@ -56,7 +56,9 @@ def directory_inputs(directory):
         raise ValueError
 
 
-def diagnostic(result):
+def diagnostic(result, compatible=False):
+    if compatible and result.get("load") == "compatible" and result["compatibility"]["rule"] == "W-DRAW-ID-01/1.0":
+        return "Read", "compatible", None
     # A layout stop after successful parsing is not a read failure.
     if result.get("load") == "strict":
         return "Read", "strict", None
@@ -66,12 +68,13 @@ def diagnostic(result):
     return stage, f"{stage}.{status}", part or None
 
 
-def summarize(inputs):
+def summarize(inputs, compatible=False):
+    command = [OFFICE, "--compatible"] if compatible else [OFFICE]
     rows = []
     counts = Counter()
     for data in inputs:
-        output = subprocess.run([OFFICE], input=data, capture_output=True, check=True)
-        stage, reason, part = diagnostic(json.loads(output.stdout))
+        output = subprocess.run(command, input=data, capture_output=True, check=True)
+        stage, reason, part = diagnostic(json.loads(output.stdout), compatible)
         rows.append(dict(sha256=sha256(data).hexdigest(), stage=stage, reason=reason, part=part))
         if stage != "Read":
             counts[reason] += 1
@@ -85,9 +88,10 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("directory", type=Path, help="synthetic DOCX, XLSX and PPTX (recursive)")
     parser.add_argument("--baseline", action="store_true", help="also include 20 repository examples")
+    parser.add_argument("--compatible", action="store_true", help="opt in to W-DRAW-ID-01/1.0")
     args = parser.parse_args()
     try:
-        result = summarize(chain(directory_inputs(args.directory), baseline() if args.baseline else ()))
+        result = summarize(chain(directory_inputs(args.directory), baseline() if args.baseline else ()), args.compatible)
     except (OSError, subprocess.SubprocessError, ValueError, KeyError, TypeError):
         sys.exit("Measurement failed. Check inputs and the native office example.")
     print(json.dumps(result, indent=2))

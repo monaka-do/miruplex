@@ -3,6 +3,8 @@
 作業ブランチは `feature/ooxml-engine`。`docs/ooxml-handoff` の `e599fc9` から分岐し、Word本文の自動改ページまでの実装と検証資料を収録した。
 [開発方針 D1](docs/rebuild/engine-freeze.md) は決定済み。`src/ooxml/` を凍結し、3形式の共通解析の開発先を `src/rebuild/` に一本化した。[作業指示](docs/codex-tasks-2026-12-21.md) の D2・D3 は追加承認なしで進める。D3 は H3 の手順案を試行し、D2 は F1〜F5 の結果を使って評価する。非公開の[16 MiB 版](evidence/file-limit/README.md)と既存デモの配信設定は維持している。
 
+[A2](docs/rebuild/a2.md) で CT-248～251 を合成試験済み。厳密14/32、明示互換は Word 2件を追加して16/32。CT-201 の通常拒否を維持。アプリの通常入口に互換規則は適用しない。関係部品等の MCE と実資料12件は未検証。次は A4。
+
 A1 の[合成32件の基準](evidence/a1/summary.json)は d68b199 の通常読み込みで14件通過、18件停止。指定の合成12件は全件停止。実資料12件は別枠で保留。CT-238〜240 は `python -B tests/rebuild/test_load_summary.py` の対照で停止を再現した。印刷タイトル、字下げ、直接背景の受理・描画は未実装で、修正の検証は未着手。[A3](docs/rebuild/a3.md) で同じ入力を再測定し、14件通過、18件停止。3件は jpg の型照合で停止理由が変化。Word の行内 JPEG と PNG を拡張し、CT-241〜247 の合成対照を追加した。画像の表示上限と実資料の保留は維持。
 
 公開計画のインラインリンク検査（links-v1、CT-236・CT-237）は [検査器](evidence/load-plan/links.py) と [回帰試験](evidence/load-plan/test_links.py) を参照。62e5fc0 で正しい見出しを拒否し、ツリー外の合成ファイルを許容した。`python -B evidence/load-plan/test_links.py` で修正後6試験合格。ローカルはリポジトリ内のファイル、末尾に / を付けたディレクトリ、ATX 見出し、行番号・範囲を検査。HTTP(S) は書式を検査し、到達性は未確認。Markdown 全構文への対応は対象外。

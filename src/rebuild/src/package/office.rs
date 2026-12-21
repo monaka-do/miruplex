@@ -247,6 +247,7 @@ type Projection = Checked<Vec<Page>>;
 pub struct Book {
     pictures: BTreeMap<u64, Vec<u8>>,
     trial: Option<Value>,
+    compatibility: Option<Value>,
     model: Input,
     files: Files,
     kind: &'static str,
@@ -256,13 +257,35 @@ fn at(stage: Stage) -> impl Fn(Error) -> LoadError {
     move |error| LoadError { stage, error }
 }
 pub fn read(bytes: &[u8]) -> Result<Book, LoadError> {
-    read_with(bytes, false)
+    read_with(bytes, Mode::Strict)
 }
 /// Synthetic compatibility evaluation only. The normal entry never invokes a rule.
 pub fn read_trial(bytes: &[u8]) -> Result<Book, LoadError> {
-    read_with(bytes, true)
+    read_with(bytes, Mode::Trial)
 }
-fn read_with(bytes: &[u8], try_ids: bool) -> Result<Book, LoadError> {
+// Independent approval record and withdrawal criteria: docs/rebuild/a2.md.
+const DRAWING_IDS_APPROVED: bool = true;
+
+/// Opt-in W-DRAW-ID-01. The ordinary reader remains strict.
+pub fn read_compatible(bytes: &[u8]) -> Result<Book, LoadError> {
+    read_with(
+        bytes,
+        if DRAWING_IDS_APPROVED {
+            Mode::Compatible
+        } else {
+            Mode::Strict
+        },
+    )
+}
+
+enum Mode {
+    Strict,
+    Trial,
+    Compatible,
+}
+
+fn read_with(bytes: &[u8], mode: Mode) -> Result<Book, LoadError> {
+    let try_ids = !matches!(mode, Mode::Strict);
     let files = unpack_with(
         bytes,
         Budget {
@@ -352,8 +375,27 @@ fn read_with(bytes: &[u8], try_ids: bool) -> Result<Book, LoadError> {
         }
         Ok(pages)
     });
+    let mut compatibility = None;
+    if matches!(mode, Mode::Compatible) {
+        if let Some(t) = trial.take() {
+            let mut detail = t.details;
+            // A picture-only conflict does not qualify for this rule.
+            if !detail["changes"]
+                .as_array()
+                .is_some_and(|rows| rows.iter().any(|d| d["kind"] == "docPr"))
+            {
+                return Err(at(Stage::Structure)(t.original));
+            }
+            detail["rule"] = json!("W-DRAW-ID-01/1.0");
+            detail["notice"] =
+                json!("描画番号の重複を閲覧中だけ調整しました。原本は変更していません");
+            detail["original"] = json!({"stage":"Structure","status":t.original.kind.code(),"part":t.original.part_id,"byte":t.original.byte});
+            compatibility = Some(detail);
+        }
+    }
     Ok(Book {
         pictures,
+        compatibility,
         trial: trial.map(|t| t.details),
         files,
         kind,
@@ -574,6 +616,9 @@ impl Book {
             .iter()
             .map(|(path, e)| (path.as_str(), e.id, e.bytes.as_slice()))
     }
+    pub fn compatibility(&self) -> Option<&Value> {
+        self.compatibility.as_ref()
+    }
     pub fn is_trial(&self) -> bool {
         self.trial.is_some()
     }
@@ -588,6 +633,9 @@ impl Book {
                 let mut v = json!({"kind":self.kind,"position":position,"items":p.items.iter().map(|i|i.wire(p.size.is_some(),Some(&self.pictures))).collect::<Vec<_>>()});
                 if let Some(size) = p.size {
                     v["size"] = json!(size)
+                }
+                if let Some(detail) = self.compatibility() {
+                    v["compatibility"] = detail.clone();
                 }
                 if let Some(detail) = &self.trial {
                     v["trial"] = json!({"rule":detail["rule"],"count":detail["changes"].as_array().map(Vec::len)});
@@ -648,7 +696,9 @@ impl Book {
                 json!({"part":p.part,"hidden":p.hidden,"items":items,"size":p.size})
             })
             .collect::<Vec<_>>();
-        if let Some(detail) = &self.trial {
+        if let Some(detail) = self.compatibility() {
+            json!({"kind":self.kind,"pages":pages,"status":"compatible","model":model,"load":"compatible","compatibility":detail})
+        } else if let Some(detail) = &self.trial {
             json!({"kind":self.kind,"pages":pages,"status":"trial","model":model,"load":"trial","trial":detail})
         } else {
             json!({"kind":self.kind,"pages":pages,"status":"strict","model":model,"load":"strict"})

@@ -9,6 +9,7 @@ fn main() {
     use rebuild_xml::package::office;
     let entry = match std::env::args().nth(1).as_deref() {
         None => office::read,
+        Some("--compatible") => office::read_compatible,
         Some("--trial") => office::read_trial,
         _ => std::process::exit(2),
     };

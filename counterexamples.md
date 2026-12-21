@@ -247,3 +247,7 @@
 - CT-245　複数のサムネイルを許容。初版で文書の関係に別の JPEG サムネイルを追加すると通過。 [A3 の合成対照](docs/rebuild/a3.md)。
 - CT-246　レイアウト停止が画像破損を隠す。初版で用紙高さを3000に変更しヘッダー画像の IEND を除くと Layout.unsupported で読込成功となる。 [A3 の合成対照](docs/rebuild/a3.md)。
 - CT-247　描画 ID の重複がある合成 Word で、後続 PNG の行フィルタだけを壊すと、A3 初回提出で通常の部品15・位置1453に対して互換試行は部品18・位置0を返す。試行が後続の画像で失敗したときも通常の診断を保持する。tests/rebuild/advance_word.py の later-png。
+- CT-248　無視可能な拡張属性で厳密解析停止。D1/space の w:p に w14:paraId、X/implicit の row に x14ac:dyDescent を Ignorable とともに付けると両語彙で Mce 停止。[A2 の合成対照](docs/rebuild/a2.md)。
+- CT-249　空の図形拡張リストで拒否。P1/base と CT-176/title の p:spPr 末尾に a:extLst を空で追加すると Structure 停止。[A2 の合成対照](docs/rebuild/a2.md)。
+- CT-250　分岐と必須指定の理解範囲が異なる。A2 初稿で Strict/space の wp を必須にし同じ URI を Choice で要求すると代替文が露出。Requires に MC を指定しても通過。[A2 の合成対照](docs/rebuild/a2.md)。
+- CT-251　拡張内部の未知の包みを除去。A2 初稿で CT-176/title の p:ext 内の p14:creationId を未対応の要素で包み ProcessContent に指定すると既知の子として受理。[A2 の合成対照](docs/rebuild/a2.md)。

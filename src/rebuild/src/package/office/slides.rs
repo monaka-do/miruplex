@@ -552,8 +552,7 @@ fn shape<'a>(
         0
     };
     let pr = s.one("p:spPr")?;
-    pr.check(&pr.name, &[])?;
-    sequence(pr, &["a:xfrm", "a:prstGeom", "a:noFill", "a:solidFill"])?;
+    shape_properties(pr)?;
     let paint = if let Some(empty) = pr.child("a:noFill") {
         empty.leaf("a:noFill", &[])?;
         require(pr.child("a:solidFill").is_none())?;
@@ -1025,4 +1024,44 @@ mod tests {
         assert_eq!(place([WIDTH - 1, 0], size, 0, &[]), Err(UNSUPPORTED));
         assert_eq!(place([14, 3 + 457200], size, 0, &[g]), Err(UNSUPPORTED));
     }
+}
+
+fn shape_properties(pr: &Node) -> Checked<()> {
+    pr.check(&pr.name, &[])?;
+    sequence(
+        pr,
+        &[
+            "a:xfrm",
+            "a:prstGeom",
+            "a:noFill",
+            "a:solidFill",
+            "a:extLst",
+        ],
+    )?;
+    if let Some(list) = pr.child("a:extLst") {
+        list.leaf("a:extLst", &[])?;
+    }
+
+    Ok(())
+}
+
+#[test]
+fn ct_249_extension_list_is_optional_and_last() {
+    fn node(name: &str) -> Node {
+        Node {
+            name: name.into(),
+            attrs: BTreeMap::new(),
+            children: vec![],
+            text: String::new(),
+            part: 1,
+            byte: 0,
+        }
+    }
+    let mut pr = node("p:spPr");
+    pr.children.push(node("a:extLst"));
+    assert!(shape_properties(&pr).is_ok());
+    pr.children.push(node("a:noFill"));
+    assert!(shape_properties(&pr).is_err());
+    pr.children[1] = node("a:extLst");
+    assert!(shape_properties(&pr).is_err());
 }

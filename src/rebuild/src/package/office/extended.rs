@@ -284,7 +284,11 @@ pub(super) fn parse(doc: &mut Input, files: &Files) -> Result<(), LoadError> {
         if doc.trial_safe {
             doc.trial_safe = guard::inspect(&part, ty);
         }
-        if matches!(role, Ok("w:document" | "w:styles" | "w:hdr" | "w:ftr"))
+        let office_mce = matches!(
+            role,
+            Ok("w:document" | "w:hdr" | "w:ftr" | "x:worksheet" | "p:sld")
+        );
+        if role == Ok("w:styles")
             || ty == EFFECTS
             || matches!(
                 ty.strip_prefix(MIME),
@@ -299,7 +303,14 @@ pub(super) fn parse(doc: &mut Input, files: &Files) -> Result<(), LoadError> {
                 .map_err(at_part(id, Stage::Mce))?;
         }
         let n = if let Ok(root) = role {
-            let selected = crate::mce::select(&part, &[]).map_err(at_part(id, Stage::Mce))?;
+            let selected = if office_mce {
+                crate::mce::office(&mut part, doc.profile, |ns| {
+                    prefix(doc.profile, ns).is_some()
+                })
+            } else {
+                crate::mce::select(&part, &[])
+            }
+            .map_err(at_part(id, Stage::Mce))?;
             let n = node(doc.profile, id, selected, &mut left).map_err(&structure)?;
             if root == "a:theme" {
                 if n.child("a:objectDefaults").is_some()

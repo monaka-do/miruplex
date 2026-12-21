@@ -7347,3 +7347,143 @@ cases:
     reason: 個別の Rust 単体試験と合成 Word 回帰試験の両方で確認。
   regression_test: tests/regressions/test_a3_images.py
   regression_digest: 8041db3f479a59b7f678409372ce291eaa65fec0f41a4418d690341695edec9d
+- id: CT-248
+  scope: shared
+  category: interaction
+  tags: []
+  priority: P1
+  release_blocker: false
+  title: 無視可能な拡張属性で厳密解析停止
+  target_version: a2-office-v1
+  status: tested
+  targets: [EC-01, EC-02]
+  fixtures: [A02]
+  assumptions: D1/space の w:p に w14:paraId、X/implicit の row に x14ac:dyDescent を Ignorable とともに付けると両語彙で Mce 停止。合成の指定部品だけを検査。
+  resolution:
+    policy: proposed
+    criterion: 未知の無視対象と包みの解除を区別し、必須不一致で停止する
+  verification:
+    lean: {required: false, status: not_required, reason: XML 構造の個別対照}
+    unit_test:
+      required: true
+      status: passed
+      version: a2-office-v1
+      command: cargo test --locked --offline --manifest-path src/rebuild/Cargo.toml --target-dir target/rebuild-vertical --lib ct_248
+      evidence: [docs/rebuild/a2.md]
+    integration_test:
+      required: true
+      status: passed
+      version: a2-office-v1
+      command: python -B tests/rebuild/a2.py
+      evidence: [docs/rebuild/a2.md]
+    benchmark: {required: false, status: not_required, reason: 性能の採否は含めない}
+  history:
+  - version: a2-office-v1
+    from: identified
+    to: tested
+    reason: A2 の単体試験と合成パッケージの読み込みで確認。
+- id: CT-249
+  scope: pptx
+  category: interaction
+  tags: []
+  priority: P1
+  release_blocker: false
+  title: 空の図形拡張リストで拒否
+  target_version: a2-office-v1
+  status: tested
+  targets: [EC-01, EC-02]
+  fixtures: [A02]
+  assumptions: P1/base と CT-176/title の p:spPr 末尾に a:extLst を空で追加すると Structure 停止。合成の指定部品だけを検査。
+  resolution:
+    policy: proposed
+    criterion: 空の末尾リストだけを受け入れ、重複・逆順・未知内容を拒否する
+  verification:
+    lean: {required: false, status: not_required, reason: XML 構造の個別対照}
+    unit_test:
+      required: true
+      status: passed
+      version: a2-office-v1
+      command: cargo test --locked --offline --manifest-path src/rebuild/Cargo.toml --target-dir target/rebuild-vertical --lib ct_249
+      evidence: [docs/rebuild/a2.md]
+    integration_test:
+      required: true
+      status: passed
+      version: a2-office-v1
+      command: python -B tests/rebuild/a2.py
+      evidence: [docs/rebuild/a2.md]
+    benchmark: {required: false, status: not_required, reason: 性能の採否は含めない}
+  history:
+  - version: a2-office-v1
+    from: identified
+    to: tested
+    reason: A2 の単体試験と合成パッケージの読み込みで確認。
+- id: CT-250
+  scope: shared
+  category: interaction
+  tags: []
+  priority: P1
+  release_blocker: false
+  title: 分岐と必須指定の理解範囲が異なる
+  target_version: a2-office-v1
+  status: tested
+  targets: [EC-01, EC-02]
+  fixtures: [A02]
+  assumptions: A2 初稿で Strict/space の wp を必須にし同じ URI を Choice で要求すると代替文が露出。Requires に MC を指定しても通過。合成の指定部品だけを検査。
+  resolution:
+    policy: proposed
+    criterion: 必須指定と分岐の能力を統一し MC 自身の要求を拒否する
+  verification:
+    lean: {required: false, status: not_required, reason: XML 構造の個別対照}
+    unit_test:
+      required: true
+      status: passed
+      version: a2-office-v1
+      command: cargo test --locked --offline --manifest-path src/rebuild/Cargo.toml --target-dir target/rebuild-vertical --lib ct_250
+      evidence: [docs/rebuild/a2.md]
+    integration_test:
+      required: true
+      status: passed
+      version: a2-office-v1
+      command: python -B tests/rebuild/a2.py
+      evidence: [docs/rebuild/a2.md]
+    benchmark: {required: false, status: not_required, reason: 性能の採否は含めない}
+  history:
+  - version: a2-office-v1
+    from: identified
+    to: tested
+    reason: A2 の単体試験と合成パッケージの読み込みで確認。
+- id: CT-251
+  scope: shared
+  category: interaction
+  tags: []
+  priority: P1
+  release_blocker: false
+  title: 拡張内部の未知の包みを除去
+  target_version: a2-office-v1
+  status: tested
+  targets: [EC-01, EC-02]
+  fixtures: [A02]
+  assumptions: A2 初稿で CT-176/title の p:ext 内の p14:creationId を未対応の要素で包み ProcessContent に指定すると既知の子として受理。合成の指定部品だけを検査。
+  resolution:
+    policy: proposed
+    criterion: 拡張内部は処理せず未対応の構造を露出させない
+  verification:
+    lean: {required: false, status: not_required, reason: XML 構造の個別対照}
+    unit_test:
+      required: true
+      status: passed
+      version: a2-office-v1
+      command: cargo test --locked --offline --manifest-path src/rebuild/Cargo.toml --target-dir target/rebuild-vertical --lib ct_251
+      evidence: [docs/rebuild/a2.md]
+    integration_test:
+      required: true
+      status: passed
+      version: a2-office-v1
+      command: python -B tests/rebuild/a2.py
+      evidence: [docs/rebuild/a2.md]
+    benchmark: {required: false, status: not_required, reason: 性能の採否は含めない}
+  history:
+  - version: a2-office-v1
+    from: identified
+    to: tested
+    reason: A2 の単体試験と合成パッケージの読み込みで確認。

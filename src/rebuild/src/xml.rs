@@ -141,6 +141,13 @@ pub struct Part<'a> {
 }
 
 impl<'a> Part<'a> {
+    pub(crate) fn remove_attributes(&mut self, removed: &std::collections::BTreeSet<usize>) {
+        for event in &mut self.events {
+            if let Event::Start(start) = event {
+                start.attributes.retain(|a| !removed.contains(&a.byte));
+            }
+        }
+    }
     pub fn events(&self) -> &[Event<'a>] {
         &self.events
     }
