@@ -29,8 +29,9 @@ FORMAT = MARKER + "カテゴリ｜案｜効果の根拠｜確認方法"
 def commands(sub, plan):
     scoring.commands(sub)
     add = sub.add_parser("propose", help="担当者の改善案を記録する")
-    for field in ("task", "actor", *FIELDS):
-        add.add_argument(field)
+    add.add_argument("task")
+    add.add_argument("actor")
+    note_option(add, FIELDS)
     add.add_argument("--category", choices=CATEGORIES, help="主な改善目的を1つ選択")
     _scope_options(add)
     show = sub.add_parser("proposals", help="未完了の改善案を一覧する")
@@ -43,6 +44,41 @@ def commands(sub, plan):
     decide.add_argument("decision", choices=DECISIONS)
     decide.add_argument("reason")
     plan.add_argument("--with-proposals", action="store_true")
+
+
+def note_option(cmd, fields=("note",)):
+    for field in fields:
+        cmd.add_argument(field, nargs="?")
+    help_text = "UTF-8 の返信ファイル。- は標準入力"
+    if fields == FIELDS:
+        help_text += "。案、根拠、確認方法を順に1行ずつ指定"
+    cmd.add_argument("--note-file", metavar="PATH", help=help_text)
+
+
+def read_note(args):
+    """Resolve the legacy arguments or read one reply before locking the board."""
+    if not hasattr(args, "note_file"):
+        return
+    fields = FIELDS if args.action == "propose" else ("note",)
+    supplied = [getattr(args, key) is not None for key in fields]
+    if args.note_file is None:
+        if not all(supplied):
+            raise ValueError("provide " + " ".join(fields) + " or --note-file PATH")
+        return
+    if any(supplied):
+        raise ValueError("cannot combine positional text and --note-file")
+    if args.note_file == "-":
+        data = getattr(sys.stdin, "buffer", sys.stdin).read()
+    else:
+        data = Path(args.note_file).read_bytes()
+    text = data.decode("utf-8") if isinstance(data, bytes) else data
+    if args.action == "propose":
+        lines = text.splitlines()
+        if len(lines) != len(FIELDS):
+            raise ValueError("expected three lines: idea, basis, check")
+        args.idea, args.basis, args.check = lines
+    else:
+        args.note = text
 
 
 def _scope_options(cmd):
@@ -170,8 +206,9 @@ class Board:
         entries = list(getattr(args, "proposal", None) or ())
         if hasattr(args, "proposal") and MARKER in args.note:
             # Only explicit, standalone records count. Keep them out of review hints.
+            from_file = getattr(args, "note_file", None) is not None
             note = []
-            for line in args.note.splitlines():
+            for line in args.note.splitlines(keepends=from_file):
                 if line.strip().startswith(MARKER):
                     fields = line.strip().removeprefix(MARKER).split("｜")
                     if len(fields) not in (3, 4):
@@ -179,7 +216,7 @@ class Board:
                     entries.append(fields)
                 else:
                     note.append(line)
-            args.note = "\n".join(note)
+            args.note = ("" if from_file else "\n").join(note)
         if args.action == "propose":
             prefix = [args.category] if args.category else []
             entries = [prefix + [getattr(args, field) for field in FIELDS]]

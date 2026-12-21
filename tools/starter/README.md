@@ -10,6 +10,8 @@ python3 -m harness plan
 python3 -m harness cycle dev reviewer
 ```
 
+親が各操作の直前に、例の target 内のファイルに返信本文を UTF-8 で保存する。シェルに本文を貼り付けない。`--note-file -` なら標準入力を使える。従来の位置引数とは併用できない。
+
 初期テストはラベル内部の空白を確認する。表示された課題は前後の空白を取り除く機能の追加。tests/test_label.py の LabelTest に次のテストを追加する。
 
 ```python
@@ -17,22 +19,22 @@ python3 -m harness cycle dev reviewer
         self.assertEqual(label("  A  B  "), "A  B")
 ```
 
-`python3 -m harness submit trim-label dev 'テストを追加'` は失敗する。src/label.py の return を `return value.strip()` に変更して再提出する。
+親が既存試験への追加内容を確認して提出を許可する。最初の `python3 -m harness submit trim-label dev --note-file target/submit.txt --allow-protected 境界値試験の追加を確認済み` は失敗する。src/label.py の return を `return value.strip()` に変更して再提出する。
 
 ```sh
-python3 -m harness submit trim-label dev '内部の空白を維持し前後のみ削除'
+python3 -m harness submit trim-label dev --note-file target/submit.txt --allow-protected 境界値試験の追加を確認済み
 python3 -m harness cycle dev reviewer
 ```
 
-別の担当が snapshot と現行の差分、検査の十分性と影響範囲を確認する。指摘があれば `python3 -m harness changes trim-label reviewer '根拠' --case LABEL-1` で戻す。複数の対象があれば --case を繰り返す。承認するときだけ以下を実行する。
+別の担当が snapshot と現行の差分、検査の十分性と影響範囲を確認する。指摘があれば `python3 -m harness changes trim-label reviewer --note-file target/changes.txt --case LABEL-1` で戻す。複数の対象があれば --case を繰り返す。承認するときだけ以下を実行する。
 
 ```sh
-python3 -m harness approve trim-label reviewer '前後と内部の空白を確認'
+python3 -m harness approve trim-label reviewer --note-file target/approve.txt
 python3 -m harness metrics
 python3 -m harness cycle dev reviewer
 ```
 
-同じペアに進行中の作業があれば cycle は再開する。なければ空いている作業を priority の小さい順に選ぶ。idle は現在割り当てられる作業がない状態。escalate は検証3回連続失敗または差し戻し2回等で親の判断が必要な状態。提出後に入力が変わったら `python3 -m harness recheck trim-label dev '変更理由'` を使う。作業定義の変更時は `python3 -m harness cancel trim-label '変更理由'` で履歴を退避して再割り当てする。編集内容は取り消されない。
+同じペアに進行中の作業があれば cycle は再開する。なければ空いている作業を priority の小さい順に選ぶ。idle は現在割り当てられる作業がない状態。escalate は検証3回連続失敗または差し戻し2回等で親の判断が必要な状態。提出後に入力が変わったら `python3 -m harness recheck trim-label dev --note-file target/recheck.txt --allow-protected 境界値試験の追加を確認済み` を使う。作業定義の変更時は `python3 -m harness cancel trim-label --note-file target/cancel.txt` で履歴を退避して再割り当てする。編集内容は取り消されない。
 
 要対応中は親の判断後に限り submit・recheck に `--override 理由` を付ける。許可は検査1回限りで、成否にかかわらず理由が履歴に残る。
 
@@ -61,10 +63,10 @@ submit と recheck は監視範囲の担当外変更、harness/、割り当て�
 
 ## 改善提案を引き継ぐ
 
-親は cycle と submit の出力にある proposal_prompt を開発者とレビュー担当に渡す。作業中の案は親が次のように登録する。主な改善目的は 機能、仕様準拠、表示品質、性能、安全性、使いやすさ、保守性、テスト、ハーネス、ドキュメント、その他 から1つ選ぶ。旧形式は「未分類」として扱う。各欄は1～500字。秘密情報は含めない。
+親は cycle と submit の出力にある proposal_prompt を開発者とレビュー担当に渡す。作業中の案は親が target/proposal.txt に案、効果の根拠、確認方法の順に1行ずつ計3行で保存し、次のように登録する。主な改善目的は 機能、仕様準拠、表示品質、性能、安全性、使いやすさ、保守性、テスト、ハーネス、ドキュメント、その他 から1つ選ぶ。旧形式は「未分類」として扱う。各欄は1～500字。秘密情報は含めない。
 
 ```sh
-python3 -m harness propose trim-label dev --category テスト '空白の種類別に比較する' 'タブの例がない' 'タブを含む入力で期待値と照合'
+python3 -m harness propose trim-label dev --category テスト --note-file target/proposal.txt
 python3 -m harness proposals --category テスト
 python3 -m harness triage ID peer candidate '回帰防止のため次回検討'
 python3 -m harness plan --with-proposals

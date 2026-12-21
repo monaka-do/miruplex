@@ -50,10 +50,10 @@ class ExportTest(unittest.TestCase):
         self.source = self.root/"src/label.py"
         self.config = self.root/"harness.json"
 
-    def cli(self, *args, fail=False):
+    def cli(self, *args, fail=False, stdin=None):
         result = subprocess.run([sys.executable, "-S", "-m", "harness", *args], cwd=self.root,
                                 env={"PATH": os.environ["PATH"], "PYTHONDONTWRITEBYTECODE": "1"},
-                                capture_output=True, text=True, timeout=20)
+                                capture_output=True, text=True, timeout=20, input=stdin)
         self.assertEqual(result.returncode != 0, fail, result.stderr or result.stdout)
         return result.stderr if fail else json.loads(result.stdout)
 
@@ -64,6 +64,17 @@ class ExportTest(unittest.TestCase):
         self.assertEqual(self.cli("plan"), [])
         self.assertEqual(self.cli(*cycle)["next"], "idle")
         self.assertEqual(self.cli(*cycle, "--reopen", "new input")["stage"], "develop")
+
+    def test_note_file(self):
+        self.cli("cycle", "dev", "peer")
+        self.source.write_text("def label(value): return value.strip()\n")
+        reply = "検査 ' $()\r\n改行\n"
+        path = self.root/"target/note.txt"
+        path.write_bytes(reply.encode("utf-8"))
+        result = self.cli("submit", "trim-label", "dev", "--note-file", str(path))
+        self.assertEqual(result["last"]["note"], reply)
+        result = self.cli("recheck", "trim-label", "dev", "--note-file", "-", stdin=reply)
+        self.assertEqual(result["last"]["note"], reply)
 
     def test_attention_requires_override(self):
         self.cli("cycle", "dev", "peer")

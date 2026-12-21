@@ -222,3 +222,4 @@
 - CT-220　ハーネスで検査が3回連続失敗し escalate が出ても、理由付き override なしの4回目の submit が検査まで進む。needs_attention 中は submit と recheck の両方で明示の許可を必要とする（T1・H4）。検査の成否とともに override の理由を記録する。
 - CT-221　CIのChromium 138で合成文字列 LRTITLE09 を描画すると、Liberation Sans のファミリー名に (Fontations) が付き、候補検査が停止する。初期検査を直してもPPTXの HEAD2 で再現。通常名とこの表記に限り、ファミリー・太さに対応するPostScript名と字形数を共通の処理で照合する。
 - CT-222　合成検証器の SUITES を空にすると提出・承認まで進む。既存試験の assert 削除、担当外の README.md 削除も無許可で通る。検査前に停止し、許可時は対象と理由を残す（H2）。
+- CT-223　返信中の引用符でコマンドの引数が途切れる。両CLIで --note-file が未認識。合成の引用符、$()、改行を含む返信をファイルと標準入力から読み、履歴と照合する（H5）。

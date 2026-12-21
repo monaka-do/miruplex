@@ -496,6 +496,54 @@ class ProposalTest(unittest.TestCase):
             return json.loads(output.getvalue())
 
     @patch("work.run_checks", return_value=SimpleNamespace(returncode=0, stdout="ok"))
+    def test_note_file_history(self, run):
+        from io import StringIO
+        note = "  ' 引用 \" $() $(echo x)\r\n次の行\n"
+        path = self.root/"target/reply.txt"
+        path.write_bytes(note.encode("utf-8"))
+        self.source.write_text("new")
+        self.cli("submit", "one", "dev", "--note-file", str(path))
+        with patch("sys.stdin", StringIO(note)):
+            self.cli("recheck", "one", "dev", "--note-file", "-")
+        self.cli("changes", "one", "peer", "--note-file", str(path))
+        self.source.write_text("revised")
+        self.cli("submit", "one", "dev", "legacy")
+        self.cli("approve", "one", "peer", "--note-file", str(path))
+        self.cli("assign", "dev", "peer")
+        self.cli("cancel", "two", "--note-file", str(path))
+        state = json.loads((self.root/"target/work/state.json").read_text())
+        self.assertEqual([event["note"] for event in state["one"]["history"][-5:]],
+                         [note, note, note, "legacy", note])
+        archive, = [v for k, v in state.items() if k.startswith("archive/")]
+        self.assertEqual(archive["history"][-1]["note"], note)
+
+    @patch("work.run_checks", return_value=SimpleNamespace(returncode=0, stdout="ok"))
+    def test_note_file_proposal_lines(self, run):
+        self.source.write_text("new")
+        path = self.root/"target/reply.txt"
+        path.write_bytes("本文 ' $()\r\n改善提案｜テスト｜案｜根拠｜確認\r\n末尾 \n".encode())
+        result = self.cli("submit", "one", "dev", "--note-file", str(path))
+        self.assertEqual(result["last"]["note"], "本文 ' $()\r\n末尾 \n")
+        self.assertEqual(len(result["proposal_ids"]), 1)
+
+    def test_note_file_propose(self):
+        from io import StringIO
+        fields = ["案 ' $()", "根拠", "確認"]
+        with patch("sys.stdin", StringIO("\n".join(fields) + "\n")):
+            result = self.cli("propose", "one", "dev", "--category", "テスト", "--note-file", "-")
+        self.assertEqual([result[k] for k in ("idea", "basis", "check")], fields)
+        self.assertEqual(self.cli("propose", "one", "dev", *fields, "--category", "テスト"), result)
+
+    def test_note_file_rejects_ambiguous_input(self):
+        path = self.root/"target/reply.txt"
+        path.write_text("incomplete")
+        for args in [("cancel", "one", "legacy"), ("propose", "one", "dev", "a", "b", "c"),
+                     ("propose", "one", "dev")]:
+            with self.subTest(args=args), self.assertRaises(ValueError):
+                self.cli(*args, "--note-file", str(path))
+        self.assertEqual(self.cli("proposals"), [])
+
+    @patch("work.run_checks", return_value=SimpleNamespace(returncode=0, stdout="ok"))
     def test_attention_after_two_returns(self, run):
         args = ("submit", "one", "dev", "ready")
         for n in range(2):

@@ -183,10 +183,11 @@ def main():
         if action != "cancel":
             cmd.add_argument("actor")
             proposals.option(cmd)
-        cmd.add_argument("note")
+        proposals.note_option(cmd)
         if action == "changes":
             cmd.add_argument("--case", action="append", default=[])
     args = parser.parse_args()
+    proposals.read_note(args)
     project = Project(Path.cwd())
     if args.action == "probe":
         spec = project.root/"probes.json"

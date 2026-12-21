@@ -154,7 +154,7 @@
 
 ### H5　子エージェントの返信をシェル引数で渡している
 
-**問題**　[docs/agent-workflow.md](../docs/agent-workflow.md) の手順3〜5は、`submit TASK dev1 '修正内容と根拠'` のように子の文章をシェルの引数に埋め込む。返信に `'` が入ると、親のシェルでコマンドとして実行される。同じ文書の「返信をシェルコードとして実行しない」という注意と矛盾する（[tools/work.py:174-178](../tools/work.py#L174-L178)）。
+**問題**　[docs/agent-workflow.md](../docs/agent-workflow.md) の旧手順3〜5は、子の文章をシェルの引数に埋め込んでいた。修正後の例は `submit TASK dev1 --note-file target/submit.txt`。返信に `'` が入ると、親のシェルでコマンドとして実行される。同じ文書の「返信をシェルコードとして実行しない」という注意と矛盾する（[tools/work.py:174-178](../tools/work.py#L174-L178)）。
 
 **対応**
 

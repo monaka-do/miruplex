@@ -232,19 +232,20 @@ def main():
         parser.add_argument("--blockers", action="store_true", help="公開阻害の指定がある反例に限定")
     stop = commands.add_parser("cancel")
     stop.add_argument("task")
-    stop.add_argument("note")
+    proposals.note_option(stop)
     for name in ("submit", "recheck", "changes", "approve"):
         cmd = commands.add_parser(name, allow_abbrev=False)
         if name in ("submit", "recheck"):
             core.check_options(cmd)
         cmd.add_argument("task")
         cmd.add_argument("actor")
-        cmd.add_argument("note")
+        proposals.note_option(cmd)
         proposals.option(cmd)
         if name == "changes":
             cmd.add_argument("--finding", type=Path)
             cmd.add_argument("--case", action="append", default=[])
     args = cli.parse_args()
+    proposals.read_note(args)
     if args.action in ("assign", "cycle", "submit", "recheck", "approve"):
         verify_frozen_ooxml(ROOT)
     failed = None

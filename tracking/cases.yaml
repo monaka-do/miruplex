@@ -6544,3 +6544,42 @@ cases:
     from: specified
     to: tested
     reason: 保護対象、担当外、許可理由、再検査時の記録を合成作業で確認。固定コピーは方式案。
+- id: CT-223
+  scope: shared
+  category: scheduling
+  tags: [security]
+  priority: P1
+  release_blocker: false
+  title: 担当者の返信をシェル引数に直接埋め込む例がありファイル入力を受け付けない
+  target_version: harness-H5
+  status: tested
+  targets: [HARNESS-04]
+  fixtures: [H01]
+  assumptions: 親が選んだUTF-8入力を使う。提案は従来の構造化データとして扱う。
+  resolution:
+    policy: proposed
+    criterion: 6操作でファイルと標準入力を受け付け、返信の引用符・改行を履歴に保持する。例では本文をコマンドに埋め込まない。
+  verification:
+    lean: {required: false, status: not_required, reason: 文字列の受け渡しを確認する}
+    unit_test:
+      required: true
+      status: passed
+      version: harness-H5
+      command: python tools/verify.py work
+      evidence: [docs/agent-workflow.md]
+    integration_test:
+      required: true
+      status: passed
+      version: harness-H5
+      command: python tools/verify.py work
+      evidence: [docs/agent-workflow.md]
+    benchmark: {required: false, status: not_required, reason: ファイル入力と履歴の一致を確認する}
+  history:
+  - version: f765d5b
+    from: identified
+    to: specified
+    reason: 両CLIでファイル引数が拒否され、文書に引用符付きのコマンド例が16件あった。
+  - version: harness-H5
+    from: specified
+    to: tested
+    reason: 合成返信の履歴、提案の分離、旧引数、標準入力を両CLIで検査し、文書の引用符付き例を全16件更新した。
