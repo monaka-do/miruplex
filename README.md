@@ -48,7 +48,7 @@ python tools/verify.py all visual
 
 変更中は `python tools/verify.py spec` や `python tools/verify.py rust` で対象を絞れます。画像差分の基準は [visual/baseline/](visual/baseline/) にあります。描画を変えない修正では基準画像を維持します。
 
-[Miruplex CI](https://github.com/monaka-do/miruplex/actions/workflows/ci.yml) は `main` 宛ての PR、`main` への push、手動実行で動作します。
+[Miruplex CI](https://github.com/monaka-do/miruplex/actions/workflows/ci.yml) は `main` と `feature/ooxml-engine` の各ブランチへの push、各ブランチをマージ先とする PR、手動実行で動作します。
 
 | ジョブ | 検証内容 |
 |---|---|
@@ -57,7 +57,7 @@ python tools/verify.py all visual
 | Lean proofs and axiom audit | 定理の検査と使用公理の監査 |
 | TLA+ preview lifecycle | 有限モデルの不変条件、後処理、規則を外した場合の違反検出 |
 
-結果は Actions の Summary と Artifacts で確認できます。PR では検証まで行い、`main` の push または手動実行で4ジョブが成功すると、検証済みのデモを Cloudflare Pages に配信します。
+結果は Actions の Summary と Artifacts で確認できます。PR と `feature/ooxml-engine` では検証のみを行います。`main` への push または `main` での手動実行で4ジョブが成功すると、検証済みのデモを Cloudflare Pages に配信します。
 
 ## 変更と引き継ぎ
 

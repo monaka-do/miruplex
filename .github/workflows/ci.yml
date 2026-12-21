@@ -2,9 +2,9 @@ name: Miruplex CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, feature/ooxml-engine]
   pull_request:
-    branches: [main]
+    branches: [main, feature/ooxml-engine]
   workflow_dispatch:
 
 permissions:
