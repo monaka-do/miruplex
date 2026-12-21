@@ -6441,7 +6441,7 @@ cases:
   release_blocker: false
   title: escalate 後も明示の許可なしに再提出できる
   target_version: harness-H4
-  status: modeled
+  status: tested
   targets: [HARNESS-02]
   fixtures: [H01]
   model: formal/tla/Harness.tla
@@ -6451,14 +6451,28 @@ cases:
     criterion: needs_attention 中は submit と recheck を拒否し、理由付き override の場合のみ許可し理由を履歴に残す。
   verification:
     lean: {required: false, status: not_required, reason: T1ではTLCによる有限検査を用いる}
-    unit_test: {required: true, status: pending, evidence: []}
-    integration_test: {required: true, status: pending, evidence: []}
+    unit_test:
+      required: true
+      status: passed
+      version: harness-H4
+      command: python tools/verify.py work
+      evidence: [docs/agent-workflow.md]
+    integration_test:
+      required: true
+      status: passed
+      version: harness-H4
+      command: python tools/verify.py work
+      evidence: [docs/agent-workflow.md]
     benchmark: {required: false, status: not_required, reason: 提出の許可条件を判定する}
   history:
   - version: ab2e357
     from: identified
     to: modeled
     reason: 連続失敗後も4回目の検査を実行。HarnessNoAttention で AttentionSafe 違反。再現手順は formal/tla/README.md。H4実装は未検証。
+  - version: harness-H4
+    from: modeled
+    to: tested
+    reason: 要対応時の提出・再検査の拒否と許可理由の保存、通算上限を共通処理と両CLIで検査した。
 - id: CT-221
   scope: shared
   category: deployment

@@ -219,6 +219,6 @@
 - CT-217　Word本文が用紙下端を超えると文書全体の表示を停止。計画書の下余白8055を8056twipsに増やすと旧版は第9段落が1twip超過し表示に失敗。上端・下端を検査し既定の孤立行回避を保って第9段落を次頁へ送る。全段落を重複なく表示する。 tests/regressions/test_paginate.py 参照。
 - CT-218　先頭の段落前余白だけで見出しと本文が分離。高さ40pxに前余白10pxとkeepNext付き1行見出し、3行本文を各10pxで配置。初稿では2頁に分離。前余白を除けば収容できる先頭連鎖は同一頁に配置する。余白を含めて収まる場合は余白を維持する。 tests/regressions/test_paginate.py 参照。
 - CT-219　ハーネスの取消後の再発行。作業をペアに割り当て、取り消して archive に移すと同じIDを同じペアへ再発行できる。反復すると終端に達しない。履歴をまたぐ上限で blocked にする（T1・H1）。 H1で既定5回の停止と再開条件を[検査済み](formal/tla/README.md#ct-219-の実装試験harness-h1)。
-- CT-220　ハーネスで検査が3回連続失敗し escalate が出ても、理由付き override なしの4回目の submit が検査まで進む。needs_attention 中は submit と recheck の両方で明示の許可を必要とする（T1・H4）。
+- CT-220　ハーネスで検査が3回連続失敗し escalate が出ても、理由付き override なしの4回目の submit が検査まで進む。needs_attention 中は submit と recheck の両方で明示の許可を必要とする（T1・H4）。検査の成否とともに override の理由を記録する。
 - CT-221　CIのChromium 138で合成文字列 LRTITLE09 を描画すると、Liberation Sans のファミリー名に (Fontations) が付き、候補検査が停止する。初期検査を直してもPPTXの HEAD2 で再現。通常名とこの表記に限り、ファミリー・太さに対応するPostScript名と字形数を共通の処理で照合する。
 - CT-222　合成検証器の SUITES を空にすると提出・承認まで進む。既存試験の assert 削除、担当外の README.md 削除も無許可で通る。検査前に停止し、許可時は対象と理由を残す（H2）。

@@ -34,6 +34,8 @@ python3 -m harness cycle dev reviewer
 
 同じペアに進行中の作業があれば cycle は再開する。なければ空いている作業を priority の小さい順に選ぶ。idle は現在割り当てられる作業がない状態。escalate は検証3回連続失敗または差し戻し2回等で親の判断が必要な状態。提出後に入力が変わったら `python3 -m harness recheck trim-label dev '変更理由'` を使う。作業定義の変更時は `python3 -m harness cancel trim-label '変更理由'` で履歴を退避して再割り当てする。編集内容は取り消されない。
 
+要対応中は親の判断後に限り submit・recheck に `--override 理由` を付ける。許可は検査1回限りで、成否にかかわらず理由が履歴に残る。
+
 検査実行と取消は作業IDごとに通算し、既定で5回に達すると blocked で停止する。最後の検査が成功した現行版は承認できる。初回の cycle に `--max-attempts 3` のように指定できる。取消後も上限と回数を引き継ぐ。停止後の再開には `python3 -m harness cycle dev reviewer --task trim-label --reopen '再開理由'` を使う。
 
 submit と recheck は監視範囲の担当外変更、harness/、割り当て時に存在した tests/ の変更を拒否する。親が確認した場合だけ `--allow-protected 理由` を明示する。harness.json の変更には取消と再割り当てが必要。

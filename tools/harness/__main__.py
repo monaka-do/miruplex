@@ -161,6 +161,7 @@ class Project:
         return core.handoff(core.advance(
             self.root, row, action, args.actor, args.note, manifest=self.manifest,
             allow_protected=getattr(args, "allow_protected", None),
+            override=getattr(args, "override", None),
             select_checks=lambda *_: [], run_checks=self.run, cases=getattr(args, "case", [])))
 
 

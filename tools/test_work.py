@@ -331,7 +331,7 @@ class WorkTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.step("approve", "b")
         self.step("changes", "b")
-        self.step("submit", "a")
+        self.step("submit", "a", override="resolved both findings")
         self.step("approve", "b")
         self.assertEqual(self.job["stage"], "done")
         self.assertEqual(run.call_count, 3)
@@ -456,7 +456,7 @@ class WorkTest(unittest.TestCase):
                 self.step("approve", "b")
             self.assertEqual(handoff(self.job)["next"], "escalate" if attempt == 2 else "recheck")
         run.return_value.returncode = 0
-        self.step("recheck", "a")
+        self.step("recheck", "a", override="failure corrected")
         self.step("approve", "b")
 
     def test_transaction_abort(self):
@@ -494,6 +494,69 @@ class ProposalTest(unittest.TestCase):
                 patch("sys.stdout", new_callable=StringIO) as output:
             main()
             return json.loads(output.getvalue())
+
+    @patch("work.run_checks", return_value=SimpleNamespace(returncode=0, stdout="ok"))
+    def test_attention_after_two_returns(self, run):
+        args = ("submit", "one", "dev", "ready")
+        for n in range(2):
+            self.source.write_text(str(n))
+            self.cli(*args)
+            self.assertEqual(self.cli("changes", "one", "peer", "fix")["stage"], "revise")
+        self.source.write_text("third")
+        with self.assertRaisesRegex(ValueError, "--override"):
+            self.cli(*args)
+        with self.assertRaises(ValueError):
+            self.cli(*args, "--override", "  ")
+        self.assertEqual(run.call_count, 2)
+        result = self.cli(*args, "--override", "reduced scope")
+        self.assertEqual(result["stage"], "review")
+        self.assertEqual(result["last"]["override"], "reduced scope")
+
+    @patch("work.run_checks", return_value=SimpleNamespace(returncode=0, stdout="ok"))
+    def test_attention_recheck(self, run):
+        self.source.write_text("new")
+        self.cli("submit", "one", "dev", "ready")
+        args = ("recheck", "one", "dev", "retry")
+        run.return_value.returncode = 1
+        for _ in range(3):
+            with self.assertRaises(work.CheckFailed):
+                self.cli(*args)
+        run.return_value.returncode = 0
+        with self.assertRaisesRegex(ValueError, "--override"):
+            self.cli(*args)
+        self.assertEqual(run.call_count, 4)
+        self.cli(*args, "--override", "environment fixed")
+        row = self.cli("status", "--task", "one")["active_and_done"]["one"]
+        self.assertEqual(row["history"][-1]["override"], "environment fixed")
+        self.assertEqual(row["attempts"], 5)
+        self.assertEqual(self.cli("approve", "one", "peer", "ok")["stage"], "done")
+
+    @patch("work.run_checks", return_value=SimpleNamespace(returncode=1, stdout="fail"))
+    def test_attention_submit_and_upper_bound(self, run):
+        self.source.write_text("new")
+        args = ("submit", "one", "dev", "retry")
+        for _ in range(3):
+            with self.assertRaises(work.CheckFailed):
+                self.cli(*args)
+        run.return_value.returncode = 0
+        with self.assertRaisesRegex(ValueError, "--override"):
+            self.cli(*args)
+        (self.root/"tools/verify.py").write_text("changed")
+        with self.assertRaisesRegex(ValueError, "--allow-protected"):
+            self.cli(*args, "--override", "reviewed")
+        args += ("--allow-protected", "allow change")
+        with self.assertRaisesRegex(ValueError, "--override"):
+            self.cli(*args)
+        run.return_value.returncode = 1
+        for reason in ("first review", "second review"):
+            with self.assertRaises(work.CheckFailed):
+                self.cli(*args, "--override", reason)
+        with self.assertRaises(ValueError):
+            self.cli(*args, "--override", "cannot exceed limit")
+        row = self.cli("status", "--task", "one")["active_and_done"]["one"]
+        self.assertEqual(row["stage"], "blocked")
+        self.assertEqual(run.call_count, 5)
+        self.assertEqual([e["override"] for e in row["history"][-2:]], ["first review", "second review"])
 
     @patch("work.run_checks", return_value=SimpleNamespace(returncode=0, stdout="PASS"))
     def test_allow_protected(self, run):

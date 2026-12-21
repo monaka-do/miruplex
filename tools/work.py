@@ -177,10 +177,10 @@ def run_checks(root, checks):
                           cwd=root, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
 
 
-def advance(root, row, action, actor, note, *, cases=(), finding=False, allow_protected=None):
+def advance(root, row, action, actor, note, *, cases=(), finding=False, allow_protected=None, override=None):
     return core.advance(root, row, action, actor, note, cases=cases, finding=finding, manifest=manifest,
                         select_checks=select_checks, run_checks=run_checks, allow_protected=allow_protected,
-                        check_inputs=check_inputs)
+                        check_inputs=check_inputs, override=override)
 
 
 def cycle(state, agents, filters, **options):
@@ -295,6 +295,7 @@ def main():
             try:
                 result = advance(ROOT, row, args.action, args.actor, args.note,
                                  allow_protected=getattr(args, "allow_protected", None),
+                                 override=getattr(args, "override", None),
                                  cases=getattr(args, "case", ()), finding=bool(getattr(args, "finding", None)))
             except CheckFailed as exc:
                 failed = exc

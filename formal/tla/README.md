@@ -37,12 +37,12 @@ v0.8 run13の web/main.ts、web/view.ts、web/budget.ts の処理を手で抽象
 | Verify / Check | `work.advance` → `core.advance` | develop・revise なら submit、review なら recheck。成功・失敗・inputs_changed を非決定的に選ぶ。成功時だけ現行版を検査済みにして review へ進む。 |
 | Edit | `work.cycle` の inputs 比較、`core.advance` の fingerprint・manifest 照合で観測する外部変更 | 検査に通った後で入力が変わり、検査済みの版と一致しなくなる。 |
 | Review / Approve・Changes | `work.advance` → `core.advance` | 現行版の検査成功時だけ承認できる。差し戻しも選べる。承認で担当を解放し、差し戻しでは担当を保つ。 |
-| Process / NeedsAttention | `core.handoff`、`work.cycle`、`harness.memory.needs_attention` | 検査を続けるか、要対応時に取り消す。H4案では要対応中の検査に理由付き override を要する。 |
+| Process / NeedsAttention | `core.handoff`、`work.cycle`、`harness.memory.needs_attention` | 検査を続けるか、要対応時に取り消す。H4では要対応中の検査に理由付き override を要する。 |
 | Block | H1 の `core.cancel`・`core.advance`・`work.cycle` から `core.block` へ | 上限に達し承認可能な提出がなければ blocked に移して再割当を止める。現行版で成功した最後の提出はレビューできる。 |
 
 検査中の入力変更も現行実装どおり check_failed として扱う。再検査の失敗後は過去の提出を承認できない。履歴は差し戻し累計2回、連続失敗3回でそれぞれ飽和させる。revise で差し戻し累計2回以上、または作業中に検査が3回以上連続失敗すると要対応になる。検査成功・差し戻しで連続失敗数をリセットする。
 
-モデルとH1の既定設定では、検査実行と取消を各1回、計5回までとした。提出前の取消も数え、再発行しても総数を戻さない。上限なしの設定では5以上を同じ値に集約し、操作を引き続き許す。H1では検査失敗・取消・最後の提出の差し戻しに伴う停止を同じ操作で処理する。取消で上限に達した記録は作業IDの下に blocked として残し、再開時に archive へ移す。明示的な再開、判定条件の変更、既定値以外の上限はモデル外。H4の override による制御は引き続き実装後に照合する。
+モデルとH1の既定設定では、検査実行と取消を各1回、計5回までとした。提出前の取消も数え、再発行しても総数を戻さない。上限なしの設定では5以上を同じ値に集約し、操作を引き続き許す。H1では検査失敗・取消・最後の提出の差し戻しに伴う停止を同じ操作で処理する。取消で上限に達した記録は作業IDの下に blocked として残し、再開時に archive へ移す。明示的な再開、判定条件の変更、既定値以外の上限はモデル外。H4では Check の RequireOverride と core.advance の submit・recheck を照合した。NeedsAttention のときだけ理由付き override を要求し、毎回判定する。モデルでは理由を真偽値に抽象化し、空白の拒否と履歴への保存は Python 試験で確認する。
 
 - PairExclusive・TaskExclusive・Ownership でペアと作業の重複、および担当中の作業と割当記録の一致を検査する。ApprovedCurrent は承認時の検査結果、AttentionSafe は検査**直前**の要対応状態と明示の許可を検査する。
 - Finishes は各作業がいずれ done または blocked に到達することを要求する。各作業の割当、検査処理、レビューが連続して可能ならいずれ実行されると仮定する（弱い公平性）。検査処理には上限到達時の停止、要対応時の取消も含む。成功・承認・override がいつか選ばれるとは仮定しない。

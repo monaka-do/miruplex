@@ -65,6 +65,17 @@ class ExportTest(unittest.TestCase):
         self.assertEqual(self.cli(*cycle)["next"], "idle")
         self.assertEqual(self.cli(*cycle, "--reopen", "new input")["stage"], "develop")
 
+    def test_attention_requires_override(self):
+        self.cli("cycle", "dev", "peer")
+        self.source.write_text("def label(value): return value.replace(' ', '')\n")
+        args = ("submit", "trim-label", "dev", "ready")
+        for _ in range(3):
+            self.assertIn("checks failed", self.cli(*args, fail=True))
+        self.source.write_text("def label(value): return value.strip()\n")
+        self.assertIn("--override", self.cli(*args, fail=True))
+        job = self.cli(*args, "--override", "failure corrected")
+        self.assertEqual(job["last"]["override"], "failure corrected")
+
     def test_lifecycle(self):
         job = self.cli("cycle", "dev", "peer")
         self.assertEqual(job["task"]["cases"], ["LABEL-1"])

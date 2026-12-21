@@ -203,12 +203,14 @@ def protected_changes(changes, baseline, assigned):
 
 
 def check_options(parser):
+    parser.add_argument("--override", metavar="REASON",
+                        help="要対応の作業を今回だけ再試行する理由")
     parser.add_argument("--allow-protected", metavar="REASON",
                         help="保護パスまたは担当外の差分を許可する理由")
 
 
 def advance(root, row, action, actor, note, *, manifest, select_checks, run_checks,
-            cases=(), finding=False, allow_protected=None, check_inputs=None):
+            cases=(), finding=False, allow_protected=None, check_inputs=None, override=None):
     if action not in {"approve", "changes", "submit", "recheck"}:
         raise ValueError("unknown transition")
     if row["stage"] in TERMINAL:
@@ -226,6 +228,12 @@ def advance(root, row, action, actor, note, *, manifest, select_checks, run_chec
         allowed = ("review",) if action == "recheck" else ("develop", "revise")
         if actor != row["dev"] or stage not in allowed:
             raise ValueError("not the current developer")
+        if needs_attention(row):
+            if not override or not override.strip():
+                raise ValueError("needs attention; --override REASON required")
+            permissions["override"] = override
+        elif override is not None:
+            raise ValueError("--override requires a task needing attention")
         task = row["task"]
         version = fingerprint(root, task)
         if "baseline" not in row:
