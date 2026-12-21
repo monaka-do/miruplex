@@ -18,7 +18,7 @@
 
 ## CI のフォント識別（CT-221）
 
-[805a98c の候補検査](https://github.com/monaka-do/miruplex/actions/runs/50717866676/job/156503081021) では Chromium 138 が合成文字列 `LRTITLE09` に対して `Liberation Sans (Fontations)` を返した。PostScript名は `LiberationSans`、描画字形数は9、カスタムフォントの使用はなかった。従来のファミリー名の完全一致で停止した。
+コミット `805a98c` の候補検査（GitHub Actions 実行 `50717866676`、ジョブ `156503081021`） では Chromium 138 が合成文字列 `LRTITLE09` に対して `Liberation Sans (Fontations)` を返した。PostScript名は `LiberationSans`、描画字形数は9、カスタムフォントの使用はなかった。従来のファミリー名の完全一致で停止した。
 
 `rebuild-fontations` では通常名 `Liberation Sans` と上記の表記だけを許可し、どちらにも PostScript名 `LiberationSans` を要求する。実測値は変換せず記録する。`python -B tests/rebuild/test_candidate.py GateTest.test_browser_font_identity` で修正前の失敗を再現し、修正後は2表記を受理した。別のファミリーや太字、未知の接尾辞、PostScript名の欠落・不一致、カスタムフォント、字形なし、使用フォントが0件または複数の計9条件は拒否した。CI 応答を使った単体試験と、実際の CI での合否は別に記録する。
 
