@@ -8,6 +8,8 @@ fn main() {
         .unwrap();
     use rebuild_xml::package::office;
     let entry = match std::env::args().nth(1).as_deref() {
+        Some("--images") => return println!("{}", office::image_report(&raw)),
+        Some("--image-table") => return println!("{}", office::image_table()),
         None => office::read,
         Some("--compatible") => office::read_compatible,
         Some("--trial") => office::read_trial,

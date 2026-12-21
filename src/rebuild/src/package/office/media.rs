@@ -3,6 +3,8 @@ use super::{consume, require, Checked, INVALID, LIMIT, UNSUPPORTED};
 use flate2::{Decompress, FlushDecompress, Status};
 
 mod entropy;
+pub(super) mod support;
+use support::Variant;
 const SIGNATURE: &[u8] = b"\x89PNG\r\n\x1a\n";
 
 fn number(input: &mut &[u8]) -> Checked<u32> {
@@ -252,13 +254,15 @@ mod a3 {
     fn ct_246_layout_stop_still_checks_iend() {
         let (doc, mut files) = alpha_part();
         let stopped = Err(UNSUPPORTED);
-        assert!(prepare_pictures(&stopped, &files, &doc)
-            .unwrap()
-            .contains_key(&1));
+        assert!(
+            prepare_pictures(&stopped, &files, &doc, &mut Default::default())
+                .unwrap()
+                .contains_key(&1)
+        );
         let bytes = &mut files.values_mut().next().unwrap().bytes;
         bytes.truncate(bytes.len() - 12); // remove IEND, preserve the header
         assert_eq!(
-            prepare_pictures(&stopped, &files, &doc).unwrap_err(),
+            prepare_pictures(&stopped, &files, &doc, &mut Default::default()).unwrap_err(),
             Error {
                 part_id: 1,
                 ..INVALID
@@ -279,11 +283,14 @@ mod a3 {
             original,
             details: Value::Null,
         };
-        assert!(checked_pictures(&pages, &files, &doc, Some(&trial)).is_ok());
+        assert!(
+            checked_pictures(&pages, &files, &doc, Some(&trial), &mut Default::default()).is_ok()
+        );
         let entry = files.values_mut().next().unwrap();
         entry.id = 18;
         entry.bytes.truncate(entry.bytes.len() - 12);
-        let image = checked_pictures(&pages, &files, &doc, None).unwrap_err();
+        let image =
+            checked_pictures(&pages, &files, &doc, None, &mut Default::default()).unwrap_err();
         assert_eq!(image.stage, Stage::Structure);
         assert_eq!(
             image.error,
@@ -292,7 +299,9 @@ mod a3 {
                 ..INVALID
             }
         );
-        let rejected = checked_pictures(&pages, &files, &doc, Some(&trial)).unwrap_err();
+        let rejected =
+            checked_pictures(&pages, &files, &doc, Some(&trial), &mut Default::default())
+                .unwrap_err();
         assert_eq!(rejected.stage, Stage::Structure);
         assert_eq!(rejected.error, original);
     }
@@ -302,7 +311,7 @@ mod a3 {
         let (mut doc, mut files) = alpha_part();
         extended::parse(&mut doc, &files).unwrap();
         let mut bytes = files.pop_first().unwrap().1.bytes;
-        let out = media::normalize("image/png", &bytes).unwrap();
+        let (_, out) = media::normalize("image/png", &bytes).unwrap();
         let mut reader = png::Decoder::new(&out[..]).read_info().unwrap();
         let mut pixel = [0; 4];
         reader.next_frame(&mut pixel).unwrap();
@@ -384,6 +393,24 @@ mod a3 {
     }
 }
 
+#[derive(Default)]
+pub(super) struct DocumentPixels(u64);
+impl DocumentPixels {
+    pub(super) fn add(&mut self, w: u32, h: u32) -> Checked<()> {
+        self.0 = self
+            .0
+            .checked_add(u64::from(w) * u64::from(h))
+            .ok_or(LIMIT)?;
+        if self.0 > 4 << 20 {
+            return Err(LIMIT);
+        }
+        Ok(())
+    }
+    pub(super) fn is_empty(&self) -> bool {
+        self.0 == 0
+    }
+}
+
 pub(super) const BYTES: usize = 512 << 10;
 const PIXELS: u64 = 1 << 20;
 #[derive(Default)]
@@ -406,7 +433,9 @@ impl Screen {
     }
 }
 
-pub(super) fn dimensions(mime: &str, data: &[u8]) -> Checked<(u32, u32)> {
+// Header information is only a budget input, never a validation result.
+fn header(mime: &str, data: &[u8]) -> Checked<(u32, u32, Option<crate::Fault>)> {
+    let mut unavailable = None;
     use crate::Fault;
     if data.len() > BYTES {
         return Err(LIMIT);
@@ -418,14 +447,13 @@ pub(super) fn dimensions(mime: &str, data: &[u8]) -> Checked<(u32, u32)> {
             require(kind == b"IHDR" && hdr.len() == 13)?;
             let size = (number(&mut hdr)?, number(&mut hdr)?);
             if hdr[0] == 16 {
-                return Err(crate::Error {
-                    kind: Fault::UnsupportedPng16,
-                    ..INVALID
-                });
+                unavailable = Some(Fault::UnsupportedPng16);
             }
             require(
-                matches!((hdr[0], hdr[1]), (1 | 2 | 4 | 8, 0 | 3) | (8, 2 | 4 | 6))
-                    && hdr[2..4] == [0, 0]
+                matches!(
+                    (hdr[0], hdr[1]),
+                    (1 | 2 | 4 | 8, 0 | 3) | (8, 2 | 4 | 6) | (16, 0 | 2 | 4 | 6)
+                ) && hdr[2..4] == [0, 0]
                     && hdr[4] <= 1,
             )?;
             size
@@ -435,10 +463,7 @@ pub(super) fn dimensions(mime: &str, data: &[u8]) -> Checked<(u32, u32)> {
             decoder.read_info().map_err(|_| INVALID)?;
             let info = decoder.info().ok_or(INVALID)?;
             if info.pixel_format == jpeg_decoder::PixelFormat::CMYK32 {
-                return Err(crate::Error {
-                    kind: Fault::UnsupportedCmykJpeg,
-                    ..INVALID
-                });
+                unavailable = Some(Fault::UnsupportedCmykJpeg);
             }
             (u32::from(info.width), u32::from(info.height))
         }
@@ -448,12 +473,26 @@ pub(super) fn dimensions(mime: &str, data: &[u8]) -> Checked<(u32, u32)> {
     if w > 4096 || h > 4096 || u64::from(w) * u64::from(h) > PIXELS {
         return Err(LIMIT);
     }
+    Ok((w, h, unavailable))
+}
+
+pub(super) fn bounds(mime: &str, data: &[u8]) -> Checked<(u32, u32)> {
+    header(mime, data).map(|(w, h, _)| (w, h))
+}
+
+fn dimensions(mime: &str, data: &[u8]) -> Checked<(u32, u32)> {
+    let (w, h, unavailable) = header(mime, data)?;
+    if let Some(kind) = unavailable {
+        return Err(crate::Error { kind, ..INVALID });
+    }
     Ok((w, h))
 }
 
 // T.81 Annex B. Restrict the frame type, scan count, and require a final
 // EOI at the exact end. The decoder itself accepts trailing data.
-fn jpeg(data: &[u8]) -> Checked<(usize, Vec<u8>)> {
+fn jpeg(data: &[u8], cmyk: bool) -> Checked<(usize, Vec<u8>, bool)> {
+    let mut progressive = false;
+    let mut adobe = false;
     let mut input = data.strip_prefix(&[255, 216]).ok_or(INVALID)?;
     let mut frame = entropy::Frame::default();
     let mut scans = 0;
@@ -474,7 +513,13 @@ fn jpeg(data: &[u8]) -> Checked<(usize, Vec<u8>)> {
             0xc0 | 0xc2 => {
                 require(channels == 0 && segment.len() >= 6 && segment[0] == 8)?;
                 channels = usize::from(segment[5]);
-                require(matches!(channels, 1 | 3) && segment.len() == 6 + channels * 3)?;
+                progressive = kind == 0xc2;
+                require(if cmyk {
+                    channels == 4
+                } else {
+                    matches!(channels, 1 | 3)
+                })?;
+                require(segment.len() == 6 + channels * 3)?;
                 frame.start(segment, kind == 0xc2)?;
             }
             0xda => {
@@ -497,13 +542,22 @@ fn jpeg(data: &[u8]) -> Checked<(usize, Vec<u8>)> {
             }
             0xc4 => frame.tables(segment)?,
             0xdd => frame.restart(segment)?,
-            0xdb | 0xe0..=0xef | 0xfe => (),
+            0xdb => (),
+            0xee if cmyk => {
+                require(!adobe && channels == 0 && segment == b"Adobe\x00d\0\0\0\0\0")?;
+                adobe = true;
+            }
+            0xe0..=0xef | 0xfe if !cmyk => (),
             _ => return Err(UNSUPPORTED),
         }
     }
     let mut decoder = jpeg_decoder::Decoder::new(data);
-    decoder.set_max_decoding_buffer_size(3 << 20);
-    Ok((channels, decoder.decode().map_err(|_| INVALID)?))
+    decoder.set_max_decoding_buffer_size(if cmyk { 4 << 20 } else { 3 << 20 });
+    Ok((
+        channels,
+        decoder.decode().map_err(|_| INVALID)?,
+        progressive,
+    ))
 }
 
 fn expanded_png(data: &[u8], w: u32, h: u32) -> Checked<(usize, Vec<u8>)> {
@@ -526,7 +580,7 @@ fn expanded_png(data: &[u8], w: u32, h: u32) -> Checked<(usize, Vec<u8>)> {
                         && matches!(hdr[9], 2 | 3 | 6)
                         && !body.is_empty()
                         && body.len() % 3 == 0
-                        && body.len() <= 3 * (1usize << hdr[8]),
+                        && body.len() <= 3 * (1usize << hdr[8].min(8)),
                 )?;
                 palette = Some(body);
             }
@@ -537,9 +591,13 @@ fn expanded_png(data: &[u8], w: u32, h: u32) -> Checked<(usize, Vec<u8>)> {
                         && match hdr[9] {
                             0 => {
                                 body.len() == 2
-                                    && u16::from_be_bytes([body[0], body[1]]) < (1 << hdr[8])
+                                    && u32::from(u16::from_be_bytes([body[0], body[1]]))
+                                        < (1 << hdr[8])
                             }
-                            2 => body.len() == 6 && body.iter().step_by(2).all(|&b| b == 0),
+                            2 => {
+                                body.len() == 6
+                                    && (hdr[8] == 16 || body.iter().step_by(2).all(|&b| b == 0))
+                            }
                             3 => {
                                 !body.is_empty()
                                     && palette.is_some_and(|p| body.len() <= p.len() / 3)
@@ -561,6 +619,7 @@ fn expanded_png(data: &[u8], w: u32, h: u32) -> Checked<(usize, Vec<u8>)> {
                 ended = true;
             }
             _ if name[0].is_ascii_uppercase() => return Err(UNSUPPORTED),
+            _ if hdr[8] == 16 => return Err(UNSUPPORTED),
             _ => after_data = started,
         }
     }
@@ -596,6 +655,9 @@ fn expanded_png(data: &[u8], w: u32, h: u32) -> Checked<(usize, Vec<u8>)> {
                 (1 + (columns * bits).div_ceil(8)) * (h as usize).saturating_sub(y).div_ceil(dy);
         }
     }
+    if expected > (4 << 20) + 8192 {
+        return Err(LIMIT);
+    }
     let mut zlib = Decompress::new(true);
     let status = zlib
         .decompress(&stream, &mut vec![0; expected + 1], FlushDecompress::Finish)
@@ -614,6 +676,9 @@ fn expanded_png(data: &[u8], w: u32, h: u32) -> Checked<(usize, Vec<u8>)> {
         decoder.set_transformations(png::Transformations::EXPAND);
     }
     let mut reader = decoder.read_info().map_err(|_| INVALID)?;
+    if reader.output_buffer_size() > 4 << 20 {
+        return Err(LIMIT);
+    }
     let mut raw = vec![0; reader.output_buffer_size()];
     let out = reader.next_frame(&mut raw).map_err(|_| INVALID)?;
     reader.finish().map_err(|_| INVALID)?;
@@ -632,18 +697,45 @@ fn expanded_png(data: &[u8], w: u32, h: u32) -> Checked<(usize, Vec<u8>)> {
         }
         return Ok((4, rgba));
     }
-    require(out.bit_depth == png::BitDepth::Eight)?;
+    if hdr[8] == 16 {
+        require(
+            out.bit_depth == png::BitDepth::Sixteen
+                && raw.len() == w as usize * h as usize * out.color_type.samples() * 2,
+        )?;
+    } else {
+        require(out.bit_depth == png::BitDepth::Eight)?;
+    }
     Ok((out.color_type.samples(), raw))
 }
 
-pub(super) fn normalize(mime: &str, data: &[u8]) -> Checked<Vec<u8>> {
+fn normalize(mime: &str, data: &[u8]) -> Checked<(Variant, Vec<u8>)> {
     let (w, h) = dimensions(mime, data)?;
-    let (channels, raw) = if mime == "image/jpeg" {
-        jpeg(data)?
+    let (variant, channels, raw) = if mime == "image/jpeg" {
+        let (channels, raw, progressive) = jpeg(data, false)?;
+        (
+            if progressive {
+                Variant::Progressive
+            } else {
+                Variant::Baseline
+            },
+            channels,
+            raw,
+        )
     } else {
         match png(data) {
-            Ok(_) => return Ok(data.to_vec()),
-            Err(UNSUPPORTED) => expanded_png(data, w, h)?,
+            Ok(_) => return Ok((Variant::Rgb, data.to_vec())),
+            Err(UNSUPPORTED) => {
+                let (channels, raw) = expanded_png(data, w, h)?;
+                // IHDR has already passed CRC, depth, colour and size checks.
+                let variant = match (data[28], data[25]) {
+                    (1, _) => Variant::Adam7,
+                    (_, 3) => Variant::Palette,
+                    (_, 0) => Variant::Gray,
+                    (_, 4 | 6) => Variant::Alpha,
+                    _ => Variant::Rgb,
+                };
+                (variant, channels, raw)
+            }
             Err(e) => return Err(e),
         }
     };
@@ -668,5 +760,5 @@ pub(super) fn normalize(mime: &str, data: &[u8]) -> Checked<Vec<u8>> {
     if out.len() > BYTES {
         return Err(LIMIT);
     }
-    Ok(out)
+    Ok((variant, out))
 }

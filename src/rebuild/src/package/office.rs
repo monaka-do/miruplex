@@ -160,6 +160,9 @@ fn key(profile: Profile, name: &xml::Name<'_>) -> Checked<String> {
     let prefix = if ns == "http://www.w3.org/XML/1998/namespace" {
         "xml"
     } else {
+        if ns == extended::xdr(profile) {
+            return Ok(format!("xdr:{}", name.local));
+        }
         if let Some(prefix) = extended::prefix(profile, ns) {
             return Ok(format!("{prefix}:{}", name.local));
         }
@@ -227,6 +230,7 @@ fn expected(mime: &str) -> Checked<&'static str> {
         "wordprocessingml.footer+xml" => "w:ftr",
         "spreadsheetml.styles+xml" => "x:styleSheet",
         "spreadsheetml.sharedStrings+xml" => "x:sst",
+        "drawing+xml" => "xdr:wsDr",
         "drawingml.chart+xml" => "c:chartSpace",
         "wordprocessingml.comments+xml" => "w:comments",
         "wordprocessingml.styles+xml" => "w:styles",
@@ -285,6 +289,29 @@ enum Mode {
 }
 
 fn read_with(bytes: &[u8], mode: Mode) -> Result<Book, LoadError> {
+    read_record(bytes, mode, &mut Default::default())
+}
+
+/// Synthetic observations only. No original bytes, paths, or display items.
+pub fn image_report(bytes: &[u8]) -> Value {
+    let mut images = media::support::Trace::default();
+    let result = read_record(bytes, Mode::Strict, &mut images);
+    let status = match result {
+        Ok(_) => "strict",
+        Err(e) => e.error.kind.code(),
+    };
+    images.report(status)
+}
+
+pub fn image_table() -> Value {
+    media::support::table()
+}
+
+fn read_record(
+    bytes: &[u8],
+    mode: Mode,
+    trace: &mut media::support::Trace,
+) -> Result<Book, LoadError> {
     let try_ids = !matches!(mode, Mode::Strict);
     let files = unpack_with(
         bytes,
@@ -306,20 +333,47 @@ fn read_with(bytes: &[u8], mode: Mode) -> Result<Book, LoadError> {
         links: graph.links,
         types: graph.types,
     };
+    // Budget every distinct display part before any pixel plane is allocated.
+    let mut pixels = media::DocumentPixels::default();
+    for (path, entry) in &files {
+        if path == MANIFEST || !doc.picture(path) {
+            continue;
+        }
+        let (w, h) = media::bounds(&doc.types[path], &entry.bytes).map_err(|err| {
+            at(Stage::Structure)(Error {
+                part_id: entry.id,
+                ..err
+            })
+        })?;
+        if pixels.add(w, h).is_err() {
+            return Err(at(Stage::Opc)(Error {
+                part_id: entry.id,
+                ..LIMIT
+            }));
+        }
+    }
     extended::parse(&mut doc, &files)?;
+    if !pixels.is_empty() && expected(&doc.types[&doc.main]) != Ok("w:document") {
+        drawing_references(&doc).map_err(at(Stage::Structure))?;
+        let result = checked_pictures(&Err(UNSUPPORTED), &files, &doc, None, trace);
+        if result.as_ref().err().is_none_or(|e| {
+            matches!(
+                e.error.kind,
+                Fault::UnsupportedCmykJpeg | Fault::UnsupportedPng16
+            )
+        }) {
+            trace.placement = Some("unsupported");
+        }
+        result?;
+        // Image support alone cannot imply placement support.
+        return Err(at(Stage::Structure)(UNSUPPORTED));
+    }
     let main = doc.root(&doc.main).map_err(at(Stage::Structure))?;
     let mut trial = None;
     let (kind, pages) = match main.name.as_str() {
         "p:presentation" => (
             "pptx",
-            if doc
-                .links
-                .keys()
-                .any(|owner| !doc.related(owner, "image").is_empty())
-            {
-                Err(UNSUPPORTED)
-            } else if main.child("p:defaultTextStyle").is_some()
-                || main.attr("saveSubsetFonts").is_some()
+            if main.child("p:defaultTextStyle").is_some() || main.attr("saveSubsetFonts").is_some()
             {
                 if doc.profile == Profile::Transitional {
                     deck::read(&doc)
@@ -367,7 +421,10 @@ fn read_with(bytes: &[u8], mode: Mode) -> Result<Book, LoadError> {
         _ => return Err(at(Stage::Structure)(INVALID)),
     };
     let pages = pages.map_err(at(Stage::Structure))?;
-    let pictures = checked_pictures(&pages, &files, &doc, trial.as_ref())?;
+    if !pixels.is_empty() {
+        trace.placement = Some("inline");
+    }
+    let pictures = checked_pictures(&pages, &files, &doc, trial.as_ref(), trace)?;
     let pages = pages.and_then(|pages| {
         // Accepted trials have already passed validate under the original ID diagnostic.
         if trial.is_none() {
@@ -404,14 +461,80 @@ fn read_with(bytes: &[u8], mode: Mode) -> Result<Book, LoadError> {
     })
 }
 
+// Part 1 §§15.2.14, 18.3.1.36, 20.5, 19.3. The graph has already
+// verified owner and destination types. Bind each non-Word relationship
+// to its own selected XML part before reporting an image verdict.
+fn drawing_references(doc: &Input) -> Checked<()> {
+    // Only selected, namespace-resolved chains can supply a reference.
+    // In particular, an arbitrary blip in an extension cannot bind a part.
+    for owner in doc.links.keys() {
+        for kind in ["drawing", "image"] {
+            let links = doc.related(owner, kind);
+            if links.is_empty() {
+                continue;
+            }
+            let root = doc.root(owner)?;
+            let mut pending = vec![root];
+            let mut seen = BTreeSet::new();
+            while let Some(parent) = pending.pop() {
+                for child in &parent.children {
+                    let key = match (parent.name.as_str(), child.name.as_str()) {
+                        ("x:worksheet", "x:drawing") if kind == "drawing" => "r:id",
+                        ("p:blipFill" | "xdr:blipFill", "a:blip") if kind == "image" => "r:embed",
+                        ("p:sld", "p:cSld")
+                        | ("p:cSld", "p:spTree")
+                        | ("p:spTree" | "p:grpSp", "p:grpSp" | "p:pic")
+                        | ("p:pic", "p:blipFill")
+                        | (
+                            "xdr:wsDr",
+                            "xdr:absoluteAnchor" | "xdr:oneCellAnchor" | "xdr:twoCellAnchor",
+                        )
+                        | (
+                            "xdr:absoluteAnchor" | "xdr:oneCellAnchor" | "xdr:twoCellAnchor"
+                            | "xdr:grpSp",
+                            "xdr:grpSp" | "xdr:pic",
+                        )
+                        | ("xdr:pic", "xdr:blipFill") => {
+                            pending.push(child);
+                            continue;
+                        }
+                        _ => continue,
+                    };
+                    require(child.attrs.keys().filter(|k| k.starts_with("r:")).count() == 1)?;
+                    let id = child.get(key)?;
+                    doc.resolve(owner, id, kind)?;
+                    seen.insert(id);
+                }
+            }
+            // An unused relationship is outside our placement subset. An
+            // explicit reference in the wrong XML context is malformed.
+            if links.iter().any(|(id, _)| !seen.contains(id)) {
+                let attr = if kind == "drawing" { "r:id" } else { "r:embed" };
+                let mut rest = vec![root];
+                while let Some(node) = rest.pop() {
+                    if node.attr(attr).is_some_and(|id| {
+                        !seen.contains(id) && links.iter().any(|(key, _)| *key == id)
+                    }) {
+                        return Err(INVALID);
+                    }
+                    rest.extend(&node.children);
+                }
+                return Err(UNSUPPORTED);
+            }
+        }
+    }
+    Ok(())
+}
+
 // A later image failure cancels a trial with the original strict diagnostic.
 fn checked_pictures(
     pages: &Projection,
     files: &Files,
     doc: &Input,
     trial: Option<&compat::Trial>,
+    trace: &mut media::support::Trace,
 ) -> Result<BTreeMap<u64, Vec<u8>>, LoadError> {
-    prepare_pictures(pages, files, doc)
+    prepare_pictures(pages, files, doc, trace)
         .map_err(|error| at(Stage::Structure)(trial.map_or(error, |t| t.original)))
 }
 
@@ -419,6 +542,7 @@ fn prepare_pictures(
     pages: &Projection,
     files: &Files,
     doc: &Input,
+    trace: &mut media::support::Trace,
 ) -> Checked<BTreeMap<u64, Vec<u8>>> {
     // Count each placement on every page before allocating any pixel plane.
     // Preserve original package bytes for provenance and normalize only the wire data.
@@ -431,11 +555,12 @@ fn prepare_pictures(
                 if !doc.picture(path) {
                     return Err(INVALID);
                 }
-                let (w, h) = media::dimensions(&doc.types[path], &entry.bytes)?;
+                let (w, h) = media::bounds(&doc.types[path], &entry.bytes)?;
                 budget.add(entry.bytes.len(), w, h)?;
             }
         }
     }
+    let mut unavailable = None;
     // A layout stop does not relax validation of unused or invisible images.
     for (path, entry) in files {
         if doc
@@ -444,11 +569,23 @@ fn prepare_pictures(
             .is_some_and(|ty| matches!(ty.as_str(), "image/png" | "image/jpeg"))
             && doc.picture(path)
         {
-            let bytes = media::normalize(&doc.types[path], &entry.bytes).map_err(|mut error| {
-                error.part_id = entry.id;
-                error
-            })?;
-            pictures.insert(entry.id, bytes);
+            use media::support::Decision;
+            let id = entry.id;
+            match media::support::classify(&doc.types[path], &entry.bytes, id, trace)
+                .map_err(|e| Error { part_id: id, ..e })?
+            {
+                Decision::Drawable(bytes) => {
+                    pictures.insert(id, bytes);
+                }
+                Decision::VerifiedUnsupported(kind) => {
+                    // A later bad member always takes precedence over a codec gap.
+                    unavailable.get_or_insert(Error {
+                        part_id: id,
+                        kind,
+                        ..INVALID
+                    });
+                }
+            }
         }
     }
     if let Ok(pages) = pages {
@@ -457,12 +594,15 @@ fn prepare_pictures(
                 .items
                 .iter()
                 .filter_map(|item| item.image)
-                .map(|id| pictures[&id].len())
+                .filter_map(|id| pictures.get(&id).map(Vec::len))
                 .sum();
             if total > media::BYTES {
                 return Err(LIMIT);
             }
         }
+    }
+    if let Some(err) = unavailable {
+        return Err(err);
     }
     Ok(pictures)
 }
@@ -703,5 +843,99 @@ impl Book {
         } else {
             json!({"kind":self.kind,"pages":pages,"status":"strict","model":model,"load":"strict"})
         }
+    }
+}
+
+#[cfg(test)]
+mod image_tests {
+    use super::*;
+
+    #[test]
+    fn ct_254_late_failure_wins() {
+        let mut files = Files::new();
+        let mut doc = Input {
+            trial_safe: false,
+            profile: Profile::Transitional,
+            main: "word/document.xml".into(),
+            roots: BTreeMap::new(),
+            links: BTreeMap::new(),
+            types: BTreeMap::new(),
+        };
+        for (index, depth) in [png::BitDepth::Sixteen, png::BitDepth::Eight]
+            .into_iter()
+            .enumerate()
+        {
+            let mut bytes = Vec::new();
+            let mut enc = png::Encoder::new(&mut bytes, 1, 1);
+            enc.set_color(png::ColorType::Grayscale);
+            enc.set_depth(depth);
+            let mut writer = enc.write_header().unwrap();
+            writer.write_image_data(&[0, 0][..2 - index]).unwrap();
+            writer.finish().unwrap();
+            let key = format!("image{index}.png");
+            doc.types.insert(key.clone(), "image/png".into());
+            files.insert(
+                key,
+                Entry {
+                    id: index as u64 + 1,
+                    bytes,
+                },
+            );
+        }
+        let check = |files: &Files| {
+            prepare_pictures(&Err(UNSUPPORTED), files, &doc, &mut Default::default()).unwrap_err()
+        };
+        assert_eq!(check(&files).kind, Fault::UnsupportedPng16);
+        let data = &mut files.get_mut("image1.png").unwrap().bytes;
+        data.truncate(data.len() - 12);
+        assert_eq!(
+            check(&files),
+            Error {
+                part_id: 2,
+                ..INVALID
+            }
+        );
+    }
+
+    #[test]
+    fn ct_255_bind_to_drawing_owner() {
+        let profile = Profile::Transitional;
+        let r = uri(profile, "r");
+        let owner = "draw.xml".to_string();
+        let image = Link {
+            kind: format!("{r}/image"),
+            path: "tile.png".into(),
+        };
+        let mut doc = Input {
+            trial_safe: false,
+            profile,
+            main: "book.xml".into(),
+            roots: BTreeMap::new(),
+            links: BTreeMap::from([(owner.clone(), BTreeMap::from([("i".into(), image)]))]),
+            types: BTreeMap::from([(owner.clone(), relationships::DRAWING.into())]),
+        };
+        let mut check = |body: &str| {
+            let xml = format!(
+                r#"<wsDr xmlns="http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing" xmlns:a="{}" xmlns:r="{r}">{body}</wsDr>"#,
+                uri(profile, "a")
+            );
+            let files = Files::from([(
+                owner.clone(),
+                Entry {
+                    id: 1,
+                    bytes: xml.into_bytes(),
+                },
+            )]);
+            extended::parse(&mut doc, &files).map_err(|e| e.error)?;
+            drawing_references(&doc)
+        };
+        let blip = r#"<a:blip r:embed="i"/>"#;
+        let anchor =
+            format!("<absoluteAnchor><pic><blipFill>{blip}</blipFill></pic></absoluteAnchor>");
+        assert!(check(&anchor).is_ok());
+        assert_eq!(check(""), Err(UNSUPPORTED));
+        assert_eq!(check(blip), Err(INVALID));
+        assert_eq!(check(&format!("<extLst>{anchor}</extLst>")), Err(INVALID));
+        assert_eq!(check(&anchor.replace("blipFill", "other")), Err(INVALID));
     }
 }

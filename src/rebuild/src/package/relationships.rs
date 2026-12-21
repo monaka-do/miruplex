@@ -169,6 +169,7 @@ const PNG: &str = "image/png";
 const EMBEDDED: &str = office!("spreadsheetml.sheet");
 const HDR: &str = office!("wordprocessingml.header+xml");
 const FTR: &str = office!("wordprocessingml.footer+xml");
+pub(super) const DRAWING: &str = office!("drawing+xml");
 const CHART: &str = office!("drawingml.chart+xml");
 const WORD: &str = office!("wordprocessingml.document.main+xml");
 const EXCEL: &str = office!("spreadsheetml.sheet.main+xml");
@@ -287,8 +288,20 @@ pub(super) fn parse_graph(files: &Files, multi: bool) -> Checked<Graph> {
                 }
                 Some("header") => require(owner == WORD && dest == HDR)?,
                 Some("footer") => require(owner == WORD && dest == FTR)?,
+                Some("drawing") => {
+                    require(owner == SHEET && dest == DRAWING)?;
+                    // Admit only the picture subset. Chart-only drawings keep
+                    // their original unsupported diagnostic.
+                    if !links.get(&link.path).is_some_and(|rows| {
+                        rows.values()
+                            .any(|r| r.kind.rsplit_once('/') == Some((ns, "image")))
+                    }) {
+                        return Err(UNSUPPORTED);
+                    }
+                }
                 Some("image") => require(
-                    matches!(owner, WORD | HDR | FTR | SLIDE) && matches!(dest, PNG | JPEG),
+                    matches!(owner, WORD | HDR | FTR | SLIDE | DRAWING)
+                        && matches!(dest, PNG | JPEG),
                 )?,
                 Some("chart") => require(owner == SLIDE && dest == CHART)?,
                 Some("package") => require(owner == CHART && dest == EMBEDDED)?,

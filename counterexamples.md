@@ -251,3 +251,8 @@
 - CT-249　空の図形拡張リストで拒否。P1/base と CT-176/title の p:spPr 末尾に a:extLst を空で追加すると Structure 停止。[A2 の合成対照](docs/rebuild/a2.md)。
 - CT-250　分岐と必須指定の理解範囲が異なる。A2 初稿で Strict/space の wp を必須にし同じ URI を Choice で要求すると代替文が露出。Requires に MC を指定しても通過。[A2 の合成対照](docs/rebuild/a2.md)。
 - CT-251　拡張内部の未知の包みを除去。A2 初稿で CT-176/title の p:ext 内の p14:creationId を未対応の要素で包み ProcessContent に指定すると既知の子として受理。[A2 の合成対照](docs/rebuild/a2.md)。
+- CT-252　切断した未対応画像と完全な画像を区別できない。合成 CMYK JPEG と16ビット PNG の末尾5バイトを除くと Word・PPTX では未対応、Excel では原本も切断も OPC 停止。[A6 の合成対照](docs/rebuild/a6.md)。
+- CT-253　未検査の付加データを検証済みとする。A6 初稿で16ビット PNG に空の gAMA、CMYK JPEG に任意の APP1 を追加しても検証済みと判定。[A6 の合成対照](docs/rebuild/a6.md)。
+- CT-254　復号未対応が後続画像の破損を隠す。A6 初稿で最初の画像を CMYK にし2枚目の PNG の IEND を落とすと CMYK の診断で停止。[A6 の合成対照](docs/rebuild/a6.md)。
+- CT-255　画像参照の親子関係を見落とす。A6 初稿でスライドや Drawing の根直下に a:blip だけを移すと画像関係を解決した。続く修正では XML 参照自体がない PPTX の unused-image も invalid に変化。[A6 の合成対照](docs/rebuild/a6.md)。
+- CT-256　画像判定の追加でグラフの診断が変化。A6 初稿で画像付き PPTX の負の軸 ID が配置未対応になり、グラフのみの Excel が Opc.invalid に変化。[A6 の合成対照](docs/rebuild/a6.md)。

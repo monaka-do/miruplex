@@ -7515,3 +7515,173 @@ cases:
     from: identified
     to: tested
     reason: A2 の単体試験と合成パッケージの読み込みで確認。
+- id: CT-252
+  scope: shared
+  category: media
+  tags: []
+  priority: P1
+  release_blocker: false
+  title: 切断した未対応画像と完全な画像を区別できない
+  target_version: a6-images-v1
+  status: tested
+  targets: [EC-01, EC-02]
+  fixtures: [A06]
+  assumptions: 合成 CMYK JPEG と16ビット PNG の末尾5バイトを除くと Word・PPTX では未対応、Excel では原本も切断も OPC 停止。合成対照に限定。
+  resolution:
+    policy: proposed
+    criterion: 完全な画像だけに未対応の個別理由を返し、切断は全形式で停止する
+  verification:
+    lean: {required: false, status: not_required, reason: 個別の画像構造と読み込みの検証}
+    unit_test:
+      required: true
+      status: passed
+      version: a6-images-v1
+      command: cd src/rebuild && cargo test --locked --lib ct_252
+      evidence: [docs/rebuild/a6.md]
+    integration_test:
+      required: true
+      status: passed
+      version: a6-images-v1
+      command: python -B tests/rebuild/a6.py
+      evidence: [docs/rebuild/a6.md]
+    benchmark: {required: false, status: not_required, reason: 速度の比較は対象外}
+  history:
+  - version: a6-images-v1
+    from: identified
+    to: tested
+    reason: A6 の判定範囲を規定し合成対照で確認。
+- id: CT-253
+  scope: shared
+  category: media
+  tags: []
+  priority: P1
+  release_blocker: false
+  title: 未検査の付加データを検証済みとする
+  target_version: a6-images-v1
+  status: tested
+  targets: [EC-01, EC-02]
+  fixtures: [A06]
+  assumptions: A6 初稿で16ビット PNG に空の gAMA、CMYK JPEG に任意の APP1 を追加しても検証済みと判定。合成対照に限定。
+  resolution:
+    policy: proposed
+    criterion: 検証できないチャンクやセグメントは代替候補にしない
+  verification:
+    lean: {required: false, status: not_required, reason: 個別の画像構造と読み込みの検証}
+    unit_test:
+      required: true
+      status: passed
+      version: a6-images-v1
+      command: cd src/rebuild && cargo test --locked --lib ct_253
+      evidence: [docs/rebuild/a6.md]
+    integration_test:
+      required: true
+      status: passed
+      version: a6-images-v1
+      command: python -B tests/rebuild/a6.py
+      evidence: [docs/rebuild/a6.md]
+    benchmark: {required: false, status: not_required, reason: 速度の比較は対象外}
+  history:
+  - version: a6-images-v1
+    from: identified
+    to: tested
+    reason: A6 の判定範囲を規定し合成対照で確認。
+- id: CT-254
+  scope: shared
+  category: media
+  tags: []
+  priority: P1
+  release_blocker: false
+  title: 復号未対応が後続画像の破損を隠す
+  target_version: a6-images-v1
+  status: tested
+  targets: [EC-01, EC-02]
+  fixtures: [A06]
+  assumptions: A6 初稿で最初の画像を CMYK にし2枚目の PNG の IEND を落とすと CMYK の診断で停止。合成対照に限定。
+  resolution:
+    policy: proposed
+    criterion: 全画像を調べ、未対応より破損を優先する
+  verification:
+    lean: {required: false, status: not_required, reason: 個別の画像構造と読み込みの検証}
+    unit_test:
+      required: true
+      status: passed
+      version: a6-images-v1
+      command: cd src/rebuild && cargo test --locked --lib ct_254
+      evidence: [docs/rebuild/a6.md]
+    integration_test:
+      required: true
+      status: passed
+      version: a6-images-v1
+      command: python -B tests/rebuild/a6.py
+      evidence: [docs/rebuild/a6.md]
+    benchmark: {required: false, status: not_required, reason: 速度の比較は対象外}
+  history:
+  - version: a6-images-v1
+    from: identified
+    to: tested
+    reason: A6 の判定範囲を規定し合成対照で確認。
+- id: CT-255
+  scope: shared
+  category: media
+  tags: []
+  priority: P1
+  release_blocker: false
+  title: 画像参照の親子関係を見落とす
+  target_version: a6-images-v1
+  status: tested
+  targets: [EC-01, EC-02]
+  fixtures: [A06]
+  assumptions: A6 初稿でスライドや Drawing の根直下に a:blip だけを移すと画像関係を解決した。合成対照に限定。
+  resolution:
+    policy: proposed
+    criterion: 選択済みの画像参照を所有者ごとに正しい祖先と照合する。未使用関係は unsupported、壊れた参照は invalid で停止
+  verification:
+    lean: {required: false, status: not_required, reason: 個別の画像構造と読み込みの検証}
+    unit_test:
+      required: true
+      status: passed
+      version: a6-images-v1
+      command: cd src/rebuild && cargo test --locked --lib ct_255
+      evidence: [docs/rebuild/a6.md]
+    integration_test:
+      required: true
+      status: passed
+      version: a6-images-v1
+      command: python -B tests/rebuild/a6.py
+      evidence: [docs/rebuild/a6.md]
+    benchmark: {required: false, status: not_required, reason: 速度の比較は対象外}
+  history:
+  - version: a6-images-v1
+    from: identified
+    to: tested
+    reason: A6 の判定範囲を規定し合成対照で確認。
+- id: CT-256
+  scope: shared
+  category: media
+  tags: []
+  priority: P1
+  release_blocker: false
+  title: 画像判定の追加でグラフの診断が変化
+  target_version: a6-images-v1
+  status: specified
+  targets: [EC-01, EC-02]
+  fixtures: [A06]
+  assumptions: A6 初稿で画像付き PPTX の負の軸 ID が配置未対応になり、グラフのみの Excel が Opc.invalid に変化。合成対照に限定。
+  resolution:
+    policy: proposed
+    criterion: PPTX の Structure.invalid 部品8と Excel の Opc.unsupported を維持する
+  verification:
+    lean: {required: false, status: not_required, reason: 個別の画像構造と読み込みの検証}
+    unit_test: {required: false, status: not_required, reason: パッケージ全体の複数検査間の診断順を統合試験で確認}
+    integration_test:
+      required: true
+      status: passed
+      version: a6-images-v1
+      command: python -B tests/rebuild/a6.py
+      evidence: [docs/rebuild/a6.md]
+    benchmark: {required: false, status: not_required, reason: 速度の比較は対象外}
+  history:
+  - version: a6-images-v1
+    from: identified
+    to: specified
+    reason: A6 の判定範囲を規定し合成対照で確認。

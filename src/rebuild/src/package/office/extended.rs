@@ -2,6 +2,15 @@
 //! XML and opaque resources remain addressable, but never become visible nodes.
 use super::*;
 
+pub(super) fn xdr(profile: Profile) -> &'static str {
+    match profile {
+        Profile::Strict => "http://purl.oclc.org/ooxml/drawingml/spreadsheetDrawing",
+        Profile::Transitional => {
+            "http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing"
+        }
+    }
+}
+
 pub(super) fn prefix(profile: Profile, ns: &str) -> Option<&'static str> {
     match (profile, ns) {
         (
@@ -249,7 +258,7 @@ fn check_charts(doc: &Input) -> Checked<()> {
 
 pub(super) fn parse(doc: &mut Input, files: &Files) -> Result<(), LoadError> {
     let mut left = 32768;
-    let mut pictures = 0u64;
+
     for (path, entry) in files {
         if path == MANIFEST || path.ends_with(".rels") {
             continue;
@@ -260,13 +269,7 @@ pub(super) fn parse(doc: &mut Input, files: &Files) -> Result<(), LoadError> {
         let structure = at_part(id, Stage::Structure);
         if !path.ends_with(".xml") {
             match ty.as_str() {
-                "image/png" | "image/jpeg" if doc.picture(path) => {
-                    let (w, h) = media::dimensions(ty, &entry.bytes).map_err(structure)?;
-                    pictures += u64::from(w) * u64::from(h);
-                    if pictures > 4 << 20 {
-                        return Err(opc(LIMIT));
-                    }
-                }
+                "image/png" | "image/jpeg" if doc.picture(path) => {}
                 EMBED => {
                     // An embedded object is never executed or recursively opened.
                     // It can occur only behind a chart, which cannot be accepted here.
@@ -286,7 +289,7 @@ pub(super) fn parse(doc: &mut Input, files: &Files) -> Result<(), LoadError> {
         }
         let office_mce = matches!(
             role,
-            Ok("w:document" | "w:hdr" | "w:ftr" | "x:worksheet" | "p:sld")
+            Ok("w:document" | "w:hdr" | "w:ftr" | "x:worksheet" | "xdr:wsDr" | "p:sld")
         );
         if role == Ok("w:styles")
             || ty == EFFECTS
@@ -306,6 +309,7 @@ pub(super) fn parse(doc: &mut Input, files: &Files) -> Result<(), LoadError> {
             let selected = if office_mce {
                 crate::mce::office(&mut part, doc.profile, |ns| {
                     prefix(doc.profile, ns).is_some()
+                        || (root == "xdr:wsDr" && ns == xdr(doc.profile))
                 })
             } else {
                 crate::mce::select(&part, &[])
