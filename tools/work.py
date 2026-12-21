@@ -1,6 +1,7 @@
 """Local task dispatch for a trusted checkout. Only the coordinator writes state."""
 import argparse
 import hashlib
+import os
 from pathlib import Path
 import re
 import subprocess
@@ -108,20 +109,34 @@ def catalog(root, *, scope=None, category=None, blockers=False):
     return {k: t for k, t in tasks.items() if not filtered or k in eligible}
 
 
+def build_input(name):
+    """Keep the existing review field 'changed' scoped to build and check inputs."""
+    path = Path(name)
+    return (path.parts[0] in (*SOURCE_DIRS, "spec") or name in LEDGER_FILES
+            or name in ("counterexamples.md", "build.rs")
+            or (len(path.parts) == 1 and path.suffix in (".json", ".toml", ".lock")))
+
+
 def manifest(root):
-    """Guard shared build inputs and check definitions, including untracked files."""
+    """Include untracked project files. Exclude local inputs, outputs and live board data."""
+    excluded = {".git", "target", "dist", "node_modules", "upload", "review", "result", "deliver"}
     files = {}
-    paths = [p for p in root.iterdir() if p.name == "build.rs" or p.suffix in (".json", ".toml", ".lock")]
-    paths.extend(root/name for name in LEDGER_FILES)
-    paths.append(root / "counterexamples.md")
-    for name in (*SOURCE_DIRS, "spec"):
-        paths.extend((root/name).rglob("*"))
-    for p in sorted(paths):
-        if p.is_symlink():
-            raise ValueError("unexpected symlink in build inputs")
-        if "__pycache__" in p.parts or not p.is_file():
-            continue
-        files[str(p.relative_to(root))] = hashlib.sha256(p.read_bytes()).hexdigest()
+
+    def unreadable(error):
+        raise error
+
+    for folder, dirs, names in os.walk(root, onerror=unreadable):
+        base = Path(folder)
+        dirs[:] = [d for d in dirs if d != "__pycache__" and not (base == root and d in excluded)]
+        for name in dirs + names:
+            path = base/name
+            key = path.relative_to(root).as_posix()
+            if key in (".git", "tracking/proposals.json"):
+                continue
+            if path.is_symlink():
+                raise ValueError("unexpected symlink in build inputs")
+            if path.is_file():
+                files[key] = hashlib.sha256(path.read_bytes()).hexdigest()
     return files
 
 
@@ -140,8 +155,12 @@ def assign(root, tasks, state, agents, **options):
     return core.assign(root, tasks, state, agents, manifest=manifest, guidance=guidance, **options)
 
 
-def select_checks(root, row, changes):
+def check_inputs(changes):
     require_editable(changes)
+    return [path for path in changes if build_input(path)]
+
+
+def select_checks(root, row, changes):
     checks = required_checks(changes, [])
     if (root/"tests/regressions").is_dir() or row.get("findings"):
         checks.append("regressions")
@@ -158,9 +177,10 @@ def run_checks(root, checks):
                           cwd=root, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
 
 
-def advance(root, row, action, actor, note, *, cases=(), finding=False):
+def advance(root, row, action, actor, note, *, cases=(), finding=False, allow_protected=None):
     return core.advance(root, row, action, actor, note, cases=cases, finding=finding, manifest=manifest,
-                        select_checks=select_checks, run_checks=run_checks)
+                        select_checks=select_checks, run_checks=run_checks, allow_protected=allow_protected,
+                        check_inputs=check_inputs)
 
 
 def cycle(state, agents, filters, **options):
@@ -214,7 +234,9 @@ def main():
     stop.add_argument("task")
     stop.add_argument("note")
     for name in ("submit", "recheck", "changes", "approve"):
-        cmd = commands.add_parser(name)
+        cmd = commands.add_parser(name, allow_abbrev=False)
+        if name in ("submit", "recheck"):
+            core.check_options(cmd)
         cmd.add_argument("task")
         cmd.add_argument("actor")
         cmd.add_argument("note")
@@ -272,6 +294,7 @@ def main():
             baseline = row.get("baseline")
             try:
                 result = advance(ROOT, row, args.action, args.actor, args.note,
+                                 allow_protected=getattr(args, "allow_protected", None),
                                  cases=getattr(args, "case", ()), finding=bool(getattr(args, "finding", None)))
             except CheckFailed as exc:
                 failed = exc

@@ -88,7 +88,7 @@ class Project:
 
     def manifest(self, root):
         files = {}
-        for name in [*self.watch, "harness", "harness.json"]:
+        for name in dict.fromkeys([*self.watch, "harness", "harness.json", "tests"]):
             base = root/name
             if base.resolve() != base:
                 raise ValueError("symlink in watched paths")
@@ -160,6 +160,7 @@ class Project:
             raise ValueError("verification configuration changed; cancel and replan")
         return core.handoff(core.advance(
             self.root, row, action, args.actor, args.note, manifest=self.manifest,
+            allow_protected=getattr(args, "allow_protected", None),
             select_checks=lambda *_: [], run_checks=self.run, cases=getattr(args, "case", [])))
 
 
@@ -174,7 +175,9 @@ def main():
     cycle.add_argument("agents", nargs=2)
     core.retry_options(cycle)
     for action in ("submit", "approve", "recheck", "changes", "cancel"):
-        cmd = sub.add_parser(action)
+        cmd = sub.add_parser(action, allow_abbrev=False)
+        if action in ("submit", "recheck"):
+            core.check_options(cmd)
         cmd.add_argument("task")
         if action != "cancel":
             cmd.add_argument("actor")

@@ -36,6 +36,8 @@ python3 -m harness cycle dev reviewer
 
 検査実行と取消は作業IDごとに通算し、既定で5回に達すると blocked で停止する。最後の検査が成功した現行版は承認できる。初回の cycle に `--max-attempts 3` のように指定できる。取消後も上限と回数を引き継ぐ。停止後の再開には `python3 -m harness cycle dev reviewer --task trim-label --reopen '再開理由'` を使う。
 
+submit と recheck は監視範囲の担当外変更、harness/、割り当て時に存在した tests/ の変更を拒否する。親が確認した場合だけ `--allow-protected 理由` を明示する。harness.json の変更には取消と再割り当てが必要。
+
 ## 自分のプロダクトで使う
 
 新しいプロジェクトへ harness/ と harness.json をコピーし、target/work/ を Git 管理外にする。サンプルの src、tests、履歴は不要。harness.json を製品に合わせて置き換える。

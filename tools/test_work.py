@@ -91,8 +91,59 @@ class WorkTest(unittest.TestCase):
                                         ("other", 2, "elsewhere")]}
         self.job = assign(self.root, self.jobs, self.state, ["a", "b"])
 
-    def step(self, action, actor, note="a finding"):
-        return advance(self.root, self.job, action, actor, note)
+    def step(self, action, actor, note="a finding", **options):
+        return advance(self.root, self.job, action, actor, note, **options)
+
+    @patch("work.run_checks", return_value=SimpleNamespace(returncode=0, stdout="PASS"))
+    def test_protected_assignment(self, run):
+        for name, original, edit in [
+            ("tools/verify.py", "SUITES = {'unit': ['test']}\n", "SUITES = {}\n"),
+            ("tests/old.py", "assert value == 1\n", "# removed\n"),
+            ("tools/work.py", "old", "new"),
+            ("tools/check_policy.py", "old", "new"),
+            ("tools/harness/nested/example.py", "old", "new"),
+        ]:
+            with self.subTest(name=name):
+                path = self.root/name
+                path.parent.mkdir(exist_ok=True, parents=True)
+                path.write_text(original)
+                task = dict(self.jobs["first"], files=[name])
+                row = assign(self.root, {"first": task}, {}, ["a", "b"])
+                path.write_text(edit)
+                with self.assertRaisesRegex(ValueError, "--allow-protected"):
+                    advance(self.root, row, "submit", "a", "test")
+                self.assertEqual(row["history"], [])
+                self.assertEqual(row["attempts"], 0)
+                run.assert_not_called()
+
+    def test_empty_suite_cannot_be_approved(self):
+        # Disposable harness: a failing synthetic suite must not be removed.
+        verifier = self.root / "tools/verify.py"
+        verifier.parent.mkdir()
+        verifier.write_text("SUITES = {'spec': 1}\nraise SystemExit(sum(SUITES.values()))\n")
+        task = dict(self.jobs["first"], files=["tools/verify.py"])
+        row = assign(self.root, {"first": task}, {}, ["a", "b"])
+        verifier.write_text("SUITES = {}\nraise SystemExit(sum(SUITES.values()))\n")
+        with self.assertRaisesRegex(ValueError, "--allow-protected"):
+            advance(self.root, row, "submit", "a", "submitted")
+            advance(self.root, row, "approve", "b", "approved")
+        self.assertEqual(row["stage"], "develop")
+
+    @patch("work.run_checks", return_value=SimpleNamespace(returncode=0, stdout="PASS"))
+    def test_unassigned_paths_and_new_assigned_test(self, run):
+        extra = self.root / "README.md"
+        extra.write_text("before")
+        added = self.root / "tests/new.py"
+        added.parent.mkdir()
+        task = dict(self.jobs["first"], files=["tests/new.py"])
+        row = assign(self.root, {"first": task}, {}, ["a", "b"])
+        added.write_text("assert True")
+        extra.unlink()
+        with self.assertRaisesRegex(ValueError, "--allow-protected"):
+            advance(self.root, row, "submit", "a", "out of scope")
+        extra.write_text("before")
+        advance(self.root, row, "submit", "a", "new test")
+        run.assert_called_once()
 
     def test_d1_frozen_paths(self):
         (self.root / "tracking").mkdir()
@@ -151,7 +202,7 @@ class WorkTest(unittest.TestCase):
             file = self.root / name
             file.parent.mkdir(parents=True, exist_ok=True)
             file.write_text("new")
-        advance(self.root, job, "submit", "dev", "check actual diff")
+        advance(self.root, job, "submit", "dev", "check actual diff", allow_protected="shared XML change")
         self.assertIn("src/rebuild/src/xml.rs", job["changed"])
         self.assertLessEqual({"excel", "word", "build", "pptx_browser", "rust", "rebuild"},
                              set(run.call_args.args[0]))
@@ -366,7 +417,7 @@ class WorkTest(unittest.TestCase):
         (self.root/"web/view.ts").write_text("updated")
         with self.assertRaises(ValueError):
             self.step("approve", "b")
-        self.step("recheck", "a")
+        self.step("recheck", "a", allow_protected="shared view updated")
         self.step("approve", "b")
         self.assertEqual(self.job["stage"], "done")
 
@@ -384,7 +435,7 @@ class WorkTest(unittest.TestCase):
         extra = self.root/"tests/word/word.ts"
         extra.parent.mkdir(parents=True)
         extra.write_text("new")
-        self.step("submit", "a")
+        self.step("submit", "a", allow_protected="test and work list changes")
         self.assertEqual(self.job["changed"], ["tests/word/word.ts"])
         self.assertIn("word", run.call_args.args[0])
         extra.unlink()
@@ -443,6 +494,28 @@ class ProposalTest(unittest.TestCase):
                 patch("sys.stdout", new_callable=StringIO) as output:
             main()
             return json.loads(output.getvalue())
+
+    @patch("work.run_checks", return_value=SimpleNamespace(returncode=0, stdout="PASS"))
+    def test_allow_protected(self, run):
+        self.source.write_text("new")
+        (self.root/"tools/verify.py").write_text("SUITES = {}")
+        args = ("submit", "one", "dev", "ready")
+        with self.assertRaisesRegex(ValueError, "--allow-protected"):
+            self.cli(*args)
+        with self.assertRaises(ValueError):
+            self.cli(*args, "--allow-protected", "  ")
+        run.assert_not_called()
+        result = self.cli(*args, "--allow-protected", "reviewed change")
+        self.assertEqual(result["stage"], "review")
+        self.assertIn("rebuild", result["executed"])
+        self.assertEqual(result["last"]["allow_protected"], "reviewed change")
+        with self.assertRaisesRegex(ValueError, "--allow-protected"):
+            self.cli("recheck", "one", "dev", "retry")
+        run.return_value.returncode = 1
+        with self.assertRaises(work.CheckFailed):
+            self.cli("recheck", "one", "dev", "retry", "--allow-protected", "retry reason")
+        history = self.cli("status", "--task", "one")["active_and_done"]["one"]["history"]
+        self.assertEqual([e["allow_protected"] for e in history], ["reviewed change", "retry reason"])
 
     def test_d1_drift_before_assignment(self):
         self.cli("cancel", "one", "check pre-existing changes")

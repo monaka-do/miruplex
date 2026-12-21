@@ -78,10 +78,11 @@ class ExportTest(unittest.TestCase):
         self.cli("changes", "trim-label", "peer", "add test", "--case", "LABEL-1")
         with (self.root/"tests/test_label.py").open("a") as f:
             f.write("\n    def test_edges(self): self.assertEqual(label(' B '), 'B')\n")
-        self.cli("submit", "trim-label", "dev", "added")
+        self.assertIn("--allow-protected", self.cli("submit", "trim-label", "dev", "added", fail=True))
+        self.cli("submit", "trim-label", "dev", "added", "--allow-protected", "requested regression")
         self.source.write_text("def label(value):\n    return value.strip()\n")
         self.cli("approve", "trim-label", "peer", "stale", fail=True)
-        self.cli("recheck", "trim-label", "dev", "format")
+        self.cli("recheck", "trim-label", "dev", "format", "--allow-protected", "retain regression")
         self.assertEqual(self.cli("approve", "trim-label", "peer", "ok")["stage"], "done")
         self.assertEqual(self.cli("cycle", "dev", "peer")["next"], "idle")
         metrics = self.cli("metrics")

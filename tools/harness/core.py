@@ -192,7 +192,23 @@ class CheckFailed(ValueError):
     """A failed submission must be persisted, not rolled back with CLI mistakes."""
 
 
-def advance(root, row, action, actor, note, *, manifest, select_checks, run_checks, cases=(), finding=False):
+PROTECTED = {"tools/verify.py", "tools/check_policy.py", "tools/work.py"}
+
+
+def protected_changes(changes, baseline, assigned):
+    return [name for name in changes
+            if name not in assigned or name in PROTECTED
+            or name.startswith(("tools/harness/", "harness/"))
+            or (name.startswith("tests/") and name in baseline)]
+
+
+def check_options(parser):
+    parser.add_argument("--allow-protected", metavar="REASON",
+                        help="保護パスまたは担当外の差分を許可する理由")
+
+
+def advance(root, row, action, actor, note, *, manifest, select_checks, run_checks,
+            cases=(), finding=False, allow_protected=None, check_inputs=None):
     if action not in {"approve", "changes", "submit", "recheck"}:
         raise ValueError("unknown transition")
     if row["stage"] in TERMINAL:
@@ -205,6 +221,7 @@ def advance(root, row, action, actor, note, *, manifest, select_checks, run_chec
     if not note.strip():
         raise ValueError("record evidence or findings")
     stage = row["stage"]
+    permissions = {}
     if action in ("submit", "recheck"):
         allowed = ("review",) if action == "recheck" else ("develop", "revise")
         if actor != row["dev"] or stage not in allowed:
@@ -221,6 +238,15 @@ def advance(root, row, action, actor, note, *, manifest, select_checks, run_chec
             raise ValueError("attempt limit reached; review the current submission")
         base = row["baseline"]
         changes = sorted(k for k in base.keys() | current.keys() if base.get(k) != current.get(k))
+        protected = protected_changes(changes, base, task["files"])
+        if check_inputs is not None:
+            changes = check_inputs(changes)
+        if protected and not (allow_protected and allow_protected.strip()):
+            raise ValueError("changes require --allow-protected REASON: " + ", ".join(protected))
+        if allow_protected is not None:
+            if not allow_protected.strip():
+                raise ValueError("empty --allow-protected reason")
+            permissions.update(allow_protected=allow_protected, protected_paths=protected)
         checks = list(dict.fromkeys(task["checks"] + select_checks(root, row, changes)))
         if not checks:
             raise ValueError("empty verification plan")
@@ -230,7 +256,7 @@ def advance(root, row, action, actor, note, *, manifest, select_checks, run_chec
         row["attempts"] += 1
         if test.returncode or version != fingerprint(root, task) or context != digest(manifest(root)):
             row["history"].append(dict(action="check_failed", actor=actor, suites=checks,
-                                       reason="failed" if test.returncode else "inputs_changed"))
+                                       reason="failed" if test.returncode else "inputs_changed", **permissions))
             if exhausted(row):
                 block(row)
             raise CheckFailed("checks failed or files changed during checks: " + test.stdout[-500:])
@@ -246,7 +272,7 @@ def advance(root, row, action, actor, note, *, manifest, select_checks, run_chec
         row["stage"] = "done" if action == "approve" else "revise"
         if action == "approve":
             row.pop("baseline", None)
-    event = dict(action=action, actor=actor, note=note)
+    event = dict(action=action, actor=actor, note=note, **permissions)
     if cases:
         event["cases"] = list(cases)
     row["history"].append(event)

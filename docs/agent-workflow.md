@@ -79,6 +79,16 @@ python tools/verify.py spec investigation
 
 担当が離脱した場合や定義の変更が必要な場合は、編集停止を確かめてから `python tools/work.py cancel TASK '理由と引き継ぎ事項'` で履歴を保存する。コード変更は取り消されない。TASK は課題の id に置き換える。
 
+### 提出時の変更範囲（H2・CT-222）
+
+submit と recheck では、割り当て時からの追加・変更・削除を検査する。担当外の差分、`tools/verify.py`、`tools/check_policy.py`、`tools/work.py`、`tools/harness/`、割り当て時に存在した `tests/` のファイルは検査の実行前に拒否する。割り当て済みの新規試験は通常どおり追加できる。親が対象と根拠を確認したときだけ、その回のコマンドに `--allow-protected 理由` を付ける。検査に失敗した場合も履歴の allow_protected と protected_paths に理由と対象が残る。D1 の凍結と必須試験は解除できない。
+
+作業ツリーの未追跡ファイルも比較する。Git管理情報、target、dist、node_modules、ローカル資料用の upload・review・result・deliver、Pythonのキャッシュ、自動更新する tracking/proposals.json は対象外。changed は従来どおりビルド・検査入力を示す。変更範囲の記録が旧形式の作業は取り消して割り当て直す。
+
+harness-H2 で `python tools/verify.py work` の11検査が合格した。tools/test_work.py の test_empty_suite_cannot_be_approved、test_protected_assignment、test_unassigned_paths_and_new_assigned_test は合成作業で許可なしの提出を拒否する。test_allow_protected は CLI で許可理由と検査失敗時の履歴を確認する。
+
+**固定コピー方式案（未実装）**　現状の処理は信頼できる作業ツリーでの誤変更を検出する。変更されたPythonを読み込む前の保護には、親だけが書ける作業ツリー外の実行環境に、割り当て元の信頼済みコミットから起動処理・検証器・検査選択規則・依存モジュール・既存試験を固定する。提出時に別の一時領域に候補を展開し、固定した検査を候補に対して実行する。変更した試験は追加で実行し、固定版の結果と分けて記録する。親が両方の指紋を照合する。verify.py は配置場所からルートを求め、相対パスで子プロセスを起動するため、単体のコピーでは参照先を固定できない。実行環境の隔離・依存関係・生成先の設計を別途要する。
+
 ### 試行上限と再開（H1・CT-219）
 
 手動作業は作業ID、自動作業は反例IDで試行を通算する。検査を実行した submit・recheck と cancel がそれぞれ1回。失敗時も1回とし、引数の誤りや割り当て自体は数えない。既定は5回で、新規割り当て・再開時の assign または cycle に `--max-attempts 3` のように正の整数を渡せる。上限未満の取消は archive に移し、再割り当て時に残り回数を引き継ぐ。途中で上限を指定し直しても引き継いだ値は変わらない。

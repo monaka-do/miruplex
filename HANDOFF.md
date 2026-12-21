@@ -632,3 +632,7 @@ CT-107。分離を要求する HTML に旧キャッシュの Worker を組み合
 ## 新エンジンの非公開デモの容量拡張
 
 `feature/ooxml-engine` で [本人用デモ](https://miruplex-private.kikd.dev/ooxml/next/) の DOCX・XLSX・PPTX を 16 MiB までに変更。前節の Word 自動改ページも同時に反映。[試験・制限と配信記録](evidence/file-limit/README.md)を参照。実資料12件は保留。従来版・パスワード・一般公開範囲は変更なし。
+
+## ハーネスの変更（2026-12-21 指示書）
+
+H2・CT-222 は[変更範囲の検査](docs/agent-workflow.md#提出時の変更範囲h2ct-222)を追加。固定コピーは方式案まで。変更されたPython自体の実行を隔離する保証はない。

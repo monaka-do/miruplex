@@ -6492,3 +6492,41 @@ cases:
     from: specified
     to: specified
     reason: 376bdc1 の CI #83 で初期検査を通過後、PPTX行別検査で同じ表記差を確認。3形式と改ページを共通化。従来の単体試験は rebuild-fontations で合格。両版の記録は docs/rebuild/release/checks.md。
+- id: CT-222
+  scope: shared
+  category: scheduling
+  tags: [security]
+  priority: P1
+  release_blocker: false
+  title: 検証器の空化や既存試験の削除を無許可で提出できる
+  target_version: harness-H2
+  status: tested
+  targets: [HARNESS-03]
+  fixtures: [H01]
+  resolution:
+    policy: proposed
+    criterion: 保護パス・担当外差分で提出と再検査を止め、理由付き許可と対象を検査の成否にかかわらず記録する。
+  verification:
+    lean: {required: false, status: not_required, reason: ファイル差分と実行条件を試験する}
+    unit_test:
+      required: true
+      status: passed
+      version: harness-H2
+      command: python tools/verify.py work
+      evidence: [docs/agent-workflow.md]
+    integration_test:
+      required: true
+      status: passed
+      version: harness-H2
+      command: python tools/verify.py work
+      evidence: [docs/agent-workflow.md]
+    benchmark: {required: false, status: not_required, reason: 許可判定を検査する}
+  history:
+  - version: 5621928
+    from: identified
+    to: specified
+    reason: 合成検証器で試験一覧を空にした提出から承認まで再現。H2で理由と対象を検査する。
+  - version: harness-H2
+    from: specified
+    to: tested
+    reason: 保護対象、担当外、許可理由、再検査時の記録を合成作業で確認。固定コピーは方式案。

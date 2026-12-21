@@ -73,3 +73,4 @@ properties:
   PERF-01: 同一環境での性能比較では、中央値の悪化幅と反復時の悪化頻度を独立に判定する（試行）
   HARNESS-01: T1の弱い公平性の下で各作業が最終的に done か blocked に達する。
   HARNESS-02: needs_attention 中は理由付きの override がない submit と recheck を受け付けない。
+  HARNESS-03: 保護パスと担当外の変更には提出・再検査ごとに明示の許可理由を要求する。
