@@ -84,3 +84,141 @@ T=6、A=2、B=1、P=1、X=2、U=0。厳密成功率 33.3%、互換の上積み 1
 |L・T・G・A|限定前と一般前に各必須群を再審査。限定の指摘を規則と反例へ戻す。公開直後に承認版で再確認し、差があれば停止・復旧|
 
 **各段階の停止条件**　必須の正常例が欠ける、必須検査が未実施、期待経路の違い、隠れた欠落、誤受理、安全違反、未解決の後退が1件でもあれば次へ進めない。成功率の高さで打ち消さない。R2の全件成功は事前に固定した工程内の必須群を指す。初版全体の未達分も継続して報告し、統合時には初版必須群すべてで再判定する。
+
+## 6 A0 読み込みが止まる理由
+
+基準版 `7211301`。[層の判断順](../layers.md#a0-読み手が判断する順序)と合わせて読む。対象は合成資料を [office::read](../../../src/rebuild/src/package/office.rs#L248) へ渡したときの停止理由。エラー値から原因を逆算せず、同じ判断をするタグ別・型別の反復を一つの理由にまとめた。K は規格違反、U は未実装、S は安全のため止める。複数の条件が同時に成立する場合は実行順で最初の診断を記録し、別の条件は対照入力で切り分ける。U には適合を未確認のまま実装上の制約で止めたものも含む。K は該当する版の条文違反を確認できた場合だけに使う。
+
+**読み分け**　表の § は ISO/IEC 29500-1:2026、MS は下の Office 実装情報、ファイル名・関数は [src/rebuild/src](../../../src/rebuild/src/) の実装観察。ZIP・OPC 実装は `package.rs` と `package/`、形式別ファイル名は `package/office/` からの相対名。各行の処置は提案。A1 は再現と頻度測定（画像形式の実装は A3 に引き継ぐ）、A2 は厳密解析の不足と互換候補を区別する。D6 は装飾の欠落に関する判断待ち。読み飛ばしや代替枠を採る場合も §1 の保持・出所・警告条件を満たすまでは現行どおり停止する。
+
+### ZIP・OPC
+
+|ID|原因と切り分け|根拠・観測点|処置案|
+|---|---|---|---|
+|K01|ZIP でない、終端・中央・ローカルの範囲や件数・長さが物理的に矛盾、展開不能、CRC 不一致|§9.2.3、package.rs の consume / decode / unpack_with|破損として停止。未対応の記録方式と区別|
+|K05|ZIP 暗号化・規定外の圧縮法。無圧縮の STORE は区別|Part 2 §7.3.6、附属書 B.4 表 B.4、package.rs decode / unpack_with|停止。実装の Unsupported と区別|
+|S01|入力・件数・名前・展開量の予算超過、過剰な展開、領域不足|archive.rs EXPANDED、office.rs read_with、package.rs:592–681|展開前・中の制限を維持|
+|S02|分割・特殊ファイル、親の外への遡り、大文字小文字を畳んだ同名、親子名衝突、同一名に異なる実体|package.rs segment / target / unpack_with|停止。同名・派生名は Part 2 §6.2.2.3 でも禁止|
+|U01|extra・注釈、descriptor、ディレクトリ、未対応フラグ、格納順やヘッダー表現の限定|package.rs:536–558,592–647。STORE と DEFLATE のみ|A1 安全に展開できる表現を個別測定、現状は停止|
+|U02|実装の ASCII 英数字と `._-` の範囲外にある正規の IRI、許容されたエスケープ、関係先の断片、拡張子・大小文字の限定。trash も拒否|§§9.2.2,9.2.5、MS §2.1.1749、package.rs:71–99,561–567,627–638|A1 有効な trash のみ読み飛ばす案。正規化が不確かなら停止|
+|K02|例外を除き内容型の欠落、不正な部品名（空成分、末尾ドット、%2F・%5C や iunreserved の符号化）、禁止されたインターリーブ|§§9.2.5–6,9.2.8、Part 2 §§6.2.2–3,7.2.3.5、relationships.rs content_types。例外を識別する専用検査はない|欠落を確認したら停止。未知の型とは別|
+|S03|マニフェストや関係の重複キー、矛盾した MIME、所有元や必須の内部宛先がない、主部品を一意に決定できない|relationships.rs:20–72,141–191、package.rs read_links|取り違え防止のため停止。重複禁止は Part 2 §§6.5.3.4,7.2.3.2.1|
+|U03|Default の拡張子・型の組の限定、Override の実体要求、XML の MIME 制限、未知の内容型、空の関係集合、関係 ID やメタデータの属性・子・順序の限定|Part 2 §§6.5.3.3–4,7.2.3.2.1,7.2.3.5、relationships.rs content_types / owner_of / parse_graph、package.rs Tags / read_links|A1 未使用の既定宣言を実体から分離して読み飛ばす案。使用中の未知型は役割確定まで停止|
+|S04|External、URI のコロン・ネットワークパス・逆斜線、実行や外部データ取得を要する参照|package.rs:267–296、§§9.2.7,9.3。外部参照の存在自体を規格違反にしない|通信・実行なしで停止。埋込ブックも再帰展開しない|
+|U04|Strict / Transitional 以外の主 URI、関係 URI の接頭部・名前・所有元・宛先の組が表外、同じ宛先・型の再利用制限、探索集合と全部品数の不一致|relationships.rs check_edge / parse_graph、§§9.2.4,9.2.7,9.3、Part 2 §6.5.4.5。未知関係でも Invalid になり得る|A1 無関係な部品は無視、OPC に適合する未知関係のみで拒否しない。必須依存と安全は先に確認|
+|U05|既知のノート、脚注・文末脚注、独自プロパティ、Excel の drawing・table 等に辺がない|§§11.3.4,11.3.7,12.3.8,12.3.21,13.3.4–5,15.2.12.3、relationships.rs:96–138,193–211|A1 ノートは非公開のまま読み飛ばす案。本文・表に必要な参照は保持できるまで停止|
+|U06|JPEG の画像関係、サムネイル形式、画像所有者、PPTX の画像関係全体、PNG の色・深度・付加チャンク・インターレース、JPEG の限定的な目印検査|§15.2.14、MS §2.1.33（メタファイル形式）、relationships.rs:103–107,203、office.rs:280–290、media.rs png、package.rs binary_part|A1→A3 形式別に集計。画像枠と位置を保持できれば代替枠案。装飾のみの省略は D6|
+|S05|偽装・空のバイナリ、PNG のシグネチャ・CRC・チャンク・寸法・伸長・行フィルター異常、過大画像、埋込 xlsx の先頭署名不一致|media.rs chunk / png、extended.rs:255–279、package.rs binary_part|展開・表示を停止。署名だけで内部の適合や安全を保証しない|
+
+### XML・MCE・型と関係
+
+|ID|原因と切り分け|根拠・観測点|処置案|
+|---|---|---|---|
+|K03|不正な符号列・文字・実体参照、構文不正、開始終了の不一致、未束縛接頭辞・不正な名前空間・重複属性|[XML 1.0 §§2–4](https://www.w3.org/TR/xml/)、[Namespaces §§3,6](https://www.w3.org/TR/xml-names/)、xml.rs Reason|未選択枝も整形式違反なら停止|
+|S06|DTD、XML の入力・深さ・要素・属性・値バイト数超過、MCE スタック、選択木の残予算枯渇|xml.rs parse、mce.rs tree、office.rs node、extended.rs parse|参照の外部解決なしで停止|
+|U07|対応外の符号化・XML 版、名前空間、名前の組合せ。正しい別の符号化を破損と決めない|xml.rs Encoding / Version、office.rs key、extended.rs prefix|A1 内容の復号・語彙の判別まで停止|
+|K06|Ignorable の未束縛接頭辞、Choice / Fallback の親・順・個数違反、Requires の欠落・空・未束縛、禁止された無修飾属性|Part 3 §§7.2,7.5–7.7、xml.rs unused_word_ignorable、mce.rs requires / branch / tree|停止。全違反を検出済みとはしない|
+|U08|ルートの AlternateContent、適法な修飾属性、無視可能な子、非空白文字の扱い、残る MC 属性や未対応の処理指示、関係部品の MCE 未処理|§§10.2,10.3、mce.rs requires / branch / tree、Part 2 §6.5.3.1、Part 3 §§7.2–7.7,9.1–9.4|A2 検証用と表示用の能力を区別。選択枝なしならブロックを除去。処理後も必須内容が欠ければ停止|
+|U09|空の Ignorable、限定した Word 部品で未使用 w14 / wp14 以外の Ignorable、実際に使う拡張、設定・プロパティ固有の名前空間や属性の表外|xml.rs:627–667、extended.rs auxiliary / parse、Part 3 §§7.2,9.2、MS §2.1.1753 は文書プロパティ限定|A2 正規の無視処理は厳密経路で行う案。未解決の必須要素は停止|
+|K04|指定部品の根違い、規定の必須子・属性欠落、型・順序・多重度・列挙・数値範囲の違反が原典で確認できる場合|§§7.1,10.2、附属書 A。office.rs expected / Node / order、extended.rs:301–329|適用されるスキーマで確認して停止。有限の許可表だけでは断定しない|
+|U10|実装固有の必須化、有限の子・属性・列挙・単位と順序、既知 MIME の未対応根、補助 XML の限定検査|office.rs:71–217、document.rs auxiliary、extended.rs auxiliary。主要部品の全 XSD 検証はない|A1 正規の未対応粒子を同定し、非表示の補助情報だけ保持して読み飛ばす案|
+|U11|テーマの Strict 詳細枝、色スロット、sysClr・塗り・線・効果・フォント、objectDefaults / extraClrSchemeLst の限定構造|§14.2.8、extended.rs:304–320、theme.rs check、structure.rs selected、schema.rs。Stage::Xsd はこの経路ではテーマだけ|A1 解決不能な参照は停止。装飾の代替は D6|
+|S07|参照の所有部品、ID と関係種別、使用数・必須依存先の不一致で出所や可視性が曖昧|office.rs Input::resolve / single、relationships.rs:213–238、extended.rs check_charts|誤った内容の取り込みを避けて停止。単なる共有・非参照は U04 と区別|
+
+### 形式ごとの構造・意味と共通の停止条件
+
+|ID|原因と切り分け|根拠・観測点|処置案|
+|---|---|---|---|
+|K07|同じ種類の描画 ID が文書内で重複。本文とヘッダーが別部品でも同じ値を再定義|§§20.4.2.5,20.2.2.3、story/picture.rs meta、compat.rs DrawingIds、CT-201。画像の関係 ID とは別|A2 の救済候補。原文を変えず、未承認時は停止|
+|U12|Word の styles と settings がそろわない場合のヘッダー・フッター・画像、詳細枝の Strict、コメント併存、テーマ必須化|office.rs:312–331、story.rs inspect、§§11.3.2,11.3.6,11.3.9–12|A1 必須の実効情報を解決するまで停止。コメントは本文から隔離して保持する案|
+|U13|簡易 Word の段落・ラン・SDT・フィールド・変更履歴、表・結合、コメント参照、スタイル型・継承の限定|word.rs properties / style_vanish / token / inlines / cells / blocks / read、§§17.3–5,17.7,17.13,17.16|A1 内容や表示対象を決められなければ停止|
+|U14|詳細 Word の単一末尾セクション、用紙・余白、改ページ、ヘッダー・フッターの種類と配置、段落・ラン・改行、表のグリッド・罫線・セル構成、図のインライン形状・寸法・参照の限定|story.rs Section / paragraph / margin_story / inspect、story/table.rs、story/picture.rs、§§17.3,17.4,17.6,20.4|A1 参照先と寸法が確定した画像は代替枠案。他は停止|
+|U15|Word スタイルの既定・リンク・basedOn・直接書式、テーマ色・色補正、数値表現、表スタイルの限定|story/styles.rs read / chain / layer、story/palette.rs、word.rs decimal、story.rs number|A1 意味・可視性に必要なら停止。装飾だけの代替は D6|
+|S08|変更履歴・コメント・隠し文字や非表示オブジェクトの分離不能、循環・競合する継承で可視性や出所が未確定|word.rs resolve / style_vanish、story/styles.rs chain、extended.rs auxiliary、slides.rs plan、book/grid.rs parse|見えないはずの情報を公開せず停止。正規の非表示や全体抑止を解析失敗に加算しない|
+|K08|必須の一覧要素や ID・対象を欠く、型の値域外、識別子の重複で規定の一意性を破る場合|§§12.3.23–24,18.2.19,19.2.1.33,13.3.6–10、附属書 A、book.rs workbook、slides.rs listing|該当要件の違反が確定したものだけ停止。実装固有の必須化は U|
+|U16|Excel の単一ビュー・数値中心の簡易枝、詳細枝の Transitional 限定、シート名・状態・出現順、activeTab、印刷範囲以外の定義名、全シート非表示|office.rs:301–312、sheets.rs read / worksheet、book.rs workbook / read、§18.2|A1 シート順と対象を解決するまで停止。印刷専用設定の読み飛ばしを別途評価|
+|U17|行・列の範囲、セル番地と出現順、幅・高さ、隠し行列、ゼロ表示、分割・選択ペイン、結合範囲の交差、行列スタイルの限定|sheets.rs column / cells、book/grid.rs view / metadata / merges / columns / parse、§18.3|A1 可視範囲と値の対応が不明なら停止|
+|U18|共有文字列・スタイル表・添字と個数の照合、フォント・色・塗り・罫線・xf、組込・ユーザー定義表示形式の限定|book.rs shared / read、book/style.rs parse / xf、§§18.4,18.8|A1 表示値の根拠を保持できなければ停止。装飾だけの代替は D6|
+|U19|セル型、キャッシュ値、数式構文・参照先、日付系・時刻・百分率の表現範囲、非正規化数やゼロへの丸め|sheets.rs number、book/value.rs formula / read / display、§§18.3,18.17|A1 再計算せず、未計算と値保持の区別ができれば代替表示。誤抑止の懸念は停止|
+|U20|PPTX の画像関係、詳細枝の Transitional 限定、固定画面や空の一覧を扱えない条件、スライド・マスター・レイアウト・テーマの組と相互参照の限定|office.rs:278–300、slides.rs presentation / master / read、deck.rs read、§§13.3.6–10|A1 画像は U06、継承元が確定しない場合は停止。正規の相互参照そのものは許す|
+|U21|図形ツリー、プレースホルダーの種類・idx・対応数、グループ座標、回転、サイズ、文字段落・レベル・フォント、テーマ色・効果継承の限定|slides.rs shape / tree / group / resolve、deck.rs Sheet / resolve / text、deck/grammar.rs validate、deck/color.rs、deck/effects.rs|A1 壊れた依存を推測せず停止。安全な幾何・内容が得られる装飾差だけ D6|
+|K09|c:axId または c:crossAx の val が unsignedInt の値域外、負の非ゼロ、字句不正|§§21.2.2.9,21.2.2.31、extended.rs:194–203、sheets.rs:12–20。-0 と -00 は値0|厳密停止。符号反転を採用しない。救済を検討するなら A2|
+|U22|グラフの所有者、graphicFrame からの一意な参照、chartSpace / chart / plotArea、externalData と埋込ブックの組の限定。軸検査後もグラフが一つあれば停止|§§14.2.1,21.2.2.29,21.2.2.63、extended.rs:204–248、relationships.rs:204–205|A1 内部関係と構造を確認し、位置と内容を保持してグラフ枠を出す案。安全な来歴を得られなければ停止|
+|S09|スタイル連鎖、段落、表、論理ページ、セル、結合領域、テキストが予算を超える|下表の Word・Excel 数量検査|文書予算に達した単位で停止。整数変換の失敗も Limit になり得るので実測値を確認|
+
+### 読み込み後と試験専用の経路
+
+`office.rs:336–350,580–585` の外側の Err は読込失敗。内側の `Book.pages` が Err なら、ネイティブ観測器では `stage=Layout`、`load=strict`、`retained=true` になり得る。後者は配置以降の未達として扱い、A1 の読込失敗に重複計上しない。安定した理由や part が欠ける場合に `part=0`、`byte=0` だけで原因箇所を推定しない。
+
+|ID|原因と切り分け|根拠・観測点|処置案|
+|---|---|---|---|
+|U23|単純 Word の行幅・固定領域、詳細 Word の段落・表・余白・ヘッダー衝突、Excel のセル内収まり・オフセット・表示範囲、PPTX の変換・文字枠・効果の被覆、共通の矩形外・文字サイズ・複数行制約|word.rs place、story.rs place、story/table.rs draw、sheets.rs layout、book/grid.rs place、slides.rs page、deck.rs place、deck/effects.rs check_coverage、office.rs validate|A1 は段階を分離。範囲外の描画は停止、装飾だけの省略は D6|
+|S10|隠しページに項目が残る、部品 ID・バイト位置・画像型・テキストと出所が矛盾、Word フロー・Excel 抑止・影の内部表現不整合、ページや出力予算超過|office.rs:352–485、story.rs check_page|表示を止める。内部整合性の失敗を文書の規格違反にしない|
+
+**別入口**　`read_trial` は通常の `read` で無効。guard.rs、guard/aux.rs、guard/word.rs は試行の対象を絞る。対象外、compat.rs の元の字句・定義数・所有元・可視性・再検証に失敗した場合は救済できない。試行用の MAX_DEFS=6 を通常読込の上限に数えない。単一部品の `open`、別プロファイルの `package::load`、ブラウザのファイル選択・WASM 転送・描画制御の制限も別の入口である。
+
+### 上限の出所
+
+**エンジンが決めた値で、数値の選定根拠未確認の一覧**。保護目的・適用単位と、なぜこの数値が必要十分かを区別する。下表は対象経路のソースと [R2](package.md)・[初版検証](rich.md) に記載の制限を照合したもの。実入力分布やメモリ実測からこの境界を導いた根拠は確認できていない。1 KiB = 1024 B。数値を変更していない。
+
+|単位|上限・実装の有限範囲|観測点|
+|---|---|---|
+|入力 ZIP|圧縮入力 16 MiB、48件（メタデータも含む）、名前 192 B、展開合計 24 MiB。各部品 2 MiB、例外は .jpeg / .bin / .xlsx の 16 MiB。PNG は 2 MiB の後にさらに下記の検査|office.rs:4–5,255–266、archive.rs:5–12 から件数を継承、package.rs:561–566,592–662。従来の 1 MiB / 512 KiB / 合計 2 MiB を流用しない|
+|Types・関係 XML 各部品|64 KiB、深さ12、128要素、要素当たり24属性、正規化値累計64 KiB|package.rs:101–112、xml.rs value。失敗段階は Opc|
+|その他 XML 各部品|2 MiB、深さ64、4096要素（Word の styles と stylesWithEffects は12000）、要素当たり64属性、正規化値累計512 KiB|document.rs:20–31、extended.rs:281–283。MCE のフレーム128段より XML 深さが先に効く|
+|選択した木|文書合計32768（要素と属性の和、node に渡した分）。保持のみの補助部品とは別|extended.rs:251、office.rs:164–167|
+|PNG|1部品512 KiB、各辺4096 px、面積 2²⁰ px、全部品で 4×2²⁰ px|media.rs:24–39、extended.rs:262–268|
+|Word 構造|段落の直下512子、段落文字列16384 B、書式の出所1024項目、スタイル連鎖24、表64列・256行、明示区切りの論理ページ16|story.rs:274,324,500、story/styles.rs:605、story/table.rs:56。自動改ページ後の物理ページ数ではない|
+|Excel 構造|ブック4096セル・値の文字列累計256 KiB、シート256結合域、シート名 UTF-16 で31単位。行1048576・列16384 の扱いと配置側制約は別|book.rs:16–17,164–175、book/grid.rs:140,291、book/value.rs:238、sheets.rs:5–6。これらの値だけから ISO 違反とは断定しない|
+|配置のみ|簡易 960×720 px。詳細 Word は論理ページ4096ブロック、縦は用紙高64枚分。Excel の offsets は行方向も終点16384・累積4096 px。詳細 PPTX はページ4096項目・文字サイズ512 px|word.rs:693、sheets.rs:350、story.rs:101–102,551,608、book/grid.rs:342–351、deck.rs:417–429|
+|配置後の検査|ページ各辺24–4096 px、面積8388608 px。ページごとに画像32件・512 KiB・2²⁰ px（再使用も加算）、影64件・変位各軸256 px・半径64 px・面積合計16777216 px。文書合計4096項目・文字列256 KiB・4096行|office.rs:352–485 validate。L4 の制限を ZIP の拒否数に加えない|
+
+**規格側との対照**　Part 2 §7.3.6 が制限する 65535 B は中央ディレクトリのファイルヘッダー単位であり、件数でも名前だけの長さでもない。暗号化を禁じ、圧縮時は DEFLATE に限る。規定附属書 B.4 の表 B.4 で方式0（無圧縮）と8の双方が読み取り対象。表 B.1 の data descriptor も読み手の対象であり、実装が拒否する点は U01。ZIP32 という現在の実装条件と OPC 全体の要件を分ける。
+
+### Officeの実装情報
+
+利用者が提供した [MS-OI29500](https://learn.microsoft.com/en-us/openspecs/office_standards/ms-oi29500/) v20260818（2026-08-18、936ページ）の該当節を照合した。以下は **互換の根拠**。Office の挙動を ISO の規定や他の生成ツールの実測に置き換えない。
+
+|停止理由|MS-OI29500 の照合節|読める範囲・読めない範囲|
+|---|---|---|
+|ZIP 件数・名前・圧縮|§§2.1.1749, 2.1.1750, 2.1.1751|非 ASCII の部品名を Office が拒否する記述あり。提供版は ZIP 見出しの §2.1.1750 本文が keyword、Core Properties 見出しの §2.1.1751 本文が STORE と DEFLATE で、見出しと本文にずれがある。48件の裏付けにはならない|
+|OPC、Default、画像、ワークシートの drawing|§§2.1.12, 2.1.33, 2.1.1752|シートの追加関係の例、Office の画像語彙、署名時の関係変換を確認。署名用の選択規則を一般の読取可否に転用しない。未使用 Default は Part 2 §7.2.3.2.1、Drawing part は Part 1 §§12.3.8,12.3.24 で判断|
+|notesMaster / notesSlide|§§2.1.16, 2.1.17, 2.1.20, 2.1.1124|Office では Notes Slide から Slide への暗黙の関係等に差異。Notes Master の用途・形状順も記載。ノートを持つだけで拒否する根拠にはならない|
+|chartSpace と埋込先|§§2.1.23, 2.1.1466|Theme Override への関係と externalData の関係の所在を確認。根と子の構造は Part 1 §§14.2.1,21.2.2.29,21.2.2.63。Office のグラフ一般の読込保証ではない|
+|axId / crossAx|§§2.1.1432, 2.1.1446|Office は上限2147483647と対応する軸への照合を要求。ISO の unsignedInt 上限4294967295とは異なる。負値の救済や他ツールの生成理由は記載から推定できない|
+|Word 描画 ID と MCE|§§2.1.1351, 2.1.1753|Word の docPr は0または2147483646超で読込失敗との記述。重複許可の根拠には使えない。Office は文書プロパティ部品の MC 属性・要素を認めない。一般 XML 全体へ広げない|
+
+
+### 合成入力による対照と引き継ぎ
+
+[RC0 の固定10件](rich.md)を `7211301` で再検査。6件成功、Word 2件は CT-201（word/header1.xml の byte 1453）、PPTX 2件は K09。下の X と P は [B01](../../../evidence/office-fix/fixtures.zip) の sample.xlsx（11件、strict）と sample.pptx（46件、負の軸 ID）を指す。再圧縮は既存順を維持し新規項目を末尾に加え、ZIP_DEFLATED、追加フィールド・コメントなしとする。CT-232 は slide1 から ../notesSlides/notesSlide1.xml、presentation から notesMasters/notesMaster1.xml へのそれぞれ独立した対照。所有元の .rels に rNote と Part 4 §§11.2.4–5 の URI を使う。ノート内部の適合試験ではなく XML 読み出し前の辺判定を確認した。P の軸の符号変更は前後の判定順を見るためだけの操作で、修復案ではない。
+
+|反例|変更点|最初の結果|分類|
+|---|---|---|---|
+|CT-224|X に実体のない jpg → image/jpeg または zpq → application/x-test の Default を追加。jpeg → image/jpeg は通過|Opc / unsupported|U03|
+|CT-225|X の Override の /xl/workbook.xml を /XL/WORKBOOK.XML に変更。実体名は固定|Opc / invalid|U03|
+|CT-226|X に part.xml（内容は `<x/>`、既存の xml Default を利用）を追加|Opc / invalid|U04|
+|CT-227|直前の X + part.xml に _rels/.rels から Id=rX、Type=https://example.invalid/r、Target=part.xml の内部関係を追加|Opc / invalid|U04|
+|CT-228|X に xl/worksheets/_rels/sheet1.xml.rels を追加し、関係名前空間の空の Relationships を置く|Opc / invalid|U03|
+|CT-229|X の _rels/.rels の根に MC 名前空間を宣言し mc:Ignorable="" を追加。宣言のみは通過|Opc / unsupported|U08|
+|CT-230|X に [trash]/0000.dat を1バイト、内容型・関係なしで追加|Zip / unsupported|U02|
+|CT-231|X に p0.xml から順に `<x/>` を足し合計48→49件にする|48件は Opc / invalid、49件は Zip / limit|S01|
+|CT-232|P に notesSlide または notesMaster の内部関係・対応する XML と Override を各々追加（47件）|各 Opc / unsupported|U05|
+|CT-233|P の ppt/charts/chart1.xml の axId と crossAx の負号6か所のみ削除。未変更では最初の axId の byte 2140 で Structure / invalid|変更後 Structure / unsupported|U22|
+
+**対照の補足**　CT-227 の宛先は内部 XML。別の対照で TargetMode=External、Target=https://example.invalid/file にすると Opc / forbidden（S04）。文書からの外部取得は行わない。CT-227 の `Invalid` は unknown 関係の URI が既知 URI の接頭部と異なるためで、未知のすべてが Unsupported を返すわけではない。CT-230 は物理 ZIP 項目の扱い。CT-231 は件数の上限をまたぐ観測であり48件の文書の完全性を証明しない。
+
+**A1 向けの予備観測**　[合成12件](../../../tests/fixtures/office-testset/README.md)を通常経路で各1回通した。MS の参照箇所を選ぶための集計。実資料12件とは別で、A1 の集計ツール・効果予測を完了扱いしない。
+
+|最初の段階・結果|件数|対象と根拠|
+|---|---:|---|
+|Opc / unsupported|7|docx-01〜04、pptx-02〜03 の6件は実体がない jpg の Default が最初の表外拡張子（U03）。前者は image/jpeg、後者は image/jpg。xlsx-04 は sheet1 から drawing 関係（U05）。MS §§2.1.12,2.1.33,2.1.1752 参照|
+|Zip / unsupported|3|pptx-04 の .jpg 実体、xlsx-01・03 の .vml 実体（U02）。既定宣言の処理前。画像は MS §2.1.33、VML は Part 4 §7.1 参照|
+|Zip / limit|1|pptx-01、51件（S01）。MS §§2.1.1750–51 参照|
+|Structure / unsupported|1|xlsx-02。part=0、byte=0。Structure 段階での未対応として記録し、失敗した要素や属性は未特定。A1 で細分化する|
+
+合計12件が停止。件数は外側の結果。part=0 のとき、上の具体的な候補は ZIP の項目、宣言順と実装を突き合わせたもので、診断に含まれる部品名ではない。いずれも最初の条件を除いた後の成功を予測しない。指示書にある10枚の手元資料は使っていない。
+
+**再現手順**　リポジトリ直下で `cargo build --offline --locked --manifest-path src/rebuild/Cargo.toml --target-dir target/rebuild-vertical --example office`、次に `python tests/rebuild/rich.py`。RC0 の10件と境界19・Excel 38・Word 29・PPTX 32 の追加対照が成功した（意図した拒否を含む）。個別試験は上の表の入力を `target/rebuild-vertical/debug/examples/office` の標準入力に渡し、stage / status / part / byte と load を照合する。通常の B01 を先に通し、各変更は元の入力から独立に作る（CT-227 の内部関係には CT-226 の宛先も含める）。初回の受理基準との不一致は台帳の identified であり、対策後の回帰試験は未実施。
+
+**引き継ぎ**　A1 は U01–07・U10–23 の原因別件数を調べる。A2 は U08–09 の正規 MCE、K07 等の互換審査を分離する。D6 の判断対象は U06・U11・U15・U18・U21・U23 のうち内容に影響しないと確認できた装飾差だけ。規格外の軸 ID、グラフ系列値、非表示情報を装飾とみなさない。表は原因別であり、全分岐を実行したという意味ではない。

@@ -6583,3 +6583,253 @@ cases:
     from: specified
     to: tested
     reason: 合成返信の履歴、提案の分離、旧引数、標準入力を両CLIで検査し、文書の引用符付き例を全16件更新した。
+- id: CT-224
+  scope: shared
+  category: interaction
+  tags: []
+  priority: P1
+  release_blocker: false
+  title: 未使用の既定内容型で拒否
+  target_version: "7211301"
+  status: identified
+  targets: [EC-01, EC-02]
+  fixtures: [B01]
+  assumptions: A0 の合成対照 U03。先に検出した条件のみ。詳細は docs/rebuild/release/loading.md。
+  resolution:
+    policy: proposed
+    criterion: 正当な未使用 Default だけで停止しない。重複定義とは区別
+  verification:
+    lean: {required: false, status: not_required, reason: 読み込みの合成対照}
+    unit_test: {required: true, status: pending, evidence: []}
+    integration_test: {required: true, status: pending, evidence: []}
+    benchmark: {required: false, status: not_required, reason: 数値変更や性能の採否を含めない}
+  history:
+  - version: "7211301"
+    from: identified
+    to: identified
+    reason: Opc / unsupported。停止の再現のみで対策は未検証。
+- id: CT-225
+  scope: shared
+  category: interaction
+  tags: []
+  priority: P1
+  release_blocker: false
+  title: Override の ASCII 大小文字差だけで拒否
+  target_version: "7211301"
+  status: identified
+  targets: [EC-01, EC-02]
+  fixtures: [B01]
+  assumptions: A0 の合成対照 U03。先に検出した条件のみ。詳細は docs/rebuild/release/loading.md。
+  resolution:
+    policy: proposed
+    criterion: Part 2 §7.2.3.5 の比較で一意に同じ型を得る
+  verification:
+    lean: {required: false, status: not_required, reason: 読み込みの合成対照}
+    unit_test: {required: true, status: pending, evidence: []}
+    integration_test: {required: true, status: pending, evidence: []}
+    benchmark: {required: false, status: not_required, reason: 数値変更や性能の採否を含めない}
+  history:
+  - version: "7211301"
+    from: identified
+    to: identified
+    reason: Opc / invalid。停止の再現のみで対策は未検証。
+- id: CT-226
+  scope: shared
+  category: interaction
+  tags: []
+  priority: P1
+  release_blocker: false
+  title: 関係の対象でない部品で拒否
+  target_version: "7211301"
+  status: identified
+  targets: [EC-01, EC-02]
+  fixtures: [B01]
+  assumptions: A0 の合成対照 U04。先に検出した条件のみ。詳細は docs/rebuild/release/loading.md。
+  resolution:
+    policy: proposed
+    criterion: 安全な非参照部品を無視し、表示は元と一致
+  verification:
+    lean: {required: false, status: not_required, reason: 読み込みの合成対照}
+    unit_test: {required: true, status: pending, evidence: []}
+    integration_test: {required: true, status: pending, evidence: []}
+    benchmark: {required: false, status: not_required, reason: 数値変更や性能の採否を含めない}
+  history:
+  - version: "7211301"
+    from: identified
+    to: identified
+    reason: Opc / invalid。停止の再現のみで対策は未検証。
+- id: CT-227
+  scope: shared
+  category: interaction
+  tags: []
+  priority: P1
+  release_blocker: false
+  title: 未知の関係型で文書全体が停止
+  target_version: "7211301"
+  status: identified
+  targets: [EC-01, EC-02]
+  fixtures: [B01]
+  assumptions: A0 の合成対照 U04。先に検出した条件のみ。詳細は docs/rebuild/release/loading.md。
+  resolution:
+    policy: proposed
+    criterion: OPC 記法を満たす未知関係だけで拒否しない。外部通信なし
+  verification:
+    lean: {required: false, status: not_required, reason: 読み込みの合成対照}
+    unit_test: {required: true, status: pending, evidence: []}
+    integration_test: {required: true, status: pending, evidence: []}
+    benchmark: {required: false, status: not_required, reason: 数値変更や性能の採否を含めない}
+  history:
+  - version: "7211301"
+    from: identified
+    to: identified
+    reason: Opc / invalid。停止の再現のみで対策は未検証。
+- id: CT-228
+  scope: shared
+  category: interaction
+  tags: []
+  priority: P1
+  release_blocker: false
+  title: 空の関係部品を拒否
+  target_version: "7211301"
+  status: identified
+  targets: [EC-01, EC-02]
+  fixtures: [B01]
+  assumptions: A0 の合成対照 U03。先に検出した条件のみ。詳細は docs/rebuild/release/loading.md。
+  resolution:
+    policy: proposed
+    criterion: Part 2 §6.5.3.3 の0件を許し、必須の関係欠落とは区別
+  verification:
+    lean: {required: false, status: not_required, reason: 読み込みの合成対照}
+    unit_test: {required: true, status: pending, evidence: []}
+    integration_test: {required: true, status: pending, evidence: []}
+    benchmark: {required: false, status: not_required, reason: 数値変更や性能の採否を含めない}
+  history:
+  - version: "7211301"
+    from: identified
+    to: identified
+    reason: Opc / invalid。停止の再現のみで対策は未検証。
+- id: CT-229
+  scope: shared
+  category: interaction
+  tags: []
+  priority: P1
+  release_blocker: false
+  title: 関係部品の空の Ignorable を拒否
+  target_version: "7211301"
+  status: identified
+  targets: [EC-01, EC-02]
+  fixtures: [B01]
+  assumptions: A0 の合成対照 U08。先に検出した条件のみ。詳細は docs/rebuild/release/loading.md。
+  resolution:
+    policy: proposed
+    criterion: Part 2 §6.5.3.1 と Part 3 §7.2 に従い空リストを処理
+  verification:
+    lean: {required: false, status: not_required, reason: 読み込みの合成対照}
+    unit_test: {required: true, status: pending, evidence: []}
+    integration_test: {required: true, status: pending, evidence: []}
+    benchmark: {required: false, status: not_required, reason: 数値変更や性能の採否を含めない}
+  history:
+  - version: "7211301"
+    from: identified
+    to: identified
+    reason: Opc / unsupported。停止の再現のみで対策は未検証。
+- id: CT-230
+  scope: shared
+  category: interaction
+  tags: []
+  priority: P1
+  release_blocker: false
+  title: trash 項目の名前で ZIP を拒否
+  target_version: "7211301"
+  status: identified
+  targets: [EC-01, EC-02]
+  fixtures: [B01]
+  assumptions: A0 の合成対照 U02。先に検出した条件のみ。詳細は docs/rebuild/release/loading.md。
+  resolution:
+    policy: proposed
+    criterion: §9.2.5 の形式を区別し、表示・実行しない
+  verification:
+    lean: {required: false, status: not_required, reason: 読み込みの合成対照}
+    unit_test: {required: true, status: pending, evidence: []}
+    integration_test: {required: true, status: pending, evidence: []}
+    benchmark: {required: false, status: not_required, reason: 数値変更や性能の採否を含めない}
+  history:
+  - version: "7211301"
+    from: identified
+    to: identified
+    reason: Zip / unsupported。停止の再現のみで対策は未検証。
+- id: CT-231
+  scope: shared
+  category: resources
+  tags: []
+  priority: P1
+  release_blocker: false
+  title: 部品数の予算で入力を拒否
+  target_version: "7211301"
+  status: identified
+  targets: [EC-01, EC-02]
+  fixtures: [B01]
+  assumptions: A0 の合成対照 S01。先に検出した条件のみ。詳細は docs/rebuild/release/loading.md。
+  resolution:
+    policy: proposed
+    criterion: 上限の由来を明示し超過を資源制限と診断。上限引上げは未承認
+  verification:
+    lean: {required: false, status: not_required, reason: 読み込みの合成対照}
+    unit_test: {required: true, status: pending, evidence: []}
+    integration_test: {required: true, status: pending, evidence: []}
+    benchmark: {required: false, status: not_required, reason: 数値変更や性能の採否を含めない}
+  history:
+  - version: "7211301"
+    from: identified
+    to: identified
+    reason: 48件は Opc / invalid、49件は Zip / limit。停止の再現のみで対策は未検証。
+- id: CT-232
+  scope: pptx
+  category: interaction
+  tags: []
+  priority: P1
+  release_blocker: false
+  title: ノート関係を未対応として拒否
+  target_version: "7211301"
+  status: identified
+  targets: [EC-01, EC-02]
+  fixtures: [B01]
+  assumptions: A0 の合成対照 U05。先に検出した条件のみ。詳細は docs/rebuild/release/loading.md。
+  resolution:
+    policy: proposed
+    criterion: ノートの存在だけで停止せず、その内容は表示しない
+  verification:
+    lean: {required: false, status: not_required, reason: 読み込みの合成対照}
+    unit_test: {required: true, status: pending, evidence: []}
+    integration_test: {required: true, status: pending, evidence: []}
+    benchmark: {required: false, status: not_required, reason: 数値変更や性能の採否を含めない}
+  history:
+  - version: "7211301"
+    from: identified
+    to: identified
+    reason: 各 Opc / unsupported。停止の再現のみで対策は未検証。
+- id: CT-233
+  scope: pptx
+  category: charts
+  tags: []
+  priority: P1
+  release_blocker: false
+  title: 軸を検査した後もグラフがあると拒否
+  target_version: "7211301"
+  status: identified
+  targets: [EC-01, EC-02]
+  fixtures: [B01]
+  assumptions: A0 の合成対照 U22。先に検出した条件のみ。詳細は docs/rebuild/release/loading.md。
+  resolution:
+    policy: proposed
+    criterion: 負の非ゼロを厳密経路で拒否し、正規グラフの未実装と区別。枠の代替可否は別途審査
+  verification:
+    lean: {required: false, status: not_required, reason: 読み込みの合成対照}
+    unit_test: {required: true, status: pending, evidence: []}
+    integration_test: {required: true, status: pending, evidence: []}
+    benchmark: {required: false, status: not_required, reason: 数値変更や性能の採否を含めない}
+  history:
+  - version: "7211301"
+    from: identified
+    to: identified
+    reason: 変更後 Structure / unsupported。停止の再現のみで対策は未検証。

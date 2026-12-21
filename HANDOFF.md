@@ -638,3 +638,5 @@ CT-107。分離を要求する HTML に旧キャッシュの Worker を組み合
 H2・CT-222 は[変更範囲の検査](docs/agent-workflow.md#提出時の変更範囲h2ct-222)を追加。固定コピーは方式案まで。変更されたPython自体の実行を隔離する保証はない。
 
 H5・CT-223 の[返信手順](docs/agent-workflow.md#返信の受け渡しh5ct-223)では、親が UTF-8 のファイルまたは標準入力を指定する。位置引数は互換用。返信をシェルに貼り付けない。
+
+A0（対象 `7211301`）の[読み手の契約](docs/rebuild/layers.md#a0-読み手が判断する順序)と[合成対照](docs/rebuild/release/loading.md#合成入力による対照と引き継ぎ)を参照。CT-224〜233 は identified。受け付け緩和、上限変更、互換規則、D6 の採否は未決。A1 は未使用 Default と実際の部品拒否を分け、A2 は MCE と破損救済を分ける。
