@@ -37,5 +37,6 @@ fixtures:
   A02: tests/rebuild/a2.py の合成3形式・両語彙と Word の重複描画 ID。
   A03: tests/rebuild/images.py と image_controls.py の合成 Word および media.rs の画像対照。
   A04: tests/rebuild/a4.py の3形式と共通 OPC の内容型宣言対照。
+  A05: tests/rebuild/a5.py の3形式の代替枠と完全表示・停止対照。
   A06: tests/rebuild/a6.py の合成3形式と画像部品の破損・未対応対照。
 case_registry: tracking/cases.yaml

@@ -159,16 +159,23 @@ mod tests {
 // SAFETY: one-shot request with a scalar, one-based position. No caller pointers.
 #[unsafe(no_mangle)]
 pub extern "C" fn mp_section(position: u32) -> u32 {
-    section(position, false)
+    section(position, false, false)
 }
 // SAFETY: scalar input, isolated one-shot state as in mp_section.
 #[unsafe(no_mangle)]
 pub extern "C" fn mp_trial(position: u32) -> u32 {
-    section(position, true)
+    section(position, true, false)
 }
-fn section(position: u32, trial: bool) -> u32 {
+// SAFETY: scalar position, same one-shot state as mp_section.
+#[unsafe(no_mangle)]
+pub extern "C" fn mp_display(position: u32) -> u32 {
+    section(position, false, true)
+}
+fn section(position: u32, trial: bool, display: bool) -> u32 {
     use rebuild_xml::package::{office, Stage};
-    let read = if trial {
+    let read = if display {
+        office::read_display
+    } else if trial {
         office::read_trial
     } else {
         office::read

@@ -174,7 +174,8 @@ def select_checks(root, row, changes):
 
 def run_checks(root, checks):
     return subprocess.run([sys.executable, "tools/verify.py", *checks],
-                          cwd=root, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+                          cwd=root, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
+                          env=dict(os.environ, MIRUPLEX_WORK_DEMO_SHOTS="1"))
 
 
 def advance(root, row, action, actor, note, *, cases=(), finding=False, allow_protected=None, override=None):

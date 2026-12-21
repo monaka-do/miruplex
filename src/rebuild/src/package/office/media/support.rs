@@ -102,6 +102,8 @@ pub(in crate::package::office) fn table() -> Value {
 
 #[derive(Default)]
 pub(in crate::package::office) struct Trace {
+    pub(in crate::package::office) display: bool,
+    pub(in crate::package::office) gaps: std::collections::BTreeMap<u64, Fault>,
     rows: Vec<(u64, &'static Row)>,
     pub(in crate::package::office) placement: Option<&'static str>,
 }

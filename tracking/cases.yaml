@@ -7685,3 +7685,92 @@ cases:
     from: identified
     to: specified
     reason: A6 の判定範囲を規定し合成対照で確認。
+- id: CT-257
+  scope: shared
+  category: media
+  tags: []
+  priority: P1
+  release_blocker: false
+  title: 検証済みの復号未対応画像で画面全体が停止
+  target_version: a5-display-v1
+  status: specified
+  targets: [EC-01, EC-02]
+  fixtures: [A05]
+  assumptions: 3形式とも正常画像と16ビットPNGを混在させると structure:unsupported-png16 で停止。合成対照に限定。
+  resolution:
+    policy: proposed
+    criterion: 位置と可視性が確定した対象だけに警告と枠を一括表示する
+  verification:
+    lean: {required: false, status: not_required, reason: 個別の画像構造と読み込みの検証}
+    unit_test: {required: false, status: not_required, reason: 画面と通知の確定をブラウザ統合試験で確認}
+    integration_test:
+      required: true
+      status: passed
+      version: a5-display-v1
+      command: python -B tests/rebuild/a5.py
+      evidence: [docs/rebuild/a5.md]
+    benchmark: {required: false, status: not_required, reason: 速度の比較は対象外}
+  history:
+  - version: a5-display-v1
+    from: identified
+    to: specified
+    reason: A5 の配置範囲を規定し合成対照で確認。
+- id: CT-258
+  scope: shared
+  category: media
+  tags: []
+  priority: P1
+  release_blocker: false
+  title: 正常画像が代替枠を覆っても部分表示
+  target_version: a5-display-v1
+  status: tested
+  targets: [EC-01, EC-02]
+  fixtures: [A05]
+  assumptions: A5 初稿でスライドの2枚目を1枚目と同じ座標にすると不可視の枠も警告に含めた。合成対照に限定。
+  resolution:
+    policy: proposed
+    criterion: 回転を反映した矩形と交差する追加画像を停止し辺の接触は許す
+  verification:
+    lean: {required: false, status: not_required, reason: 個別の画像構造と読み込みの検証}
+    unit_test: {required: true, status: passed, version: a5-display-v1, command: cd src/rebuild && cargo test --locked ct_258, evidence: [docs/rebuild/a5.md]}
+    integration_test:
+      required: true
+      status: passed
+      version: a5-display-v1
+      command: python -B tests/rebuild/a5.py
+      evidence: [docs/rebuild/a5.md]
+    benchmark: {required: false, status: not_required, reason: 速度の比較は対象外}
+  history:
+  - version: a5-display-v1
+    from: identified
+    to: tested
+    reason: A5 の配置範囲を規定し合成対照で確認。
+- id: CT-259
+  scope: shared
+  category: scheduling
+  tags: []
+  priority: P1
+  release_blocker: false
+  title: 公開デモの撮影で検査入力が変化する
+  target_version: a5-display-v1
+  status: specified
+  targets: [HARNESS-05]
+  fixtures: [H01, A05]
+  resolution:
+    policy: proposed
+    criterion: ハーネスからの撮影のみ追跡対象外に分離し、検査入力と通常のCI撮影先を維持する
+  verification:
+    lean: {required: false, status: not_required, reason: 試験の撮影先に限定}
+    unit_test: {required: false, status: not_required, reason: 実際の撮影と検査前後の入力指紋を照合}
+    integration_test:
+      required: true
+      status: passed
+      version: a5-display-v1
+      command: MIRUPLEX_WORK_DEMO_SHOTS=1 python tools/verify.py demo
+      evidence: [docs/agent-workflow.md]
+    benchmark: {required: false, status: not_required, reason: 速度の比較は対象外}
+  history:
+  - version: a5-display-v1
+    from: identified
+    to: specified
+    reason: A5 の初回検査を中断したデモ撮影先の分離を規定。

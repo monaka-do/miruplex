@@ -256,3 +256,6 @@
 - CT-254　復号未対応が後続画像の破損を隠す。A6 初稿で最初の画像を CMYK にし2枚目の PNG の IEND を落とすと CMYK の診断で停止。[A6 の合成対照](docs/rebuild/a6.md)。
 - CT-255　画像参照の親子関係を見落とす。A6 初稿でスライドや Drawing の根直下に a:blip だけを移すと画像関係を解決した。続く修正では XML 参照自体がない PPTX の unused-image も invalid に変化。[A6 の合成対照](docs/rebuild/a6.md)。
 - CT-256　画像判定の追加でグラフの診断が変化。A6 初稿で画像付き PPTX の負の軸 ID が配置未対応になり、グラフのみの Excel が Opc.invalid に変化。[A6 の合成対照](docs/rebuild/a6.md)。
+- CT-257　検証済みの復号未対応画像で画面全体が停止。3形式とも正常画像と16ビットPNGを混在させると structure:unsupported-png16 で停止。[A5 の合成対照](docs/rebuild/a5.md)。
+- CT-258　正常画像が代替枠を覆っても部分表示。A5 初稿でスライドの2枚目を1枚目と同じ座標にすると不可視の枠も警告に含めた。[A5 の合成対照](docs/rebuild/a5.md)。
+- CT-259　A5 の初回 submit で公開デモの計測値入り画像2枚が更新され、48検査合格後に inputs_changed で中断した。[撮影先の分離](docs/agent-workflow.md)。

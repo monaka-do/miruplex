@@ -10,6 +10,7 @@ mod deck;
 mod extended;
 mod guard;
 mod media;
+mod placements;
 mod sheets;
 mod slides;
 mod story;
@@ -249,6 +250,7 @@ fn expected(mime: &str) -> Checked<&'static str> {
 // a separate outcome even when its finite display policy stops the request.
 type Projection = Checked<Vec<Page>>;
 pub struct Book {
+    gaps: BTreeMap<u64, Fault>,
     pictures: BTreeMap<u64, Vec<u8>>,
     trial: Option<Value>,
     compatibility: Option<Value>,
@@ -282,7 +284,11 @@ pub fn read_compatible(bytes: &[u8]) -> Result<Book, LoadError> {
     )
 }
 
+pub fn read_display(bytes: &[u8]) -> Result<Book, LoadError> {
+    read_with(bytes, Mode::Display)
+}
 enum Mode {
+    Display,
     Strict,
     Trial,
     Compatible,
@@ -312,7 +318,8 @@ fn read_record(
     mode: Mode,
     trace: &mut media::support::Trace,
 ) -> Result<Book, LoadError> {
-    let try_ids = !matches!(mode, Mode::Strict);
+    let try_ids = matches!(mode, Mode::Compatible | Mode::Trial);
+    trace.display = matches!(mode, Mode::Display);
     let files = unpack_with(
         bytes,
         Budget {
@@ -353,20 +360,25 @@ fn read_record(
         }
     }
     extended::parse(&mut doc, &files)?;
+    let mut layers = placements::Layers::new();
     if !pixels.is_empty() && expected(&doc.types[&doc.main]) != Ok("w:document") {
         drawing_references(&doc).map_err(at(Stage::Structure))?;
-        let result = checked_pictures(&Err(UNSUPPORTED), &files, &doc, None, trace);
-        if result.as_ref().err().is_none_or(|e| {
-            matches!(
-                e.error.kind,
-                Fault::UnsupportedCmykJpeg | Fault::UnsupportedPng16
-            )
-        }) {
-            trace.placement = Some("unsupported");
+        if trace.display {
+            layers = placements::extract(&mut doc).map_err(at(Stage::Structure))?;
+        } else {
+            let result = checked_pictures(&Err(UNSUPPORTED), &files, &doc, None, trace);
+            if result.as_ref().err().is_none_or(|e| {
+                matches!(
+                    e.error.kind,
+                    Fault::UnsupportedCmykJpeg | Fault::UnsupportedPng16
+                )
+            }) {
+                trace.placement = Some("unsupported");
+            }
+            result?;
+            // Image support alone cannot imply placement support.
+            return Err(at(Stage::Structure)(UNSUPPORTED));
         }
-        result?;
-        // Image support alone cannot imply placement support.
-        return Err(at(Stage::Structure)(UNSUPPORTED));
     }
     let main = doc.root(&doc.main).map_err(at(Stage::Structure))?;
     let mut trial = None;
@@ -420,7 +432,8 @@ fn read_record(
         ),
         _ => return Err(at(Stage::Structure)(INVALID)),
     };
-    let pages = pages.map_err(at(Stage::Structure))?;
+    let mut pages = pages.map_err(at(Stage::Structure))?;
+    placements::attach(layers, &mut pages).map_err(at(Stage::Structure))?;
     if !pixels.is_empty() {
         trace.placement = Some("inline");
     }
@@ -451,6 +464,7 @@ fn read_record(
         }
     }
     Ok(Book {
+        gaps: std::mem::take(&mut trace.gaps),
         pictures,
         compatibility,
         trial: trial.map(|t| t.details),
@@ -578,6 +592,15 @@ fn prepare_pictures(
                     pictures.insert(id, bytes);
                 }
                 Decision::VerifiedUnsupported(kind) => {
+                    if trace.display
+                        && pages.as_ref().is_ok_and(|ps| {
+                            ps.iter()
+                                .any(|p| !p.hidden && p.items.iter().any(|i| i.image == Some(id)))
+                        })
+                    {
+                        trace.gaps.insert(id, kind);
+                        continue;
+                    }
                     // A later bad member always takes precedence over a codec gap.
                     unavailable.get_or_insert(Error {
                         part_id: id,
@@ -645,7 +668,10 @@ fn validate(kind: &str, pages: &[Page], files: &Files, doc: &Input) -> Checked<(
             if let Some(id) = item.image {
                 let (path, _) = files.iter().find(|(_, f)| f.id == id).ok_or(INVALID)?;
                 require(
-                    rich && item.text.is_empty() && item.sources.contains(&id) && doc.picture(path),
+                    (rich || kind != "word")
+                        && item.text.is_empty()
+                        && item.sources.contains(&id)
+                        && doc.picture(path),
                 )?;
             }
             total += item.text.len();
@@ -718,7 +744,7 @@ fn validate(kind: &str, pages: &[Page], files: &Files, doc: &Input) -> Checked<(
 }
 use serde_json::{json, Value};
 impl Item {
-    fn wire(&self, rich: bool, files: Option<&BTreeMap<u64, Vec<u8>>>) -> Value {
+    fn wire(&self, rich: bool, book: Option<&Book>) -> Value {
         let mut v = json!({"text":self.text,"rect":self.rect,"px":self.px,"bold":self.bold,"fill":self.fill,"ink":self.ink,
             "row":self.row,"col":self.col,"span":self.span,"turn":self.turn});
         if rich {
@@ -740,11 +766,13 @@ impl Item {
             v["italic"] = json!(self.italic);
             v["border"] = json!(self.border);
             v["rowSpan"] = json!(self.row_span);
-            v["image"] = match (self.image, files) {
-                (Some(id), Some(fs)) => fs
-                    .get(&id)
-                    .map_or(Value::Null, |bytes| Value::String(media::encode(bytes))),
-                _ => json!(self.image),
+            v["image"] = json!(self.image);
+        }
+        if let (Some(id), Some(book)) = (self.image, book) {
+            v["image"] = if let Some(reason) = book.gaps.get(&id) {
+                json!(reason.code())
+            } else {
+                json!(media::encode(&book.pictures[&id]))
             };
         }
         v
@@ -770,7 +798,12 @@ impl Book {
         match position.checked_sub(1).and_then(|i| pages.get(i as usize)) {
             Some(p) if p.hidden => json!({"meaning":"suppressed"}),
             Some(p) => {
-                let mut v = json!({"kind":self.kind,"position":position,"items":p.items.iter().map(|i|i.wire(p.size.is_some(),Some(&self.pictures))).collect::<Vec<_>>()});
+                let items: Vec<_> = p
+                    .items
+                    .iter()
+                    .map(|i| i.wire(p.size.is_some(), Some(self)))
+                    .collect();
+                let mut v = json!({"kind":self.kind,"position":position,"items":items});
                 if let Some(size) = p.size {
                     v["size"] = json!(size)
                 }

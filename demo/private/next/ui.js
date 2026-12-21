@@ -49,7 +49,7 @@ async function show(position, fragment = 1) {
     if (!doc || position<1 || position>doc.max) return;
     status("busy","読み込み中","読み込んでいます");
     let result;
-    try { result = await reader.openSection(doc.data,generation,position,fragment); }
+    try { result = await reader.openDisplay(doc.data,generation,position,fragment); }
     catch { result="worker:failed"; }
     if (current!==doc) return;
     const snapshot = reader.snapshot();
@@ -60,7 +60,7 @@ async function show(position, fragment = 1) {
         doc.fragments = snapshot.fragments;
         doc.parts[position] = doc.fragments;
         el("stage").scrollTo(0,0);
-        status("ready","読み込み成功 ・ 表示中");
+        status("ready",snapshot.display?.status==="partial" ? "読み込み成功 ・ 部分表示" : "読み込み成功 ・ 表示中");
         return;
     }
     let label = "読み込みを停止しました";

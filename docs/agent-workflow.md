@@ -101,6 +101,8 @@ harness-H2 で `python tools/verify.py work` の11検査が合格した。tools/
 
 submit・recheck の検査前後で担当ファイルまたは作業ツリーの入力指紋が変われば、終了コードにかかわらず結果を破棄し、履歴に `check_interrupted`（`reason=inputs_changed`）を残す。検査後に入力を読み直せない場合も中断とし、理由を `inputs_unreadable` とする。実行した検査なので試行上限と metrics の検査総数に含める。失敗数には含めず、実失敗の連続回数を増やすこともリセットすることもない。旧履歴の `check_failed` で理由が `inputs_changed` のものも同じ扱いにする。実行中に内容が変わり検査終了前に元に戻った場合は、前後の比較だけでは検出できない。
 
+公開デモの時間・メモリ表示を含む撮影は毎回変動する（CT-259）。work.py からの検査時だけ target/demo-* に分離し、単独実行と通常の CI は evidence/demo を使う。入力指紋の対象は変えない。a5-display-v1 では work.run_checks 経由で demo の2検査に合格し、PNG 3枚と前後の manifest 一致を確認した。
+
 中断後は変更元を確認し、入力が安定してから同じ操作をやり直す。以前の成功時の内容に戻しても、中断した再検査が成功するまでは承認できない。要対応中の許可は消費され、上限到達なら blocked になる。
 
 harness-H3 の合成作業で `python tools/test_work.py -k test_h3` を実行。変更前の dab7730 では4件中3件が失敗し、別ファイルの変更3回で escalate した。H3 初版では再検査中にファイルをディレクトリに置き換えると IsADirectoryError で試行数が1のままになり、復元後に承認できた。修正後は追加の読取不能試験を含め5件合格。CLI で中断3回なら develop、5回で blocked、実失敗3回なら escalate と理由なしの続行拒否、再検査中断後の承認拒否を確認。混在履歴では新旧の中断を挟んでも実失敗3件を数えた。[T1 の有限モデル](../formal/tla/README.md)も参照。

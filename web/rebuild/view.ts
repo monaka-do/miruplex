@@ -454,7 +454,12 @@ function png(base64: string): Raster {
     return { bytes, width, height, alpha: bytes[25] === 6 };
 }
 
-export function validateSection(source: string, position: number, images: Raster[] = [], trial = false): Section {
+function codec(value: string) {
+    return value === "unsupported-png16" ? "16ビットPNG" :
+        value === "unsupported-cmyk-jpeg" ? "CMYK JPEG" : undefined;
+}
+
+export function validateSection(source: string, position: number, images: Raster[] = [], trial = false, allowFrames = false): Section {
     const utf8 = new TextEncoder();
     requireValid(typeof source === "string" && source.length <= mib && utf8.encode(source).length <= mib);
     const fields = fieldCount(source);
@@ -484,8 +489,18 @@ export function validateSection(source: string, position: number, images: Raster
     const { kind, items } = section;
     requireValid(kind === "pptx" || kind === "excel" || kind === "word");
     requireValid(Number.isSafeInteger(position) && position > 0 && position <= 0xffffffff &&
-        section.position === position && Array.isArray(items) && items.length <= itemLimit &&
-        fields === keys.length + (adjusted ? 2 : 0) + fieldsPerItem.length * items.length);
+        section.position === position && Array.isArray(items) && items.length <= itemLimit);
+    let expected = keys.length + (adjusted ? 2 : 0) + fieldsPerItem.length * items.length;
+    let overlays = 0, placements = 0;
+    function picture(value: string) {
+        requireValid(++placements <= 32 && typeof value === "string");
+        if (allowFrames && codec(value)) return;
+        const raster = png(value);
+        imageBytes += raster.bytes.length;
+        pixels += raster.width * raster.height;
+        requireValid(imageBytes <= mib / 2 && pixels <= mib);
+        images.push(raster);
+    }
     let bytes = 0, lines = 0, imageBytes = 0, pixels = 0;
     let shadows = 0, shadowArea = 0;
     let bodyEnd: number | undefined;
@@ -493,7 +508,9 @@ export function validateSection(source: string, position: number, images: Raster
     let bodyStart: number | undefined;
     let block: WordItem | undefined;
     for (const item of items) {
-        exactFields(item, fieldsPerItem);
+        const overlay = !rich && allowFrames && kind !== "word" && Object.hasOwn(item, "image");
+        requireValid(!overlays || overlay);
+        exactFields(item, overlay ? [...fieldsPerItem, "image"] : fieldsPerItem);
         const { text, rect, px, bold, fill, ink, row, col, span, turn } = item;
         requireValid(typeof text === "string" && !/[\x00-\x08\x0B-\x1F\uD800-\uDFFF\uFFFE\uFFFF]/u.test(text));
         const length = utf8.encode(text).length;
@@ -502,7 +519,12 @@ export function validateSection(source: string, position: number, images: Raster
             (fill === null || color(fill)));
         requireValid([row, col, span, turn].every(n => Number.isSafeInteger(n) && n >= 0 && n <= 0xffffffff));
         requireValid(turn <= 3 && (kind === "pptx" || turn === 0));
-        if (kind === "excel") {
+        if (overlay) {
+            requireValid(!row && !col && !span && !turn && !text && fill === null);
+            expected++;
+            overlays++;
+            picture((item as RichItem).image!);
+        } else if (kind === "excel") {
             requireValid(row >= 1 && row <= 1048576 && col >= 1 && col <= 16384 &&
                 (rich ? span >= 1 && col - 1 + span <= 16384 : span === 0));
         } else if (kind === "word" && row > 0) {
@@ -603,13 +625,10 @@ export function validateSection(source: string, position: number, images: Raster
         }
         if (image !== null) {
             requireValid(kind === "word" && !text && !row && images.length < 32);
-            const raster = png(image);
-            imageBytes += raster.bytes.length;
-            pixels += raster.width * raster.height;
-            requireValid(imageBytes <= mib / 2 && pixels <= mib);
-            images.push(raster);
+            picture(image);
         }
     }
+    requireValid(fields === expected);
     return section;
 }
 
@@ -960,6 +979,13 @@ function richText(box: SVGSVGElement, item: RichItem, ctx: CanvasRenderingContex
     });
 }
 
+interface DisplayResult {
+    status: "partial" | "complete";
+    displayedImages: number;
+    faithfulImages: null;
+    frames: {order: number; reason: string}[];
+}
+
 function drawSection({ kind, items, size: dimensions }: Section, rasters: ReturnType<typeof imagePaths>, fragment = 1) {
     const [width, height] = dimensions ?? [960, 720];
     const svg = element("svg", { width: String(width), height: String(height),
@@ -977,11 +1003,14 @@ function drawSection({ kind, items, size: dimensions }: Section, rasters: Return
     const fragments = plan?.fragments ?? 1;
     requireValid(Number.isSafeInteger(fragment) && fragment >= 1 && fragment <= fragments);
     let imageIndex = 0;
+    const outcome: DisplayResult = {status:"complete", displayedImages:0, faithfulImages:null, frames:[]};
     svg.setAttributeNS("http://www.w3.org/2000/xmlns/", "xmlns", svgNS);
     items.forEach(({ text, rect, px, bold, fill, ink, row, col, span, turn }, i) => {
         // Raster indices belong to the original item order, including images
         // from earlier and later fragments that have no SVG on this page.
-        const raster = dimensions && (items[i] as RichItem).image !== null ? imageIndex++ : -1;
+        const image = (items[i] as RichItem).image;
+        const gap = image && codec(image);
+        const raster = image && !gap ? imageIndex++ : -1;
         const word = plan?.visible.get(i);
         if (plan && !word) return;
         const [x, y, w, h] = word?.rect ?? rect;
@@ -1011,21 +1040,7 @@ function drawSection({ kind, items, size: dimensions }: Section, rasters: Return
                 background.setAttribute("stroke", "#64748B");
                 background.setAttribute("stroke-width", "1");
             }
-            if (item.image !== null) {
-                const raw = rasters[raster];
-                const group = element("g", {
-                    role: "img", "aria-label": "画像", "shape-rendering": "crispEdges",
-                    transform: "scale(" + w/raw.width + " " + h/raw.height + ")",
-                });
-                for (const [color, d] of raw.paths) {
-                    const fill = "#" + (color & 0xffffff).toString(16).padStart(6, "0").toUpperCase();
-                    const path = element("path", { fill, d });
-                    const opacity = color >>> 24;
-                    if (opacity !== 255) path.setAttribute("fill-opacity", String(opacity / 255));
-                    group.append(path);
-                }
-                box.append(group);
-            } else if (text || (sheet && (item as SheetItem).missing)) {
+            if (!image && (text || (sheet && (item as SheetItem).missing))) {
                 requireValid(!!ctx);
                 richText(box, item, ctx, sheet, word);
             }
@@ -1044,9 +1059,37 @@ function drawSection({ kind, items, size: dimensions }: Section, rasters: Return
                 box.append(node);
             });
         }
+        if (image && gap) {
+            outcome.status = "partial";
+            outcome.frames.push({order:i, reason:image});
+            box.setAttribute("role", "img");
+            box.setAttribute("aria-label", "未対応画像 " + (i+1) + "（" + gap + "）");
+            background.setAttribute("fill", "#FFF4D9");
+            background.setAttribute("stroke", "#885110");
+            background.setAttribute("stroke-width", "3");
+            const label = element("text", {x:String(w/2),y:String(h/2), "text-anchor":"middle",
+                "dominant-baseline":"central", fill:"#603600", "font-size":String(Math.min(16,w/6,h/2))});
+            label.textContent = "未対応画像";
+            box.append(label);
+        } else if (image) {
+            outcome.displayedImages++;
+            const raw = rasters[raster];
+            const group = element("g", {
+                role: "img", "aria-label": "画像", "shape-rendering": "crispEdges",
+                transform: "scale(" + w/raw.width + " " + h/raw.height + ")",
+            });
+            for (const [color, d] of raw.paths) {
+                const fill = "#" + (color & 0xffffff).toString(16).padStart(6, "0").toUpperCase();
+                const path = element("path", { fill, d });
+                const opacity = color >>> 24;
+                if (opacity !== 255) path.setAttribute("fill-opacity", String(opacity / 255));
+                group.append(path);
+            }
+            box.append(group);
+        }
         svg.append(box);
     });
-    return {svg, fragments};
+    return {svg, fragments, outcome};
 }
 
 // R3 用。読み込みと描画を同じ一回限りの Worker で行う。
@@ -1054,11 +1097,12 @@ function drawSection({ kind, items, size: dimensions }: Section, rasters: Return
 type Load = "none" | "strict" | "trial" | "rejected";
 interface Ticket extends Request {
     inputCharge: number;
-    mode: "document" | "section" | "trial";
+    mode: "document" | "section" | "trial" | "display";
+    outcome?: DisplayResult;
     trial?: TrialReport;
     digest?: Promise<string>;
     fonts?: string[];
-    draw?: () => {svg: SVGSVGElement; fragments: number};
+    draw?: () => ReturnType<typeof drawSection>;
     fragment: number;
     fragments: number;
     generation: number;
@@ -1101,6 +1145,7 @@ export class Reader {
     #experimental = false;
     #notice?: HTMLDivElement;
     #report?: TrialReport;
+    #display?: DisplayResult;
     #history = 0;
     #shown?: SVGSVGElement;
     #template?: string;
@@ -1112,6 +1157,7 @@ export class Reader {
 
     snapshot() {
         return {
+            ...(this.#display ? {display: structuredClone(this.#display)} : {}),
             ...(this.#report ? { trial: { ...this.#report } } : {}),
             ...(this.#shown?.getAttribute("aria-description") ? { notice: "cached-values" } : {}),
             documentId: this.#documentId, position: this.#position, requested: this.#requested,
@@ -1128,6 +1174,10 @@ export class Reader {
 
     open(bytes: Uint8Array, documentId: number, position: number): Promise<string> {
         return this.#open("document", bytes, documentId, position);
+    }
+
+    openDisplay(bytes: Uint8Array, documentId: number, position: number, fragment = 1): Promise<string> {
+        return this.#open("display", bytes, documentId, position, fragment);
     }
 
     openSection(bytes: Uint8Array, documentId: number, position: number, fragment = 1): Promise<string> {
@@ -1233,7 +1283,7 @@ export class Reader {
                 try {
                     if (t.mode !== "document") {
                         const images: Raster[] = [];
-                        const section = validateSection(data.source, t.position, images, adjusted);
+                        const section = validateSection(data.source, t.position, images, adjusted, t.mode === "display");
                         requireValid(!!section.trial === adjusted);
                         if (section.trial) t.trial = { ...section.trial, sourceSha256: data.sourceSha256 };
                         const paths = imagePaths(images, data.pixels);
@@ -1290,11 +1340,22 @@ export class Reader {
                 requireValid(t.fragment <= drawn.fragments && drawn.fragments <= 64);
                 t.svg = drawn.svg;
                 t.fragments = drawn.fragments;
+                if (t.mode === "display") t.outcome = drawn.outcome;
             }
             catch { return this.#finish(t, "viewer:invalid"); }
         }
         if (!t.svg) return this.#finish(t, "viewer:invalid");
         let notice: HTMLDivElement | undefined;
+        if (t.outcome?.status === "partial") {
+            // Attach warning and frame together, then validate both in the same turn.
+            notice = document.createElement("div");
+            notice.setAttribute("role", "status");
+            notice.setAttribute("aria-live","polite");
+            notice.setAttribute("aria-atomic","true");
+            notice.style.cssText = "padding:6px 10px;color:#603600;background:#fff4d9;font:14px/22px sans-serif;white-space:normal";
+            notice.textContent = "部分表示 ・ 復号未対応の画像を枠で表示 " +
+                t.outcome.frames.map(f => "要素" + (f.order+1) + "（" + codec(f.reason) + "）").join("、");
+        }
         if (t.trial) {
             // 見える通知を確立してから文書を出す。画像や選択領域とは分ける。
             try {
@@ -1339,9 +1400,10 @@ export class Reader {
                 return this.#finish(t, "viewer:invalid");
             }
         }
+        this.#display = t.outcome;
         this.#report = t.trial;
         this.#notice = notice;
-        if (notice) this.#load = "trial";
+        if (t.trial) this.#load = "trial";
         this.#position = t.position;
         this.#fragment = t.fragment;
         this.#fragments = t.fragments;
@@ -1407,6 +1469,7 @@ export class Reader {
             adjust(-template);
         }
         this.#notice?.remove();
+        this.#display = undefined;
         this.#notice = this.#report = undefined;
         this.#experimental = false;
         this.#requested = this.#position = this.#documentId = null;
