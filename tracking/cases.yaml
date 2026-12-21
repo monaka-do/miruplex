@@ -7100,7 +7100,7 @@ cases:
     to: tested
     reason: 画像単体と Word の文書対照で確認。公開判定は別途。
   regression_test: tests/regressions/test_a3_images.py
-  regression_digest: 3303a65f7131a26d6357156f89cb9018d7e22b236e8a3e8d77d8af807cd5f71f
+  regression_digest: 4520829ed584dece9bfccff94d4966361a5f99df8b671592d01840b292b44ac2
 - id: CT-242
   scope: word
   category: media
@@ -7141,7 +7141,7 @@ cases:
     to: tested
     reason: 画像単体と Word の文書対照で確認。公開判定は別途。
   regression_test: tests/regressions/test_a3_images.py
-  regression_digest: ee6d1b8c034f6333bc90fb80d7e4b0704b8ddb55fb700e59d1e8a8904cc86d1a
+  regression_digest: a143694cccd09644aa5cf9cbd0b0ca7f0cb45c1698ca7cca3e1713bd4564848a
 - id: CT-243
   scope: word
   category: media
@@ -7182,7 +7182,7 @@ cases:
     to: tested
     reason: 画像単体と Word の文書対照で確認。公開判定は別途。
   regression_test: tests/regressions/test_a3_images.py
-  regression_digest: 985d60d9097bc1231961cd473ea32823823da2a54ae794d3e7328ff8a1130f53
+  regression_digest: dea1ba013e9dd492b9b0cfbfeb235be1f2ad9dc4bc609209c50d183825181511
 - id: CT-244
   scope: word
   category: media
@@ -7223,7 +7223,7 @@ cases:
     to: tested
     reason: 画像単体と Word の文書対照で確認。公開判定は別途。
   regression_test: tests/regressions/test_a3_images.py
-  regression_digest: b07a0eb93bf09b91f80cfa97cad64b882fc0582e6a9f51ac36bd4026786997e6
+  regression_digest: 303bc5a1d1a12d33c6471a46b641b8539b3493be22c0e910500bb5d696d5b1ab
 - id: CT-245
   scope: word
   category: media
@@ -7231,8 +7231,8 @@ cases:
   priority: P1
   release_blocker: false
   title: 複数のサムネイルを許容
-  target_version: a3-images-v1
-  status: specified
+  target_version: a3-images-v2
+  status: tested
   targets: [EC-01, EC-02]
   fixtures: [A03]
   assumptions: 合成 Word の行内画像とサムネイル。対象は A3 の統合版。
@@ -7241,11 +7241,16 @@ cases:
     criterion: 画像関係を複数使えてもサムネイルの重複を拒否する。
   verification:
     lean: {required: false, status: not_required, reason: 画像形式と文書読み込みの合成対照}
-    unit_test: {required: true, status: pending, evidence: []}
+    unit_test:
+      required: true
+      status: passed
+      version: a3-images-v2
+      command: cargo test --locked --manifest-path src/rebuild/Cargo.toml --target-dir target/rebuild-vertical --lib ct_24
+      evidence: [docs/rebuild/a3.md]
     integration_test:
       required: true
       status: passed
-      version: a3-images-v1
+      version: a3-images-v2
       command: python tools/regressions.py tests/regressions/test_a3_images.py
       evidence: [docs/rebuild/a3.md]
     benchmark: {required: false, status: not_required, reason: 性能の優劣を判定しない}
@@ -7254,8 +7259,12 @@ cases:
     from: identified
     to: specified
     reason: A3 で再現し拒否と表示の条件を区別。
+  - version: a3-images-v2
+    from: specified
+    to: tested
+    reason: 個別の Rust 単体試験と合成 Word 回帰試験の両方で確認。
   regression_test: tests/regressions/test_a3_images.py
-  regression_digest: a0618aa32a39ceba2a1934f7a29bceb708f269076b3ee049a7ce05f4a983d67a
+  regression_digest: 0e03a5d52a8cc57b783bda913e7996b7baa6cb149f6666b2ccd4da5bf6ce539c
 - id: CT-246
   scope: word
   category: media
@@ -7263,8 +7272,8 @@ cases:
   priority: P1
   release_blocker: false
   title: レイアウト停止が画像破損を隠す
-  target_version: a3-images-v1
-  status: specified
+  target_version: a3-images-v2
+  status: tested
   targets: [EC-01, EC-02]
   fixtures: [A03]
   assumptions: 合成 Word の行内画像とサムネイル。対象は A3 の統合版。
@@ -7273,11 +7282,16 @@ cases:
     criterion: レイアウト停止時も画像破損は読み込み時に拒否する。
   verification:
     lean: {required: false, status: not_required, reason: 画像形式と文書読み込みの合成対照}
-    unit_test: {required: true, status: pending, evidence: []}
+    unit_test:
+      required: true
+      status: passed
+      version: a3-images-v2
+      command: cargo test --locked --manifest-path src/rebuild/Cargo.toml --target-dir target/rebuild-vertical --lib ct_24
+      evidence: [docs/rebuild/a3.md]
     integration_test:
       required: true
       status: passed
-      version: a3-images-v1
+      version: a3-images-v2
       command: python tools/regressions.py tests/regressions/test_a3_images.py
       evidence: [docs/rebuild/a3.md]
     benchmark: {required: false, status: not_required, reason: 性能の優劣を判定しない}
@@ -7286,8 +7300,12 @@ cases:
     from: identified
     to: specified
     reason: A3 で再現し拒否と表示の条件を区別。
+  - version: a3-images-v2
+    from: specified
+    to: tested
+    reason: 個別の Rust 単体試験と合成 Word 回帰試験の両方で確認。
   regression_test: tests/regressions/test_a3_images.py
-  regression_digest: 6b33720f6b647309f31e6a38b46a9a29f488c9d9bd60e152b350555819388879
+  regression_digest: bed48f06ea682ec99f0fd09fac5119ee4f5921a69151bdaaf6df7e970b188421
 - id: CT-247
   scope: word
   category: media
@@ -7295,8 +7313,8 @@ cases:
   priority: P1
   release_blocker: false
   title: 後続の画像破損で互換試行の診断が通常経路と異なる
-  target_version: a3-images-v1
-  status: specified
+  target_version: a3-images-v2
+  status: tested
   targets: [EC-01, EC-02]
   fixtures: [A03]
   assumptions: 合成 Word の行内画像とサムネイル。対象は A3 の統合版。
@@ -7305,11 +7323,16 @@ cases:
     criterion: 画像が壊れていたら試行を拒否し、通常解析と同じ部品と位置を返す。
   verification:
     lean: {required: false, status: not_required, reason: 画像形式と文書読み込みの合成対照}
-    unit_test: {required: true, status: pending, evidence: []}
+    unit_test:
+      required: true
+      status: passed
+      version: a3-images-v2
+      command: cargo test --locked --manifest-path src/rebuild/Cargo.toml --target-dir target/rebuild-vertical --lib ct_24
+      evidence: [docs/rebuild/a3.md]
     integration_test:
       required: true
       status: passed
-      version: a3-images-v1
+      version: a3-images-v2
       command: python tools/regressions.py tests/regressions/test_a3_images.py
       evidence: [docs/rebuild/a3.md]
     benchmark: {required: false, status: not_required, reason: 性能の優劣を判定しない}
@@ -7318,5 +7341,9 @@ cases:
     from: identified
     to: specified
     reason: A3 で再現し拒否と表示の条件を区別。
+  - version: a3-images-v2
+    from: specified
+    to: tested
+    reason: 個別の Rust 単体試験と合成 Word 回帰試験の両方で確認。
   regression_test: tests/regressions/test_a3_images.py
-  regression_digest: 9b0f7c93b51a2dbc7a6d4a51df6dff6d40bd142481ab3aa9d25d9f85a3153047
+  regression_digest: 8041db3f479a59b7f678409372ce291eaa65fec0f41a4418d690341695edec9d

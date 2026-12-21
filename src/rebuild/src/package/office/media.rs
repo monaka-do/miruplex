@@ -228,8 +228,7 @@ mod tests {
 #[cfg(test)]
 mod a3 {
     use super::super::*;
-    #[test]
-    fn translucent_image_part_is_accepted() {
+    fn alpha_part() -> (Input, Files) {
         let path = "word/media/alpha.png".to_owned();
         let bytes = vec![
             137, 80, 78, 71, 13, 10, 26, 10, 0, 0, 0, 13, 73, 72, 68, 82, 0, 0, 0, 1, 0, 0, 0, 1,
@@ -237,7 +236,7 @@ mod a3 {
             192, 208, 0, 0, 4, 129, 1, 128, 44, 85, 206, 176, 0, 0, 0, 0, 73, 69, 78, 68, 174, 66,
             96, 130,
         ];
-        let mut doc = Input {
+        let doc = Input {
             trial_safe: false,
             profile: Profile::Transitional,
             main: "word/document.xml".into(),
@@ -245,7 +244,62 @@ mod a3 {
             links: BTreeMap::new(),
             types: BTreeMap::from([(path.clone(), "image/png".into())]),
         };
-        let mut files = Files::from([(path, Entry { id: 1, bytes })]);
+        let files = Files::from([(path, Entry { id: 1, bytes })]);
+        (doc, files)
+    }
+
+    #[test]
+    fn ct_246_layout_stop_still_checks_iend() {
+        let (doc, mut files) = alpha_part();
+        let stopped = Err(UNSUPPORTED);
+        assert!(prepare_pictures(&stopped, &files, &doc)
+            .unwrap()
+            .contains_key(&1));
+        let bytes = &mut files.values_mut().next().unwrap().bytes;
+        bytes.truncate(bytes.len() - 12); // remove IEND, preserve the header
+        assert_eq!(
+            prepare_pictures(&stopped, &files, &doc).unwrap_err(),
+            Error {
+                part_id: 1,
+                ..INVALID
+            }
+        );
+    }
+
+    #[test]
+    fn ct_247_trial_keeps_original_diagnostic_on_picture_failure() {
+        let (doc, mut files) = alpha_part();
+        let pages = Ok(Vec::new());
+        let original = Error {
+            part_id: 15,
+            byte: 1453,
+            ..INVALID
+        };
+        let trial = compat::Trial {
+            original,
+            details: Value::Null,
+        };
+        assert!(checked_pictures(&pages, &files, &doc, Some(&trial)).is_ok());
+        let entry = files.values_mut().next().unwrap();
+        entry.id = 18;
+        entry.bytes.truncate(entry.bytes.len() - 12);
+        let image = checked_pictures(&pages, &files, &doc, None).unwrap_err();
+        assert_eq!(image.stage, Stage::Structure);
+        assert_eq!(
+            image.error,
+            Error {
+                part_id: 18,
+                ..INVALID
+            }
+        );
+        let rejected = checked_pictures(&pages, &files, &doc, Some(&trial)).unwrap_err();
+        assert_eq!(rejected.stage, Stage::Structure);
+        assert_eq!(rejected.error, original);
+    }
+
+    #[test]
+    fn translucent_image_part_is_accepted() {
+        let (mut doc, mut files) = alpha_part();
         extended::parse(&mut doc, &files).unwrap();
         let mut bytes = files.pop_first().unwrap().1.bytes;
         let out = media::normalize("image/png", &bytes).unwrap();

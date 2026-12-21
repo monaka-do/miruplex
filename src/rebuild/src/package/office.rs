@@ -344,9 +344,7 @@ fn read_with(bytes: &[u8], try_ids: bool) -> Result<Book, LoadError> {
         _ => return Err(at(Stage::Structure)(INVALID)),
     };
     let pages = pages.map_err(at(Stage::Structure))?;
-    // A later image failure cancels a trial with the original strict diagnostic.
-    let pictures = prepare_pictures(&pages, &files, &doc)
-        .map_err(|error| at(Stage::Structure)(trial.as_ref().map_or(error, |t| t.original)))?;
+    let pictures = checked_pictures(&pages, &files, &doc, trial.as_ref())?;
     let pages = pages.and_then(|pages| {
         // Accepted trials have already passed validate under the original ID diagnostic.
         if trial.is_none() {
@@ -362,6 +360,17 @@ fn read_with(bytes: &[u8], try_ids: bool) -> Result<Book, LoadError> {
         pages,
         model: doc,
     })
+}
+
+// A later image failure cancels a trial with the original strict diagnostic.
+fn checked_pictures(
+    pages: &Projection,
+    files: &Files,
+    doc: &Input,
+    trial: Option<&compat::Trial>,
+) -> Result<BTreeMap<u64, Vec<u8>>, LoadError> {
+    prepare_pictures(pages, files, doc)
+        .map_err(|error| at(Stage::Structure)(trial.map_or(error, |t| t.original)))
 }
 
 fn prepare_pictures(

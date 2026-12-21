@@ -245,3 +245,57 @@ pub(super) fn parse_graph(files: &Files, multi: bool) -> Checked<Graph> {
         main,
     })
 }
+
+#[cfg(test)]
+#[test]
+fn ct_245_two_distinct_thumbnails_are_invalid() {
+    // Only the relationship graph is under test. The payloads are opaque here.
+    let types = format!(
+        r#"<Types xmlns="{TYPES}"><Default Extension="rels" ContentType="{REL_TYPE}"/><Default Extension="jpeg" ContentType="{JPEG}"/><Override PartName="/word/document.xml" ContentType="{WORD}"/></Types>"#
+    );
+    let rels = |extra: &str| {
+        format!(r#"<Relationships xmlns="{RELS}"><Relationship Id="doc" Type="{TRANS}/officeDocument" Target="word/document.xml"/><Relationship Id="one" Type="{RELS}/metadata/thumbnail" Target="one.jpeg"/>{extra}</Relationships>"#).into_bytes()
+    };
+    let mut files = Files::from([
+        (
+            MANIFEST.into(),
+            Entry {
+                id: 1,
+                bytes: types.into_bytes(),
+            },
+        ),
+        (
+            "_rels/.rels".into(),
+            Entry {
+                id: 2,
+                bytes: rels(""),
+            },
+        ),
+        (
+            "word/document.xml".into(),
+            Entry {
+                id: 3,
+                bytes: vec![],
+            },
+        ),
+        (
+            "one.jpeg".into(),
+            Entry {
+                id: 4,
+                bytes: vec![],
+            },
+        ),
+    ]);
+    assert!(parse_graph(&files, true).is_ok());
+    files.insert(
+        "two.jpeg".into(),
+        Entry {
+            id: 5,
+            bytes: vec![],
+        },
+    );
+    files.get_mut("_rels/.rels").unwrap().bytes = rels(&format!(
+        r#"<Relationship Id="two" Type="{RELS}/metadata/thumbnail" Target="two.jpeg"/>"#
+    ));
+    assert_eq!(parse_graph(&files, true).err(), Some(INVALID));
+}

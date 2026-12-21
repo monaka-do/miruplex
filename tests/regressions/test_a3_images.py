@@ -1,4 +1,4 @@
-"""CT-241–246. Check the native reader separately from the Chromium pixel oracle."""
+"""CT-241–247. Check the native reader separately from the Chromium pixel oracle."""
 import json
 from pathlib import Path
 import subprocess
