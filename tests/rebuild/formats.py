@@ -283,14 +283,56 @@ def mutations():
     return outcomes
 
 
+def selected_content(key, data):
+    """D1: ISO 29500-3 AlternateContent and Part 1 workbook/presentation references."""
+    group, profile, case = key.split('/')
+    selected = {
+        ('D1', 'field'): ('word/document.xml', b'w:p', [['前保存後']]),
+        ('X1', 'sparse'): ('xl/workbook.xml', b'sheets', [['0', '9'], ['731']]),
+        ('P1', 'base'): ('p.xml', b'p:sldIdLst', [['HEAD2', 'SUB2'], ['HEAD1', 'SUB1']]),
+    }
+    if (group, case) not in selected:
+        return 0
+    path, tag, expected = selected[group, case]
+    files = unpack(data)
+    xml = files[path]
+    start, end = b'<' + tag + b'>', b'</' + tag + b'>'
+    require(xml.count(start) == xml.count(end) == 1, key, 'D1 fixture')
+    body = xml[xml.index(start):xml.index(end) + len(end)]
+    skipped = (body.replace('保存'.encode(), b'ignored') if group == 'D1'
+               else body.replace(b'r:id="', b'r:id="missing-'))
+    require(body != skipped, key, 'D1 inactive branch')
+    alternate = (b'<mc:AlternateContent xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" '
+                 b'xmlns:u="urn:unsupported"><mc:Choice Requires="u">' + skipped +
+                 b'</mc:Choice><mc:Fallback>' + body + b'</mc:Fallback></mc:AlternateContent>')
+    files[path] = xml.replace(body, alternate)
+    result = run(p.pack(files))
+    require(result['status'] == 'strict' and result['model']['profile'] == profile and
+            [[item['text'] for item in page['items']] for page in result['pages']] == expected,
+            key, 'D1 selected content')
+    if group == 'D1':
+        return 1
+    rels, kind = ('xl/_rels/workbook.xml.rels', b'worksheet') if group == 'X1' else ('_rels/p.xml.rels', b'slide')
+    before = b'/' + kind + b'"'
+    require(before in files[rels], key, 'D1 relationship')
+    files[rels] = files[rels].replace(before, b'/image"', 1)
+    rejected = run(p.pack(files))
+    require(rejected['status'] == 'invalid' and not rejected.get('pages'), key, 'D1 wrong relationship', rejected.get('status'))
+    return 2
+
+
 def main():
     import extra_colors
     subprocess.run(['cargo','build','--offline','--locked','--manifest-path','src/rebuild/Cargo.toml',
                     '--target-dir','target/rebuild-vertical','--example','office'],check=True,cwd=ROOT)
     docs={}
+    transferred = 0
     for key,data,status,pages in trials():
+        transferred += selected_content(key, data)
         require(key not in docs,key)
         docs[key]=compare(key,data,status,pages)
+    require(transferred == 10, 'D1 expected both profiles for all three formats')
+    print('D1 selected content and relationship checks:', transferred)
     extra={}
     for key,data,status,pages in display_mutations():
         got=run(data)

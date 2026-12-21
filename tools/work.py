@@ -24,6 +24,36 @@ BUILD_INPUTS = RUST_INPUTS | {"package.json", "package-lock.json", "tsconfig.jso
 LEDGER_FILES = ("tracking/cases.yaml", "tracking/categories.yaml", "tracking/review-hints.yaml")
 
 
+# D1. SHA-256 of the sorted path -> content hash map at bfbc840.
+FROZEN_OOXML = "2ae32602c6ac8f0bb14aa22a43b4878f21a356f8f824dfb882ed910f11763a50"
+
+
+def frozen_path(name):
+    return name in ("src/ooxml", "src/ooxml.rs") or name.startswith("src/ooxml/")
+
+
+def require_editable(files):
+    for name in files:
+        if frozen_path(name):
+            raise ValueError(f"D1: {name} は凍結済み。共通エンジンの開発先は src/rebuild/ です")
+
+
+def verify_frozen_ooxml(root):
+    """Check the checkout, including untracked files, without relying on Git history."""
+    directory = root / "src/ooxml"
+    alternate = root / "src/ooxml.rs"
+    if directory.resolve() != directory or alternate.is_symlink() or alternate.exists():
+        raise ValueError("D1: src/ooxml の参照先が変わっています")
+    files = {}
+    for path in directory.rglob("*"):
+        if path.is_symlink() or not (path.is_file() or path.is_dir()):
+            raise ValueError(f"D1: unexpected file in frozen source: {path}")
+        if path.is_file():
+            files[path.relative_to(root).as_posix()] = hashlib.sha256(path.read_bytes()).hexdigest()
+    if digest(files) != FROZEN_OOXML:
+        raise ValueError("D1: src/ooxml が凍結時の内容と異なります。src/rebuild/ を使用してください")
+
+
 def catalog(root, *, scope=None, category=None, blockers=False):
     tasks = {}
     ledger = None
@@ -68,6 +98,7 @@ def catalog(root, *, scope=None, category=None, blockers=False):
                     or not (Path(name).parts[0] in SOURCE_DIRS or name in LEDGER_FILES
                             or name in BUILD_INPUTS or name.startswith("spec/ooxml/"))):
                 raise ValueError("invalid file path")
+        require_editable(task["files"])
         task["checks"] = list(dict.fromkeys(checks + required_checks(task["files"], rows)))
         if not task["checks"]:
             raise ValueError(f"{key}: missing checks")
@@ -98,6 +129,8 @@ def inputs(root):
 
 
 def assign(root, tasks, state, agents):
+    for task in tasks.values():
+        require_editable(task["files"])
     path = root/"tracking/review-hints.yaml"
     guidance = load(path) if path.is_file() else []
     if path.is_file():
@@ -107,6 +140,7 @@ def assign(root, tasks, state, agents):
 
 
 def select_checks(root, row, changes):
+    require_editable(changes)
     checks = required_checks(changes, [])
     if (root/"tests/regressions").is_dir() or row.get("findings"):
         checks.append("regressions")
@@ -181,6 +215,8 @@ def main():
             cmd.add_argument("--finding", type=Path)
             cmd.add_argument("--case", action="append", default=[])
     args = cli.parse_args()
+    if args.action in ("assign", "cycle", "submit", "recheck", "approve"):
+        verify_frozen_ooxml(ROOT)
     failed = None
     with locked(ROOT/"target/work") as state:
         board = proposals.Board(ROOT/"tracking/proposals.json")

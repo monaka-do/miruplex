@@ -230,14 +230,15 @@ word_probe は段落テキストを WASM の出力と照合する試験を生成
 
 - 作業の割り当て時と提出時の実差分から選んだ試験を合算する。共通 Rust 部分（形式別モジュールを除く src、Cargo・ビルド・ツールチェーン）、共通プロトコル、共通の生成・試験パス、台帳の shared は word、excel、build、pptx_browser を含む。Rust 変更には rust、Web 変更には node も付く。具体的な対象は tools/check_policy.py の required_checks を参照。
 - Excel の手動検証は python3 tools/verify.py excel。自動起票は python3 tools/work.py plan --scope excel で候補を確認する。合成 XLSX の期待値検査と既存の Rust OPC 試験を実行する。Word は既存の試作、PPTX は実際のブラウザ試験。Excel 製品読み取りを接続したら同じ合成入力を渡して期待値と照合する。それまでは Excel 製品動作の合格としない。
-- 共通の新モジュールは src/ooxml/ に置く。生成器は tools/ooxml/、規則は spec/ooxml/、合成試験は tests/ooxml/ または tests/shared/、共通 Web 処理は web/shared/ または web/ooxml/。既存 Word 試作は別ビルドなので、試作が新モジュールを参照する段階で tests/word/build.py の依存元も更新する。
+- [開発方針 D1](rebuild/engine-freeze.md) により共通 OOXML の実装先は `src/rebuild/src/`。クレート内試験は `src/rebuild/tests/`、生成器と検証は `tools/rebuild/`、3形式の合成試験は `tests/rebuild/`、表示側は `web/rebuild/` に置く。新エンジンの確認は `python3 tools/verify.py rebuild`。形式別の必須試験も維持する。
+- `src/ooxml/` は凍結済み。旧版に依存する試験は引き続き実行する。新エンジンに引き継ぐのは仕様に照らして確認した期待値だけとし、旧版の実装は呼び出さない。凍結に違反したら作業を止め、既存の変更を消さずに対象パスを確認する。
 - 試験選定の回帰は python3 tools/verify.py work で確認する。CI の all には excel も含まれる。ローカルの3形式の実行例は python3 tools/verify.py build rust word excel pptx_browser。ブラウザ試験はローカルHTTPサーバーを使用する。
 
 ### 分担別の改善提案
 
 複数形式をまとめて検証する場合は、親作業に任意の `subtasks` を置く。各要素は一意の `id`、別人の `dev` と `reviewer`、親の範囲内の `files` で定義する。担当名を記録しても親作業の提出・承認権限は変わらない。
 
-親担当が提案を登録するときは `propose` の末尾に、例えば `--subtask excel --file src/ooxml/values.rs` を添える。分担全体なら `--subtask excel` のみ、分担をまたぐ場合は実際のファイルごとに `--file` を付ける。提出時の提案にも同じ指定が使える。対象が異なる案は別々に登録する。無指定は親全体。分担への引き継ぎではその分担のファイルで照合し、関連する実績と未完了の提案を参照する。助言には承認や試験を変更する効力はない。
+親担当が提案を登録するときは `propose` の末尾に、例えば `--subtask excel --file src/rebuild/src/package/office/book.rs` を添える。分担全体なら `--subtask excel` のみ、分担をまたぐ場合は実際のファイルごとに `--file` を付ける。提出時の提案にも同じ指定が使える。対象が異なる案は別々に登録する。無指定は親全体。分担への引き継ぎではその分担のファイルで照合し、関連する実績と未完了の提案を参照する。助言には承認や試験を変更する効力はない。
 
 ### 共通 OOXML の意味規則の判定
 

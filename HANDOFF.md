@@ -1,7 +1,9 @@
 # 共通OOXML新エンジンの作業を再開する
 
 作業ブランチは `feature/ooxml-engine`。`docs/ooxml-handoff` の `e599fc9` から分岐し、Word本文の自動改ページまでの実装と検証資料を収録した。
-直近の作業は[設計と範囲](docs/rebuild/release/paginate.md)、[検証記録](evidence/paginate/README.md)、[独立審査](evidence/paginate/review.md)を参照。実資料12件の検証は引き続き保留中。
+[開発方針 D1](docs/rebuild/engine-freeze.md) は決定済み。`src/ooxml/` を凍結し、3形式の共通解析の開発先を `src/rebuild/` に一本化した。[作業指示](docs/codex-tasks-2026-12-21.md) の D2・D3 は判断待ち。非公開の[16 MiB 版](evidence/file-limit/README.md)と既存デモの配信設定は維持している。
+
+Word 自動改ページは[設計と範囲](docs/rebuild/release/paginate.md)、[検証記録](evidence/paginate/README.md)、[独立審査](evidence/paginate/review.md)を参照。実資料12件の検証は引き続き保留中。
 
 以下は各作業時点の記録。過去の再開ブランチや未コミットの記述は当時の状態を示す。
 

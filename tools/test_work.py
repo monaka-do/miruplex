@@ -1,11 +1,13 @@
 """Run against a private temporary workspace, never the live task board."""
 import json
 from pathlib import Path
+import shutil
 import tempfile
 import unittest
 from types import SimpleNamespace
 from unittest.mock import patch
 
+import work
 from harness import output
 from work import ROOT, advance, assign, cancel, catalog, handoff, inputs, locked
 
@@ -92,6 +94,49 @@ class WorkTest(unittest.TestCase):
     def step(self, action, actor, note="a finding"):
         return advance(self.root, self.job, action, actor, note)
 
+    def test_d1_frozen_paths(self):
+        (self.root / "tracking").mkdir()
+        for name in ("src/ooxml", "src/ooxml.rs", "src/ooxml/mod.rs", "src/ooxml/word/new.rs"):
+            task = dict(self.jobs["later"], files=[name])
+            (self.root / "tracking/work.yaml").write_text(json.dumps([task]))
+            with self.subTest(name=name), self.assertRaisesRegex(ValueError, "D1"):
+                catalog(self.root)
+            with self.subTest(name=name), self.assertRaisesRegex(ValueError, "D1"):
+                assign(self.root, {"later": task}, {}, ["dev", "review"])
+
+    @patch("work.subprocess.run")
+    def test_d1_unlisted_change(self, run):
+        run.return_value = SimpleNamespace(returncode=0, stdout="PASS")
+        self.file.write_text("new")
+        extra = self.root / "src/ooxml/extra.rs"
+        extra.parent.mkdir(parents=True)
+        extra.write_text("drift")
+        with self.assertRaisesRegex(ValueError, "D1"):
+            self.step("submit", "a")
+        run.assert_not_called()
+        self.assertEqual(self.job["stage"], "develop")
+
+    def test_d1_frozen_snapshot(self):
+        work.verify_frozen_ooxml(ROOT)
+        frozen = self.root / "src/ooxml"
+        shutil.copytree(ROOT / "src/ooxml", frozen)
+        work.verify_frozen_ooxml(self.root)
+        for name in ("mod.rs", "word/new.rs", "../ooxml.rs"):
+            with self.subTest(name=name):
+                path = frozen / name
+                path.write_bytes(b"changed")
+                with self.assertRaisesRegex(ValueError, "D1"):
+                    work.verify_frozen_ooxml(self.root)
+                path.unlink()
+                if name == "mod.rs":
+                    with self.assertRaisesRegex(ValueError, "D1"):
+                        work.verify_frozen_ooxml(self.root)
+                    path.symlink_to(ROOT / "src/ooxml/mod.rs")
+                    with self.assertRaisesRegex(ValueError, "D1"):
+                        work.verify_frozen_ooxml(self.root)
+                    path.unlink()
+                    shutil.copyfile(ROOT / "src/ooxml/mod.rs", path)
+
     @patch("work.subprocess.run")
     def test_h01_unlisted_shared_change(self, run):
         # A task declared only for Excel acquires a new shared file before submit.
@@ -102,13 +147,13 @@ class WorkTest(unittest.TestCase):
             "- {id: excel, priority: 1, goal: test, acceptance: checked, files: [tests/excel/contract.py]}")
         job = assign(self.root, catalog(self.root), {}, ["dev", "review"])
         self.assertEqual(job["task"]["checks"], ["excel"])
-        for name in ("tests/excel/contract.py", "src/ooxml/xml.rs"):
+        for name in ("tests/excel/contract.py", "src/rebuild/src/xml.rs"):
             file = self.root / name
             file.parent.mkdir(parents=True, exist_ok=True)
             file.write_text("new")
         advance(self.root, job, "submit", "dev", "check actual diff")
-        self.assertIn("src/ooxml/xml.rs", job["changed"])
-        self.assertLessEqual({"excel", "word", "build", "pptx_browser", "rust"},
+        self.assertIn("src/rebuild/src/xml.rs", job["changed"])
+        self.assertLessEqual({"excel", "word", "build", "pptx_browser", "rust", "rebuild"},
                              set(run.call_args.args[0]))
 
     def test_h01_catalog_paths(self):
@@ -121,7 +166,7 @@ class WorkTest(unittest.TestCase):
 
         for name in ("Cargo.toml", "Cargo.lock", "build.rs", "rust-toolchain.toml",
                      "package.json", "package-lock.json", "tsconfig.json",
-                     "spec/ooxml/nested/types.yaml", "src/ooxml/mod.rs"):
+                     "spec/ooxml/nested/types.yaml", "src/rebuild/src/lib.rs"):
             with self.subTest(name=name):
                 self.assertLessEqual({"word", "excel", "build", "pptx_browser"}, checks(name))
                 before = inputs(self.root)
@@ -332,6 +377,7 @@ class ProposalTest(unittest.TestCase):
         self.addCleanup(tmp.cleanup)
         self.root = Path(tmp.name)
         (self.root/"tracking").mkdir()
+        shutil.copytree(ROOT / "src/ooxml", self.root / "src/ooxml")
         self.source = self.root/"tools/demo.py"
         self.source.parent.mkdir()
         self.source.write_text("old")
@@ -350,6 +396,12 @@ class ProposalTest(unittest.TestCase):
                 patch("sys.stdout", new_callable=StringIO) as output:
             main()
             return json.loads(output.getvalue())
+
+    def test_d1_drift_before_assignment(self):
+        self.cli("cancel", "one", "check pre-existing changes")
+        (self.root / "src/ooxml/mod.rs").write_text("drift")
+        with self.assertRaisesRegex(ValueError, "D1"):
+            self.cli("assign", "dev", "peer")
 
     def scoped_task(self):
         self.cli("cancel", "one", "set up joint assignment")

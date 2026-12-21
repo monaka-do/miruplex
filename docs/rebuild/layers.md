@@ -2,6 +2,8 @@
 
 この版を実装開始の判定対象とする。対象は静的プレビューの Word・Excel・PowerPoint。既存エンジンのコード・出力・合格点を正解に使わない。規格の意味、製品の表示方針、試作限定の制約を区別する。各節の合格には当該段階の実測が必要。審査記録は [実施記録](../../evidence/rebuild/README.md) に分ける。
 
+[開発方針 D1](engine-freeze.md) に従い、この5層の共通実装は `src/rebuild/` に集約する。`src/ooxml/` は凍結済みであり、新エンジンの依存先に加えない。
+
 ## 共通契約
 
 - 参照は ISO/IEC 29500-1:2026、XML 1.0 第5版、Namespaces in XML 1.0 第3版。補助 XSD は ECMA-376 第5版。規格の版差は記録する。PPTX については v0.8 の合意済み条件（spec/decisions-08.yaml、spec/architecture.yaml、spec/invariants.yaml、controls-08.md）が製品の前提。Word・Excel の同等の運用条件は試作仮説。
