@@ -52,6 +52,8 @@ Word 自動改ページは[設計と範囲](docs/rebuild/release/paginate.md)、
 
 ## 引き継ぐ結果と制約
 
+[CT-221 のフォント検査](docs/rebuild/release/checks.md#ci-のフォント識別ct-221) は通常名と Fontations 付きの表記に限り、PostScript名も照合する。Chromium 138 の実測応答を使った回帰試験と、修正版の GitHub Actions での再検査は分けて記録する。
+
 T1 で [ハーネスの有限モデル](formal/tla/README.md) を追加した。H1 で CT-219 は tested。取消と検査を通算して既定5回で停止する。[再開条件と手順](docs/agent-workflow.md#試行上限と再開h1ct-219)を参照。Python との対応は未証明。CT-220 は modeled のままで、H4 の実装後にモデルの仮定と照合し、`python3 tools/check_tla.py` で再検査する。
 
 - [非公開デモ](evidence/private-demo/README.md) は合成資料で両形式の切り替えを確認済み。公開用 target/pages と分離。実資料、個別の環境設定、認証情報は持ち込まない。

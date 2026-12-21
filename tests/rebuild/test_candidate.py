@@ -4,7 +4,7 @@ from pathlib import Path
 import sys
 from tempfile import TemporaryDirectory
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT/'tools/rebuild'))
@@ -12,6 +12,29 @@ import check_candidate as gate
 
 
 class GateTest(unittest.TestCase):
+    def test_browser_font_identity(self):
+        from candidate_browser import browser_font
+
+        def probe(fonts):
+            session = Mock()
+            session.send.return_value = dict(root=dict(nodeId=1), nodeId=2, fonts=fonts)
+            return browser_font(Mock(), session)
+
+        # Chromium 138 on CI (run 50717866676) decorates the family name.
+        regular = dict(familyName='Liberation Sans', postScriptName='LiberationSans',
+                       isCustomFont=False, glyphCount=9)
+        decorated = dict(regular, familyName='Liberation Sans (Fontations)')
+        for font in (regular, decorated):
+            self.assertEqual(probe([font]), font)
+        for fonts in ([], [regular, decorated], [dict(regular, familyName='Arial')],
+                      [dict(regular, familyName='Liberation Sans (other)')],
+                      [dict(regular, postScriptName='LiberationSans-Bold')],
+                      [dict(decorated, postScriptName='ArialMT')],
+                      [dict(decorated, isCustomFont=True)], [dict(regular, glyphCount=0)],
+                      [{k:v for k,v in regular.items() if k != 'postScriptName'}]):
+            with self.subTest(fonts=fonts), self.assertRaises(AssertionError):
+                probe(fonts)
+
     def test_measurement_platforms(self):
         from advance_fidelity import comparable
         local = dict(browser='156.0.8078.79',font={'familyName':'A'})

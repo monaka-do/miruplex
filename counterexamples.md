@@ -220,3 +220,4 @@
 - CT-218　先頭の段落前余白だけで見出しと本文が分離。高さ40pxに前余白10pxとkeepNext付き1行見出し、3行本文を各10pxで配置。初稿では2頁に分離。前余白を除けば収容できる先頭連鎖は同一頁に配置する。余白を含めて収まる場合は余白を維持する。 tests/regressions/test_paginate.py 参照。
 - CT-219　ハーネスの取消後の再発行。作業をペアに割り当て、取り消して archive に移すと同じIDを同じペアへ再発行できる。反復すると終端に達しない。履歴をまたぐ上限で blocked にする（T1・H1）。 H1で既定5回の停止と再開条件を[検査済み](formal/tla/README.md#ct-219-の実装試験harness-h1)。
 - CT-220　ハーネスで検査が3回連続失敗し escalate が出ても、理由付き override なしの4回目の submit が検査まで進む。needs_attention 中は submit と recheck の両方で明示の許可を必要とする（T1・H4）。
+- CT-221　CIのChromium 138で合成文字列 LRTITLE09 を描画すると、Liberation Sans のファミリー名に (Fontations) が付き、候補検査が停止する。通常名とこの表記に限り、PostScript名が LiberationSans の単一のシステムフォントで描画された場合に受け入れる。

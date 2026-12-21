@@ -15,3 +15,11 @@
 [候補検査](../../../tools/rebuild/check_candidate.py) は独立クレート、XSDからの再生成と原本対照、型・部品・継承・レイアウトの対照、R0の文書・要素台帳と経路検算を実行する。以前のサイトと判定票を退避し、ビルドしたWASM、配布前の試験サイト、実際にWorkerへ送ったバイトの一致を確認する。[ブラウザ試験](../../../tests/rebuild/candidate_browser.py) で34組と70組を別集計し、非同期の拒否・取消と選択・画面・読み上げツリーも照合する。
 
 すべて成功して初めて今回の実行先に rebuild.json を生成する。統合入口は票の実行先、終了状態、件数、サイトのWASMを照合する。終了0だけ、過去の票、異なるWASM、件数不足を拒否する。旧監査の成功を新候補の得点に移さない。R2の読込率やR3の実務構成による画面評価は後続の別判定。
+
+## CI のフォント識別（CT-221）
+
+[805a98c の候補検査](https://github.com/monaka-do/miruplex/actions/runs/50717866676/job/156503081021) では Chromium 138 が合成文字列 `LRTITLE09` に対して `Liberation Sans (Fontations)` を返した。PostScript名は `LiberationSans`、描画字形数は9、カスタムフォントの使用はなかった。従来のファミリー名の完全一致で停止した。
+
+`rebuild-fontations` では通常名 `Liberation Sans` と上記の表記だけを許可し、どちらにも PostScript名 `LiberationSans` を要求する。実測値は変換せず記録する。`python -B tests/rebuild/test_candidate.py GateTest.test_browser_font_identity` で修正前の失敗を再現し、修正後は2表記を受理した。別のファミリーや太字、未知の接尾辞、PostScript名の欠落・不一致、カスタムフォント、字形なし、使用フォントが0件または複数の計9条件は拒否した。CI 応答を使った単体試験と、実際の CI での合否は別に記録する。
+
+同じ修正で `python tools/verify.py rebuild` と `python tools/verify.py spec` が手元で合格した。Chromium 156.0.8078.79 では基本34件と継承70件の両方で、上記の文字列を通常名の Liberation Sans、PostScript名 `LiberationSans`、9字形と確認した。Chromium 138 の実行結果は未確認。

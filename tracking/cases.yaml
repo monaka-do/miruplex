@@ -6459,3 +6459,32 @@ cases:
     from: identified
     to: modeled
     reason: 連続失敗後も4回目の検査を実行。HarnessNoAttention で AttentionSafe 違反。再現手順は formal/tla/README.md。H4実装は未検証。
+- id: CT-221
+  scope: shared
+  category: deployment
+  tags: [typography]
+  priority: P1
+  release_blocker: false
+  title: CIのフォント名に付く Fontations の表記で候補検査が停止
+  target_version: rebuild-fontations
+  status: specified
+  targets: [LC-01, EC-01]
+  fixtures: [B01]
+  resolution:
+    policy: agreed
+    criterion: 通常名と Fontations 付きの Liberation Sans だけを認め、PostScript名、単一フォント、描画字形、システムフォントの条件を必須とする。
+  verification:
+    lean: {required: false, status: not_required, reason: Chromiumが返すフォント情報の照合}
+    unit_test:
+      required: true
+      status: passed
+      version: rebuild-fontations
+      command: python -B tests/rebuild/test_candidate.py GateTest.test_browser_font_identity
+      evidence: [docs/rebuild/release/checks.md]
+    integration_test: {required: true, status: pending, evidence: []}
+    benchmark: {required: false, status: not_required, reason: フォントの同一性を検査する}
+  history:
+  - version: rebuild-fontations
+    from: identified
+    to: specified
+    reason: 805a98c の Actions 実行 50717866676 で失敗。CI 応答を再現する単体試験を追加。Chromium 138 での再検査は未確認。

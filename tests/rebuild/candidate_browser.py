@@ -64,7 +64,10 @@ def browser_font(page, session):
     root = session.send('DOM.getDocument')['root']['nodeId']
     node = session.send('DOM.querySelector', {'nodeId': root, 'selector': '#probe'})
     fonts = session.send('CSS.getPlatformFontsForNode', node)['fonts']
-    ensure(len(fonts) == 1 and fonts[0]['familyName'] == 'Liberation Sans'
+    # CT-221: Chromium may append its font backend to the family name.
+    ensure(len(fonts) == 1
+           and fonts[0]['familyName'] in ('Liberation Sans', 'Liberation Sans (Fontations)')
+           and fonts[0].get('postScriptName') == 'LiberationSans'
            and fonts[0]['glyphCount'] > 0 and not fonts[0]['isCustomFont'], fonts)
     page.evaluate("document.getElementById('probe').remove()")
     session.send('CSS.disable')
