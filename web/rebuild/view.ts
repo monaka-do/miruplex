@@ -1,6 +1,7 @@
 // L5 合成試作。drawing::render の閉じた書式だけを認める。画像・URL・参照はない。
 const svgNS = "http://www.w3.org/2000/svg";
 const mib = 1 << 20;
+export const sectionInputLimit = 16 * mib;
 const page = "0.0000 0.0000 960.0000 720.0000";
 const root = '<svg xmlns="' + svgNS + '" width="960.0000" height="720.0000" viewBox="' + page + '">';
 const decimal = String.raw`(-?(?:0|[1-9][0-9]{0,12})\.[0-9]{4})`;
@@ -157,7 +158,7 @@ function scanSvg(source: string, build: boolean) {
 }
 
 // RB-01〜06 合成用の共有予約。WASM の強制上限64、モジュール8、入力1、
-// 転送・検査等15 MiB。別に DOM の推計32、完成テンプレート2 MiB。
+// 入力が1 MiBを超える場合は超過分も予約する。転送・検査等15 MiB。別に DOM の推計32、完成テンプレート2 MiB。
 // 実際のブラウザの物理メモリ使用量を制限・計測するものではない。
 const budget = 256 * mib;
 const display = 32 * mib;
@@ -1043,6 +1044,7 @@ function drawSection({ kind, items, size: dimensions }: Section, rasters: Return
 // 1 Reader につき最新の明示要求だけが待つ。全 Reader 間で FIFO に交替する。
 type Load = "none" | "strict" | "trial" | "rejected";
 interface Ticket extends Request {
+    inputCharge: number;
     mode: "document" | "section" | "trial";
     trial?: TrialReport;
     digest?: Promise<string>;
@@ -1148,22 +1150,24 @@ export class Reader {
         }
         this.#documentId = documentId;
         this.#requested = position;
-        if (!(bytes instanceof Uint8Array) || !bytes.byteLength || bytes.byteLength > mib) {
+        const limit = mode === "document" ? mib : sectionInputLimit;
+        if (!(bytes instanceof Uint8Array) || !bytes.byteLength || bytes.byteLength > limit) {
             this.#load = "rejected";
-            return Promise.resolve(bytes?.byteLength > mib ? "package:limit" : "package:invalid");
+            return Promise.resolve(bytes?.byteLength > limit ? "package:limit" : "package:invalid");
         }
         // 待機入力はコピー前に予約。実行時に同じ領域を再計上しない。
-        if (managed + mib > budget) return Promise.resolve("viewer:busy");
-        adjust(mib);
+        const inputCharge = Math.max(mib, bytes.byteLength);
+        if (managed + inputCharge > budget) return Promise.resolve("viewer:busy");
+        adjust(inputCharge);
         let input: ArrayBuffer;
         try { input = new Uint8Array(bytes).buffer; }
         catch {
-            adjust(-mib);
+            adjust(-inputCharge);
             return Promise.resolve("viewer:failed");
         }
         return new Promise(resolve => {
             const ticket: Ticket = {
-                mode, generation: this.#generation, position, fragment, fragments: 1, cancelled: false, input, resolve,
+                mode, inputCharge, generation: this.#generation, position, fragment, fragments: 1, cancelled: false, input, resolve,
                 start: () => this.#start(ticket),
             };
             this.#current = ticket;
@@ -1178,7 +1182,7 @@ export class Reader {
             running = undefined;
             this.#current = undefined;
             t.input = undefined;
-            adjust(-mib);
+            adjust(-t.inputCharge);
             t.resolve(this.#alive() ? "viewer:busy" : "cancelled");
             dispatch();
             return;
@@ -1342,7 +1346,7 @@ export class Reader {
         window.clearTimeout(t.timer);
         terminate(t);
         if (t.cancelled) status = "cancelled";
-        let credit = reservation;
+        let credit = reservation - mib + t.inputCharge;
         if (status === "ok") {
             if (!this.#shown) credit -= display;
             this.#shown = t.svg;
@@ -1372,7 +1376,7 @@ export class Reader {
         if (index !== -1) {
             waiting.splice(index, 1);
             t.input = undefined;
-            adjust(-mib);
+            adjust(-t.inputCharge);
             t.resolve("cancelled");
         } else if (!t.worker) {
             this.#finish(t, "cancelled");

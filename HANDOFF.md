@@ -622,3 +622,7 @@ CT-107。分離を要求する HTML に旧キャッシュの Worker を組み合
 - docs/ooxml-handoff の未コミット作業。[設計と範囲](docs/rebuild/release/paginate.md)、[検証記録](evidence/paginate/README.md)、[独立審査](evidence/paginate/review.md)。ハーネス統合承認。前回のCloudflare非公開版は未更新。新しい版はローカルでのみ検証した。
 - 1節のリッチ Word で自動改ページ。今回の原本と7変異、計24ページを照合。先頭の連鎖を修正してCT-217・218を記録。紙面高を超す表の分割、複数節、空段落の境界が残る。実資料12件と公開は引き続き保留。
 - [37行の段落を含む3ページの入力](evidence/paginate/Miruplex-Pagination.docx)、[明示改ページを含まない今回の報告書](evidence/paginate/report/Miruplex-Pagination-Report.docx)も次の検証に利用できる。プレビューでは論理番号と区間内の断片番号を合わせて1枚ずつ表示する。ページ総数は全区間の長さを確認してから示す。
+
+## 新エンジンの非公開デモの容量拡張
+
+`feature/ooxml-engine` で [本人用デモ](https://miruplex-private.kikd.dev/ooxml/next/) の DOCX・XLSX・PPTX を 16 MiB までに変更。前節の Word 自動改ページも同時に反映。[試験・制限と配信記録](evidence/file-limit/README.md)を参照。実資料12件は保留。従来版・パスワード・一般公開範囲は変更なし。

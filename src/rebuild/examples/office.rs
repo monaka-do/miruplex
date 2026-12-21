@@ -3,7 +3,7 @@ use std::io::{self, Cursor, Read};
 fn main() {
     let mut raw = Vec::new();
     io::stdin()
-        .take((1 << 20) + 1)
+        .take(office::MAX_INPUT as u64 + 1)
         .read_to_end(&mut raw)
         .unwrap();
     use rebuild_xml::package::office;

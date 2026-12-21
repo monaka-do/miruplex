@@ -3,6 +3,7 @@ use super::relationships::Graph;
 use super::*;
 
 pub(super) const EXPANDED: Budget = Budget {
+    input: INPUT,
     entries: 48,
     part: 512 << 10,
     total: 2 << 20,

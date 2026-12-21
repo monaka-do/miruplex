@@ -567,6 +567,7 @@ fn binary(path: &str) -> bool {
 }
 
 struct Budget {
+    input: usize,
     entries: usize,
     part: usize,
     total: usize,
@@ -578,6 +579,7 @@ fn unpack(bytes: &[u8]) -> Checked<Files> {
     unpack_with(
         bytes,
         Budget {
+            input: INPUT,
             entries: ENTRIES,
             part: PER_FILE,
             total: TOTAL,
@@ -588,7 +590,7 @@ fn unpack(bytes: &[u8]) -> Checked<Files> {
 }
 
 fn unpack_with(bytes: &[u8], budget: Budget) -> Checked<Files> {
-    if bytes.len() > INPUT {
+    if bytes.len() > budget.input {
         return Err(LIMIT);
     }
     let (body, end) = bytes.split_at(bytes.len().checked_sub(22).ok_or(INVALID)?);
@@ -645,7 +647,13 @@ fn unpack_with(bytes: &[u8], budget: Budget) -> Checked<Files> {
                 && consume(&mut local, name_len)? == raw,
         )?;
         let size = dword(c, 24) as usize;
-        if size > budget.part {
+        // Keep large opaque resources out of XML parsing and bound every allocation.
+        let limit = if budget.extended && (binary(name) || name.ends_with(".xlsx")) {
+            office::MAX_INPUT
+        } else {
+            budget.part
+        };
+        if size > limit {
             return Err(LIMIT);
         }
         remaining = remaining.checked_sub(size).ok_or(LIMIT)?;

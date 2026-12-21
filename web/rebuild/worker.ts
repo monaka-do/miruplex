@@ -1,5 +1,5 @@
 // L5 合成試作専用。Worker インスタンスを要求間で再利用しない。
-import type { Raster } from "./view.js";
+import { sectionInputLimit, type Raster } from "./view.js";
 
 const inputLimit = 1 << 20;
 const outputLimit = 1 << 20;
@@ -9,6 +9,7 @@ const moduleLimit = 8 << 20;
 interface Engine {
     memory: WebAssembly.Memory;
     mp_input(size: number): number;
+    mp_section_input(size: number): number;
     mp_render(): number;
     mp_document(): number;
     mp_section(position: number): number;
@@ -98,7 +99,7 @@ async function decode({ bytes, width, height }: Raster) {
 
 async function render(input: unknown, receipt?: Receipt, position?: number, trial = false): Promise<string> {
     if (!(input instanceof ArrayBuffer) || !input.byteLength) return "package:invalid";
-    if (input.byteLength > inputLimit) return "package:limit";
+    if (input.byteLength > (position === undefined ? inputLimit : sectionInputLimit)) return "package:limit";
 
     const response = await fetch(new URL("./wasm.wasm", import.meta.url), {
         mode: "same-origin", credentials: "omit", redirect: "error",
@@ -111,7 +112,8 @@ async function render(input: unknown, receipt?: Receipt, position?: number, tria
     if (bytes.byteLength !== size) return "worker:invalid";
     const { instance } = await WebAssembly.instantiate(bytes, {});
     const engine = instance.exports as unknown as Engine;
-    region(engine, engine.mp_input(input.byteLength), input.byteLength).set(new Uint8Array(input));
+    const ptr = position === undefined ? engine.mp_input(input.byteLength) : engine.mp_section_input(input.byteLength);
+    region(engine, ptr, input.byteLength).set(new Uint8Array(input));
     // 呼出前に経路を決める。新入口の失敗時にも旧 ABI に移らない。
     const length = position !== undefined ? (trial ? engine.mp_trial(position) : engine.mp_section(position)) :
         receipt ? engine.mp_document() : engine.mp_render();

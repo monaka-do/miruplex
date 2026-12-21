@@ -1,5 +1,8 @@
 //! P1/X1/D1. OPC graph first, then whole-document validation and placement.
 use super::*;
+/// Compressed package size for section rendering (independent of legacy load).
+pub const MAX_INPUT: usize = 16 << 20;
+pub(super) const MAX_XML: usize = 2 << 20;
 use crate::schema::uri;
 mod book;
 mod compat;
@@ -254,6 +257,9 @@ fn read_with(bytes: &[u8], try_ids: bool) -> Result<Book, LoadError> {
         bytes,
         Budget {
             extended: true,
+            input: MAX_INPUT,
+            part: MAX_XML,
+            total: 24 << 20,
             ..archive::EXPANDED
         },
     )

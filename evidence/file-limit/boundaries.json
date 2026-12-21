@@ -1,0 +1,77 @@
+[
+  {
+    "key": "pptx-1",
+    "size": 16777215,
+    "outcome": "strict"
+  },
+  {
+    "key": "pptx0",
+    "size": 16777216,
+    "outcome": "strict"
+  },
+  {
+    "key": "pptx1",
+    "size": 16777217,
+    "outcome": "Zip/limit"
+  },
+  {
+    "key": "xlsx-1",
+    "size": 16777215,
+    "outcome": "strict"
+  },
+  {
+    "key": "xlsx0",
+    "size": 16777216,
+    "outcome": "strict"
+  },
+  {
+    "key": "xlsx1",
+    "size": 16777217,
+    "outcome": "Zip/limit"
+  },
+  {
+    "key": "docx-1",
+    "size": 16777215,
+    "outcome": "strict"
+  },
+  {
+    "key": "docx0",
+    "size": 16777216,
+    "outcome": "strict"
+  },
+  {
+    "key": "docx1",
+    "size": 16777217,
+    "outcome": "Zip/limit"
+  },
+  {
+    "key": "xml-1",
+    "size": 2929,
+    "outcome": "strict"
+  },
+  {
+    "key": "total-1",
+    "size": 25766,
+    "outcome": "Opc/invalid"
+  },
+  {
+    "key": "xml0",
+    "size": 2927,
+    "outcome": "strict"
+  },
+  {
+    "key": "total0",
+    "size": 25767,
+    "outcome": "Opc/invalid"
+  },
+  {
+    "key": "xml1",
+    "size": 2927,
+    "outcome": "Zip/limit"
+  },
+  {
+    "key": "total1",
+    "size": 25768,
+    "outcome": "Zip/limit"
+  }
+]

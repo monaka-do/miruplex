@@ -22,7 +22,7 @@ pub(super) fn parse_limited(entry: &Entry, elements: usize) -> Checked<Part<'_>>
         entry.id,
         &entry.bytes,
         xml::Limits {
-            input_bytes: 512 << 10,
+            input_bytes: super::office::MAX_XML,
             depth: 64,
             elements,
             attributes_per_element: 64,

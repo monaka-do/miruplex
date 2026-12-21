@@ -3,7 +3,8 @@
 #![deny(unsafe_op_in_unsafe_fn)]
 use std::cell::RefCell;
 
-const LIMIT: usize = 1 << 20;
+use rebuild_xml::package::office::MAX_INPUT;
+const OUTPUT_LIMIT: usize = 1 << 20;
 enum State {
     Ready,
     Input(Vec<u8>),
@@ -18,9 +19,19 @@ thread_local! {
 // 呼出し元は次の呼出し前に len バイトだけ書き込む。
 #[unsafe(no_mangle)]
 pub extern "C" fn mp_input(len: u32) -> *mut u8 {
+    allocate(len, 1 << 20)
+}
+
+// SAFETY: Same one-shot buffer as mp_input, sized for section rendering only.
+#[unsafe(no_mangle)]
+pub extern "C" fn mp_section_input(len: u32) -> *mut u8 {
+    allocate(len, MAX_INPUT)
+}
+
+fn allocate(len: u32, limit: usize) -> *mut u8 {
     STATE.with_borrow_mut(|state| {
         let len = len as usize;
-        if !matches!(state, State::Ready) || len == 0 || len > LIMIT {
+        if !matches!(state, State::Ready) || len == 0 || len > limit {
             return std::ptr::null_mut();
         }
         let mut bytes = Vec::new();
@@ -95,7 +106,7 @@ fn render(document: bool) -> u32 {
             (rebuild_xml::bridge::render_zip(bytes),false)
         };
         let result=result.unwrap_or_else(|stop|stop.to_string());
-        if result.is_empty() || result.len() > LIMIT {
+        if result.is_empty() || result.len() > OUTPUT_LIMIT {
             *state = State::Finished;
             return 0;
         }
@@ -135,8 +146,8 @@ mod tests {
         assert!(mp_output().is_null());
         assert_eq!(mp_render(), 0);
         assert!(mp_input(0).is_null());
-        assert!(mp_input(LIMIT as u32 + 1).is_null());
-        assert!(!mp_input(LIMIT as u32).is_null());
+        assert!(mp_section_input(MAX_INPUT as u32 + 1).is_null());
+        assert!(!mp_section_input(MAX_INPUT as u32).is_null());
         assert!(mp_input(1).is_null());
         assert!(mp_render() > 0);
         let result = mp_output();
@@ -181,7 +192,7 @@ fn section(position: u32, trial: bool) -> u32 {
             }
         };
         let mut result = value.to_string();
-        if result.len() > LIMIT {
+        if result.len() > OUTPUT_LIMIT {
             result = serde_json::json!({"drawing":"limit"}).to_string();
         }
         let length = result.len() as u32;

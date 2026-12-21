@@ -15,9 +15,11 @@ def read(path):
     return json.loads(path.read_bytes())
 def build(folder):
     site=root/'target/rebuild-next/site'
-    proof=root/'evidence/paginate'
-    assert read(proof/'record.json')['stage']=='done'
+    proof=root/'evidence/file-limit'
+    assert read(root/'evidence/paginate/record.json')['stage']=='done'
     pins=read(proof/'rebuild.json')
+    assert pins['status']=='pass' and pins['wasm']==pins['assets']['wasm.wasm']
+    assert sha256((proof/'candidate.json').read_bytes()).hexdigest()==pins['paginationUI']
     assert sha256((proof/'result.json').read_bytes()).hexdigest()==pins['paginate']
     assert sha256((proof/'wordflow.json').read_bytes()).hexdigest()==pins['wordflow']
     assemble(folder,site,pins,proof/'formats.json',proof/'wordflow.json',proof/'result.json')

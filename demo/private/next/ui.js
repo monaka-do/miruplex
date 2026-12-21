@@ -1,4 +1,4 @@
-import {Reader} from "./view.js";
+import {Reader, sectionInputLimit} from "./view.js";
 const examples = @samples;
 const el = id => document.getElementById(id);
 const reader = new Reader(el("page"));
@@ -76,6 +76,8 @@ async function show(position, fragment = 1) {
     } else if (loaded) {
         label = "読み込み成功 ・ 表示を停止";
         hint = "文字や図形が表示枠に収まらないなどの理由で、安全に表示できません。";
+    } else if (result === "package:limit" || result === "xml:limit" || result === "structure:limit") {
+        hint = "ファイルサイズは上限内ですが、展開後の容量や文書の構造が処理上限を超えています。";
     } else if (/^(worker|viewer):/.test(result)) {
         label = "表示処理を開始できませんでした";
         hint = "通信状況やログイン状態を確認してから、もう一度お試しください。";
@@ -119,8 +121,8 @@ el("file").onchange=async event=>{
     reset();
     const tick=generation;
     const kind=({pptx:"P1",xlsx:"X1",docx:"D1"})[file.name.split(".").pop().toLowerCase()];
-    if (!names[kind] || file.size>1048576 || file.size===0) {
-        status("error","対象外のファイル","1 MiB 以下の PPTX、XLSX、DOCX を選択してください。");
+    if (!names[kind] || file.size>sectionInputLimit || file.size===0) {
+        status("error","対象外のファイル","16 MiB 以下の PPTX、XLSX、DOCX を選択してください。");
         return;
     }
     el("title").textContent="選択したファイル";

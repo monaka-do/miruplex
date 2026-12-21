@@ -147,7 +147,7 @@ def denied(data):
     block = main[main.rindex(b'<w:p>',0,pos):main.index(b'</w:p>',pos)+6]
     yield 'same-owner',pack(mutate(base,MAIN,block,block*2))
     yield 'later-png',rc.bad_filter(data)
-    yield 'over-budget',data+bytes((1<<20)+1-len(data))
+    yield 'over-budget',data+bytes((16<<20)+1-len(data))
     # Every XML member, including auxiliaries, must reject an unclassified
     # reference. The content-types manifest and relationship tables are OPC.
     members = [k for k in base if k.endswith('.xml') and k!='[Content_Types].xml']

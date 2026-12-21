@@ -14,7 +14,7 @@ inputs={k:d for k,d,_,_ in trials()}
 live=sys.argv[1]=='live'
 site=Path(sys.argv[2]).resolve()
 candidate=sys.argv[1]=='candidate'
-evidence=site.parent/'shots' if candidate else root/'evidence/paginate-private'
+evidence=site.parent/'shots' if candidate else root/'evidence/file-limit'
 evidence.mkdir(exist_ok=True)
 pagination=(root/'target/paginate' if candidate else root/'evidence/paginate')
 continued=json.loads((pagination/'result.json').read_bytes())['checks']['widow']
@@ -181,6 +181,14 @@ def test(browser,width):
             assert page.locator('#next').is_disabled()
         if i>=2:
             assert page.locator('#position').text_content()==f'ページ {pos} / 3'
+    if width==1100:
+        from section_limits import exercise
+        def capture(key):
+            if not candidate:
+                page.evaluate('window.scrollTo(0,0); document.activeElement?.blur()')
+                page.mouse.move(0,0)
+                page.screenshot(path=evidence/f'{sys.argv[1]}-{key}.png',full_page=True)
+        exercise(page,inputs,check,capture)
     page.click('#clear')
     check('',result='idle')
     page.goto(host+'/ooxml/next/#word')

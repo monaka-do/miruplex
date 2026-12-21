@@ -383,6 +383,25 @@ const again = new Reader(slot);
 reader.destroy();
 assert.throws(()=>new Reader(slot),/ownership/);
 again.destroy();
+// Section inputs reserve their full copy, including while queued or cancelled.
+{
+    const large = new Uint8Array(16*mib);
+    const reader = new Reader(host()), second = new Reader(host());
+    assert.equal(await reader.open(large, 0, 1), "package:limit");
+    assert.equal(await reader.openSection(new Uint8Array(large.length+1),0,1), "package:limit");
+    const pending = reader.openSection(large,0,1);
+    assert.equal(state().reserved,137*mib);
+    const waiting = second.openSection(large,0,1);
+    assert.equal(state().reserved,153*mib);
+    second.destroy();
+    assert.equal(await waiting,"cancelled");
+    assert.equal(state().reserved,137*mib);
+    current().answer("package:invalid", "rejected");
+    assert.equal(await pending,"package:invalid");
+    assert.equal(state().reserved,0);
+    reader.destroy();
+}
+
 const reverse = await import("../../target/rebuild-next/site/view.js?legacy");
 const legacy = new reverse.Viewer(slot);
 assert.throws(()=>new reverse.Reader(slot),/ownership/);
@@ -404,7 +423,7 @@ globalThis.self = {
 globalThis.fetch = async () => new Response(Uint8Array.of(1),{headers:{"Content-Length":"1"}});
 const memory = new WebAssembly.Memory({initial:32});
 WebAssembly.instantiate = async () => ({instance:{exports:{
-    memory, mp_input: () => 16, mp_loaded: () => loaded, mp_output: () => 32,
+    memory, mp_input: () => 16, mp_section_input: () => 16, mp_loaded: () => loaded, mp_output: () => 32,
     mp_trial(position) { seenTrial = position; return this.mp_section(position); },
     mp_section(position) {
         seenPosition=position;
