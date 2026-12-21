@@ -3,6 +3,8 @@
 作業ブランチは `feature/ooxml-engine`。`docs/ooxml-handoff` の `e599fc9` から分岐し、Word本文の自動改ページまでの実装と検証資料を収録した。
 [開発方針 D1](docs/rebuild/engine-freeze.md) は決定済み。`src/ooxml/` を凍結し、3形式の共通解析の開発先を `src/rebuild/` に一本化した。[作業指示](docs/codex-tasks-2026-12-21.md) の D2・D3 は追加承認なしで進める。D3 は H3 の手順案を試行し、D2 は F1〜F5 の結果を使って評価する。非公開の[16 MiB 版](evidence/file-limit/README.md)と既存デモの配信設定は維持している。
 
+公開計画のインラインリンク検査（links-v1、CT-236・CT-237）は [検査器](evidence/load-plan/links.py) と [回帰試験](evidence/load-plan/test_links.py) を参照。62e5fc0 で正しい見出しを拒否し、ツリー外の合成ファイルを許容した。`python -B evidence/load-plan/test_links.py` で修正後6試験合格。ローカルはリポジトリ内のファイル、末尾に / を付けたディレクトリ、ATX 見出し、行番号・範囲を検査。HTTP(S) は書式を検査し、到達性は未確認。Markdown 全構文への対応は対象外。
+
 H3・CT-234・CT-235 で検査中の入力変更と検査後の読取不能を失敗から分離した。試行上限と承認条件は維持。検査前後だけの比較で途中の変更すべてを検出できる保証はない。[D3 の手順案](docs/agent-workflow.md#d3-に引き継ぐペア別-worktree-手順案未試行)は未試行で、運用の採否と時間短縮は未判定。
 
 Word 自動改ページは[設計と範囲](docs/rebuild/release/paginate.md)、[検証記録](evidence/paginate/README.md)、[独立審査](evidence/paginate/review.md)を参照。実資料12件の検証は引き続き保留中。

@@ -32,4 +32,5 @@ fixtures:
   W01: Word試作専用の合成DOCX。tests/word/preflight.py の本文・非表示・変更履歴・番号・表。PPTX性能判定には含めない。
   B01: 共通版の四半期報告。合成した3形式の原本と変更例は evidence/office-fix/fixtures.zip。tests/ooxml/office.py で検査。
   H01: T1専用の合成作業2件・担当2組。formal/tla/Harness.tla で取消と再発行、検査・レビューを検査する。
+  DOC01: evidence/load-plan/test_links.py の合成公開計画、見出し、2行のコードとツリー外の合成ファイル。
 case_registry: tracking/cases.yaml

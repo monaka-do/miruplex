@@ -6909,3 +6909,79 @@ cases:
     from: specified
     to: tested
     reason: 合成CLIで読取不能の記録、試行数、入力復元後の承認拒否を確認した。
+- id: CT-236
+  scope: shared
+  category: deployment
+  tags: []
+  priority: P1
+  release_blocker: false
+  title: 公開計画の見出し付きリンクをファイル名として拒否する
+  target_version: links-v1
+  status: tested
+  targets: [LINK-01]
+  fixtures: [DOC01]
+  resolution:
+    policy: proposed
+    criterion: 公開計画のリンクを種類別に検査し、見出し・行・ファイルの欠落や不正な外部URLを拒否する。
+  verification:
+    lean: {required: false, status: not_required, reason: 文書検査器の入出力を照合する}
+    unit_test:
+      required: true
+      status: passed
+      version: links-v1
+      command: python -B evidence/load-plan/test_links.py
+      evidence: [HANDOFF.md]
+    integration_test:
+      required: true
+      status: passed
+      version: links-v1
+      command: python -B evidence/load-plan/test_links.py
+      evidence: [HANDOFF.md]
+    benchmark: {required: false, status: not_required, reason: 性能評価を含まない}
+  history:
+  - version: 62e5fc0
+    from: identified
+    to: specified
+    reason: A0 の見出し付きリンクで検査停止。
+  - version: links-v1
+    from: specified
+    to: tested
+    reason: 合成リンクの正負例と実際の公開計画をCLIで検査した。
+- id: CT-237
+  scope: shared
+  category: deployment
+  tags: [security]
+  priority: P1
+  release_blocker: false
+  title: 公開計画からリポジトリ外のファイルを参照できる
+  target_version: links-v1
+  status: tested
+  targets: [LINK-01]
+  fixtures: [DOC01]
+  resolution:
+    policy: proposed
+    criterion: 絶対パスとツリー外を指す相対参照を拒否する。
+  verification:
+    lean: {required: false, status: not_required, reason: 文書検査器の入出力を照合する}
+    unit_test:
+      required: true
+      status: passed
+      version: links-v1
+      command: python -B evidence/load-plan/test_links.py
+      evidence: [HANDOFF.md]
+    integration_test:
+      required: true
+      status: passed
+      version: links-v1
+      command: python -B evidence/load-plan/test_links.py
+      evidence: [HANDOFF.md]
+    benchmark: {required: false, status: not_required, reason: 性能評価を含まない}
+  history:
+  - version: 62e5fc0
+    from: identified
+    to: specified
+    reason: ツリー外の合成ファイルを絶対・相対パスで受理した。
+  - version: links-v1
+    from: specified
+    to: tested
+    reason: 合成作業で両方を拒否し、リポジトリ内の相対参照は通過した。

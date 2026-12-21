@@ -41,7 +41,7 @@ SUITES = {
         [PY, "tools/word_contract.py"],
     ],
     "word_timing": [[PY, "tests/word/test_timing.py"], [PY, "tests/word/timing.py"]],
-    "spec": [[PY, "tools/"+name+".py"] for name in ("check", "check_tracking", "test_tracking", "test_cases", "test_dashboard", "check_phase41")],
+    "spec": [[PY, "-B", "evidence/load-plan/test_links.py"]] + [[PY, "tools/"+name+".py"] for name in ("check", "check_tracking", "test_tracking", "test_cases", "test_dashboard", "check_phase41")],
     "investigation": [[PY, "tools/test_investigate.py"]],
     "work": [[PY, "tools/test_"+name+".py"] for name in ("work", "semantics", "check_policy", "prototype_checks", "word_contract", "plan_work", "review_finding", "regressions", "review_memory", "work_metrics", "foundation")],
     "rust": [["cargo", "fmt", "--check"], ["cargo", "test", "--locked"],

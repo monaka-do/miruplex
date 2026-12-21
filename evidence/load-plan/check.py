@@ -3,6 +3,7 @@ from pathlib import Path
 from collections import Counter
 from hashlib import sha256
 import re,json
+from links import check_links
 ev=Path(__file__).resolve().parent
 src=ev.parents[1]/'docs/rebuild/release'
 def check(ok,message):
@@ -57,5 +58,5 @@ md=(src/'loading.md').read_text()
 check(re.findall(r'^\|[甲乙丙丁戊己]　[^|]+\|([ABPXU])\|',md,re.M)==list('AABPXX'),'example rows')
 check('T=6、A=2、B=1、P=1、X=2、U=0' in md and '50.0%' in md,'example counts')
 for f in src.glob('*.md'):
-    for ref in re.findall(r'\]\(([^)]+)\)',f.read_text()):check((src/ref).is_file(),ref)
+    check_links(ev.parents[1], f)
 print(json.dumps(dict(rows=rows,regressed=lost,duplicate='rejected',sha256={f.name:sha256(f.read_bytes()).hexdigest() for f in sorted(src.glob('*'))}),ensure_ascii=False,indent=2))
