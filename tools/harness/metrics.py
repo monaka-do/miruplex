@@ -1,6 +1,8 @@
 """Local event counts. A review finding is observable, an undiscovered bug is not."""
 from collections import Counter
 
+from .memory import event_action
+
 
 def ratio(count, total):
     return dict(count=count, total=total, rate=count / total if total else None)
@@ -20,7 +22,7 @@ def metrics(state):
         assignments += tracked
         submitted = False
         for event in row["history"]:
-            action = event["action"]
+            action = event_action(event)
             counts[action] += 1
             if tracked and action == "submit":
                 resubmits += submitted
@@ -29,7 +31,7 @@ def metrics(state):
                 findings += 1
 
     decisions = current["approve"] + current["changes"]
-    attempts = current["submit"] + current["recheck"] + current["check_failed"]
+    attempts = current["submit"] + current["recheck"] + current["check_failed"] + current["check_interrupted"]
     return dict(
         assignments=assignments,
         check_failure=ratio(current["check_failed"], attempts),

@@ -6833,3 +6833,79 @@ cases:
     from: identified
     to: identified
     reason: 変更後 Structure / unsupported。停止の再現のみで対策は未検証。
+- id: CT-234
+  scope: shared
+  category: scheduling
+  tags: []
+  priority: P1
+  release_blocker: false
+  title: 検査中の入力変更3回で実失敗なしに要対応になる
+  target_version: harness-H3
+  status: tested
+  targets: [HARNESS-05]
+  fixtures: [H01]
+  resolution:
+    policy: proposed
+    criterion: 中断では連続失敗数を保ち、実失敗3回で要対応にする。中断も上限に数え、古い検査結果の承認を拒否する。
+  verification:
+    lean: {required: false, status: not_required, reason: Pythonの履歴とT1の有限状態モデルを検査する}
+    unit_test:
+      required: true
+      status: passed
+      version: harness-H3
+      command: python tools/test_work.py -k test_h3
+      evidence: [docs/agent-workflow.md]
+    integration_test:
+      required: true
+      status: passed
+      version: harness-H3
+      command: python tools/test_work.py -k test_h3
+      evidence: [docs/agent-workflow.md]
+    benchmark: {required: false, status: not_required, reason: 中断の判定を確認し、作業時間の比較はD3で行う}
+  history:
+  - version: dab7730
+    from: identified
+    to: specified
+    reason: 合成作業で別ファイルの変更3回による誤った要対応を再現した。
+  - version: harness-H3
+    from: specified
+    to: tested
+    reason: 新旧の混在履歴、CLIでの中断・実失敗・上限・再検査後の承認を確認した。
+- id: CT-235
+  scope: shared
+  category: scheduling
+  tags: []
+  priority: P1
+  release_blocker: false
+  title: 再検査後に入力が読めないと試行が消え古い提出が承認可能になる
+  target_version: harness-H3
+  status: tested
+  targets: [HARNESS-05]
+  fixtures: [H01]
+  resolution:
+    policy: proposed
+    criterion: 検査後の指紋取得に失敗しても中断と試行を保存し、入力復元のみでの承認を拒否する。
+  verification:
+    lean: {required: false, status: not_required, reason: Pythonの履歴とT1の有限状態モデルを検査する}
+    unit_test:
+      required: true
+      status: passed
+      version: harness-H3
+      command: python tools/test_work.py -k test_h3
+      evidence: [docs/agent-workflow.md]
+    integration_test:
+      required: true
+      status: passed
+      version: harness-H3
+      command: python tools/test_work.py -k test_h3
+      evidence: [docs/agent-workflow.md]
+    benchmark: {required: false, status: not_required, reason: 中断の判定を確認し、作業時間の比較はD3で行う}
+  history:
+  - version: harness-H3-draft
+    from: identified
+    to: specified
+    reason: 再検査終了時のディレクトリ置換で試行が消え、復元後の承認が通ることを確認した。
+  - version: harness-H3
+    from: specified
+    to: tested
+    reason: 合成CLIで読取不能の記録、試行数、入力復元後の承認拒否を確認した。

@@ -560,6 +560,99 @@ class ProposalTest(unittest.TestCase):
         self.assertEqual(result["stage"], "review")
         self.assertEqual(result["last"]["override"], "reduced scope")
 
+    @patch("work.run_checks")
+    def test_h3_interruptions_keep_attempt_limit(self, run):
+        self.source.write_text("new")
+        other = self.root / "tools/other.py"
+
+        def edit(*args):
+            other.write_text(str(run.call_count))
+            return SimpleNamespace(returncode=0, stdout="ok")
+
+        run.side_effect = edit
+        for attempt in range(1, 6):
+            with self.assertRaises(work.CheckFailed):
+                self.cli("submit", "one", "dev", "retry")
+            other.unlink()
+            row = self.cli("status", "--brief")["active_and_done"]["one"]
+            self.assertEqual(row["attempts"], attempt)
+            self.assertEqual(row["stage"], "blocked" if attempt == 5 else "develop")
+            if attempt == 3:
+                self.assertEqual(row["next"], "develop")
+                self.assertNotIn("failed_checks", row)
+                self.assertEqual(row["last"]["action"], "check_interrupted")
+                self.assertEqual(row["last"]["reason"], "inputs_changed")
+
+    @patch("work.run_checks", return_value=SimpleNamespace(returncode=1, stdout="fail"))
+    def test_h3_real_failures_escalate(self, run):
+        self.source.write_text("new")
+        for _ in range(3):
+            with self.assertRaises(work.CheckFailed):
+                self.cli("submit", "one", "dev", "retry")
+        row = self.cli("status", "--brief")["active_and_done"]["one"]
+        self.assertEqual((row["next"], row["failed_checks"]), ("escalate", 3))
+        with self.assertRaisesRegex(ValueError, "--override"):
+            self.cli("submit", "one", "dev", "retry")
+
+    @patch("work.run_checks", return_value=SimpleNamespace(returncode=0, stdout="ok"))
+    def test_h3_interrupted_recheck_requires_fresh_success(self, run):
+        self.source.write_text("new")
+        self.cli("submit", "one", "dev", "ready")
+
+        def edit(*args):
+            self.source.write_text("transient")
+            return SimpleNamespace(returncode=1, stdout="unstable")
+
+        run.side_effect = edit
+        with self.assertRaises(work.CheckFailed):
+            self.cli("recheck", "one", "dev", "retry")
+        self.source.write_text("new")
+        row = self.cli("status", "--brief")["active_and_done"]["one"]
+        self.assertEqual(row["next"], "recheck")
+        self.assertIn("last_successful_checks", row)
+        self.assertEqual(row["last"]["action"], "check_interrupted")
+        with self.assertRaisesRegex(ValueError, "recheck"):
+            self.cli("approve", "one", "peer", "old")
+        run.side_effect = None
+        self.cli("recheck", "one", "dev", "retry")
+        self.assertEqual(self.cli("approve", "one", "peer", "ok")["stage"], "done")
+
+    @patch("work.run_checks", return_value=SimpleNamespace(returncode=0, stdout="ok"))
+    def test_h3_unreadable_input_cannot_restore_approval(self, run):
+        self.source.write_text("new")
+        self.cli("submit", "one", "dev", "ready")
+
+        def replace_file(*args):
+            self.source.unlink()
+            self.source.mkdir()
+            return SimpleNamespace(returncode=1, stdout="unstable")
+
+        run.side_effect = replace_file
+        with self.assertRaises(work.CheckFailed):
+            self.cli("recheck", "one", "dev", "retry")
+        self.source.rmdir()
+        self.source.write_text("new")
+        row = self.cli("status", "--brief")["active_and_done"]["one"]
+        self.assertEqual((row["attempts"], row["next"]), (2, "recheck"))
+        self.assertEqual(row["last"]["action"], "check_interrupted")
+        self.assertEqual(row["last"]["reason"], "inputs_unreadable")
+        with self.assertRaisesRegex(ValueError, "recheck"):
+            self.cli("approve", "one", "peer", "old")
+
+    def test_h3_mixed_history_preserves_failure_streak(self):
+        from harness.metrics import metrics
+        history = [dict(action="check_failed", reason="failed") for _ in range(2)]
+        history += [dict(action="check_failed", reason="inputs_changed"),
+                    dict(action="check_interrupted", reason="inputs_changed")]
+        row = dict(task=dict(id="one"), telemetry=1, stage="develop", history=history,
+                   dev="dev", reviewer="peer")
+        self.assertFalse(work.needs_attention(row))
+        history.append(dict(action="check_failed", reason="failed"))
+        self.assertTrue(work.needs_attention(row))
+        self.assertEqual(output.status(dict(active_and_done={"one": row}, proposals=[]),
+                                       brief=True)["active_and_done"]["one"]["failed_checks"], 3)
+        self.assertEqual(metrics({"one": row})["check_failure"], dict(count=3, total=5, rate=3/5))
+
     @patch("work.run_checks", return_value=SimpleNamespace(returncode=0, stdout="ok"))
     def test_attention_recheck(self, run):
         self.source.write_text("new")

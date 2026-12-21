@@ -41,7 +41,7 @@ def load_attempts(state):
                 task["criteria"] = {task["auto_case"]: criterion}
         key = attempt_key(task)
         if "attempts" not in row:
-            actions = ("submit", "recheck", "check_failed", "cancel")
+            actions = ("submit", "recheck", "check_failed", "check_interrupted", "cancel")
             count = sum(e["action"] in actions for e in row["history"])
             row["attempts"] = totals.get(key, 0) + count
             row["max_attempts"] = DEFAULT_MAX_ATTEMPTS
@@ -188,6 +188,10 @@ def assign(root, tasks, state, agents, *, manifest, guidance=(), max_attempts=No
     raise NoTask("no unassigned task with available files")
 
 
+def needs_recheck(history):
+    return bool(history) and history[-1]["action"] in ("check_failed", "check_interrupted")
+
+
 class CheckFailed(ValueError):
     """A failed submission must be persisted, not rolled back with CLI mistakes."""
 
@@ -262,18 +266,28 @@ def advance(root, row, action, actor, note, *, manifest, select_checks, run_chec
             raise ValueError("no revision in assigned files")
         test = run_checks(root, checks)
         row["attempts"] += 1
-        if test.returncode or version != fingerprint(root, task) or context != digest(manifest(root)):
-            row["history"].append(dict(action="check_failed", actor=actor, suites=checks,
-                                       reason="failed" if test.returncode else "inputs_changed", **permissions))
+        # No exit code is conclusive if the checks ran against changing inputs.
+        try:
+            changed = version != fingerprint(root, task) or context != digest(manifest(root))
+            interruption = "inputs_changed" if changed else None
+        except (OSError, ValueError):
+            # Keep the attempt and invalidate any prior approval even if a
+            # concurrent edit makes the post-check snapshot unreadable.
+            interruption = "inputs_unreadable"
+        if interruption or test.returncode:
+            outcome = "check_interrupted" if interruption else "check_failed"
+            row["history"].append(dict(action=outcome, actor=actor, suites=checks,
+                                       reason=interruption or "failed", **permissions))
             if exhausted(row):
                 block(row)
-            raise CheckFailed("checks failed or files changed during checks: " + test.stdout[-500:])
+            message = f"checks interrupted ({interruption})" if interruption else "checks failed"
+            raise CheckFailed(message + ": " + test.stdout[-500:])
         row.update(stage="review", submitted=version, inputs=context, changed=changes, executed=checks, checks=test.stdout.strip()[-500:])
     else:
         if stage != "review" or actor != row["reviewer"]:
             raise ValueError("not the current reviewer")
-        if action == "approve" and row["history"][-1]["action"] == "check_failed":
-            raise ValueError("failed recheck; review a successful recheck first")
+        if action == "approve" and needs_recheck(row["history"]):
+            raise ValueError("failed recheck or interruption; review a successful recheck first")
         if action == "approve" and (row["submitted"] != fingerprint(root, row["task"])
                                     or row["inputs"] != digest(manifest(root))):
             raise ValueError("inputs changed; recheck and review again")
@@ -299,7 +313,7 @@ def handoff(row):
     if needs_attention(row):
         return dict(stage=stage, task=row["task"], next="escalate", last=row["history"][-1],
                     instruction="自動反復を停止。失敗の原因と修正範囲を親が再評価する。")
-    if stage == "review" and row["history"] and row["history"][-1]["action"] == "check_failed":
+    if stage == "review" and needs_recheck(row["history"]):
         return dict(stage=stage, task=row["task"], agent=row["dev"], next="recheck")
     review = stage == "review"
     return dict(stage=stage, snapshot=row.get("snapshot"), agent=row["reviewer" if review else "dev"], task=row["task"],

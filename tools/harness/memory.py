@@ -51,10 +51,17 @@ def review_hints(task, state, guidance=()) -> list[dict]:
     return (direct + related)[:3]
 
 
+def event_action(event):
+    """Read pre-H3 interruptions without rewriting the audit history."""
+    if event["action"] == "check_failed" and event.get("reason") == "inputs_changed":
+        return "check_interrupted"
+    return event["action"]
+
+
 def needs_attention(row) -> bool:
     """Require a reason for each additional submit or recheck."""
     if row["stage"] in ("done", "cancelled", "blocked"):
         return False
-    actions = [event["action"] for event in row["history"]]
+    actions = [action for action in map(event_action, row["history"]) if action != "check_interrupted"]
     return ((row["stage"] == "revise" and actions.count("changes") >= 2)
             or actions[-3:] == ["check_failed"] * 3)

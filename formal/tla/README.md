@@ -40,9 +40,9 @@ v0.8 run13の web/main.ts、web/view.ts、web/budget.ts の処理を手で抽象
 | Process / NeedsAttention | `core.handoff`、`work.cycle`、`harness.memory.needs_attention` | 検査を続けるか、要対応時に取り消す。H4では要対応中の検査に理由付き override を要する。 |
 | Block | H1 の `core.cancel`・`core.advance`・`work.cycle` から `core.block` へ | 上限に達し承認可能な提出がなければ blocked に移して再割当を止める。現行版で成功した最後の提出はレビューできる。 |
 
-検査中の入力変更も現行実装どおり check_failed として扱う。再検査の失敗後は過去の提出を承認できない。履歴は差し戻し累計2回、連続失敗3回でそれぞれ飽和させる。revise で差し戻し累計2回以上、または作業中に検査が3回以上連続失敗すると要対応になる。検査成功・差し戻しで連続失敗数をリセットする。
+H3（CT-234・CT-235）では inputs_changed は check_interrupted に対応する。検査後に入力を読み直せない場合も同じ遷移にまとめ、読取例外の処理は Python で検査する。試行数を1増やし、連続失敗数を保ち、current を偽にする。再検査の失敗・中断後は過去の提出を承認できない。HarnessBefore だけは LegacyInterruptions を真にし、T1 時点の入力変更を失敗に数える。履歴は差し戻し累計2回、連続失敗3回でそれぞれ飽和させる。revise で差し戻し累計2回以上、または作業中に検査が3回以上連続失敗すると要対応になる。検査成功・差し戻しで連続失敗数をリセットする。
 
-モデルとH1の既定設定では、検査実行と取消を各1回、計5回までとした。提出前の取消も数え、再発行しても総数を戻さない。上限なしの設定では5以上を同じ値に集約し、操作を引き続き許す。H1では検査失敗・取消・最後の提出の差し戻しに伴う停止を同じ操作で処理する。取消で上限に達した記録は作業IDの下に blocked として残し、再開時に archive へ移す。明示的な再開、判定条件の変更、既定値以外の上限はモデル外。H4では Check の RequireOverride と core.advance の submit・recheck を照合した。NeedsAttention のときだけ理由付き override を要求し、毎回判定する。モデルでは理由を真偽値に抽象化し、空白の拒否と履歴への保存は Python 試験で確認する。
+モデルとH1の既定設定では、検査実行と取消を各1回、計5回までとした。提出前の取消も数え、再発行しても総数を戻さない。上限なしの設定では5以上を同じ値に集約し、操作を引き続き許す。H1の上限に達したときは検査失敗・中断・取消・最後の提出の差し戻しに伴う停止を同じ操作で処理する。取消で上限に達した記録は作業IDの下に blocked として残し、再開時に archive へ移す。明示的な再開、判定条件の変更、既定値以外の上限はモデル外。H4では Check の RequireOverride と core.advance の submit・recheck を照合した。NeedsAttention のときだけ理由付き override を要求し、毎回判定する。モデルでは理由を真偽値に抽象化し、空白の拒否と履歴への保存は Python 試験で確認する。
 
 - PairExclusive・TaskExclusive・Ownership でペアと作業の重複、および担当中の作業と割当記録の一致を検査する。ApprovedCurrent は承認時の検査結果、AttentionSafe は検査**直前**の要対応状態と明示の許可を検査する。
 - Finishes は各作業がいずれ done または blocked に到達することを要求する。各作業の割当、検査処理、レビューが連続して可能ならいずれ実行されると仮定する（弱い公平性）。検査処理には上限到達時の停止、要対応時の取消も含む。成功・承認・override がいつか選ばれるとは仮定しない。
@@ -54,12 +54,12 @@ v0.8 run13の web/main.ts、web/view.ts、web/budget.ts の処理を手で抽象
 
 | 設定 | 試行上限 | 要対応時の拒否 | TLC v1.8.0 での判定 |
 |---|---|---|---|
-| HarnessBefore | 無 | 無 | CT-219、Finishes 違反、終了13（経路13状態）。修正前には AttentionSafe を要求しない。 |
-| Harness | 有 | 有 | 修正案で387,045状態生成、重複を除き61,582状態、残り0。違反なし、終了0。 |
-| HarnessNoLimit | 無 | 有 | CT-219、Finishes 違反、終了13（経路23状態）。 |
+| HarnessBefore | 無 | 無 | CT-219、Finishes 違反、終了13（今回の経路21状態）。修正前には AttentionSafe を要求しない。 |
+| Harness | 有 | 有 | harness-H3 で448,813状態生成、重複を除き71,228状態、残り0。違反なし、終了0。 |
+| HarnessNoLimit | 無 | 有 | CT-219、Finishes 違反、終了13。 |
 | HarnessNoAttention | 有 | 無 | CT-220、AttentionSafe 違反、終了12（経路6状態）。 |
 
-CT-219 では作業2を承認した後、作業1で検査失敗 → 取消 → 同じペア2への再発行 → 検査失敗と循環した。CT-220 では検査が3回失敗した後、許可のない4回目の提出で review に進んだ。TLC が提示する経路は探索順により異なる。
+H3 での HarnessBefore の実行では作業2を承認した後、作業1で入力変更 → 取消 → 同じペア1への再発行 → 検査成功 → 差し戻しと循環した（CT-219）。CT-220 では検査が3回失敗した後、許可のない4回目の提出で review に進んだ。TLC が提示する経路は探索順により異なる。
 
 Python 側の再現には `tools/test_work.py` の `WorkTest.setUp` の合成作業 first を使った。ファイルを変更して `work.subprocess.run` を終了1に固定し、`step("submit", "a")` を3回失敗させる。handoff が escalate を返しても4回目も検査され check_failed が残る。理由を指定して cancel し、同じペア a・b で assign を呼ぶ。これを3回反復すると archive が1、2、3件と増え、毎回 first が戻った。有限回の観測と、上記のモデル上の循環は区別する。
 

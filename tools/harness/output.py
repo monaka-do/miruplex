@@ -2,6 +2,7 @@
 import json
 
 from . import core, scoring
+from .memory import event_action
 from .proposals import relevant, scope_info
 
 
@@ -27,10 +28,9 @@ def _job(row):
     history = row["history"]
     if history and row["stage"] != "done":
         info["last"] = history[-1]
-    if "checks" in info and (row["stage"] == "revise" or
-                             (history and history[-1]["action"] == "check_failed")):
+    if "checks" in info and (row["stage"] == "revise" or core.needs_recheck(history)):
         info["last_successful_checks"] = info.pop("checks")
-    failures = [e for e in history if e["action"] == "check_failed"]
+    failures = [e for e in history if event_action(e) == "check_failed"]
     if failures:
         info["failed_checks"] = len(failures)
     if row["stage"] not in core.TERMINAL:

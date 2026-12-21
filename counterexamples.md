@@ -233,3 +233,5 @@
 - CT-231　部品数の予算で入力を拒否。X に p0.xml から順に <x/> を足し合計48→49件にする。48件は Opc / invalid、49件は Zip / limit。A0 の [合成対照](docs/rebuild/release/loading.md#合成入力による対照と引き継ぎ) S01。
 - CT-232　ノート関係を未対応として拒否。P に notesSlide または notesMaster の内部関係・対応する XML と Override を各々追加（47件）。各 Opc / unsupported。A0 の [合成対照](docs/rebuild/release/loading.md#合成入力による対照と引き継ぎ) U05。
 - CT-233　軸を検査した後もグラフがあると拒否。P の ppt/charts/chart1.xml の axId と crossAx の負号6か所のみ削除。未変更では最初の axId の byte 2140 で Structure / invalid。変更後 Structure / unsupported。A0 の [合成対照](docs/rebuild/release/loading.md#合成入力による対照と引き継ぎ) U22。
+- CT-234　合成作業で submit の検査中に別の担当ファイルを追加し、検査後に取り除く。これを3回繰り返すと検査が終了0でも escalate する。中断は失敗数から外し、試行上限と再検査成功前の承認禁止を維持する（H3）。
+- CT-235　H3 の初版で submit 成功後、再検査中に担当ファイルを同名のディレクトリに置き換え、検査が終了1を返す。読み直しの例外で試行が保存されず、元の内容に戻すと古い提出を承認できる。検査後に入力を確認できなければ中断を記録し再検査を要求する。

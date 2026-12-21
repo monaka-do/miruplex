@@ -1,7 +1,7 @@
 ------------------------------ MODULE Harness ------------------------------
 EXTENDS Naturals
 
-CONSTANTS MaxAttempts, LimitAttempts, RequireOverride
+CONSTANTS MaxAttempts, LimitAttempts, RequireOverride, LegacyInterruptions
 Tasks == {1, 2}
 Pairs == {1, 2}
 
@@ -50,8 +50,8 @@ Block(t) ==
     /\ Release(t)
     /\ UNCHANGED <<archive, unauthorized>>
 
-\* In review this is recheck, otherwise submit. Both failure reasons
-\* append check_failed and invalidate an earlier successful submission.
+\* In review this is recheck, otherwise submit. An interruption consumes
+\* a try and invalidates prior success without changing the failure streak.
 Check(t, result, override) ==
     LET j == jobs[t]
         ok == result = "success"
@@ -61,7 +61,9 @@ Check(t, result, override) ==
        /\ unauthorized' = (NeedsAttention(j) /\ ~override)
        /\ Update(t, [j EXCEPT !.tries = Inc(@, MaxAttempts),
                             !.stage = IF ok THEN "review" ELSE @,
-                            !.failures = IF ok THEN 0 ELSE Inc(@, 3),
+                            !.failures = IF ok THEN 0
+                                         ELSE IF result = "inputs_changed" /\ ~LegacyInterruptions
+                                              THEN @ ELSE Inc(@, 3),
                             !.current = ok])
        /\ UNCHANGED <<owners, archive>>
 
