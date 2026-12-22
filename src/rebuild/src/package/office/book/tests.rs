@@ -335,3 +335,16 @@ fn a7_rotation() {
         }
     }
 }
+
+#[test]
+fn a7_fit_height() {
+    for (height, ok) in [
+        ("0", true),
+        ("3", true),
+        ("-1", false),
+        ("4294967296", false),
+    ] {
+        let data = format!(r#"<sheetData/><pageSetup fitToHeight="{height}"/>"#);
+        assert_eq!(read(&doc(&data, EMPTY, STYLES)).is_ok(), ok);
+    }
+}

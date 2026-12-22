@@ -221,7 +221,15 @@ def measure(show):
         rows.append(dict(sha256=sha256(data).hexdigest(),load=load,display=display,result=result))
     (SHOTS.parent/'baseline.json').write_text(json.dumps(rows,indent=2))
     counts=Counter((r['load'],r['display']) for r in rows)
-    ensure(counts=={('strict','complete'):14,('rejected','unmeasured'):18},counts)
+    # A7, CT-285..290. ISO/IEC 29500-1 §§18.2.5, 18.17.2.3.1, 18.8.30,
+    # 18.8.32, 18.8.4, 18.8.1, 18.3.1.63. Only this workbook changed.
+    added = 'a214c5e35e1ab9f9518924e6daa04431065276c23b822bac120d468e5b84dc1a'
+    original = {r['sha256'] for r in expected['documents'] if r['reason'] == 'strict'}
+    ensure(len(original) == 14 and added not in original, 'A1 success set')
+    for row in rows:
+        wanted = ('strict', 'complete') if row['sha256'] in original or row['sha256'] == added else ('rejected', 'unmeasured')
+        ensure((row['load'], row['display']) == wanted, row['sha256'])
+    ensure(counts=={('strict','complete'):15,('rejected','unmeasured'):17},counts)
     print('A1 first position',counts)
 
 

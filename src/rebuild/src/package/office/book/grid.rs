@@ -120,7 +120,11 @@ fn metadata(root: &Node) -> Checked<()> {
         }
     }
     if let Some(n) = root.child("x:pageSetup") {
-        n.leaf("x:pageSetup", &["orientation", "paperSize"])?;
+        n.leaf("x:pageSetup", &["orientation", "paperSize", "fitToHeight"])?;
+        // §18.3.1.63: printed pages only. Zero is not a screen geometry.
+        if let Some(height) = n.attr("fitToHeight") {
+            uint(height)?;
+        }
         require(matches!(
             n.attr("orientation"),
             None | Some("portrait" | "landscape" | "default")
