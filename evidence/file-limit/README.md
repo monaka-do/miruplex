@@ -16,6 +16,6 @@
 
 ## 配信記録
 
-- [新エンジンの回帰試験](rebuild.json)を通過したビルドを使用。Word 自動改ページを含む。配信時に [変更前](old.json) と [変更後](new.json) を照合し、差分を `ooxml/next/` の HTML、UI、Reader、Worker、WASM に限定した。
+- [新エンジンの回帰試験](../../tests/fixtures/file-limit/rebuild.json)を通過したビルドを使用。Word 自動改ページを含む。配信時に [変更前](old.json) と [変更後](new.json) を照合し、差分を `ooxml/next/` の HTML、UI、Reader、Worker、WASM に限定した。
 - [配信前後の照合](deployment.txt)で各43資産の一致、未認証48件・誤パスワード5件の401と空の本文を確認。アドレスとパスワードは従来どおり。パスワードを知る人はアクセスできる。
 - [ローカル](local.json)と[配信先](live.json)で両幅の計22画面が一致し、[16 MiB 選択時の表示](live-limit.png)も一致。3形式とも上限一致で表示、1バイト超過で選択拒否、拒否後の復帰を確認。Cloudflare の解析タグは CSP が遮断した。

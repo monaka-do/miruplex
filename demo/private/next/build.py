@@ -15,7 +15,7 @@ def read(path):
     return json.loads(path.read_bytes())
 def build(folder):
     site=root/'target/rebuild-next/site'
-    proof=root/'evidence/file-limit'
+    proof=root/'tests/fixtures/file-limit'
     assert read(root/'evidence/paginate/record.json')['stage']=='done'
     pins=read(proof/'rebuild.json')
     assert pins['status']=='pass' and pins['wasm']==pins['assets']['wasm.wasm']
