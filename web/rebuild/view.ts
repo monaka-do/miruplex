@@ -348,6 +348,7 @@ interface WordItem extends RichItem {
     paging: [number, number, number, number, number, number];
 }
 interface SheetItem extends RichItem {
+    rotation?: 45 | 255;
     autoBorder?: true;
     diagonal?: number;
     stripe?: string;
@@ -513,7 +514,7 @@ export function validateSection(source: string, position: number, images: Raster
     for (const item of items) {
         const overlay = !rich && allowFrames && kind !== "word" && Object.hasOwn(item, "image");
         requireValid(!overlays || overlay);
-        const extra = sheet ? ["stripe", "autoBorder", "diagonal"].filter(k => Object.hasOwn(item, k)) : [];
+        const extra = sheet ? ["stripe", "autoBorder", "diagonal", "rotation"].filter(k => Object.hasOwn(item, k)) : [];
         expected += extra.length;
         exactFields(item, overlay ? [...fieldsPerItem, "image"] : extra.length ? [...fieldsPerItem, ...extra] : fieldsPerItem);
         const { text, rect, px, bold, fill, ink, row, col, span, turn } = item;
@@ -549,7 +550,9 @@ export function validateSection(source: string, position: number, images: Raster
         for (const c of text) if (c === "\n") count++;
         if (sheet) {
             const { wrap, missing, stripe } = item as SheetItem;
-            const { diagonal, autoBorder } = item as SheetItem;
+            const { diagonal, autoBorder, rotation } = item as SheetItem;
+            if (Object.hasOwn(item, "rotation")) requireValid((rotation === 45 || rotation === 255) &&
+                !wrap && !missing && !text.includes("\n"));
             if (Object.hasOwn(item, "diagonal")) requireValid(typeof diagonal === "number" && [1,2,3].includes(diagonal));
             if (Object.hasOwn(item, "autoBorder")) requireValid(autoBorder === true && (item as SheetItem).border);
             if (Object.hasOwn(item, "stripe")) requireValid(color(stripe) && color(fill));
@@ -983,7 +986,24 @@ function richText(box: SVGSVGElement, item: RichItem, ctx: CanvasRenderingContex
         });
         if (scale < 1) node.setAttribute("transform", "scale(1 " + scale + ")");
         if (cell?.missing) node.setAttribute("text-decoration", "underline");
-        if (word) {
+        if (cell?.rotation) {
+            // §18.8.1. Keep the text as one selectable node within the cell clip.
+            const upright = cell.rotation === 255;
+            const height = ascent + descent;
+            const extent = (metrics.width + height) / Math.SQRT2;
+            const factor = upright ? Math.min(1, w / height, h / (Array.from(value).length * px * 1.25)) :
+                Math.min(1, w / extent, h / extent);
+            requireValid(Number.isFinite(factor) && factor >= 0.5);
+            node.setAttribute("text-anchor", "middle");
+            node.setAttribute("x", "0");
+            node.setAttribute("y", upright ? "0" : String((ascent - descent) / 2));
+            node.setAttribute("transform", `translate(${w / 2} ${h / 2}) rotate(${upright ? 0 : -45}) scale(${factor})`);
+            if (upright) {
+                node.setAttribute("writing-mode", "vertical-rl");
+                node.setAttribute("text-orientation", "upright");
+                node.setAttribute("dominant-baseline", "central");
+            }
+        } else if (word) {
             requireValid(metrics.width <= w - (inset + right) + 1e-7);
         } else if (metrics.width > available) {
             requireValid(!cell?.wrap && !cell?.missing);

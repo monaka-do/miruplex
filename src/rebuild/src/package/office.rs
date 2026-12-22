@@ -143,6 +143,7 @@ struct Page {
 #[derive(Debug, Default, PartialEq)]
 struct Item {
     flow: Option<story::Flow>,
+    rotation: u8,
     auto_border: bool,
     diagonal: u8,
     stripe: Option<String>,
@@ -818,6 +819,9 @@ impl Item {
                 v["paging"] = flow.paging_wire();
             }
             if let Some((wrap, missing)) = self.excel {
+                if self.rotation != 0 {
+                    v["rotation"] = json!(self.rotation);
+                }
                 if self.auto_border {
                     v["autoBorder"] = json!(true);
                 }

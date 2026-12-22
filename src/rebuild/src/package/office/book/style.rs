@@ -20,6 +20,7 @@ pub(super) struct Style {
     pub fill: Option<String>,
     pub border: Border,
     pub align: Option<u8>,
+    pub rotation: u8,
     pub wrap: bool,
     pub fmt: Format,
     pub origins: BTreeMap<String, Origin>,
@@ -35,6 +36,7 @@ impl Default for Style {
             fill: None,
             border: Border::default(),
             align: None,
+            rotation: 0,
             wrap: false,
             fmt: Format::General,
             origins: BTreeMap::new(),
@@ -309,7 +311,15 @@ impl Tables<'_> {
         }
         let a = n.child("x:alignment");
         if let Some(p) = a {
-            p.leaf("x:alignment", &["vertical", "horizontal", "wrapText"])?;
+            p.leaf(
+                "x:alignment",
+                &["vertical", "horizontal", "wrapText", "textRotation"],
+            )?;
+            let angle = p.attr("textRotation").map(uint).transpose()?.unwrap_or(0);
+            if !matches!(angle, 0 | 45 | 255) {
+                return Err(UNSUPPORTED);
+            }
+            s.rotation = angle as u8;
             if !matches!(p.attr("vertical"), None | Some("center")) {
                 return Err(UNSUPPORTED);
             }
@@ -330,6 +340,7 @@ impl Tables<'_> {
             .insert("applyAlignment".into(), n.origin("applyAlignment"));
         let wrap_origin = if let Some(b) = base.filter(|_| !apply) {
             s.align = b.align;
+            s.rotation = b.rotation;
             s.wrap = b.wrap;
             b.origins["wrapText"]
         } else {

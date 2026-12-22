@@ -316,3 +316,22 @@ fn a7_diagonal() {
     assert!(!pages[0].items[0].border);
     assert_eq!(pages[0].items[0].wire(true, None)["diagonal"], 3);
 }
+
+#[test]
+fn a7_rotation() {
+    let data = "<sheetData><row><c><v>1</v></c></row></sheetData>";
+    for (angle, ok) in [(45, true), (255, true), (181, false)] {
+        let xml = STYLES.replace(
+            r#"<xf xfId="0"/>"#,
+            &format!(r#"<xf xfId="0"><alignment textRotation="{angle}"/></xf>"#),
+        );
+        let result = read(&doc(data, EMPTY, &xml));
+        assert_eq!(result.is_ok(), ok);
+        if ok {
+            assert_eq!(
+                result.unwrap().unwrap()[0].items[0].wire(true, None)["rotation"],
+                angle
+            );
+        }
+    }
+}

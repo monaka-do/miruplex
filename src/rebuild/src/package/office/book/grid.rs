@@ -415,6 +415,9 @@ pub(super) fn place(s: Sheet, book: u64, styles: &[Style]) -> Checked<Page> {
         // The renderer measures soft wraps and the cache notice in the active
         // font. No inserted breaks, placeholder or formula in the value itself.
         let missing = value.formula.is_some() && value.value.is_none();
+        if style.rotation != 0 && (style.wrap || missing || value.text.contains('\n')) {
+            return Err(UNSUPPORTED);
+        }
         let extra_lines = value.text.matches('\n').count() as f64;
         if rect[2] < 1.
             || ((!value.text.is_empty() || missing) && rect[2] <= 8.)
@@ -444,6 +447,7 @@ pub(super) fn place(s: Sheet, book: u64, styles: &[Style]) -> Checked<Page> {
         }
         page.items.push(Item {
             text: value.text,
+            rotation: style.rotation,
             excel: Some((style.wrap, missing)),
             row,
             col,

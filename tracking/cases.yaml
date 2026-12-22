@@ -8635,3 +8635,36 @@ cases:
       command: python tools/rebuild/load_summary.py tests/fixtures/office-testset
       evidence: [docs/rebuild/a7.md]
     benchmark: {required: false, status: not_required, reason: 件数と停止位置の照合}
+- id: CT-289
+  registration_version: 2
+  registered_at: '2026-12-22T09:16:50.710948+00:00'
+  files: [src/rebuild/src/package/office/book/style.rs, web/rebuild/view.ts]
+  scope: excel
+  category: tables
+  tags: []
+  priority: P2
+  release_blocker: false
+  title: セル内の文字回転と縦積みで停止する
+  target_version: rebuild-A7
+  status: tested
+  targets: [EC-01, EC-02]
+  fixtures: [A07]
+  assumptions: 22bc722 の合成資料で セル内の文字回転と縦積みで停止する
+  resolution:
+    policy: proposed
+    criterion: 45度と縦積み255を継承して描画し、非対応の組合せは停止する
+  verification:
+    lean: {required: false, status: not_required, reason: 合成入力の読込試験}
+    unit_test:
+      required: true
+      status: passed
+      version: rebuild-A7
+      command: cargo test --manifest-path src/rebuild/Cargo.toml --locked a7_rotation
+      evidence: [src/rebuild/src/package/office/book/tests.rs]
+    integration_test:
+      required: true
+      status: passed
+      version: rebuild-A7
+      command: python tools/rebuild/load_summary.py tests/fixtures/office-testset
+      evidence: [docs/rebuild/a7.md]
+    benchmark: {required: false, status: not_required, reason: 件数と停止位置の照合}
