@@ -370,7 +370,7 @@ def wordflow_results(folder, build):
     path = folder/'result.json'
     data = json.loads(path.read_bytes())
     ui = json.loads((ROOT/'target/rich/screen.json').read_bytes())
-    source = ROOT/'evidence/advance-office/source.json'
+    source = ROOT/'tests/fixtures/advance-office/source.json'
     docs = data['documents']
     refs = json.loads(source.read_bytes())
     ensure(data['wasm']==build==ui['wasm'] and data['browser']==ui['browser']
