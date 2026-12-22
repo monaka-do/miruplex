@@ -18,7 +18,7 @@ pub(super) struct Style {
     pub ink: String,
     pub stripe: Option<String>,
     pub fill: Option<String>,
-    pub border: bool,
+    pub border: Border,
     pub align: Option<u8>,
     pub wrap: bool,
     pub fmt: Format,
@@ -33,7 +33,7 @@ impl Default for Style {
             ink: "000000".into(),
             stripe: None,
             fill: None,
-            border: false,
+            border: Border::default(),
             align: None,
             wrap: false,
             fmt: Format::General,
@@ -143,20 +143,47 @@ fn fill(n: &Node) -> Checked<Fill> {
         _ => Err(UNSUPPORTED),
     }
 }
-fn border(n: &Node) -> Checked<bool> {
-    n.check("x:border", &[])?;
+#[derive(Clone, Copy, Default)]
+pub(super) struct Border {
+    pub frame: bool,
+    pub auto: bool,
+    pub diagonal: u8,
+}
+fn border(n: &Node) -> Checked<Border> {
+    n.check("x:border", &["diagonalUp", "diagonalDown"])?;
+    let mut result = Border::default();
+    let mut automatic = 0;
+    let flags =
+        u8::from(flag(n, "diagonalUp", false)?) + 2 * u8::from(flag(n, "diagonalDown", false)?);
     sequence(n, &["x:left", "x:right", "x:top", "x:bottom", "x:diagonal"])?;
     let mut edges = 0;
     for s in &n.children {
         s.check(&s.name, &["style"])?;
         match s.attr("style").unwrap_or("none") {
             "none" => require(s.children.is_empty())?,
-            "thin" if s.name != "x:diagonal" => {
+            "thin" => {
                 sequence(s, &["x:color"])?;
+                let mut auto = false;
                 if let Some(c) = s.child("x:color") {
-                    color(c)?;
+                    if c.attr("auto").is_some() {
+                        c.leaf("x:color", &["auto"])?;
+                        auto = flag(c, "auto", false)?;
+                        if !auto {
+                            return Err(UNSUPPORTED);
+                        }
+                    } else {
+                        color(c)?;
+                    }
                 }
-                edges += 1;
+                if s.name == "x:diagonal" {
+                    if !auto || flags == 0 {
+                        return Err(UNSUPPORTED);
+                    }
+                    result.diagonal = flags;
+                } else {
+                    automatic += usize::from(auto);
+                    edges += 1;
+                }
             }
             _ => return Err(UNSUPPORTED),
         }
@@ -164,14 +191,19 @@ fn border(n: &Node) -> Checked<bool> {
     if edges != 0 && edges != 4 {
         return Err(UNSUPPORTED);
     }
-    Ok(edges == 4)
+    if flags != result.diagonal || !matches!(automatic, 0 | 4) {
+        return Err(UNSUPPORTED);
+    }
+    result.frame = edges == 4;
+    result.auto = automatic == 4;
+    Ok(result)
 }
 
 struct Tables<'a> {
     formats: BTreeMap<usize, (Format, Origin)>,
     fonts: Vec<Style>,
     fills: Vec<Fill>,
-    borders: Vec<bool>,
+    borders: Vec<Border>,
     parts: [&'a [Node]; 3],
 }
 

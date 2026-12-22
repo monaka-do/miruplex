@@ -143,6 +143,8 @@ struct Page {
 #[derive(Debug, Default, PartialEq)]
 struct Item {
     flow: Option<story::Flow>,
+    auto_border: bool,
+    diagonal: u8,
     stripe: Option<String>,
     excel: Option<(bool, bool)>,
     insets: Option<[f64; 4]>,
@@ -816,6 +818,12 @@ impl Item {
                 v["paging"] = flow.paging_wire();
             }
             if let Some((wrap, missing)) = self.excel {
+                if self.auto_border {
+                    v["autoBorder"] = json!(true);
+                }
+                if self.diagonal != 0 {
+                    v["diagonal"] = json!(self.diagonal);
+                }
                 if let Some(rgb) = &self.stripe {
                     v["stripe"] = json!(rgb);
                 }

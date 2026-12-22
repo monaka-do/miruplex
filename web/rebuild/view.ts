@@ -348,6 +348,8 @@ interface WordItem extends RichItem {
     paging: [number, number, number, number, number, number];
 }
 interface SheetItem extends RichItem {
+    autoBorder?: true;
+    diagonal?: number;
     stripe?: string;
     wrap: boolean;
     missing: boolean;
@@ -511,7 +513,7 @@ export function validateSection(source: string, position: number, images: Raster
     for (const item of items) {
         const overlay = !rich && allowFrames && kind !== "word" && Object.hasOwn(item, "image");
         requireValid(!overlays || overlay);
-        const extra = sheet ? ["stripe"].filter(k => Object.hasOwn(item, k)) : [];
+        const extra = sheet ? ["stripe", "autoBorder", "diagonal"].filter(k => Object.hasOwn(item, k)) : [];
         expected += extra.length;
         exactFields(item, overlay ? [...fieldsPerItem, "image"] : extra.length ? [...fieldsPerItem, ...extra] : fieldsPerItem);
         const { text, rect, px, bold, fill, ink, row, col, span, turn } = item;
@@ -547,6 +549,9 @@ export function validateSection(source: string, position: number, images: Raster
         for (const c of text) if (c === "\n") count++;
         if (sheet) {
             const { wrap, missing, stripe } = item as SheetItem;
+            const { diagonal, autoBorder } = item as SheetItem;
+            if (Object.hasOwn(item, "diagonal")) requireValid(typeof diagonal === "number" && [1,2,3].includes(diagonal));
+            if (Object.hasOwn(item, "autoBorder")) requireValid(autoBorder === true && (item as SheetItem).border);
             if (Object.hasOwn(item, "stripe")) requireValid(color(stripe) && color(fill));
             requireValid(typeof wrap === "boolean" && typeof missing === "boolean" &&
                 (!missing || (!text && w > 8)));
@@ -1056,8 +1061,14 @@ function drawSection({ kind, items, size: dimensions }: Section, rasters: Return
                 box.append(element("path", { d: "M0 " + h / 2 + "h" + w, stroke: "#" + stripe,
                     "stroke-width": String(h), "stroke-dasharray": "2 2", fill: "none" }));
             }
+            const diagonal = sheet && (item as SheetItem).diagonal;
+            if (diagonal) {
+                const up = diagonal & 1 ? "M0 " + h + "L" + w + " 0" : "";
+                const down = diagonal & 2 ? "M0 0L" + w + " " + h : "";
+                box.append(element("path", { d: up + down, stroke: "#000000", fill: "none" }));
+            }
             if (item.border) {
-                background.setAttribute("stroke", "#64748B");
+                background.setAttribute("stroke", sheet && (item as SheetItem).autoBorder ? "#000000" : "#64748B");
                 background.setAttribute("stroke-width", "1");
             }
             if (!image && (text || (sheet && (item as SheetItem).missing))) {

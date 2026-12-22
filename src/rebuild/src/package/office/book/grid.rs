@@ -401,7 +401,8 @@ pub(super) fn place(s: Sheet, book: u64, styles: &[Style]) -> Checked<Page> {
         let suppressed = value.zero && !s.zeros.0;
         if (suppressed || (value.value.is_none() && value.formula.is_none()))
             && style.fill.is_none()
-            && !style.border
+            && !style.border.frame
+            && style.border.diagonal == 0
         {
             continue;
         }
@@ -449,7 +450,9 @@ pub(super) fn place(s: Sheet, book: u64, styles: &[Style]) -> Checked<Page> {
             span: end.1 - col + 1,
             row_span: if end.0 > row { end.0 - row + 1 } else { 0 },
             align: style.align.unwrap_or(value.align),
-            border: style.border,
+            border: style.border.frame,
+            auto_border: style.border.auto,
+            diagonal: style.border.diagonal,
             ink: style.ink.clone(),
             fill: style.fill.clone(),
             stripe: style.stripe.clone(),

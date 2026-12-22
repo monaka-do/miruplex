@@ -306,3 +306,13 @@ fn a7_pattern() {
     assert_eq!(pages[0].items[0].fill.as_deref(), Some("ABCDEF"));
     assert_eq!(pages[0].items[0].wire(true, None)["stripe"], "123456");
 }
+
+#[test]
+fn a7_diagonal() {
+    let xml=STYLES.replace("<border/>",r#"<border diagonalDown="1" diagonalUp="1"><diagonal style="thin"><color auto="1"/></diagonal></border>"#);
+    let data = "<sheetData><row><c><v>1</v></c></row></sheetData>";
+    assert!(read(&doc(data, EMPTY, &xml.replace("auto=\"1\"", "auto=\"7\""))).is_err());
+    let pages = read(&doc(data, EMPTY, &xml)).unwrap().unwrap();
+    assert!(!pages[0].items[0].border);
+    assert_eq!(pages[0].items[0].wire(true, None)["diagonal"], 3);
+}

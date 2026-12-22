@@ -8602,3 +8602,36 @@ cases:
       command: python tools/rebuild/load_summary.py tests/fixtures/office-testset
       evidence: [docs/rebuild/a7.md]
     benchmark: {required: false, status: not_required, reason: 件数と停止位置の照合}
+- id: CT-288
+  registration_version: 2
+  registered_at: '2026-12-22T09:09:07.370766+00:00'
+  files: [src/rebuild/src/package/office/book/style.rs, web/rebuild/view.ts]
+  scope: excel
+  category: tables
+  tags: []
+  priority: P2
+  release_blocker: false
+  title: 自動色の細罫線と対角線で停止する
+  target_version: rebuild-A7
+  status: tested
+  targets: [EC-01, EC-02]
+  fixtures: [A07]
+  assumptions: 22bc722 の合成資料で 自動色の細罫線と対角線で停止する
+  resolution:
+    policy: proposed
+    criterion: 四辺の自動色と上下方向の対角線を区別して描画する
+  verification:
+    lean: {required: false, status: not_required, reason: 合成入力の読込試験}
+    unit_test:
+      required: true
+      status: passed
+      version: rebuild-A7
+      command: cargo test --manifest-path src/rebuild/Cargo.toml --locked a7_diagonal
+      evidence: [src/rebuild/src/package/office/book/tests.rs]
+    integration_test:
+      required: true
+      status: passed
+      version: rebuild-A7
+      command: python tools/rebuild/load_summary.py tests/fixtures/office-testset
+      evidence: [docs/rebuild/a7.md]
+    benchmark: {required: false, status: not_required, reason: 件数と停止位置の照合}
