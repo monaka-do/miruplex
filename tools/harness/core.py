@@ -226,7 +226,7 @@ class CheckFailed(ValueError):
     """A failed submission must be persisted, not rolled back with CLI mistakes."""
 
 
-PROTECTED = {"tools/verify.py", "tools/check_policy.py", "tools/work.py"}
+PROTECTED = {"tools/verify.py", "tools/check_policy.py", "tools/work.py", "tools/evidence_policy.json"}
 
 
 def protected_changes(changes, baseline, assigned):
@@ -244,7 +244,7 @@ def check_options(parser):
 
 
 def advance(root, row, action, actor, note, *, manifest, select_checks, run_checks,
-            cases=(), finding=False, allow_protected=None, check_inputs=None, override=None):
+            cases=(), finding=False, allow_protected=None, check_inputs=None, override=None, preflight=None):
     if action not in {"approve", "changes", "submit", "recheck"}:
         raise ValueError("unknown transition")
     if row["stage"] in TERMINAL:
@@ -294,7 +294,11 @@ def advance(root, row, action, actor, note, *, manifest, select_checks, run_chec
             raise ValueError("empty verification plan")
         if version == row["initial"] or (action == "submit" and version == row.get("submitted")):
             raise ValueError("no revision in assigned files")
-        test = run_checks(root, checks)
+        test = preflight(root, base, current) if preflight else None
+        if test is None or not test.returncode:
+            test = run_checks(root, checks)
+        else:
+            checks = test.args
         row["attempts"] += 1
         # No exit code is conclusive if the checks ran against changing inputs.
         try:

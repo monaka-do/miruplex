@@ -17,7 +17,7 @@ from harness.memory import needs_attention, validate_guidance
 from harness.metrics import metrics
 from plan_work import plan, task_id
 from regressions import record
-from check_policy import RUST_INPUTS, required_checks
+from check_policy import RUST_INPUTS, check_evidence, required_checks
 from verify import ROOT, SUITES, BROWSER
 
 
@@ -128,7 +128,8 @@ def manifest(root):
 
     for folder, dirs, names in os.walk(root, onerror=unreadable):
         base = Path(folder)
-        dirs[:] = [d for d in dirs if d != "__pycache__" and not (base == root and d in excluded)]
+        if not base.is_relative_to(root/"evidence"):
+            dirs[:] = [d for d in dirs if d != "__pycache__" and not (base == root and d in excluded)]
         for name in dirs + names:
             path = base/name
             key = path.relative_to(root).as_posix()
@@ -179,10 +180,17 @@ def run_checks(root, checks):
                           env=dict(os.environ, MIRUPLEX_WORK_DEMO_SHOTS="1"))
 
 
+def evidence_preflight(root, baseline, current):
+    try:
+        check_evidence(root, baseline, current)
+    except (ValueError, OSError, subprocess.SubprocessError) as exc:
+        return subprocess.CompletedProcess(["evidence"], 1, f"evidence: {exc}")
+
+
 def advance(root, row, action, actor, note, *, cases=(), finding=False, allow_protected=None, override=None):
     return core.advance(root, row, action, actor, note, cases=cases, finding=finding, manifest=manifest,
                         select_checks=select_checks, run_checks=run_checks, allow_protected=allow_protected,
-                        check_inputs=check_inputs, override=override)
+                        check_inputs=check_inputs, override=override, preflight=evidence_preflight)
 
 
 def cycle(state, agents, filters, **options):

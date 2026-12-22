@@ -47,4 +47,5 @@ fixtures:
   E05: tests/rebuild/e5.py の3形式9基準と54変更。
   E06: tests/rebuild/e6.py の両語彙の保存値と層境界・文書の照合。
   V1: tools/test_visual_diff.py の出力先と Artifact の検査、tools/test_evidence_record.py の合成出力。
+  V2: tools/test_check_policy.py の一時 Git リポジトリと追加ファイル。
 case_registry: tracking/cases.yaml

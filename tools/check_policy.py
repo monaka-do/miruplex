@@ -1,5 +1,8 @@
 """Minimum local check suites. Additional checks from the task are additive."""
+import json
 from pathlib import PurePosixPath
+import re
+import subprocess
 
 from verify import BROWSER
 
@@ -121,3 +124,70 @@ def required_checks(files, rows) -> list[str]:
         else:
             raise ValueError(f"no check policy for {name}")
     return sorted(checks)
+
+
+EVIDENCE_POLICY = "tools/evidence_policy.json"
+
+
+def evidence_rules(root):
+    config = json.loads((root/EVIDENCE_POLICY).read_text(encoding="utf-8"))
+    if (not isinstance(config, dict) or config.keys() != {"max_bytes", "allow"}
+            or type(config["max_bytes"]) is not int or config["max_bytes"] < 0
+            or not isinstance(config["allow"], list)):
+        raise ValueError(f"invalid {EVIDENCE_POLICY}")
+    allowed = {}
+    for entry in config["allow"]:
+        if (not isinstance(entry, dict) or entry.keys() != {"path", "blob", "reason"}
+                or not all(isinstance(v, str) and v.strip() for v in entry.values())):
+            raise ValueError("evidence exception requires path, blob and reason")
+        path, blob = entry["path"], entry["blob"]
+        if (not path.startswith("evidence/") or PurePosixPath(path).as_posix() != path
+                or ".." in PurePosixPath(path).parts or path in allowed
+                or not re.fullmatch(r"[0-9a-f]{40}(?:[0-9a-f]{24})?", blob)):
+            raise ValueError(f"invalid evidence exception: {path}")
+        allowed[path] = blob
+    return config["max_bytes"], allowed
+
+
+def git_blobs(root, paths):
+    """Hash working files in the repository's object format without writing objects."""
+    names = sorted(paths)
+    result = {}
+    for start in range(0, len(names), 100):
+        batch = names[start:start + 100]
+        output = subprocess.check_output(["git", "hash-object", "--no-filters", "--", *batch],
+                                         cwd=root, text=True)
+        result.update(zip(batch, output.splitlines(), strict=True))
+    return result
+
+
+def check_evidence(root, baseline, current):
+    """Check the whole submission since assignment, including untracked evidence."""
+    files = {p for p in current if p.startswith("evidence/")}
+    added = {p for p in files if baseline.get(p) != current[p]}
+    if not added and baseline.get(EVIDENCE_POLICY) == current.get(EVIDENCE_POLICY):
+        return
+    limit, allowed = evidence_rules(root)
+    blobs = git_blobs(root, added & allowed.keys())
+    exempt = {p for p in blobs if blobs[p] == allowed[p]}
+    chargeable = added - exempt
+    size = sum((root/p).stat().st_size for p in chargeable)
+    if size > limit:
+        raise ValueError(f"evidence added {size} bytes exceeds {limit} bytes")
+
+    images = {p for p in chargeable if p.lower().endswith(".png")}
+    if not images:
+        return
+    blobs.update(git_blobs(root, files - blobs.keys()))
+    # New non-PNG files can also be sources. For two new PNGs only the
+    # extra copy needs an exemption, independently of filename ordering.
+    seen = {blobs[p]: p for p in sorted(files)
+            if p not in added or not p.lower().endswith(".png")}
+    # Assignment hashes retain deleted / replaced sources no longer on disk.
+    removed = {h: p for p, h in baseline.items()
+               if p.startswith("evidence/") and current.get(p) != h}
+    for path in sorted(images):
+        source = seen.get(blobs[path]) or removed.get(current[path])
+        if source:
+            raise ValueError(f"duplicate PNG: {path} matches {source}")
+        seen[blobs[path]] = path

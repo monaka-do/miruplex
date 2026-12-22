@@ -670,3 +670,5 @@ H6・CT-274〜276 は[待機理由と反例登録の中断対応](docs/agent-wor
 A0（対象 `7211301`）の[読み手の契約](docs/rebuild/layers.md#a0-読み手が判断する順序)と[合成対照](docs/rebuild/release/loading.md#合成入力による対照と引き継ぎ)を参照。CT-224〜233 は identified。受け付け緩和、上限変更、互換規則、D6 の採否は未決。A1 は未使用 Default と実際の部品拒否を分け、A2 は MCE と破損救済を分ける。
 
 V1・CT-277 は[撮影記録の書式](evidence/README.md)と[書き込み元一覧](evidence/writers.md)を参照。再生成可能な撮影結果は target/ と CI Artifacts に置く。既存記録の一括削除・画像基準の変更は行わない。
+
+V2・CT-278 は[提出時の検査](docs/agent-workflow.md)を参照。割当後の新規・変更ファイルの全量に暫定上限 5,000,000 バイトを適用し、重複 PNG を拒否する。例外は保護された [設定](tools/evidence_policy.json) にパス・blob・理由を指定。許可リストは空で開始する。

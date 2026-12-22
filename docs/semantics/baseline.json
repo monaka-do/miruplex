@@ -53,7 +53,7 @@
     "tests/ooxml/semantic_fix.py": "91760f8c514e2799c49cf62bee9275a3e0e91ff9876d293e52214e85be9ce16d",
     "tests/ooxml/word_gate.py": "0cc4b48ea562bb72b4b533b98e57fe72ba47b004e5dfb256405427ff7e775aad",
     "tests/ooxml/word_images.py": "74992d8925331f4bc22d5cbc4e1e1bdaae35015cd35d30f5265b9b74a4eecb65",
-    "tools/check_policy.py": "36af2bddf38b5412497780ad4177ee726675ba1bbf517a4f0dfa6199d821e92e",
+    "tools/check_policy.py": "d0f6d51a8c16e0b4fba145d066a2389c7e78a0407411ea2c66cb55fb88353970",
     "tools/harness/semantics.py": "11bf749f267213a49a0a4d3dd01245665154bfc9ab159d3a838ae0f94e49d149",
     "tools/ooxml/coverage.py": "ce7d9da70b83494ea65d13c3869ad3a1d743a8c1a79d2ccd323903a25cb53571",
     "tools/ooxml/release.py": "50f3969e354c47498b4f6f454d9fec5e598552dca2107617597eb5f54f2174b5",

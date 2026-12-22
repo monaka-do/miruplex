@@ -8289,3 +8289,33 @@ cases:
       evidence: [evidence/README.md]
     integration_test: {required: false, status: not_required, reason: 当該条件を直接検査}
     benchmark: {required: false, status: not_required, reason: 速度の比較は対象外}
+- id: CT-278
+  scope: shared
+  category: deployment
+  tags: []
+  priority: P1
+  release_blocker: false
+  title: 撮影記録の容量超過と重複を提出時に検出しない
+  target_version: harness-V2
+  status: tested
+  targets: [HARNESS-09]
+  fixtures: [V2]
+  assumptions: 52ce3af で合成試験に既存PNGと同一のファイルまたは5,000,001バイトのファイルを追加すると submit と recheck がともに通過
+  resolution:
+    policy: proposed
+    criterion: evidence の追加量と重複 PNG を提出・再検査で検査し、保護された理由付きの例外だけを許す
+  verification:
+    lean: {required: false, status: not_required, reason: 試験資産の配置と検査を対象とする}
+    unit_test:
+      required: true
+      status: passed
+      version: harness-V2
+      command: python -B tools/test_check_policy.py EvidencePolicyTest
+      evidence: [docs/agent-workflow.md]
+    integration_test:
+      required: true
+      status: passed
+      version: harness-V2
+      command: python -B tools/test_work.py ProposalTest.test_evidence_submit_and_recheck
+      evidence: [docs/agent-workflow.md]
+    benchmark: {required: false, status: not_required, reason: 速度の比較は対象外}

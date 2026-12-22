@@ -89,13 +89,22 @@ submit・changes・approve・recheck・cancel の note はファイルや標準�
 
 ### 提出時の変更範囲（H2・CT-222）
 
-submit と recheck では、割り当て時からの追加・変更・削除を検査する。担当外の差分、`tools/verify.py`、`tools/check_policy.py`、`tools/work.py`、`tools/harness/`、割り当て時に存在した `tests/` のファイルは検査の実行前に拒否する。割り当て済みの新規試験は通常どおり追加できる。親が対象と根拠を確認したときだけ、その回のコマンドに `--allow-protected 理由` を付ける。検査に失敗した場合も履歴の allow_protected と protected_paths に理由と対象が残る。D1 の凍結と必須試験は解除できない。
+submit と recheck では、割り当て時からの追加・変更・削除を検査する。担当外の差分、`tools/verify.py`、`tools/check_policy.py`、`tools/evidence_policy.json`、`tools/work.py`、`tools/harness/`、割り当て時に存在した `tests/` のファイルは検査の実行前に拒否する。割り当て済みの新規試験は通常どおり追加できる。親が対象と根拠を確認したときだけ、その回のコマンドに `--allow-protected 理由` を付ける。検査に失敗した場合も履歴の allow_protected と protected_paths に理由と対象が残る。D1 の凍結と必須試験は解除できない。
 
 作業ツリーの未追跡ファイルも比較する。Git管理情報、target、dist、node_modules、ローカル資料用の upload・review・result・deliver、Pythonのキャッシュ、自動更新する tracking/proposals.json は対象外。changed は従来どおりビルド・検査入力を示す。変更範囲の記録が旧形式の作業は取り消して割り当て直す。
 
 harness-H2 で `python tools/verify.py work` の11検査が合格した。tools/test_work.py の test_empty_suite_cannot_be_approved、test_protected_assignment、test_unassigned_paths_and_new_assigned_test は合成作業で許可なしの提出を拒否する。test_allow_protected は CLI で許可理由と検査失敗時の履歴を確認する。
 
 **固定コピー方式案（未実装）**　現状の処理は信頼できる作業ツリーでの誤変更を検出する。変更されたPythonを読み込む前の保護には、親だけが書ける作業ツリー外の実行環境に、割り当て元の信頼済みコミットから起動処理・検証器・検査選択規則・依存モジュール・既存試験を固定する。提出時に別の一時領域に候補を展開し、固定した検査を候補に対して実行する。変更した試験は追加で実行し、固定版の結果と分けて記録する。親が両方の指紋を照合する。verify.py は配置場所からルートを求め、相対パスで子プロセスを起動するため、単体のコピーでは参照先を固定できない。実行環境の隔離・依存関係・生成先の設計を別途要する。
+
+### 提出する証跡の上限と重複検査（V2）
+
+submit と recheck は H2 の許可を照合した後、通常の試験を始める前に次の2項目を毎回検査する。違反は `check_failed`（suites は `evidence`）として試行に数え、再検査の失敗後は再度合格するまで承認できない。
+
+- 割り当て時の作業ツリーと比較し、未追跡分を含む `evidence/` 配下の全階層で、新規ファイルと内容を変更したファイルの提出時サイズを合計する。Git の新しい blob の大きさを見積もるため、同じサイズへの置換も全量を数え、削除で相殺しない。HEAD、ステージ内容、直前の提出は基準にしない。割り当て前からの変更は親が事前に確認する。`tools/evidence_policy.json` の `max_bytes` 以下なら通す。初期値 5 MB（5,000,000 バイト）は仮値であり、運用実績から見直す。
+- 新規・変更の PNG（拡張子の大文字小文字を区別しない）は `git hash-object --no-filters` で作業ファイルの blob を求める。既存の証跡は拡張子を問わず比較し、同時追加の重複も拒否する。削除・置換で元が残っていない場合は割り当て時の SHA-256 と照合する。
+
+例外は同じ設定ファイルの `allow` 配列に、対象ごとに `path`（例 `evidence/demo/page.png`）、`blob`（`git hash-object --no-filters -- evidence/demo/page.png` の出力）、`reason`（保持が必要な理由）を持つオブジェクトとして記す。パスと blob の両方が一致したファイルだけを集計・重複拒否から除く。新しい PNG 同士なら余分なコピーにだけ許可が必要。設定変更は担当内でも H2 の許可が必要で、`--allow-protected` 単独では違反を免除しない。設定の削除、不正な形式、空の理由は検査に失敗する。
 
 ### 検査中の入力変更（H3・CT-234・CT-235）
 

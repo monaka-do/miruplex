@@ -496,6 +496,30 @@ class ProposalTest(unittest.TestCase):
             return json.loads(output.getvalue())
 
     @patch("work.run_checks", return_value=SimpleNamespace(returncode=0, stdout="ok"))
+    def test_evidence_submit_and_recheck(self, run):
+        self.source.write_text("new")
+        (self.root/"tools/evidence_policy.json").write_text('{"max_bytes": 1, "allow": []}')
+        sample = self.root/"evidence/demo.txt"
+        sample.parent.mkdir()
+        flags = ("--allow-protected", "synthetic evidence")
+        for action in ("submit", "recheck"):
+            sample.write_text("ab")
+            with self.assertRaisesRegex(work.CheckFailed, "2 bytes exceeds 1"):
+                self.cli(action, "one", "dev", "retry", *flags)
+            sample.write_text("a")
+            if action == "recheck":
+                with self.assertRaisesRegex(ValueError, "failed recheck"):
+                    self.cli("approve", "one", "peer", "review")
+            self.cli(action, "one", "dev", "retry", *flags)
+        self.cli("approve", "one", "peer", "review")
+        self.assertEqual(run.call_count, 2)
+        state = json.loads((self.root/"target/work/state.json").read_text())
+        row = state["one"]
+        self.assertEqual(row["attempts"], 4)
+        self.assertEqual([event["suites"] for event in row["history"]
+                          if event["action"] == "check_failed"], [["evidence"], ["evidence"]])
+
+    @patch("work.run_checks", return_value=SimpleNamespace(returncode=0, stdout="ok"))
     def test_note_file_history(self, run):
         from io import StringIO
         note = "  ' 引用 \" $() $(echo x)\r\n次の行\n"

@@ -3,12 +3,14 @@ from hashlib import sha256
 from io import StringIO
 import json
 from pathlib import Path
+import subprocess
 import sys
 from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
 import verify
+import work
 
 from check_policy import required_checks
 from verify import BROWSER, SUITES
@@ -176,6 +178,120 @@ class PolicyTest(unittest.TestCase):
         for path in ("unknown/file", "/src/lib.rs", "tests/../web/main.ts"):
             with self.assertRaises(ValueError):
                 required_checks([path], [])
+
+
+class EvidencePolicyTest(unittest.TestCase):
+    def setUp(self):
+        tmp = TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name).resolve()
+        subprocess.run(["git", "init", "-q"], cwd=self.root, check=True)
+        self.policy = self.root/"tools/evidence_policy.json"
+        self.policy.parent.mkdir()
+        self.config()
+        self.seed = self.root/"evidence/seed.dat"
+        self.seed.parent.mkdir()
+        self.seed.write_bytes(b"existing")
+        self.copy = self.seed.with_name("copy.PNG")
+        task = dict(id="demo", priority=1, files=["tools/sample.py", "tools/evidence_policy.json"],
+                    checks=["work"], goal="demo", acceptance="ok")
+        state = {}
+        work.assign(self.root, {"demo": task}, state, ["dev", "qa"])
+        self.row = state["demo"]
+        (self.root/"tools/sample.py").write_text("new")
+        mock = patch("work.run_checks", return_value=subprocess.CompletedProcess([], 0, "PASS"))
+        self.run_checks = mock.start()
+        self.addCleanup(mock.stop)
+
+    def config(self, limit=5_000_000, allow=()):
+        self.policy.write_text(json.dumps(dict(max_bytes=limit, allow=allow)))
+
+    def submit(self, reason="coordinator"):
+        work.advance(self.root, self.row, "submit", "dev", "note", allow_protected=reason)
+        self.assertEqual(self.row["stage"], "review")
+        self.run_checks.assert_called_once()
+
+    def test_over_limit_even_after_deletion(self):
+        self.seed.unlink()
+        self.copy.write_bytes(b"a"*5_000_001)
+        with self.assertRaisesRegex(work.CheckFailed, "5000001"):
+            self.submit()
+        self.run_checks.assert_not_called()
+
+    def test_all_evidence_subdirectories_count(self):
+        self.config(2)
+        folder = self.seed.parent/"__pycache__"
+        folder.mkdir()
+        (folder/"demo").write_bytes(b"ab")
+        self.copy.write_bytes(b"c")
+        with self.assertRaisesRegex(work.CheckFailed, "3 bytes"):
+            self.submit()
+
+    def test_exact_limit(self):
+        self.copy.write_bytes(b"a"*5_000_000)
+        self.submit()
+
+    def test_same_size_replacement_counts_entire_blob(self):
+        self.config(7)
+        self.seed.write_bytes(b"replaced")
+        with self.assertRaisesRegex(work.CheckFailed, "8"):
+            self.submit()
+
+    def test_duplicate_png(self):
+        self.copy.write_bytes(self.seed.read_bytes())
+        with self.assertRaisesRegex(work.CheckFailed, "duplicate"):
+            self.submit()
+
+    def test_duplicate_deleted_source(self):
+        self.seed.rename(self.copy)
+        with self.assertRaisesRegex(work.CheckFailed, "duplicate"):
+            self.submit()
+
+    def test_duplicate_in_batch(self):
+        self.copy.write_bytes(b"new")
+        self.copy.with_name("second.png").write_bytes(b"new")
+        with self.assertRaisesRegex(work.CheckFailed, "duplicate"):
+            self.submit()
+
+    def test_duplicate_in_batch_other_extension(self):
+        self.copy.write_bytes(b"new")
+        self.copy.with_name("second.dat").write_bytes(b"new")
+        with self.assertRaisesRegex(work.CheckFailed, "duplicate"):
+            self.submit()
+
+    def exception(self, reason):
+        self.copy.write_bytes(self.seed.read_bytes())
+        blob = subprocess.check_output(["git", "hash-object", "--no-filters", str(self.copy)],
+                                       cwd=self.root, text=True).strip()
+        self.config(1, [dict(path="evidence/copy.PNG", blob=blob, reason=reason)])
+
+    def test_allow_reason(self):
+        self.exception("independent reproduction")
+        self.submit()
+
+    def test_blank_reason(self):
+        self.exception(" ")
+        with self.assertRaisesRegex(work.CheckFailed, "reason"):
+            self.submit()
+
+    def test_wrong_blob(self):
+        self.exception("independent reproduction")
+        self.copy.write_bytes(b"changed")
+        with self.assertRaises(work.CheckFailed):
+            self.submit()
+
+    def test_protected_even_when_assigned(self):
+        self.config(10)
+        with self.assertRaisesRegex(ValueError, "--allow-protected"):
+            self.submit(None)
+
+    def test_deleted_policy(self):
+        self.policy.unlink()
+        with self.assertRaises(work.CheckFailed):
+            self.submit()
+
+    def test_ordinary_submission(self):
+        self.submit(None)
 
 
 if __name__ == "__main__":
