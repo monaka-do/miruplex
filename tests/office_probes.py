@@ -34,21 +34,21 @@ ISO = {
 }
 
 
-def measure():
+def measure(crate=None, both_orders=False):
     """Run the production functions with A10's inputs and independent Office checks."""
+    crate = crate or ROOT / "src/rebuild"
     book = a10.load()
     names = a10.contract(book)
     if {r["id"] for r in book["rules"]} != set(OFFICE):
         raise ValueError("A10 and Office rule identities differ")
     for rule in book["rules"]:
-        a10.function((a10.STORY / rule["file"]).read_text(encoding="utf-8"), rule["fn"])
+        a10.function((crate / "src/package/office/story" / rule["file"]).read_text(encoding="utf-8"), rule["fn"])
         if OFFICE[rule["id"]][0] not in {book["sources"][s]["office"] for s in rule["sources"]}:
             raise ValueError("A10 and Office references differ")
     target = ROOT / "target/a12-probes"
     target.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=target) as path:
         root = Path(path)
-        crate = ROOT / "src/rebuild"
         for name in ("Cargo.toml", "Cargo.lock"):
             shutil.copyfile(crate / name, root / name)
         shutil.copytree(crate / "src", root / "src")
@@ -59,15 +59,34 @@ def measure():
         for name, test in (("indent", "tests.rs"), ("table", "table/tests.rs")):
             with (story / test).open("ab") as output:
                 output.write(b"\n" + (ROOT / f"tests/office_probes/{name}.rs").read_bytes())
-        result = subprocess.run(["cargo", "test", "--locked", "--offline", "--lib",
-                                 "--manifest-path", str(root / "Cargo.toml"), "--target-dir", str(target),
-                                 "--", "--format", "pretty", "--show-output", "--test-threads=1",
-                                 "a10_", "a12_office_", "a12_iso_"], cwd=ROOT, check=True, text=True,
-                                stdout=subprocess.PIPE)
-    rows = result.stdout.splitlines()
-    tests = ["package::office::story::" + ("" if k == "indent" else "table::")
-             + f"tests::a12_{axis}_" + k for k in OFFICE for axis in ("iso", "office")]
-    a10.outcomes([*names, *tests], rows)
+        built = subprocess.run(["cargo", "test", "--locked", "--offline", "--lib",
+                                "--manifest-path", str(root / "Cargo.toml"), "--target-dir", str(target),
+                                "--no-run", "--message-format=json"], cwd=ROOT, check=True, text=True,
+                               stdout=subprocess.PIPE)
+        binary, = (event["executable"] for event in map(json.loads, built.stdout.splitlines())
+                   if event.get("executable") and event["target"]["name"] == "rebuild_xml")
+        tests = [*names, *["package::office::story::" + ("" if k == "indent" else "table::")
+                           + f"tests::a12_{axis}_" + k for k in OFFICE for axis in ("iso", "office")]]
+        normal = observe(binary, tests)
+        if both_orders:
+            return normal, observe(binary, tests[::-1])
+        return normal
+
+
+def observe(binary, tests):
+    # One process per case so libtest cannot reorder filters by name.
+    rows = []
+    for name in tests:
+        result = subprocess.run([binary, "--exact", name, "--format", "pretty", "--show-output"],
+                                cwd=ROOT, check=True, text=True, capture_output=True)
+        lines = result.stdout.splitlines()
+        if '::a12_' in name:
+            axis, rule = name.split('::a12_')[1].split('_')
+            prefix = ('OI' if axis == 'office' else 'ISO') + ' ' + rule + ' '
+            if sum(line.startswith(prefix) for line in lines) != 1:
+                raise ValueError("Missing live observation: " + name)
+        rows.extend(lines)
+    a10.outcomes(tests, rows)
     actual = {"iso": {}, "office": {}}
     for row in rows:
         if row.startswith(("OI ", "ISO ")):

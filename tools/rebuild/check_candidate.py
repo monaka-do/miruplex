@@ -517,6 +517,8 @@ def verify_candidate(proof, work):
     invoke(*PY, 'tests/rebuild/test_zip_budget.py')
     invoke(*PY, 'tests/rebuild/test_load_summary.py')
     invoke(*PY, 'tests/rebuild/test_audit_stops.py')
+    invoke(*PY, '-m', 'unittest', 'discover', '-s', 'tests/rebuild', '-p', 'test_measure_*.py')
+    invoke(*PY, 'tools/rebuild/measure_office.py', '--task', 'A13')
     invoke(*PY, 'tests/rebuild/e5.py')
     invoke(*PY, 'tests/rebuild/a2.py')
     invoke(*PY, 'tests/rebuild/a4.py')

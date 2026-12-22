@@ -1,0 +1,151 @@
+"""A13. Pinned original outcomes and independent byte-level contrasts for 440523f."""
+from hashlib import sha256
+from io import BytesIO
+import re
+from zipfile import ZipFile, ZipInfo
+
+from audit_stops import PINS, inputs, pinned, unpack
+from load_summary import ROOT, diagnostic
+from measure_live import run as run_cli
+
+# Keep the A8 identity check, independently of future changes to A8 expected stops.
+IDENTITY = '7e41f9f84e0a185322994ab463a792919003740b9a5cf6fcd50edc81a844841a'
+FIXTURES = ROOT / 'tests/fixtures'
+X = '40cc3a87dccce8c681e8c4071d1d70e453a6ec8f6c3ea1d114e9e9a0f7109775'
+P = 'a3ae9e37ccd771862eb68796ce2c7343dad6cf68d3f3a6fd765216d8471bdc96'
+X_EDIT = '00370a1d909a00c02b3e422a5947852b4b8f23c1c80d675478eca4cc4534d4a8'
+P_EDIT = 'a5345e89228b7af3b23990cc6491f3fd249b66f13fd9eb2cdef15205360756fc'
+
+# reason, part number, part name, relationship type, byte, tag, A0, rule, origin.
+# Null location for a package-level diagnostic never means byte zero of XML.
+U03 = ('Opc.invalid', 1, '[Content_Types].xml', None, None, None,
+       'U03', 'override-without-part', 'direct')
+READ = ('strict', None, None, None, None, None, None, None, 'direct')
+ORIGINALS = {
+    '189e01f6': ('Structure.unsupported', 2, 'word/document.xml', None, 2352, 'w:background',
+                 'U14', 'document-background', 'inferred'),
+    '28e617cd': ('Opc.unsupported', 9, 'xl/drawings/drawing1.xml', 'drawing', None, None,
+                 'U05', 'drawing-without-picture', 'direct'),
+    '31dd0f6c': ('Zip.unsupported', 10, 'xl/drawings/vmlDrawing1.vml', None, None, None,
+                 'U02', 'vml-part', 'direct'),
+    '6875b104': U03,
+    '6cb576b8': U03,
+    '7cf89562': ('Zip.unsupported', 11, 'xl/drawings/vmlDrawing1.vml', None, None, None,
+                 'U02', 'vml-part', 'direct'),
+    '8042790f': U03,
+    '82420251': ('Opc.forbidden', 1, 'word/_rels/document.xml.rels', 'hyperlink', 1165,
+                 'Relationship', 'S04', 'external-target', 'direct'),
+    'a214c5e3': READ,
+    'af4dfc3a': U03,
+    'b0b9c633': READ,
+    'ce752afd': ('Structure.unsupported', 16, 'word/settings.xml', None, 1287,
+                 'w:updateFields', 'U10', 'update-fields', 'inferred'),
+}
+CONTRASTS = {
+    X: ('Structure.unsupported', 8, 'xl/styles.xml', None, 2078, 'alignment',
+        'U18', 'cell-xf', 'direct'),
+    X_EDIT: ('Structure.unsupported', 4, 'xl/worksheets/sheet1.xml', None, 7271,
+             'dataValidations', 'U17', 'sheet-data-validations', 'inferred'),
+    P: ('Structure.unsupported', 36, 'ppt/slides/slide1.xml', None, 288, 'p:bgPr',
+        'U21', 'slide-background', 'inferred'),
+    P_EDIT: ('Structure.unsupported', 36, 'ppt/slides/slide1.xml', None, 430, 'p:cNvSpPr',
+             'U21', 'nonvisual-shape-properties', 'inferred'),
+}
+
+
+def require(ok):
+    if not ok:
+        raise ValueError('A13 stop evidence mismatch')
+
+
+def contrasts():
+    # Only these two known serializer outputs can be modified, never a testset original.
+    for path, before, after, part, pattern, n in (
+        ('iso-refresh/W6-intake.xlsx', X, X_EDIT, 'xl/styles.xml', b' indent="1"', 8),
+        ('compat/gradients.pptx', P, P_EDIT, 'ppt/slides/slide1.xml', b'<p:bg>.*?</p:bg>', 1),
+    ):
+        data = (FIXTURES / path).read_bytes()
+        require(sha256(data).hexdigest() == before)
+        yield data
+        parts = unpack(data)
+        require(parts is not None)
+        parts[part], count = re.subn(pattern, b'', parts[part], flags=re.S)
+        require(count == n)
+        # Fixed timestamps and STORE make the input ID independent of time and zlib.
+        out = BytesIO()
+        with ZipFile(out, 'w') as archive:
+            for name, raw in parts.items():
+                archive.writestr(ZipInfo(name), raw)
+        require(sha256(out.getvalue()).hexdigest() == after)
+        yield out.getvalue()
+
+
+def observe(office, data, mode):
+    compatible = mode == 'compatible'
+    summary = run_cli(office, data, '--summary-compatible' if compatible else '--summary')
+    stage, reason, index = diagnostic(summary, compatible)
+    detail = summary.get('detail') or {}
+    digest = sha256(data).hexdigest()
+    row = dict(sha256=digest, mode=mode, stage=stage, reason=reason, part=index or detail.get('ordinal'),
+               part_name=detail.get('part_name'), relationship=detail.get('relationship'),
+               a0=detail.get('a0'), rule=detail.get('rule'), source='direct', byte=None, element=None,
+               position_note='read-success' if stage == 'Read' else 'package-before-xml-location')
+    if stage == 'Read' or index is None:
+        return row
+
+    # Bind the native XML offset to the original bytes. No XML text enters the report.
+    full = run_cli(office, data, *(['--compatible'] if compatible else []))
+    require(set(full) == {'stage', 'status', 'part', 'byte'})
+    require(diagnostic(full, compatible) == (stage, reason, index))
+    parts = unpack(data)
+    require(parts is not None and 1 <= index <= len(parts))
+    part = list(parts)[index-1]
+    offset = full['byte']
+    require(type(offset) is int and 0 <= offset < len(parts[part]))
+    require(not detail or (detail['part_name'], detail['ordinal']) == (part, index))
+    match = re.compile(rb'<([a-zA-Z0-9:]+)(?=[\s/>])').match(parts[part], offset)
+    require(match is not None)
+    tag = match[1].decode('ascii')
+    row.update(part_name=part, byte=offset, element=tag, position_note=None)
+    # Only infer for exact pinned inputs and verified part/tag pairs, never from a
+    # generic unsupported status or a missing expected direct diagnostic.
+    if not detail and reason == 'Structure.unsupported':
+        expected = CONTRASTS.get(digest) or ORIGINALS[digest[:8]]
+        if expected[-1] == 'inferred' and (part, tag) == (expected[2], expected[5]):
+            row.update(a0=expected[6], rule=expected[7], source='inferred')
+    return row
+
+
+def measure(office, reverse=False):
+    blobs = pinned(inputs())
+    require(sha256(''.join(sorted(blobs)).encode()).hexdigest() == IDENTITY)
+    jobs = [('originals', blobs[h], mode) for mode in ('strict', 'compatible') for h in sorted(blobs)]
+    jobs.extend(('contrasts', data, 'strict') for data in contrasts())
+    report = {'originals': [], 'contrasts': []}
+    for group, data, mode in reversed(jobs) if reverse else jobs:
+        report[group].append(observe(office, data, mode))
+    for rows in report.values():
+        rows.sort(key=lambda r: (r['sha256'], r['mode']))
+    return report
+
+
+def validate(report):
+    """Apply the reference expectations separately from collecting observations."""
+    require(sha256(''.join(sorted(PINS)).encode()).hexdigest() == IDENTITY)
+    require(set(report) == {'originals', 'contrasts'})
+    for group, hashes, modes in [('originals', PINS, ('strict', 'compatible')),
+                                  ('contrasts', CONTRASTS, ('strict',))]:
+        remaining = {(h, mode) for h in hashes for mode in modes}
+        for row in report[group]:
+            key = (row['sha256'], row['mode'])
+            require(key in remaining)
+            remaining.remove(key)
+            h = key[0]
+            expected = ORIGINALS[h[:8]] if group == 'originals' else CONTRASTS[h]
+            reason, part, name, link, byte, element, code, rule, source = expected
+            stage = 'Read' if reason == 'strict' else reason.split('.')[0]
+            note = 'read-success' if stage == 'Read' else 'package-before-xml-location'
+            require(row == dict(sha256=h, mode=key[1], stage=stage, reason=reason, part=part,
+                                part_name=name, relationship=link, byte=byte, element=element,
+                                a0=code, rule=rule, source=source, position_note=note if byte is None else None))
+        require(not remaining)

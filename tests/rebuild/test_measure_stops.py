@@ -1,0 +1,69 @@
+"""A13. Run against the native office example after cargo build."""
+from copy import deepcopy
+import json
+from pathlib import Path
+import sys
+import unittest
+from unittest.mock import patch
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'tools/rebuild'))
+import measure_stops as stops
+from load_summary import OFFICE
+
+
+class StopTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.report = stops.measure(OFFICE)
+
+    def test_order_and_redaction(self):
+        stops.validate(self.report)
+        with patch.object(stops, 'run_cli', wraps=stops.run_cli) as calls:
+            reverse = stops.measure(OFFICE, reverse=True)
+        self.assertEqual(reverse, self.report)
+        self.assertEqual(len(self.report['originals']), 24)
+        self.assertEqual(len(self.report['contrasts']), 4)
+        for flag, total in (('--summary', 16), ('--summary-compatible', 12)):
+            self.assertEqual(sum(flag in c.args[2:] for c in calls.call_args_list), total)
+        payload = json.dumps(reverse)
+        for token in ('.pptx', '.docx', '.xlsx', 'file:', 'https:', '<', 'Target='):
+            self.assertNotIn(token, payload)
+
+    def test_reject_forged_origin_or_missing_positions(self):
+        cases = [('source', 'direct'), ('byte', None), ('rule', None),
+                 ('relationship', 'image'), ('part_name', None)]
+        for key, value in cases:
+            with self.subTest(key=key):
+                report = deepcopy(self.report)
+                item = next(r for r in report['originals'] if r['source'] == 'inferred')
+                item[key] = value
+                with self.assertRaises(ValueError):
+                    stops.validate(report)
+        for i in range(4):
+            report = deepcopy(self.report)
+            report['contrasts'][i]['byte'] += 1
+            with self.assertRaises(ValueError):
+                stops.validate(report)
+
+    def test_identity_and_mode(self):
+        for defect in ('missing', 'duplicate', 'mode'):
+            report = deepcopy(self.report)
+            rows = report['originals']
+            if defect == 'missing':
+                rows.pop()
+            elif defect == 'duplicate':
+                rows[1] = rows[0]
+            else:
+                rows[0]['mode'] = 'other'
+            with self.assertRaises(ValueError):
+                stops.validate(report)
+
+    def test_unknown_input_before_any_process(self):
+        with patch.object(stops, 'inputs', return_value=[b'private']), patch.object(stops, 'run_cli') as witness:
+            with self.assertRaises(ValueError):
+                stops.measure(OFFICE)
+            witness.assert_not_called()
+
+
+if __name__ == '__main__':
+    unittest.main()

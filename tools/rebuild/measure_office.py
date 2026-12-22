@@ -1,0 +1,190 @@
+"""A13: execute the pinned probes. No report or fixture path is accepted as input."""
+import argparse
+import csv
+from hashlib import sha256
+import json
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+
+import measure_excel
+import measure_live
+import measure_pptx
+import measure_stops
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / 'tools'))
+import office_variations as word
+from office_variations import require
+
+REF = '440523f0a703c8c74555370f481bd157fe68a149'
+CRATE = '67959872bfd69957e38db754718b9a4e2d961f0912cece678cdc5b6e3f8803fc'
+PIN = '50f22c1b5acf443f44005fe29c69979c57b0ae9cd90f21c86e25682e7a611ffe'
+TABLE = ROOT / 'docs/office-variations/roadmap-baseline.tsv'
+OUT = ROOT / 'target/measure-office'
+CURRENT = ROOT / 'src/rebuild'
+
+
+def digest(file):
+    return sha256(file.read_bytes()).hexdigest()
+
+
+def source_id(crate):
+    return sha256(b''.join(str(p.relative_to(crate)).encode() + b'\0' + sha256(p.read_bytes()).digest()
+                           for p in sorted(crate.rglob('*')) if p.is_file()
+                           and 'target' not in p.relative_to(crate).parts)).hexdigest()
+
+
+def reference(tmp):
+    # Also works in a shallow checkout while the two source trees are identical.
+    if source_id(CURRENT) == CRATE:
+        return CURRENT
+    folder = tmp / 'reference'
+    ref = REF + ':src/rebuild'
+    paths = subprocess.check_output(['git', 'ls-tree', '-r', '--name-only', ref], cwd=ROOT, text=True)
+    for path in paths.splitlines():
+        dest = folder / path
+        require(dest.resolve().is_relative_to(folder.resolve()), 'unsafe reference path')
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        dest.write_bytes(subprocess.check_output(['git', 'show', ref + '/' + path], cwd=ROOT))
+    require(source_id(folder) == CRATE, 'wrong reference source')
+    return folder
+
+
+def build(crate, target):
+    subprocess.run(['cargo', 'build', '--locked', '--example', 'office', '--manifest-path',
+                    crate / 'Cargo.toml', '--target-dir', target], cwd=ROOT, check=True)
+    return target / 'debug/examples/office'
+
+
+def key(row):
+    return (row['path'], row['axis'], row['rule'])
+
+
+def baseline():
+    require(digest(TABLE) == PIN, 'reference table drift')
+    with TABLE.open(encoding='utf8', newline='') as stream:
+        return list(csv.DictReader(stream, delimiter='\t'))
+
+
+def bindings():
+    path = TABLE.with_name('a13-inputs.tsv')
+    require(digest(path) == '38492e3c4bcacd002e76d2a5399821095648c67d4ec7238109de76b758ffdd86',
+            'unreviewed input bindings')
+    result = {}
+    with path.open(encoding='utf8', newline='') as stream:
+        for row in csv.DictReader(stream, delimiter='\t'):
+            row['inputs'] = row['inputs'].split(',')
+            if not row['test']:
+                del row['test']
+            require((ROOT / row['location'].split(':')[0].split('#')[0]).is_file(), 'missing source')
+            result[row['id']] = row
+    require(len(result) == 70, 'binding count')
+    return result
+
+
+def validate_rows(rows):
+    mapping = bindings()
+    pending = {key(r): r for r in baseline()}
+    require(len(pending) == 70, 'reference count')
+    for r in rows:
+        k = key(r)
+        require(k in pending, 'duplicate or foreign observation')
+        identity = '/'.join(k)
+        require({**pending.pop(k), **mapping[identity]} == r, 'different observation: ' + identity)
+    require(not pending, 'missing observation')
+
+
+def word_rows(actual):
+    rules = {r['id']: r for r in word.wr.load()['rules']}
+    records = word.read()
+    word.audit(records)
+    rows, _ = word.comparison(records, actual)
+    for row in rows:
+        spec = rules[row['rule']]
+        probe = 'indent' if row['rule'] == 'indent' else 'table'
+        row.update(path='word', location='src/rebuild/src/package/office/story/' + spec['file'] + '#' + spec['fn'],
+                   inputs=[digest(ROOT / ('tests/office_probes/' + probe + '.rs'))],
+                   test='a12_' + row['axis'] + '_' + row['rule'])
+    return rows
+
+
+def cases(rows, axis=None):
+    return [h for row in rows if axis is None or row['axis'] == axis for h in row['inputs']]
+
+
+def collect(binary, actual, reverse):
+    with measure_live.record(binary) as w:
+        excel, diagnostics = measure_excel.measure(binary, reverse)
+        w.require(cases(excel))
+        w.require(cases(excel), '--compatible')
+    with measure_live.record(binary) as w:
+        pptx = measure_pptx.measure(binary, reverse)
+        w.require(cases(pptx, 'iso'))
+        w.require(cases(pptx, 'office'), '--compatible')
+    with measure_live.record(binary) as w:
+        stops = measure_stops.measure(binary, reverse)
+        for mode, flag in (('strict', '--summary'), ('compatible', '--summary-compatible')):
+            group = [r for r in stops['originals'] + stops['contrasts'] if r['mode'] == mode]
+            w.require([r['sha256'] for r in group], flag)
+            w.require([r['sha256'] for r in group if r['byte'] is not None],
+                      *(['--compatible'] if mode == 'compatible' else []))
+    rows = sorted(word_rows(actual) + excel + pptx, key=key)
+    for row in rows:
+        row['id'] = '/'.join(key(row))
+    return dict(observations=rows, diagnostics=diagnostics, **stops)
+
+
+def validate(report):
+    validate_rows(report['observations'])
+    measure_stops.validate({k: report[k] for k in ('originals', 'contrasts')})
+    office = {(r['path'], r['rule']): r for r in report['observations']
+              if r['path'].startswith('excel-') and r['axis'] == 'office'}
+    for d in report['diagnostics']:
+        k = d['path'], d['rule']
+        require(k in office and d['inputs'] == office.pop(k)['inputs'], 'diagnostic identity')
+        require(d['result'] == 'gap' and d['observed'] == ['unimplemented'] * len(d['inputs']),
+                'Excel diagnostic baseline drift')
+    require(not office, 'missing independent diagnostics')
+    require(sha256(json.dumps(report['diagnostics'], sort_keys=True).encode()).hexdigest() ==
+            'db2d46f294750c094302e1454778a65557138bbdd521acbc17293b5d3384e97d',
+            'Excel diagnostic contract drift')
+
+
+def execute(crate, binary):
+    normal, reverse = word.probes.measure(crate=crate, both_orders=True)
+    first = collect(binary, normal, False)
+    second = collect(binary, reverse, True)
+    require(first == second, 'order-dependent measurements')
+    return first
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--task', required=True, choices=['A13'])
+    parser.parse_args()
+    OUT.mkdir(parents=True, exist_ok=True)
+    for name in ('reference', 'current'):
+        (OUT / (name + '.json')).unlink(missing_ok=True)
+    with tempfile.TemporaryDirectory(dir=OUT) as folder:
+        ref = reference(Path(folder))
+        head = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip()
+        for label, crate, revision in [('reference', ref, REF), ('current', CURRENT, head)]:
+            src = source_id(crate)
+            binary = build(crate, OUT / ('cargo-' + src))
+            report = execute(crate, binary)
+            require(src == source_id(crate), 'source changed during measurement')
+            validate(report)
+            report.update(revision=revision, source=src, binary=digest(binary), role=label)
+            staged = Path(folder) / (label + '.json')
+            staged.write_text(json.dumps(report, ensure_ascii=False, sort_keys=True, indent=2) + '\n',
+                              encoding='utf8')
+            print(label, '70/70 matched, originals 2/12 strict in both modes, 4 positions, '
+                  'Excel diagnostics 0/18, reverse order identical')
+        for label in ('reference.json', 'current.json'):
+            (Path(folder) / label).replace(OUT / label)
+
+
+if __name__ == '__main__':
+    main()
