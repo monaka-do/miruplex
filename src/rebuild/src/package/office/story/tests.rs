@@ -104,6 +104,23 @@ fn never_flatten_deleted_or_unvalidated_hidden_content() {
     invalid.children.push(node("w:drawing", &[], vec![]));
     assert!(paragraph(&node("w:p", &[], vec![invalid])).is_err());
 }
+// ISO/IEC 29500-1 §17.7.4.3: only an unresolved basedOn is ignored.
+// An explicit reference to a missing run style must still fail closed.
+#[test]
+fn a9_orphan_is_root_and_preserves_local_properties() {
+    let mut root = sample();
+    root.children[0]
+        .children
+        .insert(0, val("w:basedOn", "absent"));
+    let styles = Styles::read(&root, None).unwrap();
+    let mut f = styles.base.clone();
+    let run = |id| node("w:rPr", &[], vec![val("w:rStyle", id)]);
+    styles.run(&mut f, Some(&run("derived"))).unwrap();
+    assert!(f.hidden);
+    assert_eq!(f.ink, "AACCEE");
+    assert!(styles.run(&mut f, Some(&run("absent"))).is_err());
+}
+
 #[test]
 fn malformed_style_graph_stops_even_before_projection() {
     let mut s = sample();
@@ -113,7 +130,6 @@ fn malformed_style_graph_stops_even_before_projection() {
     assert!(Styles::read(&s, None).is_err());
     for bad in [
         style("secret", vec![]),
-        style("orphan", vec![val("w:basedOn", "absent")]),
         style(
             "bad",
             vec![node("w:rPr", &[], vec![val("w:vanish", "maybe")])],
@@ -502,4 +518,54 @@ fn reject_ambiguous_or_unbounded_virtual_blocks() {
     check_page(&group, 100.).unwrap();
     group[0].flow.as_mut().unwrap().paging.height = 22.;
     assert!(check_page(&group, 100.).is_err());
+}
+
+#[path = "a9_styles.rs"]
+mod a9_styles;
+
+#[test]
+fn a9_page_defaults() {
+    // §§17.6.12–13. Empty numbering has no restart/format override.
+    let section = |orientation: &str, page: Node| {
+        node(
+            "w:sectPr",
+            &[],
+            vec![
+                node(
+                    "w:pgSz",
+                    &[
+                        ("w:w", "11906"),
+                        ("w:h", "16838"),
+                        ("w:orient", orientation),
+                    ],
+                    vec![],
+                ),
+                node(
+                    "w:pgMar",
+                    &[
+                        ("w:top", "720"),
+                        ("w:bottom", "720"),
+                        ("w:left", "720"),
+                        ("w:right", "720"),
+                        ("w:header", "360"),
+                        ("w:footer", "360"),
+                        ("w:gutter", "0"),
+                    ],
+                    vec![],
+                ),
+                page,
+            ],
+        )
+    };
+    let empty = || node("w:pgNumType", &[], vec![]);
+    let page = Section::read(&section("portrait", empty())).unwrap();
+    assert_eq!(page.size, [11906.0 / 15.0, 16838.0 / 15.0]);
+    for orient in ["landscape", "other"] {
+        assert!(Section::read(&section(orient, empty())).is_err());
+    }
+    let numbered = node("w:pgNumType", &[("w:start", "2")], vec![]);
+    assert!(Section::read(&section("portrait", numbered)).is_err());
+    let mut duplicate = section("portrait", empty());
+    duplicate.children.push(empty());
+    assert!(Section::read(&duplicate).is_err());
 }

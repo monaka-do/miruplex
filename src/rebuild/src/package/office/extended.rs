@@ -1,6 +1,8 @@
 //! OPC closure for the office profile. Only project content parts. Auxiliary
 //! XML and opaque resources remain addressable, but never become visible nodes.
 use super::*;
+mod word_aux;
+mod word_private;
 
 pub(super) fn xdr(profile: Profile) -> &'static str {
     match profile {
@@ -258,6 +260,7 @@ fn check_charts(doc: &Input) -> Checked<()> {
 
 pub(super) fn parse(doc: &mut Input, files: &Files) -> Result<(), LoadError> {
     let mut left = 32768;
+    let mut show_background = false;
 
     for (path, entry) in files {
         if path == MANIFEST || path.ends_with(".rels") {
@@ -287,6 +290,12 @@ pub(super) fn parse(doc: &mut Input, files: &Files) -> Result<(), LoadError> {
         if doc.trial_safe {
             doc.trial_safe = guard::inspect(&part, ty);
         }
+        if doc.profile == Profile::Transitional {
+            if let Some(aux) = word_aux::read(ty, &mut part, &mut left, &mut show_background)? {
+                doc.roots.insert(path.clone(), aux);
+                continue;
+            }
+        }
         let office_mce = matches!(
             role,
             Ok("w:document" | "w:hdr" | "w:ftr" | "x:worksheet" | "xdr:wsDr" | "p:sld")
@@ -311,7 +320,11 @@ pub(super) fn parse(doc: &mut Input, files: &Files) -> Result<(), LoadError> {
             )
             .map_err(at_part(id, Stage::Mce))?;
         }
-        let n = if let Ok(root) = role {
+        let n = if word_private::validate(ty, &mut part, doc.profile, &mut left)
+            .map_err(&structure)?
+        {
+            marker(id, ty, 0)
+        } else if let Ok(root) = role {
             let selected = if office_mce {
                 crate::mce::office(&mut part, doc.profile, |ns| {
                     prefix(doc.profile, ns).is_some()
@@ -332,7 +345,8 @@ pub(super) fn parse(doc: &mut Input, files: &Files) -> Result<(), LoadError> {
                     if doc.profile != Profile::Transitional {
                         return Err(structure(UNSUPPORTED));
                     }
-                    theme::check(&n).map_err(at_part(id, Stage::Xsd))?;
+                    theme::check(&n, expected(&doc.types[&doc.main]) == Ok("w:document"))
+                        .map_err(at_part(id, Stage::Xsd))?;
                 } else {
                     let checked =
                         crate::mce::select(&part, &[]).map_err(at_part(id, Stage::Mce))?;
@@ -349,6 +363,16 @@ pub(super) fn parse(doc: &mut Input, files: &Files) -> Result<(), LoadError> {
         };
         doc.roots.insert(path.clone(), n);
     }
+    if show_background {
+        // The main part can precede or follow settings in the package.
+        let root = doc.root(&doc.main).map_err(at(Stage::Structure))?;
+        if let Some(bg) = root.child("w:background") {
+            return Err(at(Stage::Structure)(bg.err(Fault::Unsupported)));
+        }
+    }
     check_charts(doc).map_err(at(Stage::Structure))?;
     Ok(())
 }
+
+#[cfg(test)]
+mod tests;

@@ -272,7 +272,14 @@ pub(super) fn parse_graph_record(files: &Files, multi: bool, stop: &mut Stop) ->
         let owner = owner_of(name)?;
         require(owner.is_empty() || types.contains_key(&owner))?;
         let rows = read_links(&owner, entry, stop).inspect_err(|_| stop.locate(name))?;
-        if rows.is_empty() {
+        // ISO/IEC 29500-2:2021 §6.5.3.3: zero or more Relationship
+        // elements. Retain the owner in the graph for closure accounting.
+        if rows.is_empty()
+            && !(multi
+                && types
+                    .get(&owner)
+                    .is_some_and(|ty| ty.starts_with(office!("wordprocessingml."))))
+        {
             stop.set("U03", "empty-relationships", name, entry.id, None);
             return Err(INVALID);
         }
@@ -292,6 +299,8 @@ pub(super) fn parse_graph_record(files: &Files, multi: bool, stop: &mut Stop) ->
     };
     let main = main.clone();
 
+    let word_profile =
+        multi && profile == Profile::Transitional && types.get(&main).is_some_and(|t| t == WORD);
     // ルートから有限回の探索。共有の Theme、Master と Layout の往復は一度だけ展開。
     let mut seen = BTreeSet::new();
     let mut pending = vec![("", "")];
@@ -306,6 +315,23 @@ pub(super) fn parse_graph_record(files: &Files, multi: bool, stop: &mut Stop) ->
                 .filter(|(uri, _)| *uri == ns)
                 .map(|(_, name)| name);
             match extra {
+                // ISO/IEC 29500-1 §15.2.12.3. The spelling below is
+                // Transitional. No outgoing relationships or duplicate roles.
+                Some("custom-properties") if word_profile => {
+                    require(owner.is_empty() && dest == office!("custom-properties+xml"))?;
+                    require(links.get(&link.path).is_none_or(BTreeMap::is_empty))?;
+                }
+                // §§11.3.4, 11.3.7. Only non-display separator definitions
+                // are supported, so no outgoing resources may be consumed.
+                Some(role @ ("footnotes" | "endnotes")) if word_profile => {
+                    let mime = if role == "footnotes" {
+                        office!("wordprocessingml.footnotes+xml")
+                    } else {
+                        office!("wordprocessingml.endnotes+xml")
+                    };
+                    require(owner == WORD && dest == mime)?;
+                    require(links.get(&link.path).is_none_or(BTreeMap::is_empty))?;
+                }
                 Some("comments") => {
                     require(owner == WORD && dest == office!("wordprocessingml.comments+xml"))?
                 }

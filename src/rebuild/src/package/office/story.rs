@@ -221,12 +221,23 @@ impl Section {
                 "w:footerReference",
                 "w:pgSz",
                 "w:pgMar",
+                "w:pgNumType",
                 "w:cols",
                 "w:docGrid",
             ],
         )?;
         let sz = n.one("w:pgSz")?;
-        sz.leaf("w:pgSz", &["w:w", "w:h"])?;
+        // ISO/IEC 29500-1 §§17.6.12–13. Explicit portrait has the
+        // same dimensions as omission. Do not ignore numbering overrides.
+        sz.leaf("w:pgSz", &["w:w", "w:h", "w:orient"])?;
+        match sz.attr("w:orient") {
+            None | Some("portrait") => (),
+            Some("landscape") => return Err(sz.err(Fault::Unsupported)),
+            _ => return Err(sz.err(Fault::Invalid)),
+        }
+        if let Some(page) = n.child("w:pgNumType") {
+            page.leaf("w:pgNumType", &[])?;
+        }
         let m = n.one("w:pgMar")?;
         m.leaf(
             "w:pgMar",

@@ -14,7 +14,7 @@ from a8_controls import replay
 FIXTURES = ROOT/'tests/fixtures/office-testset'
 # A7 accepted exactly one. Keep this inventory independent of file names and order.
 PINS = {
-    '189e01f6f957162068da542ca195aa401a87e9888fd23bf4e2be01b02737ae5d': ('DOCX', 'empty-relationships'),
+    '189e01f6f957162068da542ca195aa401a87e9888fd23bf4e2be01b02737ae5d': ('DOCX', 'document-background'),
     '28e617cdca7170d2d2ca08d233ac06e0be5e7481e8e39b45437e66456369a021': ('XLSX', 'drawing-without-picture'),
     '31dd0f6cb4c952828d82b64c52dcadb0a9a111ab2a0b3fb9b37d0f6021b82fa0': ('XLSX', 'vml-part'),
     '6875b1047d670902470878404008fe2f22925376610e9ce358d34597a486b0d1': ('PPTX', 'entry-count'),
@@ -24,8 +24,8 @@ PINS = {
     '824202517372f54384ef88da5d40f7680611702433f34f52a74030e5194699e6': ('DOCX', 'external-target'),
     'a214c5e35e1ab9f9518924e6daa04431065276c23b822bac120d468e5b84dc1a': ('XLSX', 'strict'),
     'af4dfc3a897766feb72ede9fe997baee47261c140f0e8d31f38e2d508cebbb11': ('PPTX', 'override-without-part'),
-    'b0b9c633ebbc077a81969257270a51d52ac9cfd26e5971854f4ee1388078bf79': ('DOCX', 'empty-relationships'),
-    'ce752afd93cfe085193537a5824d3bc0b8845bdcb78b35dcf2034abaa7294de7': ('DOCX', 'empty-relationships'),
+    'b0b9c633ebbc077a81969257270a51d52ac9cfd26e5971854f4ee1388078bf79': ('DOCX', 'paragraph-indent'),
+    'ce752afd93cfe085193537a5824d3bc0b8845bdcb78b35dcf2034abaa7294de7': ('DOCX', 'update-fields'),
 }
 INPUT = 16 << 20
 MAX_PART = 2 << 20
@@ -96,6 +96,36 @@ def observe(data):
                 rule=detail.get('rule'), relationship=detail.get('relationship'))
 
 
+def word_stop(data, parts, row):
+    # A9: fixed Transitional serializer only. Confirm the byte offset using
+    # the host's strict error witness; never copy source text into a report.
+    if row['stage'] != 'Structure' or row['a0'] or not row['part']:
+        return
+    path = list(parts)[row['part'] - 1]
+    if path not in ('word/document.xml', 'word/settings.xml', 'word/numbering.xml'):
+        return
+    error = json.loads(native([OFFICE], data))
+    if (set(error) != {'stage', 'status', 'part', 'byte'} or
+            diagnostic(error) != (row['stage'], row['reason'], row['part'])):
+        raise ValueError
+    row['part_name'] = path
+    for part, tag, code, rule in [
+            ('word/document.xml', b'<w:background ', 'U14', 'document-background'),
+            ('word/document.xml', b'<w:ind ', 'U15', 'paragraph-indent'),
+            ('word/settings.xml', b'<w:updateFields', 'U10', 'update-fields')]:
+        if path == part and parts[path].startswith(tag, error['byte']):
+            row.update(a0=code, rule=rule, byte=error['byte'])
+            break
+
+
+def contrast(kind, parts):
+    data = pack(parts)
+    row = observe(data)
+    if kind == 'DOCX':
+        word_stop(data, parts, row)
+    return row
+
+
 def structures(parts, findings):
     # Independent L2 checks. This stricter profile is not an office::read verdict.
     from a8_scan import label
@@ -126,18 +156,20 @@ def audit(source=None):
     opened = 0
     for h, (kind, expected) in PINS.items():
         original = observe(blobs[h])
+        parts = unpack(blobs[h])
+        if kind == 'DOCX' and parts is not None:
+            word_stop(blobs[h], parts, original)
         if (original['rule'] or original['reason']) != expected:
             raise ValueError
         success = original['stage'] == 'Read'
         opened += success
-        parts = unpack(blobs[h])
         if (parts is None) != (expected == 'entry-count'):
             raise ValueError
         findings = scan(parts) if parts else []
         isolated = structures(parts, findings) if parts else []
         controls = []
         if parts and not success and not original['a0'].startswith('S'):
-            controls = replay(kind, parts, lambda d: observe(pack(d)), theme)
+            controls = replay(kind, parts, lambda d: contrast(kind, d), theme)
         if not success:
             for name, group in [('original', [original]), ('static', findings), ('controls', controls)]:
                 layers[name].update({item['a0'] for item in group if item['a0']})

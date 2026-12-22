@@ -23,16 +23,28 @@ class AuditTests(unittest.TestCase):
         self.assertEqual(rows['a214c5e3']['controls'], [])
         for key in ('189e01f6', 'b0b9c633', 'ce752afd'):
             row = rows[key]
-            self.assertEqual(row['original']['a0'], 'U03')
-            codes = {x['a0'] for x in row['controls']}
-            self.assertTrue({'U05', 'U09', 'U10', 'U11', 'U14'} <= codes)
+            # A9. Part 2 §6.5.3.3, Part 1 §§11.3.4, 11.3.7, 15.2.12.3,
+            # 17.7.4.3, 17.7.5 and 20.1.2.3.20. Retain all 62 A8 contrasts
+            # but require progress past the obsolete failures.
+            reason = 'Structure.invalid' if key == 'b0b9c633' else 'Structure.unsupported'
+            code, rule, part = {
+                '189e01f6': ('U14', 'document-background', 'word/document.xml'),
+                'b0b9c633': ('U15', 'paragraph-indent', 'word/document.xml'),
+                'ce752afd': ('U10', 'update-fields', 'word/settings.xml'),
+            }[key]
+            original = row['original']
+            self.assertEqual((original['a0'], original['rule'], original['part_name'],
+                              original['reason']), (code, rule, part, reason))
             steps = {item['change']: item for item in row['controls']}
-            self.assertEqual(steps['theme-vocabulary']['part_name'], 'word/styles.xml')
-            self.assertEqual(steps['vertical-alignment']['reason'], 'Structure.invalid')
-            self.assertEqual(steps['unresolved-parents']['part_name'], 'word/document.xml')
+            self.assertEqual(len(steps), 15 if key == '189e01f6' else 14)
+            for change in ('empty-rels', 'custom-properties', 'footnotes', 'endnotes'):
+                self.assertEqual(steps[change]['rule'], rule)
+            self.assertEqual(steps['ignorable-declarations']['part_name'], 'word/numbering.xml')
+            for change in ('explicit-paragraph-default', 'theme-vocabulary',
+                           'vertical-alignment', 'unresolved-parents'):
+                self.assertEqual(steps[change]['part_name'], 'word/document.xml')
+                self.assertEqual(steps[change]['reason'], reason)
             self.assertEqual(steps['unresolved-parents']['removed'], 6)
-            self.assertEqual(steps['unresolved-parents']['reason'],
-                             'Structure.invalid' if key == 'b0b9c633' else 'Structure.unsupported')
         self.assertEqual(rows['6875b104']['controls'], [])
         self.assertEqual(rows['6875b104']['static'], [])
         self.assertIn('S06', [r['a0'] for r in rows['28e617cd']['controls']])

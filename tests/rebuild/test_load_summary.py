@@ -26,8 +26,20 @@ class SummaryTests(unittest.TestCase):
         result = summarize(directory_inputs(ROOT / "tests/fixtures/office-testset"))
         self.assertEqual(result["total"], 12)
         rows = {row["sha256"][:8]: row for row in result["documents"]}
+        # A9. Part 2 §6.5.3.3 permits empty Relationships. Verify the
+        # subsequent stop and its actual part on all three fixed originals.
+        from io import BytesIO
+        from zipfile import ZipFile
+        samples = {sha256(b).hexdigest()[:8]: b for b in
+                   directory_inputs(ROOT / "tests/fixtures/office-testset")}
+        for key, reason, path in [
+                ("189e01f6", "Structure.unsupported", "word/document.xml"),
+                ("b0b9c633", "Structure.invalid", "word/document.xml"),
+                ("ce752afd", "Structure.unsupported", "word/settings.xml")]:
+            self.assertEqual(rows[key]["reason"], reason)
+            with ZipFile(BytesIO(samples[key])) as package:
+                self.assertEqual(rows[key]["part"], package.namelist().index(path) + 1)
         for key, code, rule in [
-                ("189e01f6", "U03", "empty-relationships"),
                 ("6cb576b8", "U03", "override-without-part"),
                 ("31dd0f6c", "U02", "vml-part"),
                 ("6875b104", "S01", "entry-count"),

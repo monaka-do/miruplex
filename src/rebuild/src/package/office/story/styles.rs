@@ -257,6 +257,14 @@ impl Format {
                     p.leaf("w:lang", &["w:val", "w:eastAsia", "w:bidi"])?;
                     self.record("lang", p);
                 }
+                // §§17.3.2.42, 22.9.2.17. A selected run still needs baseline
+                // positioning support, so only validate unused definitions.
+                "w:vertAlign" if mode == Mode::Inactive => {
+                    require(matches!(
+                        value(p)?,
+                        "baseline" | "superscript" | "subscript"
+                    ))?;
+                }
                 "w:kern" | "w:spacing" if mode == Mode::Inactive => {
                     number(value(p)?)?;
                 }
@@ -373,6 +381,21 @@ pub(super) fn dxa(n: &Node) -> Checked<u32> {
 fn theme(n: &Node) -> Checked<()> {
     for (k, (v, _)) in &n.attrs {
         match k.as_str() {
+            // §17.18.97. Run colors are resolved against the palette when
+            // applied. Do not broaden border or shading projection here.
+            "w:themeColor"
+                if n.name == "w:color"
+                    && matches!(
+                        v.as_str(),
+                        "dark1"
+                            | "dark2"
+                            | "light1"
+                            | "light2"
+                            | "background2"
+                            | "hyperlink"
+                            | "followedHyperlink"
+                            | "none"
+                    ) => {}
             "w:themeColor" | "w:themeFill" => supported(matches!(
                 v.as_str(),
                 "accent1"
@@ -479,10 +502,16 @@ impl<'a> Styles<'a> {
             .split_first()
             .filter(|(c, _)| c.name == "w:docDefaults")
         {
-            exact(d, "w:docDefaults", &["w:rPrDefault", "w:pPrDefault"])?;
-            for (c, slot) in d.children.iter().zip(["w:rPr", "w:pPr"]) {
-                exact(c, &c.name, &[slot])?;
-                out.base.properties(c, Mode::Default)?;
+            // §§17.7.5.1–5. Either wrapper and either inner property
+            // element may be absent. Never infer the slot by position.
+            d.check("w:docDefaults", &[])?;
+            ordered(d, &["w:rPrDefault", "w:pPrDefault"])?;
+            for (name, slot) in [("w:rPrDefault", "w:rPr"), ("w:pPrDefault", "w:pPr")] {
+                if let Some(c) = d.child(name) {
+                    c.check(name, &[])?;
+                    ordered(c, &[slot])?;
+                    out.base.properties(c, Mode::Default)?;
+                }
             }
             nodes = rest;
         }
@@ -608,7 +637,13 @@ impl<'a> Styles<'a> {
             let n = *self.ids.get(key).ok_or(INVALID)?;
             require(n.get("w:type")? == kind)?;
             chain.push(n);
-            current = n.child("w:basedOn").map(value).transpose()?;
+            // §17.7.4.3. A missing parent makes this style the root.
+            // Only filter the parent edge, never the originally selected ID.
+            current = n
+                .child("w:basedOn")
+                .map(value)
+                .transpose()?
+                .filter(|parent| self.ids.contains_key(*parent));
         }
         chain.reverse();
         Ok(chain)

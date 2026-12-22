@@ -4,6 +4,8 @@
 
 [A5](a5.md) の openDisplay は通常の openSection と区別する。新エンジン用デモは前者を選び、本文・表・グラフの欠落や復号時のエラーでは部分表示を許さない。
 
+[A9](a9.md) は Transitional Word の空の関係集合、非表示の空プロパティと区切り定義、補助部品・テーマ、用紙と継承の限定対応。本文の注・番号参照やフィールド更新の実行、背景描画は対象外。
+
 ## L2　構造解析
 
 **製品への適用範囲**　製品の経路は現在、手書きの文法で検査している。以下の生成表の説明は中核の縦断試作に対するもの。Viewer の package::office は Word の自動改ページを含め、形式別の sequence、order、deck/grammar 等を使う。例外は extended::parse で structure::selected を呼ぶテーマの一部。[製品の分岐](../../src/rebuild/src/package/office.rs)・[部品の検査](../../src/rebuild/src/package/office/extended.rs)。

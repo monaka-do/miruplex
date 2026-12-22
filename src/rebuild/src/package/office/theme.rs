@@ -45,13 +45,37 @@ fn lexical(n: &Node, k: &str, s: &str) -> Checked<()> {
  }
 }
 
-fn inert(n: &Node) -> Checked<()> {
+// Transitional dml-main.xsd §§20.1.10.40, .46. The integer member is
+// xsd:int (thousandths of a percent). The string member preserves spaces.
+fn percentage(s: &str, positive: bool) -> bool {
+    if let Some(s) = s.strip_suffix('%') {
+        let s = if positive {
+            s
+        } else {
+            s.strip_prefix('-').unwrap_or(s)
+        };
+        let digits = |v: &str| !v.is_empty() && v.bytes().all(|b| b.is_ascii_digit());
+        return match s.split_once('.') {
+            Some((whole, fraction)) => digits(whole) && digits(fraction),
+            None => digits(s),
+        };
+    }
+    s.trim_matches([' ', '\t', '\n', '\r'])
+        .parse::<i32>()
+        .is_ok_and(|n| !positive || n >= 0)
+}
+
+fn inert(n: &Node, word_matrix: bool) -> Checked<()> {
     let (attributes, pattern) = match n.name.as_str() {
         "a:objectDefaults" => ("", "a:spDef? a:lnDef?"),
         "a:spDef" | "a:lnDef" => ("", "!a:spPr !a:bodyPr !a:lstStyle a:style?"),
         "a:bodyPr" | "a:lstStyle" | "a:spPr" => ("", ""),
         "a:style" => ("", "!a:lnRef !a:fillRef !a:effectRef !a:fontRef"),
         "a:lnRef" | "a:fillRef" | "a:effectRef" | "a:fontRef" => ("idx", "a:schemeClr"),
+        // §§20.1.8.43, .45. No expansion of the live palette or object defaults.
+        "a:ln" if word_matrix => ("w cap cmpd algn", "a:solidFill a:prstDash a:miter?"),
+        "a:miter" if word_matrix => ("lim", ""),
+        "a:outerShdw" if word_matrix => ("blurRad dir dist algn rotWithShape", "^a:srgbClr"),
         "a:ln" => ("w cap cmpd algn", "a:solidFill a:prstDash"),
         "a:gradFill" => ("rotWithShape", "a:gsLst a:lin|a:path"),
         "a:gsLst" => ("", "!a:gs !a:gs+"),
@@ -70,6 +94,10 @@ fn inert(n: &Node) -> Checked<()> {
         "a:outerShdw" => ("blurRad dir dist rotWithShape", "^a:srgbClr"),
         "a:srgbClr" => ("val", "a:alpha?"),
         "a:solidFill" => ("", "a:schemeClr"),
+        // §20.1.2.3.20. CT_SchemeColor permits a repeated transform choice.
+        // Validate in document order without applying it to the base colors.
+        "a:schemeClr" if word_matrix => ("val", "a:tint|a:shade|a:satMod|a:lumMod*"),
+        "a:lumMod" if word_matrix => ("val", ""),
         "a:schemeClr" => ("val", "a:tint? a:shade? a:satMod?"),
         "a:alpha" | "a:tint" | "a:shade" | "a:satMod" | "a:prstDash" => ("val", ""),
         _ => return Err(n.mismatch(Mismatch::Pattern)),
@@ -91,16 +119,36 @@ fn inert(n: &Node) -> Checked<()> {
         n.get(required)?;
     }
     for (attr, (value, _)) in &n.attrs {
-        lexical(n, attr, value)?;
+        match (word_matrix, n.name.as_str(), attr.as_str()) {
+            (true, "a:lumMod" | "a:satMod", "val") => {
+                if !percentage(value, false) {
+                    return Err(n.mismatch(Mismatch::Type));
+                }
+            }
+            (true, "a:miter", "lim") => {
+                if !percentage(value, true) {
+                    return Err(n.mismatch(Mismatch::Type));
+                }
+            }
+            (true, "a:outerShdw", "algn") => {
+                if !matches!(
+                    value.as_str(),
+                    "tl" | "t" | "tr" | "l" | "ctr" | "r" | "bl" | "b" | "br"
+                ) {
+                    return Err(n.mismatch(Mismatch::Pattern));
+                }
+            }
+            _ => lexical(n, attr, value)?,
+        }
     }
     order(n, pattern)?;
-    n.children.iter().try_for_each(inert)
+    n.children.iter().try_for_each(|c| inert(c, word_matrix))
 }
-pub(super) fn check(n: &Node) -> Checked<()> {
+pub(super) fn check(n: &Node, word: bool) -> Checked<()> {
     n.check("a:theme", &["name"])?;
     order(n, "!a:themeElements a:objectDefaults? a:extraClrSchemeLst?")?;
     if let Some(d) = n.child("a:objectDefaults") {
-        inert(d)?;
+        inert(d, false)?;
     }
     if let Some(extra) = n.child("a:extraClrSchemeLst") {
         extra.leaf("a:extraClrSchemeLst", &[])?;
@@ -172,8 +220,11 @@ pub(super) fn check(n: &Node) -> Checked<()> {
                     }
                 }
             }
-            inert(style)?;
+            inert(style, word)?;
         }
     }
     Ok(())
 }
+
+#[cfg(test)]
+mod tests;

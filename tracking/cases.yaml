@@ -8734,3 +8734,143 @@ cases:
       command: python -B tests/rebuild/test_audit_stops.py
       evidence: [tests/rebuild/test_audit_stops.py, docs/rebuild/a8.md]
     benchmark: {required: false, status: not_required, reason: 停止と診断の照合}
+- id: CT-292
+  registration_version: 2
+  registered_at: '2026-12-22T11:25:06.627530+00:00'
+  files: [src/rebuild/src/package/relationships.rs, src/rebuild/src/package/office/extended/word_private.rs]
+  scope: word
+  category: visibility
+  tags: [privacy, security]
+  priority: P2
+  release_blocker: false
+  title: 空の関係集合、空プロパティ、区切りだけの注で停止する
+  target_version: rebuild-A9
+  status: tested
+  targets: [EC-01, EC-04]
+  fixtures: [A07]
+  assumptions: A8の固定Word合成3件と分離した最小対照
+  resolution:
+    policy: proposed
+    criterion: 所有・型を検証し非公開情報と参照付きの注を拒否する
+  verification:
+    lean: {required: false, status: not_required, reason: Wordの有限入力の仕様対照}
+    unit_test:
+      required: true
+      status: passed
+      version: rebuild-A9
+      command: python -B tests/regressions/test_a9_word.py
+      evidence: [docs/rebuild/a9.md]
+    integration_test:
+      required: true
+      status: passed
+      version: rebuild-A9
+      command: python -B tests/rebuild/test_audit_stops.py
+      evidence: [tests/rebuild/test_audit_stops.py, docs/rebuild/a9.md]
+    benchmark: {required: false, status: not_required, reason: 共通停止と安全条件の検証}
+  regression_test: tests/regressions/test_a9_word.py
+  regression_digest: b71884e4a7a57e1a638ca7ed3a264dbf3fb4a092dfb8fef1c1b9925b8249d3fd
+- id: CT-293
+  registration_version: 2
+  registered_at: '2026-12-22T11:25:06.627633+00:00'
+  files: [src/rebuild/src/package/office/extended/word_aux.rs, src/rebuild/src/package/office/extended.rs]
+  scope: word
+  category: typography
+  tags: [privacy, security]
+  priority: P2
+  release_blocker: false
+  title: 未使用の拡張宣言、番号定義、設定の無効値で停止する
+  target_version: rebuild-A9
+  status: tested
+  targets: [EC-01, EC-04]
+  fixtures: [A07]
+  assumptions: A8の固定Word合成3件と分離した最小対照
+  resolution:
+    policy: proposed
+    criterion: 未使用宣言と限定された定義を検証し本文の番号参照や更新要求を拒否する
+  verification:
+    lean: {required: false, status: not_required, reason: Wordの有限入力の仕様対照}
+    unit_test:
+      required: true
+      status: passed
+      version: rebuild-A9
+      command: cargo test --locked --manifest-path src/rebuild/Cargo.toml --target-dir target/rebuild-vertical --lib
+      evidence: [docs/rebuild/a9.md]
+    integration_test:
+      required: true
+      status: passed
+      version: rebuild-A9
+      command: python -B tests/rebuild/test_audit_stops.py
+      evidence: [tests/rebuild/test_audit_stops.py, docs/rebuild/a9.md]
+    benchmark: {required: false, status: not_required, reason: 共通停止と安全条件の検証}
+  regression_test: tests/regressions/test_a9_word.py
+  regression_digest: d7711a12fb7b1648f4188e87f3101770bddae536a0cad70281f3655c1ab43d5d
+- id: CT-294
+  registration_version: 2
+  registered_at: '2026-12-22T11:25:06.627658+00:00'
+  files: [src/rebuild/src/package/office/story/styles.rs]
+  scope: word
+  category: typography
+  tags: [privacy, security]
+  priority: P2
+  release_blocker: false
+  title: 親のないスタイルと空の既定書式、未使用の文字書式で停止する
+  target_version: rebuild-A9
+  status: tested
+  targets: [EC-01, EC-04]
+  fixtures: [A07]
+  assumptions: A8の固定Word合成3件と分離した最小対照
+  resolution:
+    policy: proposed
+    criterion: 親不在と直接参照欠落を区別し循環・深さ・実効書式の制限を保つ
+  verification:
+    lean: {required: false, status: not_required, reason: Wordの有限入力の仕様対照}
+    unit_test:
+      required: true
+      status: passed
+      version: rebuild-A9
+      command: cargo test --locked --manifest-path src/rebuild/Cargo.toml --target-dir target/rebuild-vertical --lib
+      evidence: [docs/rebuild/a9.md]
+    integration_test:
+      required: true
+      status: passed
+      version: rebuild-A9
+      command: python -B tests/rebuild/test_audit_stops.py
+      evidence: [tests/rebuild/test_audit_stops.py, docs/rebuild/a9.md]
+    benchmark: {required: false, status: not_required, reason: 共通停止と安全条件の検証}
+  regression_test: tests/regressions/test_a9_word.py
+  regression_digest: 1c7091abd392184e29148608ecb054ba74fad1f35c7ab9b4bdc3fc3a9a8e3464
+- id: CT-295
+  registration_version: 2
+  registered_at: '2026-12-22T11:25:06.627679+00:00'
+  files: [src/rebuild/src/package/office/theme.rs, src/rebuild/src/package/office/story.rs]
+  scope: word
+  category: theme
+  tags: [privacy, security]
+  priority: P2
+  release_blocker: false
+  title: 未使用テーマ変換、明示縦向きと空のページ番号指定で停止する
+  target_version: rebuild-A9
+  status: tested
+  targets: [EC-01, EC-04]
+  fixtures: [A07]
+  assumptions: A8の固定Word合成3件と分離した最小対照
+  resolution:
+    policy: proposed
+    criterion: Word の未使用書式と既定値に限り検証し未対応の上書きを拒否する
+  verification:
+    lean: {required: false, status: not_required, reason: Wordの有限入力の仕様対照}
+    unit_test:
+      required: true
+      status: passed
+      version: rebuild-A9
+      command: cargo test --locked --manifest-path src/rebuild/Cargo.toml --target-dir target/rebuild-vertical --lib
+      evidence: [docs/rebuild/a9.md]
+    integration_test:
+      required: true
+      status: passed
+      version: rebuild-A9
+      command: python -B tests/rebuild/test_audit_stops.py
+      evidence: [tests/rebuild/test_audit_stops.py, docs/rebuild/a9.md]
+    benchmark: {required: false, status: not_required, reason: 共通停止と安全条件の検証}
+  regression_test: tests/regressions/test_a9_word.py
+  regression_digest: ecdf4201905a5580b1b47201a4e587fefe6380b50641350a53c5f933e59a3c0f
