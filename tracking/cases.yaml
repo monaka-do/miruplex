@@ -6957,13 +6957,13 @@ cases:
       required: true
       status: passed
       version: links-v1
-      command: python -B evidence/load-plan/test_links.py
+      command: python -B tests/rebuild/test_fixture_layout.py
       evidence: [HANDOFF.md]
     integration_test:
       required: true
       status: passed
       version: links-v1
-      command: python -B evidence/load-plan/test_links.py
+      command: python -B tests/rebuild/test_fixture_layout.py
       evidence: [HANDOFF.md]
     benchmark: {required: false, status: not_required, reason: 性能評価を含まない}
   history:
@@ -6995,13 +6995,13 @@ cases:
       required: true
       status: passed
       version: links-v1
-      command: python -B evidence/load-plan/test_links.py
+      command: python -B tests/rebuild/test_fixture_layout.py
       evidence: [HANDOFF.md]
     integration_test:
       required: true
       status: passed
       version: links-v1
-      command: python -B evidence/load-plan/test_links.py
+      command: python -B tests/rebuild/test_fixture_layout.py
       evidence: [HANDOFF.md]
     benchmark: {required: false, status: not_required, reason: 性能評価を含まない}
   history:
@@ -8318,4 +8318,34 @@ cases:
       version: harness-V2
       command: python -B tools/test_work.py ProposalTest.test_evidence_submit_and_recheck
       evidence: [docs/agent-workflow.md]
+    benchmark: {required: false, status: not_required, reason: 速度の比較は対象外}
+- id: CT-279
+  scope: shared
+  category: deployment
+  tags: []
+  priority: P1
+  release_blocker: false
+  title: 検証記録と固定入力の混在
+  target_version: harness-V3
+  status: tested
+  targets: [HARNESS-10]
+  fixtures: [V3]
+  assumptions: 9fc999b は2つの固定一覧の48項目と旧エンジンの試験パスが記録に依存
+  resolution:
+    policy: proposed
+    criterion: 基準入力を tests/fixtures に分離してハッシュと試験の判定を保つ
+  verification:
+    lean: {required: false, status: not_required, reason: 試験資産の配置と検査を対象とする}
+    unit_test:
+      required: true
+      status: passed
+      version: harness-V3
+      command: python -B tools/test_fixture_inputs.py
+      evidence: [tests/fixtures/README.md]
+    integration_test:
+      required: true
+      status: passed
+      version: harness-V3
+      command: python -B tests/rebuild/test_fixture_layout.py
+      evidence: [tests/fixtures/README.md]
     benchmark: {required: false, status: not_required, reason: 速度の比較は対象外}

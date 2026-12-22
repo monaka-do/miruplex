@@ -25,7 +25,7 @@
 
 A1 の[合成32件の基準](tests/fixtures/a1/summary.json)は d68b199 の通常読み込みで14件通過、18件停止。指定の合成12件は全件停止。実資料12件は別枠で保留。CT-238〜240 は `python -B tests/rebuild/test_load_summary.py` の対照で停止を再現した。印刷タイトル、字下げ、直接背景の受理・描画は未実装で、修正の検証は未着手。[A3](docs/rebuild/a3.md) で同じ入力を再測定し、14件通過、18件停止。3件は jpg の型照合で停止理由が変化。Word の行内 JPEG と PNG を拡張し、CT-241〜247 の合成対照を追加した。画像の表示上限と実資料の保留は維持。
 
-公開計画のインラインリンク検査（links-v1、CT-236・CT-237）は [検査器](evidence/load-plan/links.py) と [回帰試験](evidence/load-plan/test_links.py) を参照。62e5fc0 で正しい見出しを拒否し、ツリー外の合成ファイルを許容した。`python -B evidence/load-plan/test_links.py` で修正後6試験合格。ローカルはリポジトリ内のファイル、末尾に / を付けたディレクトリ、ATX 見出し、行番号・範囲を検査。HTTP(S) は書式を検査し、到達性は未確認。Markdown 全構文への対応は対象外。
+公開計画のインラインリンク検査（links-v1、CT-236・CT-237）は [検査器](tests/fixtures/load-plan/links.py) と [回帰試験](tests/fixtures/load-plan/test_links.py) を参照。62e5fc0 で正しい見出しを拒否し、ツリー外の合成ファイルを許容した。`python -B tests/rebuild/test_fixture_layout.py` で修正後6試験合格。ローカルはリポジトリ内のファイル、末尾に / を付けたディレクトリ、ATX 見出し、行番号・範囲を検査。HTTP(S) は書式を検査し、到達性は未確認。Markdown 全構文への対応は対象外。
 
 H3・CT-234・CT-235 で検査中の入力変更と検査後の読取不能を失敗から分離した。試行上限と承認条件は維持。検査前後だけの比較で途中の変更すべてを検出できる保証はない。[D3 の運用手順](docs/agent-workflow.md#d3-ペア別-worktree-の運用)では、独立した並行作業はペアごとに分離し、親が統合順に反例番号を確定する。A3 の完了判定には A1 の基準と再集計が必要。
 
