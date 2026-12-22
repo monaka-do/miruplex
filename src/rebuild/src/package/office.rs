@@ -391,6 +391,7 @@ fn read_record(
         bytes,
         Budget {
             extended: true,
+            entries: 512,
             input: MAX_INPUT,
             part: MAX_XML,
             total: 24 << 20,

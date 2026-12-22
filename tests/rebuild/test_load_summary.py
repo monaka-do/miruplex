@@ -45,10 +45,19 @@ class SummaryTests(unittest.TestCase):
         for key, code, rule in [
                 ("6cb576b8", "U03", "override-without-part"),
                 ("31dd0f6c", "U02", "vml-part"),
-                ("6875b104", "S01", "entry-count"),
+                ("6875b104", "U03", "override-without-part"),
                 ("82420251", "S04", "external-target"),
                 ("28e617cd", "U05", "drawing-without-picture")]:
             self.assertEqual((rows[key]["a0"], rows[key]["rule"]), (code, rule))
+        # A11. ISO/IEC 29500-2 §7.3.6 limits individual headers, not the
+        # entry count. CT-231 retains the old archive API boundary separately.
+        pptx = rows["6875b104"]
+        with ZipFile(BytesIO(samples["6875b104"])) as package:
+            self.assertEqual(len(package.infolist()), 51)
+            self.assertEqual(package.namelist()[0], "[Content_Types].xml")
+        self.assertEqual((pptx["stage"], pptx["reason"], pptx["part"], pptx["part_name"]),
+                         ("Opc", "Opc.invalid", 1, "[Content_Types].xml"))
+        self.assertIsNone(pptx["relationship"])
         self.assertEqual(rows["82420251"]["relationship"], "hyperlink")
         self.assertEqual(rows["28e617cd"]["relationship"], "drawing")
         self.assertEqual(rows["6cb576b8"]["part_name"], "[Content_Types].xml")

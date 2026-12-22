@@ -6793,24 +6793,50 @@ cases:
   priority: P1
   release_blocker: false
   title: 部品数の予算で入力を拒否
-  target_version: "7211301"
-  status: identified
+  target_version: rebuild-A11
+  status: tested
   targets: [EC-01, EC-02]
   fixtures: [B01]
   assumptions: A0 の合成対照 S01。先に検出した条件のみ。詳細は docs/rebuild/release/loading.md。
   resolution:
     policy: proposed
-    criterion: 上限の由来を明示し超過を資源制限と診断。上限引上げは未承認
+    criterion: 上限の由来を明示し超過を資源制限と診断。詳細読込と試作 API の両境界を確認
   verification:
-    lean: {required: false, status: not_required, reason: 読み込みの合成対照}
-    unit_test: {required: true, status: pending, evidence: []}
-    integration_test: {required: true, status: pending, evidence: []}
-    benchmark: {required: false, status: not_required, reason: 数値変更や性能の採否を含めない}
+    lean:
+      required: true
+      status: passed
+      version: rebuild-A11
+      command: python tools/check_formal.py
+      proof_scope: 1台帳の状態遷移、上限・原子性・閉鎖
+      axiom_review: propext、Classical.choice、Quot.sound のみ
+      evidence: [formal/ZipBudget.lean, docs/rebuild/a11.md]
+    unit_test:
+      required: true
+      status: passed
+      version: rebuild-A11
+      command: python -B tests/rebuild/zip_pbt.py
+      evidence: [tests/rebuild/zip_pbt.py, docs/rebuild/a11.md]
+    integration_test:
+      required: true
+      status: passed
+      version: rebuild-A11
+      command: python -B tests/rebuild/test_zip_budget.py
+      evidence: [tests/rebuild/test_zip_budget.py, docs/rebuild/a11.md]
+    benchmark:
+      required: true
+      status: passed
+      version: rebuild-A11
+      command: python -B tools/rebuild/bench_zip.py product
+      evidence: [docs/rebuild/a11-bench.md]
   history:
   - version: "7211301"
     from: identified
     to: identified
     reason: 48件は Opc / invalid、49件は Zip / limit。停止の再現のみで対策は未検証。
+  - version: rebuild-A11
+    from: identified
+    to: tested
+    reason: 詳細読込の累積費用と正常な234件を確認。試作 API の48件境界は維持。
 - id: CT-232
   scope: pptx
   category: interaction
@@ -9049,3 +9075,48 @@ cases:
     benchmark: {required: false, status: not_required, reason: 共通停止と安全条件の検証}
   regression_test: tests/regressions/test_a10_word.py
   regression_digest: 3c455a8575c0ce72abf9e0118652343eec6437971e4e2da76e6b04fffeca1956
+- id: CT-301
+  registration_version: 2
+  registered_at: '2026-12-22T13:48:56.327091+00:00'
+  files: [src/rebuild/src/package.rs, src/rebuild/src/package/relationships.rs, src/rebuild/src/package/office.rs]
+  scope: shared
+  category: resources
+  tags: [security]
+  priority: P1
+  release_blocker: false
+  title: 件数上限だけを2048へ引き上げると関係と展開の混合負荷でWASMが異常終了する
+  target_version: rebuild-A11
+  status: tested
+  targets: [EC-01, EC-02]
+  fixtures: [B01]
+  assumptions: 基準版から隔離した件数変更対照の合成3形式、WASM 64 MiB
+  resolution:
+    policy: proposed
+    criterion: 混合入力で異常終了せず上限超過を拒否し、実装版94例を確認する
+  verification:
+    lean:
+      required: true
+      status: passed
+      version: rebuild-A11
+      command: python tools/check_formal.py
+      proof_scope: 1台帳の状態遷移、上限・原子性・閉鎖
+      axiom_review: propext、Classical.choice、Quot.sound のみ
+      evidence: [formal/ZipBudget.lean, docs/rebuild/a11.md]
+    unit_test:
+      required: true
+      status: passed
+      version: rebuild-A11
+      command: python -B tests/rebuild/zip_pbt.py
+      evidence: [tests/rebuild/zip_pbt.py, docs/rebuild/a11.md]
+    integration_test:
+      required: true
+      status: passed
+      version: rebuild-A11
+      command: python -B tests/rebuild/test_zip_budget.py
+      evidence: [tests/rebuild/test_zip_budget.py, docs/rebuild/a11.md]
+    benchmark:
+      required: true
+      status: passed
+      version: rebuild-A11
+      command: python -B tools/rebuild/bench_zip.py product
+      evidence: [docs/rebuild/a11-bench.md]

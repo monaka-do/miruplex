@@ -268,10 +268,20 @@ pub(super) fn parse_graph(files: &Files, multi: bool) -> Checked<Graph> {
 pub(super) fn parse_graph_record(files: &Files, multi: bool, stop: &mut Stop) -> Checked<Graph> {
     let types = content_types_record(files, multi, stop)?;
     let mut links = BTreeMap::new();
+    // At 48 entries, even a manifest, root relationships and 23 pairs
+    // (owner + relationships) had at most 24 * 127 edges. Bound both
+    // cumulative source bytes and owner-prefix amplification independently.
+    let mut sources = Ledger::new(24 * (64 << 10));
+    let mut edges = Ledger::new(24 * 127);
     for (name, entry) in files.iter().filter(|(name, _)| name.ends_with(".rels")) {
         let owner = owner_of(name)?;
         require(owner.is_empty() || types.contains_key(&owner))?;
-        let rows = read_links(&owner, entry, stop).inspect_err(|_| stop.locate(name))?;
+        if !sources.charge(0, 0, 0, entry.bytes.len() as u64) {
+            stop.set("S01", "relationship-bytes", name, entry.id, None);
+            return Err(LIMIT);
+        }
+        let rows =
+            read_links(&owner, entry, stop, &mut edges).inspect_err(|_| stop.locate(name))?;
         // ISO/IEC 29500-2:2021 §6.5.3.3: zero or more Relationship
         // elements. Retain the owner in the graph for closure accounting.
         if rows.is_empty()

@@ -13,11 +13,14 @@ from a8_controls import replay
 
 FIXTURES = ROOT/'tests/fixtures/office-testset'
 # A7 accepted exactly one. Keep this inventory independent of file names and order.
+# The A8 Python diagnostics retain their own 48-entry cap. The engine
+# now reaches OPC for this pinned 51-entry input.
+DIAGNOSTIC_ONLY_SKIP = '6875b1047d670902470878404008fe2f22925376610e9ce358d34597a486b0d1'
 PINS = {
     '189e01f6f957162068da542ca195aa401a87e9888fd23bf4e2be01b02737ae5d': ('DOCX', 'document-background'),
     '28e617cdca7170d2d2ca08d233ac06e0be5e7481e8e39b45437e66456369a021': ('XLSX', 'drawing-without-picture'),
     '31dd0f6cb4c952828d82b64c52dcadb0a9a111ab2a0b3fb9b37d0f6021b82fa0': ('XLSX', 'vml-part'),
-    '6875b1047d670902470878404008fe2f22925376610e9ce358d34597a486b0d1': ('PPTX', 'entry-count'),
+    DIAGNOSTIC_ONLY_SKIP: ('PPTX', 'override-without-part'),
     '6cb576b86c98b94f9c57b25c3fd0ba929de45f55feef3dcddfb4d7c73d0dbc72': ('PPTX', 'override-without-part'),
     '7cf89562cb8952b5fbd1d1d63d1e8534d89ce4833f055fe698e14aff96097978': ('XLSX', 'vml-part'),
     '8042790fd584d8ab29f4db2f6120d5da7998e3d77816ad2bca0090365c4b3916': ('PPTX', 'override-without-part'),
@@ -163,7 +166,7 @@ def audit(source=None):
             raise ValueError
         success = original['stage'] == 'Read'
         opened += success
-        if (parts is None) != (expected == 'entry-count'):
+        if (parts is None) != (h == DIAGNOSTIC_ONLY_SKIP):
             raise ValueError
         findings = scan(parts) if parts else []
         isolated = structures(parts, findings) if parts else []

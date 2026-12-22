@@ -514,6 +514,7 @@ def verify_candidate(proof, work):
     invoke(*PY, 'tests/rebuild/test_word_rules.py')
     invoke(*PY, 'tools/rebuild/word_rules.py', '--xsd', xsd/'OfficeOpenXML-XMLSchema-Transitional/wml.xsd')
     invoke(*PY, 'tests/rebuild/a10.py', work/'a10-word')
+    invoke(*PY, 'tests/rebuild/test_zip_budget.py')
     invoke(*PY, 'tests/rebuild/test_load_summary.py')
     invoke(*PY, 'tests/rebuild/test_audit_stops.py')
     invoke(*PY, 'tests/rebuild/e5.py')

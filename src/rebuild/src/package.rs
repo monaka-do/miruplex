@@ -2,6 +2,8 @@
 //! ファイルシステムも外部 URI も参照しない。描画に使う部品の構造検査は後段。
 mod archive;
 mod document;
+mod ledger;
+use ledger::Ledger;
 mod stop;
 use stop::Stop;
 pub mod office;
@@ -266,7 +268,12 @@ struct Link {
     path: String,
 }
 
-fn read_links(source: &str, bytes: &Entry, stop: &mut Stop) -> Checked<BTreeMap<String, Link>> {
+fn read_links(
+    source: &str,
+    bytes: &Entry,
+    stop: &mut Stop,
+    edges: &mut Ledger,
+) -> Checked<BTreeMap<String, Link>> {
     let part = metadata(bytes)?;
     let mut tags = Tags::root(&part, RELS, "Relationships")?;
     let mut links = BTreeMap::new();
@@ -290,6 +297,10 @@ fn read_links(source: &str, bytes: &Entry, stop: &mut Stop) -> Checked<BTreeMap<
         if !segment(id) || !id.starts_with(|c: char| c.is_ascii_alphabetic() || c == '_') {
             return Err(UNSUPPORTED);
         }
+        if !edges.charge(1, 0, 0, 0) {
+            stop.set("S01", "relationship-edges", "", bytes.id, None);
+            return Err(LIMIT);
+        }
         let link = Link {
             kind: get(row, "Type")?.to_owned(),
             path: target(source, path)?,
@@ -312,7 +323,7 @@ impl Opc {
             None => format!("_rels/{source}.rels"),
         };
         let bytes = self.files.remove(&path).ok_or(INVALID)?;
-        let links = read_links(source, &bytes, &mut Stop::default())?;
+        let links = read_links(source, &bytes, &mut Stop::default(), &mut Ledger::new(127))?;
         require(links.values().all(|link| link.path.ends_with(".xml")))?;
         Ok(links)
     }
@@ -615,6 +626,9 @@ fn unpack_record(bytes: &[u8], budget: Budget, stop: &mut Stop) -> Checked<Files
         .ok_or(INVALID)?;
     require(central.len() == dword(end, 12) as usize)?;
     let local_size = local.len();
+    // A11: keep the independent 24 MiB payload ceiling. The extra
+    // 1 MiB covers admission costs (including the inflater sentinel).
+    let mut cost = Ledger::new(25 << 20);
     let mut remaining = budget.total;
     let mut files = Files::new();
     let mut names = BTreeSet::new();
@@ -648,6 +662,13 @@ fn unpack_record(bytes: &[u8], budget: Budget, stop: &mut Stop) -> Checked<Files
             }
             return Err(UNSUPPORTED);
         }
+        // Charge before either name is copied or an output buffer allocated.
+        // Local header consistency and exact decoder output are checked below.
+        let size = dword(c, 24) as usize;
+        if budget.extended && !cost.charge(2048, name_len as u64, 8, size as u64) {
+            stop.set("S01", "archive-cost", "ZIP", index as u64 + 1, None);
+            return Err(LIMIT);
+        }
         require(names.insert(name.to_ascii_lowercase()))?;
 
         let h = consume(&mut local, 30)?;
@@ -656,7 +677,6 @@ fn unpack_record(bytes: &[u8], budget: Budget, stop: &mut Stop) -> Checked<Files
                 && h[4..30] == c[6..32]
                 && consume(&mut local, name_len)? == raw,
         )?;
-        let size = dword(c, 24) as usize;
         // Keep large opaque resources out of XML parsing and bound every allocation.
         let limit = if budget.extended && (binary(name) || name.ends_with(".xlsx")) {
             office::MAX_INPUT

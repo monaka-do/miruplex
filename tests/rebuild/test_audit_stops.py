@@ -56,8 +56,16 @@ class AuditTests(unittest.TestCase):
                 self.assertEqual(steps[change]['part_name'], 'word/document.xml')
                 self.assertEqual(steps[change]['reason'], reason)
             self.assertEqual(steps['unresolved-parents']['removed'], 6)
-        self.assertEqual(rows['6875b104']['controls'], [])
-        self.assertEqual(rows['6875b104']['static'], [])
+        # A11. The reader admits 51 entries under its new budget. The
+        # independent A8 scanner still stops before extraction at 49.
+        pptx = rows['6875b104']
+        self.assertEqual(pptx['original'], dict(stage='Opc', reason='Opc.invalid',
+                         part=1, part_name='[Content_Types].xml', relationship=None,
+                         a0='U03', rule='override-without-part'))
+        self.assertIsNone(pptx['members'])
+        self.assertEqual(pptx['xml_parts'], 0)
+        for name in ('controls', 'static', 'isolated'):
+            self.assertEqual(pptx[name], [])
         self.assertIn('S06', [r['a0'] for r in rows['28e617cd']['controls']])
         self.assertEqual(report['affected']['S04'], 3)
         for key in ('7cf89562', '8042790f', '82420251'):

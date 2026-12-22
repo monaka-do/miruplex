@@ -12,7 +12,7 @@ print(actual.strip())
 modules = (
     "Navigation", "Cache", "Resources", "Engine", "Traces", "Safety",
     "Admission", "Allocations", "Integrated", "Contracts", "Ownership", "Scheduling", "Regression",
-    "Protocol", "ProtocolTests",
+    "Protocol", "ProtocolTests", "ZipBudget",
 )
 if set(modules) != {p.stem for p in root.glob("*.lean")}:
     raise SystemExit("Review module order before running the audit")
@@ -34,3 +34,7 @@ with TemporaryDirectory() as out:
             if "#print axioms " + theorem not in src or "." + theorem + "'" not in result.stdout:
                 raise SystemExit("Missing audit: " + theorem)
         print("OK", src.count("#guard "), "guards")
+
+# Compare the audited executable definition with the production Rust type.
+import sys
+subprocess.run([sys.executable, "-B", "tests/rebuild/zip_pbt.py"], cwd=root.parent, check=True)

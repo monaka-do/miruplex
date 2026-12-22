@@ -63,3 +63,6 @@ if __name__ == "__main__":
     check("Harness")
     check("Harness", config="HarnessNoLimit", temporal="Finishes")
     check("Harness", config="HarnessNoAttention", invariant="AttentionSafe")
+    check("ZipBudget")
+    check("ZipBudget", fault="SkipCheck", invariant="Safe")
+    check("ZipBudget", fault="SkipClose", temporal="Drains")
