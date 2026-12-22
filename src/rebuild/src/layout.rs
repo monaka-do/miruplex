@@ -359,7 +359,8 @@ impl Builder {
                     return Err(error(n.source, Fault::Invalid));
                 }
                 let mut out = Cursor::new(&mut buffer[..]);
-                write!(out, "{}", n.value).map_err(|_| error(n.source, Fault::Limit))?;
+                let value = if n.value == 0.0 { 0.0 } else { n.value };
+                write!(out, "{value}").map_err(|_| error(n.source, Fault::Limit))?;
                 let len = out.position() as usize;
                 (
                     std::str::from_utf8(&buffer[..len])

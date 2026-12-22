@@ -322,3 +322,21 @@ fn work_commands_and_utf8_bytes_are_bounded_and_reset() {
         Fault::Limit
     );
 }
+
+#[test]
+fn signed_zero_display() {
+    let sheet = Resolved::Excel(vec![
+        excel(1, 1, Some(-0.)),
+        excel(2, 1, Some(0.)),
+        excel(3, 1, Some(-0.125)),
+    ]);
+    let scene = place(&sheet, Request::default()).unwrap();
+    assert_eq!(
+        scene
+            .commands
+            .iter()
+            .map(|c| c.text.as_str())
+            .collect::<Vec<_>>(),
+        ["0", "0", "-0.125"]
+    );
+}

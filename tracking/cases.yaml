@@ -8020,3 +8020,145 @@ cases:
     benchmark: {required: false, status: not_required, reason: 性能比較を含まない}
   regression_test: tests/regressions/test_save_shape.py
   regression_digest: 97108afb41389de94d99c7becb6761121b252a201f7261140d0c5bc5a70d42ac
+- id: CT-269
+  scope: word
+  category: tables
+  tags: []
+  priority: P1
+  release_blocker: false
+  title: 負の結合幅が未対応になる
+  target_version: e6-v1
+  status: tested
+  targets: [EC-01, EC-02]
+  fixtures: [E06]
+  assumptions: 中核の gridSpan に -1 を与えると 0 の Invalid と異なり Unsupported
+  resolution:
+    policy: proposed
+    criterion: 非正の列数は Invalid、正の範囲超過は Unsupported
+  verification:
+    lean: {required: false, status: not_required, reason: 形式制御の証明対象外}
+    unit_test:
+      required: true
+      status: passed
+      version: e6-v1
+      command: cd src/rebuild && cargo test --locked grid_span_sign_and_range
+      evidence: [evidence/e6/README.md]
+    integration_test:
+      required: true
+      status: passed
+      version: e6-v1
+      command: python -B tests/rebuild/e6.py
+      evidence: [evidence/e6/README.md]
+    benchmark: {required: false, status: not_required, reason: 性能比較を含まない}
+  regression_test: tests/regressions/test_grid_span.py
+  regression_digest: 82424655dc8317d70c21a4579bf3619c6f192f7645121f48323e95ba5f8672a6
+- id: CT-270
+  scope: excel
+  category: tables
+  tags: []
+  priority: P1
+  release_blocker: false
+  title: 負のゼロを符号付きで表示
+  target_version: e6-v1
+  status: tested
+  targets: [IN-05]
+  fixtures: [E06]
+  assumptions: 中核の合成ブックで v に -0 を指定すると Reader が -0 を描画
+  resolution:
+    policy: proposed
+    criterion: 表示時だけ符号を除き0を描画
+  verification:
+    lean: {required: false, status: not_required, reason: 形式制御の証明対象外}
+    unit_test:
+      required: true
+      status: passed
+      version: e6-v1
+      command: cd src/rebuild && cargo test --locked signed_zero_display
+      evidence: [evidence/e6/README.md]
+    integration_test:
+      required: true
+      status: passed
+      version: e6-v1
+      command: python -B tests/rebuild/e6.py
+      evidence: [evidence/e6/README.md]
+    benchmark: {required: false, status: not_required, reason: 性能比較を含まない}
+- id: CT-271
+  scope: shared
+  category: interaction
+  tags: []
+  priority: P1
+  release_blocker: false
+  title: L1 が Word 固有の名前空間を保持
+  target_version: e6-v1
+  status: tested
+  targets: [EC-01, EC-02]
+  fixtures: [E05, E06]
+  assumptions: xml.rs が unused_word_ignorable と w14・wp14 の URI を含む
+  resolution:
+    policy: proposed
+    criterion: MCE で指定された未使用の名前空間だけを処理する
+  verification:
+    lean: {required: false, status: not_required, reason: 形式制御の証明対象外}
+    unit_test:
+      required: true
+      status: passed
+      version: e6-v1
+      command: cd src/rebuild && cargo test --locked unused_namespace_policy
+      evidence: [evidence/e6/README.md]
+    integration_test:
+      required: true
+      status: passed
+      version: e6-v1
+      command: python -B tests/rebuild/e5.py
+      evidence: [evidence/e6/README.md]
+    benchmark: {required: false, status: not_required, reason: 性能比較を含まない}
+- id: CT-272
+  scope: shared
+  category: interaction
+  tags: []
+  priority: P1
+  release_blocker: false
+  title: 公開関数の記載が実装と不一致
+  target_version: e6-v1
+  status: specified
+  targets: [MS-04]
+  fixtures: [E06]
+  assumptions: vertical.md が3個とする一方で wasm.rs の固定名公開関数は10個
+  resolution:
+    policy: proposed
+    criterion: 関数名と個数を照合
+  verification:
+    lean: {required: false, status: not_required, reason: 形式制御の証明対象外}
+    unit_test:
+      required: true
+      status: passed
+      version: e6-v1
+      command: python -B tests/rebuild/e6.py
+      evidence: [evidence/e6/README.md]
+    integration_test: {required: false, status: not_required, reason: 今回は対象の境界を直接検査}
+    benchmark: {required: false, status: not_required, reason: 性能比較を含まない}
+- id: CT-273
+  scope: shared
+  category: resources
+  tags: []
+  priority: P1
+  release_blocker: false
+  title: ZIP 展開予算を全経路で同一と読める
+  target_version: e6-v1
+  status: specified
+  targets: [RB-02, EC-04]
+  fixtures: [E06]
+  assumptions: vertical.md が unpack のみを記載し load と office の上限を省略
+  resolution:
+    policy: proposed
+    criterion: 各経路のサイズと項目数を分けて記録
+  verification:
+    lean: {required: false, status: not_required, reason: 形式制御の証明対象外}
+    unit_test:
+      required: true
+      status: passed
+      version: e6-v1
+      command: python -B tests/rebuild/e6.py
+      evidence: [evidence/e6/README.md]
+    integration_test: {required: false, status: not_required, reason: 今回は対象の境界を直接検査}
+    benchmark: {required: false, status: not_required, reason: 性能比較を含まない}

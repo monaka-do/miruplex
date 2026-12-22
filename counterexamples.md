@@ -268,3 +268,8 @@
 - CT-266　ワークシートの既定行高や余白で停止。X1/sparse で sheetFormatPr または pageMargins を追加すると Unsupported。[E5](docs/rebuild/e5.md)。行高と余白の構造と意味を検証する。
 - CT-267　段落末尾の文字設定や言語属性で停止。P1/base に endParaRPr、rPr の lang または空の extLst を個別追加すると Unsupported。[E5](docs/rebuild/e5.md)。文字書式の子列・属性と拡張の扱いを検証する。
 - CT-268　編集識別子や節設定で停止。D1/space に段落・ランの rsid 属性または body 末尾の sectPr を追加すると Unsupported。[E5](docs/rebuild/e5.md)。編集識別子の型と節設定のページへの反映を検証する。
+- CT-269　負の結合幅が未対応になる。中核の gridSpan に -1 を与えると 0 の Invalid と異なり Unsupported。[E6](evidence/e6/README.md)。非正の列数は Invalid、正の範囲超過は Unsupported。
+- CT-270　負のゼロを符号付きで表示。中核の合成ブックで v に -0 を指定すると Reader が -0 を描画。[E6](evidence/e6/README.md)。表示時だけ符号を除き0を描画。
+- CT-271　L1 が Word 固有の名前空間を保持。xml.rs が unused_word_ignorable と w14・wp14 の URI を含む。[E6](evidence/e6/README.md)。MCE で指定された未使用の名前空間だけを処理する。
+- CT-272　公開関数の記載が実装と不一致。vertical.md が3個とする一方で wasm.rs の固定名公開関数は10個。[E6](evidence/e6/README.md)。関数名と個数を照合。
+- CT-273　ZIP 展開予算を全経路で同一と読める。vertical.md が unpack のみを記載し load と office の上限を省略。[E6](evidence/e6/README.md)。各経路のサイズと項目数を分けて記録。

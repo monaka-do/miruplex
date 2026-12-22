@@ -340,11 +340,89 @@ fn tree<'p, 'a>(
     Err((Fault::Invalid, 0))
 }
 
+/// Remove a root directive only when the caller's allowed extensions are
+/// unused throughout the part. This must not discard any element or data.
+pub(crate) fn unused_ignorable(part: &mut Part<'_>, allowed: &[&str]) -> Result<(), Error> {
+    let Some((i, root)) = part.events().iter().enumerate().find_map(|(i, e)| match e {
+        Event::Start(s) => Some((i, s)),
+        _ => None,
+    }) else {
+        return Ok(());
+    };
+    let Some(attr) = root
+        .attributes
+        .iter()
+        .find(|a| a.name.uri.as_deref() == Some(MC) && a.name.local == "Ignorable")
+    else {
+        return Ok(());
+    };
+    let err = Error {
+        part_id: part.part_id,
+        byte: attr.byte,
+        kind: Fault::Unsupported,
+    };
+    let mut prefixes = attr.value.split_ascii_whitespace().peekable();
+    if prefixes.peek().is_none() {
+        return Err(err);
+    }
+    for prefix in prefixes {
+        match part.namespace(i, prefix) {
+            None => {
+                return Err(Error {
+                    kind: Fault::Invalid,
+                    ..err
+                })
+            }
+            Some(uri) if allowed.contains(&uri) => (),
+            _ => return Err(err),
+        }
+    }
+    let extension = |uri: Option<&str>| uri.is_some_and(|ns| allowed.contains(&ns));
+    for event in part.events() {
+        if let Event::Start(s) = event {
+            if extension(s.name.uri.as_deref())
+                || s.attributes
+                    .iter()
+                    .any(|a| extension(a.name.uri.as_deref()))
+            {
+                return Err(err);
+            }
+        }
+    }
+    part.remove_attributes(&BTreeSet::from([err.byte]));
+    Ok(())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
     use crate::xml::{parse, Limits};
     use crate::Profile;
+
+    #[test]
+    fn unused_namespace_policy() {
+        for (directive, body, expected) in [
+            ("u", "", Ok(())),
+            ("u v", "", Ok(())),
+            ("missing", "", Err(Fault::Invalid)),
+            ("", "", Err(Fault::Unsupported)),
+            ("k", "", Err(Fault::Unsupported)),
+            ("u", "<u:x/>", Err(Fault::Unsupported)),
+            ("u", r#"<x u:a="1"/>"#, Err(Fault::Unsupported)),
+        ] {
+            let xml = format!(
+                r#"<r xmlns:m="{MC}" xmlns:u="urn:u" xmlns:v="urn:v" xmlns:k="urn:k" m:Ignorable="{directive}" a="x">{body}</r>"#
+            );
+            let mut part = parse(1, xml.as_bytes(), Limits::default()).unwrap();
+            let result = unused_ignorable(&mut part, &["urn:u", "urn:v"]).map_err(|e| e.kind);
+            assert_eq!(result, expected);
+            let Event::Start(start) = &part.events()[0] else {
+                panic!()
+            };
+            assert_eq!(start.attributes.len(), if result.is_ok() { 1 } else { 2 });
+            assert_eq!(start.attributes.last().unwrap().name.local, "a");
+        }
+    }
 
     fn check(body: &str) -> Result<String, Fault> {
         let xml = format!(

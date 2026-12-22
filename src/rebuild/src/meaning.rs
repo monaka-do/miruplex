@@ -278,9 +278,12 @@ fn word(part: &TypedPart) -> Result<Table> {
             }
             let span = match tc.child("tcPr").and_then(|p| p.child("gridSpan")) {
                 Some(g) => {
-                    let width: u32 = effective(id, g, "val")?
-                        .parse()
-                        .map_err(|_| unsupported(id, g))?;
+                    let raw = effective(id, g, "val")?;
+                    // L2 has already validated the signed integer lexical form.
+                    if raw.starts_with('-') {
+                        return Err(invalid(id, g));
+                    }
+                    let width: u32 = raw.parse().map_err(|_| unsupported(id, g))?;
                     if width == 0 {
                         return Err(invalid(id, g));
                     }

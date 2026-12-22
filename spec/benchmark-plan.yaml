@@ -44,4 +44,5 @@ fixtures:
   E03: review/e3.md の手書き検査と生成表の対照。
   E04: tests/rebuild/paginate.py の合成 DOCX と tests/regressions/test_chain.py の連鎖境界。
   E05: tests/rebuild/e5.py の3形式9基準と54変更。
+  E06: tests/rebuild/e6.py の両語彙の保存値と層境界・文書の照合。
 case_registry: tracking/cases.yaml

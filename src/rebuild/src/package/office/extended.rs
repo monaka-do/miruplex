@@ -302,8 +302,14 @@ pub(super) fn parse(doc: &mut Input, files: &Files) -> Result<(), LoadError> {
                 )
             )
         {
-            part.unused_word_ignorable()
-                .map_err(at_part(id, Stage::Mce))?;
+            crate::mce::unused_ignorable(
+                &mut part,
+                &[
+                    "http://schemas.microsoft.com/office/word/2010/wordml",
+                    "http://schemas.microsoft.com/office/word/2010/wordprocessingDrawing",
+                ],
+            )
+            .map_err(at_part(id, Stage::Mce))?;
         }
         let n = if let Ok(root) = role {
             let selected = if office_mce {

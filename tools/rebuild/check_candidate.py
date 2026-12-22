@@ -506,6 +506,7 @@ def verify_candidate(proof, work):
             path.rename(work/path.name)
     invoke(*PY, 'tests/rebuild/candidate_browser.py')
     invoke(*PY, 'tests/rebuild/e1.py')
+    invoke(*PY, 'tests/rebuild/e6.py')
     reports = reading(build, work)
     display = screen_controls(build, work)
     formats = format_controls(xsd, build, work)

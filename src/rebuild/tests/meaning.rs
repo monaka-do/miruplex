@@ -319,3 +319,20 @@ fn relative_absolute_and_mixed_addresses_identify_the_same_cell() {
         ));
     }
 }
+
+#[test]
+fn grid_span_sign_and_range() {
+    for (width, kind) in [
+        ("-1", Fault::Invalid),
+        ("-0", Fault::Invalid),
+        ("-4294967296", Fault::Invalid),
+        ("0", Fault::Invalid),
+        ("4294967296", Fault::Unsupported),
+    ] {
+        let result = word(&format!(r#"<w:gridSpan w:val="{width}"/>"#), "");
+        let Err(Stop::Failure(err)) = result else {
+            panic!("width {width}")
+        };
+        assert_eq!(err.kind, kind, "{width}");
+    }
+}
