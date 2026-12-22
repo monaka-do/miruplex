@@ -856,6 +856,8 @@ class WordLines {
             skipped = at - top;
             occupied = false;
         };
+        const minimumLines = (block: WordBlock) =>
+            (block.flags & 1) && boxes[block.begin].values.length > 1 ? 2 : 1;
         let chainEnd = -1;
         for (let i = 0; i < blocks.length; ++i) {
             const block = blocks[i], item = items[block.begin];
@@ -867,9 +869,17 @@ class WordLines {
                 while ((blocks[chainEnd].flags & 4) && chainEnd + 1 < blocks.length &&
                     blocks[chainEnd + 1].id === blocks[chainEnd].id + 1) ++chainEnd;
                 const last = blocks[chainEnd];
-                const endY = last.y + last.height;
+                let endY = last.y + last.height;
+                // Oversized chains start on a new page (§17.3.1.15). Otherwise
+                // count the first legal portion of a splittable tail, reserving
+                // the minimum on both sides (§17.3.1.44).
+                const fitsPage = endY - y <= bottom - top + 1e-7;
+                if (chainEnd > i && fitsPage && items[last.begin].flow[0] === 1 && !(last.flags & 2)) {
+                    const tail = boxes[last.begin], minimum = minimumLines(last);
+                    if (tail.values.length >= 2 * minimum) endY = last.y + minimum * tail.pitch;
+                }
                 // A leading gap must not split a chain that fits at the top.
-                if (chainEnd > i && (occupied || endY - y <= bottom - top + 1e-7) &&
+                if (chainEnd > i && (occupied || fitsPage) &&
                     endY - skipped > bottom + 1e-7) fresh(y);
             }
             if (item.flow[0] === 2) {
@@ -891,7 +901,7 @@ class WordLines {
             const [x, , width] = paragraph.rect;
             // §17.3.1.44. Reserve at least two lines on both sides of
             // a split unless widow control has explicitly been disabled.
-            const minimum = (flags & 1) && values.length > 1 ? 2 : 1;
+            const minimum = minimumLines(block);
             for (let offset = 0; offset < values.length;) {
                 const at = y + offset * pitch, remaining = values.length - offset;
                 const take = () => {

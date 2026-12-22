@@ -7904,3 +7904,57 @@ cases:
       evidence: [review/e3.md]
     integration_test: {required: false, status: not_required, reason: 今回は対象の境界を直接検査}
     benchmark: {required: false, status: not_required, reason: 性能比較を含まない}
+- id: CT-264
+  scope: word
+  category: typography
+  tags: []
+  priority: P1
+  release_blocker: false
+  title: 分割できる本文全体を見出しの連結判定に含める
+  target_version: e4-v1
+  status: specified
+  targets: [IN-02, IN-03]
+  fixtures: [E04]
+  assumptions: 36行の本文域に先行24行と見出し1行、本文20行を置くと後ろの2段落が次ページに移動
+  resolution:
+    policy: proposed
+    criterion: 空のページに収まる連鎖では分割可能な末尾の必要行だけを数える
+  verification:
+    lean: {required: false, status: not_required, reason: 形式制御の証明対象外}
+    unit_test: {required: false, status: not_required, reason: 今回は対象の境界を直接検査}
+    integration_test:
+      required: true
+      status: passed
+      version: e4-v1
+      command: python -B tests/rebuild/paginate.py
+      evidence: [evidence/e4/README.md]
+    benchmark: {required: false, status: not_required, reason: 性能比較を含まない}
+  regression_test: tests/regressions/test_chain.py
+  regression_digest: 3c4eb81986227b136fda232aa9139a33c45ed3a613b55579e8bcbf46bd3019aa
+- id: CT-265
+  scope: word
+  category: typography
+  tags: []
+  priority: P1
+  release_blocker: false
+  title: 用紙を超える連鎖を先行段落と同じページに置く
+  target_version: e4-v1
+  status: specified
+  targets: [IN-02, IN-03]
+  fixtures: [E04]
+  assumptions: E4 初稿で本文域6行に先行1行、見出し1行、本文6行を置くと先頭ページに本文4行も入る
+  resolution:
+    policy: proposed
+    criterion: 6行の連鎖と7行の連鎖を区別し、超過するものは新ページから開始
+  verification:
+    lean: {required: false, status: not_required, reason: 形式制御の証明対象外}
+    unit_test:
+      required: true
+      status: passed
+      version: e4-v1
+      command: python -B -m unittest discover -s tests/regressions -p test_chain.py
+      evidence: [evidence/e4/README.md]
+    integration_test: {required: false, status: not_required, reason: 今回は対象の境界を直接検査}
+    benchmark: {required: false, status: not_required, reason: 性能比較を含まない}
+  regression_test: tests/regressions/test_chain.py
+  regression_digest: 2d1ef47c2072fa9ecb52cd4588086ee841e97a48b35ef55e6759e17c4e29b2c9

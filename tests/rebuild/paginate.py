@@ -198,6 +198,45 @@ def compare_original(result,ci):
     return True
 
 
+def check_chain_tail(page,raw,lines):
+    """§§17.3.1.14–15, .44. A heading needs the first legal part of its successor."""
+    files = unpack(raw)
+    xml = files['word/document.xml'].decode()
+    p4,p5 = re.findall('<w:p>.*?</w:p>',xml)[3:5]
+    folder = OUT/'chain'
+    folder.mkdir(exist_ok=True)
+    # 36 pitches of 22 px remain from p4. Remove spacing between these three
+    # paragraphs so the available whole lines follow directly from the count.
+    heading = p5.replace('<w:pPr>','<w:pPr><w:keepNext/>')
+    heading = re.sub('<w:t>.*?</w:t>','<w:t>次段落と同じページに置く見出し</w:t>',heading)
+    for doc,(key,fill,length,flags,split) in enumerate([
+        ('body',24,20,'',11),
+        ('keepLines',24,20,'<w:keepLines/>',0),
+        ('widow',34,20,'',0),
+        ('off',34,20,'<w:widowControl w:val="0"/>',1),
+        ('two',33,20,'',2),
+        ('three',33,3,'',0),
+    ],100):
+        filler = p4.replace(''.join(lines),''.join(lines[:fill])).replace('w:after="80"','w:after="0"')
+        tail = p4.replace(''.join(lines),''.join(lines[:length])).replace('<w:pPr>','<w:pPr>'+flags)
+        chain = heading.replace('w:after="80"','w:after="0"')+tail
+        changed = xml.replace(p4+p5,filler+chain.replace('w:before="60"','w:before="0"'))
+        data = pack({**files,'word/document.xml':changed.encode()})
+        (folder/(key+'.docx')).write_bytes(data)
+        pages = []
+        for frag in (1,2):
+            reply = page.evaluate(READ,[b64encode(data).decode(),doc,1,frag])
+            ensure(reply['result']=='ok' and reply['state']['load']=='strict',(key,frag,reply['result']))
+            rows = page.evaluate(OBSERVE)['rows']
+            pages.append({int(r['data']['order']):[l['text'] for l in r['lines']] for r in rows})
+            if key=='body':
+                page.screenshot(path=folder/f'{key}-{frag}.png',full_page=True)
+        actual = [(len(p.get(4,[])),len(p.get(5,[])),len(p.get(6,[]))) for p in pages]
+        ensure(actual==[(fill,int(split>0),split),(0,int(split==0),length-split)],
+               (key,'filler, heading, body per page',actual))
+        ensure(pages[0].get(6,[])+pages[1].get(6,[])==lines[:length],(key,'tail line sequence'))
+
+
 def exercise(browser,server,docs,result):
     page = browser.new_page(viewport=dict(width=1280,height=880),device_scale_factor=1,
                             service_workers='block')
@@ -269,6 +308,9 @@ def exercise(browser,server,docs,result):
     ensure(len(server.served)==28 and not errors and set(server.served)=={result['wasm']},errors)
     result['comparable'] = compare_original(result,os.environ.get('GITHUB_ACTIONS')=='true')
     result['network'] = dict(responses=len(server.served),blocked=0)
+    # Keep the candidate manifest scoped to its original eight reports.
+    check_chain_tail(page,*docs['widow'][:2])
+    ensure(len(server.served)==40 and not errors and set(server.served)=={result['wasm']},errors)
     page.close()
 
 
@@ -300,7 +342,7 @@ def main():
             thread.join()
     ensure(result['binary']==digest(BIN.read_bytes()) and result['wasm']==digest(WASM.read_bytes()),'build drift')
     (OUT/'result.json').write_text(json.dumps(result,ensure_ascii=False,indent=2)+'\n')
-    print('Word pagination: 8 reports, 24 physical pages, 4 navigation checks')
+    print('Word pagination: 8 reports, 24 physical pages, 4 navigation checks + 6 keepNext cases (12 pages)')
 
 
 if __name__=='__main__':
