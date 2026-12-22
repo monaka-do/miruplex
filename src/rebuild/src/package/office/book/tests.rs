@@ -280,3 +280,19 @@ fn a7_print_titles() {
     assert!(run("Main!$3:$5").is_ok());
     assert!(run("'Main'!$1:$1").is_ok());
 }
+
+#[test]
+fn a7_integer_percent() {
+    let xml = STYLES.replace("0.0%", "0%");
+    let data = r#"<sheetData><row><c s="1"><v>0.125</v></c><c s="1"><v>-0.0049</v></c><c s="1"><v>-1.5e-2</v></c></row></sheetData>"#;
+    let pages = read(&doc(data, EMPTY, &xml)).unwrap().unwrap();
+    assert_eq!(
+        pages[0]
+            .items
+            .iter()
+            .map(|v| v.text.as_str())
+            .collect::<Vec<_>>(),
+        ["13%", "0%", "-2%"]
+    );
+    assert!(read(&doc(data, EMPTY, &xml.replace("0%", ";;;"))).is_err());
+}

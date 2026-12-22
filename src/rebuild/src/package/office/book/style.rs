@@ -7,6 +7,7 @@ pub(super) enum Format {
     Date,
     Time,
     Percent,
+    WholePercent,
 }
 
 #[derive(Clone)]
@@ -337,6 +338,7 @@ pub(super) fn parse(doc: &Input, stop: &mut Stop) -> Checked<Vec<Style>> {
                 "yyyy-mm-dd" => Format::Date,
                 "hh:mm" => Format::Time,
                 "0.0%" => Format::Percent,
+                "0%" => Format::WholePercent,
                 "General" => Format::General,
                 _ => {
                     mark("number-format", &UNSUPPORTED);

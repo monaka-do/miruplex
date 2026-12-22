@@ -40,7 +40,7 @@ fn date(serial: u32, profile: Profile, date1904: bool) -> Checked<String> {
 }
 // Round 0.0% at the decimal boundary (e.g. 1.0015) before binary rounding
 // can move a tie below the midpoint. The raw number and magnitude are already validated.
-fn percent(raw: &str) -> Checked<String> {
+fn percent(raw: &str, tenth: bool) -> Checked<String> {
     let raw = raw.trim();
     let magnitude = raw.trim_start_matches(['+', '-']);
     let (mantissa, exponent) = magnitude.split_once(['e', 'E']).unwrap_or((magnitude, "0"));
@@ -55,7 +55,7 @@ fn percent(raw: &str) -> Checked<String> {
         .filter(|&b| b != b'.')
         .take_while(|&b| b == b'0')
         .count() as i64;
-    let places = before - leading + 3 + i64::from(shift);
+    let places = before - leading + 2 + i64::from(tenth) + i64::from(shift);
     if places > 14 {
         return Err(UNSUPPORTED);
     }
@@ -71,13 +71,19 @@ fn percent(raw: &str) -> Checked<String> {
     } else {
         ""
     };
-    Ok(format!("{}{}.{}%", sign, a / 10, a % 10))
+    if tenth {
+        Ok(format!("{}{}.{}%", sign, a / 10, a % 10))
+    } else {
+        Ok(format!("{sign}{a}%"))
+    }
 }
 fn display(raw: &str, v: f64, fmt: Format, b: &Workbook) -> Checked<String> {
     Ok(match fmt {
         Format::General => v.to_string(),
         Format::Percent if v == 0. => "0.0%".into(),
-        Format::Percent if v.abs() <= 1e10 => percent(raw)?,
+        Format::Percent if v.abs() <= 1e10 => percent(raw, true)?,
+        Format::WholePercent if v == 0. => "0%".into(),
+        Format::WholePercent if v.abs() <= 1e10 => percent(raw, false)?,
         Format::Date if (0.0..2958466.).contains(&v) => {
             date(v.floor() as u32, b.profile, b.date1904)?
         }
@@ -254,7 +260,7 @@ mod tests {
             ("0099.95e-1", "999.5%"),
             ("0.99949999999999999", "99.9%"),
         ] {
-            assert_eq!(percent(raw).unwrap(), expected);
+            assert_eq!(percent(raw, true).unwrap(), expected);
         }
     }
     #[test]
