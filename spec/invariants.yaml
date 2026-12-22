@@ -82,3 +82,4 @@ properties:
   HARNESS-08: 再生成可能な撮影結果を target 配下に分離して CI の収集対象に含める。
   HARNESS-09: evidence の追加量と重複 PNG を提出・再検査で検査し、保護された理由付きの例外だけを許す。
   HARNESS-10: 基準入力を tests/fixtures に分離してハッシュと試験の判定を保つ。
+  HARNESS-11: 現行の引き継ぎを5項目に限定し、履歴の本文と参照先を保持する。

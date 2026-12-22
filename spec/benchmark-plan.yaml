@@ -49,4 +49,5 @@ fixtures:
   V1: tools/test_visual_diff.py の出力先と Artifact の検査、tools/test_evidence_record.py の合成出力。
   V2: tools/test_check_policy.py の一時 Git リポジトリと追加ファイル。
   V3: tools/test_fixture_inputs.py の固定一覧と tests/rebuild/test_fixture_layout.py の一時配置。
+  K1: tools/test_handoff.py の現行5項目、c079650 の履歴本文と4文書のリンク検査。
 case_registry: tracking/cases.yaml

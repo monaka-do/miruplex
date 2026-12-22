@@ -165,7 +165,7 @@ harness-H3 の合成作業で `python tools/test_work.py -k test_h3` を実行�
 - 紐付いた反例の `resolution.criterion` が変わると、新しい条件で割り当てられる。対象版、検証状態、優先度だけの変更では解除しない。
 - 親が理由を明示して再開するときは、例えば `python tools/work.py cycle dev1 reviewer1 --scope shared --task CT-219 --reopen '再現条件を確認した'` のように指定する。手動作業では `python tools/work.py assign dev1 reviewer1 --task TASK --reopen '担当を変更した'` を使う。候補が1件なら `--task` は省略できる。理由は新しい作業の履歴に残す。
 
-状態は Git 管理外の target/work/state.json に保存する。試験中は同じ作業ツリーでのキュー更新が直列化される。完了はローカルの検査とレビューに限る。共通入力の検査は tracking/cases.yaml、tracking/categories.yaml、src、web、assets、tests、tools、formal、demo、docs、spec、counterexamples.md と直下の build.rs、JSON、TOML、lock ファイルを対象とし、依存パッケージや端末の入れ替えは別途確認する。親は完了した作業を一覧から外し、継続に必要な記録を HANDOFF.md に残す。反例台帳・CI・公開の手順は独立している。
+状態は Git 管理外の target/work/state.json に保存する。試験中は同じ作業ツリーでのキュー更新が直列化される。完了はローカルの検査とレビューに限る。共通入力の検査は tracking/cases.yaml、tracking/categories.yaml、src、web、assets、tests、tools、formal、demo、docs、spec、counterexamples.md と直下の build.rs、JSON、TOML、lock ファイルを対象とし、依存パッケージや端末の入れ替えは別途確認する。親は完了した作業を一覧から外す。[変更と引き継ぎ](../README.md#変更と引き継ぎ) に従い、[HANDOFF.md](../HANDOFF.md) の古い節を現在の状態に書き換え、保存する経緯は [docs/history/](history/) に追記する。反例台帳・CI・公開の手順は独立している。
 
 ### 受け渡しと再開時の読み方
 

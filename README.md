@@ -31,7 +31,7 @@ npm run preview
 | 回帰試験と性能比較 | [テスト](tests/)、[画像差分](visual/README.md)、[性能計測](PERFORMANCE.md) |
 | 制御モデルの検証 | [Lean](formal/README.md)、[TLA+](formal/tla/README.md) |
 | 反例と検証結果 | [台帳の使い方](tracking/README.md)、[反例台帳](tracking/cases.yaml)、[証跡一覧](evidence/README.md) |
-| 開発の経緯 | [作業記録](HANDOFF.md)、[過去の設計・フェーズ別報告](docs/history/README.md) |
+| 開発の経緯 | [現在の引き継ぎ](HANDOFF.md)、[2026年の作業記録](docs/history/handoff-2026.md)、[過去の設計・フェーズ別報告](docs/history/README.md) |
 
 ## 検証する
 
@@ -61,6 +61,8 @@ python tools/verify.py all visual
 
 ## 変更と引き継ぎ
 
-[開発規則](AGENTS.md) に従い、変更内容、検証コマンドと結果、未確認の範囲を PR に記録します。継続作業の判断や残課題は [HANDOFF.md](HANDOFF.md) に残します。新たな反例は ID を付け、[反例一覧](counterexamples.md) と[台帳](tracking/cases.yaml)を更新します。
+[開発規則](AGENTS.md) に従い、変更内容、検証コマンドと結果、未確認の範囲を PR に記録します。新たな反例は ID を付け、[反例一覧](counterexamples.md) と[台帳](tracking/cases.yaml)を更新します。
+
+[HANDOFF.md](HANDOFF.md) には現在の状態だけを書きます。引き継ぐときは古い節を書き換え、残す価値のある記録は [docs/history/](docs/history/) に追記します。移した記録の相対リンクも確認します。分量の目安は 10 KB 程度です。実績に基づかない仮の値なので、運用しながら見直します。
 
 手元の入力資料や比較出力には `upload/`、`review/`、`result/`、`deliver/` を使えます。これらは Git の追跡対象外です。公開する試験には合成資料を使い、秘密情報、利用者の資料、依存物、ビルド出力を含めないでください。

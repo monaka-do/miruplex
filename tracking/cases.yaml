@@ -8349,3 +8349,28 @@ cases:
       command: python -B tests/rebuild/test_fixture_layout.py
       evidence: [tests/fixtures/README.md]
     benchmark: {required: false, status: not_required, reason: 速度の比較は対象外}
+- id: CT-280
+  scope: shared
+  category: performance
+  tags: []
+  priority: P2
+  release_blocker: false
+  title: 現行手順と過去の作業記録が混在
+  target_version: harness-K1
+  status: specified
+  targets: [HARNESS-11]
+  fixtures: [K1]
+  assumptions: c079650 の HANDOFF.md は大見出し41件で独立した履歴が存在しない
+  resolution:
+    policy: proposed
+    criterion: 現行の引き継ぎを5項目に限定し、履歴の本文と参照先を保持する
+  verification:
+    lean: {required: false, status: not_required, reason: 文書の構成とリンクを対象とする}
+    unit_test:
+      required: true
+      status: passed
+      version: harness-K1
+      command: python -B tools/test_handoff.py
+      evidence: [docs/history/handoff-2026.md, README.md]
+    integration_test: {required: false, status: not_required, reason: 文書の構成とリンクを直接検査}
+    benchmark: {required: false, status: not_required, reason: 読み込み時間やトークン数の実測は対象外}
