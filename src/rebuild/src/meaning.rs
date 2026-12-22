@@ -469,9 +469,12 @@ fn pair(id: u64, n: &Node, names: [&str; 2]) -> Result<[Value<i64>; 2]> {
     Ok([emu(names[0])?, emu(names[1])?])
 }
 
-fn drawing_id(id: u64, nv: &Node) -> Result<u32> {
+fn drawing_id(part: &TypedPart, nv: &Node) -> Result<u32> {
+    let id = part.part_id;
     let props = required(id, nv, "cNvPr")?;
-    if flag(id, props, "hidden")?.value {
+    // §19.3.1.12: validate every object's flag. A matching placeholder
+    // (§19.3.1.36) supplies properties, not visibility of the slide shape.
+    if flag(id, props, "hidden")?.value && part.role == Role::Slide {
         return Err(Stop::Suppressed);
     }
     effective(id, props, "id")?
@@ -488,13 +491,13 @@ fn placeholder<'p>(part: &TypedPart<'p, '_>) -> Result<Option<Placeholder<'p>>> 
     if !group_props.children.is_empty() || required(id, group, "nvPr")?.child("ph").is_some() {
         return Err(unsupported(id, tree));
     }
-    let group_id = drawing_id(id, group)?;
+    let group_id = drawing_id(part, group)?;
     if part.role == Role::Master && tree.child("sp").is_none() {
         return Ok(None);
     }
     let sp = single(id, tree, "sp")?;
     let nv = required(id, sp, "nvSpPr")?;
-    if group_id == drawing_id(id, nv)? {
+    if group_id == drawing_id(part, nv)? {
         return Err(invalid(id, nv));
     }
     allowed(id, sp, &[])?;

@@ -7774,3 +7774,38 @@ cases:
     from: identified
     to: specified
     reason: A5 の初回検査を中断したデモ撮影先の分離を規定。
+- id: CT-260
+  scope: pptx
+  category: theme
+  tags: [drawing]
+  priority: P1
+  release_blocker: false
+  title: 親枠の非表示指定がスライド固有の表題を抑止
+  target_version: e1-visibility-v1
+  status: tested
+  targets: [EC-01, EC-02]
+  fixtures: [E01]
+  assumptions: Strict と Transitional の単一表題。親の cNvPr に hidden="1" を追加すると子が Suppressed になる。
+  resolution:
+    policy: proposed
+    criterion: 親の hidden は子の表示に使わず、対応する配置は継承し、スライド自身の非表示は維持する
+  verification:
+    lean: {required: false, status: not_required, reason: 個別の表示規則を実装と合成対照で確認}
+    unit_test:
+      required: true
+      status: passed
+      version: e1-visibility-v1
+      command: cd src/rebuild && cargo test --locked --test inheritance ct_260
+      evidence: [docs/rebuild/vertical.md]
+    integration_test:
+      required: true
+      status: passed
+      version: e1-visibility-v1
+      command: python -B tests/rebuild/e1.py
+      evidence: [docs/rebuild/vertical.md, evidence/e1/title.png]
+    benchmark: {required: false, status: not_required, reason: 性能の比較は対象外}
+  history:
+  - version: e1-visibility-v1
+    from: identified
+    to: tested
+    reason: 部品ごとの表示判定と合成文書の表題表示を両語彙で検証。

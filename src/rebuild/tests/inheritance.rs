@@ -335,3 +335,42 @@ fn role_profile_and_identity() {
     typed[3].part_id = typed[1].part_id;
     invalid(check(&typed));
 }
+
+// CT-260. ISO/IEC 29500-1 §§19.3.1.12, 36, 38. Matching placeholders
+// share geometry, not the visibility of a different DrawingML object.
+fn visibility(profile: Profile) {
+    let original = parts(profile);
+    for id in [9, 1] {
+        let hide = |part: &str| {
+            part.replace(
+                &format!("id=\"{id}\""),
+                &format!("id=\"{id}\" hidden=\"1\""),
+            )
+        };
+        for parent in [1, 2] {
+            let mut files = original.clone();
+            files[parent] = hide(&files[parent]);
+            let title = run(profile, &files).expect("parent hidden must not suppress slide");
+            assert_eq!(title.text.value, "本文");
+            assert_eq!(title.text.source.part_id, 1);
+            assert_eq!((title.cx.value, title.cy.value), (91, 83));
+            assert_eq!(title.cx.source.part_id, 2);
+            assert_eq!(title.geometry.part_id, 3);
+            files[0] = hide(&files[0]);
+            assert_eq!(run(profile, &files), Err(Stop::Suppressed));
+        }
+        let mut files = original.clone();
+        files[0] = hide(&files[0]);
+        assert_eq!(run(profile, &files), Err(Stop::Suppressed));
+    }
+}
+
+#[test]
+fn ct_260_visibility_strict() {
+    visibility(Profile::Strict);
+}
+
+#[test]
+fn ct_260_visibility_transitional() {
+    visibility(Profile::Transitional);
+}

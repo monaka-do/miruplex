@@ -259,3 +259,4 @@
 - CT-257　検証済みの復号未対応画像で画面全体が停止。3形式とも正常画像と16ビットPNGを混在させると structure:unsupported-png16 で停止。[A5 の合成対照](docs/rebuild/a5.md)。
 - CT-258　正常画像が代替枠を覆っても部分表示。A5 初稿でスライドの2枚目を1枚目と同じ座標にすると不可視の枠も警告に含めた。[A5 の合成対照](docs/rebuild/a5.md)。
 - CT-259　A5 の初回 submit で公開デモの計測値入り画像2枚が更新され、48検査合格後に inputs_changed で中断した。[撮影先の分離](docs/agent-workflow.md)。
+- CT-260　表題の継承元だけに hidden="1" を指定すると、Strict・Transitional ともスライド固有の表題まで Suppressed になる。[E1 の部品別の表示判定](docs/rebuild/vertical.md#e1)。
