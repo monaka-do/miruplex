@@ -470,6 +470,8 @@ class WorkTest(unittest.TestCase):
 
 
 class ProposalTest(unittest.TestCase):
+    forecast = ("--metric", "失敗数", "--predicted", "0", "--method", "再試験")
+
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
@@ -545,7 +547,7 @@ class ProposalTest(unittest.TestCase):
     def test_note_file_proposal_lines(self, run):
         self.source.write_text("new")
         path = self.root/"target/reply.txt"
-        path.write_bytes("本文 ' $()\r\n改善提案｜テスト｜案｜根拠｜確認\r\n末尾 \n".encode())
+        path.write_bytes("本文 ' $()\r\n改善提案｜テスト｜案｜根拠｜確認｜失敗数｜0｜再試験\r\n末尾 \n".encode())
         result = self.cli("submit", "one", "dev", "--note-file", str(path))
         self.assertEqual(result["last"]["note"], "本文 ' $()\r\n末尾 \n")
         self.assertEqual(len(result["proposal_ids"]), 1)
@@ -554,9 +556,9 @@ class ProposalTest(unittest.TestCase):
         from io import StringIO
         fields = ["案 ' $()", "根拠", "確認"]
         with patch("sys.stdin", StringIO("\n".join(fields) + "\n")):
-            result = self.cli("propose", "one", "dev", "--category", "テスト", "--note-file", "-")
+            result = self.cli("propose", "one", "dev", "--category", "テスト", "--note-file", "-", *self.forecast)
         self.assertEqual([result[k] for k in ("idea", "basis", "check")], fields)
-        self.assertEqual(self.cli("propose", "one", "dev", *fields, "--category", "テスト"), result)
+        self.assertEqual(self.cli("propose", "one", "dev", *fields, "--category", "テスト", *self.forecast), result)
 
     def test_note_file_rejects_ambiguous_input(self):
         path = self.root/"target/reply.txt"
@@ -765,7 +767,7 @@ class ProposalTest(unittest.TestCase):
         from harness.proposals import Board
         task = self.scoped_task()
         a, common, b = task["files"]
-        fields = ["propose", "one", "dev", "idea", "basis", "verify"]
+        fields = ["propose", "one", "dev", "idea", "basis", "verify", *self.forecast]
         first = self.cli(*fields, "--subtask", "excel")
         self.assertEqual(first["files"], [a, common])
         self.assertEqual(self.cli(*fields, "--subtask", "excel", "--file", common, "--file", a), first)
@@ -783,7 +785,7 @@ class ProposalTest(unittest.TestCase):
         self.assertEqual(view["untrusted_proposals"][1]["subtask"], "word")
         self.source.write_text("new")
         with patch("work.run_checks", return_value=SimpleNamespace(returncode=0, stdout="PASS")):
-            result = self.cli("submit", "one", "dev", "ok\n改善提案｜idea｜basis｜verify",
+            result = self.cli("submit", "one", "dev", "ok\n改善提案｜idea｜basis｜verify｜失敗数｜0｜再試験",
                               "--subtask", "excel", "--file", a)
         self.assertEqual(result["proposal_ids"], [narrow["id"]])
         self.assertEqual(result["task"], task)
@@ -793,11 +795,14 @@ class ProposalTest(unittest.TestCase):
         self.cli("score", key, "peer", "expected", *score)
         for decision in ("candidate", "implemented"):
             self.cli("triage", key, "peer", decision, "tested")
-        self.cli("score", key, "peer", "actual", *score)
+        (self.root/"target/record.txt").write_text("zero")
+        self.cli("score", key, "peer", "actual", "--measured", "0", "--hit", "yes",
+                 "--evidence", "target/record.txt")
         board = Board(self.root/"tracking/proposals.json")
         self.assertIsNone(board.feedback(read))
         self.assertIsNone(board.feedback(dict(read, id="future")))
         feedback = board.feedback(dict(id="future", files=[a]))
+        self.assertEqual((feedback["hit"], feedback["measured"], feedback["predicted"]), ("yes", "0", "0"))
         self.assertEqual((feedback["task"], feedback["subtask"], feedback["files"]), ("one", "excel", [a]))
         # A parent-wide case must not override the explicit file restriction.
         for p in board.items:
@@ -815,9 +820,9 @@ class ProposalTest(unittest.TestCase):
                      ["--file", ""], ["--file", "tools/else.py"], ["--file", a, "--file", a],
                      ["--subtask", "excel", "--file", common, "--file", b]]:
             with self.subTest(opts=opts), self.assertRaises(ValueError):
-                self.cli("propose", "one", "dev", "A", "B", "C", *opts)
+                self.cli("propose", "one", "dev", "A", "B", "C", *self.forecast, *opts)
         with self.assertRaises(ValueError):
-            self.cli("propose", "one", "excel", "A", "B", "C", "--subtask", "excel")
+            self.cli("propose", "one", "excel", "A", "B", "C", *self.forecast, "--subtask", "excel")
         with self.assertRaises(ValueError):
             self.cli("submit", "one", "dev", "no proposal", "--file", a)
         for parts in [[], None, ["excel"], task["subtasks"]*2,
@@ -837,7 +842,7 @@ class ProposalTest(unittest.TestCase):
 
     def test_lifecycle_and_isolation(self):
         before = inputs(self.root)
-        fields = ["one", "dev", "境界試験", "欠落あり", "比較する"]
+        fields = ["one", "dev", "境界試験", "欠落あり", "比較する", *self.forecast]
         one = self.cli("propose", *fields)
         self.assertEqual(one, self.cli("propose", *fields))
         for actor in ("dev", "stranger"):
@@ -846,13 +851,13 @@ class ProposalTest(unittest.TestCase):
         self.assertEqual(inputs(self.root), before)
         self.source.write_text("new")
         with patch("work.run_checks", return_value=SimpleNamespace(returncode=0, stdout="PASS")):
-            job = self.cli("submit", "one", "dev", "ok\n改善提案｜境界試験｜欠落あり｜比較する")
+            job = self.cli("submit", "one", "dev", "ok\n改善提案｜境界試験｜欠落あり｜比較する｜失敗数｜0｜再試験")
         self.assertEqual(job["last"]["note"], "ok")
         self.assertEqual(job["proposal_ids"], [one["id"]])
         self.assertEqual(job["untrusted_proposals"][0]["idea"], fields[2])
         self.cli("triage", one["id"], "peer", "deferred", "needs data")
-        self.cli("propose", "one", "peer", "idea", "basis", "check")
-        done = self.cli("approve", "one", "peer", "passed", "--proposal", "more", "effect", "compare")
+        self.cli("propose", "one", "peer", "idea", "basis", "check", *self.forecast)
+        done = self.cli("approve", "one", "peer", "passed", "--proposal", "more", "effect", "compare", "失敗数", "0", "再試験")
         self.assertEqual((done["stage"], done["open_proposals"]), ("done", 3))
         with self.assertRaises(ValueError):
             self.cli("propose", *fields)
@@ -865,8 +870,117 @@ class ProposalTest(unittest.TestCase):
         self.assertEqual(len(self.cli("proposals")), 2)
         self.assertEqual(len(self.cli("proposals", "--all", "--task", "one")), 3)
 
+    def test_prediction_required(self):
+        with self.assertRaises(ValueError):
+            self.cli("propose", "one", "dev", "A", "B", "C")
+        for i in (0, 2, 4):
+            with self.subTest(field=self.forecast[i]), self.assertRaises(ValueError):
+                self.cli("propose", "one", "dev", "A", "B", "C", *self.forecast[:i], *self.forecast[i+2:])
+        for line in ("改善提案｜A｜B｜C", "改善提案｜性能｜A｜B｜C", "改善提案｜性能｜A｜B｜C｜件数｜ ｜検査"):
+            with self.subTest(line=line), self.assertRaises(ValueError):
+                self.cli("submit", "one", "dev", "ok\n" + line)
+        self.assertEqual(self.cli("proposals"), [])
+
+    def test_categorized_line_missing_method(self):
+        from harness.proposals import Board
+        board = Board(self.root/"tracking/proposals.json")
+        args = SimpleNamespace(action="submit", task="one", actor="dev", proposal=[],
+                               note="改善提案｜性能｜案｜根拠｜確認｜回数｜1")
+        with self.assertRaisesRegex(ValueError, "測り方"):
+            board.capture(args, self.cli("status")["active_and_done"])
+
+    def test_forecast_outcomes_and_rates(self):
+        self.assertIsNone(self.cli("scores")["unmeasurable_rate"])
+        proof = self.root/"target/proof.txt"
+        proof.write_text("test observations")
+        for hit, measured in (("unmeasurable", None), ("yes", "0"), ("no", "1")):
+            item = self.cli("propose", "one", "dev", hit, "B", "C", *self.forecast)
+            self.assertEqual([item[k] for k in ("version", "metric", "predicted", "method")],
+                             [2, "失敗数", "0", "再試験"])
+            key = item["id"]
+            ratings = ["4"]*6 + ["--reason", "impact", "--source", "draft"]
+            self.cli("score", key, "peer", "expected", *ratings)
+            for decision in ("candidate", "implemented"):
+                self.cli("triage", key, "peer", decision, "test")
+            actual = ["score", key, "peer", "actual"]
+            with self.assertRaises(ValueError):
+                self.cli(*actual, *ratings)
+            options = ["--hit", hit, "--evidence", "target/proof.txt"]
+            if measured is not None:
+                with self.assertRaises(ValueError):
+                    self.cli(*actual, *options)
+                options.extend(["--measured", measured])
+            self.cli(*actual, *options)
+            saved = self.cli("proposals", "--all")[-1]["scores"]["actual"]
+            self.assertEqual((saved["hit"], saved["measured"], saved["evidence"]),
+                             (hit, measured, "target/proof.txt"))
+            self.assertNotIn("ratings", saved)
+            self.assertEqual(self.cli("scores")["items"][-1]["expected"], 80)
+            if measured is None:
+                self.assertIsNone(self.cli("scores")["hit_rate"])
+            with self.assertRaises(ValueError):
+                self.cli(*actual, *options)
+        report = self.cli("scores")
+        self.assertEqual(report["counts"], {"yes": 1, "no": 1, "unmeasurable": 1})
+        self.assertEqual(report["hit_rate"], .5)
+        self.assertEqual(report["unmeasurable_rate"], 1/3)
+        self.assertEqual(self.cli("status")["scores_due"]["actual"], [])
+        self.cli("propose", "one", "dev", "pending", "B", "C", *self.forecast)
+        self.assertEqual(self.cli("scores")["hit_rate"], .5)
+        self.assertEqual(self.cli("scores")["unmeasurable_rate"], 1/3)
+
+    def test_measurement_validation(self):
+        item = self.cli("propose", "one", "dev", "A", "B", "C", *self.forecast)
+        key = item["id"]
+        proof = self.root/"target/check.txt"
+        proof.write_text("verified")
+        options = ["--hit", "yes", "--measured", "0", "--evidence", "target/check.txt"]
+        expected = ["score", key, "peer", "expected"]
+        actual = ["score", key, "peer", "actual"]
+        ratings = ["4"]*6 + ["--reason", "check", "--source", "note"]
+        with self.assertRaises(ValueError):
+            self.cli(*expected, *ratings, *options)
+        self.cli(*expected, *ratings)
+        with self.assertRaises(ValueError):
+            self.cli(*actual, *options)
+        for decision in ("candidate", "implemented"):
+            self.cli("triage", key, "peer", decision, "ok")
+        with self.assertRaises(ValueError):
+            self.cli("score", key, "dev", "actual", *options)
+        for invalid in (options[2:], options[:-2], [*options, *ratings],
+                        *([*options[:-1], file] for file in ("target", "../x", str(proof), "missing"))):
+            with self.subTest(invalid=invalid), self.assertRaises(ValueError):
+                self.cli(*actual, *invalid)
+        self.cli(*actual, *options)
+        proof.unlink()
+        self.assertEqual(self.cli("scores")["hit_rate"], 1)
+        path = self.root/"tracking/proposals.json"
+        saved = path.read_text()
+        for change in (dict(hit="maybe"), dict(measured=None), dict(evidence="../other"),
+                       dict(ratings={}), dict(version=1)):
+            records = json.loads(saved)
+            records[0]["scores"]["actual"].update(change)
+            path.write_text(json.dumps(records))
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                self.cli("scores")
+
+    def legacy_proposal(self):
+        legacy = dict(id="v1", task="one", author="dev", peer="peer", files=["tools/demo.py"],
+                      cases=[], status="pending", history=[], created="2026", idea="A", basis="B", check="C")
+        (self.root/"tracking/proposals.json").write_text(json.dumps([legacy]))
+        return legacy
+
+    def test_legacy_ledger_no_rewrite(self):
+        legacy = self.legacy_proposal()
+        self.assertEqual(self.cli("proposals")[0]["category"], "未分類")
+        self.cli("propose", "one", "dev", "A", "B", "C", *self.forecast)
+        rows = json.loads((self.root/"tracking/proposals.json").read_text())
+        self.assertEqual(rows[0], legacy)
+        self.assertEqual(rows[1]["version"], 2)
+        self.assertIsNone(self.cli("scores")["hit_rate"])
+
     def test_scores_are_independent_and_frozen(self):
-        item = self.cli("propose", "one", "dev", "A", "B", "C")
+        item = self.legacy_proposal()
         key = item["id"]
         inputs_before = inputs(self.root)
         fields = ["4", "3", "2", "1", "0", "5", "--reason", "impact", "--source", "fixture"]
@@ -888,14 +1002,14 @@ class ProposalTest(unittest.TestCase):
         self.assertEqual(self.cli("status")["scores_due"]["actual"], [key])
         rated = self.cli("score", key, "coordinator", "actual", "3", *fields[1:])
         self.assertEqual((rated["expected"], rated["actual"], rated["delta"]), (55, 49, -6))
-        self.assertEqual(self.cli("scores")[0]["delta"], -6)
+        self.assertEqual(self.cli("scores")["items"][0]["delta"], -6)
         self.assertEqual(self.cli("status")["scores_due"]["actual"], [])
         with self.assertRaises(ValueError):
             self.cli("score", key, "peer", "actual", *fields)
         self.assertEqual(inputs(self.root), inputs_before)
 
     def test_retrospective_exception_and_invalid_ratings(self):
-        key = self.cli("propose", "one", "dev", "A", "B", "C")["id"]
+        key = self.legacy_proposal()["id"]
         self.cli("triage", key, "peer", "deferred", "later")
         args = ["score", key, "peer", "expected"]
         fields = ["0"] * 6 + ["--reason", "sensitive", "--source", "test"]
@@ -908,7 +1022,7 @@ class ProposalTest(unittest.TestCase):
         self.assertEqual(result["recommendation"], "点数にかかわらず優先対応")
         self.assertTrue(result["retrospective"])
         self.assertIsNone(result["delta"])
-        self.assertEqual(self.cli("scores")[0]["status"], "deferred")
+        self.assertEqual(self.cli("scores")["items"][0]["status"], "deferred")
         path = self.root/"tracking/proposals.json"
         data = json.loads(path.read_text())
         data[0]["scores"]["expected"]["total"] = 100
@@ -926,13 +1040,13 @@ class ProposalTest(unittest.TestCase):
                 self.assertEqual(recommendation(points), label)
 
     def test_category_capture_filter_and_handoff(self):
-        fields = ("one", "dev", "走査削減", "二重処理", "時間比較")
+        fields = ("one", "dev", "走査削減", "二重処理", "時間比較", *self.forecast)
         first = self.cli("propose", *fields, "--category", "性能")
         self.assertEqual(first["category"], "性能")
         self.source.write_text("new")
         with patch("work.run_checks", return_value=SimpleNamespace(returncode=0, stdout="PASS")):
-            job = self.cli("submit", "one", "dev", "ok\n改善提案｜テスト｜境界値｜未検査｜再現",
-                           "--categorized-proposal", "安全性", "上限", "過大", "負荷検査")
+            job = self.cli("submit", "one", "dev", "ok\n改善提案｜テスト｜境界値｜未検査｜再現｜失敗数｜0｜再試験",
+                           "--categorized-proposal", "安全性", "上限", "過大", "負荷検査", "失敗数", "0", "再試験")
         self.assertEqual(job["last"]["note"], "ok")
         self.assertEqual({p["category"] for p in job["untrusted_proposals"]}, {"性能", "テスト", "安全性"})
         self.assertIn("改善提案｜カテゴリ｜", job["proposal_prompt"])
@@ -944,7 +1058,7 @@ class ProposalTest(unittest.TestCase):
         self.assertEqual(self.cli("proposals", "--all", "--category", "性能")[0]["id"], first["id"])
 
     def test_category_legacy_and_duplicate(self):
-        fields = ("one", "dev", "A", "B", "C")
+        fields = ("one", "dev", "A", "B", "C", *self.forecast)
         old = self.cli("propose", *fields)
         self.assertEqual(old.pop("category"), "未分類")
         (self.root/"tracking/proposals.json").write_text(json.dumps([old]))
@@ -952,10 +1066,12 @@ class ProposalTest(unittest.TestCase):
         updated = self.cli("propose", *fields, "--category", "ハーネス")
         self.assertEqual(updated["id"], old["id"])
         self.assertEqual(self.cli("propose", *fields), updated)
+        with self.assertRaisesRegex(ValueError, "forecast"):
+            self.cli("propose", *fields[:-1], "別の試験")
         with self.assertRaisesRegex(ValueError, "already classified"):
             self.cli("propose", *fields, "--category", "性能")
         with self.assertRaisesRegex(ValueError, "改善カテゴリ"):
-            self.cli("submit", "one", "dev", "ok\n改善提案｜不明｜A｜B｜C")
+            self.cli("submit", "one", "dev", "ok\n改善提案｜不明｜A｜B｜C｜失敗数｜0｜再試験")
         self.assertEqual(self.cli("proposals"), [updated])
 
     def automatic_case(self):
@@ -1078,7 +1194,7 @@ class ProposalTest(unittest.TestCase):
         self.source.write_text("changed")
         with patch("work.run_checks", return_value=SimpleNamespace(returncode=1, stdout="FAIL")):
             with self.assertRaises(CheckFailed):
-                self.cli("submit", "one", "dev", "test\n改善提案｜案｜根拠｜確認")
+                self.cli("submit", "one", "dev", "test\n改善提案｜案｜根拠｜確認｜失敗数｜0｜再試験")
         idea, = self.cli("proposals")
         self.assertEqual(self.cli("status")["active_and_done"]["one"]["history"][-1]["action"], "check_failed")
         self.assertEqual(self.cli("cancel", "one", "stop")["open_proposals"], 1)
@@ -1088,18 +1204,18 @@ class ProposalTest(unittest.TestCase):
         self.assertFalse(self.cli("proposals"))
 
     def test_invalid_or_unauthorized_never_saved(self):
-        for args in [("propose", "one", "other", "a", "b", "c"),
-                     ("propose", "one", "dev", "a", " ", "c"),
-                     ("propose", "one", "dev", "a"*501, "b", "c"),
+        for args in [("propose", "one", "other", "a", "b", "c", *self.forecast),
+                     ("propose", "one", "dev", "a", " ", "c", *self.forecast),
+                     ("propose", "one", "dev", "a"*501, "b", "c", *self.forecast),
                      ("submit", "one", "dev", "ok\n改善提案｜案｜根拠"),
-                     ("approve", "one", "peer", "premature", "--proposal", "a", "b", "c")]:
+                     ("approve", "one", "peer", "premature", "--proposal", "a", "b", "c", "失敗数", "0", "再試験")]:
             with self.subTest(args=args), self.assertRaises(ValueError):
                 self.cli(*args)
         self.assertEqual(self.cli("proposals"), [])
         path = self.root/"tracking/proposals.json"
         path.symlink_to(self.source)
         with self.assertRaises(ValueError):
-            self.cli("propose", "one", "dev", "a", "b", "c")
+            self.cli("propose", "one", "dev", "a", "b", "c", *self.forecast)
         self.assertEqual(self.source.read_text(), "old")
 
 

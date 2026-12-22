@@ -272,7 +272,7 @@ def main():
         verify_frozen_ooxml(ROOT)
     failed = None
     with locked(ROOT/"target/work") as state:
-        board = proposals.Board(ROOT/"tracking/proposals.json")
+        board = proposals.Board(ROOT/"tracking/proposals.json", root=ROOT)
         board.capture(args, state)
         filters = dict(scope=args.scope, category=args.category, blockers=args.blockers) if args.action in ("assign", "plan", "cycle") else {}
         tasks = catalog(ROOT, **filters) if args.action not in ("cancel", *proposals.ACTIONS) else {}

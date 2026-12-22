@@ -8374,3 +8374,33 @@ cases:
       evidence: [docs/history/handoff-2026.md, README.md]
     integration_test: {required: false, status: not_required, reason: 文書の構成とリンクを直接検査}
     benchmark: {required: false, status: not_required, reason: 読み込み時間やトークン数の実測は対象外}
+- id: CT-281
+  scope: shared
+  category: performance
+  tags: []
+  priority: P2
+  release_blocker: false
+  title: 予測と実測のない再採点では改善提案の効果を判定できない
+  target_version: harness-F1
+  status: tested
+  targets: [HARNESS-12]
+  fixtures: [F1]
+  assumptions: a04af71 の propose は指標・予測値・測り方がなくても成功し、scores に的中率がない
+  resolution:
+    policy: proposed
+    criterion: 新規提案に予測を必須とし、実測結果の3区分を記録する。旧提案は読み取りを維持し各率から除外する
+  verification:
+    lean: {required: false, status: not_required, reason: 提案の入出力と集計の検査}
+    unit_test:
+      required: true
+      status: passed
+      version: harness-F1
+      command: python -B tools/test_work.py ProposalTest.test_prediction_required ProposalTest.test_forecast_outcomes_and_rates ProposalTest.test_legacy_ledger_no_rewrite
+      evidence: [tools/test_work.py, docs/agent-workflow.md]
+    integration_test:
+      required: true
+      status: passed
+      version: harness-F1
+      command: python -B tools/test_foundation.py ExportTest.test_portable_proposals
+      evidence: [tools/test_foundation.py, tools/starter/README.md]
+    benchmark: {required: false, status: not_required, reason: 実運用の的中率や速度の評価は対象外}

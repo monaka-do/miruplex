@@ -18,12 +18,13 @@ ACTIONS = ("propose", "proposals", "triage", "score", "scores")
 OPEN = ("pending", "candidate", "deferred")
 DECISIONS = ("candidate", "deferred", "declined", "implemented")
 FIELDS = ("idea", "basis", "check")
+FORECAST = ("metric", "predicted", "method")
 MARKER = "改善提案｜"
 # Improvement goals are independent of the project's defect categories.
 CATEGORIES = ("機能", "仕様準拠", "表示品質", "性能", "安全性", "使いやすさ",
               "保守性", "テスト", "ハーネス", "ドキュメント", "その他")
 LEGACY = "未分類"
-FORMAT = MARKER + "カテゴリ｜案｜効果の根拠｜確認方法"
+FORMAT = MARKER + "カテゴリ｜案｜効果の根拠｜確認方法｜指標｜予測値｜測り方"
 
 
 def commands(sub, plan):
@@ -33,6 +34,9 @@ def commands(sub, plan):
     add.add_argument("actor")
     note_option(add, FIELDS)
     add.add_argument("--category", choices=CATEGORIES, help="主な改善目的を1つ選択")
+    add.add_argument("--metric", help="必須。測る指標")
+    add.add_argument("--predicted", help="必須。予測値と単位")
+    add.add_argument("--method", help="必須。測り方")
     _scope_options(add)
     show = sub.add_parser("proposals", help="未完了の改善案を一覧する")
     show.add_argument("--all", action="store_true")
@@ -88,11 +92,11 @@ def _scope_options(cmd):
 
 def option(cmd):
     _scope_options(cmd)
-    cmd.add_argument("--proposal", action="append", nargs=3, metavar=("IDEA", "BASIS", "CHECK"),
-                     help="旧形式。カテゴリなしの改善案")
-    cmd.add_argument("--categorized-proposal", dest="proposal", action="append", nargs=4,
-                     metavar=("CATEGORY", "IDEA", "BASIS", "CHECK"),
-                     help="カテゴリ、改善案、効果の根拠、確認方法。複数指定可")
+    fields = ("IDEA", "BASIS", "CHECK", "METRIC", "PREDICTED", "METHOD")
+    cmd.add_argument("--proposal", action="append", nargs=len(fields), metavar=fields,
+                     help="カテゴリなしの改善案、根拠、確認方法、指標、予測値、測り方")
+    cmd.add_argument("--categorized-proposal", dest="proposal", action="append", nargs=len(fields)+1,
+                     metavar=("CATEGORY", *fields), help="カテゴリ付き改善案。複数指定可")
 
 
 def clean(value):
@@ -165,18 +169,28 @@ def now():
 
 
 class Board:
-    def __init__(self, path):
+    def __init__(self, path, *, root=None):
+        self.root = root or path.parent
         self.path = path
         if path.resolve() != path:
             raise ValueError("proposal ledger must be a local file")
         self.items = json.loads(path.read_text(encoding="utf-8")) if path.exists() else []
         if not isinstance(self.items, list):
             raise ValueError("expected proposal list")
+        self.uncategorized = set()
         seen = set()
         for item in self.items:
             if not isinstance(item, dict):
                 raise ValueError("invalid proposal")
-            if item.setdefault("category", LEGACY) not in (*CATEGORIES, LEGACY):
+            version = item.get("version", 1)
+            if type(version) is not int or version not in (1, 2):
+                raise ValueError("unsupported proposal version")
+            if version == 2:
+                for field in FORECAST:
+                    clean(item.get(field))
+            elif any(field in item for field in FORECAST):
+                raise ValueError("forecast requires proposal version 2")
+            if item.get("category", LEGACY) not in (*CATEGORIES, LEGACY):
                 raise ValueError("invalid proposal category")
             for key in ("id", "task", "author", "peer", "created", *FIELDS):
                 clean(item.get(key))
@@ -191,6 +205,9 @@ class Board:
                 raise ValueError("invalid file scope")
             if scope_info(item):
                 _paths(item["files"])
+            if "category" not in item:
+                self.uncategorized.add(item["id"])
+                item["category"] = LEGACY
             scoring.validate(item, clean)
             seen.add(item["id"])
         self.added = []
@@ -198,7 +215,11 @@ class Board:
     def save(self, *, staging=None):
         self.path.parent.mkdir(parents=True, exist_ok=True)
         with NamedTemporaryFile("w", encoding="utf-8", dir=staging or self.path.parent, delete=False) as tmp:
-            json.dump(self.items, tmp, ensure_ascii=False, indent=2)
+            # A default for display must not migrate old records on the next append.
+            rows = [({k: v for k, v in item.items() if k != "category"}
+                     if item["id"] in self.uncategorized and item["category"] == LEGACY else item)
+                    for item in self.items]
+            json.dump(rows, tmp, ensure_ascii=False, indent=2)
             tmp.write("\n")
         Path(tmp.name).replace(self.path)
 
@@ -211,15 +232,18 @@ class Board:
             for line in args.note.splitlines(keepends=from_file):
                 if line.strip().startswith(MARKER):
                     fields = line.strip().removeprefix(MARKER).split("｜")
-                    if len(fields) not in (3, 4):
+                    # A missing field after a category must not shift the remaining values.
+                    if len(fields) not in (6, 7) or (len(fields) == 6 and fields[0].strip() in CATEGORIES):
                         raise ValueError("expected " + FORMAT)
                     entries.append(fields)
                 else:
                     note.append(line)
             args.note = ("" if from_file else "\n").join(note)
         if args.action == "propose":
+            if any(getattr(args, field) is None for field in FORECAST):
+                raise ValueError("provide --metric, --predicted and --method")
             prefix = [args.category] if args.category else []
-            entries = [prefix + [getattr(args, field) for field in FIELDS]]
+            entries = [prefix + [getattr(args, field) for field in (*FIELDS, *FORECAST)]]
         subtask_ids = getattr(args, "subtask", None)
         files = getattr(args, "file", None)
         if subtask_ids is not None and len(subtask_ids) != 1:
@@ -242,21 +266,25 @@ class Board:
             scope = dict(file_scoped=True, files=selected)
         for entry in entries:
             category = LEGACY
-            if len(entry) == 4:
+            if len(entry) == 7:
                 category = clean(entry[0])
                 if category not in CATEGORIES:
                     raise ValueError("改善カテゴリは次から選択してください " + "、".join(CATEGORIES))
                 entry = entry[1:]
-            values = dict(zip(FIELDS, map(clean, entry), strict=True))
+            values = dict(zip(FIELDS, map(clean, entry[:3]), strict=True))
+            forecast = dict(zip(FORECAST, map(clean, entry[3:]), strict=True))
             key = dict(task=task["id"], author=args.actor, **values)
-            existing = next((p for p in self.items if all(p[k] == v for k, v in key.items())
+            existing = next((p for p in self.items if p.get("version") == 2
+                             and all(p[k] == v for k, v in key.items())
                              and scope_info(p) == scope), None)
             if existing is None:
                 peer = row["reviewer"] if args.actor == row["dev"] else row["dev"]
-                existing = dict(id=uuid4().hex, created=now(), status="pending", peer=peer,
+                existing = dict(version=2, **forecast, id=uuid4().hex, created=now(), status="pending", peer=peer,
                                 category=category, files=selected, cases=task.get("cases", []), history=[], **key)
                 existing.update(scope)
                 self.items.append(existing)
+            elif any(existing[k] != v for k, v in forecast.items()):
+                raise ValueError("proposal forecast cannot be changed")
             elif existing["category"] == LEGACY:
                 existing["category"] = category
             elif category not in (LEGACY, existing["category"]):
@@ -281,7 +309,7 @@ class Board:
         if not item or args.actor == item["author"] or args.actor not in (item["peer"], "coordinator"):
             raise ValueError("requires proposal ID and independent peer or coordinator")
         if args.action == "score":
-            scoring.record(item, args, now(), clean)
+            scoring.record(item, args, now(), clean, self.root)
             self.save()
             return dict(id=item["id"], **scoring.summary(item))
         if (item["status"] not in OPEN or item["status"] == args.decision
@@ -317,6 +345,12 @@ class Board:
 
         actual = item["scores"]["actual"]
         scores = scoring.summary(item)
+        if item.get("version") == 2:
+            return dict(id=item["id"], task=item["task"], idea=brief(item["idea"]), **scope_info(item),
+                        check=brief(item["check"]), expected=scores["expected"], critical=scores["critical"],
+                        retrospective=scores["retrospective"],
+                        **{k: brief(scores[k]) if scores[k] else None
+                           for k in (*FORECAST, "measured", "hit", "evidence")})
         return dict(id=item["id"], task=item["task"], idea=brief(item["idea"]), **scope_info(item),
                     check=brief(item["check"]), reason=brief(actual["reason"]),
                     source=brief(actual["source"]), cost_basis=actual["cost_basis"],

@@ -119,7 +119,7 @@ class ExportTest(unittest.TestCase):
     def test_portable_proposals(self):
         self.cli("cycle", "dev", "peer")
         self.source.write_text("def label(value): return value.strip()\n")
-        job = self.cli("submit", "trim-label", "dev", "done\n改善提案｜保守性｜案｜根拠｜確認方法")
+        job = self.cli("submit", "trim-label", "dev", "done\n改善提案｜保守性｜案｜根拠｜確認方法｜失敗数｜0｜再試験")
         self.assertEqual(job["open_proposals"], 1)
         self.cli("approve", "trim-label", "peer", "ok")
         self.assertEqual(self.cli("plan"), [])
@@ -131,9 +131,12 @@ class ExportTest(unittest.TestCase):
         self.cli("triage", item["id"], "peer", "candidate", "useful")
         self.assertEqual(self.cli("proposals")[0]["status"], "candidate")
         self.cli("triage", item["id"], "peer", "implemented", "tested")
+        (self.root/"target/proof.txt").write_text("0")
         self.cli("score", item["id"], "peer", "actual", *["5"]*6,
-                 "--source", "unit", "--reason", "confirmed")
-        self.assertEqual(self.cli("scores")[0]["delta"], 20)
+                 "--source", "unit", "--reason", "confirmed", fail=True)
+        self.cli("score", item["id"], "peer", "actual", "--measured", "0", "--hit", "yes",
+                 "--evidence", "target/proof.txt")
+        self.assertEqual(self.cli("scores")["hit_rate"], 1)
         self.assertEqual(self.cli("cycle", "dev", "peer")["next"], "idle")
 
     def test_portable_subtasks(self):
@@ -149,7 +152,8 @@ class ExportTest(unittest.TestCase):
         task["subtasks"] = [part]
         self.config.write_text(json.dumps(config))
         self.cli("cycle", "dev", "peer")
-        args = ("--subtask", part["id"], "--file", part["files"][0])
+        args = ("--subtask", part["id"], "--file", part["files"][0],
+                "--metric", "失敗数", "--predicted", "0", "--method", "再試験")
         self.cli("propose", task["id"], "helper", "案", "根拠", "確認", *args, fail=True)
         self.cli("propose", task["id"], "dev", "案", "根拠", "確認", *args)
         item, = self.cli("proposals")
@@ -172,9 +176,14 @@ class ExportTest(unittest.TestCase):
                               dict(task, id="file-only", priority=3, cases=[])])
         self.config.write_text(json.dumps(data))
         self.assertNotIn("untrusted_feedback", self.cli("cycle", "dev", "peer"))
-        p = self.cli("propose", "trim-label", "dev", "空白を保護", "初期確認", "内部空白を比較")
+        # Historical feedback remains readable after appending new proposals.
+        p = dict(id="legacy", task="trim-label", author="dev", peer="peer", created="2026",
+                 idea="空白を保護", basis="初期確認", check="内部空白を比較", files=task["files"],
+                 cases=task["cases"], history=[], status="pending")
+        (self.root/"harness-proposals.json").write_text(json.dumps([p]))
         for i in range(4):
-            self.cli("propose", "trim-label", "dev", f"未完{i}", "仮説", "追加試験")
+            self.cli("propose", "trim-label", "dev", f"未完{i}", "仮説", "追加試験",
+                     "--metric", "失敗数", "--predicted", "0", "--method", "再試験")
         self.cli("score", p["id"], "peer", "expected", *["4"]*6,
                  "--reason", "見込み", "--source", "設計")
         for decision in ("candidate", "implemented"):

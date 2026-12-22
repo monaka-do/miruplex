@@ -149,7 +149,7 @@ class FindingTest(unittest.TestCase):
     def test_doctor_with_proposal(self):
         import json
         from work import manifest
-        args = self.review() + ("--proposal", "idea", "basis", "check")
+        args = self.review() + ("--proposal", "idea", "basis", "check", "duplicates", "0", "retry")
         proposals = self.root/"tracking/proposals.json"
         before = manifest(self.root)
         replace = Path.replace
@@ -167,6 +167,8 @@ class FindingTest(unittest.TestCase):
             self.cli(*args)
         self.assertEqual(extras, [])
         recorded, = json.loads(proposals.read_text())
+        self.assertEqual((recorded["metric"], recorded["predicted"], recorded["method"]),
+                         ("duplicates", "0", "retry"))
         self.assertEqual(self.cli("doctor", "--fix")["status"], "repaired")
         with patch("regressions.run"), patch("regressions.subprocess.run"):
             self.assertEqual(self.cli(*args)["proposal_ids"], [recorded["id"]])
