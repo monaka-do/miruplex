@@ -10,13 +10,13 @@
 
 |読込対象|結果と画面|
 |---|---|
-|Word 原本|[試行計画の1ページ](initial/screen/examples-plan.docx-1.png)・[2ページ](initial/screen/examples-plan.docx-2.png) に9+7段落。四半期報告2件はヘッダーで停止し、138要素を未表示として計上|
-|Excel 原本|[実績](initial/screen/quarter-sample.xlsx-1.png) と [集計](initial/screen/quarter-sample.xlsx-2.png) で98+85セル、比較用資料も同数。[準備状況](initial/screen/examples-tracker.xlsx-1.png) の41セルを含め407セル|
-|PowerPoint 原本|[会議資料](initial/screen/examples-meeting.pptx-1.png) に色面を含む12図形。[月次報告の1枚目](initial/screen/CT-176-title.pptx-1.png) と [2枚目](initial/screen/CT-176-title.pptx-2.png) に2図形ずつ。四半期報告は先頭スライドも出さず拒否|
-|別対照|[番号を変更した合成資料](distinct/sample.docx) と [色を変更した版の別対照](distinct/variant.docx) で138/138。[上下の画像](initial/screen/distinct-quarter-sample.docx-1.png) と [本文の画像](initial/screen/distinct-quarter-sample.docx-2.png) を含む。原本10件から除外して集計|
+|Word 原本|[試行計画の1ページ](../../tests/fixtures/rich/initial/screen/examples-plan.docx-1.png)・[2ページ](../../tests/fixtures/rich/initial/screen/examples-plan.docx-2.png) に9+7段落。四半期報告2件はヘッダーで停止し、138要素を未表示として計上|
+|Excel 原本|[実績](initial/screen/quarter-sample.xlsx-1.png) と [集計](initial/screen/quarter-sample.xlsx-2.png) で98+85セル、比較用資料も同数。[準備状況](../../tests/fixtures/rich/initial/screen/examples-tracker.xlsx-1.png) の41セルを含め407セル|
+|PowerPoint 原本|[会議資料](../../tests/fixtures/rich/initial/screen/examples-meeting.pptx-1.png) に色面を含む12図形。[月次報告の1枚目](initial/screen/CT-176-title.pptx-1.png) と [2枚目](initial/screen/CT-176-title.pptx-2.png) に2図形ずつ。四半期報告は先頭スライドも出さず拒否|
+|別対照|[番号を変更した合成資料](../../tests/fixtures/rich/distinct/sample.docx) と [色を変更した版の別対照](../../tests/fixtures/rich/distinct/variant.docx) で138/138。[上下の画像](initial/screen/distinct-quarter-sample.docx-1.png) と [本文の画像](initial/screen/distinct-quarter-sample.docx-2.png) を含む。原本10件から除外して集計|
 |破損画像の対照|再採番した合成資料で後続PNGの行フィルタだけを不正にし、全CRCを再計算。[拒否](initial/screen/bad-filter.docx-1.png) と [復帰](initial/screen/bad-filter.docx-recovery.pptx-1.png) を確認|
 
-[統合測定](initial/screen.json) と [位置・値・出所・変異試験](initial/native.json) を対応付ける。10件の原本で要素439/577。別対照を合わせた14画面を [レポート生成器](report.py) に収録。報告用HTMLの操作は [PCとスマホ幅で検査](interaction.log)。3形式の追加例で参考画像と実測を切り替えられる。
+[統合測定](../../tests/fixtures/rich/initial/screen.json) と [位置・値・出所・変異試験](initial/native.json) を対応付ける。10件の原本で要素439/577。別対照を合わせた14画面を [レポート生成器](report.py) に収録。報告用HTMLの操作は [PCとスマホ幅で検査](interaction.log)。3形式の追加例で参考画像と実測を切り替えられる。
 
 ## 判定を引き継ぐ
 

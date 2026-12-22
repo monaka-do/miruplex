@@ -138,7 +138,7 @@ def measure(old, previous=False):
     artifacts = E/'controls' if previous else T
     source = E/'before' if old else artifacts/'current'
     o = read(source/'observations.json')
-    rich = ROOT/'evidence/rich/initial' if old else (E/'initial' if previous else ROOT/'target/rich')
+    rich = ROOT/'tests/fixtures/rich/initial' if old else (E/'initial' if previous else ROOT/'target/rich')
     ui = read(rich/'screen.json')
     require(ui['browser']==o['browser'] and ui['platformFont']==o['font'],'browser or font mismatch')
     require(ui['wasm']==o['assets']['wasm.wasm'],'two different builds')
