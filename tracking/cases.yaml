@@ -7958,3 +7958,65 @@ cases:
     benchmark: {required: false, status: not_required, reason: 性能比較を含まない}
   regression_test: tests/regressions/test_chain.py
   regression_digest: 2d1ef47c2072fa9ecb52cd4588086ee841e97a48b35ef55e6759e17c4e29b2c9
+- id: CT-266
+  scope: excel
+  category: tables
+  tags: []
+  priority: P1
+  release_blocker: false
+  title: ワークシートの既定行高や余白で停止
+  target_version: e5-v1
+  status: identified
+  targets: [EC-01, EC-02]
+  fixtures: [E05]
+  assumptions: X1/sparse で sheetFormatPr または pageMargins を追加すると Unsupported
+  resolution:
+    policy: proposed
+    criterion: 行高と余白の構造と意味を検証する
+  verification:
+    lean: {required: false, status: not_required, reason: 形式制御の証明対象外}
+    unit_test: {required: true, status: pending}
+    integration_test: {required: true, status: pending}
+    benchmark: {required: false, status: not_required, reason: 性能比較を含まない}
+- id: CT-267
+  scope: pptx
+  category: typography
+  tags: []
+  priority: P1
+  release_blocker: false
+  title: 段落末尾の文字設定や言語属性で停止
+  target_version: e5-v1
+  status: identified
+  targets: [EC-01, EC-02]
+  fixtures: [E05]
+  assumptions: P1/base に endParaRPr、rPr の lang または空の extLst を個別追加すると Unsupported
+  resolution:
+    policy: proposed
+    criterion: 文字書式の子列・属性と拡張の扱いを検証する
+  verification:
+    lean: {required: false, status: not_required, reason: 形式制御の証明対象外}
+    unit_test: {required: true, status: pending}
+    integration_test: {required: true, status: pending}
+    benchmark: {required: false, status: not_required, reason: 性能比較を含まない}
+- id: CT-268
+  scope: word
+  category: typography
+  tags: []
+  priority: P1
+  release_blocker: false
+  title: 編集識別子や節設定で停止
+  target_version: e5-v1
+  status: identified
+  targets: [EC-01, EC-02]
+  fixtures: [E05]
+  assumptions: D1/space に段落・ランの rsid 属性または body 末尾の sectPr を追加すると Unsupported
+  resolution:
+    policy: proposed
+    criterion: 編集識別子の型と節設定のページへの反映を検証する
+  verification:
+    lean: {required: false, status: not_required, reason: 形式制御の証明対象外}
+    unit_test: {required: true, status: pending}
+    integration_test: {required: true, status: pending}
+    benchmark: {required: false, status: not_required, reason: 性能比較を含まない}
+  regression_test: tests/regressions/test_save_shape.py
+  regression_digest: 97108afb41389de94d99c7becb6761121b252a201f7261140d0c5bc5a70d42ac

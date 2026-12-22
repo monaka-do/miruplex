@@ -511,6 +511,7 @@ def verify_candidate(proof, work):
     formats = format_controls(xsd, build, work)
     rich = rich_controls(build,work)
     invoke(*PY, 'tests/rebuild/test_load_summary.py')
+    invoke(*PY, 'tests/rebuild/e5.py')
     invoke(*PY, 'tests/rebuild/a2.py')
     invoke(*PY, 'tests/rebuild/a4.py')
     invoke(*PY, 'tests/rebuild/a6.py')

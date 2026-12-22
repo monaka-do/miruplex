@@ -265,3 +265,6 @@
 - CT-263　生成表を通る部品と手書き検査の範囲を文書で区別できない。34a2921 の package 配下で structure::selected を検索すると中核とテーマの一部だけに一致。[E3](review/e3.md)。手書き文法と XSD の対応を明記し、製品経路全体の生成表移行は別途検証。
 - CT-264　分割できる本文全体を見出しの連結判定に含める。36行の本文域に先行24行と見出し1行、本文20行を置くと後ろの2段落が次ページに移動。[E4](evidence/e4/README.md)。空のページに収まる連鎖では分割可能な末尾の必要行だけを数える。
 - CT-265　用紙を超える連鎖を先行段落と同じページに置く。E4 初稿で本文域6行に先行1行、見出し1行、本文6行を置くと先頭ページに本文4行も入る。[E4](evidence/e4/README.md)。6行の連鎖と7行の連鎖を区別し、超過するものは新ページから開始。
+- CT-266　ワークシートの既定行高や余白で停止。X1/sparse で sheetFormatPr または pageMargins を追加すると Unsupported。[E5](docs/rebuild/e5.md)。行高と余白の構造と意味を検証する。
+- CT-267　段落末尾の文字設定や言語属性で停止。P1/base に endParaRPr、rPr の lang または空の extLst を個別追加すると Unsupported。[E5](docs/rebuild/e5.md)。文字書式の子列・属性と拡張の扱いを検証する。
+- CT-268　編集識別子や節設定で停止。D1/space に段落・ランの rsid 属性または body 末尾の sectPr を追加すると Unsupported。[E5](docs/rebuild/e5.md)。編集識別子の型と節設定のページへの反映を検証する。
