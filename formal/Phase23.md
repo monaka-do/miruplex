@@ -1,6 +1,6 @@
 # v0.8 ｜ Phase 2.1〜2.3
 
-基点 18722c43956c9b509ace8a2b32ccd35f438a8f63。Lean 4.19.0 と Python 3.9 以上でルートから `python tools/check_formal.py`。公開定理75本と実行検査99件。公理は propext、Classical.choice、Quot.sound の部分集合。[検査記録](../evidence/phase2-3.txt)。旧版の検査記録は保存した。
+基点 18722c43956c9b509ace8a2b32ccd35f438a8f63。Lean 4.19.0 と Python 3.9 以上でルートから `python tools/check_formal.py`。公開定理75本と実行検査99件。公理は propext、Classical.choice、Quot.sound の部分集合。[検査記録](../tests/fixtures/phase2-3.txt)。旧版の検査記録は保存した。
 
 ## 2.1 所有権と交替
 

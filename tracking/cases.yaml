@@ -1374,7 +1374,7 @@ cases:
   status: proved
   model: formal/Protocol.lean
   assumptions: 単一実行、信頼済みの停止・解放確認、正しいフォント影響集合。プロトコル入口を使用
-  model_run: {version: '0.8', command: python tools/check_formal.py, evidence: evidence/phase2-3.txt, scope: ProtocolTests}
+  model_run: {version: '0.8', command: python tools/check_formal.py, evidence: tests/fixtures/phase2-3.txt, scope: ProtocolTests}
   target_version: '0.8'
   targets: [GROW-01, ACCOUNT-01, EVENT-01]
   fixtures: [T09]
@@ -1389,7 +1389,7 @@ cases:
       status: passed
       version: '0.8'
       command: python tools/check_formal.py
-      evidence: [evidence/phase2-3.txt, formal/Phase23.md]
+      evidence: [tests/fixtures/phase2-3.txt, formal/Phase23.md]
       proof_scope: wrongGrant、grantSerial、noReuse。世代・メモリ世代・通番の一致と二重完了の無効果
       axiom_review: propext、Classical.choice、Quot.sound の部分集合
     unit_test: {required: true, status: pending, evidence: []}
@@ -1409,7 +1409,7 @@ cases:
   status: proved
   model: formal/Protocol.lean
   assumptions: 単一実行、信頼済みの停止・解放確認、正しいフォント影響集合。プロトコル入口を使用
-  model_run: {version: '0.8', command: python tools/check_formal.py, evidence: evidence/phase2-3.txt, scope: ProtocolTests}
+  model_run: {version: '0.8', command: python tools/check_formal.py, evidence: tests/fixtures/phase2-3.txt, scope: ProtocolTests}
   target_version: '0.8'
   targets: [VIEW-01, CACHE-INV-006, SWAP-01]
   fixtures: [T01, T08]
@@ -1424,7 +1424,7 @@ cases:
       status: passed
       version: '0.8'
       command: python tools/check_formal.py
-      evidence: [evidence/phase2-3.txt, formal/Phase23.md]
+      evidence: [tests/fixtures/phase2-3.txt, formal/Phase23.md]
       proof_scope: bumped、sameRevision、oldIndex、staleRequest、oldFrameBlocked。影響文書の世代更新と旧フレーム公開禁止
       axiom_review: propext、Classical.choice、Quot.sound の部分集合
     unit_test: {required: true, status: pending, evidence: []}
@@ -1444,7 +1444,7 @@ cases:
   status: proved
   model: formal/Protocol.lean
   assumptions: 単一実行、信頼済みの停止・解放確認、正しいフォント影響集合。プロトコル入口を使用
-  model_run: {version: '0.8', command: python tools/check_formal.py, evidence: evidence/phase2-3.txt, scope: ProtocolTests}
+  model_run: {version: '0.8', command: python tools/check_formal.py, evidence: tests/fixtures/phase2-3.txt, scope: ProtocolTests}
   target_version: '0.8'
   targets: [CANCEL-01, MEM-INV-006, EVENT-01]
   fixtures: [T08, T09]
@@ -1457,7 +1457,7 @@ cases:
       status: passed
       version: '0.8'
       command: python tools/check_formal.py
-      evidence: [evidence/phase2-3.txt, formal/Phase23.md]
+      evidence: [tests/fixtures/phase2-3.txt, formal/Phase23.md]
       proof_scope: earlyRelease、drainReady、lateRelease、blockedWhileDraining。先着確認の保持と両条件成立時の精算。通知順の同値は有限例
       axiom_review: propext、Classical.choice、Quot.sound の部分集合
     unit_test: {required: true, status: pending, evidence: []}

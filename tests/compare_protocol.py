@@ -5,7 +5,7 @@ from copy import deepcopy
 
 root = Path(__file__).resolve().parents[1]
 tools = runpy.run_path(str(root / "tools/compare_protocol.py"))
-ref = tools["reference"](root / "evidence/phase2-3.txt")
+ref = tools["reference"](root / "tests/fixtures/phase2-3.txt")
 check = tools["compare"]
 check(ref, deepcopy(ref))
 for case, pos, field, wrong in [
