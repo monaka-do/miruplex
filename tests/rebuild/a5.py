@@ -210,7 +210,7 @@ def measure(show):
     import json
     import load_summary as ls
     inputs=[*ls.directory_inputs(ROOT/'tests/fixtures/office-testset'),*ls.baseline()]
-    expected=json.loads((ROOT/'evidence/a1/summary.json').read_text())
+    expected=json.loads((ROOT/'tests/fixtures/a1/summary.json').read_text())
     ensure(sorted(sha256(d).hexdigest() for d in inputs)==sorted(d['sha256'] for d in expected['documents']), 'A1 inputs')
     rows=[]
     for i,data in enumerate(inputs):
