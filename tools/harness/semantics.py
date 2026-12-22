@@ -136,7 +136,7 @@ def read_rows():
                                 key+' not an assertion '+anchor)
                 rows[key] = row
         if form!='shared':
-            old = ROOT/'evidence/iso-refresh'/(form+'.tsv')
+            old = ROOT/'tests/fixtures/iso-refresh'/(form+'.tsv')
             with old.open() as f:
                 require({r['id'] for r in csv.DictReader(f,delimiter='\t')}<=rows.keys(),form+' lost old conditions')
             axes = Counter(r['axis'] for k,r in rows.items() if k.startswith(prefix))
@@ -146,7 +146,7 @@ def read_rows():
 
 def fingerprint(rows):
     files = ['tools/word_contract.py','build.rs','rust-toolchain.toml','evidence/office-fix/fixtures.zip',
-             'evidence/business-samples/hashes.json','evidence/iso-refresh/red/result.json',
+             'tests/fixtures/business-samples/hashes.json','tests/fixtures/iso-refresh/red/result.json',
              'assets/brand/miruplex-full.png','Cargo.toml','Cargo.lock','tools/verify.py','tools/prototype_checks.py',
              'tools/check_policy.py','tools/semantic_inventory.py','tools/harness/semantics.py',
              'tools/test_semantics.py','docs/semantics/protocol.md','docs/semantics/index.json',

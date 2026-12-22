@@ -252,7 +252,7 @@ def main():
         for rows in results.values():
             assert [r["input"] for r in rows] == [r["input"] for r in results[390]]
         if not before:
-            baseline = Path(__file__).resolve().parents[2] / "evidence/iso-refresh/red/result.json"
+            baseline = Path(__file__).resolve().parents[2] / "tests/fixtures/iso-refresh/red/result.json"
             fixed = json.loads(baseline.read_text())["runs"]
             for width, rows in results.items():
                 keys = ("strict", "ext", "case", "input")

@@ -23,7 +23,7 @@ class SummaryTests(unittest.TestCase):
             sub.mkdir()
             (sub / "copy.pptx").write_bytes(data)
             (sub / "link.xlsx").symlink_to(directory / "secret.DOCX")
-            clean = ROOT / "evidence/iso-refresh/examples/tracker.xlsx"
+            clean = ROOT / "tests/fixtures/iso-refresh/examples/tracker.xlsx"
             (sub / "accepted.xlsx").write_bytes(clean.read_bytes())
             result = subprocess.run([sys.executable, SCRIPT, directory],
                                     capture_output=True, check=True)
@@ -73,7 +73,7 @@ class SummaryTests(unittest.TestCase):
         from zipfile import ZipFile
         from load_summary import summarize
 
-        book = ROOT / "evidence/iso-refresh/examples/tracker.xlsx"
+        book = ROOT / "tests/fixtures/iso-refresh/examples/tracker.xlsx"
         deck = ROOT / "tests/fixtures/ppt-compat/title.pptx"
         variants = (
             (book, "xl/workbook.xml", b'_xlnm.Print_Area', b'_xlnm.Print_Titles', "unsupported"),

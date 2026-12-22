@@ -61,7 +61,7 @@ def assemble(folder,site,pins,screen,wordflow,pagination):
     assert [p['position'] for p in report['pages']]==[1,2]
     assert all(p['fragments']==1 and p['selectionAndAX'] for p in report['pages'])
     fixtures=[
-        (root/'evidence/iso-refresh/examples/plan.docx',result['checks']['plan'],
+        (root/'tests/fixtures/iso-refresh/examples/plan.docx',result['checks']['plan'],
          '計画書の折り返し','本文の3段落が自然な字幅で2行に折り返され、2行目は見出しの左端に揃います。'),
         (root/'tests/fixtures/wordflow/report/Miruplex-Wordflow.docx',report,
          'Wordの検証レポート','長文の後に表が続きます。本文と表の左端を比べてください。2ページ目に修正の理由をまとめました。')]

@@ -4,7 +4,7 @@
 
 ## 独立検算
 
-旧版の[観測値](before/observations.json)は差分の検出に使用。位置の基準は [plan.docx](../iso-refresh/examples/plan.docx) と [レポート](../advance-office/files/Miruplex-Advance.docx) の ZIP 内の段落・セクション・スタイルを直接調べた。ISO/IEC 29500-1:2026 の §§17.6.11、17.3.1.12–13、17.3.1.16、17.3.1.33、17.3.1.45、17.3.2.43 を照合。対象本文に文字幅調整指定はない。字下げを初行だけに適用し、続行は本文の開始位置に戻す。単語境界、禁則と行送りは、当該資料の設定とブラウザで使える字形に対して判定した。
+旧版の[観測値](before/observations.json)は差分の検出に使用。位置の基準は [plan.docx](../../tests/fixtures/iso-refresh/examples/plan.docx) と [レポート](../../tests/fixtures/advance-office/files/Miruplex-Advance.docx) の ZIP 内の段落・セクション・スタイルを直接調べた。ISO/IEC 29500-1:2026 の §§17.6.11、17.3.1.12–13、17.3.1.16、17.3.1.33、17.3.1.45、17.3.2.43 を照合。対象本文に文字幅調整指定はない。字下げを初行だけに適用し、続行は本文の開始位置に戻す。単語境界、禁則と行送りは、当該資料の設定とブラウザで使える字形に対して判定した。
 
 Chromium 156.0.8078.79。旧WASM a896090a9070、候補 466d93b087e6。再撮影を重複せず、親が取得した `target/wordflow/result.json` の全26画面のPNGをSHA-256と照合。別経路の `target/advance/current/observations.json`、`target/rich/screen.json`、`target/advance/word.json` と候補のWASMが一致。plan 2ページは計3経路の画面ハッシュが一致した。
 

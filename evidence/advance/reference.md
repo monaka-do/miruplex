@@ -4,9 +4,9 @@
 
 |原本|範囲|参照件数|着手前に表示を確認した件数|
 |---|---|---:|---:|
-|[Word](../iso-refresh/examples/plan.docx)|本文段落1〜16|16|16|
-|[Excel](../iso-refresh/examples/tracker.xlsx)|準備状況 B3〜B7、E8|6|6|
-|[PowerPoint](../iso-refresh/examples/meeting.pptx)|1枚目の図形2〜13|12|12|
+|[Word](../../tests/fixtures/iso-refresh/examples/plan.docx)|本文段落1〜16|16|16|
+|[Excel](../../tests/fixtures/iso-refresh/examples/tracker.xlsx)|準備状況 B3〜B7、E8|6|6|
+|[PowerPoint](../../tests/fixtures/iso-refresh/examples/meeting.pptx)|1枚目の図形2〜13|12|12|
 
 着手前の表示件数は[前回の固定測定](../../tests/fixtures/rich/initial/screen.json)で出現ID別に D を照合したもの。各要素の構造・外観がすべて一致したかはこの件数から推定できない。今回の限定評価を原本10件全体の忠実度、規格の全項目網羅率、実機との一致率には換算しない。別IDの対照、条件を変えた対照、読込拒否はこの34件に加えない。
 

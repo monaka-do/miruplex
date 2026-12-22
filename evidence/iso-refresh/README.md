@@ -4,7 +4,7 @@
 
 ## 1　仕様との照合
 
-[機能と構造の分母](baseline.md) に調査方法を記載。Word、Excel、PowerPoint の意味機能は、各形式の担当と独立担当が ISO/IEC 29500-1:2026 の条項、実装箇所と試験の照合を行った。各行の条件を固定した調査票は [Word](word.tsv)、[Excel](excel.tsv)、[PowerPoint](pptx.tsv)。開発作業の開始時点のソースは before-hashes.json で識別する。未コミットの作業を含むため Git の先頭コミット単独とは異なる。
+[機能と構造の分母](baseline.md) に調査方法を記載。Word、Excel、PowerPoint の意味機能は、各形式の担当と独立担当が ISO/IEC 29500-1:2026 の条項、実装箇所と試験の照合を行った。各行の条件を固定した調査票は [Word](../../tests/fixtures/iso-refresh/word.tsv)、[Excel](../../tests/fixtures/iso-refresh/excel.tsv)、[PowerPoint](../../tests/fixtures/iso-refresh/pptx.tsv)。開発作業の開始時点のソースは before-hashes.json で識別する。未コミットの作業を含むため Git の先頭コミット単独とは異なる。
 
 構造は ECMA-376 第5版 XSD の47ファイルを取り込み、主要8モジュールを起点として77,178行を検査した。従来の別集計実装を拡張した独立レビューでも分母と出現の一致を確認。ISO規定XSDと同一とする根拠は得られていない。XSDの所在は docs/ooxml の構造調査一式を参照。調査用ツールはリポジトリの tools/ooxml/coverage.py。
 
@@ -16,7 +16,7 @@
 
 - Rust の最初の14試験は11件失敗、拒否の対照3件成功。実装後は出力の単位などを検査する試験を1件追加し、15件に合格。各形式の red.log、green.log に抜粋の実行記録がある。
 - ブラウザは Chromium 156.0.8078.79。幅390・1100 CSS px、高さ800。1幅につき2区分×30入力。各入力の ZIP 日時を固定し、修正前後で SHA-256、区分、条件名、形式の一致を検査した。表示すべき108要求中28件から108件に改善。異常・上限超過12件は前後とも拒否した。さらにレビューで追加した左余白の境界4件も安全に代替表示。計124要求の合格には拒否も含む。母数は異なる実文書の件数ではない。
-- [改善前](red/result.json) と [改善後](green/result.json) に操作時の状態と表示実測値、同じフォルダーに画面全体のPNGを保存。操作はファイル選択からプレビューを表示し、同一タブ上で次のファイルに切り替える。画面外の要素もDOMで検査する。式や非表示の目印がWorker応答・HTML・読み上げ対象に出ないことと通信先を確認。
+- [改善前](../../tests/fixtures/iso-refresh/red/result.json) と [改善後](green/result.json) に操作時の状態と表示実測値、同じフォルダーに画面全体のPNGを保存。操作はファイル選択からプレビューを表示し、同一タブ上で次のファイルに切り替える。画面外の要素もDOMで検査する。式や非表示の目印がWorker応答・HTML・読み上げ対象に出ないことと通信先を確認。
 - 構造試験の追加分は additional-paths.tsv と expanded.json。impact.py をリポジトリ直下から実行するときは引数に ECMA-376 のフォルダーを指定する。改善前の合成入力に加え、各区分の新規31入力を含む。Strict が1,444組から1,514組、Transitional が2,175組から2,213組に増えた。同名要素・属性を使い値だけが異なる対照は同じ組になる。拒否資料や未使用部品も含むため実装機能数には使わない。
 
 ## 4　実装と再確認
@@ -33,7 +33,7 @@
 
 ### 別のライブラリを使った業務例
 
-[試行計画](examples/plan.docx)、[準備管理表](examples/tracker.xlsx)、[会議スライド](examples/meeting.pptx) は独立したライブラリで書き出した合成資料。Microsoft Office で保存した実資料には数えない。前回の港町ロースタリーの原本は変更していない。
+[試行計画](../../tests/fixtures/iso-refresh/examples/plan.docx)、[準備管理表](../../tests/fixtures/iso-refresh/examples/tracker.xlsx)、[会議スライド](../../tests/fixtures/iso-refresh/examples/meeting.pptx) は独立したライブラリで書き出した合成資料。Microsoft Office で保存した実資料には数えない。前回の港町ロースタリーの原本は変更していない。
 
 1. python-docx、XlsxWriter、python-pptx で examples.py を実行。前回と同じ正規化関数を使用。スライドは図形スタイルの文字色を直接RGBに設定。名前空間は Transitional。旧ビルドの6資産を target/iso-refresh/before に保存し、現行版は target/ooxml-release/site に用意した。
 2. node evidence/iso-refresh/examples.mjs で解析単体を確認。python3 -B evidence/iso-refresh/check_examples.py で実画面を確認。各版は記録されたハッシュと一致するものに限定した。Chromium、幅390・1100 CSS px、高さ1900。ファイル入力を選び、表は範囲を A1:F8 に変え、再読込。旧ビルドは3件とも拒否。新ビルドはページ区切り、中央見出しと字下げ、真偽値5件と18万円の合計と斜体、矩形文字12行を確認。結果は examples/examples.json と各画面PNG。別途 LibreOffice で作成した参考PDFと目視照合した。本文余白や用紙の高さ、列幅、折り返し、フォント、影の違いは残る。
@@ -47,4 +47,4 @@ tools/work.py で3つの子作業を1つに統合した。ハーネスが自動�
 
 ## 5　実資料の受け入れ
 
-[実資料の条件と手順](acceptance.md) と [W6 の空の受入判定票](W6-intake.xlsx) を用意。4群12件、各文書を2幅で記録する。記入した票や原文はプロジェクト外の非公開領域で扱う。以前の保留判断を維持し、実資料での検証は0件。旧版の自己試験、合成した業務例、デスクトップでの狭幅表示を実資料・実機の合格としていない。release-check.json の台帳上の阻害0件は一般公開の承認を意味しない。
+[実資料の条件と手順](acceptance.md) と [W6 の空の受入判定票](../../tests/fixtures/iso-refresh/W6-intake.xlsx) を用意。4群12件、各文書を2幅で記録する。記入した票や原文はプロジェクト外の非公開領域で扱う。以前の保留判断を維持し、実資料での検証は0件。旧版の自己試験、合成した業務例、デスクトップでの狭幅表示を実資料・実機の合格としていない。release-check.json の台帳上の阻害0件は一般公開の承認を意味しない。

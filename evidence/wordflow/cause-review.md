@@ -1,6 +1,6 @@
 # 第1段階　位置と行送りの独立審査
 
-担当 wfspec。調査担当の採点結果を入力とせず、原本2件をZIPから展開し、本文直下の各段落、セクション、既定の段落スタイル、文書既定値、文書設定を照合した。原文は [plan.docx](../iso-refresh/examples/plan.docx) と [レポート](../advance-office/files/Miruplex-Advance.docx)。ファイルの SHA-256 先頭はそれぞれ b271bd8f62ff、c940f5b551bd。これらの原本と [旧画面](before/observations.json) の段落の文字列・順序を突合した。
+担当 wfspec。調査担当の採点結果を入力とせず、原本2件をZIPから展開し、本文直下の各段落、セクション、既定の段落スタイル、文書既定値、文書設定を照合した。原文は [plan.docx](../../tests/fixtures/iso-refresh/examples/plan.docx) と [レポート](../../tests/fixtures/advance-office/files/Miruplex-Advance.docx)。ファイルの SHA-256 先頭はそれぞれ b271bd8f62ff、c940f5b551bd。これらの原本と [旧画面](before/observations.json) の段落の文字列・順序を突合した。
 
 ## 独立に算出した期待値
 

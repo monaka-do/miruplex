@@ -1,6 +1,6 @@
 # PowerPoint の改善候補
 
-[第1段階の33条件](pptx.tsv)のうち部分対応4件と未対応13件を整理した。節番号は ISO/IEC 29500-1:2026。型と表記は ECMA-376 第5版 Strict・Transitional の dml-main.xsd と dml-chart.xsd を別に照合した。優先度は読み込みへの影響と安全に切り出せる範囲から決めた提案。実資料での頻度は不明。以下の受入条件は未実施。
+[第1段階の33条件](../../tests/fixtures/iso-refresh/pptx.tsv)のうち部分対応4件と未対応13件を整理した。節番号は ISO/IEC 29500-1:2026。型と表記は ECMA-376 第5版 Strict・Transitional の dml-main.xsd と dml-chart.xsd を別に照合した。優先度は読み込みへの影響と安全に切り出せる範囲から決めた提案。実資料での頻度は不明。以下の受入条件は未実施。
 
 ## 優先度1　文字指定だけでスライド全体を拒否する条件
 
