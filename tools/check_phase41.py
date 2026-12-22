@@ -4,7 +4,7 @@ import math
 from pathlib import Path
 
 root=Path(__file__).resolve().parents[1]
-data=json.loads((root/"evidence/phase41/samples.json").read_text())
+data=json.loads((root/"tests/fixtures/phase41/samples.json").read_text())
 blocks=data["blocks"]
 assert [b["tag"] for b in blocks]==list("abba")
 for block in blocks:
