@@ -1,0 +1,15 @@
+axis	rule	clause	subject	expected	observed	result
+iso	indent	17.3.1.12	右300を継承しhanging 420をfirstLine 120より優先（px）	20/-28	20/-28	pass
+iso	table	17.4.63	固定グリッドと優先幅が一致した1500 twipsの表幅	100px	100px	pass
+iso	edges	17.4.66	間隔ゼロでセル点線4が表の単線に優先（点線は負値）	-4	-4	pass
+iso	height	17.4.80	固定行高900 twipsの高さ（96 dpi）	60px	60px	pass
+iso	cell	17.4.32	colorとfillを同色にし空セルにも網掛けを適用	AABBCC	Unsupported	gap
+iso	paragraphs	17.4.65	同じ書式の2段落を順に保持し段落境界を表現	"""X\nY"""	"""X\nY"""	pass
+iso	merge	17.4.84	同じ列のrestartとcontinueで1セル2行	1/2	1/2	pass
+office	indent	2.1.44	a 先頭行240 twipsに対しfirstLineCharsを100→0と適用し文字単位の指定を取り消す	16px	Unsupported	gap
+office	table	2.1.166	b 幅指定1500でnilとautoの両方が受理され表の矩形が一致する	equal	both-rejected	gap
+office	edges	2.1.169	a 隣接セルの単線4と点線12の競合で重み1の点線が負ける	single-4	single-4	pass
+office	height	2.1.180	d 固定高900 twipsに下余白60 twipsを加算する（96 dpi）	64px	60px	gap
+office	cell	2.1.144	d themeFillなしでcolor=autoよりfillの明示色を使う	AABBCC	AABBCC	pass
+office	paragraphs	2.1.168	3 1行のセル数63は受理、64は不正と判定する	63-ok/64-Invalid	63-ok/64-count-64	gap
+office	merge	2.1.130	a gridSpanが0のセルを1列と解釈する	span-1	Invalid	gap
