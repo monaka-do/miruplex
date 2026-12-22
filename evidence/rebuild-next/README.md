@@ -1,5 +1,7 @@
 # Miruplex 新エンジンの縦断試作　1.2
 
+以下は当時の版の再現記録。現行版は [固定入力の手順](../../tests/fixtures/README.md) を使う。
+
 [設計](../../docs/rebuild/layers.md)　[対象・規格対応・未承認範囲](../../docs/rebuild/vertical.md)　[ハーネスの割当](assign.json)　[入力34組](../../docs/rebuild/fixtures.json)
 
 ## 到達点
@@ -8,12 +10,12 @@
 
 |段階|実装担当 → 独立審査|結果・制約|
 |---|---|---|
-|[MCE](mce-gate.json)|mce → boundaryreview|3,456対照。未選択の枝内の入れ子と Part 3 本文は保留|
-|[XSD](structure-gate.json)|schema → structreview|[詳細](structure-review.md)。整形式28組中22受理、6停止。追加358部品は342一致、未対応10、規格に基づき参照器と異なる6|
-|[ZIP・OPC](package-gate.json)|opc → boundaryreview|111対照。CRC、部品役割、外部関係、局所ヘッダーの整合など。合成 ZIP32 専用|
-|[意味](meaning-gate.json)|meaning → meanreview|150組。A1参照の絶対指定・先頭0を修正。実効値と出所を分離|
-|[配置](layout-gate.json)|layout → layoutreview|104組と部分要求34件。追加反例で部分要求の暫定承認を取り下げ、修正後再審査|
-|[描画](drawing-gate.json)|draw・viewer・root → integrationreview|[独立審査](integration-review.md)。WASM 34＋15件、Viewer の異常候補15件・25要求、実画面34組＋異常候補13件。必須画像がある場合の表示は未承認|
+|[MCE](../../tests/fixtures/rebuild-next/mce-gate.json)|mce → boundaryreview|3,456対照。未選択の枝内の入れ子と Part 3 本文は保留|
+|[XSD](../../tests/fixtures/rebuild-next/structure-gate.json)|schema → structreview|[詳細](structure-review.md)。整形式28組中22受理、6停止。追加358部品は342一致、未対応10、規格に基づき参照器と異なる6|
+|[ZIP・OPC](../../tests/fixtures/rebuild-next/package-gate.json)|opc → boundaryreview|111対照。CRC、部品役割、外部関係、局所ヘッダーの整合など。合成 ZIP32 専用|
+|[意味](../../tests/fixtures/rebuild-next/meaning-gate.json)|meaning → meanreview|150組。A1参照の絶対指定・先頭0を修正。実効値と出所を分離|
+|[配置](../../tests/fixtures/rebuild-next/layout-gate.json)|layout → layoutreview|104組と部分要求34件。追加反例で部分要求の暫定承認を取り下げ、修正後再審査|
+|[描画](../../tests/fixtures/rebuild-next/drawing-gate.json)|draw・viewer・root → integrationreview|[独立審査](integration-review.md)。WASM 34＋15件、Viewer の異常候補15件・25要求、実画面34組＋異常候補13件。必須画像がある場合の表示は未承認|
 
 各段階の試験には同じ入力の再利用がある。件数の合算、合格率から規格実装率への換算は行わない。担当者の変更を親が接続してから個別の指紋を記録した。ハーネス上の提出単位は rebuild-vertical 1件。WASM アダプターとビルド用スクリプトも変更一覧と描画ゲートに含めた。
 

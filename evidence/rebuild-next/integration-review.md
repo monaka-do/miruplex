@@ -13,16 +13,16 @@
 
 |対象|独立照合と結果|
 |---|---|
-|[WASM 直接入力](wasm_review.py)|実ビルド 5c492826… の import 0、線形メモリ上限64 MiB、入力上限前後、一回専用の状態遷移を確認。固定34組で XML 6、構造6、意味4の停止診断と18組の生 SVG が一致。成功側では全要素・属性、順序、空セル、文字、色、クリップ、基準線を照合。追加15件は役割逆転、後続部品の破損、表示抑止と構造違反の優先順、文字復元、Fallback、タブ、部品上限、不正 ZIP。|
-|[Viewer 単体](viewer_review.mjs)|コンパイル済み view.js に代用 DOM・Worker を与え、異常入力15件を拒否。25要求ではフォント待機中の取消、期限切れ後の遅い応答、重複応答、破棄、予約枠の復帰などを確認。終了時にテスト内で稼働中の Worker とタイマーは0。|
-|[Chromium](browser.py)|初版は表題文字の x を100から900へ変えた入力を受理した。修正後は固定余白と基準線を検査し、この入力を含め13件を拒否。実ブラウザ34組で18表示、16件は表示・履歴・DOM・選択・アクセシビリティツリーと PNG を維持。保存した赤と青の矩形はともに白以外の画素範囲が左96、上48、右480、下144（右・下は範囲外）。|
+|[WASM 直接入力](../../tests/fixtures/rebuild-next/wasm_review.py)|実ビルド 5c492826… の import 0、線形メモリ上限64 MiB、入力上限前後、一回専用の状態遷移を確認。固定34組で XML 6、構造6、意味4の停止診断と18組の生 SVG が一致。成功側では全要素・属性、順序、空セル、文字、色、クリップ、基準線を照合。追加15件は役割逆転、後続部品の破損、表示抑止と構造違反の優先順、文字復元、Fallback、タブ、部品上限、不正 ZIP。|
+|[Viewer 単体](../../tests/fixtures/rebuild-next/viewer_review.mjs)|コンパイル済み view.js に代用 DOM・Worker を与え、異常入力15件を拒否。25要求ではフォント待機中の取消、期限切れ後の遅い応答、重複応答、破棄、予約枠の復帰などを確認。終了時にテスト内で稼働中の Worker とタイマーは0。|
+|[Chromium](../../tests/fixtures/rebuild-next/browser.py)|初版は表題文字の x を100から900へ変えた入力を受理した。修正後は固定余白と基準線を検査し、この入力を含め13件を拒否。実ブラウザ34組で18表示、16件は表示・履歴・DOM・選択・アクセシビリティツリーと PNG を維持。保存した赤と青の矩形はともに白以外の画素範囲が左96、上48、右480、下144（右・下は範囲外）。|
 
 リポジトリ直下で tools/rebuild/build.sh による試作ビルドの後、以下を実行する。統合検査の [verify.sh](verify.sh) に含まれる場合は重複実行しない。
 
 ```sh
-python3 -B evidence/rebuild-next/wasm_review.py
-node evidence/rebuild-next/viewer_review.mjs
-python3 -B evidence/rebuild-next/browser.py
+python3 -B tools/rebuild/fixture_layout.py rebuild-next/wasm_review.py
+python3 -B tools/rebuild/fixture_layout.py rebuild-next/viewer_review.mjs
+python3 -B tools/rebuild/fixture_layout.py rebuild-next/browser.py
 ```
 
 ## 未判定の範囲

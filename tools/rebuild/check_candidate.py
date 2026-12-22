@@ -60,6 +60,7 @@ def schemas(work):
 
 
 def native(xsd, work):
+    prior = fixture_dir('rebuild-next')
     # The immutable R0 verifier pins its historical build. This gate always builds
     # the candidate and independently checks current observations against contracts.
     cargo = ['--manifest-path', MANIFEST, '--target-dir', CARGO, '--locked', '--offline']
@@ -70,18 +71,18 @@ def native(xsd, work):
     invoke('cargo', 'clippy', *cargo, '--all-targets', '--', '-D', 'warnings')
     invoke('cargo', 'build', *cargo, '--lib', '--example', 'inspect', '--example', 'probe')
     invoke(*PY, 'tools/rebuild/verify.py')
-    invoke(*PY, OLD/'package_checks.py')
+    invoke(*PY, prior/'package_checks.py')
     for name in ['structure_types', 'mce-check']:
         invoke('rustc', '--edition=2021', '-L', f'dependency={CARGO}/debug/deps',
-               '--extern', f'rebuild_xml={CARGO}/debug/librebuild_xml.rlib', OLD/(name+'.rs'),
+               '--extern', f'rebuild_xml={CARGO}/debug/librebuild_xml.rlib', prior/(name+'.rs'),
                '-o', work/name)
         invoke(work/name)
     ensure(invoke(*PY, 'tools/rebuild/schema.py', xsd, capture=True)
            == (ROOT/'src/rebuild/src/schema.rs').read_bytes(), 'generated schema drift')
-    invoke(*PY, OLD/'structure_checks.py', CARGO/'debug/examples/inspect', xsd)
+    invoke(*PY, prior/'structure_checks.py', CARGO/'debug/examples/inspect', xsd)
     for name, args in [('foundation',[xsd]),('previous',[]),('semantics',[]),('outputs',[xsd])]:
         invoke(*PY, H/(name+'.py'), *args)
-    invoke(*PY, OLD/'layout_checks.py')
+    invoke(*PY, prior/'layout_checks.py')
 
 
 def site_manifest():
@@ -500,8 +501,8 @@ def verify_candidate(proof, work):
     assets = site_manifest()
     ensure(build==assets['wasm.wasm'], 'stale build')
     controls(xsd)
-    invoke(*PY, OLD/'wasm_review.py')
-    invoke('node', OLD/'viewer_review.mjs')
+    invoke(*PY, fixture_dir('rebuild-next')/'wasm_review.py')
+    invoke('node', fixture_dir('rebuild-next')/'viewer_review.mjs')
     for path in (SITE.parent/'browser.json', ROOT/'target/heritage/display.json'):
         if path.exists():
             path.rename(work/path.name)

@@ -4,7 +4,7 @@
 
 ## 観測
 
-[検査コード](structure_checks.py) は [contracts.py](../../docs/rebuild/contracts.py) のメモリ内補正付き ECMA-376 第5版 XSD を参照した。原本47件と既存フィクスチャの SHA-256 を照合。XML が整形式の28組40部品だけを既存入力から使用。CLI には語彙版、部品種別、生の XML だけを渡し、終了と単一の判定語を検査した。役割から独立に導いた根の展開名と照合し、スライドとレイアウトの入れ替えは単体 XSD で受理されることも確認した。
+[検査コード](../../tests/fixtures/rebuild-next/structure_checks.py) は [contracts.py](../../docs/rebuild/contracts.py) のメモリ内補正付き ECMA-376 第5版 XSD を参照した。原本47件と既存フィクスチャの SHA-256 を照合。XML が整形式の28組40部品だけを既存入力から使用。CLI には語彙版、部品種別、生の XML だけを渡し、終了と単一の判定語を検査した。役割から独立に導いた根の展開名と照合し、スライドとレイアウトの入れ替えは単体 XSD で受理されることも確認した。
 
 |観測単位|結果|
 |---|---|
@@ -22,7 +22,7 @@
 
 [生成器](../../tools/rebuild/schema.py) の ROOTS・ELEMENTS から到達する型と属性が対象。対象外要素の遷移を削り、必須要素の省略には変換しない。生成表と再生成結果はバイト一致。[実行時](../../src/rebuild/src/structure.rs) は親ごとに展開名で遷移し、受理状態と宣言を照合する。未生成の子や Word の外部宣言 xml:space は未対応として停止する。Strict の補正対象3既定値を実行時には流用しない。
 
-[独立試験](structure_types.rs) は両語彙と4役割で公開 API を呼び出し、表の負の gridSpan、Excel の空セル・順序・A0・文字参照・CDATA・同名の異なる属性型、明示値と宣言、スライド固有の show、ph の省略、マルチバイト後の位置、役割違反の部品 ID と位置を検査した。意味上の有効性や既定値適用は検査していない。[実測ログ](structure-final.log) に結果を保存。
+[独立試験](../../tests/fixtures/rebuild-next/structure_types.rs) は両語彙と4役割で公開 API を呼び出し、表の負の gridSpan、Excel の空セル・順序・A0・文字参照・CDATA・同名の異なる属性型、明示値と宣言、スライド固有の show、ph の省略、マルチバイト後の位置、役割違反の部品 ID と位置を検査した。意味上の有効性や既定値適用は検査していない。[実測ログ](../../tests/fixtures/rebuild-next/structure-final.log) に結果を保存。
 
 ## 再現
 
