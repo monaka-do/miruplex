@@ -281,6 +281,26 @@ python tools/work.py metrics
 4. 検証に失敗したら原因を調べ、前回と同じ cycle を呼ぶ。`next=recheck` は再検証、`next=escalate` は自動処理停止。連続検証失敗3回または差し戻し2回で、親が原因と範囲を見直して手動で続行を判断する。idle は割り当て可能な作業なし。公開可能という意味はない。
 5. 承認後は次の cycle へ。同じ対象版・判定条件・検証状態で完了した自動作業は同じローカル履歴内では再発行しない。計測値と履歴は target/work にあり、新しい環境へ自動移送されない。metrics は検証失敗、再提出、差し戻し、構造化指摘の分母と割合を分離する。旧履歴や分母ゼロ、発見できなかった不具合の割合は不明として扱う。
 
+### 承認後の作業結果（F2、CT-282）
+
+新規割り当てから作業記録に `outcome.version = 2` を持つ。対象は一回の割り当てで、再利用した作業 ID は履歴キーも確認する。記録先はローカルの `target/work/`。作業別には `python tools/work.py status --task TASK`、承認済みの集計には `python tools/work.py metrics` を使う。
+
+| 指標 | 記録・集計条件 |
+|---|---|
+| `ci_failed` | 承認後、対象版を検証した最初の CI 完了結果。失敗は 1、成功は 0。未確認や取消は未登録にする。 |
+| `related_cases` | [反例台帳](../tracking/README.md#反例の登録情報) で、承認時点の最大反例番号（欠番を含む）より大きく、登録日時が承認より後で、担当ファイルの相対パスが一つ以上完全一致する反例の件数。複数ファイルが一致しても1件。集計時点までの関連を示し、原因の確定には個別調査が必要。 |
+| `rechecks`・`returns` | 承認までに実行した recheck の回数（失敗・中断を含む）と changes による差し戻し回数。submit の再提出は別。 |
+| `elapsed_seconds` | UTC の割り当て日時 `assigned_at` から承認日時 `approved_at` までの経過秒数。検査やレビュー待ちも含む。 |
+
+CI 結果は手動入力。依頼に基づいてブランチ、対象 SHA、完了時刻、試行と結果を照合した後、該当する方だけを実行する。RUN_ID は数字の実行 ID に置き換える。記録済みの結果は上書きできない。コマンド自体は外部通信や対象版の照合を行わない。
+
+```sh
+python tools/work.py outcome TASK --ci-failed RUN_ID
+python tools/work.py outcome TASK --ci-passed RUN_ID
+```
+
+`metrics` の `outcomes` は項目ごとに既知件数 `known`、不明件数 `unknown`、合計 `total` と既知分の平均 `mean` を返す。CI 失敗率は `ci_failed.mean`。観測して該当なしなら 0、旧履歴やデータ不足は `null`（不明）。既知件数が 0 なら合計・平均も不明。未発見の不具合を含む `true_miss_rate` は推定しない。これらの記録は採点、割り当て、試験選択、承認を変更しない。
+
 ### 割り当て待ちの内訳（H6、CT-274）
 
 `cycle` の `next=idle` には `reasons` の4件数が付く。完全に同じペアの進行中作業は従来どおり再開する。単発の `assign` は担当が使用中ならエラーを返す。

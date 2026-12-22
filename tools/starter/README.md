@@ -34,6 +34,8 @@ python3 -m harness metrics
 python3 -m harness cycle dev reviewer
 ```
 
+新規作業の `outcome` に再検査・差し戻し回数と割り当てから承認までの秒数を記録する。承認後、対象版の最初の CI 完了結果を確認したら、失敗なら `python3 -m harness outcome TASK --ci-failed RUN_ID`、成功なら `--ci-passed RUN_ID` で1回だけ登録する。外部照会はしない。`metrics` の `outcomes` は承認済みの各指標の既知件数、不明件数、合計、平均を表示する。未登録の CI、旧履歴、配布版に台帳のない関連反例は不明（`null`）。既知分がなければ合計・平均も不明。
+
 同じペアに進行中の作業があれば cycle は再開する。なければ空いている作業を priority の小さい順に選ぶ。idle は現在割り当てられる作業がない状態。`reasons` に作業なし（no_work）、ファイル重複（file_overlap）、使用中の反例に重なる候補（case_busy）、他の作業を担当している人数（agent_busy）を返す。no_work は他の3件数が全て0のときに1。escalate は検証3回連続失敗または差し戻し2回等で親の判断が必要な状態。提出後に入力が変わったら `python3 -m harness recheck trim-label dev --note-file target/recheck.txt --allow-protected 境界値試験の追加を確認済み` を使う。作業定義の変更時は `python3 -m harness cancel trim-label --note-file target/cancel.txt` で履歴を退避して再割り当てする。編集内容は取り消されない。
 
 検査前後で入力が変わるか検査後に入力を確認できないと、検査結果を破棄して `check_interrupted` を記録する。旧履歴の `check_failed` で理由が `inputs_changed` の場合も含め、試行数と検査総数には数え、実失敗の連続回数は変えない。中断した submit・recheck は入力が安定してからやり直す。再検査が中断した場合は以前の成功時の内容に戻っても承認できない。

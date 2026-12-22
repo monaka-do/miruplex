@@ -1,5 +1,6 @@
 """Local task dispatch for a trusted checkout. Only the coordinator writes state."""
 import argparse
+from datetime import datetime
 import hashlib
 import json
 import os
@@ -12,9 +13,9 @@ from harness.core import CheckFailed, cancel, digest, handoff, locked
 
 import yaml
 from cases import load_cases, select
-from check_tracking import load, taxonomy
+from check_tracking import check_registration, load, taxonomy
 from harness.memory import needs_attention, validate_guidance
-from harness.metrics import metrics
+from harness.metrics import metrics, outcome_command, record_ci, status_rows
 from plan_work import plan, task_id
 from regressions import record
 from check_policy import RUST_INPUTS, check_evidence, required_checks
@@ -227,11 +228,72 @@ def cycle(state, agents, filters, **options):
     return handoff(row)
 
 
+def registrations(root):
+    """Read the ledger once per observation. Missing evidence never gates approval."""
+    try:
+        ledger = load(root/"tracking/cases.yaml")
+        cases = ledger["cases"]
+        retired = ledger.get("retired", {})
+        if not isinstance(retired, dict) or not isinstance(cases, list):
+            return None
+        # Retired IDs still delimit the approval snapshot. A later retirement
+        # has no registration metadata and makes subsequent coverage unknown.
+        index = {}
+        for case in cases + [{"id": key} for key in retired]:
+            number = case["id"]
+            if not re.fullmatch(r"CT-[0-9]+", number):
+                return None
+            check_registration(case)
+            index[int(number[3:])] = case
+        if len(index) != len(cases) + len(retired):
+            return None
+        return index
+    except (KeyError, TypeError, ValueError, OSError, yaml.YAMLError):
+        return None
+
+
+def related_count(row, index):
+    data = row["outcome"]
+    first = data.get("case_watermark")
+    if index is None or first is None or not row["task"]["files"]:
+        return None
+    latest = max(index, default=0)
+    if latest < first:
+        return None
+    approved = datetime.fromisoformat(data["approved_at"])
+    files = set(row["task"]["files"])
+    count = observed = 0
+    for number, case in index.items():
+        if number <= first:
+            continue
+        observed += 1
+        stamp = case.get("registered_at")
+        if not stamp:
+            return None
+        if datetime.fromisoformat(stamp.replace("Z", "+00:00")) <= approved:
+            continue
+        if not case["files"]:
+            return None
+        count += bool(files.intersection(case["files"]))
+    # A gap may be a retired case. Never claim zero without complete coverage.
+    return count if observed == latest - first else None
+
+
+def refresh_related(root, state):
+    approved = [row for row in state.values()
+                if row["stage"] == "done" and row.get("outcome", {}).get("case_watermark") is not None]
+    if approved:
+        index = registrations(root)
+        for row in approved:
+            row["outcome"]["related_cases"] = related_count(row, index)
+
+
 def main():
     cli = argparse.ArgumentParser(description=__doc__)
     commands = cli.add_subparsers(dest="action", required=True)
     output.options(cli, commands)
     commands.add_parser("metrics")
+    outcome_command(commands)
     inspect = commands.add_parser("doctor", allow_abbrev=False)
     inspect.add_argument("--fix", action="store_true", help="中断した反例の登録を取り消す")
     dispatch = commands.add_parser("assign", allow_abbrev=False)
@@ -275,7 +337,7 @@ def main():
         board = proposals.Board(ROOT/"tracking/proposals.json", root=ROOT)
         board.capture(args, state)
         filters = dict(scope=args.scope, category=args.category, blockers=args.blockers) if args.action in ("assign", "plan", "cycle") else {}
-        tasks = catalog(ROOT, **filters) if args.action not in ("cancel", *proposals.ACTIONS) else {}
+        tasks = catalog(ROOT, **filters) if args.action not in ("cancel", "outcome", *proposals.ACTIONS) else {}
         automatic = args.action == "plan" or getattr(args, "auto", False)
         options = {}
         if args.action in ("assign", "cycle"):
@@ -284,8 +346,12 @@ def main():
             rows = select(load_cases(), **filters)
             generated = plan(rows, state, catalog(ROOT), reopen=options.get("reopen") is not None)
             tasks = {t["id"]: t for t in generated}
+        if args.action in ("metrics", "status", "outcome"):
+            refresh_related(ROOT, state)
         if args.action in proposals.ACTIONS:
             result = board.dispatch(args)
+        elif args.action == "outcome":
+            result = record_ci(state, args)
         elif args.action == "metrics":
             result = metrics(state)
         elif args.action == "cycle":
@@ -301,7 +367,7 @@ def main():
                 raise ValueError("no such assignment")
             result = cancel(state, args.task, args.note)
         elif args.action == "status":
-            result = dict(active_and_done=state, pending=[k for k, t in tasks.items() if core.eligible(state, t)])
+            result = dict(active_and_done=status_rows(state), pending=[k for k, t in tasks.items() if core.eligible(state, t)])
         else:
             row = state.get(args.task)
             if row and row.get("automatic"):
@@ -320,6 +386,10 @@ def main():
                                  allow_protected=getattr(args, "allow_protected", None),
                                  override=getattr(args, "override", None),
                                  cases=getattr(args, "case", ()), finding=bool(getattr(args, "finding", None)))
+                if args.action == "approve" and "outcome" in row:
+                    index = registrations(ROOT)
+                    if index is not None:
+                        row["outcome"].update(case_watermark=max(index, default=0), related_cases=0)
             except CheckFailed as exc:
                 failed = exc
             if getattr(args, "finding", None):
@@ -349,7 +419,7 @@ def main():
             # An interrupted rename must not add an H3 input under tracking/.
             board.save(staging=ROOT/"target/work" if getattr(args, "finding", None) else None)
         if not failed:
-            if args.action not in ("status", "plan", "metrics", "cycle", *proposals.ACTIONS):
+            if args.action not in ("status", "plan", "metrics", "outcome", "cycle", *proposals.ACTIONS):
                 result = handoff(result)
             result = board.present(args, result)
     if failed:

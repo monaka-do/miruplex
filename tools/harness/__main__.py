@@ -9,7 +9,7 @@ import sys
 
 from . import core, output, proposals
 from .memory import needs_attention, validate_guidance
-from .metrics import metrics
+from .metrics import metrics, outcome_command, record_ci, status_rows
 from .probes import evaluate
 
 
@@ -117,7 +117,9 @@ class Project:
     def dispatch(self, args, state):
         action = args.action
         if action == "status":
-            return dict(active_and_done=state, pending=[k for k, t in self.tasks.items() if core.eligible(state, t)])
+            return dict(active_and_done=status_rows(state), pending=[k for k, t in self.tasks.items() if core.eligible(state, t)])
+        if action == "outcome":
+            return record_ci(state, args)
         if action == "metrics":
             return metrics(state)
         if action == "plan":
@@ -169,6 +171,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="action", required=True)
     output.options(parser, sub)
+    outcome_command(sub)
     proposals.commands(sub, sub.add_parser("plan"))
     for name in ("metrics", "verify", "probe"):
         sub.add_parser(name)

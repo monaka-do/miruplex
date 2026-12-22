@@ -115,6 +115,16 @@ class ExportTest(unittest.TestCase):
         metrics = self.cli("metrics")
         self.assertEqual(metrics["check_failure"]["count"], 1)
         self.assertEqual(metrics["review_return"]["rate"], .5)
+        self.assertIsNone(metrics["outcomes"]["ci_failed"]["mean"])
+        self.cli("outcome", "trim-label", "--ci-failed", "123")
+        self.cli("outcome", "trim-label", "--ci-passed", "124", fail=True)
+        job = self.cli("status", "--task", "trim-label")["active_and_done"]["trim-label"]
+        self.assertEqual(job["outcome"]["ci_run_id"], "123")
+        observed = self.cli("metrics")["outcomes"]
+        for key in ("ci_failed", "rechecks", "returns"):
+            self.assertEqual(observed[key]["total"], 1)
+        self.assertGreaterEqual(observed["elapsed_seconds"]["total"], 0)
+        self.assertIsNone(observed["related_cases"]["total"])
 
     def test_portable_proposals(self):
         self.cli("cycle", "dev", "peer")

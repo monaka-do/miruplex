@@ -230,6 +230,33 @@ class FindingTest(unittest.TestCase):
         self.assertEqual(self.snapshot(), self.old)
         self.assertEqual(self.cli("doctor")["status"], "clean")
 
+    def test_registration_metadata(self):
+        from datetime import datetime, timezone
+        args = self.review()
+        before = datetime.now(timezone.utc)
+        with patch("regressions.run"), patch("regressions.subprocess.run"):
+            self.cli(*args)
+        row = ledger.load(self.path)["cases"][-1]
+        self.assertEqual(row.get("registration_version"), 2)
+        self.assertEqual(row["files"], ["tools/demo.py"])
+        registered = datetime.fromisoformat(row["registered_at"])
+        self.assertLessEqual(before, registered)
+        self.assertLessEqual(registered, datetime.now(timezone.utc))
+
+    def test_registration_validation(self):
+        doc = ledger.load(self.path)
+        ledger.check(doc)  # Legacy entries have no registration fields.
+        row = doc["cases"][-1]
+        row.update(registration_version=2, registered_at="2026-12-21T01:02:03Z",
+                   files=["src/lib.rs"])
+        ledger.check(doc)
+        for invalid in (dict(registration_version=1), dict(registered_at="2026-12-21"),
+                        dict(registered_at="invalid"), dict(files="src/lib.rs"),
+                        dict(files=["../x"]), dict(files=["/outside"]), dict(files=[""]),
+                        dict(files=["a", "a"])):
+            with self.subTest(invalid=invalid), self.assertRaises(ValueError):
+                ledger.check(dict(doc, cases=doc["cases"][:-1]+[dict(row, **invalid)]))
+
     def test_append(self):
         old_md, old_cases = self.before()
         self.assertEqual(finding.register(self.root, self.data), "CT-33")

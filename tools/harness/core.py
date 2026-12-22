@@ -9,6 +9,7 @@ from tempfile import NamedTemporaryFile, mkdtemp
 from uuid import uuid4
 
 from .memory import needs_attention, review_hints
+from .metrics import finish, new_outcome
 
 
 DEFAULT_MAX_ATTEMPTS = 5
@@ -211,7 +212,7 @@ def assign(root, tasks, state, agents, *, manifest, guidance=(), max_attempts=No
             old_id = last["task"]["id"]
             if state.get(old_id) is last:
                 state["archive/" + uuid4().hex] = state.pop(old_id)
-        row.update(telemetry=1, hints=review_hints(task, state, guidance))
+        row.update(telemetry=1, outcome=new_outcome(), hints=review_hints(task, state, guidance))
         state[task["id"]] = row
         return row
     raise NoTask("agent already assigned" if waiting else "no unassigned task with available files",
@@ -310,7 +311,7 @@ def advance(root, row, action, actor, note, *, manifest, select_checks, run_chec
             interruption = "inputs_unreadable"
         if interruption or test.returncode:
             outcome = "check_interrupted" if interruption else "check_failed"
-            row["history"].append(dict(action=outcome, actor=actor, suites=checks,
+            row["history"].append(dict(action=outcome, attempt=action, actor=actor, suites=checks,
                                        reason=interruption or "failed", **permissions))
             if exhausted(row):
                 block(row)
@@ -327,6 +328,7 @@ def advance(root, row, action, actor, note, *, manifest, select_checks, run_chec
             raise ValueError("inputs changed; recheck and review again")
         row["stage"] = "done" if action == "approve" else "revise"
         if action == "approve":
+            finish(row)
             row.pop("baseline", None)
     event = dict(action=action, actor=actor, note=note, **permissions)
     if cases:

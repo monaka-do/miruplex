@@ -1,7 +1,74 @@
 """Local event counts. A review finding is observable, an undiscovered bug is not."""
 from collections import Counter
+from datetime import datetime, timezone
+import re
 
 from .memory import event_action
+
+
+OUTCOME_FIELDS = ("ci_failed", "related_cases", "rechecks", "returns", "elapsed_seconds")
+
+
+def now():
+    return datetime.now(timezone.utc).isoformat()
+
+
+def new_outcome():
+    return dict(version=2, assigned_at=now(), approved_at=None, ci_run_id=None,
+                **dict.fromkeys(OUTCOME_FIELDS))
+
+
+def finish(row):
+    """Finalize observable counts only for assignments tracked from the start."""
+    data = row.get("outcome")
+    if not data:
+        return
+    data["approved_at"] = now()
+    elapsed = (datetime.fromisoformat(data["approved_at"]) -
+               datetime.fromisoformat(data["assigned_at"])).total_seconds()
+    data["elapsed_seconds"] = elapsed if elapsed >= 0 else None
+    data["rechecks"] = sum(e.get("attempt", e["action"]) == "recheck" for e in row["history"])
+    data["returns"] = sum(e["action"] == "changes" for e in row["history"])
+
+
+def outcome_command(commands):
+    parser = commands.add_parser("outcome", allow_abbrev=False, help="承認後最初のCI結果を1回だけ記録")
+    parser.add_argument("task")
+    result = parser.add_mutually_exclusive_group(required=True)
+    result.add_argument("--ci-failed", metavar="RUN_ID")
+    result.add_argument("--ci-passed", metavar="RUN_ID")
+
+
+def record_ci(state, args):
+    row = state.get(args.task, {})
+    data = row.get("outcome")
+    if row.get("stage") != "done" or not data or not data["approved_at"]:
+        raise ValueError("requires an approved assignment tracked from the start")
+    if data["ci_failed"] is not None:
+        raise ValueError("first CI result already recorded")
+    failed = args.ci_failed is not None
+    run = args.ci_failed if failed else args.ci_passed
+    if not re.fullmatch("[1-9][0-9]*", run):
+        raise ValueError("expected a positive CI run ID")
+    data.update(ci_run_id=run, ci_failed=int(failed))
+    return dict(task=args.task, outcome=data)
+
+
+def status_rows(state):
+    # Display unknown fields for old assignments without migrating stored history.
+    return {key: row if "outcome" in row else dict(row, outcome=dict.fromkeys(OUTCOME_FIELDS))
+            for key, row in state.items()}
+
+
+def outcome_totals(state):
+    approved = [row.get("outcome", {}) for row in state.values() if row.get("stage") == "done"]
+    report = {}
+    for key in OUTCOME_FIELDS:
+        values = [data[key] for data in approved if data.get(key) is not None]
+        report[key] = dict(known=len(values), unknown=len(approved)-len(values),
+                           total=sum(values) if values else None,
+                           mean=sum(values)/len(values) if values else None)
+    return report
 
 
 def ratio(count, total):
@@ -39,6 +106,7 @@ def metrics(state):
         review_return=ratio(current["changes"], decisions),
         review_with_finding=ratio(findings, decisions),
         true_miss_rate=None,
+        outcomes=outcome_totals(state),
         legacy=dict(assignments=len(state) - assignments,
                     review_return=ratio(legacy["changes"], legacy["approve"] + legacy["changes"]),
                     check_failure=None, review_with_finding=None),

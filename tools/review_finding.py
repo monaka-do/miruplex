@@ -1,4 +1,5 @@
 """Add a reviewer finding under work.py's exclusive coordinator lock."""
+from datetime import datetime, timezone
 import hashlib
 import os
 from pathlib import Path
@@ -56,7 +57,7 @@ def _line(text):
     return re.sub(r"([!-/:-@\[-`{-~])", r"\\\1", text)
 
 
-def register(root, data, *, generated=None, checkpoint=None):
+def register(root, data, *, files=(), generated=None, checkpoint=None):
     """Register metadata only. Never load test code from the review message."""
     root = Path(root).resolve()
     if root != ledger.ROOT.resolve():
@@ -83,7 +84,9 @@ def register(root, data, *, generated=None, checkpoint=None):
     # Until the reviewer narrows the scope, no verification is waived.
     row = {k: data[k] for k in ("scope", "category", "priority", "release_blocker",
                                  "title", "target_version", "reproduce", "actual")}
-    row = dict(id=case, **row, tags=data.get("tags", []), status="identified",
+    row = dict(id=case, registration_version=2,
+               registered_at=datetime.now(timezone.utc).isoformat(), files=list(dict.fromkeys(files)),
+               **row, tags=data.get("tags", []), status="identified",
                targets=[data["target"]], fixtures=[data["fixture"]],
                regression_test=data["test"],
                resolution=dict(policy="proposed", criterion=data["expected"]),

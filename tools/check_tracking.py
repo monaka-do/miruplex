@@ -1,5 +1,6 @@
 """Structural validation of traceability, never a substitute for the linked evidence."""
-from pathlib import Path
+from datetime import datetime, timedelta
+from pathlib import Path, PurePosixPath
 from collections import Counter
 import re,yaml
 ROOT=Path(__file__).resolve().parents[1]
@@ -47,6 +48,30 @@ def taxonomy():
     return labels
 
 
+def check_registration(row):
+    """F2 fields travel together. An empty file list denotes unknown scope."""
+    if not {"registered_at", "files", "registration_version"}.intersection(row):
+        return
+    name = row["id"]
+    version = row.get("registration_version")
+    valid(type(version) is int and version == 2, name+" registration version")
+    stamp = row.get("registered_at")
+    valid(isinstance(stamp, str), name+" registration timestamp")
+    try:
+        registered = datetime.fromisoformat(stamp.removesuffix("Z") + ("+00:00" if stamp.endswith("Z") else ""))
+    except ValueError as exc:
+        raise ValueError(name+" registration timestamp") from exc
+    valid(registered.utcoffset() == timedelta(0), name+" registration must use UTC")
+    files = row.get("files")
+    valid(isinstance(files, list), name+" registration files")
+    for path in files:
+        valid(isinstance(path, str) and path.isprintable() and path.strip()
+              and path != "." and "\\" not in path and not path.startswith("/")
+              and ".." not in PurePosixPath(path).parts and str(PurePosixPath(path)) == path,
+              name+" registration file path")
+    valid(len(files) == len(set(files)), name+" duplicate registration file")
+
+
 def check_classification(row, labels):
     name = row["id"]
     for field, group in (("scope", "scopes"), ("category", "categories"), ("priority", "priorities")):
@@ -92,6 +117,7 @@ def check(data, *, markdown=None):
         name=row['id']
         valid(isinstance(row.get("title"), str) and row["title"].strip(), name+" title")
         check_classification(row, labels)
+        check_registration(row)
         version=row.get('target_version')
         valid(isinstance(version,str) and version.strip(),name+' version')
         valid(row['targets'] and set(row['targets'])<=targets.keys(),name+' targets')

@@ -14,7 +14,7 @@ K1 着手時の `feature/ooxml-engine` の HEAD は `c0796506a1f1f7f4d128811bc80
 
 ## 進行中・保留中の作業
 
-`a04af71` の [作業一覧](tracking/work.yaml) は空。V1〜V3 と K1 は完了。F1 の[改善提案](docs/agent-workflow.md#改善提案の採点)は、初回判断前に予測を登録し、検証後に実測値・的中判定・記録のパスを残す。[CT-281](counterexamples.md) は合成試験で確認し、実運用の的中率は未測定。[指示書](docs/codex-tasks-2026-12-21.md) の次候補は F2（作業ごとの結果指標）。D2 は F1〜F5 の評価結果を待つ。
+`5a4f6ca` の [作業一覧](tracking/work.yaml) は空。V1〜V3 と K1 は完了。F1 の[改善提案](docs/agent-workflow.md#改善提案の採点)は、初回判断前に予測を登録し、検証後に実測値・的中判定・記録のパスを残す。[CT-281](counterexamples.md) は合成試験で確認し、実運用の的中率は未測定。[指示書](docs/codex-tasks-2026-12-21.md) の F2 で[承認後の結果](docs/agent-workflow.md#承認後の作業結果f2ct-282)を記録する。CT-282 は合成試験済み。旧履歴と未登録の CI は不明。次候補は F3（参考情報の受け渡し）。D2 は F1〜F5 の評価結果を待つ。
 
 - [Word の実資料試験](tests/word/corpus.md) は利用許諾のある4群12件と正解の照合が必要で、利用者の指示により保留中。D7（実資料の手元測定）は判断待ちのため着手しない。[新エンジンの公開判定](docs/rebuild/release/README.md) には配布版や実機などの検証も残る。
 - [反例台帳](tracking/cases.yaml) の CT-103 は操作欄の描画差による誤検出。CI は基準画像との比較を一時停止し、撮影を継続している。

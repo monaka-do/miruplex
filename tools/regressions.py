@@ -75,7 +75,7 @@ def record(data, row, *, checkpoint):
             generated = staged.read_bytes()
     else:
         run(path, red=True)
-    case = register(ROOT, data, generated=generated, checkpoint=checkpoint)
+    case = register(ROOT, data, files=row["task"]["files"], generated=generated, checkpoint=checkpoint)
     row.setdefault("findings", []).append(case)
     row["history"][-1]["finding"] = case
 

@@ -8404,3 +8404,36 @@ cases:
       command: python -B tools/test_foundation.py ExportTest.test_portable_proposals
       evidence: [tools/test_foundation.py, tools/starter/README.md]
     benchmark: {required: false, status: not_required, reason: 実運用の的中率や速度の評価は対象外}
+- id: CT-282
+  registration_version: 2
+  registered_at: '2026-12-22T06:58:41.517665+00:00'
+  files: [tools/harness/metrics.py, tools/harness/core.py, tools/work.py, tools/review_finding.py, tools/regressions.py]
+  scope: shared
+  category: performance
+  tags: []
+  priority: P2
+  release_blocker: false
+  title: 承認した作業の結果と観測できない値を区別できない
+  target_version: harness-F2
+  status: tested
+  targets: [HARNESS-13]
+  fixtures: [F2]
+  assumptions: 5a4f6ca は承認後の CI と反例の照合、作業ごとの再検査・差し戻し回数と経過時間の記録がない
+  resolution:
+    policy: proposed
+    criterion: 作業別の結果と承認分の集計で既知のゼロと欠測を区別する。旧記録は推測で補完しない
+  verification:
+    lean: {required: false, status: not_required, reason: 観測と集計の検査}
+    unit_test:
+      required: true
+      status: passed
+      version: harness-F2
+      command: python -B tools/test_review_finding.py FindingTest.test_registration_metadata FindingTest.test_registration_validation
+      evidence: [tools/test_review_finding.py, tracking/README.md]
+    integration_test:
+      required: true
+      status: passed
+      version: harness-F2
+      command: python -B tools/test_work_metrics.py OutcomeTest
+      evidence: [tools/test_work_metrics.py, docs/agent-workflow.md]
+    benchmark: {required: false, status: not_required, reason: 固定時刻による経過秒の照合であり速度評価は対象外}
