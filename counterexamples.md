@@ -262,3 +262,4 @@
 - CT-260　表題の継承元だけに hidden="1" を指定すると、Strict・Transitional ともスライド固有の表題まで Suppressed になる。[E1 の部品別の表示判定](docs/rebuild/vertical.md#e1)。
 - CT-261　有効なテキストフィールドを不正扱い。合成スライドの a:fld で pPr を追加、t または type を省略すると Structure.invalid。初稿では XML 空白を含む有効な ID も拒否。[E2 の分類対照](docs/rebuild/layers.md#e2)。
 - CT-262　表示用の要素パターンと型制約を混同。途中の未知要素、順序の相違、任意の lstStyle 省略、単位付き座標を不正扱い。初稿では必須の段落、間隔値、影色の欠落を未対応とした。[E2 の分類対照](docs/rebuild/layers.md#e2)。
+- CT-263　生成表を通る部品と手書き検査の範囲を文書で区別できない。34a2921 の package 配下で structure::selected を検索すると中核とテーマの一部だけに一致。[E3](review/e3.md)。手書き文法と XSD の対応を明記し、製品経路全体の生成表移行は別途検証。

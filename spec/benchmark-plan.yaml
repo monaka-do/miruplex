@@ -41,4 +41,5 @@ fixtures:
   A06: tests/rebuild/a6.py の合成3形式と画像部品の破損・未対応対照。
   E01: tests/rebuild/e1.py と src/rebuild/tests/inheritance.rs の表題プレースホルダー表示対照。
   E02: tests/rebuild/rich_slides.py の合成 CT-176/title.pptx によるフィールド・必須要素・型の分類対照。
+  E03: review/e3.md の手書き検査と生成表の対照。
 case_registry: tracking/cases.yaml

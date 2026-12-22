@@ -7879,3 +7879,28 @@ cases:
     from: identified
     to: tested
     reason: 限定文法の単体試験と合成 PPTX 経路の診断を確認。
+- id: CT-263
+  scope: shared
+  category: interaction
+  tags: []
+  priority: P1
+  release_blocker: false
+  title: 生成表を通る部品と手書き検査の範囲を文書で区別できない
+  target_version: e3-v1
+  status: specified
+  targets: [EC-01, EC-02]
+  fixtures: [E03]
+  assumptions: 34a2921 の package 配下で structure::selected を検索すると中核とテーマの一部だけに一致
+  resolution:
+    policy: proposed
+    criterion: 手書き文法と XSD の対応を明記し、製品経路全体の生成表移行は別途検証
+  verification:
+    lean: {required: false, status: not_required, reason: 形式制御の証明対象外}
+    unit_test:
+      required: true
+      status: passed
+      version: e3-v1
+      command: git grep -n structure::selected -- src/rebuild/src/package && git grep -l 製品の経路は現在、手書きの文法で検査している -- docs/rebuild/layers.md docs/rebuild/vertical.md
+      evidence: [review/e3.md]
+    integration_test: {required: false, status: not_required, reason: 今回は対象の境界を直接検査}
+    benchmark: {required: false, status: not_required, reason: 性能比較を含まない}

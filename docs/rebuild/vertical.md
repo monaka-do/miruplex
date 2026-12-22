@@ -6,6 +6,8 @@
 
 ## L2　構造解析
 
+**製品への適用範囲**　製品の経路は現在、手書きの文法で検査している。以下の生成表の説明は中核の縦断試作に対するもの。Viewer の package::office は Word の自動改ページを含め、形式別の sequence、order、deck/grammar 等を使う。例外は extended::parse で structure::selected を呼ぶテーマの一部。[製品の分岐](../../src/rebuild/src/package/office.rs)・[部品の検査](../../src/rebuild/src/package/office/extended.rs)。
+
 [生成器](../../tools/rebuild/schema.py) で ECMA-376 第5版の Strict / Transitional の原本を照合し、スキーマの要素・型・属性と、子の並びを判定する遷移表を生成した。実行時の Rust は XML の宣言順や接頭辞の文字列に依存しない。属性の明示値・宣言された既定値を別に保持し、採用値は L3 で決める。親が想定する部品役割も検査し、sld と sldLayout が逆なら単体 XSD の判定が正しくても停止する。
 
 対象は文書・ワークシート・スライド・レイアウトの4つの根と関連する型の一部。未生成の子は未対応。合成入力の確認には補助 XSD 検査器を使うが、その xml:space や既定値の補正は実行時の検査に移していない。[独立審査](../../evidence/rebuild-next/structure-review.md) のとおり、単位付き数値と空要素の空白判定を修正し、指数部を欠く数値は参照器が受理しても不正とした。試験数を規格網羅率と解釈しない。
