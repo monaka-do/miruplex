@@ -57,6 +57,11 @@ class ExportTest(unittest.TestCase):
         self.assertEqual(result.returncode != 0, fail, result.stderr or result.stdout)
         return result.stderr if fail else json.loads(result.stdout)
 
+    def test_idle_counts(self):
+        self.cli("cycle", "dev", "peer")
+        self.assertEqual(self.cli("cycle", "dev", "other")["reasons"]["agent_busy"], 1)
+        self.assertEqual(self.cli("cycle", "a", "b")["reasons"]["no_work"], 1)
+
     def test_block_and_reopen(self):
         cycle = ("cycle", "dev", "peer")
         self.cli(*cycle, "--max-attempts", "1")

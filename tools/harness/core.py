@@ -83,20 +83,35 @@ def retry_options(parser):
     parser.add_argument("--task", help="再開する作業IDまたは自動作業の反例ID")
 
 
+def save_state(folder, state):
+    """Atomic checkpoint; the caller must hold the coordinator lock."""
+    with NamedTemporaryFile("w", dir=folder, delete=False) as tmp:
+        json.dump(state, tmp, ensure_ascii=False, indent=2)
+    Path(tmp.name).replace(folder/"state.json")
+
+
 @contextmanager
-def locked(folder):
+def locked(folder, *, inspect=False):
     if folder.resolve() != folder or any((folder/f).is_symlink() for f in ("state.json", "lock")):
         raise ValueError("invalid state directory")
-    folder.mkdir(parents=True, exist_ok=True)
     path = folder/"state.json"
-    with (folder/"lock").open("a") as lock:
+    if inspect and not path.exists():
+        yield {}
+        return
+    if not inspect:
+        folder.mkdir(parents=True, exist_ok=True)
+    with (folder/"lock").open("r" if inspect else "a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
         state = json.loads(path.read_text()) if path.exists() else {}
+        if inspect:
+            # doctor must work even if the interrupted write broke ledger validation.
+            yield state
+            return
+        if any("pending_finding" in row for row in state.values()):
+            raise ValueError("pending finding; run work.py doctor before continuing")
         load_attempts(state)
         yield state
-        with NamedTemporaryFile("w", dir=folder, delete=False) as tmp:
-            json.dump(state, tmp, ensure_ascii=False, indent=2)
-        Path(tmp.name).replace(path)
+        save_state(folder, state)
 
 
 def fingerprint(root, task):
@@ -128,6 +143,15 @@ def cancel(state, key, note):
 class NoTask(ValueError):
     """No eligible assignment is currently available."""
 
+    def __init__(self, message, *, agent_busy=0, case_busy=0, file_overlap=0):
+        super().__init__(message)
+        self.counts = dict(agent_busy=agent_busy, case_busy=case_busy, file_overlap=file_overlap)
+
+    def idle(self, reserved=0):
+        counts = self.counts.copy()
+        counts["case_busy"] += reserved
+        return dict(next="idle", reasons=dict(no_work=int(not any(counts.values())), **counts))
+
 
 def assign(root, tasks, state, agents, *, manifest, guidance=(), max_attempts=None,
            reopen=None, task_id=None):
@@ -144,13 +168,18 @@ def assign(root, tasks, state, agents, *, manifest, guidance=(), max_attempts=No
     if reopen is not None and (not reopen.strip() or len(candidates) != 1):
         raise ValueError("--reopen requires a reason and one blocked task (use --task)")
     active = [row for row in state.values() if row["stage"] not in TERMINAL]
-    if any({dev, reviewer} & {r["dev"], r["reviewer"]} for r in active):
-        raise ValueError("agent already assigned")
+    occupied = {row[k] for row in active for k in ("dev", "reviewer")}
+    waiting = len(occupied.intersection(agents))
+    case_busy = file_overlap = 0
     busy = {case for row in active for case in row["task"].get("cases", []) + row.get("findings", [])}
     for task in sorted(candidates, key=lambda t: t["priority"]):
         if not busy.isdisjoint(task.get("cases", [])):
+            case_busy += 1
             continue
         if any(set(task["files"]) & set(r["task"]["files"]) for r in active):
+            file_overlap += 1
+            continue
+        if waiting:
             continue
         if not re.fullmatch("[a-z][a-z0-9-]*", task["id"]):
             raise ValueError("invalid task id")
@@ -185,7 +214,8 @@ def assign(root, tasks, state, agents, *, manifest, guidance=(), max_attempts=No
         row.update(telemetry=1, hints=review_hints(task, state, guidance))
         state[task["id"]] = row
         return row
-    raise NoTask("no unassigned task with available files")
+    raise NoTask("agent already assigned" if waiting else "no unassigned task with available files",
+                 agent_busy=waiting, case_busy=case_busy, file_overlap=file_overlap)
 
 
 def needs_recheck(history):

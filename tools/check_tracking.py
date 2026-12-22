@@ -61,8 +61,10 @@ def check_classification(row, labels):
     valid(type(row.get("release_blocker")) is bool, f"{name} missing or invalid release_blocker")
 
 
-def check_index(data):
-    ids=re.findall(r'^- (CT-\d+)　', (ROOT/'counterexamples.md').read_text(encoding='utf8'),re.M)
+def check_index(data, *, markdown=None):
+    if markdown is None:
+        markdown = (ROOT/'counterexamples.md').read_text(encoding='utf8')
+    ids=re.findall(r'^- (CT-\d+)　', markdown, re.M)
     retired = data.get('retired', {})
     valid(isinstance(retired, dict), 'invalid retired index')
     # Review findings are appended as YAML sequence entries to preserve existing comments.
@@ -80,8 +82,8 @@ def check_index(data):
     return ids
 
 
-def check(data):
-    check_index(data)
+def check(data, *, markdown=None):
+    check_index(data, markdown=markdown)
     targets=load('spec/invariants.yaml')['properties']
     fixtures=load('spec/benchmark-plan.yaml')['fixtures']
     labels=taxonomy()

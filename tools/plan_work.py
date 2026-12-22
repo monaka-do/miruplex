@@ -30,7 +30,7 @@ def task_id(row):
     return f"auto-{row['id'].lower()}-{key}"
 
 
-def plan(rows, state, manual, *, reopen=False):
+def plan(rows, state, manual, *, reopen=False, busy_cases=None):
     """Return next investigations. Completion never certifies product or release."""
     reserved = {case for task in manual.values() for case in task.get("cases", [])}
     for entry in state.values():
@@ -43,7 +43,11 @@ def plan(rows, state, manual, *, reopen=False):
         case = row["id"]
         missing = sorted(k for k, v in row["verification"].items()
                          if v["required"] and v["status"] != "passed")
-        if case in reserved or not (missing or row["release_blocker"]):
+        if not (missing or row["release_blocker"]):
+            continue
+        if case in reserved:
+            if busy_cases is not None:
+                busy_cases.add(case)
             continue
         key = task_id(row)
         identity = dict(id=key, auto_case=case, criteria={case: row["resolution"]["criterion"]})

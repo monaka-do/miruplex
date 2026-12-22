@@ -944,6 +944,41 @@ class ProposalTest(unittest.TestCase):
         self.addCleanup(mock.stop)
         return case
 
+    def test_cycle_idle_reasons(self):
+        case = self.automatic_case()
+        args = ("cycle", "alice", "bob", "--scope", "word")
+        empty = dict(no_work=0, file_overlap=0, case_busy=0, agent_busy=0)
+        case["release_blocker"] = False
+        self.assertEqual(self.cli(*args)["reasons"], dict(empty, no_work=1))
+        case["release_blocker"] = True
+        self.cli(*args)
+        # One case reserved before assignment, two more target the same file.
+        with patch("work.load_cases", return_value=[case, dict(case, id="CT-998"),
+                                                    dict(case, id="CT-997")]):
+            reply = self.cli("cycle", "c", "d", "--scope", "word")
+            self.assertEqual(reply["next"], "idle")
+            self.assertEqual(reply["reasons"], dict(empty, file_overlap=2, case_busy=1))
+
+    def test_cycle_reopen_filters_counts(self):
+        case = self.automatic_case()
+        cycle = ("cycle", "alice", "bob", "--scope", "word")
+        task = self.cli(*cycle, "--max-attempts", "1")["task"]
+        self.cli("cancel", task["id"], "stop")
+        with patch("work.load_cases", return_value=[case, dict(case, id="CT-998")]):
+            self.cli("cycle", "c", "d", "--scope", "word")
+            for key in (case["id"], task["id"]):
+                reply = self.cli(*cycle, "--task", key, "--reopen", "retry")
+                self.assertEqual(reply["reasons"], dict(no_work=0, file_overlap=1,
+                                                        case_busy=0, agent_busy=0))
+
+    def test_cycle_busy_agent(self):
+        self.automatic_case()
+        reply = self.cli("cycle", "alice", "dev", "--scope", "word")
+        self.assertEqual(reply["next"], "idle")
+        self.assertEqual(reply["reasons"], dict(no_work=0, file_overlap=0, case_busy=0, agent_busy=1))
+        with self.assertRaisesRegex(ValueError, "already assigned"):
+            self.cli("assign", "alice", "dev")
+
     def test_cancel_cycle_stops_at_limit(self):
         case = self.automatic_case()
         cycle = ("cycle", "alice", "bob", "--scope", "word")

@@ -1,6 +1,7 @@
 """Review-generated regressions. Only run in a trusted checkout."""
 import hashlib
 from pathlib import Path
+from tempfile import TemporaryDirectory
 import re
 import subprocess
 import sys
@@ -53,7 +54,7 @@ def run(path, *, red=False):
                          f"(status {result.returncode}) {result.stderr[-360:]}")
 
 
-def record(data, row):
+def record(data, row, *, checkpoint):
     from review_finding import register
     path = test_path(ROOT, data.get("test"))
     probe = data.pop("word_probe", None)
@@ -63,15 +64,18 @@ def record(data, row):
         subprocess.run([sys.executable, "tests/word/build.py"], cwd=ROOT, check=True)
     elif probe is not None:
         raise ValueError("word_probe requires word scope")
+    generated = None
     if probe is not None:
-        generate(path, probe)
-    try:
+        # Exercise the probe privately. Its tracked destination must remain
+        # untouched until the coordinator records the complete write plan.
+        with TemporaryDirectory(dir=ROOT/"target/work") as folder:
+            staged = Path(folder)/path.name
+            generate(staged, probe)
+            run(staged, red=True)
+            generated = staged.read_bytes()
+    else:
         run(path, red=True)
-        case = register(ROOT, data)
-    except Exception:
-        if probe is not None:
-            path.unlink(missing_ok=True)
-        raise
+    case = register(ROOT, data, generated=generated, checkpoint=checkpoint)
     row.setdefault("findings", []).append(case)
     row["history"][-1]["finding"] = case
 

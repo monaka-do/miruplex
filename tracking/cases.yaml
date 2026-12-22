@@ -8162,3 +8162,105 @@ cases:
       evidence: [evidence/e6/README.md]
     integration_test: {required: false, status: not_required, reason: 今回は対象の境界を直接検査}
     benchmark: {required: false, status: not_required, reason: 性能比較を含まない}
+- id: CT-274
+  scope: shared
+  category: scheduling
+  tags: []
+  priority: P1
+  release_blocker: false
+  title: 自動割当の待機理由を判別できない
+  target_version: harness-H6
+  status: tested
+  targets: [HARNESS-06]
+  fixtures: [H06]
+  resolution:
+    policy: proposed
+    criterion: cycle が作業なし・ファイル重複・反例使用中・担当作業中を区別し件数を返す
+  verification:
+    lean: {required: false, status: not_required, reason: 合成環境でCLIの結果と保存状態を照合}
+    unit_test:
+      required: true
+      status: passed
+      version: harness-H6
+      command: python -B tools/test_work.py ProposalTest.test_cycle_idle_reasons ProposalTest.test_cycle_busy_agent ProposalTest.test_cycle_reopen_filters_counts
+      evidence: [docs/agent-workflow.md]
+    integration_test:
+      required: true
+      status: passed
+      version: harness-H6
+      command: python -B tools/test_foundation.py ExportTest.test_idle_counts
+      evidence: [docs/agent-workflow.md]
+    benchmark: {required: false, status: not_required, reason: 性能評価は対象外}
+  history:
+  - version: harness-H6
+    from: identified
+    to: tested
+    reason: 合成の空き候補、使用中の反例、重複ファイルと担当の競合を区別。配布版の待機も確認。
+- id: CT-275
+  scope: shared
+  category: scheduling
+  tags: []
+  priority: P1
+  release_blocker: false
+  title: 反例の登録が中断して台帳と履歴が食い違う
+  target_version: harness-H6
+  status: tested
+  targets: [HARNESS-07]
+  fixtures: [H06]
+  resolution:
+    policy: proposed
+    criterion: 書き込み前に予定を永続化し、doctor は診断のみ、--fix 指定時に限り競合を確認して修復する
+  verification:
+    lean: {required: false, status: not_required, reason: 合成環境でCLIの結果と保存状態を照合}
+    unit_test:
+      required: true
+      status: passed
+      version: harness-H6
+      command: python -B tools/test_review_finding.py FindingTest.test_doctor_partial_conflict
+      evidence: [docs/agent-workflow.md]
+    integration_test:
+      required: true
+      status: passed
+      version: harness-H6
+      command: python -B tools/test_review_finding.py FindingTest.test_doctor_after_ledger
+      evidence: [docs/agent-workflow.md]
+    benchmark: {required: false, status: not_required, reason: 性能評価は対象外}
+  history:
+  - version: harness-H6
+    from: identified
+    to: tested
+    reason: 合成台帳の更新途中で中断。診断の非変更、競合の保護、明示修復を確認。
+- id: CT-276
+  scope: shared
+  category: scheduling
+  tags: []
+  priority: P1
+  release_blocker: false
+  title: 台帳の一時ファイルが検査入力に残る
+  target_version: harness-H6
+  status: tested
+  targets: [HARNESS-07]
+  fixtures: [H06]
+  resolution:
+    policy: proposed
+    criterion: 台帳置換前の中断でも修復後に検査入力が元に戻り再登録できる
+  verification:
+    lean: {required: false, status: not_required, reason: 合成環境でCLIの結果と保存状態を照合}
+    unit_test:
+      required: true
+      status: passed
+      version: harness-H6
+      command: python -B tools/test_review_finding.py FindingTest.test_doctor_temporary_inputs
+      evidence: [docs/agent-workflow.md]
+    integration_test:
+      required: true
+      status: passed
+      version: harness-H6
+      command: python -B tools/test_review_finding.py FindingTest.test_doctor_retry FindingTest.test_doctor_with_proposal
+      evidence: [docs/agent-workflow.md]
+    benchmark: {required: false, status: not_required, reason: 性能評価は対象外}
+  history:
+  - version: harness-H6
+    from: identified
+    to: tested
+    reason: 一時ファイルが検査入力に残らず、修復途中の再中断後も登録前の内容に戻せることを確認。

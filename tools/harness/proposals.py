@@ -195,9 +195,9 @@ class Board:
             seen.add(item["id"])
         self.added = []
 
-    def save(self):
+    def save(self, *, staging=None):
         self.path.parent.mkdir(parents=True, exist_ok=True)
-        with NamedTemporaryFile("w", encoding="utf-8", dir=self.path.parent, delete=False) as tmp:
+        with NamedTemporaryFile("w", encoding="utf-8", dir=staging or self.path.parent, delete=False) as tmp:
             json.dump(self.items, tmp, ensure_ascii=False, indent=2)
             tmp.write("\n")
         Path(tmp.name).replace(self.path)

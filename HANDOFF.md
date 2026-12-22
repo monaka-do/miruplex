@@ -665,4 +665,6 @@ H2・CT-222 は[変更範囲の検査](docs/agent-workflow.md#提出時の変更
 
 H5・CT-223 の[返信手順](docs/agent-workflow.md#返信の受け渡しh5ct-223)では、親が UTF-8 のファイルまたは標準入力を指定する。位置引数は互換用。返信をシェルに貼り付けない。
 
+H6・CT-274〜276 は[待機理由と反例登録の中断対応](docs/agent-workflow.md)を追加。`cycle` の `reasons` で担当・ファイル・反例の競合と候補なしを確認する。`changes --finding` 中断時は `python tools/work.py doctor` で診断し、登録を取り消すときだけ `--fix` を付ける。競合時は自動修復しない。合成環境で強制終了と再登録を確認。予定が記録される前の旧版の不整合や電源断は検証対象外。
+
 A0（対象 `7211301`）の[読み手の契約](docs/rebuild/layers.md#a0-読み手が判断する順序)と[合成対照](docs/rebuild/release/loading.md#合成入力による対照と引き継ぎ)を参照。CT-224〜233 は identified。受け付け緩和、上限変更、互換規則、D6 の採否は未決。A1 は未使用 Default と実際の部品拒否を分け、A2 は MCE と破損救済を分ける。

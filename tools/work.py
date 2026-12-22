@@ -1,6 +1,7 @@
 """Local task dispatch for a trusted checkout. Only the coordinator writes state."""
 import argparse
 import hashlib
+import json
 import os
 from pathlib import Path
 import re
@@ -203,12 +204,17 @@ def cycle(state, agents, filters, **options):
                     return handoff(core.block(row))
                 return dict(next="recheck", agent=row["dev"], task=row["task"], reason="inputs changed")
             return handoff(row)
-    generated = plan(rows, state, catalog(ROOT), reopen=options.get("reopen") is not None)
+    selected = options.get("task_id")
+    if selected is not None:
+        rows = [r for r in rows if selected in (r["id"], task_id(r))]
+    reserved = set()
+    generated = plan(rows, state, catalog(ROOT), reopen=options.get("reopen") is not None,
+                     busy_cases=reserved)
     tasks = {t["id"]: t for t in generated}
     try:
         row = assign(ROOT, tasks, state, agents, **options)
-    except core.NoTask:
-        return dict(next="idle", reason="no available automatic investigation")
+    except core.NoTask as exc:
+        return dict(exc.idle(len(reserved)), reason="no available automatic investigation")
     row["automatic"] = True
     return handoff(row)
 
@@ -218,6 +224,8 @@ def main():
     commands = cli.add_subparsers(dest="action", required=True)
     output.options(cli, commands)
     commands.add_parser("metrics")
+    inspect = commands.add_parser("doctor", allow_abbrev=False)
+    inspect.add_argument("--fix", action="store_true", help="中断した反例の登録を取り消す")
     dispatch = commands.add_parser("assign", allow_abbrev=False)
     dispatch.add_argument("agents", nargs=2)
     dispatch.add_argument("--auto", action="store_true")
@@ -246,6 +254,11 @@ def main():
             cmd.add_argument("--finding", type=Path)
             cmd.add_argument("--case", action="append", default=[])
     args = cli.parse_args()
+    if args.action == "doctor":
+        from review_finding import doctor
+        with locked(ROOT/"target/work", inspect=True) as state:
+            print(output.dumps(doctor(ROOT, state, fix=args.fix), pretty=args.pretty))
+        return
     proposals.read_note(args)
     if args.action in ("assign", "cycle", "submit", "recheck", "approve"):
         verify_frozen_ooxml(ROOT)
@@ -313,11 +326,20 @@ def main():
                     current.pop(new_test, None)
                 if row["inputs"] not in (digest(current), inputs(ROOT)):
                     raise ValueError("inputs changed before finding; recheck")
-                record(data, row)
+                def checkpoint(plan):
+                    # Keep the last committed review state on disk until both
+                    # ledgers, the test and the new history can be committed.
+                    folder = ROOT/"target/work"
+                    previous = json.loads((folder/"state.json").read_text())
+                    previous[args.task]["pending_finding"] = plan
+                    core.save_state(folder, previous)
+
+                record(data, row, checkpoint=checkpoint)
                 case = row["findings"][-1]
                 row.setdefault("digests", {})[case] = load_cases()[-1]["regression_digest"]
         if board.added and args.action != "propose":
-            board.save()
+            # An interrupted rename must not add an H3 input under tracking/.
+            board.save(staging=ROOT/"target/work" if getattr(args, "finding", None) else None)
         if not failed:
             if args.action not in ("status", "plan", "metrics", "cycle", *proposals.ACTIONS):
                 result = handoff(result)

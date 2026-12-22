@@ -143,8 +143,8 @@ class Project:
                 row = core.assign(self.root, self.tasks, state, args.agents,
                                   manifest=self.manifest, guidance=self.guidance,
                                   max_attempts=args.max_attempts, reopen=args.reopen, task_id=args.task)
-            except core.NoTask:
-                return {"next": "idle"}
+            except core.NoTask as exc:
+                return exc.idle()
             return core.handoff(row)
         if args.task not in state or args.task.startswith("archive/"):
             raise ValueError("unknown assignment")

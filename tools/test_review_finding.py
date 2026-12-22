@@ -46,6 +46,188 @@ class FindingTest(unittest.TestCase):
     def before(self):
         return self.md.read_bytes(), self.path.read_bytes()
 
+    def cli(self, *args):
+        import json
+        from io import StringIO
+        import work
+        with patch("work.ROOT", self.root), patch("regressions.ROOT", self.root), \
+             patch("work.verify_frozen_ooxml"), patch("sys.argv", ["work", *args]), \
+             patch("sys.stdout", new_callable=StringIO) as out:
+            work.main()
+            return json.loads(out.getvalue())
+
+    def review(self, generated=False):
+        import json
+        from types import SimpleNamespace
+        test = self.root/self.data["test"]
+        if generated:
+            self.data["word_probe"] = dict(body="<w:p/>", text="expected")
+            test.unlink()
+        (self.root/"tracking/work.yaml").write_text(json.dumps([
+            dict(id="demo", priority=1, goal="test", acceptance="check", files=["tools/demo.py"])]))
+        self.cli("assign", "dev", "peer")
+        (self.root/"tools").mkdir()
+        (self.root/"tools/demo.py").write_text("new")
+        with patch("work.run_checks", return_value=SimpleNamespace(returncode=0, stdout="PASS")):
+            self.cli("submit", "demo", "dev", "ok")
+        path = self.root/"target/finding"
+        path.write_text(json.dumps(self.data))
+        self.state = self.root/"target/work/state.json"
+        self.test = test
+        self.files = [self.state, self.md, self.path, self.test]
+        self.old = self.snapshot()
+        return ("changes", "demo", "peer", "check", "--finding", str(path))
+
+    def snapshot(self):
+        return [p.read_bytes() if p.exists() else None for p in self.files]
+
+    def interrupt(self, target, generated=False):
+        args = self.review(generated)
+        replace = Path.replace
+
+        def stop(path, dest):
+            result = replace(path, dest)
+            if dest == target:
+                raise SystemExit("interrupt")
+            return result
+
+        with patch("regressions.run"), patch("regressions.subprocess.run"), \
+             patch.object(Path, "replace", stop), self.assertRaises(SystemExit):
+            self.cli(*args)
+
+    def test_doctor_after_ledger(self):
+        self.interrupt(self.path)
+        self.assertNotEqual(self.before(), tuple(self.old[1:3]))
+        interrupted = self.snapshot()
+        self.assertIn(b'pending_finding', interrupted[0])
+        times = [f.stat().st_mtime_ns for f in self.files]
+        report = self.cli("doctor")
+        self.assertEqual(report["status"], "pending")
+        self.assertEqual(report["case"], "CT-33")
+        self.assertEqual(report["files"]["tracking/cases.yaml"], "written")
+        self.assertEqual(interrupted, self.snapshot())
+        self.assertEqual(times, [f.stat().st_mtime_ns for f in self.files])
+        with self.assertRaisesRegex(ValueError, "doctor"):
+            self.cli("assign", "a", "b")
+        self.assertEqual(self.cli("doctor", "--fix")["status"], "repaired")
+        self.assertEqual(self.snapshot(), self.old)
+        self.assertEqual(self.cli("doctor", "--fix")["status"], "clean")
+
+    def test_doctor_partial_conflict(self):
+        self.interrupt(self.md, generated=True)
+        self.assertTrue(self.test.exists())
+        report = self.cli("doctor")
+        self.assertEqual(report["files"]["counterexamples.md"], "written")
+        self.assertEqual(report["files"]["tracking/cases.yaml"], "original")
+        generated = self.test.read_bytes()
+        self.test.write_text("changed independently")
+        before = self.snapshot()
+        self.assertEqual(self.cli("doctor", "--fix")["status"], "conflict")
+        self.assertEqual(before, self.snapshot())
+        self.test.write_bytes(generated)
+        self.assertEqual(self.cli("doctor", "--fix")["status"], "repaired")
+        self.assertEqual(self.snapshot(), self.old)
+
+    def test_doctor_temporary_inputs(self):
+        from work import manifest
+        args = self.review()
+        before = manifest(self.root)
+        replace = Path.replace
+        seen = []
+
+        def observe(path, dest):
+            if dest == self.md:
+                seen.append(manifest(self.root))
+            return replace(path, dest)
+
+        with patch("regressions.run"), patch("regressions.subprocess.run"), \
+             patch.object(Path, "replace", observe):
+            self.assertEqual(self.cli(*args)["findings"], ["CT-33"])
+        self.assertEqual(seen, [before])
+        self.assertEqual(self.cli("doctor")["status"], "clean")
+
+    def test_doctor_with_proposal(self):
+        import json
+        from work import manifest
+        args = self.review() + ("--proposal", "idea", "basis", "check")
+        proposals = self.root/"tracking/proposals.json"
+        before = manifest(self.root)
+        replace = Path.replace
+        extras = []
+
+        def stop(path, dest):
+            if dest != proposals:
+                return replace(path, dest)
+            extras.extend(set(manifest(self.root)) - set(before))
+            replace(path, dest)
+            raise SystemExit("proposal saved before state")
+
+        with patch("regressions.run"), patch("regressions.subprocess.run"), \
+             patch.object(Path, "replace", stop), self.assertRaises(SystemExit):
+            self.cli(*args)
+        self.assertEqual(extras, [])
+        recorded, = json.loads(proposals.read_text())
+        self.assertEqual(self.cli("doctor", "--fix")["status"], "repaired")
+        with patch("regressions.run"), patch("regressions.subprocess.run"):
+            self.assertEqual(self.cli(*args)["proposal_ids"], [recorded["id"]])
+        self.assertEqual(json.loads(proposals.read_text()), [recorded])
+
+    def test_doctor_retry(self):
+        self.interrupt(self.path, generated=True)
+        written = self.md.read_bytes()
+        self.md.write_bytes(written + b"# human edit")
+        frozen = self.snapshot()
+        self.assertEqual(self.cli("doctor", "--fix")["status"], "conflict")
+        self.assertEqual(self.snapshot(), frozen)
+        self.md.write_bytes(written)
+        replace = Path.replace
+
+        def stop(path, dest):
+            result = replace(path, dest)
+            if dest == self.path:
+                raise SystemExit("interrupted repair")
+            return result
+
+        with patch.object(Path, "replace", stop), self.assertRaises(SystemExit):
+            self.cli("doctor", "--fix")
+        files = self.cli("doctor")["files"]
+        self.assertEqual(files["tracking/cases.yaml"], "original")
+        self.assertEqual(files["counterexamples.md"], "written")
+        self.assertEqual(self.cli("doctor", "--fix")["status"], "repaired")
+        self.assertEqual(self.snapshot(), self.old)
+
+    def test_doctor_after_plan(self):
+        self.assertEqual(self.cli("doctor")["status"], "clean")
+        self.assertFalse((self.root/"target").exists())
+        self.interrupt(self.root/"target/work/state.json", generated=True)
+        self.assertEqual(self.snapshot()[1:], self.old[1:])
+        self.assertEqual(set(self.cli("doctor")["files"].values()), {"original"})
+        self.assertEqual(self.cli("doctor", "--fix")["status"], "repaired")
+        self.assertEqual(self.snapshot(), self.old)
+
+    def test_doctor_after_generated_test(self):
+        args = self.review(generated=True)
+        with patch("regressions.run"), patch("regressions.subprocess.run"), \
+             patch("review_finding._replace", side_effect=OSError("no space")), \
+             self.assertRaises(OSError):
+            self.cli(*args)
+        self.assertEqual(self.cli("doctor")["files"][self.data["test"]], "written")
+        self.assertEqual(self.cli("doctor", "--fix")["status"], "repaired")
+        self.assertEqual(self.snapshot(), self.old)
+        with patch("regressions.run"), patch("regressions.subprocess.run"):
+            self.assertEqual(self.cli(*args)["findings"], ["CT-33"])
+        ledger.check(ledger.load(self.path))
+        self.assertEqual(self.cli("doctor")["status"], "clean")
+
+    def test_doctor_validation_failure(self):
+        self.data["fixture"] = "unknown"
+        args = self.review(generated=True)
+        with patch("regressions.run"), patch("regressions.subprocess.run"), \
+             self.assertRaisesRegex(ValueError, "fixtures"):
+            self.cli(*args)
+        self.assertEqual(self.snapshot(), self.old)
+        self.assertEqual(self.cli("doctor")["status"], "clean")
+
     def test_append(self):
         old_md, old_cases = self.before()
         self.assertEqual(finding.register(self.root, self.data), "CT-33")
