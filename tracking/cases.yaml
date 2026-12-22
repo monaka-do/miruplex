@@ -8701,3 +8701,36 @@ cases:
       command: python tools/rebuild/load_summary.py tests/fixtures/office-testset
       evidence: [docs/rebuild/a7.md]
     benchmark: {required: false, status: not_required, reason: 件数と停止位置の照合}
+- id: CT-291
+  registration_version: 2
+  registered_at: '2026-12-22T09:51:31.857822+00:00'
+  files: [tools/rebuild/audit_stops.py, tools/rebuild/a8_scan.py, tools/rebuild/a8_controls.py]
+  scope: shared
+  category: interaction
+  tags: [privacy, security]
+  priority: P2
+  release_blocker: false
+  title: 最初の停止だけでは後続の安全停止や他の部品の問題を検出できない
+  target_version: rebuild-A8
+  status: tested
+  targets: [EC-01, EC-04]
+  fixtures: [A07]
+  assumptions: c67aa90 で原本の先頭に外部参照が出る文書は1件だが対照でさらに2件が停止する
+  resolution:
+    policy: proposed
+    criterion: 原本、独立部品、静的所見、対照と未評価範囲を分離し、製品の判定を維持する
+  verification:
+    lean: {required: false, status: not_required, reason: 固定合成資料の開発用診断}
+    unit_test:
+      required: true
+      status: passed
+      version: rebuild-A8
+      command: python -B tests/rebuild/test_a8_scan.py
+      evidence: [tests/rebuild/test_a8_scan.py]
+    integration_test:
+      required: true
+      status: passed
+      version: rebuild-A8
+      command: python -B tests/rebuild/test_audit_stops.py
+      evidence: [tests/rebuild/test_audit_stops.py, docs/rebuild/a8.md]
+    benchmark: {required: false, status: not_required, reason: 停止と診断の照合}

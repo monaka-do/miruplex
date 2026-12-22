@@ -1,0 +1,82 @@
+"""A8 tests only use the pinned synthetic testset and small in-memory controls."""
+import json
+from pathlib import Path
+import subprocess
+import sys
+import unittest
+from unittest.mock import patch
+
+ROOT = Path(__file__).resolve().parents[2]
+SCRIPT = ROOT/'tools/rebuild/audit_stops.py'
+sys.path.insert(0, str(SCRIPT.parent))
+
+
+class AuditTests(unittest.TestCase):
+    def test_multi_stop(self):
+        import audit_stops as a
+        report = a.audit()
+        self.assertEqual((report['total'], report['opened']), (12, 1))
+        self.assertEqual(report['opened'], sum(r['original']['stage'] == 'Read' for r in report['documents']))
+        rows = {r['sha256'][:8]: r for r in report['documents']}
+        self.assertEqual(len(rows), 12)
+        self.assertEqual(sum(len(r['controls']) for r in rows.values()), 62)
+        self.assertEqual(rows['a214c5e3']['controls'], [])
+        for key in ('189e01f6', 'b0b9c633', 'ce752afd'):
+            row = rows[key]
+            self.assertEqual(row['original']['a0'], 'U03')
+            codes = {x['a0'] for x in row['controls']}
+            self.assertTrue({'U05', 'U09', 'U10', 'U11', 'U14'} <= codes)
+            steps = {item['change']: item for item in row['controls']}
+            self.assertEqual(steps['theme-vocabulary']['part_name'], 'word/styles.xml')
+            self.assertEqual(steps['vertical-alignment']['reason'], 'Structure.invalid')
+            self.assertEqual(steps['unresolved-parents']['part_name'], 'word/document.xml')
+            self.assertEqual(steps['unresolved-parents']['removed'], 6)
+            self.assertEqual(steps['unresolved-parents']['reason'],
+                             'Structure.invalid' if key == 'b0b9c633' else 'Structure.unsupported')
+        self.assertEqual(rows['6875b104']['controls'], [])
+        self.assertEqual(rows['6875b104']['static'], [])
+        self.assertIn('S06', [r['a0'] for r in rows['28e617cd']['controls']])
+        self.assertEqual(report['affected']['S04'], 3)
+        for key in ('7cf89562', '8042790f', '82420251'):
+            self.assertEqual((rows[key]['controls'] or [rows[key]['original']])[-1]['a0'], 'S04')
+        self.assertEqual(rows['a214c5e3']['static'], [])
+        self.assertEqual(rows['28e617cd']['controls'][-1]['a0'], 'S06')
+        self.assertEqual({x['part'] for x in rows['28e617cd']['static'] if x['a0'] == 'S06'},
+                         {'xl/worksheets/sheet2.xml', 'xl/charts/chart1.xml'})
+        self.assertNotIn('xl/worksheets/sheet2.xml', {x['part'] for x in rows['28e617cd']['isolated']})
+        self.assertTrue({'U20', 'U21'} <= {r['a0'] for r in rows['6cb576b8']['controls']})
+        self.assertEqual(report['by_evidence']['original']['S04'], 1)
+        self.assertEqual(report['by_evidence']['controls']['S04'], 2)
+        self.assertEqual(report['affected']['S06'], 1)
+        self.assertEqual(report, a.audit(reversed(list(a.inputs()))))
+        payload = json.dumps(report)
+        for token in ('http:', 'https:', 'file:', 'Target=', '<w:', '.docx', '.xlsx', '.pptx'):
+            self.assertNotIn(token, payload)
+
+    def test_identity_before_processing(self):
+        import audit_stops as a
+        with patch.object(a, 'observe') as observe, patch.object(a, 'unpack') as unpack:
+            src = list(a.inputs())
+            for docs in ([], [b'secret'] * 12, src[:-1], src + [b'unknown'], src[:-1] + src[:1],
+                         src[:-1] + [src[-1] + b'x']):
+                with self.assertRaises(ValueError):
+                    a.audit(docs)
+            unpack.assert_not_called()
+            observe.assert_not_called()
+
+    def test_zip_budget_before_read(self):
+        import audit_stops as a
+        from zipfile import ZipFile
+        data = a.pack({str(i): b'opaque' for i in range(49)})
+        with patch.object(ZipFile, 'open', side_effect=AssertionError):
+            self.assertIsNone(a.unpack(data))
+
+    def test_unknown_path(self):
+        p = subprocess.run([sys.executable, SCRIPT, 'SECRET'], capture_output=True)
+        self.assertEqual(p.returncode, 1)
+        self.assertIn(b'A8 unavailable', p.stderr)
+        self.assertNotIn(b'SECRET', p.stderr + p.stdout)
+
+
+if __name__ == '__main__':
+    unittest.main()
