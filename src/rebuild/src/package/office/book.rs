@@ -91,7 +91,7 @@ struct Workbook<'a> {
 }
 
 // §18.2.19 The localSheetId and activeTab are zero-based positions, never sheetId.
-fn workbook(doc: &Input) -> Checked<Workbook<'_>> {
+fn workbook<'a>(doc: &'a Input, stop: &mut Stop) -> Checked<Workbook<'a>> {
     let book = doc.root(&doc.main)?;
     book.check("x:workbook", &["conformance"])?;
     if let Some(class) = book.attr("conformance") {
@@ -194,6 +194,7 @@ fn workbook(doc: &Input) -> Checked<Workbook<'_>> {
             require(n.name == "x:definedName")?;
             let label = text(n, &["name", "localSheetId"])?;
             if n.get("name")? != "_xlnm.Print_Area" {
+                stop.set("U16", "defined-name", &doc.main, book.part, None);
                 return Err(UNSUPPORTED);
             }
             let position = index(n, "localSheetId")?;
@@ -239,15 +240,35 @@ fn shared(sst: Option<&Node>) -> Checked<Vec<(&str, Origin)>> {
     }
     Ok(entries)
 }
-pub(super) fn read(doc: &Input) -> Checked<Projection> {
-    let book = workbook(doc)?;
-    let styles = style::parse(doc)?;
+#[cfg(test)]
+fn read(doc: &Input) -> Checked<Projection> {
+    read_record(doc, &mut Stop::default())
+}
+pub(super) fn read_record(doc: &Input, stop: &mut Stop) -> Checked<Projection> {
+    let book = workbook(doc, stop)?;
+    let styles = style::parse(doc, stop)?;
     let sst = related(doc, "sharedStrings")?;
     let strings = shared(sst)?;
     let mut totals = grid::Totals::default();
     let mut sheets = Vec::new();
     for table in &book.tables {
-        sheets.push(grid::parse(table, &book, &styles, &strings, &mut totals)?);
+        sheets.push(
+            grid::parse(table, &book, &styles, &strings, &mut totals).inspect_err(|e| {
+                if e.kind == Fault::Unsupported
+                    && table
+                        .root
+                        .child("x:pageSetup")
+                        .is_some_and(|n| e.part_id == n.part && e.byte == n.byte)
+                {
+                    let path = doc
+                        .roots
+                        .iter()
+                        .find(|(_, v)| v.part == e.part_id)
+                        .map_or("", |(p, _)| p);
+                    stop.set("U17", "page-setup", path, e.part_id, None);
+                }
+            })?,
+        );
     }
     // Workbook text count includes cached strings and inline values, never an index bound.
     if let Some(s) = sst.filter(|s| s.attr("count").is_some()) {

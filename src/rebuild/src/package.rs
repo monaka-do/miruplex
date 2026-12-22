@@ -2,6 +2,8 @@
 //! ファイルシステムも外部 URI も参照しない。描画に使う部品の構造検査は後段。
 mod archive;
 mod document;
+mod stop;
+use stop::Stop;
 pub mod office;
 mod relationships;
 use crate::xml::{self, Event, Start};
@@ -264,7 +266,7 @@ struct Link {
     path: String,
 }
 
-fn read_links(source: &str, bytes: &Entry) -> Checked<BTreeMap<String, Link>> {
+fn read_links(source: &str, bytes: &Entry, stop: &mut Stop) -> Checked<BTreeMap<String, Link>> {
     let part = metadata(bytes)?;
     let mut tags = Tags::root(&part, RELS, "Relationships")?;
     let mut links = BTreeMap::new();
@@ -274,6 +276,7 @@ fn read_links(source: &str, bytes: &Entry) -> Checked<BTreeMap<String, Link>> {
         let mode = attr(row, "TargetMode").unwrap_or("Internal");
         if mode == "External" || path.contains(':') || path.starts_with("//") || path.contains('\\')
         {
+            stop.set("S04", "external-target", "", bytes.id, attr(row, "Type"));
             return Err(Error {
                 part_id: part.part_id,
                 byte: row.byte,
@@ -309,7 +312,7 @@ impl Opc {
             None => format!("_rels/{source}.rels"),
         };
         let bytes = self.files.remove(&path).ok_or(INVALID)?;
-        let links = read_links(source, &bytes)?;
+        let links = read_links(source, &bytes, &mut Stop::default())?;
         require(links.values().all(|link| link.path.ends_with(".xml")))?;
         Ok(links)
     }
@@ -590,6 +593,9 @@ fn unpack(bytes: &[u8]) -> Checked<Files> {
 }
 
 fn unpack_with(bytes: &[u8], budget: Budget) -> Checked<Files> {
+    unpack_record(bytes, budget, &mut Stop::default())
+}
+fn unpack_record(bytes: &[u8], budget: Budget, stop: &mut Stop) -> Checked<Files> {
     if bytes.len() > budget.input {
         return Err(LIMIT);
     }
@@ -600,6 +606,7 @@ fn unpack_with(bytes: &[u8], budget: Budget) -> Checked<Files> {
     }
     let count = usize::from(word(end, 10));
     if count > budget.entries {
+        stop.set("S01", "entry-count", "ZIP", 0, None);
         return Err(LIMIT);
     }
     require(count == usize::from(word(end, 8)))?;
@@ -636,6 +643,9 @@ fn unpack_with(bytes: &[u8], budget: Budget) -> Checked<Files> {
                     || budget.allow_binary && binary(name)
                     || budget.extended && extended_binary(name)))
         {
+            if name.ends_with(".vml") && name.split('/').all(segment) {
+                stop.set("U02", "vml-part", name, index as u64 + 1, None);
+            }
             return Err(UNSUPPORTED);
         }
         require(names.insert(name.to_ascii_lowercase()))?;

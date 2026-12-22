@@ -8470,3 +8470,36 @@ cases:
       command: python -B tools/test_foundation.py ExportTest.test_feedback_in_starter_handoffs
       evidence: [tools/test_foundation.py, docs/agent-workflow.md]
     benchmark: {required: false, status: not_required, reason: 表示と申告の検査}
+- id: CT-284
+  registration_version: 2
+  registered_at: '2026-12-22T08:22:44.598518+00:00'
+  files: [tools/rebuild/load_summary.py, src/rebuild/src/package/stop.rs]
+  scope: shared
+  category: interaction
+  tags: []
+  priority: P2
+  release_blocker: false
+  title: 一次停止の部品と規則を区別できない
+  target_version: rebuild-A7
+  status: tested
+  targets: [EC-01, EC-02]
+  fixtures: [A07]
+  assumptions: 22bc722 の合成資料で 一次停止の部品と規則を区別できない
+  resolution:
+    policy: proposed
+    criterion: 固定語彙で原因を示し入力名や文書内容を出さない
+  verification:
+    lean: {required: false, status: not_required, reason: 合成入力の読込試験}
+    unit_test:
+      required: true
+      status: passed
+      version: rebuild-A7
+      command: python tests/rebuild/test_load_summary.py SummaryTests.test_a7_locations
+      evidence: [tests/rebuild/test_load_summary.py]
+    integration_test:
+      required: true
+      status: passed
+      version: rebuild-A7
+      command: python tools/rebuild/load_summary.py tests/fixtures/office-testset
+      evidence: [docs/rebuild/a7.md]
+    benchmark: {required: false, status: not_required, reason: 件数と停止位置の照合}

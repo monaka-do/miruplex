@@ -295,7 +295,7 @@ impl Tables<'_> {
     }
 }
 
-pub(super) fn parse(doc: &Input) -> Checked<Vec<Style>> {
+pub(super) fn parse(doc: &Input, stop: &mut Stop) -> Checked<Vec<Style>> {
     let theme = related(doc, "theme")?;
     let Some(root) = related(doc, "styles")? else {
         return Ok(vec![Style::default()]);
@@ -315,6 +315,16 @@ pub(super) fn parse(doc: &Input) -> Checked<Vec<Style>> {
             "x:tableStyles",
         ],
     )?;
+    let path = doc
+        .roots
+        .iter()
+        .find(|(_, v)| v.part == root.part)
+        .map_or("", |(p, _)| p.as_str());
+    let mut mark = |rule, e: &Error| {
+        if e.kind == Fault::Unsupported {
+            stop.set("U18", rule, path, root.part, None);
+        }
+    };
     let mut formats = BTreeMap::new();
     if root.child("x:numFmts").is_some() {
         for n in list(root, "x:numFmts", "x:numFmt")? {
@@ -328,7 +338,10 @@ pub(super) fn parse(doc: &Input) -> Checked<Vec<Style>> {
                 "hh:mm" => Format::Time,
                 "0.0%" => Format::Percent,
                 "General" => Format::General,
-                _ => return Err(UNSUPPORTED),
+                _ => {
+                    mark("number-format", &UNSUPPORTED);
+                    return Err(UNSUPPORTED);
+                }
             };
             require(formats.insert(id, (fmt, explicit(n))).is_none())?;
         }
@@ -344,8 +357,16 @@ pub(super) fn parse(doc: &Input) -> Checked<Vec<Style>> {
             .iter()
             .map(|n| font(n, theme))
             .collect::<Checked<_>>()?,
-        fills: parts[1].iter().map(fill).collect::<Checked<_>>()?,
-        borders: parts[2].iter().map(border).collect::<Checked<_>>()?,
+        fills: parts[1]
+            .iter()
+            .map(fill)
+            .collect::<Checked<_>>()
+            .inspect_err(|e| mark("pattern-fill", e))?,
+        borders: parts[2]
+            .iter()
+            .map(border)
+            .collect::<Checked<_>>()
+            .inspect_err(|e| mark("border", e))?,
         parts,
     };
     let parents = list(root, "x:cellStyleXfs", "x:xf")?
@@ -354,7 +375,10 @@ pub(super) fn parse(doc: &Input) -> Checked<Vec<Style>> {
         .collect::<Checked<Vec<_>>>()?;
     let styles = list(root, "x:cellXfs", "x:xf")?
         .iter()
-        .map(|n| tab.xf(n, Some(&parents)))
+        .map(|n| {
+            tab.xf(n, Some(&parents))
+                .inspect_err(|e| mark("cell-xf", e))
+        })
         .collect::<Checked<Vec<_>>>()?;
     require(!styles.is_empty())?;
     if root.child("x:cellStyles").is_some() {

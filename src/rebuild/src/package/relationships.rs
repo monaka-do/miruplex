@@ -93,7 +93,15 @@ fn check_default(ext: &str, mime: &str, multi: bool) -> Checked<()> {
     }
 }
 
+#[cfg(test)]
 fn content_types(files: &Files, multi: bool) -> Checked<BTreeMap<String, String>> {
+    content_types_record(files, multi, &mut Stop::default())
+}
+pub(super) fn content_types_record(
+    files: &Files,
+    multi: bool,
+    stop: &mut Stop,
+) -> Checked<BTreeMap<String, String>> {
     let part = metadata(files.get(MANIFEST).ok_or(INVALID)?)?;
     let mut tags = Tags::root(&part, TYPES, "Types")?;
     // Inventory all physical members, including orphans and overridden parts.
@@ -124,7 +132,16 @@ fn content_types(files: &Files, multi: bool) -> Checked<BTreeMap<String, String>
                 let row = tags.empty(name, &["PartName", "ContentType"])?;
                 let key = get(row, "PartName")?.strip_prefix('/').ok_or(INVALID)?;
                 let key = key.to_ascii_lowercase();
-                require(names.contains(&key))?;
+                if !names.contains(&key) {
+                    stop.set(
+                        "U03",
+                        "override-without-part",
+                        MANIFEST,
+                        files[MANIFEST].id,
+                        None,
+                    );
+                    return Err(INVALID);
+                }
                 let mime = get(row, "ContentType")?;
                 media_type(mime)?;
                 require(overrides.insert(key, mime).is_none())?;
@@ -246,13 +263,19 @@ pub(super) fn parse(files: &Files) -> Checked<Graph> {
 }
 
 pub(super) fn parse_graph(files: &Files, multi: bool) -> Checked<Graph> {
-    let types = content_types(files, multi)?;
+    parse_graph_record(files, multi, &mut Stop::default())
+}
+pub(super) fn parse_graph_record(files: &Files, multi: bool, stop: &mut Stop) -> Checked<Graph> {
+    let types = content_types_record(files, multi, stop)?;
     let mut links = BTreeMap::new();
     for (name, entry) in files.iter().filter(|(name, _)| name.ends_with(".rels")) {
         let owner = owner_of(name)?;
         require(owner.is_empty() || types.contains_key(&owner))?;
-        let rows = read_links(&owner, entry)?;
-        require(!rows.is_empty())?;
+        let rows = read_links(&owner, entry, stop).inspect_err(|_| stop.locate(name))?;
+        if rows.is_empty() {
+            stop.set("U03", "empty-relationships", name, entry.id, None);
+            return Err(INVALID);
+        }
         require(links.insert(owner, rows).is_none())?;
     }
     let mut candidates = links.get("").ok_or(INVALID)?.values().filter_map(|link| {
@@ -296,6 +319,13 @@ pub(super) fn parse_graph(files: &Files, multi: bool) -> Checked<Graph> {
                         rows.values()
                             .any(|r| r.kind.rsplit_once('/') == Some((ns, "image")))
                     }) {
+                        stop.set(
+                            "U05",
+                            "drawing-without-picture",
+                            &link.path,
+                            files[&link.path].id,
+                            Some(&link.kind),
+                        );
                         return Err(UNSUPPORTED);
                     }
                 }
@@ -305,7 +335,28 @@ pub(super) fn parse_graph(files: &Files, multi: bool) -> Checked<Graph> {
                 )?,
                 Some("chart") => require(owner == SLIDE && dest == CHART)?,
                 Some("package") => require(owner == CHART && dest == EMBEDDED)?,
-                _ => check_edge(owner, &link.kind, dest, ns)?,
+                _ => check_edge(owner, &link.kind, dest, ns).inspect_err(|e| {
+                    if *e == UNSUPPORTED
+                        && matches!(
+                            extra,
+                            Some(
+                                "notesSlide"
+                                    | "notesMaster"
+                                    | "footnotes"
+                                    | "endnotes"
+                                    | "custom-properties"
+                            )
+                        )
+                    {
+                        stop.set(
+                            "U05",
+                            "unsupported-edge",
+                            &link.path,
+                            files[&link.path].id,
+                            Some(&link.kind),
+                        );
+                    }
+                })?,
             }
             require(targets.insert(&link.path))?;
             // 早期群では1シート・1スライド・1マスターまで。マスター下は複数可。

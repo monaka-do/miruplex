@@ -338,13 +338,13 @@ enum Mode {
 }
 
 fn read_with(bytes: &[u8], mode: Mode) -> Result<Book, LoadError> {
-    read_record(bytes, mode, &mut Default::default())
+    read_record(bytes, mode, &mut Default::default(), &mut Stop::default())
 }
 
 /// Synthetic observations only. No original bytes, paths, or display items.
 pub fn image_report(bytes: &[u8]) -> Value {
     let mut images = media::support::Trace::default();
-    let result = read_record(bytes, Mode::Strict, &mut images);
+    let result = read_record(bytes, Mode::Strict, &mut images, &mut Stop::default());
     let status = match result {
         Ok(_) => "strict",
         Err(e) => e.error.kind.code(),
@@ -356,14 +356,32 @@ pub fn image_table() -> Value {
     media::support::table()
 }
 
+/// Same entry path, with an input-local, redacted first-stop witness.
+#[cfg(not(target_arch = "wasm32"))]
+pub fn diagnose(bytes: &[u8], compatible: bool) -> (Result<Book, LoadError>, Value) {
+    let mut stop = Stop::default();
+    let result = read_record(
+        bytes,
+        if compatible {
+            Mode::Compatible
+        } else {
+            Mode::Strict
+        },
+        &mut Default::default(),
+        &mut stop,
+    );
+    (result, stop.report())
+}
+
 fn read_record(
     bytes: &[u8],
     mode: Mode,
     trace: &mut media::support::Trace,
+    stop: &mut Stop,
 ) -> Result<Book, LoadError> {
     let try_ids = matches!(mode, Mode::Compatible | Mode::Trial);
     trace.display = matches!(mode, Mode::Display);
-    let files = unpack_with(
+    let files = unpack_record(
         bytes,
         Budget {
             extended: true,
@@ -372,9 +390,10 @@ fn read_record(
             total: 24 << 20,
             ..archive::EXPANDED
         },
+        stop,
     )
     .map_err(at(Stage::Zip))?;
-    let graph = relationships::parse_graph(&files, true).map_err(at(Stage::Opc))?;
+    let graph = relationships::parse_graph_record(&files, true, stop).map_err(at(Stage::Opc))?;
     let mut doc = Input {
         trial_safe: try_ids && graph.profile == Profile::Transitional,
         profile: graph.profile,
@@ -446,7 +465,7 @@ fn read_record(
             {
                 sheets::read(&doc)
             } else if doc.profile == Profile::Transitional {
-                book::read(&doc)
+                book::read_record(&doc, stop)
             } else {
                 Err(UNSUPPORTED)
             },

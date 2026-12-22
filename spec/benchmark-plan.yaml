@@ -53,4 +53,5 @@ fixtures:
   F1: tools/test_work.py の予測・実測・旧版互換試験と tools/test_foundation.py の配布版試験。
   F2: tools/test_work_metrics.py の固定時刻・合成作業と tools/test_review_finding.py の反例登録試験。
   F3: tools/test_work.py の参考情報の比較・提示・提出試験と tools/test_foundation.py の配布版受け渡し試験。
+  A07: tests/fixtures/office-testset の合成12件と Excel の最小合成対照。
 case_registry: tracking/cases.yaml

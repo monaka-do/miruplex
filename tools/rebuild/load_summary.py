@@ -69,13 +69,16 @@ def diagnostic(result, compatible=False):
 
 
 def summarize(inputs, compatible=False):
-    command = [OFFICE, "--compatible"] if compatible else [OFFICE]
+    command = [OFFICE, "--summary-compatible" if compatible else "--summary"]
     rows = []
     counts = Counter()
     for data in inputs:
         output = subprocess.run(command, input=data, capture_output=True, check=True)
-        stage, reason, part = diagnostic(json.loads(output.stdout), compatible)
-        rows.append(dict(sha256=sha256(data).hexdigest(), stage=stage, reason=reason, part=part))
+        result = json.loads(output.stdout)
+        stage, reason, part = diagnostic(result, compatible)
+        detail = result.get("detail") or {}
+        part = part or detail.pop("ordinal", None)
+        rows.append(dict(sha256=sha256(data).hexdigest(), stage=stage, reason=reason, part=part, **detail))
         if stage != "Read":
             counts[reason] += 1
     ordered = sorted(counts, key=lambda reason: (-counts[reason], reason))

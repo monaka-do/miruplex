@@ -13,6 +13,31 @@ sys.path.insert(0, str(SCRIPT.parent))
 
 
 class SummaryTests(unittest.TestCase):
+    def test_a7_native_redaction(self):
+        from load_summary import OFFICE
+        data = (ROOT / "tests/fixtures/iso-refresh/examples/tracker.xlsx").read_bytes()
+        for mode in ("--summary", "--summary-compatible"):
+            result = subprocess.run([OFFICE, mode], input=data, capture_output=True, check=True)
+            self.assertEqual(result.stderr, b"")
+            self.assertEqual(list(json.loads(result.stdout)), ["load"])
+
+    def test_a7_locations(self):
+        from load_summary import directory_inputs, summarize
+        result = summarize(directory_inputs(ROOT / "tests/fixtures/office-testset"))
+        self.assertEqual(result["total"], 12)
+        rows = {row["sha256"][:8]: row for row in result["documents"]}
+        for key, code, rule in [
+                ("189e01f6", "U03", "empty-relationships"),
+                ("6cb576b8", "U03", "override-without-part"),
+                ("31dd0f6c", "U02", "vml-part"),
+                ("6875b104", "S01", "entry-count"),
+                ("82420251", "S04", "external-target"),
+                ("28e617cd", "U05", "drawing-without-picture")]:
+            self.assertEqual((rows[key]["a0"], rows[key]["rule"]), (code, rule))
+        self.assertEqual(rows["82420251"]["relationship"], "hyperlink")
+        self.assertEqual(rows["28e617cd"]["relationship"], "drawing")
+        self.assertEqual(rows["6cb576b8"]["part_name"], "[Content_Types].xml")
+
     def test_private_directory(self):
         with tempfile.TemporaryDirectory() as tmp:
             directory = Path(tmp)
