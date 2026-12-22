@@ -341,7 +341,13 @@ interface RichItem extends SectionItem {
     line: number;
     image: string | null;
 }
+// Top/right/bottom/left edges in eighths of a point (negative = dotted,
+// zero = painted by neighbour), same order for padding in CSS px, then
+// vertical text and vertical centering. Flat to preserve the JSON depth cap.
+type WordCell = [number,number,number,number,number,number,number,number,boolean,boolean];
 interface WordItem extends RichItem {
+    wordCell?: WordCell;
+    hanging?: number;
     // header, body paragraph, body fixed block (inline drawing or table), footer
     flow: [0 | 1 | 2 | 3, number, number];
     // Body start, logical block, unpaginated y/height, paragraph flags, spacing before.
@@ -515,6 +521,8 @@ export function validateSection(source: string, position: number, images: Raster
         const overlay = !rich && allowFrames && kind !== "word" && Object.hasOwn(item, "image");
         requireValid(!overlays || overlay);
         const extra = sheet ? ["stripe", "autoBorder", "diagonal", "rotation"].filter(k => Object.hasOwn(item, k)) : [];
+        if (word && Object.hasOwn(item, "wordCell")) extra.push("wordCell");
+        if (word && Object.hasOwn(item, "hanging")) extra.push("hanging");
         expected += extra.length;
         exactFields(item, overlay ? [...fieldsPerItem, "image"] : extra.length ? [...fieldsPerItem, ...extra] : fieldsPerItem);
         const { text, rect, px, bold, fill, ink, row, col, span, turn } = item;
@@ -576,9 +584,22 @@ export function validateSection(source: string, position: number, images: Raster
         if (word) {
             const current = item as WordItem;
             const { flow, paging } = current;
+            if (Object.hasOwn(current, "wordCell")) {
+                const a = current.wordCell;
+                requireValid(row > 0 && border && image === null && Array.isArray(a) && a.length === 10 &&
+                    a.slice(0,4).every(v => typeof v === "number" && Number.isInteger(v) &&
+                        (v === 0 || (Math.abs(v) >= 2 && Math.abs(v) <= 96))) &&
+                    a.slice(4,8).every(v => typeof v === "number" && Number.isFinite(v) && v >= 0) &&
+                    a[4] + a[6] < h && a[5] + a[7] < w &&
+                    typeof a[8] === "boolean" && typeof a[9] === "boolean");
+            }
             requireValid(length <= 16384 && Array.isArray(flow) && flow.length === 3 && flow.every(Number.isFinite));
             requireValid(Array.isArray(paging) && paging.length === 6 && paging.every(Number.isFinite));
             const [role, indent, limit] = flow;
+            if (Object.hasOwn(current, "hanging")) {
+                const n = current.hanging;
+                requireValid(role === 1 && indent === 0 && typeof n === "number" && n > 0 && n < w);
+            }
             const [top, id, by, bh, flags, before] = paging;
             const next = role === 2 ? 1 : role;
             requireValid([0,1,2,3].includes(role) && next >= region &&
@@ -769,6 +790,7 @@ interface WordBox {
     rect: number[];
     values: string[];
     first: number;
+    rest?: number;
     pitch: number;
 }
 
@@ -785,7 +807,8 @@ class WordLines {
     #segmenter?: Intl.Segmenter;
 
     layout(ctx: CanvasRenderingContext2D, item: WordItem): WordBox {
-        const [role, indent] = item.flow;
+        const [role, firstLine] = item.flow;
+        const indent = firstLine - (item.hanging ?? 0);
         const [x, y, w, h] = item.rect;
         const top = y + (role === 1 || role === 2 ? this.#shift : 0);
         const values: string[] = [];
@@ -794,6 +817,35 @@ class WordLines {
             values.push(text);
         };
         if (item.text) setFont(ctx, item);
+        if (item.wordCell) {
+            const [,,,,t,r,b,l,vertical] = item.wordCell;
+            const pitch = item.line || item.px * 1.25;
+            const span = vertical ? h - t - b : w - l - r;
+            const cross = vertical ? w - l - r : h - t - b;
+            if (item.text) for (const part of item.text.split("\n")) {
+                // Direct cells are fixed boxes. Never silently trim a line.
+                if (vertical) {
+                    requireValid(Array.from(part).length * item.px <= span + 1e-7);
+                    add(part);
+                } else if (ctx.measureText(part).width <= span) {
+                    add(part);
+                } else {
+                    this.#segmenter ??= new Intl.Segmenter("ja", {granularity:"grapheme"});
+                    let line = "";
+                    for (const {segment} of this.#segmenter.segment(part)) {
+                        if (ctx.measureText(line + segment).width > span) {
+                            requireValid(!!line && ctx.measureText(segment).width <= span);
+                            add(line);
+                            line = "";
+                        }
+                        line += segment;
+                    }
+                    add(line);
+                }
+            }
+            requireValid(values.length * pitch <= cross + 1e-7);
+            return {rect:[x,top,w,h],values,first:0,pitch};
+        }
         if (role !== 1) {
             // Fixed blocks cannot wrap. Validate them even on unselected pages.
             if (item.text) for (const part of item.text.split("\n")) {
@@ -830,8 +882,10 @@ class WordLines {
         }
         const height = h * values.length;
         this.#shift += height - h;
-        const first = values.length > 1 ? indent : 0;
-        return {rect:[x - first, top, w + first, height], values, first, pitch:h};
+        // The clipping box spans the union of the first and continuation lines.
+        const first = values.length > 1 ? Math.max(indent, 0) : 0;
+        const rest = Math.max(-indent, 0);
+        return {rect:[x - first, top, w + first, height], values, first, rest, pitch:h};
     }
 
     // One pass over the logical page. These y positions include all measured
@@ -909,7 +963,7 @@ class WordLines {
             if ((flags & 2) && (occupied || height <= bottom - top + 1e-7) &&
                 y + height - skipped > bottom + 1e-7) fresh(y);
             const paragraph = boxes[begin];
-            const { values, pitch, first } = paragraph;
+            const { values, pitch, first, rest = 0 } = paragraph;
             const [x, , width] = paragraph.rect;
             // §17.3.1.44. Reserve at least two lines on both sides of
             // a split unless widow control has explicitly been disabled.
@@ -928,7 +982,7 @@ class WordLines {
                 }
                 if (page === fragment) visible.set(begin, {
                     rect:[x, at - skipped, width, count * pitch],
-                    values:values.slice(offset, offset + count), first:offset ? 0 : first, pitch,
+                    values:values.slice(offset, offset + count), first:offset ? rest : first, rest, pitch,
                 });
                 occupied = true;
                 offset += count;
@@ -954,8 +1008,10 @@ function richText(box: SVGSVGElement, item: RichItem, ctx: CanvasRenderingContex
     const [, , w, h] = word?.rect ?? item.rect;
     const line = word?.pitch ?? (item.line || px * 1.25);
     const slide = Object.hasOwn(item, "insets") ? item as SlideItem : undefined;
+    const direct = word && (item as WordItem).wordCell;
     const pad = word && !item.row ? 0 : 4;
-    const [left, top, right, bottom] = slide?.insets ?? [pad, 0, pad, 0];
+    const [left, top, right, bottom] = slide?.insets ??
+        (direct ? [direct[7], direct[4], direct[5], direct[6]] : [pad, 0, pad, 0]);
     const available = w - (left + right);
     setFont(ctx, item);
     const cell = sheet ? item as SheetItem : undefined;
@@ -968,9 +1024,9 @@ function richText(box: SVGSVGElement, item: RichItem, ctx: CanvasRenderingContex
     const inner = h - top - bottom;
     const room = Math.min(item.line || px * 1.25, inner - line * (values.length - 1));
     const half = line * values.length / 2;
-    const center = top + [half, inner / 2, inner - half][slide?.anchor ?? 1];
+    const center = top + [half, inner / 2, inner - half][slide?.anchor ?? (direct && !direct[9] ? 0 : 1)];
     values.forEach((value, i) => {
-        const inset = left + (i === 0 && word ? word.first : 0);
+        const inset = left + (word ? (i === 0 ? word.first : word.rest ?? 0) : 0);
         const x = [inset, (w + (inset - right)) / 2, w - right][align];
         const metrics = ctx.measureText(value);
         const ascent = metrics.fontBoundingBoxAscent;
@@ -1003,6 +1059,13 @@ function richText(box: SVGSVGElement, item: RichItem, ctx: CanvasRenderingContex
                 node.setAttribute("text-orientation", "upright");
                 node.setAttribute("dominant-baseline", "central");
             }
+        } else if (direct?.[8]) {
+            node.removeAttribute("transform");
+            node.setAttribute("writing-mode", "vertical-rl");
+            node.setAttribute("dominant-baseline", "central");
+            node.setAttribute("x", String(left + (direct[9] ? (available + line * (values.length - 1)) / 2 :
+                available - line / 2) - i * line));
+            node.setAttribute("y", String(top + [0,inner / 2,inner][align]));
         } else if (word) {
             requireValid(metrics.width <= w - (inset + right) + 1e-7);
         } else if (metrics.width > available) {
@@ -1087,7 +1150,20 @@ function drawSection({ kind, items, size: dimensions }: Section, rasters: Return
                 const down = diagonal & 2 ? "M0 0L" + w + " " + h : "";
                 box.append(element("path", { d: up + down, stroke: "#000000", fill: "none" }));
             }
-            if (item.border) {
+            const cell = word && (item as WordItem).wordCell;
+            if (cell) {
+                for (let side = 0; side < 4; side++) {
+                    const edge = cell[side] as number;
+                    if (!edge) continue;
+                    const stroke = Math.abs(edge) / 6;
+                    const half = stroke / 2;
+                    const d = ["M0 "+half+"H"+w, "M"+(w-half)+" 0V"+h,
+                        "M0 "+(h-half)+"H"+w, "M"+half+" 0V"+h][side];
+                    const path = element("path", {d, stroke:"#000000", "stroke-width":String(stroke), fill:"none"});
+                    if (edge < 0) path.setAttribute("stroke-dasharray", stroke+" "+stroke);
+                    box.append(path);
+                }
+            } else if (item.border) {
                 background.setAttribute("stroke", sheet && (item as SheetItem).autoBorder ? "#000000" : "#64748B");
                 background.setAttribute("stroke-width", "1");
             }

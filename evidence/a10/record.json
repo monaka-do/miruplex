@@ -1,0 +1,17 @@
+{
+  "commit": "a7907631a904e3d21fb51d5e567340378a7fddd6",
+  "dirty": true,
+  "command": "sh tools/rebuild/build.sh && python -B tests/rebuild/a10.py target/a10/fonts1",
+  "chromium": "156.0.8078.79",
+  "fonts_sha256": "e68c3f37fb914ea298c842aea11946c56b8bb1a53605b1239eb0ef0e99e13049",
+  "viewports": [
+    "1024x1260@1"
+  ],
+  "output": "target/a10/fonts1",
+  "sha256": {
+    "openDisplay.json": "e4e86ba0b66f76fa5ad8e8dcfa024a0590ad1402f8258a87574a08dd6b008373",
+    "openDisplay.png": "81e8c38c33de1f5028a18a1bc65dace342a04962f1b5b2857ea34e5eb6602a94",
+    "openSection.json": "034b4672174bfc53c008325a7f4218d16ee59fac349f66d88d025e810e17bd77",
+    "openSection.png": "81e8c38c33de1f5028a18a1bc65dace342a04962f1b5b2857ea34e5eb6602a94"
+  }
+}

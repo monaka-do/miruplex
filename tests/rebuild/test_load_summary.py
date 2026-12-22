@@ -27,14 +27,17 @@ class SummaryTests(unittest.TestCase):
         self.assertEqual(result["total"], 12)
         rows = {row["sha256"][:8]: row for row in result["documents"]}
         # A9. Part 2 §6.5.3.3 permits empty Relationships. Verify the
-        # subsequent stop and its actual part on all three fixed originals.
+        # subsequent stop and its actual part on the fixed originals.
         from io import BytesIO
         from zipfile import ZipFile
         samples = {sha256(b).hexdigest()[:8]: b for b in
                    directory_inputs(ROOT / "tests/fixtures/office-testset")}
+        # A10 §§17.3.1.12, 17.4.65–66. Left-only indent and multiple
+        # paragraphs in a cell are valid. Both original controls must open.
+        self.assertEqual({k for k, row in rows.items() if row["reason"] == "strict"},
+                         {"b0b9c633", "a214c5e3"})
         for key, reason, path in [
                 ("189e01f6", "Structure.unsupported", "word/document.xml"),
-                ("b0b9c633", "Structure.invalid", "word/document.xml"),
                 ("ce752afd", "Structure.unsupported", "word/settings.xml")]:
             self.assertEqual(rows[key]["reason"], reason)
             with ZipFile(BytesIO(samples[key])) as package:

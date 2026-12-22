@@ -8768,7 +8768,7 @@ cases:
       evidence: [tests/rebuild/test_audit_stops.py, docs/rebuild/a9.md]
     benchmark: {required: false, status: not_required, reason: 共通停止と安全条件の検証}
   regression_test: tests/regressions/test_a9_word.py
-  regression_digest: b71884e4a7a57e1a638ca7ed3a264dbf3fb4a092dfb8fef1c1b9925b8249d3fd
+  regression_digest: 6030617a9b79f5a2edfcaf617bec234551376104861d41c89af50e3e4eb0086d
 - id: CT-293
   registration_version: 2
   registered_at: '2026-12-22T11:25:06.627633+00:00'
@@ -8803,7 +8803,7 @@ cases:
       evidence: [tests/rebuild/test_audit_stops.py, docs/rebuild/a9.md]
     benchmark: {required: false, status: not_required, reason: 共通停止と安全条件の検証}
   regression_test: tests/regressions/test_a9_word.py
-  regression_digest: d7711a12fb7b1648f4188e87f3101770bddae536a0cad70281f3655c1ab43d5d
+  regression_digest: d8454d2e18b80e1b6aabe57356c90236ae0f7dc7b0cb05addf377c85f72aa546
 - id: CT-294
   registration_version: 2
   registered_at: '2026-12-22T11:25:06.627658+00:00'
@@ -8838,7 +8838,7 @@ cases:
       evidence: [tests/rebuild/test_audit_stops.py, docs/rebuild/a9.md]
     benchmark: {required: false, status: not_required, reason: 共通停止と安全条件の検証}
   regression_test: tests/regressions/test_a9_word.py
-  regression_digest: 1c7091abd392184e29148608ecb054ba74fad1f35c7ab9b4bdc3fc3a9a8e3464
+  regression_digest: b2af809f146db304dc6951d4b04940ed72c376b1a2b0389e8c83924ebd6201c9
 - id: CT-295
   registration_version: 2
   registered_at: '2026-12-22T11:25:06.627679+00:00'
@@ -8873,4 +8873,179 @@ cases:
       evidence: [tests/rebuild/test_audit_stops.py, docs/rebuild/a9.md]
     benchmark: {required: false, status: not_required, reason: 共通停止と安全条件の検証}
   regression_test: tests/regressions/test_a9_word.py
-  regression_digest: ecdf4201905a5580b1b47201a4e587fefe6380b50641350a53c5f933e59a3c0f
+  regression_digest: 195a5fb2fc2f1057c1765c7ecc573cbafe5b109f7590dd17ff4831ab636facd2
+- id: CT-296
+  registration_version: 2
+  registered_at: '2026-12-22T12:21:58.827468+00:00'
+  files: [tools/rebuild/word_rules.py]
+  scope: word
+  category: interaction
+  tags: [privacy, security]
+  priority: P2
+  release_blocker: false
+  title: 根拠や試験の対応が欠落しても集計だけでは検出できない
+  target_version: rebuild-A10
+  status: tested
+  targets: [EC-01, EC-04]
+  fixtures: [A07]
+  assumptions: 固定Word合成原本と分離した最小対照
+  resolution:
+    policy: proposed
+    criterion: 根拠・関数・正負試験の欠落や交換を検出する
+  verification:
+    lean: {required: false, status: not_required, reason: Wordの有限入力の仕様対照}
+    unit_test:
+      required: true
+      status: passed
+      version: rebuild-A10
+      command: python -B tests/rebuild/test_word_rules.py
+      evidence: [docs/rebuild/a10.md]
+    integration_test:
+      required: true
+      status: passed
+      version: rebuild-A10
+      command: python -B tests/rebuild/a10.py target/a10-check
+      evidence: [tests/rebuild/a10.py, docs/rebuild/a10.md]
+    benchmark: {required: false, status: not_required, reason: 共通停止と安全条件の検証}
+  regression_test: tests/regressions/test_a10_word.py
+  regression_digest: 3d6d7612cb31504b2185457cb759b81745a60eb6efb118e1981495dd932e6acc
+- id: CT-297
+  registration_version: 2
+  registered_at: '2026-12-22T12:21:58.827514+00:00'
+  files: [src/rebuild/src/package/office/story/styles.rs, web/rebuild/view.ts]
+  scope: word
+  category: typography
+  tags: [privacy, security]
+  priority: P2
+  release_blocker: false
+  title: 段落の左インデントで停止し、ぶら下げの継続行がずれる
+  target_version: rebuild-A10
+  status: tested
+  targets: [EC-01, EC-04]
+  fixtures: [A07]
+  assumptions: 固定Word合成原本と分離した最小対照
+  resolution:
+    policy: proposed
+    criterion: 左右の継承と継続行を保持し不正値と未対応を区別する
+  verification:
+    lean: {required: false, status: not_required, reason: Wordの有限入力の仕様対照}
+    unit_test:
+      required: true
+      status: passed
+      version: rebuild-A10
+      command: cargo test --locked --manifest-path src/rebuild/Cargo.toml --target-dir target/rebuild-vertical --lib
+      evidence: [docs/rebuild/a10.md]
+    integration_test:
+      required: true
+      status: passed
+      version: rebuild-A10
+      command: python -B tests/rebuild/a10.py target/a10-check
+      evidence: [tests/rebuild/a10.py, docs/rebuild/a10.md]
+    benchmark: {required: false, status: not_required, reason: 共通停止と安全条件の検証}
+  regression_test: tests/regressions/test_a10_word.py
+  regression_digest: 8b709b7d0e6616bcb1b9833b036bffcc5626409ee547c90f7074c1f3808718a7
+- id: CT-298
+  registration_version: 2
+  registered_at: '2026-12-22T12:21:58.827545+00:00'
+  files: [src/rebuild/src/package/office/story/table/direct.rs]
+  scope: word
+  category: tables
+  tags: [privacy, security]
+  priority: P2
+  release_blocker: false
+  title: 表の直接指定罫線や行高で停止する
+  target_version: rebuild-A10
+  status: tested
+  targets: [EC-01, EC-04]
+  fixtures: [A07]
+  assumptions: 固定Word合成原本と分離した最小対照
+  resolution:
+    policy: proposed
+    criterion: 直接罫線と行高を検証し未対応の組合せは拒否する
+  verification:
+    lean: {required: false, status: not_required, reason: Wordの有限入力の仕様対照}
+    unit_test:
+      required: true
+      status: passed
+      version: rebuild-A10
+      command: cargo test --locked --manifest-path src/rebuild/Cargo.toml --target-dir target/rebuild-vertical --lib
+      evidence: [docs/rebuild/a10.md]
+    integration_test:
+      required: true
+      status: passed
+      version: rebuild-A10
+      command: python -B tests/rebuild/a10.py target/a10-check
+      evidence: [tests/rebuild/a10.py, docs/rebuild/a10.md]
+    benchmark: {required: false, status: not_required, reason: 共通停止と安全条件の検証}
+  regression_test: tests/regressions/test_a10_word.py
+  regression_digest: 064ba89267f7acebd3b12d015abc26633be5731f26f9fa2e6fccd5c5c050624f
+- id: CT-299
+  registration_version: 2
+  registered_at: '2026-12-22T12:21:58.827565+00:00'
+  files: [src/rebuild/src/package/office/story/table/direct.rs]
+  scope: word
+  category: tables
+  tags: [privacy, security]
+  priority: P2
+  release_blocker: false
+  title: セルの第2段落で停止する
+  target_version: rebuild-A10
+  status: tested
+  targets: [EC-01, EC-04]
+  fixtures: [A07]
+  assumptions: 固定Word合成原本と分離した最小対照
+  resolution:
+    policy: proposed
+    criterion: 複数段落を改行で区切り各段落を検証する
+  verification:
+    lean: {required: false, status: not_required, reason: Wordの有限入力の仕様対照}
+    unit_test:
+      required: true
+      status: passed
+      version: rebuild-A10
+      command: cargo test --locked --manifest-path src/rebuild/Cargo.toml --target-dir target/rebuild-vertical --lib
+      evidence: [docs/rebuild/a10.md]
+    integration_test:
+      required: true
+      status: passed
+      version: rebuild-A10
+      command: python -B tests/rebuild/a10.py target/a10-check
+      evidence: [tests/rebuild/a10.py, docs/rebuild/a10.md]
+    benchmark: {required: false, status: not_required, reason: 共通停止と安全条件の検証}
+  regression_test: tests/regressions/test_a10_word.py
+  regression_digest: 09495a3b4ace067e471c4a6bf7487aef4474b1f0369d0d31bc5db9b570afacf8
+- id: CT-300
+  registration_version: 2
+  registered_at: '2026-12-22T12:21:58.827584+00:00'
+  files: [src/rebuild/src/package/office/story/table/direct.rs]
+  scope: word
+  category: tables
+  tags: [privacy, security]
+  priority: P2
+  release_blocker: false
+  title: 縦結合の隣の罫線が下段で消失する
+  target_version: rebuild-A10
+  status: tested
+  targets: [EC-01, EC-04]
+  fixtures: [A07]
+  assumptions: 固定Word合成原本と分離した最小対照
+  resolution:
+    policy: proposed
+    criterion: 隣接列の全段を比較し表現不能な分割線を拒否する
+  verification:
+    lean: {required: false, status: not_required, reason: Wordの有限入力の仕様対照}
+    unit_test:
+      required: true
+      status: passed
+      version: rebuild-A10
+      command: cargo test --locked --manifest-path src/rebuild/Cargo.toml --target-dir target/rebuild-vertical --lib
+      evidence: [docs/rebuild/a10.md]
+    integration_test:
+      required: true
+      status: passed
+      version: rebuild-A10
+      command: python -B tests/rebuild/a10.py target/a10-check
+      evidence: [tests/rebuild/a10.py, docs/rebuild/a10.md]
+    benchmark: {required: false, status: not_required, reason: 共通停止と安全条件の検証}
+  regression_test: tests/regressions/test_a10_word.py
+  regression_digest: 3c455a8575c0ce72abf9e0118652343eec6437971e4e2da76e6b04fffeca1956

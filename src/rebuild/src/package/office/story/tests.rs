@@ -569,3 +569,63 @@ fn a9_page_defaults() {
     duplicate.children.push(empty());
     assert!(Section::read(&duplicate).is_err());
 }
+
+#[test]
+fn a10_indent_inheritance() {
+    let root = node("w:styles", &[], vec![]);
+    let styles = Styles::read(&root, None).unwrap();
+    let mut fmt = styles.base.clone();
+    let props = |a: &[(&str, &str)]| node("w:pPr", &[], vec![node("w:ind", a, vec![])]);
+    styles
+        .paragraph(&mut fmt, Some(&props(&[("w:left", "4800")])))
+        .unwrap();
+    assert_eq!(fmt.indent, 0.);
+    styles
+        .paragraph(&mut fmt, Some(&props(&[("w:firstLine", "240")])))
+        .unwrap();
+    styles
+        .paragraph(&mut fmt, Some(&props(&[("w:right", "300")])))
+        .unwrap();
+    assert_eq!((fmt.left, fmt.right, fmt.indent), (320., 20., 16.));
+    styles
+        .paragraph(
+            &mut fmt,
+            Some(&props(&[
+                ("w:left", "420"),
+                ("w:hanging", "420"),
+                ("w:firstLine", "120"),
+            ])),
+        )
+        .unwrap();
+    assert_eq!((fmt.left, fmt.right, fmt.indent), (28., 20., -28.));
+}
+
+#[test]
+fn a10_indent_invalid() {
+    let root = node("w:styles", &[], vec![]);
+    let styles = Styles::read(&root, None).unwrap();
+    let negative = node(
+        "w:pPr",
+        &[],
+        vec![node("w:ind", &[("w:left", "-120")], vec![])],
+    );
+    let mut fmt = styles.base.clone();
+    assert_eq!(
+        styles
+            .paragraph(&mut fmt, Some(&negative))
+            .unwrap_err()
+            .kind,
+        Fault::Unsupported
+    );
+    for pair in [
+        ("w:hanging", "-1"),
+        ("w:left", "NaN"),
+        ("w:firstLine", "1.2"),
+        ("w:leftChars", "20"),
+        ("w:right", "4294967296"),
+    ] {
+        let mut fmt = styles.base.clone();
+        let p = node("w:pPr", &[], vec![node("w:ind", &[pair], vec![])]);
+        assert!(styles.paragraph(&mut fmt, Some(&p)).is_err());
+    }
+}

@@ -100,9 +100,18 @@ class WordTests(unittest.TestCase):
         # Only the original counts. Change one empty element in a separate
         # synthetic copy, with all other parts still present.
         samples = audit.pinned(audit.inputs())
+        # A10 §§17.3.1.12, 17.4.38, 17.4.65–66: both previous stops are
+        # valid in this original. Keep separate negative controls for both.
+        word, = (v for h, v in samples.items() if h.startswith('b0b9c633'))
+        self.assertEqual(audit.observe(word)['reason'], 'strict')
+        for pattern, invalid in [(b'w:left="4800"', b'w:left="bad"'),
+                                 (b'<w:tblBorders>', b'<w:tblBorders bad="1">')]:
+            parts = audit.unpack(word)
+            self.assertIn(pattern, parts[DOC])
+            parts[DOC] = parts[DOC].replace(pattern, invalid, 1)
+            self.assertNotEqual(read(parts), 'strict')
         for key, first, second in [
                 ('189e01f6', b'background', b'type'),
-                ('b0b9c633', b'ind', b'tblBorders'),
                 ('ce752afd', b'updateFields', b'titlePg')]:
             data, = (v for h, v in samples.items() if h.startswith(key))
             parts = audit.unpack(data)

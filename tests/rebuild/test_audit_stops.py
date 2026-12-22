@@ -15,21 +15,32 @@ class AuditTests(unittest.TestCase):
     def test_multi_stop(self):
         import audit_stops as a
         report = a.audit()
-        self.assertEqual((report['total'], report['opened']), (12, 1))
+        self.assertEqual((report['total'], report['opened']), (12, 2))
         self.assertEqual(report['opened'], sum(r['original']['stage'] == 'Read' for r in report['documents']))
         rows = {r['sha256'][:8]: r for r in report['documents']}
         self.assertEqual(len(rows), 12)
         self.assertEqual(sum(len(r['controls']) for r in rows.values()), 62)
         self.assertEqual(rows['a214c5e3']['controls'], [])
-        for key in ('189e01f6', 'b0b9c633', 'ce752afd'):
+        # A10 §§17.3.1.12, 17.4.38, 17.4.65. Keep the same 14 Word
+        # contrasts, including rejection of an undeclared numbering extension.
+        word = rows['b0b9c633']
+        self.assertEqual(word['original']['reason'], 'strict')
+        self.assertEqual(len(word['controls']), 14)
+        for step in word['controls']:
+            if step['change'] == 'ignorable-declarations':
+                self.assertEqual((step['reason'], step['part_name']),
+                                 ('Structure.unsupported', 'word/numbering.xml'))
+            else:
+                self.assertEqual(step['reason'], 'strict', step['change'])
+        self.assertEqual(word['controls'][-1]['removed'], 6)
+        for key in ('189e01f6', 'ce752afd'):
             row = rows[key]
             # A9. Part 2 §6.5.3.3, Part 1 §§11.3.4, 11.3.7, 15.2.12.3,
             # 17.7.4.3, 17.7.5 and 20.1.2.3.20. Retain all 62 A8 contrasts
             # but require progress past the obsolete failures.
-            reason = 'Structure.invalid' if key == 'b0b9c633' else 'Structure.unsupported'
+            reason = 'Structure.unsupported'
             code, rule, part = {
                 '189e01f6': ('U14', 'document-background', 'word/document.xml'),
-                'b0b9c633': ('U15', 'paragraph-indent', 'word/document.xml'),
                 'ce752afd': ('U10', 'update-fields', 'word/settings.xml'),
             }[key]
             original = row['original']

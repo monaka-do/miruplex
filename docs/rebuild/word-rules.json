@@ -1,0 +1,540 @@
+{
+  "iso": "ISO/IEC 29500-1:2026(en)",
+  "office": "[MS-OI29500] - v20260818",
+  "schema": "ECMA-376 5th Transitional wml.xsd",
+  "sources": {
+    "tc": {
+      "owner": "EG_ContentCellContent",
+      "iso": "17.4.65",
+      "office": "2.1.168",
+      "xsd": {
+        "type": "CT_Tc",
+        "occurs": [
+          "0",
+          "unbounded"
+        ],
+        "attributes": {
+          "id": [
+            "s:ST_String",
+            "optional"
+          ]
+        },
+        "sequence": [
+          [
+            "tcPr",
+            "CT_TcPr",
+            "0",
+            "1"
+          ],
+          [
+            "group",
+            "EG_BlockLevelElts",
+            "1",
+            "unbounded"
+          ],
+          [
+            "choice-path",
+            "EG_BlockLevelElts",
+            "EG_BlockLevelChunkElts",
+            "EG_ContentBlockContent",
+            "p",
+            "CT_P"
+          ]
+        ]
+      },
+      "iso_sha256": "10a7e164c19ab020d0a3386be8c9c3c10faaa024f0054cebd74e427437850624",
+      "office_sha256": "dd3bf047db9da991dcfac1dc506b8e17c30d6c98b84b1c37ae5bf0ad25c56131"
+    },
+    "gridSpan": {
+      "owner": "CT_TcPrBase",
+      "iso": "17.4.17",
+      "office": "2.1.130",
+      "xsd": {
+        "type": "CT_DecimalNumber",
+        "occurs": [
+          "0",
+          "1"
+        ],
+        "attributes": {
+          "val": [
+            "ST_DecimalNumber",
+            "required"
+          ]
+        },
+        "sequence": []
+      },
+      "iso_sha256": "e739aeeecce2ebbe5d049734b8c704233d3617975336ae3e5498195cb87cd7ca",
+      "office_sha256": "5c8d970d20f7514811c48d8e515ab4311f8ffa0b19e73849dc361282afbedee0"
+    },
+    "vMerge": {
+      "owner": "CT_TcPrBase",
+      "iso": "17.4.84",
+      "office": "2.1.182",
+      "xsd": {
+        "type": "CT_VMerge",
+        "occurs": [
+          "0",
+          "1"
+        ],
+        "attributes": {
+          "val": [
+            "ST_Merge",
+            "optional"
+          ]
+        },
+        "sequence": []
+      },
+      "iso_sha256": "da8881dcf7f8035c10f64b27fbe1ffe938acfe3a58fbac13420da961d8e80d88",
+      "office_sha256": "d66042a15e392c02ea380a25878e681c7ba80ded5fba7c29934d469ac0a450f2"
+    },
+    "tblBorders": {
+      "owner": "CT_TblPrBase",
+      "iso": "17.4.38",
+      "office": "2.1.150",
+      "xsd": {
+        "type": "CT_TblBorders",
+        "occurs": [
+          "0",
+          "1"
+        ],
+        "attributes": {},
+        "sequence": [
+          [
+            "top",
+            "CT_Border",
+            "0",
+            "1"
+          ],
+          [
+            "start",
+            "CT_Border",
+            "0",
+            "1"
+          ],
+          [
+            "left",
+            "CT_Border",
+            "0",
+            "1"
+          ],
+          [
+            "bottom",
+            "CT_Border",
+            "0",
+            "1"
+          ],
+          [
+            "end",
+            "CT_Border",
+            "0",
+            "1"
+          ],
+          [
+            "right",
+            "CT_Border",
+            "0",
+            "1"
+          ],
+          [
+            "insideH",
+            "CT_Border",
+            "0",
+            "1"
+          ],
+          [
+            "insideV",
+            "CT_Border",
+            "0",
+            "1"
+          ]
+        ]
+      },
+      "iso_sha256": "f06565687d82d1d1ab6dcdcee3436a4a8395670d67961272f0e2ac3fb3bee49a",
+      "office_sha256": "52dd1870449b1454e5ac3289ddb0fcd01ffb010f3ae0f0f3d439cb17dd3debd0"
+    },
+    "ind": {
+      "owner": "CT_PPrBase",
+      "iso": "17.3.1.12",
+      "office": "2.1.44",
+      "xsd": {
+        "type": "CT_Ind",
+        "occurs": [
+          "0",
+          "1"
+        ],
+        "attributes": {
+          "start": [
+            "ST_SignedTwipsMeasure",
+            "optional"
+          ],
+          "startChars": [
+            "ST_DecimalNumber",
+            "optional"
+          ],
+          "end": [
+            "ST_SignedTwipsMeasure",
+            "optional"
+          ],
+          "endChars": [
+            "ST_DecimalNumber",
+            "optional"
+          ],
+          "left": [
+            "ST_SignedTwipsMeasure",
+            "optional"
+          ],
+          "leftChars": [
+            "ST_DecimalNumber",
+            "optional"
+          ],
+          "right": [
+            "ST_SignedTwipsMeasure",
+            "optional"
+          ],
+          "rightChars": [
+            "ST_DecimalNumber",
+            "optional"
+          ],
+          "hanging": [
+            "s:ST_TwipsMeasure",
+            "optional"
+          ],
+          "hangingChars": [
+            "ST_DecimalNumber",
+            "optional"
+          ],
+          "firstLine": [
+            "s:ST_TwipsMeasure",
+            "optional"
+          ],
+          "firstLineChars": [
+            "ST_DecimalNumber",
+            "optional"
+          ]
+        },
+        "sequence": []
+      },
+      "iso_sha256": "6295937bd235b10ef3a5c10e36479404b2d3f8f7807da90837f9736af5fcf75c",
+      "office_sha256": "2a7bf0430dd3c7f593adcfa9bfef75fca14fc3c17dd55288b18aefd066399236"
+    },
+    "tblW": {
+      "owner": "CT_TblPrBase",
+      "iso": "17.4.63",
+      "office": "2.1.166",
+      "xsd": {
+        "type": "CT_TblWidth",
+        "occurs": [
+          "0",
+          "1"
+        ],
+        "attributes": {
+          "w": [
+            "ST_MeasurementOrPercent",
+            "optional"
+          ],
+          "type": [
+            "ST_TblWidth",
+            "optional"
+          ]
+        },
+        "sequence": []
+      },
+      "iso_sha256": "46a892417056dae398e9689a564ae676b20218ed1bf9a8b9bf469c089f27abf0",
+      "office_sha256": "b64bfa1c8362b2c9b3ea8726a83bcff4a92cd9632314600804a8f6b3f7c34db1"
+    },
+    "tcBorders": {
+      "owner": "CT_TcPrBase",
+      "iso": "17.4.66",
+      "office": "2.1.169",
+      "xsd": {
+        "type": "CT_TcBorders",
+        "occurs": [
+          "0",
+          "1"
+        ],
+        "attributes": {},
+        "sequence": [
+          [
+            "top",
+            "CT_Border",
+            "0",
+            "1"
+          ],
+          [
+            "start",
+            "CT_Border",
+            "0",
+            "1"
+          ],
+          [
+            "left",
+            "CT_Border",
+            "0",
+            "1"
+          ],
+          [
+            "bottom",
+            "CT_Border",
+            "0",
+            "1"
+          ],
+          [
+            "end",
+            "CT_Border",
+            "0",
+            "1"
+          ],
+          [
+            "right",
+            "CT_Border",
+            "0",
+            "1"
+          ],
+          [
+            "insideH",
+            "CT_Border",
+            "0",
+            "1"
+          ],
+          [
+            "insideV",
+            "CT_Border",
+            "0",
+            "1"
+          ],
+          [
+            "tl2br",
+            "CT_Border",
+            "0",
+            "1"
+          ],
+          [
+            "tr2bl",
+            "CT_Border",
+            "0",
+            "1"
+          ]
+        ]
+      },
+      "iso_sha256": "8f6c25c1f7ec230722f52ecf582838a5b1830df745f249c1212135fc8dc7ee2c",
+      "office_sha256": "54c219ba648dec1b9ef6a08d2ad7bda6ef6d0d2d192b66cf9bd6fd7e7b9dab23"
+    },
+    "trHeight": {
+      "owner": "CT_TrPrBase",
+      "iso": "17.4.80",
+      "office": "2.1.180",
+      "xsd": {
+        "type": "CT_Height",
+        "occurs": [
+          "0",
+          "1"
+        ],
+        "attributes": {
+          "val": [
+            "s:ST_TwipsMeasure",
+            "optional"
+          ],
+          "hRule": [
+            "ST_HeightRule",
+            "optional"
+          ]
+        },
+        "sequence": []
+      },
+      "iso_sha256": "e418c332087949f2f57aea39a1aec244dc9e35011c420590ddf198781c5851d2",
+      "office_sha256": "e14fc56510d1c6cac2ce5aa548310df5f9173d88f7020a14fb097cf20e6e1505"
+    },
+    "shd": {
+      "owner": "CT_TcPrBase",
+      "iso": "17.4.32",
+      "office": "2.1.144",
+      "xsd": {
+        "type": "CT_Shd",
+        "occurs": [
+          "0",
+          "1"
+        ],
+        "attributes": {
+          "val": [
+            "ST_Shd",
+            "required"
+          ],
+          "color": [
+            "ST_HexColor",
+            "optional"
+          ],
+          "themeColor": [
+            "ST_ThemeColor",
+            "optional"
+          ],
+          "themeTint": [
+            "ST_UcharHexNumber",
+            "optional"
+          ],
+          "themeShade": [
+            "ST_UcharHexNumber",
+            "optional"
+          ],
+          "fill": [
+            "ST_HexColor",
+            "optional"
+          ],
+          "themeFill": [
+            "ST_ThemeColor",
+            "optional"
+          ],
+          "themeFillTint": [
+            "ST_UcharHexNumber",
+            "optional"
+          ],
+          "themeFillShade": [
+            "ST_UcharHexNumber",
+            "optional"
+          ]
+        },
+        "sequence": []
+      },
+      "iso_sha256": "f778cd6b68639c5c160034a65ca9649466a0d880de7e08f2cdc2a6aed5aa0f1d",
+      "office_sha256": "d34c67b44105e9d75e152f3802a94f43fc451fb7529b9f0030147233acb69a69"
+    },
+    "textDirection": {
+      "owner": "CT_TcPrBase",
+      "iso": "17.4.72",
+      "office": "2.1.172",
+      "xsd": {
+        "type": "CT_TextDirection",
+        "occurs": [
+          "0",
+          "1"
+        ],
+        "attributes": {
+          "val": [
+            "ST_TextDirection",
+            "required"
+          ]
+        },
+        "sequence": []
+      },
+      "iso_sha256": "3052087d8ed383bfba835d61034ad7c4e62ee086c27a4f345f4d7a15b3b46174",
+      "office_sha256": "694c75989557382759879362b48e51455cccbcf61505b4603eefa89441db085c"
+    },
+    "vAlign": {
+      "owner": "CT_TcPrBase",
+      "iso": "17.4.83",
+      "office": "2.1.181",
+      "xsd": {
+        "type": "CT_VerticalJc",
+        "occurs": [
+          "0",
+          "1"
+        ],
+        "attributes": {
+          "val": [
+            "ST_VerticalJc",
+            "required"
+          ]
+        },
+        "sequence": []
+      },
+      "iso_sha256": "c4e61065d95c5295445282de4dd5aa6eeb8bc649a19d8be34b7c62b5d4ca8299",
+      "office_sha256": "f876e2ed2d04098e1bff21a2f9492eea73ec74cf7763c93d1dc99f225254ff08"
+    }
+  },
+  "rules": [
+    {
+      "id": "indent",
+      "sources": [
+        "ind"
+      ],
+      "standard": "段落インデントは属性ごとに継承する。指定が一度もない種類は適用しない。firstLine と hanging の同時指定では hanging を優先する。",
+      "word": "文字単位のゼロ指定は先行する同種の文字単位指定も取り消す。先行するゼロ以外の文字単位指定が後続の対応する非文字単位指定に優先する。",
+      "scope": "Transitional の left・right・firstLine・hanging は非負整数の twips に限定する。文字単位と負の左右指定は未対応。",
+      "file": "styles.rs",
+      "fn": "indentation",
+      "positive": "package::office::story::tests::a10_indent_inheritance",
+      "negative": "package::office::story::tests::a10_indent_invalid"
+    },
+    {
+      "id": "table",
+      "sources": [
+        "tblW"
+      ],
+      "standard": "表の優先幅はレイアウト計算への入力であり、確定幅を常に強制するものではない。",
+      "word": "幅ゼロと nil は Word で auto 相当となる。",
+      "scope": "表に直接指定する正の dxa 幅について列幅合計と 1 twip 以内であることを確認する。ゼロや nil の自動幅規則はここでは適用しない。",
+      "file": "table/direct.rs",
+      "fn": "direct_table",
+      "positive": "package::office::story::table::tests::a10_table_valid",
+      "negative": "package::office::story::table::tests::a10_table_invalid"
+    },
+    {
+      "id": "edges",
+      "sources": [
+        "tblBorders",
+        "tcBorders"
+      ],
+      "standard": "セル間隔がゼロのとき、セル罫線は表罫線に優先する。隣接罫線が競合すれば重み等で選ぶ。",
+      "word": "罫線が指定されない場合はスタイル・例外・表の順で探索する。Word では点線と破線の重みは太さにかかわらず 1。",
+      "scope": "直接指定の四辺を検証する。対象は黒の単線・点線。線幅の単位は 1/8 ポイント。任意のスタイル探索や破線は対象外。",
+      "file": "table/direct.rs",
+      "fn": "cell_edges",
+      "positive": "package::office::story::table::tests::a10_edges_valid",
+      "negative": "package::office::story::table::tests::a10_edges_invalid"
+    },
+    {
+      "id": "height",
+      "sources": [
+        "trHeight"
+      ],
+      "standard": "exact は指定した高さ、atLeast は内容に応じて拡張する下限。行高指定を省略すれば内容から決まる。",
+      "word": "Word は val を 0〜31680 に制限する。hRule 省略時に atLeast とみなし、exact では行内最大の下余白を加算する。exact のゼロ値は許可しない。",
+      "scope": "直接指定の 31680 twips 以下の atLeast と正の exact を扱う。exact は規格の固定値を使用し、Word 固有の下余白加算は行わない。",
+      "file": "table/direct.rs",
+      "fn": "row_height",
+      "positive": "package::office::story::table::tests::a10_height_valid",
+      "negative": "package::office::story::table::tests::a10_height_invalid"
+    },
+    {
+      "id": "cell",
+      "sources": [
+        "shd",
+        "textDirection",
+        "vAlign"
+      ],
+      "standard": "網掛けは文字の有無にかかわらず罫線まで適用する。文字方向はスタイル指定もなければ親セクションから継承する。垂直位置は別に解釈する。",
+      "word": "Word は shd の val を必須とし、themeFill がなければ fill を使う。方向が未指定でスタイルにもなければ lrTb。垂直位置は top・center・bottom に限定する。",
+      "scope": "明示色の clear、横書きと tbRl、top・center の有限範囲。色・方向・位置・余白の不正な指定を拒否する。",
+      "file": "table/direct.rs",
+      "fn": "cell_format",
+      "positive": "package::office::story::table::tests::a10_cell_valid",
+      "negative": "package::office::story::table::tests::a10_cell_invalid"
+    },
+    {
+      "id": "paragraphs",
+      "sources": [
+        "tc"
+      ],
+      "standard": "セルには少なくとも1つのブロックが必要。段落や表を複数含められる。",
+      "word": "Word は段落の存在と末尾のブロックを検査する。1行あたりの tc は最大63個。",
+      "scope": "セルの直接の段落を順に扱い、等しい対応書式の段落を改行で区切る。空のセル構造や途中の書式変更、未対応ブロックを拒否する。Word の 63 セル制限はこの規則の試験対象外。",
+      "file": "table/direct.rs",
+      "fn": "paragraphs",
+      "positive": "package::office::story::table::tests::a10_paragraphs_valid",
+      "negative": "package::office::story::table::tests::a10_paragraphs_invalid"
+    },
+    {
+      "id": "merge",
+      "sources": [
+        "gridSpan",
+        "vMerge"
+      ],
+      "standard": "セルの占有列数を gridSpan で指定する。垂直結合する一群は同じ列範囲を占める。vMerge がなければ前行の結合を終了する。",
+      "word": "Word は gridSpan のゼロを1相当とみなす。vMerge の注記は tcPr を参照する。",
+      "scope": "既存グリッド内の正の列数を扱う。縦結合の継続に本文がある場合や列範囲が一致しない場合は拒否する。",
+      "file": "table.rs",
+      "fn": "read",
+      "positive": "package::office::story::table::tests::a10_merge_valid",
+      "negative": "package::office::story::table::tests::a10_merge_invalid"
+    }
+  ]
+}

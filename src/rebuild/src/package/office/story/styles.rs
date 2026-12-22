@@ -14,6 +14,8 @@ pub(super) struct Format {
     pub before: f64,
     pub after: f64,
     pub align: u8,
+    pub left: f64,
+    pub right: f64,
     pub indent: f64,
     pub page: bool,
     pub widow_control: bool,
@@ -35,6 +37,8 @@ impl Format {
             before: 0.,
             after: 0.,
             align: 0,
+            left: 0.,
+            right: 0.,
             indent: 0.,
             page: false,
             widow_control: true,
@@ -61,6 +65,38 @@ impl Format {
             at_node(n)
         };
         self.origin.insert(k.into(), at);
+    }
+    // ISO/IEC 29500-1 §17.3.1.12. Apply only specified attributes.
+    // Character units (MS-OI29500 §2.1.44) need a separate cascade.
+    fn indentation(&mut self, p: &Node, mode: Mode) -> Checked<()> {
+        p.leaf("w:ind", &["w:firstLine", "w:left", "w:right", "w:hanging"])?;
+        let read = |k: &str| p.attr(k).map(|_| twips(p, k)).transpose();
+        // Signed side indents can extend into margins. Do not project
+        // negative values as a positive inset or classify them as corrupt.
+        for side in ["w:left", "w:right"] {
+            if let Some(magnitude) = p.attr(side).and_then(|s| s.strip_prefix('-')) {
+                number(magnitude)?;
+                return Err(p.err(Fault::Unsupported));
+            }
+        }
+        let (left, right) = (read("w:left")?, read("w:right")?);
+        let first = read("w:firstLine")?;
+        let hanging = read("w:hanging")?;
+        if mode != Mode::Inactive {
+            if let Some(n) = left {
+                self.left = n;
+                self.record("indentLeft", p);
+            }
+            if let Some(n) = right {
+                self.right = n;
+                self.record("indentRight", p);
+            }
+            if let Some(n) = hanging.map(|h| -h).or(first) {
+                self.indent = n;
+                self.record("indent", p);
+            }
+        }
+        Ok(())
     }
     fn paragraph(&mut self, n: &Node, mode: Mode) -> Checked<()> {
         n.check("w:pPr", &[])?;
@@ -124,17 +160,7 @@ impl Format {
                     }
                     self.record("spacing", p);
                 }
-                "w:ind" => {
-                    p.leaf("w:ind", &["w:firstLine", "w:left", "w:right", "w:hanging"])?;
-                    for (v, _) in p.attrs.values() {
-                        number(v)?;
-                    }
-                    if mode != Mode::Inactive {
-                        supported(p.attrs.len() == 1)?;
-                        self.indent = twips(p, "w:firstLine")?;
-                    }
-                    self.record("indent", p);
-                }
+                "w:ind" => self.indentation(p, mode)?,
                 "w:jc" => {
                     self.align = match value(p)? {
                         "left" => 0,
@@ -681,10 +707,12 @@ impl<'a> Styles<'a> {
         }
         Ok(())
     }
-    pub fn table(&self, key: &Node, conditions: &[&str]) -> Checked<Format> {
+    pub fn table(&self, key: Option<&Node>, conditions: &[&str]) -> Checked<Format> {
         let mut f = self.base.clone();
-        let chain = self.chain("table", Some(value(key)?))?;
-        f.record("tableStyle", key);
+        let chain = self.chain("table", key.map(value).transpose()?)?;
+        if let Some(key) = key {
+            f.record("tableStyle", key);
+        }
         let mut layers = chain.clone();
         for &k in conditions {
             for s in &chain {

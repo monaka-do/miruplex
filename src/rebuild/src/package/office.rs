@@ -143,6 +143,8 @@ struct Page {
 #[derive(Debug, Default, PartialEq)]
 struct Item {
     flow: Option<story::Flow>,
+    word_cell: Option<Value>,
+    hanging: f64,
     rotation: u8,
     auto_border: bool,
     diagonal: u8,
@@ -815,6 +817,12 @@ impl Item {
             "row":self.row,"col":self.col,"span":self.span,"turn":self.turn});
         if rich {
             if let Some(flow) = self.flow {
+                if self.hanging > 0. {
+                    v["hanging"] = json!(self.hanging);
+                }
+                if let Some(cell) = &self.word_cell {
+                    v["wordCell"] = cell.clone();
+                }
                 v["flow"] = flow.wire();
                 v["paging"] = flow.paging_wire();
             }

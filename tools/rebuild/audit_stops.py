@@ -24,7 +24,7 @@ PINS = {
     '824202517372f54384ef88da5d40f7680611702433f34f52a74030e5194699e6': ('DOCX', 'external-target'),
     'a214c5e35e1ab9f9518924e6daa04431065276c23b822bac120d468e5b84dc1a': ('XLSX', 'strict'),
     'af4dfc3a897766feb72ede9fe997baee47261c140f0e8d31f38e2d508cebbb11': ('PPTX', 'override-without-part'),
-    'b0b9c633ebbc077a81969257270a51d52ac9cfd26e5971854f4ee1388078bf79': ('DOCX', 'paragraph-indent'),
+    'b0b9c633ebbc077a81969257270a51d52ac9cfd26e5971854f4ee1388078bf79': ('DOCX', 'strict'),
     'ce752afd93cfe085193537a5824d3bc0b8845bdcb78b35dcf2034abaa7294de7': ('DOCX', 'update-fields'),
 }
 INPUT = 16 << 20
@@ -148,7 +148,7 @@ def structures(parts, findings):
 def audit(source=None):
     from a8_scan import scan
     blobs = pinned(inputs() if source is None else source)
-    positive, = (data for h, data in blobs.items() if PINS[h][1] == 'strict')
+    positive, = (data for h, data in blobs.items() if PINS[h] == ('XLSX', 'strict'))
     theme = unpack(positive)['xl/theme/theme1.xml']
     rows = []
     counts = Counter()
@@ -168,18 +168,21 @@ def audit(source=None):
         findings = scan(parts) if parts else []
         isolated = structures(parts, findings) if parts else []
         controls = []
-        if parts and not success and not original['a0'].startswith('S'):
+        # Keep the Word controls for comparison after the original opens.
+        if parts and ((success and kind == 'DOCX') or
+                      (not success and not original['a0'].startswith('S'))):
             controls = replay(kind, parts, lambda d: contrast(kind, d), theme)
         if not success:
             for name, group in [('original', [original]), ('static', findings), ('controls', controls)]:
                 layers[name].update({item['a0'] for item in group if item['a0']})
             counts.update({v['a0'] for v in [original, *findings, *controls] if v['a0']})
+        positive_id = 'A10-positive' if kind == 'DOCX' else 'A7-positive'
         rows.append(dict(sha256=h, format=kind, original=original, static=findings,
                          members=len(parts) if parts else None,
                          xml_parts=sum(k.endswith(('.xml', '.rels')) for k in parts) if parts else 0,
                          isolated=isolated, controls=controls,
-                         model='A7-positive' if success else 'blocked',
-                         layout_and_display='A7-positive' if success else 'unassessed'))
+                         model=positive_id if success else 'blocked',
+                         layout_and_display=positive_id if success else 'unassessed'))
     return dict(total=len(rows), opened=opened, affected=dict(sorted(counts.items())),
                 by_evidence=layers, documents=rows)
 

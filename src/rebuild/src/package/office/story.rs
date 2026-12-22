@@ -123,8 +123,17 @@ impl Flow {
         }
     }
     pub(super) fn check(self, item: &Item, height: f64) -> Checked<()> {
-        let [x, y, _, h] = item.rect;
+        let [x, y, w, h] = item.rect;
         let p = self.paging;
+        // §17.3.1.12. Hanging is a separate non-negative continuation
+        // inset. Keep the original first-line wire contract non-negative.
+        if item.hanging != 0. {
+            require(
+                matches!(self.region, Region::Paragraph { first_line } if first_line == 0.)
+                    && item.hanging > 0.
+                    && item.hanging < w,
+            )?;
+        }
         require(p.top >= 0. && p.top < self.limit && self.limit <= height)?;
         if matches!(self.region, Region::Header | Region::Footer) {
             require(
@@ -403,8 +412,11 @@ impl Paragraph {
         (f.px * 1.25 * f.line).max(self.picture.as_ref().map_or(0., |p| p.h))
     }
     fn draw(&self, page: &mut Page, x: f64, y: f64, w: f64, flow: Flow) -> Checked<()> {
-        let x = x + self.format.indent;
-        let w = w - self.format.indent;
+        let start = self.format.left + self.format.indent;
+        let continuation = w - self.format.left - self.format.right;
+        supported(x + start >= 0. && continuation > 0.)?;
+        let x = x + start;
+        let w = continuation - self.format.indent;
         let h = self.height();
         let left = self.picture.as_ref().map_or(0., |p| p.w);
         supported(w >= left)?;
@@ -412,6 +424,10 @@ impl Paragraph {
             let mut item = self.item();
             supported(w - left > 8.)?;
             item.flow = Some(flow);
+            if self.format.indent < 0. {
+                supported(matches!(flow.region, Region::Paragraph { .. }))?;
+                item.hanging = -self.format.indent;
+            }
             item.rect = [x + left, y, w - left, h];
             page.items.push(item);
         }
@@ -576,7 +592,7 @@ fn place(story: Story) -> Projection {
                         Region::FixedBody
                     } else {
                         Region::Paragraph {
-                            first_line: p.format.indent,
+                            first_line: p.format.indent.max(0.),
                         }
                     };
                     paging.y = y;
