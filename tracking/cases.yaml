@@ -8437,3 +8437,36 @@ cases:
       command: python -B tools/test_work_metrics.py OutcomeTest
       evidence: [tools/test_work_metrics.py, docs/agent-workflow.md]
     benchmark: {required: false, status: not_required, reason: 固定時刻による経過秒の照合であり速度評価は対象外}
+- id: CT-283
+  registration_version: 2
+  registered_at: '2026-12-22T07:25:20.753305+00:00'
+  files: [tools/harness/proposals.py, tools/work.py, tools/harness/__main__.py]
+  scope: shared
+  category: performance
+  tags: []
+  priority: P2
+  release_blocker: false
+  title: 参考情報が短く切れ、利用理由なしで提出できる
+  target_version: harness-F3
+  status: tested
+  targets: [HARNESS-14]
+  fixtures: [F3]
+  assumptions: 315d18c は201字の提案が32字になり、予測的中より新しい外れを優先し、未申告の提出も通る
+  resolution:
+    policy: proposed
+    criterion: 同じ関連性と重大性なら的中を優先し、200字表示と全文参照を提供する。開発者への提示があれば利用有無と理由を履歴に残す
+  verification:
+    lean: {required: false, status: not_required, reason: 提示と提出履歴の検査}
+    unit_test:
+      required: true
+      status: passed
+      version: harness-F3
+      command: python -B tools/test_work.py ProposalTest.test_feedback_preview ProposalTest.test_feedback_hit_priority ProposalTest.test_feedback_receipt
+      evidence: [tools/test_work.py, tools/harness/proposals.py]
+    integration_test:
+      required: true
+      status: passed
+      version: harness-F3
+      command: python -B tools/test_foundation.py ExportTest.test_feedback_in_starter_handoffs
+      evidence: [tools/test_foundation.py, docs/agent-workflow.md]
+    benchmark: {required: false, status: not_required, reason: 表示と申告の検査}

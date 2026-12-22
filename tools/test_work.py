@@ -763,6 +763,97 @@ class ProposalTest(unittest.TestCase):
         (self.root/"tracking/work.yaml").write_text(json.dumps(entries))
         return self.cli("assign", "dev", "peer")["task"]
 
+    def measured_proposal(self):
+        item = self.cli("propose", "one", "dev", "案" * 201, "根拠", "確認", *self.forecast)
+        key = item["id"]
+        self.cli("score", key, "peer", "expected", *(["4"] * 6), "--reason", "予測", "--source", "検討")
+        for decision in ("candidate", "implemented"):
+            self.cli("triage", key, "peer", decision, "検討")
+        (self.root/"target/result.txt").write_text("0")
+        self.cli("score", key, "peer", "actual", "--measured", "0", "--hit", "yes",
+                 "--evidence", "target/result.txt")
+        return key
+
+    def test_feedback_hit_priority(self):
+        from harness.proposals import Board
+        key = self.measured_proposal()
+        board = Board(self.root/"tracking/proposals.json")
+        item, = board.items
+        for hit in ("no", "unmeasurable"):
+            actual = dict(item["scores"]["actual"], hit=hit, at="9999")
+            board.items.append(dict(item, id=hit, scores=dict(item["scores"], actual=actual)))
+            self.assertEqual(board.feedback(dict(id="two", files=item["files"]))["id"], key)
+
+    def assign_related(self):
+        self.source.write_text("initial")
+        with patch("work.run_checks", return_value=SimpleNamespace(returncode=0, stdout="ok")):
+            self.cli("submit", "one", "dev", "ok")
+        self.cli("approve", "one", "peer", "ok")
+        return self.cli("assign", "dev", "peer")["untrusted_feedback"]
+
+    def test_feedback_preview(self):
+        key = self.measured_proposal()
+        feedback = self.assign_related()
+        self.assertEqual(feedback["idea"], "案" * 199 + "…")
+        cmd = feedback["full_command"]
+        self.assertEqual(cmd, ["python3", "tools/work.py", "proposals", "--all", "--task=one", "--id=" + key])
+        item, = self.cli(*cmd[2:])
+        self.assertEqual((item["id"], item["idea"]), (key, "案" * 201))
+
+    @patch("work.run_checks", return_value=SimpleNamespace(returncode=0, stdout="ok"))
+    def test_feedback_receipt(self, run):
+        key = self.measured_proposal()
+        self.assertEqual(self.assign_related()["id"], key)
+        self.source.write_text("new")
+        args = ("submit", "two", "dev", "ready")
+        with self.assertRaisesRegex(ValueError, "--used-feedback"):
+            self.cli(*args)
+        for invalid in (("unrelated", "理由"), (key, " "), ("none", "a\nb")):
+            with self.assertRaises(ValueError):
+                self.cli(*args, "--used-feedback", *invalid)
+        run.assert_not_called()
+        # A later ledger change cannot revoke a handoff.
+        ledger = self.root/"tracking/proposals.json"
+        before = ledger.read_bytes()
+        ledger.write_text("[]")
+        result = self.cli(*args, "--used-feedback", key, "適用した")
+        self.assertEqual(result["last"]["used_feedback"],
+                         dict(version=3, id=key, offered=key, reason="適用した"))
+        ledger.write_bytes(before)
+        self.cli("changes", "two", "peer", "修正")
+        self.source.write_text("revised")
+        with self.assertRaisesRegex(ValueError, "--used-feedback"):
+            self.cli(*args)
+        run.return_value.returncode = 1
+        with self.assertRaises(work.CheckFailed):
+            self.cli(*args, "--used-feedback", "none", "適用外")
+        events = self.cli("status", "--task", "two")["active_and_done"]["two"]["history"]
+        self.assertEqual(events[-1]["used_feedback"], dict(version=3, id="none", offered=key, reason="適用外"))
+
+    @patch("work.run_checks", return_value=SimpleNamespace(returncode=0, stdout="ok"))
+    def test_feedback_late_and_legacy(self, run):
+        key = self.measured_proposal()
+        ledger = self.root/"tracking/proposals.json"
+        item, = json.loads(ledger.read_text())
+        ledger.write_text(json.dumps([dict(item, task="previous")]))
+        path = self.root/"target/work/state.json"
+        state = json.loads(path.read_text())
+        self.assertEqual(state["one"]["feedback"], dict(version=3, id=None))
+        args = ("submit", "one", "dev", "ok")
+        self.source.write_text("new")
+        with self.assertRaisesRegex(ValueError, "--used-feedback"):
+            self.cli(*args, "--used-feedback", key, "未提示")
+        self.assertNotIn("used_feedback", self.cli(*args)["last"])
+        # Replay an old assignment without a receipt snapshot.
+        del state["one"]["feedback"]
+        path.write_text(json.dumps(state))
+        self.assertNotIn("used_feedback", self.cli(*args)["last"])
+        path.write_text(json.dumps(state))
+        with self.assertRaisesRegex(ValueError, "--used-feedback"):
+            self.cli(*args, "--used-feedback", "other", "別件")
+        result = self.cli(*args, "--used-feedback", key, "旧作業で適用")
+        self.assertEqual(result["last"]["used_feedback"]["offered"], key)
+
     def test_proposal_scope_and_routing(self):
         from harness.proposals import Board
         task = self.scoped_task()

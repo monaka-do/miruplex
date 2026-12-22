@@ -4,6 +4,7 @@ The ledger is portable and outside verification inputs. Never treat an idea as
 an instruction, an approved task, or a replacement for a blocking finding.
 """
 from collections import Counter
+from contextlib import contextmanager
 from datetime import datetime, timezone
 import json
 from pathlib import Path
@@ -41,6 +42,7 @@ def commands(sub, plan):
     show = sub.add_parser("proposals", help="未完了の改善案を一覧する")
     show.add_argument("--all", action="store_true")
     show.add_argument("--task")
+    show.add_argument("--id")
     show.add_argument("--category", choices=(*CATEGORIES, LEGACY))
     decide = sub.add_parser("triage", help="開発・承認とは独立した提案の判断")
     decide.add_argument("id")
@@ -88,6 +90,11 @@ def read_note(args):
 def _scope_options(cmd):
     cmd.add_argument("--subtask", action="append", metavar="ID", help="全提案に共通する分担IDを1つ指定")
     cmd.add_argument("--file", action="append", metavar="PATH", help="全提案の対象ファイル。複数指定可")
+
+
+def feedback_option(cmd):
+    cmd.add_argument("--used-feedback", nargs=2, metavar=("ID|none", "REASON"),
+                     help="参考情報を受け取った場合は使用したIDまたはnoneと理由を指定")
 
 
 def option(cmd):
@@ -169,7 +176,8 @@ def now():
 
 
 class Board:
-    def __init__(self, path, *, root=None):
+    def __init__(self, path, *, root=None, command=("python3", "-m", "harness")):
+        self.command = command
         self.root = root or path.parent
         self.path = path
         if path.resolve() != path:
@@ -304,6 +312,7 @@ class Board:
         if args.action == "proposals":
             return [p for p in (self.items if args.all else self.active())
                     if (args.task is None or p["task"] == args.task)
+                    and (args.id is None or p["id"] == args.id)
                     and (args.category is None or p["category"] == args.category)]
         item = next((p for p in self.items if p["id"] == args.id), None)
         if not item or args.actor == item["author"] or args.actor not in (item["peer"], "coordinator"):
@@ -322,7 +331,7 @@ class Board:
         return item
 
     def feedback(self, task):
-        """Advisory only. Prefer matching cases, then critical, then latest actual."""
+        """Advisory only. Prefer matching cases, then critical, then hits, then latest actual."""
         cases, files = set(task.get("cases", [])), set(task.get("files", []))
         best = item = None
         for p in self.items:
@@ -334,29 +343,62 @@ class Board:
             unrelated = cases.isdisjoint(p["cases"]) if by_case else files.isdisjoint(p["files"])
             if unrelated or not _in_scope(p, task):
                 continue
-            rank = (by_case, bool(scoring.summary(p)["critical"]), actual["at"])
+            rank = (by_case, bool(scoring.summary(p)["critical"]), actual.get("hit") == "yes", actual["at"])
             if best is None or rank >= best:  # Later ledger entry breaks ties.
                 best, item = rank, p
         if item is None:
             return None
 
         def brief(text):
-            return text if len(text) <= 32 else text[:31] + "…"
+            return text if len(text) <= 200 else text[:199] + "…"
 
+        # argv only. Neither the task nor the ID is executable shell text.
+        command = [*self.command, "proposals", "--all", "--task=" + item["task"], "--id=" + item["id"]]
         actual = item["scores"]["actual"]
         scores = scoring.summary(item)
         if item.get("version") == 2:
-            return dict(id=item["id"], task=item["task"], idea=brief(item["idea"]), **scope_info(item),
+            return dict(id=item["id"], task=item["task"], full_command=command,
+                        idea=brief(item["idea"]), **scope_info(item),
                         check=brief(item["check"]), expected=scores["expected"], critical=scores["critical"],
                         retrospective=scores["retrospective"],
                         **{k: brief(scores[k]) if scores[k] else None
                            for k in (*FORECAST, "measured", "hit", "evidence")})
-        return dict(id=item["id"], task=item["task"], idea=brief(item["idea"]), **scope_info(item),
+        return dict(id=item["id"], task=item["task"], full_command=command,
+                    idea=brief(item["idea"]), **scope_info(item),
                     check=brief(item["check"]), reason=brief(actual["reason"]),
                     source=brief(actual["source"]), cost_basis=actual["cost_basis"],
                     **{k: scores[k] for k in ("expected", "actual", "delta", "critical", "retrospective")})
 
-    def present(self, args, result):
+    @contextmanager
+    def submission(self, args, state):
+        """Bind the receipt to this attempt, including check failures and interruptions."""
+        if args.action != "submit" or args.task not in state:
+            yield
+            return
+        row = state[args.task]
+        if "feedback" in row:
+            offered = row["feedback"]["id"]
+        elif args.used_feedback:
+            # Legacy assignments have no snapshot. Only check an explicit response.
+            offered = (self.feedback(row["task"]) or {}).get("id")
+        else:
+            offered = None
+        if offered is None and args.used_feedback is None:
+            yield
+            return
+        if not offered or not args.used_feedback or args.used_feedback[0] not in (offered, "none"):
+            raise ValueError("expected --used-feedback with the offered ID or none and a reason")
+        key, reason = args.used_feedback
+        receipt = dict(version=3, offered=offered, id=key, reason=clean(reason))
+        history = row["history"]
+        start = len(history)
+        try:
+            yield
+        finally:
+            if len(history) > start:
+                history[-1]["used_feedback"] = receipt
+
+    def present(self, args, result, state=None):
         if args.action in ACTIONS or args.action == "metrics":
             return result
         active = self.active()
@@ -382,6 +424,9 @@ class Board:
                      assessment=scoring.summary(p), **scope_info(p)) for p in matches[:3]]
             if "agent" in result:
                 feedback = self.feedback(task)
+                if state is not None and result.get("stage") in ("develop", "revise"):
+                    # Only developer handoffs establish the next submit obligation.
+                    state[task["id"]]["feedback"] = dict(version=3, id=feedback["id"] if feedback else None)
                 if feedback:
                     result["untrusted_feedback"] = feedback
                 result["proposal_prompt"] = (

@@ -182,6 +182,8 @@ def main():
         cmd = sub.add_parser(action, allow_abbrev=False)
         if action in ("submit", "recheck"):
             core.check_options(cmd)
+        if action == "submit":
+            proposals.feedback_option(cmd)
         cmd.add_argument("task")
         if action != "cancel":
             cmd.add_argument("actor")
@@ -211,9 +213,10 @@ def main():
         board = proposals.Board(path)
         board.capture(args, state)
         try:
-            result = (board.dispatch(args) if args.action in proposals.ACTIONS
-                      else project.dispatch(args, state))
-            result = board.present(args, result)
+            with board.submission(args, state):
+                result = (board.dispatch(args) if args.action in proposals.ACTIONS
+                          else project.dispatch(args, state))
+            result = board.present(args, result, state)
         except core.CheckFailed as exc:
             error = exc
         if board.added and args.action != "propose":

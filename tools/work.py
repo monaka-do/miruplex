@@ -316,6 +316,8 @@ def main():
         cmd = commands.add_parser(name, allow_abbrev=False)
         if name in ("submit", "recheck"):
             core.check_options(cmd)
+        if name == "submit":
+            proposals.feedback_option(cmd)
         cmd.add_argument("task")
         cmd.add_argument("actor")
         proposals.note_option(cmd)
@@ -334,7 +336,7 @@ def main():
         verify_frozen_ooxml(ROOT)
     failed = None
     with locked(ROOT/"target/work") as state:
-        board = proposals.Board(ROOT/"tracking/proposals.json", root=ROOT)
+        board = proposals.Board(ROOT/"tracking/proposals.json", root=ROOT, command=("python3", "tools/work.py"))
         board.capture(args, state)
         filters = dict(scope=args.scope, category=args.category, blockers=args.blockers) if args.action in ("assign", "plan", "cycle") else {}
         tasks = catalog(ROOT, **filters) if args.action not in ("cancel", "outcome", *proposals.ACTIONS) else {}
@@ -382,10 +384,11 @@ def main():
                 raise ValueError("missing assignment or task definition changed")
             baseline = row.get("baseline")
             try:
-                result = advance(ROOT, row, args.action, args.actor, args.note,
-                                 allow_protected=getattr(args, "allow_protected", None),
-                                 override=getattr(args, "override", None),
-                                 cases=getattr(args, "case", ()), finding=bool(getattr(args, "finding", None)))
+                with board.submission(args, state):
+                    result = advance(ROOT, row, args.action, args.actor, args.note,
+                                     allow_protected=getattr(args, "allow_protected", None),
+                                     override=getattr(args, "override", None),
+                                     cases=getattr(args, "case", ()), finding=bool(getattr(args, "finding", None)))
                 if args.action == "approve" and "outcome" in row:
                     index = registrations(ROOT)
                     if index is not None:
@@ -421,7 +424,7 @@ def main():
         if not failed:
             if args.action not in ("status", "plan", "metrics", "outcome", "cycle", *proposals.ACTIONS):
                 result = handoff(result)
-            result = board.present(args, result)
+            result = board.present(args, result, state)
     if failed:
         raise failed
     if args.action == "status":
