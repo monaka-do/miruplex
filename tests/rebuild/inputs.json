@@ -36,5 +36,5 @@
   "evidence/rebuild-next/viewer_review.mjs": "0e39dd671a0ebab2f10fc2532d9fad73647da85ff27853d7c1ca1ed918f3661b",
   "evidence/rebuild-next/wasm_review.py": "7f7e52b14cdd7d3b9dd9eced82eac431276b0ef7c4c67c136e013772a76d04db",
   "evidence/release-plan/baseline.json": "050a46e7841b82ab9c97d6a029de37f242b1a1f42f6e7f5319fab3260b5400cc",
-  "evidence/render-plan/examples.json": "d57c30e611413c60bdaa4d28ec526e351d3e2142b9a630b5ae38e3353b09112e"
+  "tests/fixtures/render-plan/examples.json": "d57c30e611413c60bdaa4d28ec526e351d3e2142b9a630b5ae38e3353b09112e"
 }
