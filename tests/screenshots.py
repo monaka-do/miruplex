@@ -12,8 +12,8 @@ from pptx.enum.chart import XL_CHART_TYPE
 from playwright.sync_api import sync_playwright, expect
 
 root = Path(__file__).resolve().parents[1]
-out = root / "evidence/screenshots"
-out.mkdir(exist_ok=True)
+out = root / "target/evidence/screenshots"
+out.mkdir(parents=True, exist_ok=True)
 doc = Presentation()
 doc.slide_width = Inches(13+1/3)
 doc.slide_height = Inches(7.5)

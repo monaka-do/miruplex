@@ -78,10 +78,11 @@ jobs:
         with:
           name: miruplex-tests-${{ github.sha }}
           path: |
-            evidence/demo/*.png
+            target/evidence/
             target/verify/*/checks.log
             target/verify/*/visual/
-            target/verify/*/evidence/screenshots/*.png
+            target/verify/*/target/evidence/
+            target/paginate/ui/shots/
             target/word/*.png
             target/word/timing.json
           if-no-files-found: warn

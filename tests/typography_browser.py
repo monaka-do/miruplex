@@ -100,7 +100,7 @@ with sync_playwright() as pw:
     assert metrics["dotted"] and metrics["wave"], metrics
     for name in ("Miruplex Math", "Miruplex Emoji"):
         assert [name, "loaded"] in metrics["fonts"], metrics
-    out = Path(__file__).resolve().parents[1]/"evidence/screenshots"
+    out = Path(__file__).resolve().parents[1]/"target/evidence/screenshots"
     out.mkdir(exist_ok=True, parents=True)
     root.locator("svg").screenshot(path=out/"restore.png")
     page.locator("#next").click()

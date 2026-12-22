@@ -8,12 +8,14 @@
 - 再開時は `.github/workflows/ci.yml` の停止案内と単独の比較ツール試験を削除し、`python tools/verify.py all visual` に戻す。再開前に停止中の変更と基準画像との差を確認する。
 - ローカルではCIと同じ依存関係で `python tools/verify.py build visual` を実行する。既にビルド済みなら `python tools/verify.py visual`。通常の `all` 単独や個別試験では環境依存の画像比較を行わない。
 - ファイル名の集合、画像サイズ、RGBAの全画素が一致した場合のみ合格。圧縮形式や付帯情報は比較しない。欠落・追加・破損・空集合も失敗になる。画素の許容差は0。OS、Chromium、フォントが異なる場合はまずCIで再現を確認する。
-- 比較の再開後はActionsのSummaryで対象名、差分画素数、範囲を確認する。座標は左上原点で右端と下端は含めない。Artifactsの `miruplex-tests-<SHA>` を展開し、`target/verify/<実行ID>/visual/index.html` を開く。基準・今回・差分を並べて表示し、赤が差分、紫枠がその範囲。サイズ変更時は2枚を並べる。機械処理用に results.json も保存する。保持期間は14日。撮影自体が途中で失敗した場合は checks.log を先に確認する。
+- 比較の再開後はActionsのSummaryで対象名、差分画素数、範囲を確認する。座標は左上原点で右端と下端は含めない。Artifactsの `miruplex-tests-<SHA>` を展開し、共通ルート `target/` からの相対パスで `verify/<実行ID>/visual/index.html` を開く。基準・今回・差分を並べて表示し、赤が差分、紫枠がその範囲。サイズ変更時は2枚を並べる。機械処理用に results.json も保存する。保持期間は14日。撮影自体が途中で失敗した場合は checks.log を先に確認する。
 
 ## 意図した変更を反映する
 
+ローカルの `target/` はテスト用 Artifact の共通ルート。ダウンロード時はその直下の `verify/` からたどる。
+
 1. リファクタリングと描画仕様の変更は別のコミットに分ける。表示の変更を意図した場合のみ、差分の理由をPRに書く。
-2. 信頼できる該当コミットのCI成果物から `target/verify/<実行ID>/evidence/screenshots/` の対象PNGだけを選ぶ。新しいテストでは合成資料を使い、入力資料や端末情報が映っていないことを確認する。
+2. 信頼できる該当コミットのCI成果物から `target/verify/<実行ID>/target/evidence/screenshots/` の対象PNGだけを選ぶ。新しいテストでは合成資料を使い、入力資料や端末情報が映っていないことを確認する。
 3. 目視で確認した画像だけを同名で `visual/baseline/` にコピーする。撮影対象の廃止はテストと基準を同時に削除し、理由を残す。CIは自動更新しない。
 4. ダウンロードした撮影結果と更新した基準は `python tools/visual_diff.py <screenshotsのパス> <新規出力先>` で再比較できる。基準の変更だけをレビューできるようにコミットし、CIの合格を確認する。
 

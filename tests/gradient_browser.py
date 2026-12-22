@@ -11,7 +11,7 @@ from pptx.oxml import parse_xml
 from pptx.oxml.ns import nsdecls
 from pptx.util import Pt
 
-OUT = Path(__file__).resolve().parents[1] / "evidence/screenshots"
+OUT = Path(__file__).resolve().parents[1] / "target/evidence/screenshots"
 OUT.mkdir(parents=True, exist_ok=True)
 deck = Presentation()
 px = lambda n: int(n*9525)

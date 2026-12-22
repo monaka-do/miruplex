@@ -120,6 +120,6 @@ if __name__=='__main__':
     import sys
     if sys.argv[1:]==['--before']:
         ensure(digest((OLD/'wasm.wasm').read_bytes())=='649447684dfa919322f8b93258b530e16280fa97841878c2261613e5eddfbe18','old build')
-        collect(OLD,ROOT/'evidence/advance/before')
+        collect(OLD,ROOT/'target/evidence/advance/before')
     else:
         collect(vertical.SITE,ROOT/'target/advance/current')

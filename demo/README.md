@@ -24,6 +24,8 @@ CT-55 で GitHub runner の WASM 取得に Bot Fight モードが発動した（
 - 結果を待つ間もスライドを操作できる。30秒で待機を打ち切り、失敗後は再計測できる。ページや資料が切り替わると前の結果は無効になる。ブラウザ内部の処理そのものは中断できない。
 
 
+現在の `python tools/verify.py demo` では計測値入りの撮影結果を `target/evidence/demo/`、ハーネス経由では `target/evidence/demo-*/` に保存する。CI では `miruplex-tests-<SHA>` の `evidence/demo/` から取得する。下記の画像は検証当時の記録。
+
 ### demo-memory-1 の検証結果（CT-106）
 
 [CI の実行記録](https://github.com/monaka-do/miruplex/actions/runs/50208724496) で `python tools/verify.py all visual` を実行。Playwright の Chromium で合成資料「北アルプスの朝」を表示し、デモ試験と VRT 28件に合格した。

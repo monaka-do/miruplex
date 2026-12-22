@@ -8264,3 +8264,28 @@ cases:
     from: identified
     to: tested
     reason: 一時ファイルが検査入力に残らず、修復途中の再中断後も登録前の内容に戻せることを確認。
+- id: CT-277
+  scope: shared
+  category: deployment
+  tags: []
+  priority: P1
+  release_blocker: false
+  title: 直接実行で撮影結果が記録用ディレクトリに混入
+  target_version: harness-V1
+  status: specified
+  targets: [HARNESS-08]
+  fixtures: [V1]
+  assumptions: 03eb0ac の初回検査範囲で旧パス20か所、全体照合で image_batches.py などを含む21ファイル23か所を検出、CI に新出力先の収集設定なし
+  resolution:
+    policy: proposed
+    criterion: 再生成可能な撮影結果を target 配下に分離して CI の収集対象に含める
+  verification:
+    lean: {required: false, status: not_required, reason: 試験資産の配置と検査を対象とする}
+    unit_test:
+      required: true
+      status: passed
+      version: harness-V1
+      command: python -B tools/test_visual_diff.py RawOutputs
+      evidence: [evidence/README.md]
+    integration_test: {required: false, status: not_required, reason: 当該条件を直接検査}
+    benchmark: {required: false, status: not_required, reason: 速度の比較は対象外}

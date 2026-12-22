@@ -13,7 +13,7 @@ from pptx.oxml import parse_xml
 from pptx.oxml.ns import nsdecls
 from pptx.util import Inches
 
-out = Path(__file__).resolve().parents[1]/"evidence/screenshots"
+out = Path(__file__).resolve().parents[1]/"target/evidence/screenshots"
 deck=Presentation()
 deck.slide_width=Inches(12)
 deck.slide_height=Inches(6.75)

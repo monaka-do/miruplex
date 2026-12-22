@@ -199,7 +199,7 @@ def joint(browser, probe, output, suffix):
 
 
 def main(probe):
-    output = probe.parent/"evidence/screenshots/second"
+    output = probe.parent/"target/evidence/screenshots/second"
     output.mkdir(parents=True, exist_ok=True)
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=os.getenv("CHROME_BIN"))

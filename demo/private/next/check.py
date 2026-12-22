@@ -14,8 +14,8 @@ inputs={k:d for k,d,_,_ in trials()}
 live=sys.argv[1]=='live'
 site=Path(sys.argv[2]).resolve()
 candidate=sys.argv[1]=='candidate'
-evidence=site.parent/'shots' if candidate else root/'evidence/file-limit'
-evidence.mkdir(exist_ok=True)
+evidence=site.parent/'shots' if candidate else root/'target/evidence/file-limit'
+evidence.mkdir(parents=True,exist_ok=True)
 pagination=(root/'target/paginate' if candidate else root/'evidence/paginate')
 continued=json.loads((pagination/'result.json').read_bytes())['checks']['widow']
 wf=root/'evidence/wordflow'

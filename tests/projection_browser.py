@@ -11,7 +11,7 @@ from pptx.chart.data import CategoryChartData
 from pptx.enum.chart import XL_CHART_TYPE, XL_LEGEND_POSITION
 from pptx.util import Inches
 
-out = Path(__file__).resolve().parents[1]/"evidence/screenshots"
+out = Path(__file__).resolve().parents[1]/"target/evidence/screenshots"
 deck = Presentation()
 deck.slide_width, deck.slide_height = Inches(40/3), Inches(7.5)
 slide = deck.slides.add_slide(deck.slide_layouts[6])

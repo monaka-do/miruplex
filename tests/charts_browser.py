@@ -13,7 +13,7 @@ from pptx.dml.color import RGBColor
 from pptx.enum.chart import XL_CHART_TYPE as Type
 from pptx.util import Inches, Pt
 
-out = Path(__file__).resolve().parents[1] / "evidence/screenshots"
+out = Path(__file__).resolve().parents[1] / "target/evidence/screenshots"
 deck = Presentation()
 deck.slide_width, deck.slide_height = Inches(13+1/3), Inches(7.5)
 blue, orange = "2859D9", "DE5A2B"

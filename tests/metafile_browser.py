@@ -63,7 +63,7 @@ with sync_playwright() as pw:
     expect(slide.locator("ellipse[fill='#3074dc']")).to_be_visible()
     expect(slide.locator("path[fill='#18ac77']")).to_be_visible()
     previous=slide.locator("svg").element_handle()
-    slide.locator("svg").screenshot(path=Path(__file__).resolve().parents[1]/"evidence/screenshots/metafile.png")
+    slide.locator("svg").screenshot(path=Path(__file__).resolve().parents[1]/"target/evidence/screenshots/metafile.png")
     page.locator("#next").click()
     expect(page.locator("#status")).to_contain_text("表示失敗")
     assert previous.evaluate("s=>s===document.querySelector('#slide svg')")

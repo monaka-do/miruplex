@@ -16,8 +16,10 @@ from playwright.sync_api import sync_playwright, expect
 root = Path(__file__).resolve().parents[1]
 site = root / "target/pages"
 # H3 checks the entire input tree. Timing and memory readings vary per run.
-out = (Path(mkdtemp(prefix="demo-", dir=root/"target"))
-       if os.environ.get("MIRUPLEX_WORK_DEMO_SHOTS") == "1" else root/"evidence/demo")
+captures = root/"target/evidence"
+captures.mkdir(parents=True, exist_ok=True)
+out = (Path(mkdtemp(prefix="demo-", dir=captures))
+       if os.environ.get("MIRUPLEX_WORK_DEMO_SHOTS") == "1" else captures/"demo")
 out.mkdir(parents=True, exist_ok=True)
 headers = dict(line.strip().split(": ", 1)
                for line in (site / "_headers").read_text().split("/miruplex.wasm")[0].splitlines()

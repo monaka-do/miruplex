@@ -94,7 +94,7 @@ with sync_playwright() as pw:
     # numeric input below it. Reject a layout shift outside the capture.
     box = host.bounding_box()
     assert box and box["y"] + box["height"] <= 760
-    page.screenshot(path=Path(__file__).resolve().parents[1]/"evidence/screenshots/15-budget.png",
+    page.screenshot(path=Path(__file__).resolve().parents[1]/"target/evidence/screenshots/15-budget.png",
                     clip={"x": 0, "y": 0, "width": 1280, "height": 760})
     move(4)
     expect(host).to_have_attribute("data-page","4")

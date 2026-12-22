@@ -43,7 +43,7 @@ SUITES = {
     "word_timing": [[PY, "tests/word/test_timing.py"], [PY, "tests/word/timing.py"]],
     "spec": [[PY, "-B", "evidence/load-plan/test_links.py"]] + [[PY, "tools/"+name+".py"] for name in ("check", "check_tracking", "test_tracking", "test_cases", "test_dashboard", "check_phase41")],
     "investigation": [[PY, "tools/test_investigate.py"]],
-    "work": [[PY, "tools/test_"+name+".py"] for name in ("work", "semantics", "check_policy", "prototype_checks", "word_contract", "plan_work", "review_finding", "regressions", "review_memory", "work_metrics", "foundation")],
+    "work": [[PY, "tools/test_"+name+".py"] for name in ("work", "semantics", "check_policy", "evidence_record", "prototype_checks", "word_contract", "plan_work", "review_finding", "regressions", "review_memory", "work_metrics", "foundation")],
     "rust": [["cargo", "fmt", "--check"], ["cargo", "test", "--locked"],
              [PY, "tools/prototype_checks.py"],
              ["cargo", "check", "--locked", "--target", "wasm32-unknown-unknown", "--features", "ooxml-prototype"]],
@@ -68,7 +68,7 @@ def browser_tests(folder):
         raise OSError("dist missing. Run build first.")
     for name in ("tests", "assets/brand"):
         shutil.copytree(ROOT/name, folder/name, ignore=shutil.ignore_patterns("__pycache__"))
-    (folder/"evidence/screenshots").mkdir(parents=True)
+    (folder/"target/evidence/screenshots").mkdir(parents=True)
     handler = partial(Quiet, directory=str(ROOT/"dist"))
     with ThreadingHTTPServer(("127.0.0.1", 4173), handler) as server:
         worker = Thread(target=server.serve_forever, daemon=True)
@@ -207,7 +207,7 @@ def main():
             print(summary.read_text())
     if "visual" in names:
         report = run/"visual"
-        result = subprocess.run([PY, "tools/visual_diff.py", str(run/"evidence/screenshots"), str(report)])
+        result = subprocess.run([PY, "tools/visual_diff.py", str(run/"target/evidence/screenshots"), str(report)])
         print(f"Visual report: {report.relative_to(ROOT)}/index.html")
         if result.returncode:
             return 1
@@ -217,7 +217,7 @@ def main():
         except (ValueError, OSError, subprocess.SubprocessError) as error:
             print(f"FAIL semantics: {error} | {log.relative_to(ROOT)}")
             return 1
-    count = len(list((run/"evidence/screenshots").rglob("*.png")))
+    count = len(list((run/"target/evidence/screenshots").rglob("*.png")))
     print(f"PASS checks={len(checks)} browser={len(selected) + int(compare)} png={count} | {log.relative_to(ROOT)}")
     return 0
 

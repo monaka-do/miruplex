@@ -1,6 +1,7 @@
 """Negative controls for the screenshot comparison gate."""
 from contextlib import redirect_stdout
 from io import StringIO
+import ast
 import json
 from pathlib import Path
 import tempfile
@@ -8,6 +9,31 @@ import unittest
 
 from PIL import Image
 from visual_diff import compare, report
+
+
+class RawOutputs(unittest.TestCase):
+    root = Path(__file__).resolve().parents[1]
+
+    def test_no_tracked_screenshot_paths(self):
+        # Include direct runs: verify.py normally runs a copy of the test scripts.
+        paths = [*self.root.glob("tests/*.py"),
+                 self.root/"tools/second_browser.py", self.root/"tools/verify.py",
+                 self.root/"demo/private/next/check.py", self.root/"tests/rebuild/advance_observe.py"]
+        old = ("evidence/screenshots", "evidence/demo", "evidence/private-demo",
+               "evidence/file-limit", "evidence/advance/before")
+        bad = []
+        for path in paths:
+            for part in ast.walk(ast.parse(path.read_text())):
+                if isinstance(part, ast.Constant) and isinstance(part.value, str) and part.value.startswith(old):
+                    bad.append((str(path.relative_to(self.root)), part.lineno))
+        self.assertEqual(sorted(bad), [])
+
+    def test_raw_artifacts(self):
+        workflow = (self.root/".github/workflows/ci.yml").read_text()
+        uploads = workflow.split("Save test logs and screenshots", 1)[1].split("if-no-files-found:", 1)[0]
+        self.assertIn("target/evidence/", uploads.split())
+        self.assertIn("target/verify/*/target/evidence/", uploads.split())
+        self.assertNotIn("evidence/demo/", uploads)
 
 
 class VisualTest(unittest.TestCase):

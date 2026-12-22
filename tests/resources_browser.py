@@ -118,7 +118,7 @@ with sync_playwright() as pw:
         raise SystemExit
     assert 0<stats["image"]<8*1024**2
     expect(host.locator("image")).to_have_count(2)
-    page.screenshot(path=Path(__file__).resolve().parents[1]/"evidence/screenshots/16-4k.png")
+    page.screenshot(path=Path(__file__).resolve().parents[1]/"target/evidence/screenshots/16-4k.png")
     page.evaluate("""async()=>{
       const {viewer,mount}=await import('./main.js');
       window.views=[viewer]; window.roots=[document];

@@ -9,7 +9,7 @@ from pptx import Presentation
 from pptx.enum.shapes import MSO_SHAPE, MSO_CONNECTOR
 from pptx.util import Inches
 
-out = Path(__file__).resolve().parents[1]/"evidence/screenshots"
+out = Path(__file__).resolve().parents[1]/"target/evidence/screenshots"
 deck = Presentation()
 deck.slide_width, deck.slide_height = Inches(12), Inches(6.75)
 slide = deck.slides.add_slide(deck.slide_layouts[6])

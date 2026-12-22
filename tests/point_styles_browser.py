@@ -74,5 +74,5 @@ with sync_playwright() as pw:
             "rs=>rs.map(r=>r.getBBox()).filter(b=>b.width>b.height).map(b=>b.y)")
     assert len(bar("007567")) == len(bar("BD4509")) == 1
     assert bar("007567")[0] < bar("BD4509")[0]
-    svg.screenshot(path=Path(__file__).resolve().parents[1]/"evidence/screenshots/point-styles.png")
+    svg.screenshot(path=Path(__file__).resolve().parents[1]/"target/evidence/screenshots/point-styles.png")
     browser.close()

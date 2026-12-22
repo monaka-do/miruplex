@@ -13,7 +13,7 @@ from pptx.dml.color import RGBColor
 from playwright.sync_api import sync_playwright, expect
 
 root = Path(__file__).resolve().parents[1]
-out = root / "evidence/screenshots"
+out = root / "target/evidence/screenshots"
 deck = Presentation()
 deck.slide_width, deck.slide_height = Inches(40/3), Inches(7.5)
 blue, teal, navy = "2859D9", "008674", "11264C"

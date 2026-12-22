@@ -79,7 +79,7 @@ with sync_playwright() as pw:
     assert p.evaluate("encodes===12 && live.size===12")
     assert p.evaluate("""()=>[...document.querySelectorAll('#slide image')]
         .every(img=>live.has(img.getAttribute('href')))""")
-    p.screenshot(path=Path(__file__).resolve().parents[1]/"evidence/screenshots/17-jpegs.png",full_page=True)
+    p.screenshot(path=Path(__file__).resolve().parents[1]/"target/evidence/screenshots/17-jpegs.png",full_page=True)
     p.locator("#next").click()
     expect(host).to_have_attribute("data-page","3")
     assert p.evaluate("live.size===0")
