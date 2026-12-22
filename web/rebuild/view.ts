@@ -348,6 +348,7 @@ interface WordItem extends RichItem {
     paging: [number, number, number, number, number, number];
 }
 interface SheetItem extends RichItem {
+    stripe?: string;
     wrap: boolean;
     missing: boolean;
 }
@@ -510,7 +511,9 @@ export function validateSection(source: string, position: number, images: Raster
     for (const item of items) {
         const overlay = !rich && allowFrames && kind !== "word" && Object.hasOwn(item, "image");
         requireValid(!overlays || overlay);
-        exactFields(item, overlay ? [...fieldsPerItem, "image"] : fieldsPerItem);
+        const extra = sheet ? ["stripe"].filter(k => Object.hasOwn(item, k)) : [];
+        expected += extra.length;
+        exactFields(item, overlay ? [...fieldsPerItem, "image"] : extra.length ? [...fieldsPerItem, ...extra] : fieldsPerItem);
         const { text, rect, px, bold, fill, ink, row, col, span, turn } = item;
         requireValid(typeof text === "string" && !/[\x00-\x08\x0B-\x1F\uD800-\uDFFF\uFFFE\uFFFF]/u.test(text));
         const length = utf8.encode(text).length;
@@ -543,7 +546,8 @@ export function validateSection(source: string, position: number, images: Raster
         let count = text ? 1 : 0;
         for (const c of text) if (c === "\n") count++;
         if (sheet) {
-            const { wrap, missing } = item as SheetItem;
+            const { wrap, missing, stripe } = item as SheetItem;
+            if (Object.hasOwn(item, "stripe")) requireValid(color(stripe) && color(fill));
             requireValid(typeof wrap === "boolean" && typeof missing === "boolean" &&
                 (!missing || (!text && w > 8)));
             if (missing) count++;
@@ -1045,6 +1049,12 @@ function drawSection({ kind, items, size: dimensions }: Section, rasters: Return
                     const rgba = "rgba(" + [n >> 16, (n >> 8) & 255, n & 255, opacity].join(",") + ")";
                     box.setAttribute("filter", "drop-shadow(" + dx + "px " + dy + "px " + radius / 2 + "px " + rgba + ")");
                 }
+            }
+            const stripe = sheet && (item as SheetItem).stripe;
+            if (stripe) {
+                // One clipped stroke, independent of the number of stripe repeats.
+                box.append(element("path", { d: "M0 " + h / 2 + "h" + w, stroke: "#" + stripe,
+                    "stroke-width": String(h), "stroke-dasharray": "2 2", fill: "none" }));
             }
             if (item.border) {
                 background.setAttribute("stroke", "#64748B");

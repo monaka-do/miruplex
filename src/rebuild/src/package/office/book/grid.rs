@@ -452,6 +452,7 @@ pub(super) fn place(s: Sheet, book: u64, styles: &[Style]) -> Checked<Page> {
             border: style.border,
             ink: style.ink.clone(),
             fill: style.fill.clone(),
+            stripe: style.stripe.clone(),
             px: style.px,
             bold: style.bold,
             italic: style.italic,

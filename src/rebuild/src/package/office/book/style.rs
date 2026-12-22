@@ -16,6 +16,7 @@ pub(super) struct Style {
     pub bold: bool,
     pub italic: bool,
     pub ink: String,
+    pub stripe: Option<String>,
     pub fill: Option<String>,
     pub border: bool,
     pub align: Option<u8>,
@@ -30,6 +31,7 @@ impl Default for Style {
             bold: false,
             italic: false,
             ink: "000000".into(),
+            stripe: None,
             fill: None,
             border: false,
             align: None,
@@ -109,7 +111,9 @@ fn font(n: &Node, theme: Option<&Node>) -> Checked<Style> {
     Ok(s)
 }
 
-fn fill(n: &Node) -> Checked<Option<String>> {
+// Background and optional foreground for darkVertical (§18.8.32).
+type Fill = (Option<String>, Option<String>);
+fn fill(n: &Node) -> Checked<Fill> {
     n.check("x:fill", &[])?;
     sequence(n, &["x:patternFill"])?;
     let p = n.one("x:patternFill")?;
@@ -117,7 +121,14 @@ fn fill(n: &Node) -> Checked<Option<String>> {
     match p.attr("patternType").unwrap_or("none") {
         "none" | "gray125" => {
             require(p.children.is_empty())?;
-            Ok(None)
+            Ok((None, None))
+        }
+        "darkVertical" => {
+            sequence(p, &["x:fgColor", "x:bgColor"])?;
+            Ok((
+                Some(color(p.one("x:bgColor")?)?),
+                Some(color(p.one("x:fgColor")?)?),
+            ))
         }
         "solid" => {
             sequence(p, &["x:fgColor", "x:bgColor"])?;
@@ -127,7 +138,7 @@ fn fill(n: &Node) -> Checked<Option<String>> {
                     return Err(UNSUPPORTED);
                 }
             }
-            color(p.one("x:fgColor")?).map(Some)
+            Ok((Some(color(p.one("x:fgColor")?)?), None))
         }
         _ => Err(UNSUPPORTED),
     }
@@ -159,7 +170,7 @@ fn border(n: &Node) -> Checked<bool> {
 struct Tables<'a> {
     formats: BTreeMap<usize, (Format, Origin)>,
     fonts: Vec<Style>,
-    fills: Vec<Option<String>>,
+    fills: Vec<Fill>,
     borders: Vec<bool>,
     parts: [&'a [Node]; 3],
 }
@@ -227,12 +238,13 @@ impl Tables<'_> {
         }
         s.origins.insert("xf".into(), explicit(n));
         let fill_id = id("fillId")?;
-        s.fill = self.fills.get(fill_id).ok_or(INVALID)?.clone();
+        (s.fill, s.stripe) = self.fills.get(fill_id).ok_or(INVALID)?.clone();
         s.origins
             .insert("fill".into(), explicit(&self.parts[1][fill_id]));
         if !local("fillId", "applyFill")? {
             let b = base.ok_or(INVALID)?;
             s.fill = b.fill.clone();
+            s.stripe = b.stripe.clone();
             s.origins.insert("fill".into(), b.origins["fill"]);
         } else if self.parts[1][fill_id]
             .one("x:patternFill")?

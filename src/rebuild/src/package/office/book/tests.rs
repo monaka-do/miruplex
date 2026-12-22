@@ -296,3 +296,13 @@ fn a7_integer_percent() {
     );
     assert!(read(&doc(data, EMPTY, &xml.replace("0%", ";;;"))).is_err());
 }
+
+#[test]
+fn a7_pattern() {
+    let xml=STYLES.replace("<patternFill/>",r#"<patternFill patternType="darkVertical"><fgColor rgb="FF123456"/><bgColor rgb="FFABCDEF"/></patternFill>"#);
+    let data = "<sheetData><row><c><v>1</v></c></row></sheetData>";
+    assert!(read(&doc(data, EMPTY, &xml.replace("FF123456", "GG123456"))).is_err());
+    let pages = read(&doc(data, EMPTY, &xml)).unwrap().unwrap();
+    assert_eq!(pages[0].items[0].fill.as_deref(), Some("ABCDEF"));
+    assert_eq!(pages[0].items[0].wire(true, None)["stripe"], "123456");
+}

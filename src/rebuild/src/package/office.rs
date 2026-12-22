@@ -143,6 +143,7 @@ struct Page {
 #[derive(Debug, Default, PartialEq)]
 struct Item {
     flow: Option<story::Flow>,
+    stripe: Option<String>,
     excel: Option<(bool, bool)>,
     insets: Option<[f64; 4]>,
     anchor: u8,
@@ -815,6 +816,9 @@ impl Item {
                 v["paging"] = flow.paging_wire();
             }
             if let Some((wrap, missing)) = self.excel {
+                if let Some(rgb) = &self.stripe {
+                    v["stripe"] = json!(rgb);
+                }
                 v["wrap"] = json!(wrap);
                 v["missing"] = json!(missing);
             }
