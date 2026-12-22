@@ -193,16 +193,34 @@ fn workbook<'a>(doc: &'a Input, stop: &mut Stop) -> Checked<Workbook<'a>> {
         for n in &d.children {
             require(n.name == "x:definedName")?;
             let label = text(n, &["name", "localSheetId"])?;
-            if n.get("name")? != "_xlnm.Print_Area" {
+            let name = n.get("name")?;
+            if !matches!(name, "_xlnm.Print_Area" | "_xlnm.Print_Titles") {
                 stop.set("U16", "defined-name", &doc.main, book.part, None);
                 return Err(UNSUPPORTED);
             }
             let position = index(n, "localSheetId")?;
-            require(scopes.insert(position))?;
+            require(scopes.insert((position, name)))?;
             let sheet = tables.get(position).ok_or(INVALID)?.entry.get("name")?;
             let (owner, range) = label.split_once('!').ok_or(UNSUPPORTED)?;
             require(owner == sheet || owner == format!("'{sheet}'"))?;
-            area(range)?;
+            if name == "_xlnm.Print_Area" {
+                area(range)?;
+            } else {
+                // §18.2.5: only local, absolute repeated rows. No formula evaluation.
+                let row = |token: &str| -> Checked<u32> {
+                    let digits = token.strip_prefix('$').ok_or(UNSUPPORTED)?;
+                    if !digits.bytes().all(|b| b.is_ascii_digit()) || digits.is_empty() {
+                        return Err(UNSUPPORTED);
+                    }
+                    let n = uint(digits)?;
+                    require((1..=MAX_ROW).contains(&n))?;
+                    Ok(n)
+                };
+                let (first, last) = range.split_once(':').ok_or(UNSUPPORTED)?;
+                if row(first)? > row(last)? {
+                    return Err(UNSUPPORTED);
+                }
+            }
         }
     }
     if let Some(calc) = book.child("x:calcPr") {

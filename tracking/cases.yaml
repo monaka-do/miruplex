@@ -8503,3 +8503,36 @@ cases:
       command: python tools/rebuild/load_summary.py tests/fixtures/office-testset
       evidence: [docs/rebuild/a7.md]
     benchmark: {required: false, status: not_required, reason: 件数と停止位置の照合}
+- id: CT-285
+  registration_version: 2
+  registered_at: '2026-12-22T08:39:11.994597+00:00'
+  files: [src/rebuild/src/package/office/book.rs]
+  scope: excel
+  category: tables
+  tags: []
+  priority: P2
+  release_blocker: false
+  title: 印刷タイトルの絶対行範囲で停止する
+  target_version: rebuild-A7
+  status: tested
+  targets: [EC-01, EC-02]
+  fixtures: [A07]
+  assumptions: 22bc722 の合成資料で 印刷タイトルの絶対行範囲で停止する
+  resolution:
+    policy: proposed
+    criterion: 同一シートの正しい絶対行範囲だけ印刷用に検査し、ワークシート表示には適用しない
+  verification:
+    lean: {required: false, status: not_required, reason: 合成入力の読込試験}
+    unit_test:
+      required: true
+      status: passed
+      version: rebuild-A7
+      command: cargo test --manifest-path src/rebuild/Cargo.toml --locked a7_print_titles
+      evidence: [src/rebuild/src/package/office/book/tests.rs]
+    integration_test:
+      required: true
+      status: passed
+      version: rebuild-A7
+      command: python tools/rebuild/load_summary.py tests/fixtures/office-testset
+      evidence: [docs/rebuild/a7.md]
+    benchmark: {required: false, status: not_required, reason: 件数と停止位置の照合}

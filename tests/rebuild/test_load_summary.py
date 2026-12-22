@@ -101,6 +101,9 @@ class SummaryTests(unittest.TestCase):
         book = ROOT / "tests/fixtures/iso-refresh/examples/tracker.xlsx"
         deck = ROOT / "tests/fixtures/ppt-compat/title.pptx"
         variants = (
+            # CT-285. ISO/IEC 29500-1 §§18.2.5, 18.17.2.3.1:
+            # $1:$1 is an absolute row range. Repeating columns remain unsupported.
+            (book, "xl/workbook.xml", b'_xlnm.Print_Area', b'_xlnm.Print_Titles', "strict"),
             (book, "xl/workbook.xml", b'_xlnm.Print_Area', b'_xlnm.Print_Titles', "unsupported"),
             (book, "xl/styles.xml", b'<alignment ', b'<alignment indent="1" ', "unsupported"),
             # CT-262. ISO/IEC 29500-1 §§19.3.1.1–3, pml.xsd EG_Background:
@@ -112,7 +115,7 @@ class SummaryTests(unittest.TestCase):
         )
         self.assertEqual(summarize([book.read_bytes(), deck.read_bytes()])["opened"], 2)
         for source, part, old, new, status in variants:
-            with self.subTest(part=part):
+            with self.subTest(part=part, status=status):
                 out = BytesIO()
                 with ZipFile(source) as src, ZipFile(out, "w") as dst:
                     for entry in src.infolist():
@@ -121,10 +124,15 @@ class SummaryTests(unittest.TestCase):
                             self.assertIn(old, raw)
                             raw = raw.replace(old, new, 1)
                             if part == "xl/workbook.xml":
-                                raw = raw.replace(b'!$A$1:$F$8', b'!$1:$1')
+                                self.assertEqual(raw.count(b'!$A$1:$F$8'), 1)
+                                reference = b'!$1:$1' if status == 'strict' else b'!$A:$A'
+                                raw = raw.replace(b'!$A$1:$F$8', reference)
                         dst.writestr(entry, raw)
                 row = summarize([out.getvalue()])["documents"][0]
-                self.assertEqual(row["reason"], "Structure." + status)
+                if status == "strict":
+                    self.assertEqual((row["stage"], row["reason"], row["part"]), ("Read", "strict", None))
+                else:
+                    self.assertEqual(row["reason"], "Structure." + status)
 
     def test_drawing_id_estimate(self):
         """A2 forecast only. Controls never replace the measured inputs."""

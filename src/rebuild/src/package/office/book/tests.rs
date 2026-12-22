@@ -252,3 +252,31 @@ fn no_cache_marker_for_hidden_cells_or_merge_continuations() {
     assert!(items[1].text.is_empty());
     assert_eq!(items[1].span, 2);
 }
+
+#[test]
+fn a7_print_titles() {
+    let mut d = doc(EMPTY, EMPTY, STYLES);
+    let mut run = |reference: &str| {
+        let src = format!(
+            r#"<workbook><sheets><sheet name="Main" sheetId="1" r:id="a"/>
+        <sheet name="Other" sheetId="2" r:id="b"/></sheets><definedNames>
+        <definedName name="_xlnm.Print_Titles" localSheetId="0">{reference}</definedName>
+        </definedNames></workbook>"#
+        );
+        d.roots.insert("main".into(), part(1, &src));
+        read(&d).and_then(|p| p)
+    };
+    for bad in [
+        "Other!$1:$3",
+        "Main!$3:$2",
+        "Main!$0:$2",
+        "Main!$1:$1048577",
+        "Main!$A$1:$C$2",
+        "[X]Main!$1:$3",
+        "Main!$1:$2+1",
+    ] {
+        assert!(run(bad).is_err());
+    }
+    assert!(run("Main!$3:$5").is_ok());
+    assert!(run("'Main'!$1:$1").is_ok());
+}
