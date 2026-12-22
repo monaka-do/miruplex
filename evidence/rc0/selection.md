@@ -26,7 +26,7 @@
 |XSD 原本|[47件の固定指紋](../../docs/rebuild/xsd-sha256.json) を手元の原本と、QtExcel/ecma-376-5th の固定コミット `6c1a7f9cac8d3ca0a1713dcfbcb59de2a82bb3aa` の `ECMA-376/` 以下の Git オブジェクト各47件に照合し、全て一致。CIに原本準備の手順がない。CIでは固定版から対象の2ディレクトリだけを準備し、一覧と全指紋の一致を確認する。手元の絶対パスをCIへ固定しない。ECMA-376 第5版とISO 2026年版の区別を維持する。|
 |Rust|独立クレートの外部依存は全てルートの Cargo.lock に同じ名前と版がある。独立キャッシュ準備は保証されない。新規環境では `cargo fetch --manifest-path src/rebuild/Cargo.toml --locked` 後にオフライン検査。wasm32-unknown-unknown、rustfmt、Clippy は現行CIにもある。|
 |ブラウザ・フォント|既存の browser.py、compare.py、display.py は /usr/bin/chromium 固定。CIはPlaywrightのChromiumを準備する。新版では設定したブラウザまたはPlaywright標準を使い、実行版を記録する。手元の Liberation Sans は SHA-256 `bade59d822652f76e6941aa87b40a87c13d1cc70db98ededb5011127efafd1d3`。CIでは同じバイト列を確かめ、不一致なら比較を停止する。|
-|検査と出力|[現行の試作用入口](../heritage/verify.sh) はXSD引数省略時に独立照合を飛ばせる。[過去の符号照合](../heritage/gates.py) は試作の指紋を固定する。履歴を保存し、候補ごとに独立審査した差分と指紋に基づく後継検査を置く。試験用WASMは target/rebuild-next/site、通常配布は dist、公開サイト用は target/pages。試作を配布物に混入させない。|
+|検査と出力|[現行の試作用入口](../../tests/fixtures/heritage/verify.sh) はXSD引数省略時に独立照合を飛ばせる。[過去の符号照合](../../tests/fixtures/heritage/gates.py) は試作の指紋を固定する。履歴を保存し、候補ごとに独立審査した差分と指紋に基づく後継検査を置く。試験用WASMは target/rebuild-next/site、通常配布は dist、公開サイト用は target/pages。試作を配布物に混入させない。|
 
 ## 3　R1での最小変更案
 

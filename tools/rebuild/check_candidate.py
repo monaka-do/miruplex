@@ -81,7 +81,7 @@ def native(xsd, work):
            == (ROOT/'src/rebuild/src/schema.rs').read_bytes(), 'generated schema drift')
     invoke(*PY, prior/'structure_checks.py', CARGO/'debug/examples/inspect', xsd)
     for name, args in [('foundation',[xsd]),('previous',[]),('semantics',[]),('outputs',[xsd])]:
-        invoke(*PY, H/(name+'.py'), *args)
+        invoke(*PY, fixture_dir('heritage')/(name+'.py'), *args)
     invoke(*PY, prior/'layout_checks.py')
 
 

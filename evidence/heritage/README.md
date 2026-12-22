@@ -1,6 +1,8 @@
 # PowerPoint の表題継承　合成試作の記録
 
-[判定条件 H1〜H4](../../docs/rebuild/inheritance.md) と [5層の共通設計](../../docs/rebuild/layers.md) に基づく試作。契約案のうち単一表題と固定ページの条件に限り、[独立審査](rules-review.md) を経て実装した。ISO/IEC 29500-1:2026 の本文を意味の根拠とし、ECMA-376 第5版の XSD を構造照合に使用した。規格で決まることと試作で置いた仮定は判定条件に明記した。
+以下は当時の版の再現記録。現行版は [固定入力の手順](../../tests/fixtures/README.md) を使う。
+
+[判定条件 H1〜H4](../../docs/rebuild/inheritance.md) と [5層の共通設計](../../docs/rebuild/layers.md) に基づく試作。契約案のうち単一表題と固定ページの条件に限り、[独立審査](../../tests/fixtures/heritage/rules-review.md) を経て実装した。ISO/IEC 29500-1:2026 の本文を意味の根拠とし、ECMA-376 第5版の XSD を構造照合に使用した。規格で決まることと試作で置いた仮定は判定条件に明記した。
 
 ## 追跡方法
 
@@ -8,24 +10,24 @@
 
 |段階|担当 → 審査|主な成果|
 |---|---|---|
-|[規則](rules-gate.json)|rules → rulereview|§19.7.10 の部品別制約を確認。マスターの type 省略を obj として扱い、明示の ctrTitle と同じく意味上の不正と判定|
-|[H1](foundation-gate.json)|schemax・opcx・root → foundationreview|[434件の構造・OPC対照](foundation-review.md)。名前空間付きの r:id と数値 id を分離。XML 空白、正号、先頭の0を含む数値 ID の誤拒否を修正した|
-|[H2・H3](resolution-gate.json)|resolve・root → inheritreview|[意味と依存関係](semantics-review.md)。合成188組で採用126、停止・抑止62。別途、依存先の位置を変えた6観測を拒否|
-|[H4](display-gate.json)|root → finalcheck|[実画面と統合回帰](final-review.md)。単一の表題矩形、塗りの RGB、選択文字とアクセシビリティツリー、停止時の履歴と直前 DOM を照合|
+|[規則](../../tests/fixtures/heritage/rules-gate.json)|rules → rulereview|§19.7.10 の部品別制約を確認。マスターの type 省略を obj として扱い、明示の ctrTitle と同じく意味上の不正と判定|
+|[H1](../../tests/fixtures/heritage/foundation-gate.json)|schemax・opcx・root → foundationreview|[434件の構造・OPC対照](foundation-review.md)。名前空間付きの r:id と数値 id を分離。XML 空白、正号、先頭の0を含む数値 ID の誤拒否を修正した|
+|[H2・H3](../../tests/fixtures/heritage/resolution-gate.json)|resolve・root → inheritreview|[意味と依存関係](semantics-review.md)。合成188組で採用126、停止・抑止62。別途、依存先の位置を変えた6観測を拒否|
+|[H4](../../tests/fixtures/heritage/display-gate.json)|root → finalcheck|[実画面と統合回帰](final-review.md)。単一の表題矩形、塗りの RGB、選択文字とアクセシビリティツリー、停止時の履歴と直前 DOM を照合|
 
 ## 変更した境界
 
 - [OPC](../../src/rebuild/src/package.rs) は Presentation・Slide・Layout・Master の関係と、Master から Theme への暗黙関係を検査。空のマスター以外も原文のまま渡す。以前 OPC で拒否していた空の sp は構造層で拒否し、標準と異なる有効な bg1 は保持する。同じ入力の対照を [パッケージ試験](../../src/rebuild/tests/package.rs) に残した。
-- [生成器](../../tools/rebuild/schema.py) と [構造検査](../../src/rebuild/src/structure.rs) は入力の役割を6種類に増やした。親の型を限定し、テーマで使える線や効果がスライドの図形で黙って無視されることを防ぐ。従来の schemeClr 未解決2件は、XSD 受理後にテーマの必要性を判断する段階で止める。[旧150件の再検査](previous.py) ではこの2件だけ停止層の期待を変更した。
+- [生成器](../../tools/rebuild/schema.py) と [構造検査](../../src/rebuild/src/structure.rs) は入力の役割を6種類に増やした。親の型を限定し、テーマで使える線や効果がスライドの図形で黙って無視されることを防ぐ。従来の schemeClr 未解決2件は、XSD 受理後にテーマの必要性を判断する段階で止める。[旧150件の再検査](../../tests/fixtures/heritage/previous.py) ではこの2件だけ停止層の期待を変更した。
 - [実効値の決定](../../src/rebuild/src/meaning.rs) と [接続](../../src/rebuild/src/bridge.rs) を変更した。試験専用の inspect lineage に合成 ZIP を標準入力で渡すと、属性別の規則・原文バイト位置・依存先を確認できる。部品番号1〜4はスライド、レイアウト、マスター、テーマ。画面へは選択された命令だけを渡す。配置計算、SVG 生成と Viewer は変更していない。
 
 ## 表示の対照
 
-[固定環境](environment.md) で同じ [入力生成器](../../tools/rebuild/inheritance.py) から両語彙各35組を作成。旧試作 ZIP のソースを別に再ビルドして [変更前](before.json) の44組がすべて未対応だったことを確認した。表題の塗りはマスターで accent1。1行目はスライド側が色マップを省略、2行目は明示的にマスターを選択、3行目はスライド側で上書き。右列ではレイアウトの指定だけを変えている。
+[固定環境](../../tests/fixtures/heritage/environment.md) で同じ [入力生成器](../../tools/rebuild/inheritance.py) から両語彙各35組を作成。旧試作 ZIP のソースを別に再ビルドして [変更前](before.json) の44組がすべて未対応だったことを確認した。表題の塗りはマスターで accent1。1行目はスライド側が色マップを省略、2行目は明示的にマスターを選択、3行目はスライド側で上書き。右列ではレイアウトの指定だけを変えている。
 
-![マスターの赤、レイアウトの青、スライドの緑の比較](screens/mapping.png)
+![マスターの赤、レイアウトの青、スライドの緑の比較](../../tests/fixtures/heritage/screens/mapping.png)
 
-- [実画面70組](display.json) のうち44組が表示。表題の矩形と文字、RGB、順序、選択とアクセシビリティツリーを検査し、親の案内文は画面に送らなかった。スクリーンリーダーの音声確認は対象外。
+- [実画面70組](../../tests/fixtures/heritage/display.json) のうち44組が表示。表題の矩形と文字、RGB、順序、選択とアクセシビリティツリーを検査し、親の案内文は画面に送らなかった。スクリーンリーダーの音声確認は対象外。
 - 26組で表示・履歴が不変。[ホストでの別照合](outputs.log) では外部参照2、関係切れ2、XML不正2、構造不正6、意味上の未対応6、意味上の不正6、表示抑止2。後段の命令・値の混入は0。両語彙計266部品を補助 XSD に照合した。
 - [従来の検証](vertical.log) と [ブラウザ回帰](display.log) では合成34組の観測 JSON と継承比較 PNG が旧版と完全一致。前回の改善提案 c1bfa1cb8f9e4a9baceab09c8bb400e2 を引き継ぎ、時間を制御する Viewer 試験で15候補を拒否し、25要求の後に残るタイマーと Worker が0であることを確認した。
 - [両方省略でマスター採用](screens/map-0-0.png)、[レイアウト選択](screens/map-0-2.png)、[スライド選択](screens/map-2-2.png)、[位置と寸法の別指定](screens/partial.png)、[塗りなし](screens/no-theme-clear.png) が個別の画面。比較図はこれらの試験で作成した表題領域を等倍で並べた。
@@ -39,10 +41,10 @@
 リポジトリまたは試作 ZIP を展開したルートで実行する。ツールの版と依存キャッシュは [前回のセットアップ](../rebuild-next/README.md) に従う。XSD 原本と外部依存は別途用意。TypeScript の実行ファイルは TSC 環境変数で指定できる。ブラウザは隔離された試験環境でループバックのみを使用する。
 
 ```sh
-sh evidence/heritage/verify.sh /path/to/ECMA-376
+python3 -B tools/rebuild/fixture_layout.py heritage/verify.sh /path/to/ECMA-376
 ```
 
-引数なしでは XSD 原本を必要とする再生成比較、H1 独立対照と部品の XSD 再照合を省く。出力は target/heritage と target/rebuild-next。旧記録を維持したまま [指紋の検査](gates.py) で再審査したファイルを明示する。フルリポジトリのハーネスによる既存製品の回帰は別に実行した。
+引数なしでは XSD 原本を必要とする再生成比較、H1 独立対照と部品の XSD 再照合を省く。出力は target/heritage と target/rebuild-next。旧記録を維持したまま [指紋の検査](../../tests/fixtures/heritage/gates.py) で再審査したファイルを明示する。フルリポジトリのハーネスによる既存製品の回帰は別に実行した。
 
 ## 作業中の改善と再審査
 

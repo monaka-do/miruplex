@@ -121,8 +121,9 @@ def main():
     check_xsd(args.xsd)
     path = OUT/'current.log'
     with path.open('wb') as f:
-        subprocess.run(['sh','evidence/heritage/verify.sh',str(args.xsd.resolve())],
-                       cwd=ROOT,stdout=f,stderr=subprocess.STDOUT,check=True)
+        script = fixture_dir('heritage')/'verify.sh'
+        subprocess.run(['sh',script,str(args.xsd.resolve())],
+                       cwd=script.parents[2],stdout=f,stderr=subprocess.STDOUT,check=True)
     log = path.read_text()
     verified_log(log)
     reject(verified_log,log.replace('H1 OK Strict',''))

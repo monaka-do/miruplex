@@ -1,6 +1,6 @@
 # H2・H3　合成 PPTX の意味解決の独立審査
 
-基準は [5層契約 1.2](../../docs/rebuild/layers.md) と [H2〜H4](../../docs/rebuild/inheritance.md)（SHA-256 `f98456090962bf84bcf3e72120c7d31b85f7dbbb66dd43d4b7937be4ab8dada0`）。[独立対照](semantics.py) の期待値は実装に先立ち、判定契約と合成 XML の位置から組み立てた。既存の表示や生成済みの Rust 検査表を正解には使わない。
+基準は [5層契約 1.2](../../docs/rebuild/layers.md) と [H2〜H4](../../docs/rebuild/inheritance.md)（SHA-256 `f98456090962bf84bcf3e72120c7d31b85f7dbbb66dd43d4b7937be4ab8dada0`）。[独立対照](../../tests/fixtures/heritage/semantics.py) の期待値は実装に先立ち、判定契約と合成 XML の位置から組み立てた。既存の表示や生成済みの Rust 検査表を正解には使わない。
 
 ## 根拠と判定条件
 
@@ -20,7 +20,7 @@
 ```sh
 source /workspace/.miruplex-tools/activate
 cargo build --manifest-path src/rebuild/Cargo.toml --target-dir target/rebuild-vertical --offline --locked --example inspect
-python3 -B evidence/heritage/semantics.py
+python3 -B tools/rebuild/fixture_layout.py heritage/semantics.py
 ```
 
 [実行結果](semantics.log) は両語彙各 94 組、計 188 組が期待通り。各組で `lineage` と `layout` を検査。採用 126、意味未対応 52、意味不正 6、表示抑止 2、構造未対応 2。色表 9 通りと塗り元 3 通りの積はこのうち 54 組。未決の Theme 参照は採用元の val 属性で停止。別枠で両語彙の塗り・矩形・x の依存位置を 1 バイトずらした計 6 観測は検査器が全件拒否した。
@@ -32,7 +32,7 @@ python3 -B evidence/heritage/semantics.py
 |src/rebuild/src/bridge.rs|`13a6ca3da45f46aec9755bbf3561ae43c7e7492115ee43bc5c6fbff51916c9a3`|
 |src/rebuild/examples/inspect.rs|`dc329c20e9b95b366a0987c9e4fb0cfc30e3a159f889452fcc1253bf2f337c27`|
 |tools/rebuild/inheritance.py|`512fc06554cf7cc2d55500da66fb89173acea168969511e9fc6e5bf408e6f5c7`|
-|evidence/heritage/semantics.py|`8b33f45ee202d005e8225f259f85d79e6928d3d93b5e5fff2438b1c54b964463`|
+|tests/fixtures/heritage/semantics.py|`8b33f45ee202d005e8225f259f85d79e6928d3d93b5e5fff2438b1c54b964463`|
 
 ## 判定
 

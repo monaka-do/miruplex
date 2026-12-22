@@ -15,7 +15,10 @@ from playwright.sync_api import sync_playwright
 from platform_fonts import matches_fonts
 
 ROOT = Path(__file__).resolve().parents[2]
-sys.path[:0] = [str(ROOT / 'evidence/rebuild-next'), str(ROOT / 'evidence/heritage')]
+sys.path.insert(0, str(ROOT/'tools/rebuild'))
+from fixture_layout import fixture_dir
+
+sys.path[:0] = [str(fixture_dir('rebuild-next')), str(fixture_dir('heritage'))]
 import browser as vertical
 import display as inheritance
 import verify as engine

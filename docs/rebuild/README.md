@@ -72,7 +72,7 @@ python3 -B check.py normalized-observations.json
 
 ## 表題継承の拡張
 
-[判定条件 H1〜H4](inheritance.md) と [試作結果・再現手順](../../evidence/heritage/README.md) を参照。マスターとテーマを扱う版は `evidence/heritage/verify.sh` を入口にする。旧版の `evidence/rebuild-next/verify.sh` と指紋は以前の縦断試作を再現するための記録。
+[判定条件 H1〜H4](inheritance.md) と [試作結果・再現手順](../../evidence/heritage/README.md) を参照。マスターとテーマを扱う版は `python3 -B tools/rebuild/fixture_layout.py heritage/verify.sh` を入口にする。旧版の `evidence/rebuild-next/verify.sh` と指紋は以前の縦断試作を再現するための記録。
 
 ## 新エンジン版の公開計画
 

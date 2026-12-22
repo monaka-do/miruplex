@@ -15,7 +15,7 @@
 
 ## 初回不一致と再検証
 
-両語彙で [合成入力](../../tools/rebuild/inheritance.py) の `document(profile)` の Master だけを変更した。`p:sldLayoutId` の `id="2147483649"` を `id=" +02147483649 "` に置き換えたとき、実 XSD と L2 は受理し、OPC は Invalid で停止した。初回各215件のうち不一致はこの各1件。[独立試験](foundation.py) の `normalized-id` で再現できる。
+両語彙で [合成入力](../../tools/rebuild/inheritance.py) の `document(profile)` の Master だけを変更した。`p:sldLayoutId` の `id="2147483649"` を `id=" +02147483649 "` に置き換えたとき、実 XSD と L2 は受理し、OPC は Invalid で停止した。初回各215件のうち不一致はこの各1件。[独立試験](../../tests/fixtures/heritage/foundation.py) の `normalized-id` で再現できる。
 
 [package.rs](../../src/rebuild/src/package.rs) の `reference` が数字だけを許す処理を使っていた。修正後は参照の数値 ID に限り前後の XML 空白を除き、符号付きの正の表記と先頭のゼロを許す u32 の字句解析を経て範囲を検査する。修正後に両語彙で同じ例を受理し、追加した内部空白・先頭の NBSP はともに拒否した。
 
@@ -34,7 +34,7 @@
 ```sh
 source /workspace/.miruplex-tools/activate
 python3 -B tools/rebuild/schema.py /workspace/scratch/ecma/ECMA-376 | cmp - src/rebuild/src/schema.rs
-python3 -B evidence/heritage/foundation.py /workspace/scratch/ecma/ECMA-376
+python3 -B tools/rebuild/fixture_layout.py heritage/foundation.py /workspace/scratch/ecma/ECMA-376
 ```
 
 この審査は合成の1スライド・1レイアウト・1マスターに限定した。OPC の件数12、総展開768 KiB、Master 制御 XML の64 KiB・深さ12・要素128の試作上限はコードで確認し、境界値の再測定は行っていない。全 XSD 語彙、Part 2〜4 本文への適合、実資料、ブリッジ経由の停止段階、意味・画面・従来34組の回帰は本集計に含めない。

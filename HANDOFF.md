@@ -571,7 +571,7 @@ CT-107。分離を要求する HTML に旧キャッシュの Worker を組み合
 
 ## PowerPoint 表題の継承拡張　rebuild-inheritance
 
-独立クレートでマスターとテーマを接続した。[判定条件](docs/rebuild/inheritance.md)、[検証記録と再現手順](evidence/heritage/README.md)、[独立レビュー](evidence/heritage/final-review.md) を参照。再現の入口は `sh evidence/heritage/verify.sh /workspace/scratch/ecma/ECMA-376`。旧版の部品別ゲートは当時の記録。変更分を明記した新しいゲートで照合する。
+独立クレートでマスターとテーマを接続した。[判定条件](docs/rebuild/inheritance.md)、[検証記録と再現手順](evidence/heritage/README.md)、[独立レビュー](evidence/heritage/final-review.md) を参照。再現の入口は `python3 -B tools/rebuild/fixture_layout.py heritage/verify.sh /workspace/scratch/ecma/ECMA-376`。旧版の部品別ゲートは当時の記録。変更分を明記した新しいゲートで照合する。
 
 静的な表題1個、単一ページ、限定した Theme に限る。S・L の type 一致と M までの実効 idx 一致、S の指定省略時に L の色表を使う点は合成試作の仮説。追加ブラウザ70組は44表示・26旧画面維持、前回34組は観測 JSON 不変。次に一般化する際は、多数のプレースホルダーが混在する場合の親候補の特定、競合、色変換とスタイル参照を独立に審査する。実資料12件は保留継続、製品への移行・配信は未実施。
 

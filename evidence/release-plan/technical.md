@@ -5,7 +5,7 @@
 ## 出発点を独立に確認
 
 - [観測記録](../../tests/fixtures/release-plan/baseline.json) の試験用 WASM と合成10入力の SHA-256、各 ZIP の項目数・総展開量・入力長を元ファイルから再集計して一致を確認。DOCX 3件・PPTX 4件はすべて12項目超で、[パッケージ読込](../../src/rebuild/src/package.rs) の `unpack` が先に検査する項目数の制限に該当する。XLSX 3件は10〜11項目でも `package/unsupported`。10件とも意味・描画の到達判定はできない。対照3件の `svg` は[観測器](../../tests/fixtures/release-plan/baseline.py) が検出した候補の先頭文字列で、検証済みの画面とは別集計。審査では描画を再実行していない。
-- [縦断試作](../../docs/rebuild/vertical.md) の34組と[表題継承](../heritage/README.md) の70組は有限の合成対照。後者の表示44組は表題1個の試作で、他の図形、複数マスター、文字の継承、実音声の検証は残る。[再現手順](../heritage/verify.sh) は引数なしでは原本 XSD による独立対照を省略する。
+- [縦断試作](../../docs/rebuild/vertical.md) の34組と[表題継承](../heritage/README.md) の70組は有限の合成対照。後者の表示44組は表題1個の試作で、他の図形、複数マスター、文字の継承、実音声の検証は残る。[再現手順](../../tests/fixtures/heritage/verify.sh) は引数なしでは原本 XSD による独立対照を省略する。
 - [旧監査](../../docs/semantics/protocol.md) の4つの TSV を直接集計。重複を除く前の登録183行、`impl=full` 121行、うち試験欄が `-` 以外の95行を再検査対象として照合した。旧試験の存在は新候補の加点根拠にならない。[反例台帳](../../tracking/cases.yaml) の現役179件中、公開阻害指定は0件でも CT-164・165・179〜182 は identified。欠番 CT-45・48・155 は現役件数に含めない。
 
 ## 初稿への修正依頼
