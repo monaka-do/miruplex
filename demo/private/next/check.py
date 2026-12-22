@@ -18,7 +18,7 @@ evidence=site.parent/'shots' if candidate else root/'target/evidence/file-limit'
 evidence.mkdir(parents=True,exist_ok=True)
 pagination=(root/'target/paginate' if candidate else root/'tests/fixtures/paginate')
 continued=json.loads((pagination/'result.json').read_bytes())['checks']['widow']
-wf=root/'evidence/wordflow'
+wf=root/'tests/fixtures/wordflow'
 report=json.loads((wf/'report/checked.json').read_bytes())
 plan=json.loads((wf/'result.json').read_bytes())['checks']['plan']
 secret=Path('/workspace/Miruplex-password.txt').read_text().strip() if live else secrets.token_urlsafe(32)

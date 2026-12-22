@@ -643,7 +643,7 @@ CT-107。分離を要求する HTML に旧キャッシュの Worker を組み合
 
 - docs/ooxml-handoff、基点 e599fc9。作業ツリーで修正、未コミット・未配信。[実装範囲](docs/rebuild/release/wordflow.md)、[実測](evidence/wordflow/README.md)、[最終審査](evidence/wordflow/review.md)。実資料12件は保留を継続する。
 - CT-213、CT-215、CT-216。試験用Readerで、計画書とレポートの本文位置差49件と、計画書・四半期の別採番資料での横圧縮11件を解消。計画書のQは1→16/16。3形式の限定34項目は19→34、従来の厳密表示は439/577。全体の適合や製品の解消判定は別扱い。
-- 前回の3形式レポートは同一バイト列で必須試験に追加。[追加報告書](evidence/wordflow/report/Miruplex-Wordflow.docx)も生成し新Readerで表示した。今後は自動改ページ、長い語、縦方向の収容、表の自動行高を別途設計。次回基準採取では和文実字形のフォント記録も検討する。
+- 前回の3形式レポートは同一バイト列で必須試験に追加。[追加報告書](tests/fixtures/wordflow/report/Miruplex-Wordflow.docx)も生成し新Readerで表示した。今後は自動改ページ、長い語、縦方向の収容、表の自動行高を別途設計。次回基準採取では和文実字形のフォント記録も検討する。
 
 ## Word 折り返し修正版の非公開デモ更新
 

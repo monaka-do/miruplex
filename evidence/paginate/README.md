@@ -1,6 +1,6 @@
 # Word 本文の自動改ページ
 
-対象は自前の新エンジン。単一節で横書き1段組の合成資料に限定した。[設計と試験の条件](../../docs/rebuild/release/paginate.md)に沿って、[原本](../wordflow/report/Miruplex-Wordflow.docx)のバイト列を維持した。修正前の非公開配信は変更していない。
+対象は自前の新エンジン。単一節で横書き1段組の合成資料に限定した。[設計と試験の条件](../../docs/rebuild/release/paginate.md)に沿って、[原本](../../tests/fixtures/wordflow/report/Miruplex-Wordflow.docx)のバイト列を維持した。修正前の非公開配信は変更していない。
 
 ## 前後の比較
 

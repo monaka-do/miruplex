@@ -23,7 +23,7 @@ from rich import W, pack
 from rich_screen import OBSERVE, measured
 from wordflow import close
 
-REPORT = ROOT/'evidence/wordflow/report'
+REPORT = ROOT/'tests/fixtures/wordflow/report'
 OUT = ROOT/'target/paginate'
 FILE = 'Miruplex-Pagination.docx'
 SOURCE = 'ef323b57c66a741fcbc89917c843be1f3561634e2f2d973e5c34e39164b78d22'

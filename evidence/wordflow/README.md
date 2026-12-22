@@ -7,8 +7,8 @@
 - [変更前の観測](before/observations.json)と[調査](cause.md)に対して、[独立した原文の検算](cause-review.md)を実施。以前の画面を正解には使わず、原本とISO/IEC 29500-1から期待する段落のアンカーを算出した。旧版の採取スクリプト before.py はその時点のビルドとソースが必要。比較用に以前のPNGを残した。
 - [実装の判定](implementation-review.md)で英単語・数値の分割を差し戻し、結合文字・禁則・上限を含めて再検証した。[表示の判定](screen-review.md)では原文から算出した期待値をブラウザの出力と突合した。
 - Chromium 156.0.8078.79、1280 × 880、DPR 1。ローカルHTTPの Reader で試験用合成ファイルを厳密解析し、ページごとに実際のWorker、表示文字・要素順序、矩形、画素、選択用情報を確認した。画面は文書の全高を含む。CLI とブラウザが同一の入力を処理したことを確認した。
-- [計画書の前](before/examples-plan.docx-1.png)と[後](screen/plan-1.png)、[前回レポートの前](before/docx-1.png)と[後](screen/Miruplex-Advance.docx-1.png)を比較できる。前回レポート内の数値は前回のまま。原本に手を加えず、別ファイルとして[今回の報告書](report/Miruplex-Wordflow.docx)を追加作成した。
-- 追加報告書の[1ページ](report/Miruplex-Wordflow.docx-1.png)と[2ページ](report/Miruplex-Wordflow.docx-2.png)、[実字形のフォントと測定値](report/checked.json)を保存。前回原本と同じ書式で文章・表を更新した2ページ63要素の合成資料である。再現はビルド後にリポジトリ直下で `python3 -B evidence/wordflow/new_report.py`。追加資料は独立した観測として扱い、前回の607要素や限定評価34項目に加えない。
+- [計画書の前](before/examples-plan.docx-1.png)と[後](screen/plan-1.png)、[前回レポートの前](before/docx-1.png)と[後](screen/Miruplex-Advance.docx-1.png)を比較できる。前回レポート内の数値は前回のまま。原本に手を加えず、別ファイルとして[今回の報告書](../../tests/fixtures/wordflow/report/Miruplex-Wordflow.docx)を追加作成した。
+- 追加報告書の[1ページ](report/Miruplex-Wordflow.docx-1.png)と[2ページ](report/Miruplex-Wordflow.docx-2.png)、[実字形のフォントと測定値](../../tests/fixtures/wordflow/report/checked.json)を保存。前回原本と同じ書式で文章・表を更新した2ページ63要素の合成資料である。再現はビルド後にリポジトリ直下で `python3 -B evidence/wordflow/new_report.py`。追加資料は独立した観測として扱い、前回の607要素や限定評価34項目に加えない。
 - Wordの自動改ページ、縦倍率の再現性、全言語での改行位置、表の自動拡張は今回の保証外。ページ内に収まらない段落や分割できない長い語で表示を中止する制約が残る。
 
 ## 統合結果
@@ -26,6 +26,6 @@
 
 [限定評価](controls/fidelity.json)の beforeWordflow と after の比較。before はそれ以前の基準で今回の直前版とは異なる。行数の検査を直前版にも適用したので、当時のレポートでの構造一致数とは差がある。初版10件の厳密解析は引き続き6件を表示、4件を拒否、439/577要素を表示。試験互換の138要素は加算していない。従来の意味規則監査は95/183であり、この修正から規格全体のカバー率は算出しない。
 
-[レポートと対照](result.json)は9画面＋17画面。初行のみ字下げ、英数字句と結合文字、禁則、収容境界、2件の表示中止とその後の復帰を確認した。独立実装審査は原本4、CLI変異82、行分割など223の検査を実施。[配置の検出力](displacement.json)は既存の矩形204件を入力に、上下1pxの変位408件を全て検出。新たに408画面を撮影したものではない。independent/ の調査用スクリプトは実施時の作業パスを前提とした記録。恒常試験の入口は tools/rebuild/check_candidate.py。
+[レポートと対照](../../tests/fixtures/wordflow/result.json)は9画面＋17画面。初行のみ字下げ、英数字句と結合文字、禁則、収容境界、2件の表示中止とその後の復帰を確認した。独立実装審査は原本4、CLI変異82、行分割など223の検査を実施。[配置の検出力](displacement.json)は既存の矩形204件を入力に、上下1pxの変位408件を全て検出。新たに408画面を撮影したものではない。independent/ の調査用スクリプトは実施時の作業パスを前提とした記録。恒常試験の入口は tools/rebuild/check_candidate.py。
 
 改善案8件は期待86点、実績85〜88点。実測できた検出範囲と再現性を評価し、費用は推定。和文の実字形フォントを旧版と比較する案は、旧版の全画面に同じ測定記録がないため[次回へ保留](wfaccept-deferred.json)。新規報告書では和文の使用フォントを記録した。ハーネスへの機能追加は行っていない。

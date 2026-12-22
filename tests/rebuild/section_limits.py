@@ -28,7 +28,7 @@ def boundary(source, size):
     with ZipFile(BytesIO(source)) as z:
         parts = {k:z.read(k) for k in z.namelist()}
     name = 'docProps/thumbnail.jpeg'
-    with ZipFile(ROOT/'evidence/wordflow/report/Miruplex-Wordflow.docx') as z:
+    with ZipFile(ROOT/'tests/fixtures/wordflow/report/Miruplex-Wordflow.docx') as z:
         image = z.read(name)
     assert name not in parts and image.startswith(b'\xff\xd8')
     parts['[Content_Types].xml'] = parts['[Content_Types].xml'].replace(

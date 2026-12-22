@@ -63,7 +63,7 @@ def assemble(folder,site,pins,screen,wordflow,pagination):
     fixtures=[
         (root/'evidence/iso-refresh/examples/plan.docx',result['checks']['plan'],
          '計画書の折り返し','本文の3段落が自然な字幅で2行に折り返され、2行目は見出しの左端に揃います。'),
-        (root/'evidence/wordflow/report/Miruplex-Wordflow.docx',report,
+        (root/'tests/fixtures/wordflow/report/Miruplex-Wordflow.docx',report,
          'Wordの検証レポート','長文の後に表が続きます。本文と表の左端を比べてください。2ページ目に修正の理由をまとめました。')]
     word=[]
     for path,record,title,note in fixtures:

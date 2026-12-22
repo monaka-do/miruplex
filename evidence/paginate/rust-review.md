@@ -4,7 +4,7 @@
 
 ## 原本から CLI まで
 
-実装者のテストで生成される文書を使わず、[報告書](../wordflow/report/Miruplex-Wordflow.docx)と ZIP 内の XML を直接置換した29変異を、CLI の標準入力で読み込んだ。30件すべてが事前に定めた期待と一致した。内訳は strict 14件、invalid 7件、unsupported 7件、limit 2件。独立測定の作業用ファイルは `target/paginate/pgspec/{probe.py,check.py,result.json}`。
+実装者のテストで生成される文書を使わず、[報告書](../../tests/fixtures/wordflow/report/Miruplex-Wordflow.docx)と ZIP 内の XML を直接置換した29変異を、CLI の標準入力で読み込んだ。30件すべてが事前に定めた期待と一致した。内訳は strict 14件、invalid 7件、unsupported 7件、limit 2件。独立測定の作業用ファイルは `target/paginate/pgspec/{probe.py,check.py,result.json}`。
 
 |検査|確認結果|
 |---|---|

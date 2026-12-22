@@ -24,7 +24,7 @@
 [提出](submit.json)の担当・段階と変更15ファイルが [検証版](version.sha256) に一致し、[固定入力等](pins.sha256) の8件も一致した。指定した試験一式に regressions が加わり計14群。提出結果は PASS checks=45 browser=4 png=13。[実行ログ](checks.log)と[統合証跡](rebuild.json)は提出先の実ファイルと同一で、統合証跡の status は pass。候補 WASM 466d93b087e6 と、rich・advance・wordflow 各測定ファイルの SHA-256 を照合した。
 
 - [新旧比較](controls/fidelity.json)は同一測定条件で直前の S=31、V=19、Q=19 から今回の S=V=Q=34 へ改善。Word の Q は1/16から16/16となり、既定13件の対照も合格。ログ中の Q=2 はさらに前の版である。比較の分母はこの34項目だけに限る。
-- [レポートおよび対照](result.json)の PNG 全26件の一致、原本3形式の表示607要素、[変位検査](displacement.json)204対象で正常値の通過と変異408件の全拒否を確認した。統合時の判定は[表示審査](screen-review.md)と一致した。
-- [追加レポートの検証結果](report/checked.json)は同じ CLI・WASM・Chromium による別計測。DOCX 本体と2画面の SHA-256 が一致し、ページ別に42・21要素を表示、両方で選択・アクセシビリティ検査を通過、横圧縮なし。第1ページの p4 は折り返した。独立に document.xml の全59段落を表内も含めて抽出し、画面の本文・表の文字列を改行前の段落単位で順に照合して一致した。本文左位置の最大絶対誤差は 0.001530 CSS px 以内。2ページとも実際の字形フォントに Noto Sans CJK JP を確認した。追加レポートを原本3形式の分母に混ぜていない。
+- [レポートおよび対照](../../tests/fixtures/wordflow/result.json)の PNG 全26件の一致、原本3形式の表示607要素、[変位検査](displacement.json)204対象で正常値の通過と変異408件の全拒否を確認した。統合時の判定は[表示審査](screen-review.md)と一致した。
+- [追加レポートの検証結果](../../tests/fixtures/wordflow/report/checked.json)は同じ CLI・WASM・Chromium による別計測。DOCX 本体と2画面の SHA-256 が一致し、ページ別に42・21要素を表示、両方で選択・アクセシビリティ検査を通過、横圧縮なし。第1ページの p4 は折り返した。独立に document.xml の全59段落を表内も含めて抽出し、画面の本文・表の文字列を改行前の段落単位で順に照合して一致した。本文左位置の最大絶対誤差は 0.001530 CSS px 以内。2ページとも実際の字形フォントに Noto Sans CJK JP を確認した。追加レポートを原本3形式の分母に混ぜていない。
 
 差し戻し事項なし。上述の対象外、公開保留、GitHub Actions 未確認は継続する。

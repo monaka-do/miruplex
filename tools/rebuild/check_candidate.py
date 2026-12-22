@@ -429,7 +429,7 @@ def wordflow_controls(build,work):
 def pagination_results(folder, build):
     path = folder/'result.json'
     data = json.loads(path.read_bytes())
-    original = ROOT/'evidence/wordflow/report/Miruplex-Wordflow.docx'
+    original = ROOT/'tests/fixtures/wordflow/report/Miruplex-Wordflow.docx'
     ensure(data['source']==digest(original) and data['binary']==digest(CARGO/'debug/examples/office')
            and data['wasm']==build and data['network']=={'responses':28,'blocked':0},'pagination build')
     checks = data['checks']
