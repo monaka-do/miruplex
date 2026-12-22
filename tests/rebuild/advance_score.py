@@ -8,7 +8,7 @@ from PIL import Image
 from rich import ROOT, controls, digest, distinct, pack, run, unpack
 from rich_screen import DUPLICATES, ensure
 
-E = ROOT/'evidence/advance'
+E = ROOT/'tests/fixtures/advance'
 T = ROOT/'target/advance'
 
 

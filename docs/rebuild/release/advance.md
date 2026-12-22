@@ -1,6 +1,6 @@
 # 重点4課題の限定試作
 
-自前の Rust / Web 実装だけを使う。原本と[比較基準](../../../evidence/advance/protocol.md)を固定し、旧版の画面は差の計測だけに用いた。参照は [ISO/IEC 29500-1:2026 と原文から得た値](../../../evidence/advance/reference.md)。[事前審査](../../../evidence/advance/baseline-review.md) に補助XSDの制約も記録した。
+自前の Rust / Web 実装だけを使う。原本と[比較基準](../../../tests/fixtures/advance/protocol.md)を固定し、旧版の画面は差の計測だけに用いた。参照は [ISO/IEC 29500-1:2026 と原文から得た値](../../../evidence/advance/reference.md)。[事前審査](../../../evidence/advance/baseline-review.md) に補助XSDの制約も記録した。
 
 |段階|達成数の変化|対象と審査結果|
 |---|---|---|

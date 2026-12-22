@@ -6,7 +6,7 @@ import re
 from hashlib import sha256
 
 ROOT = Path(__file__).resolve().parents[2]
-E = ROOT/'evidence/advance'
+E = ROOT/'tests/fixtures/advance'
 T = ROOT/'target/advance'
 KINDS = dict(paragraph='word', cell='excel', shape='pptx')
 

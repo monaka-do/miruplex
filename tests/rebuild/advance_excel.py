@@ -19,7 +19,7 @@ from rich import pack
 from rich_screen import controls, OPEN, AUDIT
 from screen import near
 
-EVIDENCE = ROOT/'evidence/advance'
+EVIDENCE = ROOT/'tests/fixtures/advance'
 REPORT = ROOT/'target/advance/excel.json'
 STYLES = 'xl/styles.xml'
 SST = 'xl/sharedStrings.xml'

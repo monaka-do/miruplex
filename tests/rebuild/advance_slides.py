@@ -21,7 +21,7 @@ from formats import BIN, digest, unpack
 from rich import pack
 from rich_screen import controls, OPEN, AUDIT, RECOVERY
 
-EVIDENCE = ROOT/'evidence/advance'
+EVIDENCE = ROOT/'tests/fixtures/advance'
 REPORT = ROOT/'target/advance/slides.json'
 PART = 'ppt/slides/slide1.xml'
 LAYOUT = 'ppt/slideLayouts/slideLayout1.xml'
@@ -147,7 +147,8 @@ def before():
         earlier = json.loads(path.read_text())
         ensure(earlier['binary']==sha and all(docs[k]==value for k,value in earlier['documents'].items()),
                'baseline drift')
-    with path.open('w') as f:
+    REPORT.parent.mkdir(parents=True, exist_ok=True)
+    with (REPORT.parent/'slide-before.json').open('w') as f:
         json.dump(dict(binary=sha,documents=docs),f,ensure_ascii=False,indent=2)
         f.write('\n')
 

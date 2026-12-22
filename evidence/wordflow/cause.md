@@ -4,7 +4,7 @@
 
 ## 原文と再現
 
-- [計画書の原文参照](../advance/reference.json) と [計測](../advance/controls/current/observations.json)。段落1は左120に対し124、3は右696に対し692、2は中央408で一致。左14件と右1件が各4 px内側、中央1件は差なし。5、7、9は各320 twipの初行字下げにより初行の左端141.333、幅554.667。旧描画では起点145.333、文字列の長さ546.667に固定された。
+- [計画書の原文参照](../../tests/fixtures/advance/reference.json) と [計測](../../tests/fixtures/advance/controls/current/observations.json)。段落1は左120に対し124、3は右696に対し692、2は中央408で一致。左14件と右1件が各4 px内側、中央1件は差なし。5、7、9は各320 twipの初行字下げにより初行の左端141.333、幅554.667。旧描画では起点145.333、文字列の長さ546.667に固定された。
 - [報告書](../../tests/fixtures/advance-office/files/Miruplex-Advance.docx) は本文34段落の左余白が1247 twip、既定・Normal・段落に字下げなし。[測定](../advance-office/summary.json) は83.133に対して87.132、横圧縮なし。表の25セルやヘッダー・フッターは34段落に含めない。
 - どちらの本文も直接指定・既定スタイルに幅変更の w:w、w:fitText がなく、通常の w:br、w:kinsoku、w:wordWrap の明示もない。設定の w:characterSpacingControl は doNotCompress。両文書とも改ページは w:pageBreakBefore で指定している。
 

@@ -16,7 +16,7 @@ from formats import BIN, digest, run, unpack
 from rich import pack
 import rich_screen as rc
 
-E = ROOT/'evidence'
+E = ROOT/'tests/fixtures'
 D = E/'advance-office'
 T = ROOT/'target/wordflow'
 FIVE = '1/body/p5'

@@ -308,15 +308,15 @@ def rich_controls(build,work):
 
 def advance_controls(build, work):
     """Bind the source reference, browser controls and quantitative comparison to one build."""
-    e = ROOT/'evidence/advance'
+    e = ROOT/'tests/fixtures/advance'
     pins = dict(line.split('  ')[::-1] for line in (e/'pre.sha256').read_text().splitlines())
     ensure(set(pins)=={'evidence/advance/'+f for f in (
         'protocol.md','reference.json','before/observations.json')}
-        and all(digest(ROOT/k)==v for k,v in pins.items()),'changed baseline')
+        and all(digest(e/Path(k).relative_to("evidence/advance"))==v for k,v in pins.items()),'changed baseline')
     controls = dict(line.split('  ')[::-1] for line in (e/'control.sha256').read_text().splitlines())
     ensure(set(controls)=={'evidence/advance/'+f+'.json' for f in (
         'old-native','slide-before','excel-before','before-controls/observations')}
-        and all(digest(ROOT/k)==v for k,v in controls.items()),'changed baseline controls')
+        and all(digest(e/Path(k).relative_to("evidence/advance"))==v for k,v in controls.items()),'changed baseline controls')
     ensure(invoke(*PY,e/'reference.py',capture=True)==(e/'reference.json').read_bytes(),'reference differs')
     folder = ROOT/'target/advance'
     folder.mkdir(parents=True,exist_ok=True)

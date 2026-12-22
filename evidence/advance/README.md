@@ -1,10 +1,10 @@
 # 重点4課題の測定記録
 
-[対象と制約](../../docs/rebuild/release/advance.md) ・ [事前の比較条件](protocol.md) ・ [横断審査](review.md)
+[対象と制約](../../docs/rebuild/release/advance.md) ・ [事前の比較条件](../../tests/fixtures/advance/protocol.md) ・ [横断審査](review.md)
 
 ## 読み方
 
-[13対照と34出現](controls/fidelity.json) はそれぞれ仕様に基づく限定的な挙動と、同じ画面に現れる要素の再現性を表す。前後の13対照は6件→13件、34出現は構造29→34、外観2→19、両方一致2→19。W1〜X5はこの検証専用の番号。試験で見つかったWord本文のCT-213は未解決のまま判定器を回帰対象にした。候補が読めたかどうかはこの判定に含めない。
+[13対照と34出現](../../tests/fixtures/advance/controls/fidelity.json) はそれぞれ仕様に基づく限定的な挙動と、同じ画面に現れる要素の再現性を表す。前後の13対照は6件→13件、34出現は構造29→34、外観2→19、両方一致2→19。W1〜X5はこの検証専用の番号。試験で見つかったWord本文のCT-213は未解決のまま判定器を回帰対象にした。候補が読めたかどうかはこの判定に含めない。
 
 [前回の監査](../rich/semantics.json) と [今回の同じ監査](semantics.json) の summary は全形式・全軸で一致。対象は既存の規則台帳で、新エンジン側の検証を行単位では対応付けていない。ISO根拠ありと意味規則は重なる。規格全体の分母は未確定。
 
@@ -20,10 +20,10 @@
 
 ## 測定と判断の経緯
 
-1. 原文、期待値、当初の画面を固定。[参照値](reference.json) は原文から再生成する。[変更前](before/observations.json) に加えて同じ旧ビルドから [変異の対照](before-controls/observations.json) を取得。元の合成原本を保持する。
+1. 原文、期待値、当初の画面を固定。[参照値](../../tests/fixtures/advance/reference.json) は原文から再生成する。[変更前](../../tests/fixtures/advance/before/observations.json) に加えて同じ旧ビルドから [変異の対照](../../tests/fixtures/advance/before-controls/observations.json) を取得。元の合成原本を保持する。
 2. [Word](word-review.md)、[PPTX](slide-review.md)、[Excel](excel-review.md)、[計測](measure-review.md) の順に進行。審査で見つかったCT-210〜212は限定経路で修正。配信用統合の完了には数えない。
 3. 一度目の統合試験は横断審査のCT-214に対応するため [途中で中断](interrupted.log)。比較可否の判定を修正し、再審査後に統合試験を最初から実行。[提出](submit.json) ・ [全検証ログ](checks.log) ・ [候補票](rebuild.json) ・ [検証版](version.sha256)。15区分45チェックに合格。実行は基準環境、GitHub Actionsは未実行。
-4. 再ビルドしたWASMで [Word](controls/word.json) の試験互換2件・CLI対照55件・画面19件、[PPTX](controls/slides.json) の23件、[Excel](controls/excel.json) の21件を再確認。画像番号の試験互換は [厳密結果](initial/screen.json) と別に計測。別撮影の [画面値](controls/current/observations.json) にある原本4ページを表示検査のPNGと照合した。
+4. 再ビルドしたWASMで [Word](controls/word.json) の試験互換2件・CLI対照55件・画面19件、[PPTX](../../tests/fixtures/advance/controls/slides.json) の23件、[Excel](../../tests/fixtures/advance/controls/excel.json) の21件を再確認。画像番号の試験互換は [厳密結果](../../tests/fixtures/advance/initial/screen.json) と別に計測。別撮影の [画面値](../../tests/fixtures/advance/controls/current/observations.json) にある原本4ページを表示検査のPNGと照合した。
 5. 画面はどれも合成資料。Chromium 156.0.8078.79、DPR 1、1280×880。ローカルHTTPでReaderを開き、同一原本・変異を順に渡しページを選択。比較対象は旧版の画面ではなくISOと原文から固定した期待値。実資料12件、Office実機との完全一致、配信環境での試験は未実施。
 
 ## 作業中の提案

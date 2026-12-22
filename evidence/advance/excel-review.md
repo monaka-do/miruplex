@@ -1,14 +1,14 @@
 # 第3段階　Excel の独立審査
 
-担当 cellreview。**[固定した X1〜X5](protocol.md) は変更前3件、変更後5件の合格。第4段階への進行可。** 同一資料の対象セルに限る。X2 の情報は変更前の解析結果に存在した。欠落時の注記は製品側の改善として計上を分ける。
+担当 cellreview。**[固定した X1〜X5](../../tests/fixtures/advance/protocol.md) は変更前3件、変更後5件の合格。第4段階への進行可。** 同一資料の対象セルに限る。X2 の情報は変更前の解析結果に存在した。欠落時の注記は製品側の改善として計上を分ける。
 
 | 対照 | 前 | 後 | 独立した判定根拠 |
 |---|---|---|---|
-| X1　保存値 | ○ | ○ | [原文参照](reference.json) の E8 は式と保存値18を含む。両画面とも18を表示した。式の再評価は行っていない。 |
-| X2　欠落と空文字 | ○ | ○ | [旧CLI](old-native.json) は空文字の value と欠落の missingCache を区別した。変更後も出所を保持し、Webに missing を渡した。 |
+| X1　保存値 | ○ | ○ | [原文参照](../../tests/fixtures/advance/reference.json) の E8 は式と保存値18を含む。両画面とも18を表示した。式の再評価は行っていない。 |
+| X2　欠落と空文字 | ○ | ○ | [旧CLI](../../tests/fixtures/advance/old-native.json) は空文字の value と欠落の missingCache を区別した。変更後も出所を保持し、Webに missing を渡した。 |
 | X3　折返し | × | ○ | 変更前 B3〜B7 は各1行の横圧縮。変更後は有効幅165pxで全角11字まで、各2行。字順、無圧縮、セル領域、配置、行ごとの暗色画素を確認した。 |
-| X4　幅変更 | × | ○ | [旧画面記録](before/observations.json) は幅変更で viewer:invalid。変更後は有効幅95px、全角6字まで、順に3・3・2・3・3行。 |
-| X5　折返し無効 | ○ | ○ | [旧対照](before-controls/observations.json) と今回の nowrap は原本変異のSHA-256が一致した。B3〜B7 の文字列をそれぞれ1行で保持した。横圧縮を伴うため外観の一致までは意味しない。 |
+| X4　幅変更 | × | ○ | [旧画面記録](../../tests/fixtures/advance/before/observations.json) は幅変更で viewer:invalid。変更後は有効幅95px、全角6字まで、順に3・3・2・3・3行。 |
+| X5　折返し無効 | ○ | ○ | [旧対照](../../tests/fixtures/advance/before-controls/observations.json) と今回の nowrap は原本変異のSHA-256が一致した。B3〜B7 の文字列をそれぞれ1行で保持した。横圧縮を伴うため外観の一致までは意味しない。 |
 
 ## 仕様と実装の境界
 

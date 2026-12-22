@@ -1,6 +1,6 @@
 # 3形式の実装前に固定した合成参照
 
-[初版の原本と出現ID](../rc0/truth.md) から3件34要素を選んだ。[合成時の設計値](../iso-refresh/examples.py) と各ZIPの原文を使う。旧版・候補版の画面は参照値の入力に含めない。根拠は ISO/IEC 29500-1:2026。[抽出器](reference.py) は下表の固定3ファイルに限る。原本のSHA-256と既存IDごとの文字列・種別、図形のEMU値を照合してから、[参照表](reference.json) を出力する。
+[初版の原本と出現ID](../rc0/truth.md) から3件34要素を選んだ。[合成時の設計値](../iso-refresh/examples.py) と各ZIPの原文を使う。旧版・候補版の画面は参照値の入力に含めない。根拠は ISO/IEC 29500-1:2026。[抽出器](../../tests/fixtures/advance/reference.py) は下表の固定3ファイルに限る。原本のSHA-256と既存IDごとの文字列・種別、図形のEMU値を照合してから、[参照表](../../tests/fixtures/advance/reference.json) を出力する。
 
 |原本|範囲|参照件数|着手前に表示を確認した件数|
 |---|---|---:|---:|
@@ -32,4 +32,4 @@ E8は数式の保存結果18を使用する。数式の鮮度や計算結果の�
 
 ## 再現
 
-リポジトリ直下で `python3 -B evidence/advance/reference.py | cmp - evidence/advance/reference.json`。固定参照の SHA-256 は `d108295f752ae469e9eee6519a1657f8f6a25209303dbe8327379dc6d58e4615`。
+リポジトリ直下で `python3 -B tests/fixtures/advance/reference.py | cmp - tests/fixtures/advance/reference.json`。固定参照の SHA-256 は `d108295f752ae469e9eee6519a1657f8f6a25209303dbe8327379dc6d58e4615`。

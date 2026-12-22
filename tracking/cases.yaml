@@ -6256,7 +6256,7 @@ cases:
     benchmark: {required: false, status: not_required, reason: 表示位置の検査}
   history:
   - version: rebuild-advance
-    reason: plan の15段落で左右4pxの差を確認。evidence/advance/protocol.md の制約に従い未達を継続計上。
+    reason: plan の15段落で左右4pxの差を確認。tests/fixtures/advance/protocol.md の制約に従い未達を継続計上。
     from: identified
     to: identified
   - version: rebuild-wordflow
