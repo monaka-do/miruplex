@@ -12,9 +12,7 @@ from release_baseline import check_xsd, digest, ensure, module_identity
 import verify
 
 ROOT = Path(__file__).resolve().parents[2]
-OLD = ROOT/'evidence/rebuild-next'
-H = ROOT/'evidence/heritage'
-RC = ROOT/'evidence/rc0'
+RC = ROOT/'tests/fixtures/rc0'
 SITE = ROOT/'target/rebuild-next/site'
 CARGO = ROOT/'target/rebuild-vertical'
 MANIFEST = 'src/rebuild/Cargo.toml'
@@ -25,7 +23,7 @@ PY = [sys.executable, '-B']
 
 def validate_pins():
     pins = json.loads(PIN.read_text())
-    ensure(len(pins) >= 20 and 'evidence/rc0/controls.json' in pins, 'missing pins')
+    ensure(len(pins) >= 20 and 'tests/fixtures/rc0/controls.json' in pins, 'missing pins')
     for path, expected in pins.items():
         ensure(digest(ROOT/path) == expected, 'unreviewed input '+path)
     return digest(PIN)
@@ -104,7 +102,7 @@ def controls(xsd):
     (ROOT/'target/rc0').mkdir(parents=True, exist_ok=True)
     for name in ['controls', 'truth']:
         args = [xsd] if name=='controls' else []
-        data = json.loads(invoke(*PY, RC/(name+'.py'), *args, capture=True))
+        data = json.loads(invoke(*PY, fixture_dir('rc0')/(name+'.py'), *args, capture=True))
         ensure(data==json.loads((RC/(name+'.json')).read_text()), name+' expectations changed')
 
 

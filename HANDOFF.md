@@ -672,3 +672,5 @@ A0（対象 `7211301`）の[読み手の契約](docs/rebuild/layers.md#a0-読み
 V1・CT-277 は[撮影記録の書式](evidence/README.md)と[書き込み元一覧](evidence/writers.md)を参照。再生成可能な撮影結果は target/ と CI Artifacts に置く。既存記録の一括削除・画像基準の変更は行わない。
 
 V2・CT-278 は[提出時の検査](docs/agent-workflow.md)を参照。割当後の新規・変更ファイルの全量に暫定上限 5,000,000 バイトを適用し、重複 PNG を拒否する。例外は保護された [設定](tools/evidence_policy.json) にパス・blob・理由を指定。許可リストは空で開始する。
+
+V3・CT-279 の[固定入力と読取元](tests/fixtures/README.md)を参照。D1 の試験用パス1か所は本人許可と独立レビューを経て変更し、再凍結した。

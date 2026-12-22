@@ -23,7 +23,7 @@ from candidate_browser import CandidateHandler, ROOT, WASM, browser_font, ensure
 from format_screen import AUDIT, OPEN, rgb
 from screen import near
 
-RC0 = ROOT / 'evidence/rc0'
+RC0 = ROOT / 'tests/fixtures/rc0'
 REPORT = ROOT / 'target/rich/screen.json'
 SHOTS = REPORT.parent / 'screen'
 KINDS = {'pptx':'pptx', 'docx':'word', 'xlsx':'excel'}

@@ -1,6 +1,6 @@
 # R1補助調査　R2の入口で停止する13件
 
-対象は [初版の合成10件](../rc0/truth.json) と [早期3件](../rc0/early.json) の指定SHA-256に一致したZIPだけ。実資料・試験入力・製品コードは変更していない。調査時の [package.rs](../../src/rebuild/src/package.rs) のSHA-256は `6a9d23f39f86bdd45bcfd4b6767f3307ee178088e1f774a720a454860bed50fd`。行番号はこの版に対応する。
+対象は [初版の合成10件](../../tests/fixtures/rc0/truth.json) と [早期3件](../../tests/fixtures/rc0/early.json) の指定SHA-256に一致したZIPだけ。実資料・試験入力・製品コードは変更していない。調査時の [package.rs](../../src/rebuild/src/package.rs) のSHA-256は `6a9d23f39f86bdd45bcfd4b6767f3307ee178088e1f774a720a454860bed50fd`。行番号はこの版に対応する。
 
 ## 現時点の実測と次の制約
 

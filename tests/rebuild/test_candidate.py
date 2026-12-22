@@ -130,7 +130,7 @@ class GateTest(unittest.TestCase):
         with TemporaryDirectory() as d:
             pin=Path(d)/'pins.json'
             data=json.loads(gate.PIN.read_text())
-            data['evidence/rc0/controls.json']='0'*64
+            data['tests/fixtures/rc0/controls.json']='0'*64
             pin.write_text(json.dumps(data))
             with patch.object(gate,'PIN',pin), self.assertRaises(AssertionError):
                 gate.validate_pins()
@@ -182,7 +182,7 @@ class GateTest(unittest.TestCase):
                 self.assertFalse(browser.exists())
 
     def test_document_and_element_sets(self):
-        truth=json.loads((ROOT/'evidence/rc0/truth.json').read_text())
+        truth=json.loads((ROOT/'tests/fixtures/rc0/truth.json').read_text())
         self.assertEqual(len({r['sha256'] for r in truth}),10)
         self.assertEqual(len(truth),10)
         self.assertEqual(sum(r['load']=='strict' for r in truth),8)

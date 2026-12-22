@@ -10,7 +10,7 @@ import subprocess
 import sys
 
 ROOT = Path(__file__).resolve().parents[2]
-R0 = ROOT / 'evidence/rc0'
+R0 = ROOT / 'tests/fixtures/rc0'
 REPORT = ROOT / 'target/rc2/load.json'
 sys.path.insert(0, str(ROOT / 'tools/rebuild'))
 from release_baseline import early

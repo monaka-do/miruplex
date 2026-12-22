@@ -16,7 +16,7 @@ class WordStories(unittest.TestCase):
     def test_story_visibility_and_identity(self):
         subprocess.run(['cargo','build','--locked','--manifest-path','src/rebuild/Cargo.toml',
                         '--target-dir','target/rebuild-vertical','--example','office'],cwd=ROOT,check=True)
-        inputs = runpy.run_path(str(ROOT/'evidence/rc0/truth.py'))['inputs']
+        inputs = runpy.run_path(str(ROOT/'tests/fixtures/rc0/truth.py'))['inputs']
         for key in DUPLICATES:
             r = run(inputs[key])
             self.assertEqual((r['status'],r['stage'],r['part'],r['byte']),('invalid','Structure',15,1453))

@@ -18,7 +18,7 @@ ERRORS = {"limit", "unsupported", "invalid", "forbidden", "unsupported-png16", "
 
 def baseline():
     """RC0 plus ten other synthetic examples. Never discover new files in evidence."""
-    evidence = ROOT / "evidence"
+    evidence = ROOT / "tests/fixtures"
     inputs = runpy.run_path(str(evidence / "rc0/truth.py"))["inputs"]
     yield from inputs.values()
     for path in (

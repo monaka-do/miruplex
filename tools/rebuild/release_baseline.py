@@ -14,7 +14,7 @@ from inheritance import scheme, PALETTE
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / 'target/rc0'
-EVIDENCE = ROOT / 'evidence/rc0'
+EVIDENCE = ROOT / 'tests/fixtures/rc0'
 WASM = ROOT / 'target/rebuild-next/site/wasm.wasm'
 BASE = ROOT / 'tests/fixtures/release-plan'
 EXAMPLES = ROOT / 'tests/fixtures/iso-refresh/examples'
@@ -133,7 +133,7 @@ def main():
     ensure(json.loads(obs)==json.loads((BASE/'baseline.json').read_text()), '13 inputs changed')
     ensure(early_controls()==json.loads((EVIDENCE/'early.json').read_text()), 'early fixture drift')
     for name, extra in [('controls', [str(args.xsd.resolve())]), ('truth', [])]:
-        captured = subprocess.check_output([sys.executable,'-B',str(EVIDENCE/(name+'.py')), *extra], cwd=ROOT)
+        captured = subprocess.check_output([sys.executable,'-B',fixture_dir('rc0')/(name+'.py'), *extra], cwd=ROOT)
         ensure(json.loads(captured)==json.loads((EVIDENCE/(name+'.json')).read_text()),name+' changed')
     print('R0 OK: 47 XSD, 10+3 matched, 3 early packages, 3 mutations rejected')
 

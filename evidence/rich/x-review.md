@@ -4,7 +4,7 @@
 
 ## 反例と追試
 
-再現は [初版の生成器](../rc0/truth.py) の `inputs['examples/tracker.xlsx']` を展開し、指定した部分だけ変更後、全メンバーを ZIP に再格納して `office` の標準入力へ渡す。比較は JSON の status、pages と各項目の text、fill、origin を使う。
+再現は [初版の生成器](../../tests/fixtures/rc0/truth.py) の `inputs['examples/tracker.xlsx']` を展開し、指定した部分だけ変更後、全メンバーを ZIP に再格納して `office` の標準入力へ渡す。比較は JSON の status、pages と各項目の text、fill、origin を使う。
 
 |操作|初回の問題|修正後の独立追試|
 |---|---|---|

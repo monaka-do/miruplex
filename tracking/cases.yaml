@@ -5890,7 +5890,7 @@ cases:
     from: identified
     to: specified
   regression_test: tests/regressions/test_rich_word.py
-  regression_digest: e826faca8dde10d61adace7872287662d2fcf0887a7f2b4f23a588c7e575832a
+  regression_digest: 9eb60e40575c42833f6db7bbd179f13cd8661d6946a8f38769c2f0f0da6dbd8c
 - id: CT-199
   scope: word
   category: tables
@@ -5916,7 +5916,7 @@ cases:
     from: identified
     to: specified
   regression_test: tests/regressions/test_rich_word.py
-  regression_digest: edf19ad025ae488defa7842bf0aeffaef14bd982237820ddaea515fff6e565f2
+  regression_digest: 86aa2b6f2c9d6bb7986876bafa37513e51af4a8b1085ba1a5cdc21295ddb8f9b
 - id: CT-200
   scope: word
   category: theme
@@ -5942,7 +5942,7 @@ cases:
     from: identified
     to: specified
   regression_test: tests/regressions/test_rich_word.py
-  regression_digest: e80db3c1e04ac48d177a1978e035e7c40ec0d84eaad7fb925e922f03e14a97c8
+  regression_digest: d9150ae0b4fa878df1050c31373fbd9185d3267a7b1ce6b83e67916bc5949414
 - id: CT-201
   scope: word
   category: drawing
@@ -5968,7 +5968,7 @@ cases:
     from: identified
     to: specified
   regression_test: tests/regressions/test_rich_word.py
-  regression_digest: eba194e57a21dccfcfa2bfd21fc1becd4d4311f7776df9da8945922f1e27413a
+  regression_digest: daab609593e4e26827b28cd4ae07603eeec18fe8368ee87d1e26a447adfc2535
 - id: CT-202
   scope: excel
   category: visibility

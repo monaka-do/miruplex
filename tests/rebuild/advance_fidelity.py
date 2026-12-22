@@ -142,7 +142,7 @@ def measure(old, previous=False):
     ui = read(rich/'screen.json')
     require(ui['browser']==o['browser'] and ui['platformFont']==o['font'],'browser or font mismatch')
     require(ui['wasm']==o['assets']['wasm.wasm'],'two different builds')
-    corpus = {d['id']:d for d in read(ROOT/'evidence/rc0/truth.json')}
+    corpus = {d['id']:d for d in read(ROOT/'tests/fixtures/rc0/truth.json')}
     refs = read(E/'reference.json')['documents']
     rows = []
     shadows = None if old else read(artifacts/'slides.json')

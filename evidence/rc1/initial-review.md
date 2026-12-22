@@ -4,7 +4,7 @@
 
 ## 最初の差分での再現
 
-初回の実装をクリーン環境の条件で事前確認し、次の2件を要修正とした。[入力一覧](../../tests/rebuild/inputs.json) にある資料・試験と tools/rebuild のPython入力を空の一時ディレクトリへ複製し、XSD原本を指定して [対照生成器](../rc0/controls.py) を実行した。
+初回の実装をクリーン環境の条件で事前確認し、次の2件を要修正とした。[入力一覧](../../tests/rebuild/inputs.json) にある資料・試験と tools/rebuild のPython入力を空の一時ディレクトリへ複製し、XSD原本を指定して [対照生成器](../../tests/fixtures/rc0/controls.py) を実行した。
 
 1. `target/rc0` がない状態では、最初の合成出力 `target/rc0/plan.docx` の書き込みが FileNotFoundError で停止。
 2. このディレクトリだけを作成しても、改変WASMの拒否試験で `target/rebuild-next/site/wasm.wasm` がないため FileNotFoundError で停止。旧サイトを残して通すと前回の実行へ依存する。

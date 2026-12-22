@@ -74,7 +74,7 @@ def boundary(axis, delta):
 
 
 def probes():
-    frozen = json.loads((ROOT/'evidence/rc0/early.json').read_text())
+    frozen = json.loads((ROOT/'tests/fixtures/rc0/early.json').read_text())
     for key, name in SOURCES.items():
         data = pack(early(key))
         ensure(sha256(data).hexdigest() == frozen[name]['sha256'], name)
