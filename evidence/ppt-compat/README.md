@@ -2,7 +2,7 @@
 
 ## 共通エンジンでの再現
 
-対象の共通版は preview.zip の SHA-256 が fb767b8b63ecb59b31d4f604573d8d885d179b545c96ea2c5a76a760efb080e0。変更前後の engine.wasm は同一。合成資料 [title.pptx](title.pptx) は python-pptx 1.0.2 の既定テンプレートで slide_layouts[0] を2回追加し、各ページの shapes.title.text と placeholders[1].text のみを変更した。画像なし。1枚目だけでも再現する。
+対象の共通版は preview.zip の SHA-256 が fb767b8b63ecb59b31d4f604573d8d885d179b545c96ea2c5a76a760efb080e0。変更前後の engine.wasm は同一。合成資料 [title.pptx](../../tests/fixtures/ppt-compat/title.pptx) は python-pptx 1.0.2 の既定テンプレートで slide_layouts[0] を2回追加し、各ページの shapes.title.text と placeholders[1].text のみを変更した。画像なし。1枚目だけでも再現する。
 
 1. 非公開デモの /ooxml/ で合成資料を手動選択する。共通エンジンは1枚目と2枚目の両方を broken として拒否する。共通版単体での表示試験は不合格。
 2. ISO/IEC 29500-1 の PresentationML の ph、spPr と DrawingML の CT_ShapeProperties を確認する。スライドの ctrTitle（idx の既定値0）と subTitle（idx 1）には空の p:spPr があり、対応するレイアウトに a:xfrm がある。図形形状や塗りをスライド自身に明記する必要はない。

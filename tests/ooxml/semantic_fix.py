@@ -20,7 +20,7 @@ from word_gate import AUDIT
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT/'target/semantic-fix'
-TITLE = ROOT/'evidence/ppt-compat/title.pptx'
+TITLE = ROOT/'tests/fixtures/ppt-compat/title.pptx'
 SLIDE = 'ppt/slides/slide1.xml'
 LAYOUT = 'ppt/slideLayouts/slideLayout1.xml'
 MASTER = 'ppt/slideMasters/slideMaster1.xml'

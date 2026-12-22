@@ -1978,7 +1978,7 @@ mod tests {
     #[test]
     fn semantic_title_pages() {
         let mut doc =
-            Document::open(include_bytes!("../../evidence/ppt-compat/title.pptx").to_vec())
+            Document::open(include_bytes!("../../tests/fixtures/ppt-compat/title.pptx").to_vec())
                 .unwrap();
         for page in 0..2 {
             let items = doc.rectangles(page).unwrap();

@@ -74,7 +74,7 @@ class SummaryTests(unittest.TestCase):
         from load_summary import summarize
 
         book = ROOT / "evidence/iso-refresh/examples/tracker.xlsx"
-        deck = ROOT / "evidence/ppt-compat/title.pptx"
+        deck = ROOT / "tests/fixtures/ppt-compat/title.pptx"
         variants = (
             (book, "xl/workbook.xml", b'_xlnm.Print_Area', b'_xlnm.Print_Titles', "unsupported"),
             (book, "xl/styles.xml", b'<alignment ', b'<alignment indent="1" ', "unsupported"),

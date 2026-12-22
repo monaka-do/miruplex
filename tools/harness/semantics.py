@@ -79,7 +79,7 @@ def probes():
     const n = w.oo_read(+process.argv[2],0,range.length);
     process.stdout.write(Buffer.from(w.memory.buffer,w.oo_result(),n));
     """
-    title = (ROOT/'evidence/ppt-compat/title.pptx').read_bytes()
+    title = (ROOT/'tests/fixtures/ppt-compat/title.pptx').read_bytes()
     cases = [(3,'slide',slides()),(3,'CT-176',title)]
     for strict in (True,False):
         for cols in (1,2):
@@ -150,7 +150,7 @@ def fingerprint(rows):
              'assets/brand/miruplex-full.png','Cargo.toml','Cargo.lock','tools/verify.py','tools/prototype_checks.py',
              'tools/check_policy.py','tools/semantic_inventory.py','tools/harness/semantics.py',
              'tools/test_semantics.py','docs/semantics/protocol.md','docs/semantics/index.json',
-             'evidence/ppt-compat/title.pptx','evidence/semantic-fix/red/result.json']
+             'tests/fixtures/ppt-compat/title.pptx','tests/fixtures/semantic-fix/red/result.json']
     for folder in ('src/ooxml','tests/ooxml','web/ooxml','tools/ooxml'):
         files.extend(str(p.relative_to(ROOT)) for p in (ROOT/folder).rglob('*')
                      if p.is_file() and '__pycache__' not in p.parts)

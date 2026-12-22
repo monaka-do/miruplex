@@ -26,8 +26,8 @@ BUILD_INPUTS = RUST_INPUTS | {"package.json", "package-lock.json", "tsconfig.jso
 LEDGER_FILES = ("tracking/cases.yaml", "tracking/categories.yaml", "tracking/review-hints.yaml")
 
 
-# D1. SHA-256 of the sorted path -> content hash map at bfbc840.
-FROZEN_OOXML = "2ae32602c6ac8f0bb14aa22a43b4878f21a356f8f824dfb882ed910f11763a50"
+# D1. SHA-256 of the sorted path -> content hash map at bfbc840 with the approved V3 test path change.
+FROZEN_OOXML = "8dfc39bd87179ec0b16f388edb202d1d2888c076ca29315126be02626f98b2e3"
 
 
 def frozen_path(name):

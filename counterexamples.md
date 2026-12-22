@@ -175,7 +175,7 @@
 - CT-173　文字列を返す IF 式の保存結果があると対象シートを拒否する。H5 の t=str の保存値「未達」をテキストで表示し、式を実行・転送しない。
 - CT-174　矩形タイトルの太字を直接指定すると対象スライドを拒否する。最初の a:rPr に b=1 を入れ、タイトルが元の矩形に太字で表示される。
 - CT-175　ページ上部のスタイルが集合縦棒の幅と高さに干渉する。実務資料2枚目のグラフで6本が重ならず、底辺と幅が揃い高さが1200、1160、1320、1370、1480、1590に比例する。
-- CT-176　共通版が図形属性をレイアウトから継承するタイトルを拒否する。evidence/ppt-compat/title.pptx の1枚目で空の p:spPr を持つ ctrTitle と subTitle が broken になる。ガイド文字や非表示文字を出さず、タイトルと副題を対応位置に一度ずつ表示する案。専用ビューアへの手動切替は回避策。 対象版 semantic-fix-be1deff4c58cc033 では試験済み。evidence/semantic-fix/README.md 参照。
+- CT-176　共通版が図形属性をレイアウトから継承するタイトルを拒否する。tests/fixtures/ppt-compat/title.pptx の1枚目で空の p:spPr を持つ ctrTitle と subTitle が broken になる。ガイド文字や非表示文字を出さず、タイトルと副題を対応位置に一度ずつ表示する案。専用ビューアへの手動切替は回避策。 対象版 semantic-fix-be1deff4c58cc033 では試験済み。evidence/semantic-fix/README.md 参照。
 - CT-177　共通版で結合幅に合わせた表の暗黙の列追加ができない。1列のtblGridにgridSpan=2のセルを配置するとbroken。2列の対照は成功。Wordの17.4.17に従い不足列を補い、どちらもABを2列にまたがる単一のセルとして表示する。両区分の合成対照は tools/harness/semantics.py。 対象版 semantic-fix-be1deff4c58cc033 では試験済み。evidence/semantic-fix/README.md 参照。
 - CT-178　共通版がセル番地省略時の列位置を補完できない。行1にv=1とv=2のセルを置き双方のrを省略するとunsupported。明示対照は成功。Excelの18.3.1.4に従い先頭をA1、次をB1として1と2を順に表示し、明示番地の後の増分も確認する。両区分の合成対照は tools/harness/semantics.py。 対象版 semantic-fix-be1deff4c58cc033 では試験済み。evidence/semantic-fix/README.md 参照。
 - CT-179　共通版で通常のテキストボックスで背景の塗りなしを拒否する。単色の矩形にABCを入れた表示可能な合成スライドから、a:solidFill を a:noFill にすると broken。20.1.8.44。図形の背景は透明で、文字色112233のABCを1回描画。文字自体の塗りなしと区別する。evidence/semantic-fix/textbox/reproduce.py を参照。

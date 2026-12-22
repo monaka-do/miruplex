@@ -15,7 +15,7 @@
 
 ## 凍結の確認
 
-`bfbc840` の `src/ooxml/` 配下21ファイルを固定した。Git のツリーIDは `264fcc68a2a9f758d0069a4febf7fe8006f5d401`。[work.py](../../tools/work.py) はパスと内容の SHA-256 を照合するため、浅いチェックアウトでも実行できる。新規ファイル、削除、改名、内容変更、シンボリックリンク、代替の `src/ooxml.rs` を検出する。凍結対象の割り当てと提出を拒否し、作業中のファイルには書き込まない。
+`bfbc840` の `src/ooxml/` 配下21ファイルを固定した。V3 で本人の明示許可と独立レビューを経て scene.rs の試験用 title.pptx の参照先だけを変更した。新ツリーIDは `fbcb1bda80448245714e11d3f2733a9ef50b446b`。旧ツリーIDは `264fcc68a2a9f758d0069a4febf7fe8006f5d401`。[work.py](../../tools/work.py) はパスと内容の SHA-256 を照合するため、浅いチェックアウトでも実行できる。新規ファイル、削除、改名、内容変更、シンボリックリンク、代替の `src/ooxml.rs` を検出する。凍結対象の割り当てと提出を拒否し、作業中のファイルには書き込まない。
 
 `python -B tools/verify.py work` と CI の `all` で [凍結試験](../../tools/test_work.py) を実行する。凍結の解除には利用者の明示的な決定が必要。差分が出た場合は `git status --short --untracked-files=all -- src/ooxml src/ooxml.rs` で原因を調べる。従来の意味規則監査や必須試験は維持する。
 
@@ -34,4 +34,4 @@
 
 - 変更前の合成作業では、凍結対象の割り当て・担当外の変更を拒否する試験が `ValueError not raised` で失敗した。凍結照合の関数も未実装だった。今回追加したのは開発方針の制約であり、文書処理の新規反例はない。
 - 変更後は `python -B tools/test_work.py` で32件が合格。凍結前の差分、担当外の修正、直接の割り当て、追加・削除・リンクへの差し替えを一時作業領域で検査した。
-- Rust 1.85.1 で `python -B tools/verify.py build design excel pptx_browser preview rebuild rust word work` を実行。`PASS checks=37 browser=2 png=13`。旧版の151試験、新エンジンのRust試験135件、D1 の10件が合格。新エンジンの生成物は [16 MiB 版の記録](../../evidence/file-limit/rebuild.json) と同じハッシュだった。旧版の意味規則監査で検証根拠があるのは183条件中95条件。新エンジンの準拠率には算入しない。
+- Rust 1.85.1 で `python -B tools/verify.py build design excel pptx_browser preview rebuild rust word work` を実行。`PASS checks=37 browser=2 png=13`。旧版の151試験、新エンジンのRust試験135件、D1 の10件が合格。新エンジンの生成物は [16 MiB 版の記録](../../tests/fixtures/file-limit/rebuild.json) と同じハッシュだった。旧版の意味規則監査で検証根拠があるのは183条件中95条件。新エンジンの準拠率には算入しない。

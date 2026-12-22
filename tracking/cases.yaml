@@ -5203,7 +5203,7 @@ cases:
   fixtures: [T01]
   resolution:
     policy: proposed
-    criterion: 合成資料 evidence/ppt-compat/title.pptx のタイトルと副題を共通版だけでレイアウトの対応位置に一度ずつ表示する。非表示文字やガイド文字を表示せず、明示指定した図形属性を優先する。
+    criterion: 合成資料 tests/fixtures/ppt-compat/title.pptx のタイトルと副題を共通版だけでレイアウトの対応位置に一度ずつ表示する。非表示文字やガイド文字を表示せず、明示指定した図形属性を優先する。
   verification:
     lean:
       required: false
