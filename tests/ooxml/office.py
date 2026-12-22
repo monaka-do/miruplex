@@ -24,7 +24,7 @@ EXTS=('docx','xlsx','pptx')
 
 
 def documents():
-    known=json.loads((ROOT/'evidence/business-samples/hashes.json').read_text())
+    known=json.loads((ROOT/'tests/fixtures/business-samples/hashes.json').read_text())
     result={}
     with ZipFile(FIXTURES/'fixtures.zip') as z:
         for ext in EXTS:
@@ -274,7 +274,7 @@ def main():
     snapshot=assets()
     digest=snapshot['engine.wasm']
     if opt.before:
-        assert digest==json.loads((ROOT/'evidence/business-samples/live/results.json').read_text())['assets']['engine.wasm']
+        assert digest==json.loads((ROOT/'tests/fixtures/business-samples/live/results.json').read_text())['assets']['engine.wasm']
     with ThreadingHTTPServer(('127.0.0.1',0),partial(Handler,directory=str(SITE))) as srv,sync_playwright() as pw:
         Thread(target=srv.serve_forever,daemon=True).start()
         url=f'http://127.0.0.1:{srv.server_port}/'

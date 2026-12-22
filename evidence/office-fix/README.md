@@ -1,6 +1,6 @@
 # 四半期報告の原本と最小変更の検証
 
-対象は非公開の共通版。公開用の既存ビューアは変更していない。前回の [配信版](../business-samples/README.md) と同じ原本・各1か所の変更例を fixtures.zip に固定した。6ファイルすべて [以前のSHA-256](../business-samples/hashes.json) と一致する。プログラム生成の合成資料に限定し、実資料12件は保留。ISO/IEC 29500-1:2026 の意味とXML上の値を判定条件とした。LibreOfficeで出力したPDFは比較材料。Officeでの印刷結果や互換性の割合を表すものではない。
+対象は非公開の共通版。公開用の既存ビューアは変更していない。前回の [配信版](../business-samples/README.md) と同じ原本・各1か所の変更例を fixtures.zip に固定した。6ファイルすべて [以前のSHA-256](../../tests/fixtures/business-samples/hashes.json) と一致する。プログラム生成の合成資料に限定し、実資料12件は保留。ISO/IEC 29500-1:2026 の意味とXML上の値を判定条件とした。LibreOfficeで出力したPDFは比較材料。Officeでの印刷結果や互換性の割合を表すものではない。
 
 ## 条項・原因・変更点
 
