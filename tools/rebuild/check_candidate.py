@@ -7,6 +7,7 @@ import subprocess
 import sys
 from tempfile import TemporaryDirectory
 
+from fixture_layout import fixture_dir
 from release_baseline import check_xsd, digest, ensure, module_identity
 import verify
 

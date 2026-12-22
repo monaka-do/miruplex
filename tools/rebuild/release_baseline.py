@@ -9,13 +9,14 @@ from zipfile import ZipFile
 
 from verify import components, ensure, fixtures, pack
 import verify
+from fixture_layout import fixture_dir
 from inheritance import scheme, PALETTE
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / 'target/rc0'
 EVIDENCE = ROOT / 'evidence/rc0'
 WASM = ROOT / 'target/rebuild-next/site/wasm.wasm'
-BASE = ROOT / 'evidence/release-plan'
+BASE = ROOT / 'tests/fixtures/release-plan'
 EXAMPLES = ROOT / 'evidence/iso-refresh/examples'
 SOURCES = {'w': 'plan.docx', 's': 'tracker.xlsx', 'p': 'meeting.pptx'}
 CASES = {'w': 'implicit', 's': 'implicit', 'p': 'inherit'}
@@ -127,7 +128,7 @@ def main():
     reject(verified_log,log.replace('H1 OK Strict',''))
     wasm_identity(WASM.read_bytes())
     reject(wasm_identity, WASM.read_bytes()+b'!')
-    obs = subprocess.check_output([sys.executable,'-B',str(BASE/'baseline.py')], cwd=ROOT)
+    obs = subprocess.check_output([sys.executable,'-B',fixture_dir('release-plan')/'baseline.py'], cwd=ROOT)
     ensure(json.loads(obs)==json.loads((BASE/'baseline.json').read_text()), '13 inputs changed')
     ensure(early_controls()==json.loads((EVIDENCE/'early.json').read_text()), 'early fixture drift')
     for name, extra in [('controls', [str(args.xsd.resolve())]), ('truth', [])]:
