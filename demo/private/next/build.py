@@ -16,7 +16,7 @@ def read(path):
 def build(folder):
     site=root/'target/rebuild-next/site'
     proof=root/'tests/fixtures/file-limit'
-    assert read(root/'evidence/paginate/record.json')['stage']=='done'
+    assert read(root/'tests/fixtures/paginate/record.json')['stage']=='done'
     pins=read(proof/'rebuild.json')
     assert pins['status']=='pass' and pins['wasm']==pins['assets']['wasm.wasm']
     assert sha256((proof/'candidate.json').read_bytes()).hexdigest()==pins['paginationUI']

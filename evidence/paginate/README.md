@@ -28,7 +28,7 @@
 
 ## 追加の実用例
 
-[今回の結果報告書](report/Miruplex-Pagination-Report.docx)の内部には明示的な改ページがなく、1区間に59の本文・表要素がある。見出しと後続の段落を連結し、[1ページ目](report/report-1.png)と[2ページ目](report/report-2.png)に分かれたことを確認。欄外を除く40＋19項目の文字列を原文順に照合した。[記録](report/checked.json)。この文書の2ページは前述の24ページに含めない。
+[今回の結果報告書](../../tests/fixtures/paginate/report/Miruplex-Pagination-Report.docx)の内部には明示的な改ページがなく、1区間に59の本文・表要素がある。見出しと後続の段落を連結し、[1ページ目](report/report-1.png)と[2ページ目](report/report-2.png)に分かれたことを確認。欄外を除く40＋19項目の文字列を原文順に照合した。[記録](report/checked.json)。この文書の2ページは前述の24ページに含めない。
 
 ## 引き継ぐ制約
 
@@ -38,6 +38,6 @@
 
 ハーネス rebuild-paginate で[割当](assign.json)から[統合試験](submit.json)までを記録した。対象20ファイル、全47検査に合格。[実行ログ](checks.log)と[ビルド](rebuild.json)、[原本の指紋](pins.sha256)、[検証版](version.sha256)を参照。既存の限定34項目は一致34件、別の初版10文書の厳密表示は439/577要素を維持した。これらは自動改ページの成功率とは別の指標である。
 
-- [改ページの測定](result.json)、[原文からの再計算](positions.log)、[前回試験の更新](wordflow.json)、[画面操作](ui/shots/candidate.json)。今回の結果報告書と全ての試験入力は合成資料で、操作画面はローカルでのみ稼働させた。
+- [改ページの測定](../../tests/fixtures/paginate/result.json)、[原文からの再計算](positions.log)、[前回試験の更新](wordflow.json)、[画面操作](ui/shots/candidate.json)。今回の結果報告書と全ての試験入力は合成資料で、操作画面はローカルでのみ稼働させた。
 - 今回の提案6件を採用し、期待86点に対し実績82〜88点。改善効果と再現検査の範囲を評価し、費用は推定。前回保留した報告書の和文実フォントの案は、旧記録があるWordflow原本で実装した。各行を1つずつ異なるフォント名にした測定記録64件で全て不一致を検出した。[測定対照](font-probes.json)、[評価](previous-font-actual.json)。古い実フォント記録がない別の資料群には適用していない。
 - 補助検算の再実行はリポジトリ直下で `python3 -B evidence/paginate/independent/positions.py evidence/paginate`。同じ統合ビルドの target/wordflow が必要。追加報告書の生成・測定は `python3 -B evidence/paginate/report.py`。独立審査用スクリプトには作業時のディレクトリに依存するものがある。

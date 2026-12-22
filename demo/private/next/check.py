@@ -16,7 +16,7 @@ site=Path(sys.argv[2]).resolve()
 candidate=sys.argv[1]=='candidate'
 evidence=site.parent/'shots' if candidate else root/'target/evidence/file-limit'
 evidence.mkdir(parents=True,exist_ok=True)
-pagination=(root/'target/paginate' if candidate else root/'evidence/paginate')
+pagination=(root/'target/paginate' if candidate else root/'tests/fixtures/paginate')
 continued=json.loads((pagination/'result.json').read_bytes())['checks']['widow']
 wf=root/'evidence/wordflow'
 report=json.loads((wf/'report/checked.json').read_bytes())
