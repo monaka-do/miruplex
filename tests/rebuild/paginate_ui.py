@@ -17,7 +17,7 @@ screen=root/'target/pxd/screen.json'
 pins=dict(assets=files,wasm=files['wasm.wasm'],formats=dict(screen=pin(screen)))
 runpy.run_path(str(demo/'build.py'))['assemble'](folder,site,pins,screen,
         root/'target/wordflow/result.json',out.parent/'result.json')
-auth=root/'evidence/wordflow-private/headers.json'
+auth=root/'tests/fixtures/wordflow-private/headers.json'
 (out/'headers.json').write_bytes(auth.read_bytes())
 (out/'new.json').write_text(json.dumps({p.name:pin(p) for p in (folder/'next').iterdir()}))
 subprocess.run([sys.executable,'-B',demo/'check.py','candidate',out/'static'],check=True)
