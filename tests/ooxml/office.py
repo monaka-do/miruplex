@@ -18,7 +18,7 @@ from word_gate import AUDIT
 from prepub import merged
 
 ROOT=Path(__file__).resolve().parents[2]
-FIXTURES=ROOT/'evidence/office-fix'
+FIXTURES=ROOT/'tests/fixtures/office-fix'
 PROOF=ROOT/'target/office-fix'
 EXTS=('docx','xlsx','pptx')
 

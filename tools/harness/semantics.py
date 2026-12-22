@@ -145,7 +145,7 @@ def read_rows():
 
 
 def fingerprint(rows):
-    files = ['tools/word_contract.py','build.rs','rust-toolchain.toml','evidence/office-fix/fixtures.zip',
+    files = ['tools/word_contract.py','build.rs','rust-toolchain.toml','tests/fixtures/office-fix/fixtures.zip',
              'tests/fixtures/business-samples/hashes.json','tests/fixtures/iso-refresh/red/result.json',
              'assets/brand/miruplex-full.png','Cargo.toml','Cargo.lock','tools/verify.py','tools/prototype_checks.py',
              'tools/check_policy.py','tools/semantic_inventory.py','tools/harness/semantics.py',

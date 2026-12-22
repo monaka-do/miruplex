@@ -107,7 +107,7 @@ class SummaryTests(unittest.TestCase):
         from zipfile import ZipFile
         from load_summary import summarize
 
-        with ZipFile(ROOT / "evidence/office-fix/fixtures.zip") as corpus:
+        with ZipFile(ROOT / "tests/fixtures/office-fix/fixtures.zip") as corpus:
             for name in ("sample.docx", "variant.docx"):
                 for both in (False, True):
                     out = BytesIO()

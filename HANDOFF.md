@@ -519,7 +519,7 @@ CT-107。分離を要求する HTML に旧キャッシュの Worker を組み合
 
 ## 共通版の実務サンプル修正と配信確認（office-fix、office-ledger）
 
-- 前項で拒否された3件を修正。Wordの直接指定色、Excelの文字列を返す数式の保存値、PowerPointの太字属性を同じファイルで検証。本文画像、表書式、矩形文字、集合縦棒等も改善。条件、XML部品の検査、制限、再現手順は [検証記録](evidence/office-fix/README.md) に集約。CT-172〜175 は B01 で tested。原本と変更例は evidence/office-fix/fixtures.zip に固定。
+- 前項で拒否された3件を修正。Wordの直接指定色、Excelの文字列を返す数式の保存値、PowerPointの太字属性を同じファイルで検証。本文画像、表書式、矩形文字、集合縦棒等も改善。条件、XML部品の検査、制限、再現手順は [検証記録](evidence/office-fix/README.md) に集約。CT-172〜175 は B01 で tested。原本と変更例は tests/fixtures/office-fix/fixtures.zip に固定。
 - 独立審査を経て、既存のパスワード付き /ooxml/ だけを更新。検証候補の ZIP は 82240ab40aa4b524 で始まる SHA-256 の版。配信先で変更例3件、原本の2幅、参考画像、認証拒否を確認した。PowerPointの生成元が出力した負の軸IDは規格外で、正のIDに変更した対照でも内容一致。元資料は変更なし。
 - 台帳の追加に伴い tools/word_contract.py は旧版の10例×2幅と共通版の直接指定色の試験を別々に確認する。Wordの実資料12件とMicrosoft Officeでの比較、一般公開は保留。旧版の公開経路は変更なし。
 

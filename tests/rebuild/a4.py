@@ -20,7 +20,7 @@ def append(files, row):
 class Manifest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        with ZipFile(ROOT/'evidence/office-fix/fixtures.zip') as archive:
+        with ZipFile(ROOT/'tests/fixtures/office-fix/fixtures.zip') as archive:
             cls.xlsx = unpack(archive.read('sample.xlsx'))
 
     def unchanged(self, files, changed):

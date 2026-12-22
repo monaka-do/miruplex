@@ -191,7 +191,7 @@ T=6、A=2、B=1、P=1、X=2、U=0。厳密成功率 33.3%、互換の上積み 1
 
 ### 合成入力による対照と引き継ぎ
 
-[RC0 の固定10件](rich.md)を `7211301` で再検査。6件成功、Word 2件は CT-201（word/header1.xml の byte 1453）、PPTX 2件は K09。下の X と P は [B01](../../../evidence/office-fix/fixtures.zip) の sample.xlsx（11件、strict）と sample.pptx（46件、負の軸 ID）を指す。再圧縮は既存順を維持し新規項目を末尾に加え、ZIP_DEFLATED、追加フィールド・コメントなしとする。CT-232 は slide1 から ../notesSlides/notesSlide1.xml、presentation から notesMasters/notesMaster1.xml へのそれぞれ独立した対照。所有元の .rels に rNote と Part 4 §§11.2.4–5 の URI を使う。ノート内部の適合試験ではなく XML 読み出し前の辺判定を確認した。P の軸の符号変更は前後の判定順を見るためだけの操作で、修復案ではない。
+[RC0 の固定10件](rich.md)を `7211301` で再検査。6件成功、Word 2件は CT-201（word/header1.xml の byte 1453）、PPTX 2件は K09。下の X と P は [B01](../../../tests/fixtures/office-fix/fixtures.zip) の sample.xlsx（11件、strict）と sample.pptx（46件、負の軸 ID）を指す。再圧縮は既存順を維持し新規項目を末尾に加え、ZIP_DEFLATED、追加フィールド・コメントなしとする。CT-232 は slide1 から ../notesSlides/notesSlide1.xml、presentation から notesMasters/notesMaster1.xml へのそれぞれ独立した対照。所有元の .rels に rNote と Part 4 §§11.2.4–5 の URI を使う。ノート内部の適合試験ではなく XML 読み出し前の辺判定を確認した。P の軸の符号変更は前後の判定順を見るためだけの操作で、修復案ではない。
 
 |反例|変更点|最初の結果|分類|
 |---|---|---|---|
