@@ -23,7 +23,7 @@ Chromium 156.0.8078.79、390×850 と 1100×850。合成資料をファイル欄
 |PPTX|0|24|32|[前](red/pptx-trans-normal-1100.png) → [後](green/pptx-trans-normal-1100.png)・[直接指定](green/pptx-trans-override-390.png)|
 |Excel|4|12|8|[前](red/xlsx-trans-omitted-1100.png) → [後](green/xlsx-trans-omitted-1100.png)|
 |Word|12|28|4|[前](red/docx-trans-later-390.png) → [後](green/docx-trans-later-390.png)|
-|計|16|64|44|[変更前](red/result.json)・[変更後](green/result.json)|
+|計|16|64|44|[変更前](../../tests/fixtures/semantic-fix/red/result.json)・[変更後](green/result.json)|
 
 両語彙・両幅を含む108回。16は旧版が開けた数だけを表す。64は修正後に正解照合まで通った数。別の44は非表示や制限超過などで、拒否して内容が残らないことを確認した。2枚目の試験では読込後にページを移動する。個別の対照と固定ハッシュは同梱JSON、審査内容は [レビュー記録](review.md) を参照。
 

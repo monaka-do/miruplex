@@ -264,7 +264,7 @@ def main():
         for ext,key in [('pptx','normal'),('docx','expand'),('xlsx','omitted')]:
             assert not runs['390'][ext+'-trans-'+key]['ok']
     if not before and not subset:
-        red=json.loads((ROOT/'evidence/semantic-fix/red/result.json').read_text())['runs']
+        red=json.loads((ROOT/'tests/fixtures/semantic-fix/red/result.json').read_text())['runs']
         for width,current in runs.items():
             assert {k:v['source'] for k,v in current.items()}=={k:v['source'] for k,v in red[width].items()}
     (out/'result.json').write_text(json.dumps(dict(assets=snap,runs=runs),ensure_ascii=False,indent=2)+'\n')

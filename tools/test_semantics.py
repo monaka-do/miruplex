@@ -57,7 +57,7 @@ class EvidenceTest(unittest.TestCase):
     def test_incomplete_or_wrong_browser_observation(self):
         from unittest.mock import patch
         import copy
-        red = json.loads((audit.ROOT/'evidence/semantic-fix/red/result.json').read_text())
+        red = json.loads((audit.ROOT/'tests/fixtures/semantic-fix/red/result.json').read_text())
         fail = set('over hidden duplicate unmatched invisible opacity wrong-slide wrong-layout wrong-master wrong-theme'.split())
         run = {}
         for key,record in red['runs']['390'].items():

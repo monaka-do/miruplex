@@ -208,7 +208,7 @@ def expected_output(name):
 
 def validate_matrix(matrix):
     # Reaching one assertion inside a loop cannot prove all inputs were run.
-    red = json.loads((ROOT/'evidence/semantic-fix/red/result.json').read_text())
+    red = json.loads((ROOT/'tests/fixtures/semantic-fix/red/result.json').read_text())
     require(set(matrix['runs'])=={'390','1100'} and matrix['runs']['390']==matrix['runs']['1100'],
             'both viewports must agree')
     site = ROOT/'target/ooxml-release/site'
