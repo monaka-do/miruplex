@@ -68,6 +68,12 @@ impl Input {
         }
     }
 }
+// E2: a projection pattern is narrower than the XML Schema.
+enum Mismatch {
+    Pattern,
+    MissingRequired,
+    Type,
+}
 #[derive(Debug)]
 struct Node {
     name: String,
@@ -88,7 +94,8 @@ impl Node {
         self.attrs.get(key).map(|(s, _)| s.as_str())
     }
     fn get(&self, key: &str) -> Checked<&str> {
-        self.attr(key).ok_or(self.err(Fault::Invalid))
+        self.attr(key)
+            .ok_or_else(|| self.mismatch(Mismatch::MissingRequired))
     }
     fn child(&self, name: &str) -> Option<&Node> {
         self.children.iter().find(|n| n.name == name)
@@ -104,13 +111,19 @@ impl Node {
             return Err(self.err(Fault::Invalid));
         }
         if self.attrs.keys().any(|a| !attrs.contains(&a.as_str())) {
-            return Err(self.err(Fault::Unsupported));
+            return Err(self.mismatch(Mismatch::Pattern));
         }
         Ok(())
     }
     fn leaf(&self, name: &str, attrs: &[&str]) -> Checked<()> {
         self.check(name, attrs)?;
         require(self.children.is_empty())
+    }
+    fn mismatch(&self, cause: Mismatch) -> Error {
+        self.err(match cause {
+            Mismatch::Pattern => Fault::Unsupported,
+            Mismatch::MissingRequired | Mismatch::Type => Fault::Invalid,
+        })
     }
     fn err(&self, kind: Fault) -> Error {
         Error {
@@ -197,12 +210,42 @@ fn node(profile: Profile, part: u64, e: crate::Element<'_, '_>, left: &mut usize
     })
 }
 
-// Each term consumes one of its alternatives. Only single-level sequence,
-// choice and occurrence indicators are needed in this vocabulary.
+// Bare terms are required by the projection only. On a mismatch, check
+// schema minima independently of order: an unknown child can precede a
+// required element, and an omitted optional projection term can mask one.
 fn order(n: &Node, pattern: &str) -> Checked<()> {
+    let mismatch = |at: &Node| {
+        let mut previous = "";
+        let mut minimum = 0;
+        for term in pattern.split_ascii_whitespace() {
+            // ! marks a mandatory XSD element. Repetition expresses a
+            // minimum greater than one (e.g. CT_GradientStopList).
+            if let Some(tag) = term.strip_prefix('!') {
+                let tag = tag.trim_end_matches('+');
+                minimum = if previous == tag { minimum + 1 } else { 1 };
+                previous = tag;
+                if n.children
+                    .iter()
+                    .filter(|c| c.name == tag)
+                    .nth(minimum - 1)
+                    .is_none()
+                {
+                    return n.mismatch(Mismatch::MissingRequired);
+                }
+            }
+            // ^ marks a mandatory choice with only some branches supported.
+            // An empty parent proves absence; a different branch does not.
+            if term.starts_with('^') && n.children.is_empty() {
+                return n.mismatch(Mismatch::MissingRequired);
+            }
+        }
+        at.mismatch(Mismatch::Pattern)
+    };
     let mut iter = n.children.iter().peekable();
     for token in pattern.split_ascii_whitespace() {
-        let tag = token.trim_end_matches(['?', '*', '+']);
+        let tag = token
+            .trim_start_matches(['!', '^'])
+            .trim_end_matches(['?', '*', '+']);
         let mut matched = false;
         while let Some(c) = iter.peek() {
             if !tag.split('|').any(|s| s == c.name) {
@@ -215,11 +258,11 @@ fn order(n: &Node, pattern: &str) -> Checked<()> {
             }
         }
         if !matched && !token.ends_with(['?', '*']) {
-            return Err(n.err(Fault::Invalid));
+            return Err(mismatch(iter.peek().copied().unwrap_or(n)));
         }
     }
     if let Some(c) = iter.next() {
-        return Err(c.err(Fault::Unsupported));
+        return Err(mismatch(c));
     }
     Ok(())
 }

@@ -52,6 +52,17 @@ Office 固有の挙動は [MS-OI29500 の照合表](release/loading.md#officeの
 
 **合格**　初期範囲は wml の document と表、sml の worksheet と行・セル、pml の sld・sldLayout と dml の矩形表題。28組中6組を構造違反として拒否し22組を通す。部品種別から期待する根の展開名を照合する。sld と sldLayout を入れ替えた場合、単体 XSD 検査が両方通っても両語彙とも構造違反。参照検査器の inspect 単独では検出できないため役割別に独立検査する。追加で順序逆転・必須欠落・排他的な子の重複・列挙外・型境界・異なる名前空間・語彙混在・省略と明示・MCE Choice/Fallback の非表示を対照。CT-161・164。実行時と独立の参照検査器の差分をゼロにするか、版差・未対応として切り分けて当該範囲を合格から外す。補助検査器の xml:space 補完、Strict の3既定値の補正は [詳細](README.md) に限定。実行時への暗黙の流用は禁止。
 
+### E2
+
+CT-261・CT-262、対象版 e2-pattern-v1。対象は [office の order](../../src/rebuild/src/package/office.rs) とその限定文法。Node::mismatch は確認できた必須欠落・型違反を Invalid、それ以外のパターン不一致を Unsupported とする。どちらでも表示を停止する。
+
+- 子要素パターンの先頭の ! は XSD 必須、^ は一部だけを扱う必須の選択肢を示す。後者は親が空なら欠落と断定できる。無印で描画処理が要求する要素は、省略を理由に破損と断定しない。?、*、+ は従来どおり。失敗時は親の子全体から必須数を調べ、途中の未知要素と必須欠落を区別する。CT_Shape の spPr の重複は maxOccurs=1 に違反する。
+- ISO/IEC 29500-1 §21.1.2.2.4 と dml-main.xsd の CT_TextField では rPr、pPr、t はこの順で各0〜1、id は必須、type は任意。ST_Guid は xs:token 派生。CT_RegularTextRun の t と CT_TextBody の bodyPr、p は必須で、lstStyle は任意。CT_TextSpacing と CT_OuterShadowEffect では選択肢の一つが必要。ST_Coordinate の単位付き有効値や行間の割合表現は未対応、型の字句違反と範囲外は不正。
+- 修正前は [PPTX の対照](../../tests/rebuild/rich_slides.py)で pPr 付きと t 省略を含む7例が Structure.invalid。初稿のレビューで、前後空白付き ID、必須段落・間隔値・影色の欠落の4例も再現した。修正後は [文法の単体試験](../../src/rebuild/src/package/office/deck/grammar.rs)で任意の子の全8通りを受理。スライド上の動的フィールドは deck の文字処理で Structure.unsupported になり、ページは出力されない。
+- cd src/rebuild で cargo test --locked の157件が合格。リポジトリ直下で cargo build --locked --manifest-path src/rebuild/Cargo.toml --target-dir target/rebuild-vertical --example office の後、python -B tests/rebuild/rich.py で10文書と追加138件（PPTX 52件、うち新規20件）が合格。合成資料のみ。すべての XSD 制約の検証、フィールド計算、別の解析経路の網羅性は含まない。
+
+- CT-262 の追加対照。初回 rebuild の [A1 試験](../../tests/rebuild/test_load_summary.py) で単色背景の期待値が不一致。ISO/IEC 29500-1 §§19.3.1.1〜3 と pml.xsd の EG_Background は bgPr または bgRef を1つ要求する。元のスライドと bgPr の単色塗り追加例は XMLSchema 検証に合格、空の bg は不合格。前者の追加例を Structure.unsupported に訂正し、後者に Structure.invalid を要求した。A1 と同じ32入力で A4 の記録に対して1件（SHA-256 先頭 a3ae9e37、部品36）のみ Structure.invalid から Structure.unsupported に変化。読み込み成功は14件のまま。
+
 ## L3　意味規則・継承
 
 [単一表題の可視性（E1）](vertical.md#e1) はスライド自身で決める。レイアウトとマスターの枠にある hidden は子へ継承しない。

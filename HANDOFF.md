@@ -11,7 +11,9 @@
 
 [A5](docs/rebuild/a5.md) で Word 行内、Excel 絶対位置、PPTX 明示矩形に限定して代替枠を追加。CT-257・258。合成32件の先頭は完全14・読み込み拒否で未測定18。全ページの忠実度は未確認。実資料12件は保留。
 
-[E1](docs/rebuild/vertical.md#e1) で単一表題の表示判定を部品別に分離。CT-260。複数図形用の slides.rs と deck.rs の親 hidden は別途検討。次は E2。
+[E1](docs/rebuild/vertical.md#e1) で単一表題の表示判定を部品別に分離。CT-260。複数図形用の slides.rs と deck.rs の親 hidden は別途検討。
+
+[E2](docs/rebuild/layers.md#e2) で限定文法の不一致と XSD 必須欠落・型違反を分離。CT-261・262。動的フィールドの描画は未対応。次は E3 の調査。
 
 A1 の[合成32件の基準](evidence/a1/summary.json)は d68b199 の通常読み込みで14件通過、18件停止。指定の合成12件は全件停止。実資料12件は別枠で保留。CT-238〜240 は `python -B tests/rebuild/test_load_summary.py` の対照で停止を再現した。印刷タイトル、字下げ、直接背景の受理・描画は未実装で、修正の検証は未着手。[A3](docs/rebuild/a3.md) で同じ入力を再測定し、14件通過、18件停止。3件は jpg の型照合で停止理由が変化。Word の行内 JPEG と PNG を拡張し、CT-241〜247 の合成対照を追加した。画像の表示上限と実資料の保留は維持。
 

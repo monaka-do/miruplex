@@ -27,7 +27,7 @@ fn picture(
 ) -> Checked<Item> {
     let p = if anchor.is_some() { "xdr" } else { "p" };
     pic.check(&format!("{p}:pic"), &[])?;
-    order(pic, &format!("{p}:nvPicPr {p}:blipFill {p}:spPr"))?;
+    order(pic, &format!("!{p}:nvPicPr !{p}:blipFill !{p}:spPr"))?;
     let [nv, fill, shape] = pic.children.as_slice() else {
         return Err(INVALID);
     };
@@ -35,9 +35,9 @@ fn picture(
     order(
         nv,
         if p == "p" {
-            "p:cNvPr p:cNvPicPr p:nvPr"
+            "!p:cNvPr !p:cNvPicPr !p:nvPr"
         } else {
-            "xdr:cNvPr xdr:cNvPicPr"
+            "!xdr:cNvPr !xdr:cNvPicPr"
         },
     )?;
     let props = &nv.children[0];
@@ -118,7 +118,7 @@ pub(super) fn extract(doc: &mut Input) -> Checked<Layers> {
             let items = layers.entry(root.part).or_default();
             for n in &drawing.children {
                 n.check("xdr:absoluteAnchor", &[])?;
-                order(n, "xdr:pos xdr:ext xdr:pic xdr:clientData")?;
+                order(n, "!xdr:pos !xdr:ext xdr:pic !xdr:clientData")?;
                 n.one("xdr:clientData")?.leaf("xdr:clientData", &[])?;
                 let bounds = rect(n.one("xdr:pos")?, n.one("xdr:ext")?)?;
                 items.push(picture(

@@ -7809,3 +7809,73 @@ cases:
     from: identified
     to: tested
     reason: 部品ごとの表示判定と合成文書の表題表示を両語彙で検証。
+- id: CT-261
+  scope: pptx
+  category: drawing
+  tags: []
+  priority: P1
+  release_blocker: false
+  title: 有効なテキストフィールドを不正扱い
+  target_version: e2-pattern-v1
+  status: tested
+  targets: [EC-01, EC-02]
+  fixtures: [E02]
+  assumptions: 合成スライドの a:fld で pPr を追加、t または type を省略すると Structure.invalid。初稿では XML 空白を含む有効な ID も拒否。
+  resolution:
+    policy: proposed
+    criterion: 構造の任意項目を受け入れ、動的フィールドは未対応で停止し、ID の欠落と不正は Invalid を維持する
+  verification:
+    lean: {required: false, status: not_required, reason: 個別の表示規則を実装と合成対照で確認}
+    unit_test:
+      required: true
+      status: passed
+      version: e2-pattern-v1
+      command: cd src/rebuild && cargo test --locked ct_261
+      evidence: [docs/rebuild/layers.md]
+    integration_test:
+      required: true
+      status: passed
+      version: e2-pattern-v1
+      command: python -B tests/rebuild/rich.py
+      evidence: [docs/rebuild/layers.md]
+    benchmark: {required: false, status: not_required, reason: 性能の比較は対象外}
+  history:
+  - version: e2-pattern-v1
+    from: identified
+    to: tested
+    reason: 限定文法の単体試験と合成 PPTX 経路の診断を確認。
+- id: CT-262
+  scope: pptx
+  category: drawing
+  tags: []
+  priority: P1
+  release_blocker: false
+  title: 表示用の要素パターンと型制約を混同
+  target_version: e2-pattern-v1
+  status: tested
+  targets: [EC-01, EC-02]
+  fixtures: [E02]
+  assumptions: 途中の未知要素、順序の相違、任意の lstStyle 省略、単位付き座標を不正扱い。初稿では必須の段落、間隔値、影色の欠落を未対応とした。
+  resolution:
+    policy: proposed
+    criterion: パターン不一致は原則 Unsupported とし、確認できた必須欠落・型違反を Invalid とする
+  verification:
+    lean: {required: false, status: not_required, reason: 個別の表示規則を実装と合成対照で確認}
+    unit_test:
+      required: true
+      status: passed
+      version: e2-pattern-v1
+      command: cd src/rebuild && cargo test --locked ct_262
+      evidence: [docs/rebuild/layers.md]
+    integration_test:
+      required: true
+      status: passed
+      version: e2-pattern-v1
+      command: python -B tests/rebuild/rich.py
+      evidence: [docs/rebuild/layers.md]
+    benchmark: {required: false, status: not_required, reason: 性能の比較は対象外}
+  history:
+  - version: e2-pattern-v1
+    from: identified
+    to: tested
+    reason: 限定文法の単体試験と合成 PPTX 経路の診断を確認。

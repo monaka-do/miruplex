@@ -14,18 +14,18 @@ pub(super) fn flag(n: &Node, k: &str, default: bool) -> Checked<bool> {
         Some("1" | "true") => Ok(true),
         Some("0" | "false") => Ok(false),
         None => Ok(default),
-        _ => Err(n.err(Fault::Invalid)),
+        _ => Err(n.mismatch(Mismatch::Type)),
     }
 }
 pub(super) fn num(n: &Node, k: &str) -> Checked<i64> {
     n.get(k)?
         .trim_matches([' ', '\t', '\r', '\n'])
         .parse()
-        .map_err(|_| n.err(Fault::Invalid))
+        .map_err(|_| n.mismatch(Mismatch::Type))
 }
 fn range(n: &Node, k: &str, low: i64, high: i64) -> Checked<()> {
     if !(low..=high).contains(&num(n, k)?) {
-        return Err(n.err(Fault::Invalid));
+        return Err(n.mismatch(Mismatch::Type));
     }
     Ok(())
 }
@@ -34,13 +34,15 @@ fn words(list: &str, word: &str) -> bool {
 }
 fn subset(n: &Node, k: &str, list: &str) -> Checked<()> {
     if !words(list, n.get(k)?) {
-        return Err(n.err(Fault::Unsupported));
+        return Err(n.mismatch(Mismatch::Pattern));
     }
     Ok(())
 }
 pub(super) fn rgb(n: &Node, k: &str) -> Checked<String> {
     let s = n.get(k)?.trim_matches([' ', '\t', '\r', '\n']);
-    require(s.len() == 6 && s.bytes().all(|b| b.is_ascii_hexdigit()))?;
+    if s.len() != 6 || !s.bytes().all(|b| b.is_ascii_hexdigit()) {
+        return Err(n.mismatch(Mismatch::Type));
+    }
     Ok(s.to_ascii_uppercase())
 }
 
@@ -88,7 +90,7 @@ fn attrs(n: &Node, spec: &str) -> Checked<()> {
             "bool" => {
                 flag(n, key, false)?;
             }
-            INT if measure_literal(val) => return Err(n.err(Fault::Unsupported)),
+            INT | "coord" if measure_literal(val) => return Err(n.mismatch(Mismatch::Pattern)),
             INT => range(n, key, i32::MIN as i64, i32::MAX as i64)?,
             "uint" => range(n, key, 0, u32::MAX as i64)?,
             "dim" => range(n, key, 914400, 51206400)?,
@@ -100,31 +102,42 @@ fn attrs(n: &Node, spec: &str) -> Checked<()> {
             "sz" => range(n, key, 100, 400000)?,
             "kern" => range(n, key, 0, 400000)?,
             "lvl" => range(n, key, 0, 8)?,
-            "pct" if percent_literal(val) => return Err(n.err(Fault::Unsupported)),
+            "pct" if percent_literal(val) => return Err(n.mismatch(Mismatch::Pattern)),
             "pct" => range(n, key, 0, 100000)?,
+            "space"
+                if val
+                    .strip_suffix('%')
+                    .is_some_and(|v| unsigned_decimal(v.strip_prefix('-').unwrap_or(v), false)) =>
+            {
+                return Err(n.mismatch(Mismatch::Pattern))
+            }
             "space" => range(n, key, 0, 13200000)?,
             "rgb" => {
                 rgb(n, key)?;
             }
             "scheme" => {
                 if !words(SLOTS, val) && !words(MAP, val) {
-                    return Err(n.err(Fault::Unsupported));
+                    return Err(n.mismatch(Mismatch::Pattern));
                 }
             }
             "guid" => {
-                require(
-                    val.len() == 38
-                        && val.bytes().enumerate().all(|(i, b)| match i {
-                            0 => b == b'{',
-                            37 => b == b'}',
-                            9 | 14 | 19 | 24 => b == b'-',
-                            _ => b.is_ascii_hexdigit() && !b.is_ascii_lowercase(),
-                        }),
-                )?;
+                // ST_Guid derives from xs:token. Internal whitespace can
+                // never match the pattern, even after whitespace collapse.
+                let val = val.trim_matches([' ', '\t', '\r', '\n']);
+                if val.len() != 38
+                    || !val.bytes().enumerate().all(|(i, b)| match i {
+                        0 => b == b'{',
+                        37 => b == b'}',
+                        9 | 14 | 19 | 24 => b == b'-',
+                        _ => b.is_ascii_hexdigit() && !b.is_ascii_lowercase(),
+                    })
+                {
+                    return Err(n.mismatch(Mismatch::Type));
+                }
             }
             opts => {
                 if !opts.split('|').any(|s| s == val) {
-                    return Err(n.err(Fault::Unsupported));
+                    return Err(n.mismatch(Mismatch::Pattern));
                 }
             }
         }
@@ -134,11 +147,11 @@ fn attrs(n: &Node, spec: &str) -> Checked<()> {
 
 pub(super) fn validate(n: &Node) -> Checked<()> {
     let (spec,pattern)=match n.name.as_str(){
-        "p:presentation"=>("saveSubsetFonts=bool autoCompressPictures=bool","p:sldMasterIdLst p:sldIdLst p:sldSz p:notesSz p:defaultTextStyle?"),
+        "p:presentation"=>("saveSubsetFonts=bool autoCompressPictures=bool","p:sldMasterIdLst p:sldIdLst p:sldSz !p:notesSz p:defaultTextStyle?"),
         "p:sldMasterIdLst"|"p:sldIdLst"|"p:sldLayoutIdLst"=>return n.check(&n.name,&[]),
         "p:sldSz"=>("cx!=dim cy!=dim type=screen4x3|screen16x9|screen16x10|custom",""),
         "p:notesSz"=>("cx!=extent cy!=extent",""),
-        "p:sldMaster"=>("","p:cSld p:clrMap p:sldLayoutIdLst p:txStyles"),
+        "p:sldMaster"=>("","!p:cSld !p:clrMap p:sldLayoutIdLst p:txStyles"),
         "p:clrMap"=>{
             n.leaf("p:clrMap",&MAP.split_ascii_whitespace().collect::<Vec<_>>())?;
             for key in MAP.split_ascii_whitespace(){subset(n,key,SLOTS)?;}
@@ -146,20 +159,20 @@ pub(super) fn validate(n: &Node) -> Checked<()> {
         },
         "p:txStyles"=>("","p:titleStyle? p:bodyStyle? p:otherStyle?"),
         "p:titleStyle"|"p:bodyStyle"|"p:otherStyle"|"p:defaultTextStyle"|"a:lstStyle"=>("",LEVELS),
-        "p:sldLayout"=>("preserve=bool type=title|obj|secHead|twoObj|twoTxTwoObj|titleOnly|blank|objTx|picTx|vertTx|vertTitleAndTx","p:cSld p:clrMapOvr?"),
-        "p:sld"=>("show=bool","p:cSld p:clrMapOvr?"),
-        "p:clrMapOvr"=>("","a:masterClrMapping"),
-        "p:cSld"=>("name","p:bg? p:spTree p:extLst?"),
+        "p:sldLayout"=>("preserve=bool type=title|obj|secHead|twoObj|twoTxTwoObj|titleOnly|blank|objTx|picTx|vertTx|vertTitleAndTx","!p:cSld p:clrMapOvr?"),
+        "p:sld"=>("show=bool","!p:cSld p:clrMapOvr?"),
+        "p:clrMapOvr"=>("","^a:masterClrMapping"),
+        "p:cSld"=>("name","p:bg? !p:spTree p:extLst?"),
         "p:extLst"=>("","p:ext"),
         "p:ext"=>("uri!={BB962C8B-B14F-4D97-AF65-F5344CB8AC3E}","p14:creationId"),
         "p14:creationId"=>("val!=uint",""),
-        "p:bg"=>("","p:bgRef"),
+        "p:bg"=>("","^p:bgRef"),
         "p:bgRef"|"a:lnRef"|"a:fillRef"|"a:effectRef"=>("idx!=uint",FILL),
-        "p:spTree"=>("","p:nvGrpSpPr p:grpSpPr p:sp*"),
-        "p:nvGrpSpPr"=>("","p:cNvPr p:cNvGrpSpPr p:nvPr"),
+        "p:spTree"=>("","!p:nvGrpSpPr !p:grpSpPr p:sp*"),
+        "p:nvGrpSpPr"=>("","!p:cNvPr !p:cNvGrpSpPr !p:nvPr"),
         "p:grpSpPr"=>("","a:xfrm?"),
-        "p:sp"=>("","p:nvSpPr p:spPr p:style? p:txBody"),
-        "p:nvSpPr"=>("","p:cNvPr p:cNvSpPr p:nvPr"),
+        "p:sp"=>("","!p:nvSpPr !p:spPr p:style? p:txBody"),
+        "p:nvSpPr"=>("","!p:cNvPr !p:cNvSpPr !p:nvPr"),
         "p:cNvPr"=>("id!=uint name! hidden=bool",""),
         "p:cNvSpPr"=>("","a:spLocks?"),
         "a:spLocks"=>("noGrp=bool",""),
@@ -173,14 +186,14 @@ pub(super) fn validate(n: &Node) -> Checked<()> {
         "a:ext"|"a:chExt"=>("cx!=extent cy!=extent",""),
         "a:prstGeom"=>("prst!=rect","a:avLst?"),
         "a:ln"=>("","a:noFill"),
-        "p:style"=>("","a:lnRef a:fillRef a:effectRef a:fontRef"),
+        "p:style"=>("","!a:lnRef !a:fillRef !a:effectRef !a:fontRef"),
         "a:fontRef"=>("idx!=major|minor",FILL),
-        "p:txBody"=>("","a:bodyPr a:lstStyle a:p+"),
+        "p:txBody"=>("","!a:bodyPr a:lstStyle !a:p+"),
         "a:bodyPr"=>("anchor=t|ctr|b lIns=int rIns=int tIns=int bIns=int rtlCol=bool vert=horz|eaVert","a:normAutofit?"),
         "a:pPr"|"a:defPPr"|"a:lvl1pPr"|"a:lvl2pPr"|"a:lvl3pPr"|"a:lvl4pPr"|"a:lvl5pPr"|"a:lvl6pPr"|"a:lvl7pPr"|"a:lvl8pPr"|"a:lvl9pPr"=>
             ("lvl=lvl algn=l|ctr|r defTabSz=int eaLnBrk=bool hangingPunct=bool indent=indent latinLnBrk=bool marL=margin rtl=bool",
              "a:spcBef? a:buFont? a:buChar|a:buNone? a:defRPr?"),
-        "a:spcBef"=>("","a:spcPct"),
+        "a:spcBef"=>("","^a:spcPct"),
         "a:spcPct"=>("val!=space",""),
         "a:buChar"=>("char!",""),
         "a:buFont"|"a:latin"|"a:ea"|"a:cs"=>("typeface!",""),
@@ -190,12 +203,23 @@ pub(super) fn validate(n: &Node) -> Checked<()> {
         "a:schemeClr"=>("val!=scheme","a:tint?"),
         "a:tint"=>("val!=pct",""),
         "a:p"=>("","a:pPr? a:r|a:br|a:fld* a:endParaRPr?"),
-        "a:fld"=>("id!=guid type!=datetimeFigureOut|slidenum","a:rPr? a:t"),
-        "a:r"=>("","a:rPr? a:t"),
-        "a:t"=>return require(n.attrs.is_empty()&&n.children.is_empty()),
+        "a:fld"=>("id!=guid type=datetimeFigureOut|slidenum","a:rPr? a:pPr? a:t?"),
+        "a:r"=>("","a:rPr? !a:t"),
+        "a:t"=>return if n.attrs.is_empty() && n.children.is_empty() {Ok(())}else{Err(n.mismatch(Mismatch::Pattern))},
         "a:br"|"a:buNone"|"a:avLst"|"a:noFill"|"a:normAutofit"|"p:cNvGrpSpPr"|"a:masterClrMapping"=>("",""),
-        _=>return Err(n.err(Fault::Unsupported))
+        _=>return Err(n.mismatch(Mismatch::Pattern))
     };
+    // CT_Shape has exactly one spPr. Preserve the explicit type
+    // violation even when an extra spPr precedes the optional txBody.
+    if n.name == "p:sp"
+        && n.children
+            .iter()
+            .filter(|c| c.name == "p:spPr")
+            .nth(1)
+            .is_some()
+    {
+        return Err(n.mismatch(Mismatch::Type));
+    }
     attrs(n, spec)?;
     order(n, pattern)?;
     for c in &n.children {
@@ -214,7 +238,7 @@ fn effects(list: &Node) -> Checked<()> {
             shadow,
             "blurRad=extent dist=extent dir=angle rotWithShape=bool",
         )?;
-        order(shadow, "a:srgbClr")?;
+        order(shadow, "^a:srgbClr")?;
         let color = shadow.one("a:srgbClr")?;
         attrs(color, "val!=rgb")?;
         order(color, "a:alpha?")?;
@@ -224,4 +248,53 @@ fn effects(list: &Node) -> Checked<()> {
         }
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn check(body: &str) -> Result<(), Fault> {
+        let profile = Profile::Transitional;
+        let input = format!(r#"<a:p xmlns:a="{}">{body}</a:p>"#, uri(profile, "a"));
+        let xml = xml::parse(7, input.as_bytes(), Default::default()).unwrap();
+        let root = crate::mce::select(&xml, &[]).unwrap();
+        validate(&node(profile, 7, root, &mut 128).unwrap()).map_err(|e| e.kind)
+    }
+
+    #[test]
+    fn ct_261_field_pattern_accepts_all_optional_children() {
+        for mask in 0..8 {
+            let mut body = String::from(r#"<a:fld id="{12345678-1234-1234-1234-123456789ABC}">"#);
+            for (i, tag) in ["<a:rPr/>", "<a:pPr/>", "<a:t>1</a:t>"].iter().enumerate() {
+                if mask & (1 << i) != 0 {
+                    body.push_str(tag);
+                }
+            }
+            body.push_str("</a:fld>");
+            assert_eq!(check(&body), Ok(()), "{body}");
+        }
+    }
+
+    #[test]
+    fn ct_262_pattern_vs_schema() {
+        for (body, expected) in [
+            ("<a:r/>", Fault::Invalid),
+            ("<a:r><a:extLst/><a:t/></a:r>", Fault::Unsupported),
+            ("<a:r><a:t/><a:rPr/></a:r>", Fault::Unsupported),
+            ("<a:pPr><a:spcBef/></a:pPr>", Fault::Invalid),
+            (
+                "<a:pPr><a:spcBef><a:spcPts val=\"100\"/></a:spcBef></a:pPr>",
+                Fault::Unsupported,
+            ),
+            ("<a:pPr defTabSz=\"bad\"/>", Fault::Invalid),
+            ("<a:pPr defTabSz=\"2.5cm\"/>", Fault::Unsupported),
+            (
+                "<a:pPr><a:spcBef><a:spcPct val=\"120%\"/></a:spcBef></a:pPr>",
+                Fault::Unsupported,
+            ),
+        ] {
+            assert_eq!(check(body), Err(expected), "{body}");
+        }
+    }
 }

@@ -1,16 +1,8 @@
 //! DrawingML §§20.1.4, 20.1.6. Retain unpainted effects. Only the base
 //! palette, font slots and matrix references are interpreted here.
 use super::*;
-fn names(n: &Node, expected: &str) -> Checked<()> {
-    require(
-        n.children
-            .iter()
-            .map(|c| c.name.as_str())
-            .eq(expected.split_ascii_whitespace()),
-    )
-}
 fn lexical(n: &Node, k: &str, s: &str) -> Checked<()> {
-    let bad = n.err(Fault::Invalid);
+    let bad = n.mismatch(Mismatch::Type);
     let range = |lo: i64, hi: i64| {
         let x = s
             .trim_matches([' ', '\t', '\n', '\r'])
@@ -26,12 +18,12 @@ fn lexical(n: &Node, k: &str, s: &str) -> Checked<()> {
         if allowed.split_ascii_whitespace().any(|v| v == s) {
             Ok(())
         } else {
-            Err(n.err(Fault::Unsupported))
+            Err(n.mismatch(Mismatch::Pattern))
         }
     };
     match (n.name.as_str(),k){
  ("a:schemeClr","val")=>choice("bg1 tx1 bg2 tx2 accent1 accent2 accent3 accent4 accent5 accent6 hlink folHlink phClr dk1 lt1 dk2 lt2"),
- ("a:alpha","val") if deck::percent_literal(s)=>Err(n.err(Fault::Unsupported)),
+ ("a:alpha","val") if deck::percent_literal(s)=>Err(n.mismatch(Mismatch::Pattern)),
  ("a:srgbClr","val")=>{
     let value=s.trim_matches([' ', '\t', '\r', '\n']);
     require(value.len()==6&&value.bytes().all(|b|b.is_ascii_hexdigit()))
@@ -49,38 +41,38 @@ fn lexical(n: &Node, k: &str, s: &str) -> Checked<()> {
  (_,"w"|"h"|"dist"|"blurRad")=>range(0,27273042316900),
  (_,"cap")=>choice("flat rnd sq"),(_,"cmpd")=>choice("sng dbl thickThin thinThick tri"),(_,"algn")=>choice("ctr in"),
  (_,"path")=>choice("circle rect shape"),(_,"prst")=>choice("orthographicFront"),(_,"rig")=>choice("threePt"),
- _=>Err(n.err(Fault::Unsupported)),
+ _=>Err(n.mismatch(Mismatch::Pattern)),
  }
 }
 
 fn inert(n: &Node) -> Checked<()> {
     let (attributes, pattern) = match n.name.as_str() {
         "a:objectDefaults" => ("", "a:spDef? a:lnDef?"),
-        "a:spDef" | "a:lnDef" => ("", "a:spPr a:bodyPr a:lstStyle a:style?"),
+        "a:spDef" | "a:lnDef" => ("", "!a:spPr !a:bodyPr !a:lstStyle a:style?"),
         "a:bodyPr" | "a:lstStyle" | "a:spPr" => ("", ""),
-        "a:style" => ("", "a:lnRef a:fillRef a:effectRef a:fontRef"),
+        "a:style" => ("", "!a:lnRef !a:fillRef !a:effectRef !a:fontRef"),
         "a:lnRef" | "a:fillRef" | "a:effectRef" | "a:fontRef" => ("idx", "a:schemeClr"),
         "a:ln" => ("w cap cmpd algn", "a:solidFill a:prstDash"),
         "a:gradFill" => ("rotWithShape", "a:gsLst a:lin|a:path"),
-        "a:gsLst" => ("", "a:gs a:gs+"),
-        "a:gs" => ("pos", "a:schemeClr"),
+        "a:gsLst" => ("", "!a:gs !a:gs+"),
+        "a:gs" => ("pos", "^a:schemeClr"),
         "a:lin" => ("ang scaled", ""),
         "a:path" => ("path", "a:fillToRect"),
         "a:fillToRect" => ("l r t b", ""),
-        "a:effectStyle" => ("", "a:effectLst a:scene3d? a:sp3d?"),
+        "a:effectStyle" => ("", "^a:effectLst a:scene3d? a:sp3d?"),
         "a:effectLst" => ("", "a:outerShdw?"),
-        "a:scene3d" => ("", "a:camera a:lightRig"),
+        "a:scene3d" => ("", "!a:camera !a:lightRig"),
         "a:sp3d" => ("", "a:bevelT"),
         "a:bevelT" => ("w h", ""),
         "a:camera" => ("prst", "a:rot?"),
         "a:lightRig" => ("dir rig", "a:rot?"),
         "a:rot" => ("lat lon rev", ""),
-        "a:outerShdw" => ("blurRad dir dist rotWithShape", "a:srgbClr"),
+        "a:outerShdw" => ("blurRad dir dist rotWithShape", "^a:srgbClr"),
         "a:srgbClr" => ("val", "a:alpha?"),
         "a:solidFill" => ("", "a:schemeClr"),
         "a:schemeClr" => ("val", "a:tint? a:shade? a:satMod?"),
         "a:alpha" | "a:tint" | "a:shade" | "a:satMod" | "a:prstDash" => ("val", ""),
-        _ => return Err(n.err(Fault::Unsupported)),
+        _ => return Err(n.mismatch(Mismatch::Pattern)),
     };
     n.check(
         &n.name,
@@ -106,7 +98,7 @@ fn inert(n: &Node) -> Checked<()> {
 }
 pub(super) fn check(n: &Node) -> Checked<()> {
     n.check("a:theme", &["name"])?;
-    order(n, "a:themeElements a:objectDefaults? a:extraClrSchemeLst?")?;
+    order(n, "!a:themeElements a:objectDefaults? a:extraClrSchemeLst?")?;
     if let Some(d) = n.child("a:objectDefaults") {
         inert(d)?;
     }
@@ -115,11 +107,11 @@ pub(super) fn check(n: &Node) -> Checked<()> {
     }
     let e = n.one("a:themeElements")?;
     e.check("a:themeElements", &[])?;
-    names(e, "a:clrScheme a:fontScheme a:fmtScheme")?;
+    order(e, "!a:clrScheme !a:fontScheme !a:fmtScheme")?;
     let palette = e.one("a:clrScheme")?;
     palette.check("a:clrScheme", &["name"])?;
     palette.get("name")?;
-    names(palette,"a:dk1 a:lt1 a:dk2 a:lt2 a:accent1 a:accent2 a:accent3 a:accent4 a:accent5 a:accent6 a:hlink a:folHlink")?;
+    order(palette,"!a:dk1 !a:lt1 !a:dk2 !a:lt2 !a:accent1 !a:accent2 !a:accent3 !a:accent4 !a:accent5 !a:accent6 !a:hlink !a:folHlink")?;
     for slot in &palette.children {
         slot.check(&slot.name, &[])?;
         let [c] = &slot.children[..] else {
@@ -144,7 +136,7 @@ pub(super) fn check(n: &Node) -> Checked<()> {
     let f = e.one("a:fontScheme")?;
     f.check("a:fontScheme", &["name"])?;
     f.get("name")?;
-    names(f, "a:majorFont a:minorFont")?;
+    order(f, "!a:majorFont !a:minorFont")?;
     for group in &f.children {
         group.check(&group.name, &[])?;
         require(group.children.len() >= 3)?;
@@ -163,9 +155,9 @@ pub(super) fn check(n: &Node) -> Checked<()> {
     }
     let fmt = e.one("a:fmtScheme")?;
     fmt.check("a:fmtScheme", &["name"])?;
-    names(
+    order(
         fmt,
-        "a:fillStyleLst a:lnStyleLst a:effectStyleLst a:bgFillStyleLst",
+        "!a:fillStyleLst !a:lnStyleLst !a:effectStyleLst !a:bgFillStyleLst",
     )?;
     for list in &fmt.children {
         list.check(&list.name, &[])?;

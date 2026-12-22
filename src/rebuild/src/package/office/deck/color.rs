@@ -12,11 +12,11 @@ impl<'a> Palette<'a> {
         theme.check("a:theme", &["name"])?;
         order(
             theme,
-            "a:themeElements a:objectDefaults? a:extraClrSchemeLst?",
+            "!a:themeElements a:objectDefaults? a:extraClrSchemeLst?",
         )?;
         let e = theme.one("a:themeElements")?;
         e.check("a:themeElements", &[])?;
-        order(e, "a:clrScheme a:fontScheme a:fmtScheme")?;
+        order(e, "!a:clrScheme !a:fontScheme !a:fmtScheme")?;
         let scheme = e.one("a:clrScheme")?;
         scheme.check("a:clrScheme", &["name"])?;
         scheme.get("name")?;
@@ -24,7 +24,7 @@ impl<'a> Palette<'a> {
         for (i, slot) in SLOTS.split_ascii_whitespace().enumerate() {
             let entry = scheme.children.get(i).ok_or(INVALID)?;
             entry.check(&format!("a:{slot}"), &[])?;
-            order(entry, "a:sysClr|a:srgbClr")?;
+            order(entry, "^a:sysClr|a:srgbClr")?;
             let c = &entry.children[0];
             let k = if c.name == "a:sysClr" {
                 c.leaf("a:sysClr", &["val", "lastClr"])?;
@@ -44,12 +44,12 @@ impl<'a> Palette<'a> {
         let fonts = e.one("a:fontScheme")?;
         fonts.check("a:fontScheme", &["name"])?;
         fonts.get("name")?;
-        order(fonts, "a:majorFont a:minorFont")?;
+        order(fonts, "!a:majorFont !a:minorFont")?;
         let matrix = e.one("a:fmtScheme")?;
         matrix.check("a:fmtScheme", &["name"])?;
         order(
             matrix,
-            "a:fillStyleLst a:lnStyleLst a:effectStyleLst a:bgFillStyleLst",
+            "!a:fillStyleLst !a:lnStyleLst !a:effectStyleLst !a:bgFillStyleLst",
         )?;
         for (lst, pattern) in matrix.children.iter().zip([
             "a:solidFill|a:gradFill+",

@@ -78,9 +78,12 @@ class SummaryTests(unittest.TestCase):
         variants = (
             (book, "xl/workbook.xml", b'_xlnm.Print_Area', b'_xlnm.Print_Titles', "unsupported"),
             (book, "xl/styles.xml", b'<alignment ', b'<alignment indent="1" ', "unsupported"),
+            # CT-262. ISO/IEC 29500-1 §§19.3.1.1–3, pml.xsd EG_Background:
+            # bgPr and bgRef are alternatives. One is required.
+            (deck, "ppt/slides/slide1.xml", b'<p:spTree>', b'<p:bg/><p:spTree>', "invalid"),
             (deck, "ppt/slides/slide1.xml", b'<p:spTree>',
              b'<p:bg><p:bgPr><a:solidFill><a:srgbClr val="FFFFFF"/></a:solidFill>'
-             b'</p:bgPr></p:bg><p:spTree>', "invalid"),
+             b'</p:bgPr></p:bg><p:spTree>', "unsupported"),
         )
         self.assertEqual(summarize([book.read_bytes(), deck.read_bytes()])["opened"], 2)
         for source, part, old, new, status in variants:

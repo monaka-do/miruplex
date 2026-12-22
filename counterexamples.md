@@ -260,3 +260,5 @@
 - CT-258　正常画像が代替枠を覆っても部分表示。A5 初稿でスライドの2枚目を1枚目と同じ座標にすると不可視の枠も警告に含めた。[A5 の合成対照](docs/rebuild/a5.md)。
 - CT-259　A5 の初回 submit で公開デモの計測値入り画像2枚が更新され、48検査合格後に inputs_changed で中断した。[撮影先の分離](docs/agent-workflow.md)。
 - CT-260　表題の継承元だけに hidden="1" を指定すると、Strict・Transitional ともスライド固有の表題まで Suppressed になる。[E1 の部品別の表示判定](docs/rebuild/vertical.md#e1)。
+- CT-261　有効なテキストフィールドを不正扱い。合成スライドの a:fld で pPr を追加、t または type を省略すると Structure.invalid。初稿では XML 空白を含む有効な ID も拒否。[E2 の分類対照](docs/rebuild/layers.md#e2)。
+- CT-262　表示用の要素パターンと型制約を混同。途中の未知要素、順序の相違、任意の lstStyle 省略、単位付き座標を不正扱い。初稿では必須の段落、間隔値、影色の欠落を未対応とした。[E2 の分類対照](docs/rebuild/layers.md#e2)。

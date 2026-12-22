@@ -62,6 +62,40 @@ def slides(inputs):
     field = '<a:fld id="{12345678-1234-1234-1234-123456789ABC}" type="slidenum"><a:t>2</a:t></a:fld>'
     trial('dynamic-field', (second, '<a:r><a:t>今後の計画</a:t></a:r>', field),
           status='unsupported', stage='Structure')
+    # CT-261. ISO/IEC 29500-1 §21.1.2.2.4. CT_TextField has optional
+    # rPr, pPr, t and type. CT_RegularTextRun still requires t.
+    run_xml = '<a:r><a:t>今後の計画</a:t></a:r>'
+    for name, replacement, expected in (
+        ('field-ppr', field.replace('<a:t>2', '<a:rPr/><a:pPr/><a:t>1'), 'unsupported'),
+        ('field-no-text', field.replace('<a:t>2</a:t>', ''), 'unsupported'),
+        ('field-no-type', field.replace(' type="slidenum"', ''), 'unsupported'),
+        ('field-token', field.replace('id="{', 'id="&#x9;{'), 'unsupported'),
+        ('field-no-id', '<a:fld type="slidenum"/>', 'invalid'),
+        ('field-bad-id', '<a:fld id="bad" type="slidenum"/>', 'invalid'),
+        ('run-no-text', '<a:r><a:rPr/></a:r>', 'invalid'),
+        ('run-unknown-middle', '<a:r><a:rPr/><a:extLst/><a:t>1</a:t></a:r>', 'unsupported'),
+        ('run-unknown-tail', '<a:r><a:t>1</a:t><a:extLst/></a:r>', 'unsupported'),
+    ):
+        trial(name, (second, run_xml, replacement), status=expected, stage='Structure')
+
+    # CT-262. Missing XSD requirements vs. narrower renderer patterns.
+    for name, edit, expected in (
+        ('no-paragraph', (second, '<a:lstStyle/><a:p>'+run_xml+'</a:p>', ''), 'invalid'),
+        ('no-spacing', (second, '<a:p>', '<a:p><a:pPr><a:spcBef/></a:pPr>'), 'invalid'),
+        ('no-shadow-color', (second, '<p:spPr/>',
+                             '<p:spPr><a:effectLst><a:outerShdw/></a:effectLst></p:spPr>'), 'invalid'),
+        ('shadow-alternative', (second, '<p:spPr/>',
+                                '<p:spPr><a:effectLst><a:outerShdw><a:schemeClr val="accent1"/>'
+                                '</a:outerShdw></a:effectLst></p:spPr>'), 'unsupported'),
+        ('no-body-pr', (second, '<a:bodyPr/>', ''), 'invalid'),
+        ('no-list-style', (second, '<a:lstStyle/>', ''), 'unsupported'),
+        ('reverse-body', (second, '<a:bodyPr/><a:lstStyle/>', '<a:lstStyle/><a:bodyPr/>'), 'unsupported'),
+        ('no-shape-props', (second, '<p:spPr/>', ''), 'invalid'),
+        ('coordinate-unit', (layout, 'x="685800"', 'x="1.5cm"'), 'unsupported'),
+        ('coordinate-invalid', (layout, 'x="685800"', 'x="1.5px"'), 'invalid'),
+        ('coordinate-overflow', (layout, 'x="685800"', 'x="27273042316901"'), 'invalid'),
+    ):
+        trial(name, edit, status=expected, stage='Structure')
     outside = layout, 'x="685800"', 'x="-1"'
     trial('negative-position', outside, status='unsupported', stage='Layout')
     trial('validate-before-placement', outside, (second, 'id="2"', 'id="bad"'),
