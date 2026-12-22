@@ -4,16 +4,16 @@
 
 ## 版と再現
 
-- [version.sha256](version.sha256) は SHA-256 `6889296136c505d6b4854f849288a0ff15d8ef4d299f3116d3d51e7580e83ab4`。記載6件と [対照指紋](../entry/pins.sha256) の12件すべてが現物と一致。[開始条件](../../docs/rebuild/release/entry.md) 内の指紋と同じ版で確認した。
+- [version.sha256](version.sha256) は SHA-256 `6889296136c505d6b4854f849288a0ff15d8ef4d299f3116d3d51e7580e83ab4`。記載6件と [対照指紋](../../tests/fixtures/entry/pins.sha256) の12件すべてが現物と一致。[開始条件](../../docs/rebuild/release/entry.md) 内の指紋と同じ版で確認した。
 - [試験記録](proof.log) と別に次の手順で再生成し全件がバイト一致。実行時の inspect と load の指紋を [開始時記録](../entry/start.json) と比較した。load は [R3読込](../rc3/load.json) と [R3出所](../rc3/origins.json) の双方と同一。
 
 ```sh
 set -eu
 sha256sum -c evidence/rc4/version.sha256
-sha256sum -c evidence/entry/pins.sha256
+sed 's|  evidence/|  tests/fixtures/|' tests/fixtures/entry/pins.sha256 | sha256sum -c -
 for a in p x d geometry
 do
-  python3 -B "evidence/entry/$a.py" /workspace/scratch/ecma/ECMA-376 | cmp - "evidence/entry/$a.json"
+  python3 -B tools/rebuild/fixture_layout.py "entry/$a.py" /workspace/scratch/ecma/ECMA-376 | cmp - "tests/fixtures/entry/$a.json"
 done
 for a in start contrast
 do

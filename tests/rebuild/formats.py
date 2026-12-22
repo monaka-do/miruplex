@@ -3,12 +3,15 @@ from hashlib import sha256
 from io import BytesIO
 import json
 from pathlib import Path
+
 import subprocess
 import sys
 from zipfile import ZipFile
 
 ROOT = Path(__file__).resolve().parents[2]
-ENTRY = ROOT/'evidence/entry'
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]/'tools/rebuild'))
+from fixture_layout import fixture_dir
+ENTRY = fixture_dir('entry')
 sys.path.insert(0, str(ENTRY))
 import p
 import x

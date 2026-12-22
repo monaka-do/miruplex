@@ -7,7 +7,7 @@
 |資料群|結果|証跡|
 |---|---|---|
 |固定140件の正常群|読込期待84件すべて成功、表示・構造・外観とも P1 64、X1 70、D1 46。空段落2件は別検査|[測定](formats/screen.json)、[保持と位置](formats/native.json)|
-|同じ140件の残り|拒否40、範囲外14、解釈保留2。保留は停止の挙動のみ確認|[事前対照](../entry/geometry.md)、[各IDの判定](formats/screen.json)|
+|同じ140件の残り|拒否40、範囲外14、解釈保留2。保留は停止の挙動のみ確認|[事前対照](../../tests/fixtures/entry/geometry.md)、[各IDの判定](formats/screen.json)|
 |追加17件|表示8件、配置停止5件、読込未確定4件。表示対象13要素。固定群と合算しない|[画面検査器](../../tests/rebuild/format_screen.py)|
 |当初の実務寄り合成群10件|正常期待0/8件。拒否期待2件は対象の検査位置まで到達せず未確認|[別枠の結果](initial.json)、[再測定](initial.py)|
 |既存 R2・R3|別入口の検証。初版の失敗を今回の合成群で補填しない|[R2](load.json)、[R3](screen.json)、[統合記録](checks.log)|

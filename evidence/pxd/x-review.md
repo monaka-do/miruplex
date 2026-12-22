@@ -4,7 +4,7 @@
 
 - 審査版 `src/rebuild/src/package/office/sheets.rs` SHA-256 `4989774f7e5da2dbb04d08687d9b42be2d4ec976fd88f2f7a08461e7726cf2af`
 - 審査用ホスト `office` SHA-256 `7aff687858c9d56f0c1dc79d671da4f00372ce00587cae17971b6b3da6801b61`
-- 事前期待 `evidence/entry/x.json` SHA-256 `854cb80897c375248804ef7e3238a59d55b67b14c07826695986e2d86c7c6fc3`
+- 事前期待 `tests/fixtures/entry/x.json` SHA-256 `854cb80897c375248804ef7e3238a59d55b67b14c07826695986e2d86c7c6fc3`
 
 ## 規格と範囲
 

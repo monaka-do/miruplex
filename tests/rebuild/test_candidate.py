@@ -39,7 +39,7 @@ class GateTest(unittest.TestCase):
         from format_screen import appearance
 
         # CT-221: CI #83, P1/Strict/base/s2.xml/shape2.
-        row = json.loads((ROOT/'evidence/entry/geometry.json').read_text())[
+        row = json.loads((ROOT/'tests/fixtures/entry/geometry.json').read_text())[
             'expectations']['P1/Strict/base/s2.xml/shape2']
         font = dict(familyName='Liberation Sans (Fontations)', postScriptName='LiberationSans',
                     isCustomFont=False, glyphCount=5)

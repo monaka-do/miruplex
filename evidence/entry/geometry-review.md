@@ -1,10 +1,10 @@
 # 試作用の画面対照の独立再審査
 
-**判定**　R3の統合承認後、[試作対照](geometry.md) に限って P1・X1・D1 の表示試験に進める。最初の審査で見つけた2点は修正済み。製品のフォント、既定の行列寸法、余白、一般文書での継承方法は未決。
+**判定**　R3の統合承認後、[試作対照](../../tests/fixtures/entry/geometry.md) に限って P1・X1・D1 の表示試験に進める。最初の審査で見つけた2点は修正済み。製品のフォント、既定の行列寸法、余白、一般文書での継承方法は未決。
 
 ## 照合
 
-- リポジトリ直下で `sha256sum -c evidence/entry/pins.sha256` の12件が一致。3形式の生成器を再実行して各JSONと一致。`python3 -B evidence/entry/geometry.py | cmp - evidence/entry/geometry.json` も一致した。座標表のSHA-256は `4bfb342ae46c165fcc1f7dd5e2bcb8664dc0bbade5ed8cf15a39f0eb5aef4ccb`。
+- リポジトリ直下で `sed 's|  evidence/|  tests/fixtures/|' tests/fixtures/entry/pins.sha256 | sha256sum -c -` の12件が一致。3形式の生成器を再実行して各JSONと一致。`python3 -B tests/fixtures/entry/geometry.py | cmp - tests/fixtures/entry/geometry.json` も一致した。座標表のSHA-256は `4bfb342ae46c165fcc1f7dd5e2bcb8664dc0bbade5ed8cf15a39f0eb5aef4ccb`。
 - [先行判定](pre-review.md) の D1 表から追加された出現情報は expected.elements だけ。現行表のSHA-256は `eafd93388daaf9f82807a24ba756b43748d6b23c9f294455f490cc9e96da0092`。このキーを取り除いて元の条件でJSONを再出力すると先行判定の指紋に一致する。
 - 別計算で両語彙のキー集合と全182矩形を照合。可視180件と空段落2件が一致した。以下の数は表示すべき件数であり、候補が表示できた数は未測定。
 

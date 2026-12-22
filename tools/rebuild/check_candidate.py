@@ -178,9 +178,9 @@ def screen_controls(build, work):
 def validate_formats():
     pin = ROOT/'tests/rebuild/format-pins.json'
     expected = json.loads(pin.read_bytes())
-    paths = {f'evidence/entry/{name}.{suffix}' for name in ('p','x','d','geometry')
+    paths = {f'tests/fixtures/entry/{name}.{suffix}' for name in ('p','x','d','geometry')
              for suffix in ('py','md','json')}
-    ensure(set(expected)==paths|{'evidence/entry/pins.sha256'}, 'missing entry controls')
+    ensure(set(expected)==paths|{'tests/fixtures/entry/pins.sha256'}, 'missing entry controls')
     for path,sha in expected.items():
         ensure(digest(ROOT/path)==sha, 'entry control changed '+path)
     return digest(pin)
@@ -229,8 +229,8 @@ def format_results(folder, build):
 def format_controls(xsd, build, work):
     pins = validate_formats()
     for name in ('p','x','d'):
-        base = ROOT/'evidence/entry'
-        ensure(invoke(*PY,base/(name+'.py'),xsd,capture=True)==(base/(name+'.json')).read_bytes(),
+        base = ROOT/'tests/fixtures/entry'
+        ensure(invoke(*PY,fixture_dir('entry')/(name+'.py'),xsd,capture=True)==(base/(name+'.json')).read_bytes(),
                'control generation changed '+name)
     folder = ROOT/'target/pxd'
     folder.mkdir(parents=True,exist_ok=True)

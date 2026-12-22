@@ -1,10 +1,14 @@
 """P1 H3. Independent 3-by-3 selection and provenance check for each vocabulary."""
 from itertools import product
 from pathlib import Path
+import sys
+
 from runpy import run_path
 
 
-_fixture = run_path(str(Path(__file__).resolve().parents[2] / 'evidence/entry/p.py'))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]/'tools/rebuild'))
+from fixture_layout import fixture_dir
+_fixture = run_path(str(fixture_dir('entry') / 'p.py'))
 # Rows are slide absent, explicit master, override. Columns are the same for layout.
 _EXPECTED = (
     ('m.xml', 'm.xml', 'l1.xml'),

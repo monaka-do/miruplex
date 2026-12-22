@@ -4,11 +4,11 @@
 
 |順番と記録|試験単位|事前に確定する内容|残る判断|
 |---|---|---|---|
-|[P1](../../../evidence/entry/p.md)|32文書。厳密期待18・拒否6・停止6・保留2|列挙順、所有者別の関係、表題と副題の位置・塗り・文字サイズ・非表示、可視64図形|マスターだけ idx が異なる場合は対応方法を保留。親を役割で選ぶ根拠は一般化できない。複数マスター、回転、部分交差、実画面の追加対照も必要|
-|[X1](../../../evidence/entry/x.md)|60文書。厳密期待28・XSD不適合6・参照拒否24・範囲外2|シート順、非表示、暗黙番地、数値ゼロ。可視70セル|非表示の行列を詰めた位置、明示行高、描画文字の許容範囲を事前審査。保存結果と文字列の0はX2|
-|[D1](../../../evidence/entry/d.md)|48組の部品。表示期待38・XSD不適合4・製品停止6|直接指定・スタイル、変更履歴、入力欄、フィールド、可視段落40とセル6、空段落2は構造だけ|部品単体では文書読込成功を判定しない。ZIP関係と表示領域、書体、改行と選択を追加。MCEは選択後の期待を別途検査|
+|[P1](../../../tests/fixtures/entry/p.md)|32文書。厳密期待18・拒否6・停止6・保留2|列挙順、所有者別の関係、表題と副題の位置・塗り・文字サイズ・非表示、可視64図形|マスターだけ idx が異なる場合は対応方法を保留。親を役割で選ぶ根拠は一般化できない。複数マスター、回転、部分交差、実画面の追加対照も必要|
+|[X1](../../../tests/fixtures/entry/x.md)|60文書。厳密期待28・XSD不適合6・参照拒否24・範囲外2|シート順、非表示、暗黙番地、数値ゼロ。可視70セル|非表示の行列を詰めた位置、明示行高、描画文字の許容範囲を事前審査。保存結果と文字列の0はX2|
+|[D1](../../../tests/fixtures/entry/d.md)|48組の部品。表示期待38・XSD不適合4・製品停止6|直接指定・スタイル、変更履歴、入力欄、フィールド、可視段落40とセル6、空段落2は構造だけ|部品単体では文書読込成功を判定しない。ZIP関係と表示領域、書体、改行と選択を追加。MCEは選択後の期待を別途検査|
 
-[画面の試験値](../../../evidence/entry/geometry.md) は上記3群の180要素と空段落2件が対象。フォント、位置と外観の許容範囲を固定するための仮説であり、製品の規定値や測定結果には使わない。
+[画面の試験値](../../../tests/fixtures/entry/geometry.md) は上記3群の180要素と空段落2件が対象。フォント、位置と外観の許容範囲を固定するための仮説であり、製品の規定値や測定結果には使わない。
 
 ## 実装と審査の区切り
 
@@ -18,14 +18,14 @@
 
 ## 再生成
 
-リポジトリ直下で照合する。事前の生成器と期待表は [指紋一覧](../../../evidence/entry/pins.sha256) を参照。集計対象の変更は理由と独立審査を必要とする。新たに実装検査へ接続するときは変更検知対象に指紋を固定し、未実行・個別IDの入れ替わりも検出する。
+リポジトリ直下で照合する。事前の生成器と期待表は [指紋一覧](../../../tests/fixtures/entry/pins.sha256) を参照。集計対象の変更は理由と独立審査を必要とする。新たに実装検査へ接続するときは変更検知対象に指紋を固定し、未実行・個別IDの入れ替わりも検出する。
 
 ```sh
 set -eu
-sha256sum -c evidence/entry/pins.sha256
+sed 's|  evidence/|  tests/fixtures/|' tests/fixtures/entry/pins.sha256 | sha256sum -c -
 for name in p x d geometry
 do
-  python3 -B "evidence/entry/$name.py" /workspace/scratch/ecma/ECMA-376 | cmp - "evidence/entry/$name.json"
+  python3 -B tools/rebuild/fixture_layout.py "entry/$name.py" /workspace/scratch/ecma/ECMA-376 | cmp - "tests/fixtures/entry/$name.json"
 done
 ```
 
@@ -54,6 +54,6 @@ done
 
 ### 対照の版
 
-- `evidence/entry/pins.sha256`　SHA-256 `b7aaf76e0e9d8f4ca3cbf4269d9ee88ff4102f727c6438a8ecda7d63d28ba8ad`
+- `tests/fixtures/entry/pins.sha256`　SHA-256 `b7aaf76e0e9d8f4ca3cbf4269d9ee88ff4102f727c6438a8ecda7d63d28ba8ad`
 - `evidence/entry/start.py`　SHA-256 `8e7e3c8a410f9795f3c207b98e4118fa69bb0ec68b52b06a82599a05e84d64df`
 - `evidence/entry/contrast.py`　SHA-256 `5331b2376d45d9ce39cacf728cc183851d1438d874f2a244e11b6589a2ac7d9d`

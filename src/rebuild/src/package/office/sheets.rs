@@ -312,7 +312,7 @@ fn fits_cell(text: &str, width: f64, height: f64) -> bool {
     advance <= width
 }
 
-// evidence/entry/geometry.md の暫定表示条件。省略された行は一括で進める。
+// tests/fixtures/entry/geometry.md の暫定表示条件。省略された行は一括で進める。
 fn layout(sheet: Sheet, book: u64) -> Checked<Page> {
     const HEIGHT: f64 = 24.;
     const WIDTH: f64 = 80.;

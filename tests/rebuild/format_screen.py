@@ -23,7 +23,7 @@ from screen import counts, near
 
 REPORT = ROOT / 'target/pxd/screen.json'
 SHOTS = REPORT.parent / 'screen'
-ENTRY = ROOT / 'evidence/entry'
+ENTRY = ROOT / 'tests/fixtures/entry'
 KINDS = {'P1': 'pptx', 'X1': 'excel', 'D1': 'word'}
 RECOVER = {'P1': 'base', 'X1': 'sparse', 'D1': 'space'}
 

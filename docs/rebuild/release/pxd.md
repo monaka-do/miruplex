@@ -27,6 +27,6 @@
 
 リポジトリのルートで `python3 -B tools/verify.py rebuild` を実行する。[候補検査](../../../tools/rebuild/check_candidate.py) は [指紋](../../../tests/rebuild/format-pins.json) と期待表の再生成、[ホスト](../../../tests/rebuild/formats.py)、[画面](../../../tests/rebuild/format_screen.py) を検査。実行ごとに target/pxd に native.json、screen.json、screen/ を作り直す。各出現ID・入力・バイナリ・画像の対応も確認する。審査記録は [P1](../../../evidence/pxd/p-review.md)、[X1](../../../evidence/pxd/x-review.md)、[D1](../../../evidence/pxd/d-review.md)、[共通](../../../evidence/pxd/pre-review.md) を参照。CT-188〜197 は試作の反例として台帳に残す。配信用候補の検証は別途必要。
 
-比較環境は Chromium 156、DPR 1、表示枠960×720 CSS px。[文字と位置の仮定](../../../evidence/entry/geometry.md) に従う。P1 は印字可能 ASCII、等倍グループと90度単位の回転、X1 は単一ビューの数値、D1 は固定領域内の段落・単純表に限定した。幅・高さ・重なりを保守的に判定し、正常な文書でも停止し得る。100% の数値は指定した要素の合成対照に限る。Office 実機との一致率、規格網羅率、製品の成功率は未測定。
+比較環境は Chromium 156、DPR 1、表示枠960×720 CSS px。[文字と位置の仮定](../../../tests/fixtures/entry/geometry.md) に従う。P1 は印字可能 ASCII、等倍グループと90度単位の回転、X1 は単一ビューの数値、D1 は固定領域内の段落・単純表に限定した。幅・高さ・重なりを保守的に判定し、正常な文書でも停止し得る。100% の数値は指定した要素の合成対照に限る。Office 実機との一致率、規格網羅率、製品の成功率は未測定。
 
 次の P2・X2・D2 は別の合成対照を先に固定する。本文・画像と表、式の保存値と書式、ページ分割やヘッダー等を今回の結果から推定しない。実資料12件、配信切替、公開は対象外。

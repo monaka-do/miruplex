@@ -1,11 +1,15 @@
 """Additional P1 controls for transformed boundaries and owner-scoped references."""
 from copy import deepcopy
 from pathlib import Path
+import sys
+
 from runpy import run_path
 
 from lxml import etree as ET
 
-_p = run_path(str(Path(__file__).resolve().parents[2] / 'evidence/entry/p.py'))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]/'tools/rebuild'))
+from fixture_layout import fixture_dir
+_p = run_path(str(fixture_dir('entry') / 'p.py'))
 package, pack = _p['package'], _p['pack']
 
 

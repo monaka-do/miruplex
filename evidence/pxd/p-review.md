@@ -4,7 +4,7 @@
 
 ## 差し戻しと再現
 
-[evidence/entry/p.py](../entry/p.py) の合成入力を利用。各変更は他の変更から独立。両語彙で変異した部品が XSD を通ることを確認し、pack の出力をホスト版 office の標準入力に渡した。
+[tests/fixtures/entry/p.py](../../tests/fixtures/entry/p.py) の合成入力を利用。各変更は他の変更から独立。両語彙で変異した部品が XSD を通ることを確認し、pack の出力をホスト版 office の標準入力に渡した。
 
 |観点|変更|初回判定と原因|修正後|
 |---|---|---|---|
