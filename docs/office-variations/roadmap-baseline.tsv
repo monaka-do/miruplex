@@ -1,0 +1,71 @@
+path	axis	rule	clause	subject	expected	observed	result
+word	iso	indent	17.3.1.12	右300を継承しhanging 420をfirstLine 120より優先（px）	20/-28	20/-28	pass
+word	iso	table	17.4.63	固定グリッドと優先幅が一致した1500 twipsの表幅	100px	100px	pass
+word	iso	edges	17.4.66	間隔ゼロでセル点線4が表の単線に優先（点線は負値）	-4	-4	pass
+word	iso	height	17.4.80	固定行高900 twipsの高さ（96 dpi）	60px	60px	pass
+word	iso	cell	17.4.32	colorとfillを同色にし空セルにも網掛けを適用	AABBCC	Unsupported	gap
+word	iso	paragraphs	17.4.65	同じ書式の2段落を順に保持し段落境界を表現	"""X\nY"""	"""X\nY"""	pass
+word	iso	merge	17.4.84	同じ列のrestartとcontinueで1セル2行	1/2	1/2	pass
+word	office	indent	2.1.44	a 先頭行240 twipsに対しfirstLineCharsを100→0と適用し文字単位の指定を取り消す	16px	Unsupported	gap
+word	office	table	2.1.166	b 幅指定1500でnilとautoの両方が受理され表の矩形が一致する	equal	both-rejected	gap
+word	office	edges	2.1.169	a 隣接セルの単線4と点線12の競合で重み1の点線が負ける	single-4	single-4	pass
+word	office	height	2.1.180	d 固定高900 twipsに下余白60 twipsを加算する（96 dpi）	64px	60px	gap
+word	office	cell	2.1.144	d themeFillなしでcolor=autoよりfillの明示色を使う	AABBCC	AABBCC	pass
+word	office	paragraphs	2.1.168	3 1行のセル数63は受理、64は不正と判定する	63-ok/64-Invalid	63-ok/64-count-64	gap
+word	office	merge	2.1.130	a gridSpanが0のセルを1列と解釈する	span-1	Invalid	gap
+excel-book	iso	sheet-name	18.2.19	シート名が一意の英字32文字（ST_Xstring）	受理	Structure.unsupported	gap
+excel-book	office	sheet-name	2.1.578	a シート名が英字31文字と32文字の順	受理 → 非受理	受理 → Structure.unsupported	pass
+excel-book	iso	sheet-id	18.2.19	一意のsheetId=65535（unsignedInt）	受理	受理	pass
+excel-book	office	sheet-id	2.1.578	b sheetIdが65534と65535の順	受理 → 非受理	受理 → 受理	gap
+excel-book	iso	cell-address	18.3.1.4	セル参照を省略、C1、省略の順で指定（行/列=値）	1/1=1,1/3=2,1/4=3	1/1=1,1/3=2,1/4=3	pass
+excel-book	office	cell-address	2.1.590	c 先頭の省略と明示したC1直後の省略（行/列=値）	1/1=1,1/3=2,1/4=3	1/1=1,1/3=2,1/4=3	pass
+excel-book	iso	column-width	18.3.1.13	幅8.7109375の列を最大数字幅7pxで換算	61px	61px	pass
+excel-book	office	column-width	2.1.598	c 列幅が255と256の順	受理 → 非受理	受理 → Structure.invalid	pass
+excel-book	iso	page-margin	18.3.1.62	左印刷余白49インチ（double）、読込のみ	受理	受理	pass
+excel-book	office	page-margin	2.1.637	a 左印刷余白が48.99と49インチの順	受理 → 非受理	受理 → 受理	gap
+excel-book	iso	frozen-pane	18.3.1.66	固定枠で任意属性topLeftCellを省略、読込のみ	受理	受理	pass
+excel-book	office	frozen-pane	2.1.640	a 固定枠でtopLeftCellをB2指定と省略の順	受理 → 非受理	受理 → 受理	gap
+excel-book	iso	row-index	18.3.1.73	連続する2行で行番号を省略（行/列=値）	1/1=1,2/1=2	1/1=1,2/1=2	pass
+excel-book	office	row-index	2.1.644	a 行番号が1→2と2→1の順	受理 → 非受理	受理 → 受理	gap
+excel-book	iso	sheet-format	18.3.1.81	baseColWidth=8と既定行高21ptを指定。96dpiの行高	28px	Structure.unsupported	gap
+excel-book	office	sheet-format	2.1.650	b baseColWidthが255と256の順	受理 → 非受理	Structure.unsupported → Structure.unsupported	gap
+excel-book	iso	cell-value	18.3.1.96	式1+1の最終保存値17を再計算せず参照	17	17	pass
+excel-book	office	cell-value	2.1.660	b 真偽値1を表示し、範囲外の2は非受理	TRUE → 非受理	TRUE → Structure.invalid	pass
+excel-simple	iso	sheet-name	18.2.19	シート名が一意の英字32文字（ST_Xstring）	受理	受理	pass
+excel-simple	office	sheet-name	2.1.578	a シート名が英字31文字と32文字の順	受理 → 非受理	受理 → 受理	gap
+excel-simple	iso	sheet-id	18.2.19	一意のsheetId=65535（unsignedInt）	受理	受理	pass
+excel-simple	office	sheet-id	2.1.578	b sheetIdが65534と65535の順	受理 → 非受理	受理 → 受理	gap
+excel-simple	iso	cell-address	18.3.1.4	セル参照を省略、C1、省略の順で指定（行/列=値）	1/1=1,1/3=2,1/4=3	1/1=1,1/3=2,1/4=3	pass
+excel-simple	office	cell-address	2.1.590	c 先頭の省略と明示したC1直後の省略（行/列=値）	1/1=1,1/3=2,1/4=3	1/1=1,1/3=2,1/4=3	pass
+excel-simple	iso	column-width	18.3.1.13	幅8.7109375の列を最大数字幅7pxで換算	61px	Structure.unsupported	gap
+excel-simple	office	column-width	2.1.598	c 列幅が255と256の順	受理 → 非受理	Structure.unsupported → Structure.unsupported	gap
+excel-simple	iso	page-margin	18.3.1.62	左印刷余白49インチ（double）、読込のみ	受理	Structure.unsupported	gap
+excel-simple	office	page-margin	2.1.637	a 左印刷余白が48.99と49インチの順	受理 → 非受理	Structure.unsupported → Structure.unsupported	gap
+excel-simple	iso	frozen-pane	18.3.1.66	固定枠で任意属性topLeftCellを省略、読込のみ	受理	Structure.invalid	gap
+excel-simple	office	frozen-pane	2.1.640	a 固定枠でtopLeftCellをB2指定と省略の順	受理 → 非受理	Structure.invalid → Structure.invalid	gap
+excel-simple	iso	row-index	18.3.1.73	連続する2行で行番号を省略（行/列=値）	1/1=1,2/1=2	1/1=1,2/1=2	pass
+excel-simple	office	row-index	2.1.644	a 行番号が1→2と2→1の順	受理 → 非受理	受理 → 受理	gap
+excel-simple	iso	sheet-format	18.3.1.81	baseColWidth=8と既定行高21ptを指定。96dpiの行高	28px	Structure.unsupported	gap
+excel-simple	office	sheet-format	2.1.650	b baseColWidthが255と256の順	受理 → 非受理	Structure.unsupported → Structure.unsupported	gap
+excel-simple	iso	cell-value	18.3.1.96	式1+1の最終保存値17を再計算せず参照	17	Structure.unsupported	gap
+excel-simple	office	cell-value	2.1.660	b 真偽値1を表示し、範囲外の2は非受理	TRUE → 非受理	Structure.unsupported → Structure.unsupported	gap
+pptx	iso	show	19.3.1.38	先頭スライドに show=0	非表示・要素0	非表示・要素0	pass
+pptx	iso	fontSize	21.1.2.3.10	文字サイズ sz=1800（18pt）	24px	24px	pass
+pptx	iso	bold	21.1.2.3.10	太字の解除 b=0	False	False	pass
+pptx	iso	break	21.1.2.2.1	同じ書式の2つのラン間に a:br	改行1個	改行1個	pass
+pptx	iso	solid	20.1.2.3.32	単色塗りに sRGB 123456	123456	123456	pass
+pptx	iso	leftInset	21.1.2.1.1	文字の左余白 lIns=190500 EMU	20px	20px	pass
+pptx	iso	xOffset	20.1.7.4	タイトル左端 x=914400 EMU	96px	96px	pass
+pptx	iso	underline	21.1.2.3.10	ランに u=sng を明示	単一下線	Structure.unsupported	gap
+pptx	iso	sizeLimit	19.7.17	スライド寸法 cx=51206400 EMU（読込のみ。配置はLayout.limit）	構造受理	構造受理	pass
+pptx	iso	unit	20.1.10.16	タイトル左端 x=1in（単位付き）	96px	Structure.unsupported	gap
+pptx	office	explicitSize	2.1.1110	b,c 幅を10668000、縦6858000 EMUとする	1120x720px	1120x720px	pass
+pptx	office	defaultSize	2.1.1110	d sldSz 省略時の寸法	960x720px	Structure.unsupported	gap
+pptx	office	firstSlide	2.1.1108	a 許容上限 firstSlideNum=9999 の読込	受理	Structure.unsupported	gap
+pptx	office	conformance	2.1.1108	e conformance=transitional で先頭ページ寸法と表題の横位置・大きさが不変	不変	Structure.unsupported	gap
+pptx	office	layoutIdx	2.1.1127	b idx=1 の副題がレイアウトの左端を継承	160px	160px	pass
+pptx	office	reservedIdx	2.1.1127	a レイアウトの日付用 idx に禁止値4294967295（文書制約のみ）	禁止値	範囲内として受理	gap
+pptx	office	masterInset	2.1.1379	b テーマ等に指定のないタイトルの左余白をマスターから継承	30px	30px	pass
+pptx	office	extent	2.1.1280	a タイトルの幅と高さをレイアウトで指定	800x150px	800x150px	pass
+pptx	office	rotate	2.1.1283	a 長方形に rot=5400000 を指定	時計回り90度	Structure.unsupported	gap
+pptx	office	unit	2.1.1319	b 位置を単位付きの x=72pt で指定	96px	Structure.unsupported	gap

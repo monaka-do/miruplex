@@ -35,3 +35,26 @@ python -B tools/office_variations.py --measure
 diff -u docs/office-variations/a10-observations.tsv target/office-variations/current.tsv
 python -B tools/office_variations.py --source target/a12/oi.txt
 ```
+
+## Excel・PowerPoint の追加調査と修正計画
+
+基準は `440523f`。ISO/IEC 29500-1:2026 と MS-OI29500 v20260818 から、Transitional 入力で試せる読み込み条件・意味規則・モデル出力を選定。各軸で1規則1票、境界対照は両方一致した場合のみ合格とした。規格全体の比率、実機 Office の修復挙動、画面の再現率は未測定。入力制約に対する非受理は Invalid と対象限定の Unsupported を含む。範囲内の正常対照も拒否すれば不一致。両軸は試験内容が異なる。
+
+|経路|ISO 準拠率|Office 記述との一致率|
+|---|---:|---:|
+|Excel 詳細|7/9（77.8%）|4/9（44.4%）|
+|Excel 簡易|4/9（44.4%）|1/9（11.1%）|
+|PowerPoint|8/10（80.0%）|4/10（40.0%）|
+
+- Excel はスタイルなしの同一内容を、空の共有文字列表とその型・関係の有無で比較した。詳細のみ列幅・余白・固定枠・保存済み数式値を扱えた。32文字のシート名は簡易のみ受理。詳細でも baseColWidth が未対応で、Office の sheetId 上限、印刷余白、固定枠の topLeftCell、逆順行の制約を検出しなかった。根拠は ISO §§18.2.19、18.3.1.4/13/62/66/73/81/96 と MS §§2.1.578/590/598/637/640/644/650/660。44合成文書の SpreadsheetML 110部品が XSD 合格。基準入力込み54組で厳密・互換モードの観測が一致した。
+- PowerPoint は非表示、文字サイズ、太字解除、改行、単色、余白、位置、寸法上限が ISO 期待と一致。上限 51206400 EMU は構造のみ合格し、配置は Layout.limit。下線と単位付き位置は未対応。Office では明示寸法、idx による位置継承、マスターの余白、外接寸法が一致。寸法省略、firstSlideNum、conformance、予約 idx、回転、単位付き位置が不一致。根拠は ISO 第19〜21章と MS §§2.1.1108/1110/1127/1280/1283/1319/1379。20例の変更部品が XSD 合格。
+- [A11](../rebuild/a11.md) 後の合成原本を `python -B tools/rebuild/load_summary.py tests/fixtures/office-testset` と `--compatible` で測定。Excel 1/4、PowerPoint 0/4 は両方同じ。現行の明示的な互換補正は [Word 用](../rebuild/a2.md)。診断対照は原本の成功数に含めない。[A8](../rebuild/a8.md) の推定分類は製品の直接診断と区別する。
+
+### 提案する順序と合格条件
+
+1. 診断と基準の固定。部品、要素、バイト位置と規則を記録し、経路間の差を回帰試験にする。追加対照 40cc3a87 は indent 8箇所を除くと alignment から dataValidations、a3ae9e37 は背景を除くと p:bgPr から p:cNvSpPr に進む。グラデーション単独の原因とは断定できない。RC0 の不正な axId 2件は拒否を維持する。
+2. Excel と PowerPoint を並行して進める。Excel は sheets.rs と book.rs の列幅、固定枠、保存値等の解釈を共有し、空の共有文字列表だけで判断が変わらないことを確認する。Office 専用制約は別診断にする。PowerPoint は deck の座標型と寸法省略を分け、1in と72pt の96px換算、寸法省略時の Office 960×720px、明示値優先、範囲外の拒否を検査する。
+3. 並行して共通 OPC を調査する。PowerPoint 4件が実体のない Override（U03）で停止。3件で欠落宣言の全20部分集合を比較し、17通りは U03、全部除いた3通りもノートマスター、外部参照、型不整合の疑いで停止。51項目の1件は診断上限により後続未確認。Part 2 §7.2.3.2.1 と Office で未使用・参照あり・重複・不正型を分離し、無条件に無視しない。互換補正は A2 の承認前は無効。
+4. 共通判定を確定後、Excel は VML 2件・画像のない描画1件を入口に、コメントと操作部品、図表、書式を分離。PowerPoint はノート非表示、テーマ・背景、下線・回転を段階試験する。型、外部参照、機密情報、XML予算の安全条件を維持する。各段階で同じ原本の成功数、次の停止、両軸の差を独立レビューし、統合時は3形式を再検証する。
+
+上記は調査・計画のみ。製品の規則は変更していない。
