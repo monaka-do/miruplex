@@ -1,7 +1,7 @@
 # 図形・背景のグラデーション検証
 
 対象は gradients-1。比較元は dad9c58c24e1ba51b6086a0249e696430c362120。
-同じ [合成資料](gradients.pptx) を各版の「PPTXを開く」で選び、先頭ページの SVG を撮影した。
+同じ [合成資料](../../tests/fixtures/compat/gradients.pptx) を各版の「PPTXを開く」で選び、先頭ページの SVG を撮影した。
 SHA-256 は `a3ae9e37ccd771862eb68796ce2c7343dad6cf68d3f3a6fd765216d8471bdc96`。
 Linux、Chromium 133.0.6943.0、1440 × 1100、DPR 1、撮影領域 1060 × 597。
 Rust 1.85.1 の release WASM と TypeScript を使用。PowerPoint 本体との一致率は未測定。
