@@ -8170,22 +8170,22 @@ cases:
   priority: P1
   release_blocker: false
   title: ZIP 展開予算を全経路で同一と読める
-  target_version: e6-v1
+  target_version: h12-e6
   status: specified
   targets: [RB-02, EC-04]
   fixtures: [E06]
-  assumptions: vertical.md が unpack のみを記載し load と office の上限を省略
+  assumptions: vertical.md が unpack のみを記載し load と office の上限を省略。A11 後も E6 は詳細経路に比較用の48件を要求した
   resolution:
     policy: proposed
-    criterion: 各経路のサイズと項目数を分けて記録
+    criterion: 各経路のサイズと項目数を分け、12・48・512項目の表記と実装を照合する
   verification:
     lean: {required: false, status: not_required, reason: 形式制御の証明対象外}
     unit_test:
       required: true
       status: passed
-      version: e6-v1
-      command: python -B tests/rebuild/e6.py
-      evidence: [evidence/e6/README.md]
+      version: h12-e6
+      command: PYTHONPATH=tests/rebuild python -B -m unittest e6.Contracts.test_zip
+      evidence: [tests/rebuild/e6.py, docs/rebuild/vertical.md, docs/rebuild/a11.md]
     integration_test: {required: false, status: not_required, reason: 今回は対象の境界を直接検査}
     benchmark: {required: false, status: not_required, reason: 性能比較を含まない}
 - id: CT-274

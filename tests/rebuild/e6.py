@@ -29,10 +29,28 @@ class Contracts(unittest.TestCase):
 
     def test_zip(self):
         doc = (ROOT/'docs/rebuild/vertical.md').read_text()
-        for row in ('unpack | 1 MiB | 12 | 256 KiB | 768 KiB',
-                    'load | 1 MiB | 48 | 512 KiB | 2 MiB',
-                    'office | 16 MiB | 48 | 2 MiB | 24 MiB'):
-            self.assertTrue(row in doc, row)
+        # A11 (docs/rebuild/a11.md): only office overrides the 48-entry
+        # comparison budget. The cumulative charge can stop it before 512.
+        limits = {
+            'unpack': ('1 MiB', '12', '256 KiB', '768 KiB'),
+            'load': ('1 MiB', '48', '512 KiB', '2 MiB'),
+            'office': ('16 MiB', '512', '2 MiB', '24 MiB'),
+        }
+        rows = [tuple(cell.strip() for cell in line.strip('|').split('|'))
+                for line in doc.splitlines() if re.match(r'^\|\s*(unpack|load|office)\s*\|', line)]
+        self.assertCountEqual(rows, [(route, *values) for route, values in limits.items()])
+
+        src = ROOT/'src/rebuild/src'
+        package = (src/'package.rs').read_text()
+        archive = (src/'package/archive.rs').read_text()
+        office = (src/'package/office.rs').read_text()
+        self.assertIn('entries: ENTRIES,', package.partition('fn unpack(')[2].partition('\n}')[0])
+        self.assertIn('unpack_with(bytes, EXPANDED)', archive.partition('fn load(')[2].partition('\n}')[0])
+        for route, source, pattern in (
+                ('unpack', package, r'^const ENTRIES: usize = (\d+);'),
+                ('load', archive, r'const EXPANDED: Budget = Budget \{[^{}]*entries: (\d+),'),
+                ('office', office, r'unpack_record\(\s*bytes,\s*Budget \{[^{}]*entries: (\d+),')):
+            self.assertEqual(re.findall(pattern, source, re.MULTILINE), [limits[route][1]], route)
 
 
 def exercise(browser, server):
