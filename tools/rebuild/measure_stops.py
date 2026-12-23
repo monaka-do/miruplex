@@ -136,6 +136,11 @@ CURRENT_STOPS = {
                  None, 'U05', 'drawing-without-picture', 'direct'),
     '7cf89562': ('Opc.forbidden', 17, 'xl/worksheets/_rels/sheet1.xml.rels', 'hyperlink',
                  140, 'Relationship', 'S04', 'external-target', 'direct'),
+    # A17-3. §§18.8.1 and 18.3.1.32–33. Both reach the list rule directly.
+    X: ('Structure.unsupported', 4, 'xl/worksheets/sheet1.xml', None, 7271,
+        'dataValidations', 'U17', 'sheet-data-validations', 'direct'),
+    X_EDIT: ('Structure.unsupported', 4, 'xl/worksheets/sheet1.xml', None, 7271,
+             'dataValidations', 'U17', 'sheet-data-validations', 'direct'),
 }
 
 

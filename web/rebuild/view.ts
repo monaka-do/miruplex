@@ -355,6 +355,7 @@ interface WordItem extends RichItem {
 }
 interface SheetItem extends RichItem {
     rotation?: 45 | 255;
+    indent?: [number, boolean, boolean];
     autoBorder?: true;
     diagonal?: number;
     stripe?: string;
@@ -520,7 +521,7 @@ export function validateSection(source: string, position: number, images: Raster
     for (const item of items) {
         const overlay = !rich && allowFrames && kind !== "word" && Object.hasOwn(item, "image");
         requireValid(!overlays || overlay);
-        const extra = sheet ? ["stripe", "autoBorder", "diagonal", "rotation"].filter(k => Object.hasOwn(item, k)) : [];
+        const extra = sheet ? ["stripe", "autoBorder", "diagonal", "rotation", "indent"].filter(k => Object.hasOwn(item, k)) : [];
         if (word && Object.hasOwn(item, "wordCell")) extra.push("wordCell");
         if (word && Object.hasOwn(item, "hanging")) extra.push("hanging");
         expected += extra.length;
@@ -558,7 +559,11 @@ export function validateSection(source: string, position: number, images: Raster
         for (const c of text) if (c === "\n") count++;
         if (sheet) {
             const { wrap, missing, stripe } = item as SheetItem;
-            const { diagonal, autoBorder, rotation } = item as SheetItem;
+            const { diagonal, autoBorder, rotation, indent } = item as SheetItem;
+            if (Object.hasOwn(item, "indent")) requireValid(Array.isArray(indent) &&
+                indent.length === 3 && Number.isFinite(indent[0]) && indent[0] >= 1 && indent[0] <= 512 &&
+                typeof indent[1] === "boolean" && typeof indent[2] === "boolean" && !rotation &&
+                (item as SheetItem).align === 0 && !overlay);
             if (Object.hasOwn(item, "rotation")) requireValid((rotation === 45 || rotation === 255) &&
                 !wrap && !missing && !text.includes("\n"));
             if (Object.hasOwn(item, "diagonal")) requireValid(typeof diagonal === "number" && [1,2,3].includes(diagonal));
@@ -794,7 +799,7 @@ interface WordBox {
     pitch: number;
 }
 
-function setFont(ctx: CanvasRenderingContext2D, {italic,bold,px}: RichItem) {
+function setFont(ctx: CanvasRenderingContext2D, {italic,bold,px}: Pick<RichItem, "italic" | "bold" | "px">) {
     ctx.font = (italic ? "italic " : "") + (bold ? "bold " : "") + px + "px " + japanese;
 }
 
@@ -1010,11 +1015,19 @@ function richText(box: SVGSVGElement, item: RichItem, ctx: CanvasRenderingContex
     const slide = Object.hasOwn(item, "insets") ? item as SlideItem : undefined;
     const direct = word && (item as WordItem).wordCell;
     const pad = word && !item.row ? 0 : 4;
-    const [left, top, right, bottom] = slide?.insets ??
+    const [padding, top, right, bottom] = slide?.insets ??
         (direct ? [direct[7], direct[4], direct[5], direct[6]] : [pad, 0, pad, 0]);
+    const cell = sheet ? item as SheetItem : undefined;
+    // ISO/IEC 29500-1 §18.8.1. The workbook default font supplies the space advance.
+    let left = padding;
+    if (cell?.indent) {
+        const [px, bold, italic] = cell.indent;
+        setFont(ctx, {px, bold, italic});
+        left += ctx.measureText("   ").width;
+        requireValid(left + right < w);
+    }
     const available = w - (left + right);
     setFont(ctx, item);
-    const cell = sheet ? item as SheetItem : undefined;
     const values = word?.values ?? (sheet && cell ? sheet.layout(ctx, cell, available, line) : text.split("\n"));
     if (cell?.missing) {
         box.setAttribute("data-missing", "true");

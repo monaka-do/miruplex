@@ -9285,3 +9285,135 @@ cases:
       command: python tools/verify.py rebuild
       evidence: [tests/rebuild/a17_1_browser.py, docs/rebuild/a17-1.md]
     benchmark: {required: false, status: not_required, reason: 合成入力の機能対照}
+- id: CT-307
+  registration_version: 2
+  registered_at: '2026-12-23T03:05:56.413054+00:00'
+  files: [src/rebuild/src/package/office/book.rs]
+  scope: excel
+  category: tables
+  tags: [security]
+  priority: P2
+  release_blocker: false
+  title: 局所とブックで同名の定義があると読み込めない
+  target_version: rebuild-A17-3
+  status: tested
+  targets: [EC-01, EC-04]
+  fixtures: [A07]
+  assumptions: Transitional合成入力の局所対照と拒否境界
+  resolution:
+    policy: proposed
+    criterion: 同一範囲の重複と外部参照を拒否し、局所優先と保存値を維持する
+  verification:
+    lean: {required: false, status: not_required, reason: 合成資料の読込と表示の検査}
+    unit_test:
+      required: true
+      status: passed
+      version: rebuild-A17-3
+      command: python -B tests/rebuild/a17_3.py
+      evidence: [tests/rebuild/a17_3.py, docs/rebuild/a17-3.md]
+    integration_test:
+      required: true
+      status: passed
+      version: rebuild-A17-3
+      command: python tools/verify.py rebuild
+      evidence: [tests/rebuild/a17_3_browser.py, docs/rebuild/a17-3.md]
+    benchmark: {required: false, status: not_required, reason: 合成入力の機能対照}
+- id: CT-308
+  registration_version: 2
+  registered_at: '2026-12-23T03:05:56.413649+00:00'
+  files: [src/rebuild/src/package/office/book/style.rs]
+  scope: excel
+  category: tables
+  tags: [security]
+  priority: P2
+  release_blocker: false
+  title: 桁区切りの表示形式で停止する
+  target_version: rebuild-A17-3
+  status: tested
+  targets: [EC-01, EC-04]
+  fixtures: [A07]
+  assumptions: Transitional合成入力の局所対照と拒否境界
+  resolution:
+    policy: proposed
+    criterion: 直接指定と親参照の両方で桁区切りと百分率を表示する
+  verification:
+    lean: {required: false, status: not_required, reason: 合成資料の読込と表示の検査}
+    unit_test:
+      required: true
+      status: passed
+      version: rebuild-A17-3
+      command: python -B tests/rebuild/a17_3.py
+      evidence: [tests/rebuild/a17_3.py, docs/rebuild/a17-3.md]
+    integration_test:
+      required: true
+      status: passed
+      version: rebuild-A17-3
+      command: python tools/verify.py rebuild
+      evidence: [tests/rebuild/a17_3_browser.py, docs/rebuild/a17-3.md]
+    benchmark: {required: false, status: not_required, reason: 合成入力の機能対照}
+- id: CT-309
+  registration_version: 2
+  registered_at: '2026-12-23T03:05:56.413807+00:00'
+  files: [src/rebuild/src/package/office/book/style.rs]
+  scope: excel
+  category: tables
+  tags: [security]
+  priority: P2
+  release_blocker: false
+  title: 左寄せセルの字下げ指定で停止する
+  target_version: rebuild-A17-3
+  status: tested
+  targets: [EC-01, EC-04]
+  fixtures: [A07]
+  assumptions: Transitional合成入力の局所対照と拒否境界
+  resolution:
+    policy: proposed
+    criterion: 字下げ1を空白3字分で表示し、対象外の配置を既定化しない
+  verification:
+    lean: {required: false, status: not_required, reason: 合成資料の読込と表示の検査}
+    unit_test:
+      required: true
+      status: passed
+      version: rebuild-A17-3
+      command: python -B tests/rebuild/a17_3.py
+      evidence: [tests/rebuild/a17_3.py, docs/rebuild/a17-3.md]
+    integration_test:
+      required: true
+      status: passed
+      version: rebuild-A17-3
+      command: python tools/verify.py rebuild
+      evidence: [tests/rebuild/a17_3_browser.py, docs/rebuild/a17-3.md]
+    benchmark: {required: false, status: not_required, reason: 合成入力の機能対照}
+- id: CT-310
+  registration_version: 2
+  registered_at: '2026-12-23T03:05:56.414256+00:00'
+  files: [src/rebuild/src/package/office/book/grid.rs]
+  scope: excel
+  category: tables
+  tags: [security]
+  priority: P2
+  release_blocker: false
+  title: 整数範囲の入力規則でシートが停止する
+  target_version: rebuild-A17-3
+  status: tested
+  targets: [EC-01, EC-04]
+  fixtures: [A07]
+  assumptions: Transitional合成入力の局所対照と拒否境界
+  resolution:
+    policy: proposed
+    criterion: 整数範囲を検査し再計算せず保存値を表示する
+  verification:
+    lean: {required: false, status: not_required, reason: 合成資料の読込と表示の検査}
+    unit_test:
+      required: true
+      status: passed
+      version: rebuild-A17-3
+      command: python -B tests/rebuild/a17_3.py
+      evidence: [tests/rebuild/a17_3.py, docs/rebuild/a17-3.md]
+    integration_test:
+      required: true
+      status: passed
+      version: rebuild-A17-3
+      command: python tools/verify.py rebuild
+      evidence: [tests/rebuild/a17_3_browser.py, docs/rebuild/a17-3.md]
+    benchmark: {required: false, status: not_required, reason: 合成入力の機能対照}

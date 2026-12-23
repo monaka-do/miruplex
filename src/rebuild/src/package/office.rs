@@ -150,6 +150,7 @@ struct Item {
     diagonal: u8,
     stripe: Option<String>,
     excel: Option<(bool, bool)>,
+    indent: Option<(f64, bool, bool)>,
     insets: Option<[f64; 4]>,
     anchor: u8,
     shadow: Option<(f64, f64, f64, String, f64)>,
@@ -801,6 +802,14 @@ fn validate(kind: &str, pages: &[Page], files: &Files, doc: &Input) -> Checked<(
             require(item.flow.is_some() == (rich && kind == "word"))?;
             let vertical_bound = item.flow.map_or(height, |flow| flow.vertical_bound(height));
             require(item.excel.is_some() == (rich && kind == "excel"))?;
+            if let Some((px, _, _)) = item.indent {
+                require(
+                    (1.0..=512.).contains(&px)
+                        && item.excel.is_some()
+                        && item.align == 0
+                        && item.rotation == 0,
+                )?;
+            }
             if let Some((_, true)) = item.excel {
                 require(item.text.is_empty())?;
             }
@@ -875,6 +884,9 @@ impl Item {
                 v["paging"] = flow.paging_wire();
             }
             if let Some((wrap, missing)) = self.excel {
+                if let Some(font) = self.indent {
+                    v["indent"] = json!(font);
+                }
                 if self.rotation != 0 {
                     v["rotation"] = json!(self.rotation);
                 }

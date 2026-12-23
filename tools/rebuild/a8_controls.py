@@ -159,7 +159,8 @@ def replay(kind, source, observe, theme):
         parts[SHEET] = re.sub(rb'<(?:drawing|legacyDrawing) [^>]+/>', b'', parts[SHEET])
         parts[SHEET] = re.sub(rb'<extLst>.*?</extLst>', b'', parts[SHEET], flags=re.S)
         row = step('sheet-extensions', 'xl/worksheets/sheet2.xml', 'S06')
-        if row['rule'] == 'defined-name':
+        # A17-3 §18.2.5. Keep the independent removal after names become readable.
+        if row['rule'] in ('defined-name', 'number-format') and b'<definedNames>' in parts[BOOK]:
             parts[BOOK] = re.sub(rb'<definedNames>.*?</definedNames>', b'', parts[BOOK], flags=re.S)
             row = step('defined-names')
             if row['rule'] == 'number-format':

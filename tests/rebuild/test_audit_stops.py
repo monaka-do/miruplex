@@ -61,6 +61,13 @@ class AuditTests(unittest.TestCase):
                 self.assertEqual(steps[change]['part_name'], 'word/document.xml')
                 self.assertEqual(steps[change]['reason'], reason)
             self.assertEqual(steps['unresolved-parents']['removed'], 6)
+        # A17-3 §§18.2.5, 18.8.30. Keep both controls after resolving names.
+        steps = {c['change']: c for c in rows['31dd0f6c']['controls']}
+        for change in ('sheet-extensions', 'defined-names', 'number-formats'):
+            item = steps[change]
+            self.assertEqual((item['reason'], item['part_name'], item['a0'], item['rule']),
+                             ('Structure.unsupported', 'xl/styles.xml', 'U18',
+                              None if change == 'number-formats' else 'number-format'))
         # A11. The reader admits 51 entries under its new budget. The
         # independent A8 scanner still stops before extraction at 49.
         pptx = rows['6875b104']

@@ -40,7 +40,7 @@ fn date(serial: u32, profile: Profile, date1904: bool) -> Checked<String> {
 }
 // Round 0.0% at the decimal boundary (e.g. 1.0015) before binary rounding
 // can move a tie below the midpoint. The raw number and magnitude are already validated.
-fn percent(raw: &str, tenth: bool) -> Checked<String> {
+fn rounded(raw: &str, power: i64) -> Checked<(bool, u64)> {
     let raw = raw.trim();
     let magnitude = raw.trim_start_matches(['+', '-']);
     let (mantissa, exponent) = magnitude.split_once(['e', 'E']).unwrap_or((magnitude, "0"));
@@ -55,7 +55,7 @@ fn percent(raw: &str, tenth: bool) -> Checked<String> {
         .filter(|&b| b != b'.')
         .take_while(|&b| b == b'0')
         .count() as i64;
-    let places = before - leading + 2 + i64::from(tenth) + i64::from(shift);
+    let places = before - leading + power + i64::from(shift);
     if places > 14 {
         return Err(UNSUPPORTED);
     }
@@ -66,11 +66,29 @@ fn percent(raw: &str, tenth: bool) -> Checked<String> {
     if places >= 0 && digits.next().is_some_and(|b| b >= b'5') {
         a += 1;
     }
-    let sign = if raw.starts_with('-') && a > 0 {
-        "-"
+    Ok((raw.starts_with('-') && a > 0, a))
+}
+
+fn grouped(raw: &str) -> Checked<String> {
+    let (negative, n) = rounded(raw, 0)?;
+    let digits = n.to_string();
+    let mut result = if negative {
+        "-".to_string()
     } else {
-        ""
+        String::new()
     };
+    for (i, ch) in digits.char_indices() {
+        if i != 0 && (digits.len() - i) % 3 == 0 {
+            result.push(',');
+        }
+        result.push(ch);
+    }
+    Ok(result)
+}
+
+fn percent(raw: &str, tenth: bool) -> Checked<String> {
+    let (negative, a) = rounded(raw, 2 + i64::from(tenth))?;
+    let sign = if negative { "-" } else { "" };
     if tenth {
         Ok(format!("{}{}.{}%", sign, a / 10, a % 10))
     } else {
@@ -80,6 +98,8 @@ fn percent(raw: &str, tenth: bool) -> Checked<String> {
 fn display(raw: &str, v: f64, fmt: Format, b: &Workbook) -> Checked<String> {
     Ok(match fmt {
         Format::General => v.to_string(),
+        Format::Grouped if v == 0. => "0".into(),
+        Format::Grouped => grouped(raw)?,
         Format::Percent if v == 0. => "0.0%".into(),
         Format::Percent if v.abs() <= 1e10 => percent(raw, true)?,
         Format::WholePercent if v == 0. => "0%".into(),
@@ -157,10 +177,12 @@ pub(super) struct Value {
     pub value: Option<Origin>,
     pub shared: Option<Origin>,
     pub formula: Option<Origin>,
+    pub definition: Option<Origin>,
 }
 pub(super) fn read(
     c: &Node,
     b: &Workbook,
+    position: usize,
     style: &style::Style,
     strings: &[(&str, Origin)],
     t: &mut grid::Totals,
@@ -168,7 +190,11 @@ pub(super) fn read(
     sequence(c, &["x:f", "x:v", "x:is"])?;
     let mut result = Value::default();
     if let Some(f) = c.child("x:f") {
-        formula(text(f, &[])?, &b.names)?;
+        let expr = text(f, &[])?;
+        result.definition = b.definitions.resolve(position, expr);
+        if result.definition.is_none() {
+            formula(expr, &b.names)?;
+        }
         result.formula = Some(explicit(f));
     }
     let ty = c.attr("t").unwrap_or("n");

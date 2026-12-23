@@ -24,7 +24,7 @@ PIN = '50f22c1b5acf443f44005fe29c69979c57b0ae9cd90f21c86e25682e7a611ffe'
 TABLE = ROOT / 'docs/office-variations/roadmap-baseline.tsv'
 OUT = ROOT / 'target/measure-office'
 CURRENT = ROOT / 'src/rebuild'
-EXTENSIONS = ('A18-2', 'A17-1')
+EXTENSIONS = ('A18-2', 'A17-1', 'A17-3')
 
 
 def digest(file):

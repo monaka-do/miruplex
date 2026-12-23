@@ -65,21 +65,25 @@ pub(super) fn sequence(n: &Node, names: &[&str]) -> Checked<()> {
 // Select before validation, never retry an invalid workbook on another path.
 pub(super) fn needs_grid(doc: &Input) -> bool {
     doc.roots
-        .values()
-        .filter(|n| n.name == "x:worksheet")
-        .any(|sheet| {
-            sheet.children.iter().any(|n| match n.name.as_str() {
-                "x:pageMargins" | "x:sheetFormatPr" => true,
-                "x:sheetViews" => n.children.iter().any(|v| v.child("x:pane").is_some()),
-                "x:cols" => n.children.iter().any(|c| c.attr("width").is_some()),
-                "x:sheetData" => n
-                    .children
-                    .iter()
-                    .flat_map(|row| &row.children)
-                    .any(|c| c.attr("t") == Some("b") || c.child("x:f").is_some()),
-                _ => false,
+        .get(&doc.main)
+        .is_some_and(|w| w.child("x:definedNames").is_some())
+        || doc
+            .roots
+            .values()
+            .filter(|n| n.name == "x:worksheet")
+            .any(|sheet| {
+                sheet.children.iter().any(|n| match n.name.as_str() {
+                    "x:pageMargins" | "x:sheetFormatPr" | "x:dataValidations" => true,
+                    "x:sheetViews" => n.children.iter().any(|v| v.child("x:pane").is_some()),
+                    "x:cols" => n.children.iter().any(|c| c.attr("width").is_some()),
+                    "x:sheetData" => n
+                        .children
+                        .iter()
+                        .flat_map(|row| &row.children)
+                        .any(|c| c.attr("t") == Some("b") || c.child("x:f").is_some()),
+                    _ => false,
+                })
             })
-        })
 }
 
 // §§18.2.19–20、12.3.24。ブックの所有関係と sheets の論理順だけを使用。

@@ -1,0 +1,23 @@
+# A17-3　合成セルの比較
+
+基点 4117f9e276ff99491c79e11083692e0b3836270e に [A17-3](../../docs/rebuild/a17-3.md) の差分を適用した。WASM の SHA-256 は b4dd437a0918b009d315e30a4a15ad3720f50b90f99ee6a4dc5154672c97b9a4。
+リポジトリ直下で `sh tools/rebuild/build.sh` の後、`python -B tests/rebuild/a17_3_browser.py` を実行。Chromium 156.0.8078.79、1200×800、DPR 1、フォント一覧の SHA-256 は e68c3f37fb914ea298c842aea11946c56b8bb1a53605b1239eb0ef0e99e13049。[実行時の出力ハッシュ](record.json) を参照。
+
+Reader.openSection で1枚目を表示し、表示形式の直接指定と親継承では右寄せの文字列、左寄せの字下げ0・1では先頭に空白0・3字を置いた文字列を同じセルに置いた合成参照と比較。8セルとも内容、対応する先頭文字の座標（差1 CSS px以内）、画面 PNG が一致した。表示 E は 8/8、構造 S、外観 V、忠実度 F は各 8/8。Office 実機との一致は未確認。
+
+[代表画像 indent-1.png](indent-1.png) は indent-0 に対し先頭位置が x=4 から 13.8491 に移動し、空白3字の実測幅 9.8491px と一致した例。
+
+独立レビューで指摘された[既定8ptの画像](indent-small-1.png)は、修正前 x=13.8491、参照 x=11.1512、修正後 x=11.1611。字下げは空白3字の幅 7.1611px と一致した。別途、既定8pt・セル11pt の混在対照も x=11.1611 で、文字の幅・高さ・縦位置は11pt文字列の対照に一致した。混在対照は座標と内容の追加検査で、画像一致の8件には含めない。その他の画像は生成先にのみ保存。入力と画面は SHA-256。
+
+|操作|合成入力|参照入力|画面（両者一致）|
+|---|---|---|---|
+|group-direct|4cba6fdf3a3fe9a9c4dc9f8c93792cc4b7062e2de171de949d2fed20eea83422|b1e88d3842326ad46fd0e33ba095b95454948b93f4c18605414d94c8ce8b081f|66c7a243e75e5be9779bf5a4c92f89067782ba014f689eb049d1a1ffd27e97f0|
+|group-parent|d937325849456ffb140dca5a1a8e159352f5ea5246ff34e95be368fad3739115|b1e88d3842326ad46fd0e33ba095b95454948b93f4c18605414d94c8ce8b081f|66c7a243e75e5be9779bf5a4c92f89067782ba014f689eb049d1a1ffd27e97f0|
+|percent-direct|c1b6ed58c716ceead93d85b78897a23f48e8d851126cd712b07aa7733b2053ab|b06a06790b7384c21d3bcc86824a83eda067885bad22c2850f8e0ee5fc707b3b|6f95096d62f6fda9b16997b486f894b124599c03a3bdd87eb695ecbc62ea9010|
+|percent-parent|1aa839ead60b5a6f47f09f848aee724ffdd374929954fff983fc7c1477f6c8f6|b06a06790b7384c21d3bcc86824a83eda067885bad22c2850f8e0ee5fc707b3b|6f95096d62f6fda9b16997b486f894b124599c03a3bdd87eb695ecbc62ea9010|
+|indent-0|8e5c1c0049360b0af89f8f8ac3eb5ba2ce5c23ff0cd7693a154ff4f525057011|5ecddb18d4ec46e53b68057c5a49bef6ef49408969a778778ee169cd822038ed|930497ca287196a6cdb497ed9584f915d282493b193282bfcb868c4b01773aa6|
+|indent-1|dc5d28fcf00f14b12b26751c7785bf50a62daf80198ce2a00ed59d865a7b7fba|568792dcdeaa5a2cc513686e343a2a3cf454810dcc3d0745e54fb4c8469d2797|6dbc0d7ed7ab76d48522b2ee0b29605d82c6484dc2b6b2ffaacfd39d66d6493f|
+|indent-small-0|c2b4bd9b242293ae7e9575b3a8c7a812d0775fd177e417e49fb63a433d6c28a4|8412e68cbf5f26e177f8bc89eacfb96bb8f0311f4c7e29a0b31c4eb9daee4470|50bcb5717f4f8d9b16150d63cef062aa67f5e1589f04d672cc86cc6416332555|
+|indent-small-1|2f296a2dc837990b7439cf5b394e63d08a0ea12457f6190862e72b1c6f226142|35063d7a694a800c3f0ed1eed7bc86010b269053cb285ee9c9e8acdb9af23cca|64724bd35b67ee11af2958d9ef08c9d09996aad7e2e8b280e817fb5963d7e4a2|
+
+混在対照の入力は 6dd3c1793cb8e96ab77309d4b4d26d3eb50719f87e978d7f34c6eaafb418b932、画面は 7fd3fe4f628b01d521d5eae0b561af5654cb70b04679e06483c87db88c548184。

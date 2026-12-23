@@ -235,6 +235,7 @@ pub(super) fn parse(
             "x:cols",
             "x:sheetData",
             "x:mergeCells",
+            "x:dataValidations",
             "x:printOptions",
             "x:pageMargins",
             "x:pageSetup",
@@ -319,7 +320,7 @@ pub(super) fn parse(
                 None if custom => (row_style.unwrap_or(0), n.origin("s")),
                 None => (0, c.origin("s")),
             };
-            let value = value::read(c, b, &styles[style], strings, totals)?;
+            let value = value::read(c, b, table.position, &styles[style], strings, totals)?;
             let origins = BTreeMap::from([
                 ("element".into(), explicit(c)),
                 ("address".into(), c.origin("r")),
@@ -452,6 +453,7 @@ pub(super) fn place(s: Sheet, book: u64, styles: &[Style]) -> Checked<Page> {
             ("value", value.value),
             ("shared", value.shared),
             ("formula", value.formula),
+            ("definedName", value.definition),
         ] {
             if let Some(o) = o {
                 origin.insert(key.into(), o);
@@ -466,6 +468,7 @@ pub(super) fn place(s: Sheet, book: u64, styles: &[Style]) -> Checked<Page> {
         page.items.push(Item {
             text: value.text,
             rotation: style.rotation,
+            indent: style.indent,
             excel: Some((style.wrap, missing)),
             row,
             col,

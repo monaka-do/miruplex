@@ -1,0 +1,31 @@
+{
+  "commit": "4117f9e276ff99491c79e11083692e0b3836270e",
+  "dirty": true,
+  "command": "python -B tests/rebuild/a17_3_browser.py",
+  "chromium": "156.0.8078.79",
+  "fonts_sha256": "e68c3f37fb914ea298c842aea11946c56b8bb1a53605b1239eb0ef0e99e13049",
+  "viewports": [
+    "1200x800@1"
+  ],
+  "output": "target/a17-3/screen-nasvafur",
+  "sha256": {
+    "group-direct-ref.png": "66c7a243e75e5be9779bf5a4c92f89067782ba014f689eb049d1a1ffd27e97f0",
+    "group-direct.png": "66c7a243e75e5be9779bf5a4c92f89067782ba014f689eb049d1a1ffd27e97f0",
+    "group-parent-ref.png": "66c7a243e75e5be9779bf5a4c92f89067782ba014f689eb049d1a1ffd27e97f0",
+    "group-parent.png": "66c7a243e75e5be9779bf5a4c92f89067782ba014f689eb049d1a1ffd27e97f0",
+    "indent-0-ref.png": "930497ca287196a6cdb497ed9584f915d282493b193282bfcb868c4b01773aa6",
+    "indent-0.png": "930497ca287196a6cdb497ed9584f915d282493b193282bfcb868c4b01773aa6",
+    "indent-1-ref.png": "6dbc0d7ed7ab76d48522b2ee0b29605d82c6484dc2b6b2ffaacfd39d66d6493f",
+    "indent-1.png": "6dbc0d7ed7ab76d48522b2ee0b29605d82c6484dc2b6b2ffaacfd39d66d6493f",
+    "indent-mixed-1.png": "7fd3fe4f628b01d521d5eae0b561af5654cb70b04679e06483c87db88c548184",
+    "indent-small-0-ref.png": "50bcb5717f4f8d9b16150d63cef062aa67f5e1589f04d672cc86cc6416332555",
+    "indent-small-0.png": "50bcb5717f4f8d9b16150d63cef062aa67f5e1589f04d672cc86cc6416332555",
+    "indent-small-1-ref.png": "64724bd35b67ee11af2958d9ef08c9d09996aad7e2e8b280e817fb5963d7e4a2",
+    "indent-small-1.png": "64724bd35b67ee11af2958d9ef08c9d09996aad7e2e8b280e817fb5963d7e4a2",
+    "percent-direct-ref.png": "6f95096d62f6fda9b16997b486f894b124599c03a3bdd87eb695ecbc62ea9010",
+    "percent-direct.png": "6f95096d62f6fda9b16997b486f894b124599c03a3bdd87eb695ecbc62ea9010",
+    "percent-parent-ref.png": "6f95096d62f6fda9b16997b486f894b124599c03a3bdd87eb695ecbc62ea9010",
+    "percent-parent.png": "6f95096d62f6fda9b16997b486f894b124599c03a3bdd87eb695ecbc62ea9010",
+    "report.json": "e32653ae89d1d8cd344c590539feca303b5ef0b6a615067303333a84365eecd4"
+  }
+}

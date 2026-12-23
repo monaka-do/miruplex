@@ -8,6 +8,7 @@ pub(super) enum Format {
     Time,
     Percent,
     WholePercent,
+    Grouped,
 }
 
 #[derive(Clone)]
@@ -19,6 +20,7 @@ pub(super) struct Style {
     pub stripe: Option<String>,
     pub fill: Option<String>,
     pub border: Border,
+    pub indent: Option<(f64, bool, bool)>,
     pub align: Option<u8>,
     pub rotation: u8,
     pub wrap: bool,
@@ -35,6 +37,7 @@ impl Default for Style {
             stripe: None,
             fill: None,
             border: Border::default(),
+            indent: None,
             align: None,
             rotation: 0,
             wrap: false,
@@ -299,6 +302,7 @@ impl Tables<'_> {
         let fmt_id = id("numFmtId")?;
         let (fmt, origin) = match fmt_id {
             0 => (Format::General, n.origin("numFmtId")),
+            3 => (Format::Grouped, n.origin("numFmtId")),
             1..=163 => return Err(UNSUPPORTED),
             _ => *self.formats.get(&fmt_id).ok_or(INVALID)?,
         };
@@ -313,13 +317,33 @@ impl Tables<'_> {
         if let Some(p) = a {
             p.leaf(
                 "x:alignment",
-                &["vertical", "horizontal", "wrapText", "textRotation"],
+                &[
+                    "vertical",
+                    "horizontal",
+                    "wrapText",
+                    "textRotation",
+                    "indent",
+                ],
             )?;
             let angle = p.attr("textRotation").map(uint).transpose()?.unwrap_or(0);
             if !matches!(angle, 0 | 45 | 255) {
                 return Err(UNSUPPORTED);
             }
             s.rotation = angle as u8;
+            // §18.8.1: one indent unit is three spaces in the default font.
+            if let Some(indent) = p.attr("indent") {
+                let indent = uint(indent)?;
+                if indent > 1
+                    || (indent != 0 && (p.attr("horizontal") != Some("left") || angle != 0))
+                {
+                    return Err(p.err(Fault::Unsupported));
+                }
+                if indent == 1 {
+                    // font 0 unless an explicit Normal style supplies the default.
+                    let default = self.fonts.first().ok_or(INVALID)?;
+                    s.indent = Some((default.px, default.bold, default.italic));
+                }
+            }
             if !matches!(p.attr("vertical"), None | Some("center")) {
                 return Err(UNSUPPORTED);
             }
@@ -339,6 +363,7 @@ impl Tables<'_> {
         s.origins
             .insert("applyAlignment".into(), n.origin("applyAlignment"));
         let wrap_origin = if let Some(b) = base.filter(|_| !apply) {
+            s.indent = b.indent;
             s.align = b.align;
             s.rotation = b.rotation;
             s.wrap = b.wrap;
@@ -392,6 +417,7 @@ pub(super) fn parse(doc: &Input, stop: &mut Stop) -> Checked<Vec<Style>> {
             let fmt = match n.get("formatCode")? {
                 "yyyy-mm-dd" => Format::Date,
                 "hh:mm" => Format::Time,
+                "#,##0" => Format::Grouped,
                 "0.0%" => Format::Percent,
                 "0%" => Format::WholePercent,
                 "General" => Format::General,
@@ -430,7 +456,7 @@ pub(super) fn parse(doc: &Input, stop: &mut Stop) -> Checked<Vec<Style>> {
         .iter()
         .map(|n| tab.xf(n, None))
         .collect::<Checked<Vec<_>>>()?;
-    let styles = list(root, "x:cellXfs", "x:xf")?
+    let mut styles = list(root, "x:cellXfs", "x:xf")?
         .iter()
         .map(|n| {
             tab.xf(n, Some(&parents))
@@ -438,12 +464,24 @@ pub(super) fn parse(doc: &Input, stop: &mut Stop) -> Checked<Vec<Style>> {
         })
         .collect::<Checked<Vec<_>>>()?;
     require(!styles.is_empty())?;
+    let mut normal = None;
+    let indented = styles.iter().any(|s| s.indent.is_some());
     if root.child("x:cellStyles").is_some() {
         for n in list(root, "x:cellStyles", "x:cellStyle")? {
             n.leaf("x:cellStyle", &["name", "xfId", "builtinId"])?;
             require(index(n, "xfId")? < parents.len())?;
             if let Some(s) = n.attr("builtinId") {
-                uint(s)?;
+                if uint(s)? == 0 && indented {
+                    let xf = &parents[index(n, "xfId")?];
+                    require(normal.replace((xf.px, xf.bold, xf.italic)).is_none())?;
+                }
+            }
+        }
+    }
+    if let Some(font) = normal {
+        for style in &mut styles {
+            if style.indent.is_some() {
+                style.indent = Some(font);
             }
         }
     }

@@ -5,12 +5,14 @@ use super::sheets::{column, flag, number, sequence, uint};
 use super::*;
 use std::collections::{BTreeMap, BTreeSet};
 
+mod definitions;
 #[cfg(not(target_arch = "wasm32"))]
 pub(super) mod diagnostics;
 mod grid;
 mod style;
 #[cfg(test)]
 mod tests;
+mod validation;
 mod value;
 
 type Origin = (u64, usize, bool);
@@ -80,11 +82,13 @@ fn area(s: &str) -> Checked<(Address, Address)> {
 }
 
 struct Table<'a> {
+    position: usize,
     root: &'a Node,
     entry: &'a Node,
     hidden: bool,
 }
 struct Workbook<'a> {
+    definitions: definitions::Definitions,
     has_view: bool,
     names: BTreeSet<String>,
     tables: Vec<Table<'a>>,
@@ -182,12 +186,14 @@ fn workbook<'a>(doc: &'a Input, stop: &mut Stop) -> Checked<Workbook<'a>> {
             _ => return Err(INVALID),
         };
         tables.push(Table {
+            position: tables.len(),
             root: doc.root(path)?,
             entry,
             hidden,
         });
     }
     require(links.is_empty())?;
+    let mut definitions = definitions::Definitions::default();
     if let Some(d) = book.child("x:definedNames") {
         d.check("x:definedNames", &[])?;
         let mut scopes = BTreeSet::new();
@@ -196,8 +202,13 @@ fn workbook<'a>(doc: &'a Input, stop: &mut Stop) -> Checked<Workbook<'a>> {
             let label = text(n, &["name", "localSheetId"])?;
             let name = n.get("name")?;
             if !matches!(name, "_xlnm.Print_Area" | "_xlnm.Print_Titles") {
-                stop.set("U16", "defined-name", &doc.main, book.part, None);
-                return Err(UNSUPPORTED);
+                definitions.add(n, label, &tables).map_err(|error| {
+                    if error.kind == Fault::Unsupported {
+                        stop.set("U16", "defined-name", &doc.main, book.part, None);
+                    }
+                    n.err(error.kind)
+                })?;
+                continue;
             }
             let position = index(n, "localSheetId")?;
             require(scopes.insert((position, name)))?;
@@ -232,6 +243,7 @@ fn workbook<'a>(doc: &'a Input, stop: &mut Stop) -> Checked<Workbook<'a>> {
         flag(calc, "fullCalcOnLoad", false)?;
     }
     Ok(Workbook {
+        definitions,
         has_view: book.child("x:bookViews").is_some(),
         names,
         tables,
@@ -271,6 +283,19 @@ pub(super) fn read_record(doc: &Input, stop: &mut Stop) -> Checked<Projection> {
     let mut totals = grid::Totals::default();
     let mut sheets = Vec::new();
     for table in &book.tables {
+        if let Some(rules) = table.root.child("x:dataValidations") {
+            validation::check(rules).map_err(|error| {
+                if error.kind == Fault::Unsupported {
+                    let path = doc
+                        .roots
+                        .iter()
+                        .find(|(_, n)| n.part == rules.part)
+                        .map_or("", |(p, _)| p);
+                    stop.set("U17", "sheet-data-validations", path, rules.part, None);
+                }
+                rules.err(error.kind)
+            })?;
+        }
         sheets.push(
             grid::parse(table, &book, &styles, &strings, &mut totals).inspect_err(|e| {
                 if e.kind == Fault::Unsupported
