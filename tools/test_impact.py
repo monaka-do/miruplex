@@ -113,6 +113,77 @@ class Impact(unittest.TestCase):
             self.assertTrue(i.blocked(task))
             self.assertFalse(i.blocked(('c'*40, *task[1:])))
 
+    def test_multiple_files_and_assignment(self):
+        sources = {'book/grid.rs': 'fn columns() {\n ((w * 256. + 18.) * 7. / 256.).floor()\n if pos > 4096. {}\n}',
+                   'deck/effects.rs': 'fn text_frame() {\n insets[i] = value as f64 / EMU;\n}\nfn offset() {\n 0 => (dist, 0.),\n}'}
+        with (tempfile.TemporaryDirectory() as tmp, patch.object(i, 'rules', return_value=i.rules()),
+              patch.object(i, 'ROOT', Path(tmp))):
+            office = Path(tmp)/'src/rebuild/src/package/office'
+            with patch.object(i, 'BASE', office):
+                def git(*args):
+                    subprocess.run(['git', *args], cwd=tmp, check=True)
+                git('init', '-q')
+                for name in sources:
+                    (office/name).parent.mkdir(parents=True)
+                    (office/name).write_text(sources[name])
+                git('add', '.')
+                git('-c','user.name=T','-c','user.email=t@example.org','commit','-qm','baseline')
+                book, slide = office/'book/grid.rs', office/'deck/effects.rs'
+                book.write_text(book.read_text().replace('* 7. / 256.', '* 8. / 256.'))
+                git('add', '.')
+                slide.write_text(slide.read_text().replace('/ EMU;', '/ EMU + 0.;', 1)
+                                 .replace('0 => (dist, 0.),','0 => (-dist, 0.),', 1))
+                self.assertEqual(i.snapshot()[1], 'inset+shadow+width')
+                mixed = i.snapshot()
+                git('add', '.')
+                self.assertEqual(i.snapshot(), mixed)
+                (Path(tmp)/'tracking').mkdir()
+                work = Path(tmp)/'tracking/work.yaml'
+                work.write_text('[]')
+                before = i.snapshot()
+                self.assertEqual(before[1], 'inset+shadow+width')
+                work.write_text('[{}]')
+                self.assertNotEqual(before, i.snapshot())
+                book.write_text(book.read_text().replace('4096.', '8192.'))
+                self.assertIsNone(i.snapshot())
+                book.write_text(subprocess.check_output(["git","show",":src/rebuild/src/package/office/book/grid.rs"],cwd=tmp).decode())
+                (Path(tmp)/"other.rs").touch()
+                self.assertIsNone(i.snapshot())
+
+    def test_multi_feedback_and_generated_mapping(self):
+        with tempfile.TemporaryDirectory() as tmp, patch.object(i, 'STATE', Path(tmp)):
+            task = ('head', 'inset+width', 'stamp')
+            i.remember(task)
+            i.feedback(task, 1)
+            self.assertTrue(i.blocked(('head','width','other')))
+            self.assertTrue(i.blocked(('head','inset+shadow','other')))
+            self.assertFalse(i.blocked(('head','shadow','other')))
+            hits = i.read_map()
+            union = i.combine('inset+width', hits)
+            self.assertEqual(union['formats'], ['excel','pptx'])
+            for name in ('rust','native'):
+                self.assertEqual(union[name], sorted(set(i.plan('width', hits)[name] +
+                                                         i.plan('inset', hits)[name])))
+            self.assertIn('pptx/office/masterInset', union['bindings']['inset']['specs'])
+            self.assertIn('excel-simple/iso/column-width', union['bindings']['width']['specs'])
+
+    def test_format_tier(self):
+        path = 'book/grid.rs'
+        old = 'fn place() {\n let x = xs[j - 1];\n if pos > 4096. {}\n}'
+        key = i.change(path, old, old.replace('let x = xs[j - 1];','let x = xs[j - 1] + 1.;'))
+        self.assertEqual(key, 'format_excel_place')
+        self.assertIsNone(i.change(path, old, old.replace('4096.', '8192.')))
+        self.assertIsNone(i.change(path, old, old.replace('let x = xs[j - 1];','let y = ys[i - 1];')))
+        from harness.iteration import commands, plan
+        full = plan('format_excel_parse+format_excel_place+inset', i.read_map())
+        self.assertEqual(len(full['native']), 56)
+        self.assertEqual({r['function'] for k,r in full['bindings'].items() if k.startswith('format_')},
+                         {'parse', 'place'})
+        steps = commands(['pptx','excel','pptx'])
+        self.assertEqual(len(steps), len(set(map(tuple,steps))))
+        self.assertEqual(sum(cmd[:2] == ['cargo','test'] for cmd in steps), 1)
+        self.assertFalse(any('word_rules' in str(cmd) for cmd in steps))
+
     def test_zero_tests(self):
         with self.assertRaises(ValueError):
             i.check_tests('test result: ok. 0 passed; 0 failed;', ['unmatched'])

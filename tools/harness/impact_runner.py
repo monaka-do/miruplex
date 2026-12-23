@@ -8,7 +8,7 @@ import tarfile
 from tempfile import TemporaryDirectory
 from time import perf_counter
 
-from harness import impact as policy
+from harness import impact as policy, iteration
 
 ROOT = policy.ROOT
 
@@ -85,31 +85,36 @@ def collect(head):
 
 def run(task):
     start = perf_counter()
+    broad = any(k.startswith('format_') for k in task[1].split('+'))
     try:
         hits, source = collect(task[0])
-        plan = policy.plan(task[1], hits)
+        plan = (iteration.plan if broad else policy.combine)(task[1], hits)
     except (ValueError, KeyError, TypeError, IndexError, OSError, subprocess.SubprocessError,
             tarfile.TarError, ImportError) as exc:
-        print('H16 full verification, unusable mapping:', type(exc).__name__)
+        print('H17 full verification, unusable mapping:', type(exc).__name__)
         return None
     prepared = perf_counter()
-    out = ROOT/'target/rebuild-vertical'
-    crate = ROOT/'src/rebuild'
-    # Independent of the coverage binary and the integration gate.
-    rust = build(crate, out, False)
-    tests(rust, plan['rust'])
-    if plan['native']:
-        reader = build(crate, out, True)
-        _, failures = probes(reader, plan['native'])
-        if failures:
-            raise ValueError('changed A13 observations: ' + ', '.join(failures))
-    if plan['cases']:
-        subprocess.run([sys.executable, '-B', policy.CT], cwd=ROOT, check=True)
+    if broad:
+        iteration.run(plan, probes)
+    else:
+        out = ROOT/'target/rebuild-vertical'
+        crate = ROOT/'src/rebuild'
+        # Independent of the coverage binary and the integration gate.
+        rust = build(crate, out, False)
+        tests(rust, plan['rust'])
+        if plan['native']:
+            reader = build(crate, out, True)
+            _, failures = probes(reader, plan['native'])
+            if failures:
+                raise ValueError('changed A13 observations: ' + ', '.join(failures))
+        if plan['cases']:
+            subprocess.run([sys.executable, '-B', policy.CT], cwd=ROOT, check=True)
     if task != policy.snapshot() or policy.blocked(task):
         raise ValueError('changed selection inputs')
     plan.update(task=task, coverage=source, preparation=prepared-start, total=perf_counter()-start)
     policy.save(policy.STATE/'last.json', plan)
     policy.remember(task)
-    print(f"PARTIAL {task[1]} Rust={len(plan['rust'])} A13={len(plan['native'])} "
+    rust = 'all-targets' if broad else len(plan['rust'])
+    print(f"PARTIAL {task[1]} Rust={rust} A13={len(plan['native'])} "
           f"CT={len(plan['cases'])} {source} {plan['total']:.2f}s (integration required)")
     return 0

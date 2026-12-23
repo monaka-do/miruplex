@@ -15,6 +15,16 @@ def tracked(*actions):
 
 
 class MetricsTest(unittest.TestCase):
+    def test_approval_time_excludes_incomplete_and_unknown(self):
+        one = dict(tracked("submit","approve"),stage="done",outcome={"elapsed_seconds":8})
+        two = dict(tracked("check_failed","submit","approve"),stage="done",outcome={"elapsed_seconds":20})
+        report = metrics({"one":one,"two":two,"unfinished":tracked("submit"),
+                          "legacy":dict(stage="done",history=[])})
+        self.assertEqual(report["approval_seconds"]["single_attempt"], dict(count=1,median=8))
+        self.assertEqual(report["approval_seconds"]["multiple_attempts"], dict(count=1,median=20))
+        self.assertEqual(report["approval_seconds"]["missing"],1)
+        self.assertEqual(report["approval_seconds"]["all"],dict(count=2,median=14))
+
     def test_denominators(self):
         a = tracked("check_failed", "submit", "recheck", "changes", "submit", "approve")
         a["history"][3]["finding"] = "CT-162"

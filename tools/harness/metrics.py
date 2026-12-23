@@ -1,5 +1,6 @@
 """Local event counts. A review finding is observable, an undiscovered bug is not."""
 from collections import Counter
+from statistics import median
 from datetime import datetime, timezone
 import re
 
@@ -75,6 +76,26 @@ def ratio(count, total):
     return dict(count=count, total=total, rate=count / total if total else None)
 
 
+def approval_times(state):
+    """Wall time includes development, verification, review and waits."""
+    groups = dict(all=[], single_attempt=[], multiple_attempts=[])
+    missing = 0
+    for row in state.values():
+        if row.get("stage") != "done":
+            continue
+        seconds = row.get("outcome", {}).get("elapsed_seconds")
+        if seconds is None:
+            missing += 1
+            continue
+        groups["all"].append(seconds)
+        attempts = sum(event_action(event) in ("submit", "recheck", "check_failed", "check_interrupted")
+                       for event in row["history"])
+        if attempts:
+            groups["single_attempt" if attempts == 1 else "multiple_attempts"].append(seconds)
+    return dict(missing=missing, **{key:dict(count=len(values), median=median(values) if values else None)
+                                    for key, values in groups.items()})
+
+
 def metrics(state):
     """Count attempts including cancelled assignments, without consuming free text.
 
@@ -107,6 +128,7 @@ def metrics(state):
         review_with_finding=ratio(findings, decisions),
         true_miss_rate=None,
         outcomes=outcome_totals(state),
+        approval_seconds=approval_times(state),
         legacy=dict(assignments=len(state) - assignments,
                     review_return=ratio(legacy["changes"], legacy["approve"] + legacy["changes"]),
                     check_failure=None, review_with_finding=None),

@@ -51,25 +51,42 @@ def entry(text, fn):
     return start, text.index('\n'+match[1]+'}', start)
 
 
+# Coarser coverage for reviewed placement expressions outside H16's probes.
+# Only these assignment shapes may use the format-level suite.
+FORMAT_LINES = {
+    'excel': [('book/grid.rs', 'place', r'(let (?:x = xs\[j - 1\]|y = ys\[i - 1\]))(?: [+-] [0-9]+\.[0-9]*)?;'),
+              ('book/grid.rs', 'parse', r'(default_width = f64::from\(base\)) \* [0-9]+\.[0-9]* \+ [0-9]+\.[0-9]*;')],
+    'pptx': [('deck/effects.rs', 'outer_shadow',
+              r'(let radius = value\("blurRad"\)\? as f64 / EMU)(?: [+-] [0-9]+\.[0-9]*)?;')],
+    'word': [('story/table/direct.rs', 'cell_format',
+              r'(let get = \|side\| Ok::<_, Error>\(f64::from\(styles::dxa\(mar.one\(side\)\?\)\?\)) / [0-9]+\.[0-9]*\);')],
+}
+
+
 def change(path, old, new):
     left, right = old.split('\n'), new.split('\n')
     if len(left) != len(right):
         return None
-    diff = [i for i, (a, b) in enumerate(zip(left, right)) if a != b]
-    if len(diff) != 1:
-        return None
-    pos = diff[0]
-    for key, (file, fn) in functions().items():
-        if file != path:
+    candidates = [(k, fn, SHAPES[k]) for k, (file, fn) in functions().items() if file == path]
+    candidates += [('format_'+fmt+'_'+fn, fn, pattern) for fmt, lines in FORMAT_LINES.items()
+                   for file, fn, pattern in lines if file == path]
+    keys = set()
+    for pos, (before, after) in enumerate(zip(left, right)):
+        if before == after:
             continue
-        start, end = entry(old, fn)
-        if not old.count('\n', 0, start) < pos <= old.count('\n', 0, end):
-            continue
-        if all(re.fullmatch(SHAPES[key], line.strip(' \t')) for line in (left[pos], right[pos])):
-            if key == 'shadow' and left[pos].split('=>')[0] != right[pos].split('=>')[0]:
+        for key, fn, pattern in candidates:
+            a, b = (re.fullmatch(pattern, line.strip(' \t')) for line in (before, after))
+            if not a or not b or a.groups() != b.groups():
+                continue
+            if key == 'shadow' and before.split('=>')[0] != after.split('=>')[0]:
                 return None
-            return key
-    return None
+            start, end = entry(old, fn)
+            if old.count('\n', 0, start) < pos <= old.count('\n', 0, end):
+                keys.add(key)
+                break
+        else:
+            return None
+    return '+'.join(sorted(keys)) or None
 
 
 def snapshot():
@@ -79,17 +96,26 @@ def snapshot():
         head = git('rev-parse', '--verify', 'HEAD').decode().strip()
         raw = git('status', '--porcelain=v1', '-z', '--untracked-files=all',
                   '--no-renames', '--ignore-submodules=none')
-        if raw.count(b'\0') != 1 or raw[:3] not in (b' M ', b'M  '):
-            return None
-        name = raw[3:-1].decode('ascii')
-        file = ROOT/name
-        if file.resolve() != file or not file.is_file() or not file.is_relative_to(BASE):
-            return None
-        old = git('show', head+':'+name).decode()
-        new = file.read_bytes()
-        key = change(file.relative_to(BASE).as_posix(), old, new.decode())
-        if key:
-            return head, key, sha256(raw[3:]+new).hexdigest()
+        keys, stamp = set(), sha256()
+        for record in sorted(raw.rstrip(b'\0').split(b'\0'), key=lambda row: row[3:]):
+            name = record[3:].decode('ascii')
+            file = ROOT/name
+            if file.resolve() != file or not file.is_file():
+                return None
+            if name != 'tracking/work.yaml' and (record[:3] not in (b' M ', b'M  ') or not file.is_relative_to(BASE)):
+                return None
+            new = file.read_bytes()
+            stamp.update(record[3:] + b'\0' + sha256(new).digest())
+            # Administrative assignment is fingerprinted, never executed.
+            if name == 'tracking/work.yaml':
+                continue
+            old = git('show', head+':'+name).decode()
+            key = change(file.relative_to(BASE).as_posix(), old, new.decode())
+            if not key:
+                return None
+            keys.update(key.split('+'))
+        if keys:
+            return head, '+'.join(sorted(keys)), stamp.hexdigest()
     except (OSError, ValueError, KeyError, subprocess.CalledProcessError):
         return None
 
@@ -106,7 +132,7 @@ def marker(task):
 
 
 def blocked(task):
-    return marker(task).with_suffix('.blocked').exists()
+    return any((STATE/task[0]/key).with_suffix('.blocked').exists() for key in task[1].split('+'))
 
 
 def remember(task):
@@ -119,7 +145,8 @@ def feedback(task, code):
     path = marker(task)/task[2]
     if path.is_file():
         if code:
-            save(marker(task).with_suffix('.blocked'), dict(task=task, status='suspected miss'))
+            for key in task[1].split('+'):
+                save((STATE/task[0]/key).with_suffix('.blocked'), dict(task=task, status='suspected miss'))
         path.unlink(missing_ok=True)
 
 
@@ -137,7 +164,7 @@ def table(name):
         return list(csv.DictReader(stream, delimiter='\t'))
 
 
-def plan(key, hits):
+def plan(key, hits, *, ledger=None):
     from check_tracking import load
     from regressions import validate as binding
     validate(hits)
@@ -151,7 +178,7 @@ def plan(key, hits):
         raise ValueError('unobserved change')
     cases = []
     if functions()[key][0].startswith('story/'):
-        for row in load('tracking/cases.yaml')['cases']:
+        for row in (ledger if ledger is not None else load('tracking/cases.yaml')['cases']):
             if row.get('regression_test') == CT:
                 binding(row)
                 cases.append(row['id'])
@@ -174,3 +201,34 @@ def check_tests(output, names):
     passed = re.findall(r'^test (\S+) \.\.\. ok$', output, re.M)
     if not names or sorted(passed) != sorted(names):
         raise ValueError('test selection incomplete')
+
+
+def formats(keys):
+    files = functions()
+    roots = {'story':'word', 'book':'excel', 'deck':'pptx'}
+    return sorted({key.split('_', 2)[1] if key.startswith('format_') else
+                   roots[files[key][0].split('/')[0]] for key in keys.split('+')})
+
+
+def combine(keys, hits):
+    """Join reviewed traces and specification ledgers. Never update an oracle."""
+    selected = keys.split('+')
+    from check_tracking import load
+    ledger = load('tracking/cases.yaml')['cases'] if 'word' in formats(keys) else None
+    parts = {key: plan(key, hits, ledger=ledger) for key in selected}
+    clauses = {r['id']:r['clause'] for r in table('a13-inputs.tsv')}
+    notes = {r['note']:r['iso'] for r in table('register.tsv')}
+    sources = json.loads((ROOT/'docs/rebuild/word-rules.json').read_text())['sources']
+    word = rules()
+    bindings = {}
+    for key, part in parts.items():
+        file, fn = functions()[key]
+        specs = {n:dict(clause=clauses[n], iso=notes.get(clauses[n], clauses[n]))
+                 for n in part['native']}
+        for rule, entry in word.items():
+            if entry['positive'] in part['static']:
+                specs[rule] = [sources[name]['iso'] for name in entry['sources']]
+        bindings[key] = dict(file=file, function=fn, specs=specs, **part)
+    return dict(key=keys, formats=formats(keys), bindings=bindings,
+                **{field: sorted({n for p in parts.values() for n in p[field]})
+                   for field in ('static','dynamic','linked','rust','native','cases')})

@@ -121,7 +121,7 @@ def verify_rebuild(proof):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--impact", action="store_true", help="H16 local impact analysis or full verification")
+    parser.add_argument("--impact", action="store_true", help="H17 multi-file impact analysis or full verification")
     parser.add_argument("--dev", action="store_true",
                         help="local partial checks for H15 edits, otherwise all")
     parser.add_argument("--legacy", action="store_true",
@@ -142,9 +142,9 @@ def main():
                 if status is not None:
                     return status
             except (OSError, ValueError, subprocess.SubprocessError) as error:
-                print("FAIL H16", str(error)[:300])
+                print("FAIL H17", str(error)[:300])
                 return 1
-        print("H16 full verification")
+        print("H17 full verification")
     focus = None
     if args.dev:
         from harness import dev_checks

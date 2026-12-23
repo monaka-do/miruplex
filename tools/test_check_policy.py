@@ -82,7 +82,7 @@ class PolicyTest(unittest.TestCase):
         self.assertEqual(SUITES["rebuild"], [command])
         for args in (["--legacy","all"], ["all"], ["all", "rebuild", "rebuild"], ["rebuild"]):
             with (self.subTest(args=args), TemporaryDirectory() as folder,
-                  patch.object(verify, "ROOT", Path(folder)), patch.object(sys, "argv", ["verify.py", *args]),
+                  patch.object(verify, "ROOT", Path(folder)), patch("harness.impact.STATE", Path(folder)/"target/impact"), patch.object(sys, "argv", ["verify.py", *args]),
                   patch("check_tracking.load", return_value={"cases": []}),
                   patch("harness.semantics.prepare"), patch("harness.semantics.finish"),
                   patch.object(verify, "browser_tests", return_value=nullcontext()),
@@ -111,7 +111,7 @@ class PolicyTest(unittest.TestCase):
                     proof.write_text(json.dumps(json.loads(proof.read_text()) | mutation))
 
             with (self.subTest(mutation=mutation), TemporaryDirectory() as folder,
-                  patch.object(verify, "ROOT", Path(folder)), patch.object(sys, "argv", ["verify.py", "rebuild"]),
+                  patch.object(verify, "ROOT", Path(folder)), patch("harness.impact.STATE", Path(folder)/"target/impact"), patch.object(sys, "argv", ["verify.py", "rebuild"]),
                   patch.object(verify.subprocess, "run", side_effect=incomplete),
                   redirect_stdout(StringIO()) as log):
                 self.assertEqual(verify.main(), 1)
@@ -238,7 +238,7 @@ class DevelopmentChecks(unittest.TestCase):
     def test_dev_does_not_issue_gate_proof(self):
         for mode, script in (("word", "word_rules.py"), ("excel", "a14.py"), ("pptx", "test_a15.py")):
             with (self.subTest(mode=mode), TemporaryDirectory() as folder,
-                  patch.object(verify, "ROOT", Path(folder)), patch.object(sys, "argv", ["verify.py", "--dev"]),
+                  patch.object(verify, "ROOT", Path(folder)), patch("harness.impact.STATE", Path(folder)/"target/impact"), patch.object(sys, "argv", ["verify.py", "--dev"]),
                   patch("harness.dev_checks.select", return_value=(mode, "stamp")),
                   patch.object(verify.subprocess, "run") as run, redirect_stdout(StringIO()) as out):
                 self.assertEqual(verify.main(), 0)
@@ -250,7 +250,7 @@ class DevelopmentChecks(unittest.TestCase):
                 self.assertFalse(list(Path(folder).rglob("rebuild.json")))
 
     def test_dev_ci_and_failure(self):
-        with (TemporaryDirectory() as folder, patch.object(verify, "ROOT", Path(folder)),
+        with (TemporaryDirectory() as folder, patch.object(verify, "ROOT", Path(folder)), patch("harness.impact.STATE", Path(folder)/"target/impact"),
               patch.object(sys, "argv", ["verify.py", "--dev"]), redirect_stdout(StringIO()),
               patch("harness.dev_checks.select", return_value=("word", "first")) as select,
               patch.object(verify.subprocess, "run", side_effect=PolicyTest.complete_candidate) as run):
@@ -263,7 +263,7 @@ class DevelopmentChecks(unittest.TestCase):
             self.assertEqual(len(list(Path(folder).rglob("rebuild.json"))), 1)
 
     def test_dev_fallback_and_stale(self):
-        with (TemporaryDirectory() as folder, patch.object(verify, "ROOT", Path(folder)),
+        with (TemporaryDirectory() as folder, patch.object(verify, "ROOT", Path(folder)), patch("harness.impact.STATE", Path(folder)/"target/impact"),
               patch.object(sys, "argv", ["verify.py", "--dev"]), redirect_stdout(StringIO()),
               patch("harness.dev_checks.select", return_value=None) as select,
               patch.object(verify.subprocess, "run", side_effect=PolicyTest.complete_candidate) as run):
@@ -334,7 +334,7 @@ class EngineChecks(unittest.TestCase):
     def test_active_dispatch(self):
         for args in ([], ['all'], ['regressions'], ['all', 'rebuild']):
             with (self.subTest(args=args), TemporaryDirectory() as folder,
-                  patch.object(verify, "ROOT", Path(folder)), patch.object(sys, "argv", ["verify.py", *args]),
+                  patch.object(verify, "ROOT", Path(folder)), patch("harness.impact.STATE", Path(folder)/"target/impact"), patch.object(sys, "argv", ["verify.py", *args]),
                   patch("check_tracking.load", return_value={"cases": [{"scope":"word","regression_test":"x"}]}),
                   patch("harness.semantics.prepare"), patch("harness.semantics.finish"),
                   patch.object(verify, "browser_tests", return_value=nullcontext()),

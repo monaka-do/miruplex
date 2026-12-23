@@ -424,7 +424,7 @@ word_probe は合成 DOCX の段落テキストを新エンジンのネイティ
 
 ### 共通 OOXML の必須試験（H01）
 
-開発中は [H16 の仕様・通過記録による選択](rebuild/h16.md) を `python tools/verify.py --impact` で利用できる。提出・承認・統合と CI は従来どおり全必須検査を実行する。
+開発中は `python tools/verify.py --impact` で [H17 の複数変更の試験選択](rebuild/h17.md) を使う。[H16](rebuild/h16.md) の単一変更から対象を拡大した。PARTIAL は開発中の結果に限る。全検証への切替を確認した後、同じ版の全検証を手動で繰り返さず、確定版ではハーネスの提出時にまとめる。提出・承認・統合と CI は従来どおり全必須検査を実行する。
 
 開発中の座標計算の調整は [H15 の試行条件](rebuild/h15.md) に従い、任意で `python tools/verify.py --dev` を使える。PARTIAL を提出・統合の合格に使わない。
 
