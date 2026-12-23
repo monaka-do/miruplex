@@ -6,6 +6,7 @@ import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'tools/rebuild'))
 from a8_scan import scan
+from audit_stops import observe, pack
 
 R = 'http://schemas.openxmlformats.org/package/2006/relationships'
 T = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships/'
@@ -67,6 +68,67 @@ class ScanTests(unittest.TestCase):
             '</Relationships>').encode()
         self.assertNotIn(('U05', 'drawing-without-picture'), rules(parts))
         self.assertIn(('S03', 'missing-target'), rules(parts))
+
+    def assert_strict(self, parts):
+        row = observe(pack(parts))
+        self.assertEqual((row['stage'], row['reason']), ('Read', 'strict'))
+
+    def test_hidden_notes_are_not_generic_vml(self):
+        import a17_1 as fixture
+        files = {k: v.encode() for k, v in fixture.fixture(2).items()}
+        self.assert_strict(files)
+        result = rules(files)
+        self.assertFalse({code for code, _ in result} & {'U02', 'U04', 'U05', 'U10'})
+        self.assertIn((None, 'hidden-note-unverified'), result)
+        self.assertNotIn(fixture.AUTHOR, json.dumps(scan(files)))
+        self.assertNotIn(fixture.BODY, json.dumps(scan(files)))
+        for before, after in [(b'hidden', b'visible'), (b'Note', b'Button'),
+                              (b'</x:Column>', b'</x:Column><x:Visible/>'),
+                              (b'v:shape', b'x:shape')]:
+            changed = files[fixture.VML].replace(before, after)
+            self.assertIn(('U02', 'vml-part'), rules({**files, fixture.VML: changed}))
+        self.assertIn(('U04', 'note-pair'), rules({**files, fixture.RELS:
+            files[fixture.RELS].replace(b'/comments"', b'/unknown"')}))
+        self.assertEqual(rules({fixture.VML: b'<!DOCTYPE xml><xml/>'}), {('S06', 'xml-dtd')})
+        self.assertEqual(rules({fixture.VML: b'<xml>'}), {('K03', 'xml-syntax')})
+
+    def test_chart_only_drawing_and_unknown_links(self):
+        import a17_2 as fixture
+        for example in fixture.CASES:
+            files = {k: v.encode() for k, v in fixture.parts(example).items()}
+            self.assert_strict(files)
+            result = rules(files)
+            self.assertFalse({code for code, _ in result} & {'U05', 'U17', 'U22'})
+            self.assertIn((None, 'chart-unverified'), result)
+        links = files[fixture.LINKS]
+        self.assertIn(('U05', 'drawing-without-picture'), rules({**files, fixture.LINKS:
+            links.replace(b'/chart"', b'/unknown"')}))
+        self.assertIn(('S04', 'external-target'), rules({**files, fixture.LINKS:
+            links.replace(b'Target=', b'TargetMode="External" Target=')}))
+        self.assertIn(('S03', 'missing-target'), rules({k: v for k, v in files.items() if k != fixture.PART}))
+        malformed = rules({**files, fixture.LINKS: links[:-1]})
+        self.assertIn(('K03', 'xml-syntax'), malformed)
+        self.assertNotIn(('U05', 'drawing-without-picture'), malformed)
+        self.assertIn(('U22', 'chart-kind'), rules({**files, fixture.PART:
+            files[fixture.PART].replace(b'lineChart', b'radarChart')}))
+
+    def test_master_id_and_private_notes(self):
+        import a18_1 as fixture
+        files = fixture.deck(2, True)
+        self.assert_strict(files)
+        result = rules(files)
+        self.assertFalse({code for code, _ in result} & {'U05', 'U20'})
+        self.assertIn((None, 'notes-master-unverified'), result)
+        self.assertNotIn(fixture.TOKEN, json.dumps(scan(files)))
+        path = fixture.q.P
+        self.assertIn(('U20', 'notes-master-list'), rules({**files, path:
+            files[path].replace(b'r:id="rNote"', b'r:id="other"')}))
+        master = fixture.MASTER
+        self.assertIn(('U21', 'notes-style'), rules({**files, master:
+            files[master].replace(b'</p:notesMaster>', b'<p:notesStyle/></p:notesMaster>')}))
+        rels = fixture.rels(path)
+        self.assertIn(('U05', 'unsupported-edge'), rules({**files, rels:
+            files[rels].replace(b'/notesMaster"', b'/notesSlide"')}))
 
     def test_word_inheritance(self):
         xml = (f'<w:styles xmlns:w="{W}"><w:style w:type="character" w:styleId="a">'

@@ -9582,3 +9582,36 @@ cases:
       command: python tools/verify.py rebuild
       evidence: [tools/rebuild/check_candidate.py, docs/rebuild/h9.md]
     benchmark: {required: false, status: not_required, reason: 診断結果の分類のみ}
+- id: CT-316
+  registration_version: 2
+  registered_at: '2026-12-23T06:50:51.012539+00:00'
+  files: [tools/rebuild/a8_scan.py]
+  scope: shared
+  category: visibility
+  tags: [security]
+  priority: P2
+  release_blocker: false
+  title: 読み込み済みの非表示コメント・図表・ノートを静的に未対応と誤認する
+  target_version: harness-H10
+  status: tested
+  targets: [EC-01, EC-04]
+  fixtures: [A07]
+  assumptions: 6679a6d の診断器に対する合成入力の回帰検査
+  resolution:
+    policy: proposed
+    criterion: 成功6例の構造を未確認に分け、不正関係・対象外構造と安全上の候補を維持する
+  verification:
+    lean: {required: false, status: not_required, reason: 診断ツールの有限対照}
+    unit_test:
+      required: true
+      status: passed
+      version: harness-H10
+      command: python -B tests/rebuild/test_a8_scan.py
+      evidence: [tests/rebuild/test_a8_scan.py, docs/rebuild/h10.md]
+    integration_test:
+      required: true
+      status: passed
+      version: harness-H10
+      command: python tools/verify.py rebuild
+      evidence: [tools/rebuild/check_candidate.py, docs/rebuild/h10.md]
+    benchmark: {required: false, status: not_required, reason: 診断結果の分類のみ}

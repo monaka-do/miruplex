@@ -2,6 +2,7 @@
 
 Never select a branch for display here. Findings concern raw XML and can be
 masked by an earlier stop or by MCE. Only fixed labels leave this module.
+An a0 of None marks an unverified observation excluded from A0 counts.
 """
 from collections import Counter
 from posixpath import dirname, join, normpath
@@ -25,8 +26,11 @@ KNOWN = re.compile(
     r'footnotes|endnotes)|xl/(?:workbook|styles|worksheets/sheet[0-9]+|drawings/drawing[0-9]+)|'
     r'ppt/(?:presentation|slideMasters/slideMaster[0-9]+|slideLayouts/slideLayout[0-9]+|'
     r'slides/slide[0-9]+)|(?:word|xl|ppt)/(?:theme/theme|charts/chart)[0-9]+)\.xml')
-UNSUPPORTED_EDGES = {'notesSlide', 'notesMaster', 'footnotes', 'endnotes', 'custom-properties', 'table'}
-RELATIONS = UNSUPPORTED_EDGES | {'comments', 'drawing', 'image', 'chart', 'hyperlink',
+RID = LINK[:-1] + '}id'
+VML = 'urn:schemas-microsoft-com:vml}'
+EXCEL = 'urn:schemas-microsoft-com:office:excel}'
+UNSUPPORTED_EDGES = {'footnotes', 'endnotes', 'custom-properties', 'table'}
+RELATIONS = UNSUPPORTED_EDGES | {'notesSlide', 'notesMaster', 'comments', 'drawing', 'image', 'chart', 'hyperlink',
                                 'slideLayout', 'slideMaster', 'vmlDrawing'}
 
 
@@ -122,15 +126,18 @@ def relationships(path, events, parts, links, add):
         if target in targets:
             add('U04', 'reused-target', kind)
         targets.add(target)
-        links[path].append((kind, target))
+        links[path].append((kind, target, attrs.get('Id')))
         if target not in parts:
             add('S03', 'missing-target', kind)
-        if kind in UNSUPPORTED_EDGES or (kind == 'comments' and path.startswith('xl/')):
+        if kind in UNSUPPORTED_EDGES:
             add('U05', 'unsupported-edge', kind)
         elif kind == 'chart':
-            add('U22', 'chart-edge', kind)
-        elif kind == 'vmlDrawing':
+            if not path.startswith('xl/drawings/_rels/'):
+                add('U22', 'chart-edge', kind)
+        elif kind == 'vmlDrawing' and not path.startswith('xl/worksheets/_rels/'):
             add('U04', 'vml-edge', kind)
+        elif kind == 'comments' and path.startswith('xl/') and not path.startswith('xl/worksheets/_rels/'):
+            add('U05', 'unsupported-edge', kind)
 
 
 def manifest(events, parts, add):
@@ -203,6 +210,22 @@ def word(events, ns, add):
             key = parents.get(key)
 
 
+def hidden_notes(events):
+    # Part 4 §§19.5.2.12, 19.5.2.65. Check only the shape signature.
+    # Text and cell coordinates are intentionally not retained by parse().
+    if events[0] != ('xml', {}, None) or len(events) == 1 or (len(events)-1) % 4:
+        return False
+    for i in range(1, len(events), 4):
+        shape, client, row, column = events[i:i+4]
+        attrs = shape[1]
+        if (shape[0] != VML+'shape' or shape[2] != 0 or set(attrs) != {'id', 'style'}
+                or not attrs['id'].strip() or attrs['style'] not in {'visibility:hidden', 'visibility:hidden;'}
+                or client != (EXCEL+'ClientData', {'ObjectType': 'Note'}, i)
+                or row != (EXCEL+'Row', {}, i+1) or column != (EXCEL+'Column', {}, i+1)):
+            return False
+    return True
+
+
 def sheet(events, add):
     for tag, attrs, parent in events:
         if tag == X+'definedName' and attrs.get('name') not in {'_xlnm.Print_Area', '_xlnm.Print_Titles'}:
@@ -219,7 +242,7 @@ def sheet(events, add):
         elif tag == X+'f' and attrs:
             add('U19', 'formula-attributes')
         elif parent == 0 and tag in {X+'conditionalFormatting', X+'autoFilter', X+'tableParts',
-                                     X+'headerFooter', X+'legacyDrawing', X+'extLst'}:
+                                     X+'headerFooter', X+'extLst'}:
             add('U10', 'worksheet-' + tag[len(X):])
 
 
@@ -227,8 +250,8 @@ def slides(events, add):
     root = events[0][0]
     indices = set()
     for tag, attrs, parent in events:
-        if tag == P+'notesMasterIdLst':
-            add('U20', 'notes-master-list')
+        if tag == P+'notesStyle' and root == P+'notesMaster':
+            add('U21', 'notes-style')
         elif tag == P+'hf' and root == P+'sldMaster':
             add('U21', 'master-header-footer')
         elif tag == P+'bgPr':
@@ -254,7 +277,8 @@ def slides(events, add):
 def scan(parts):
     """Return bounded, deduplicated observations in package order, never XML values."""
     findings = Counter()
-    links, labels = {}, {}
+    links, labels, roots = {}, {}, {}
+    master_lists, legacy = {}, {}
     remaining = 32768
     for ordinal, (path, raw) in enumerate(parts.items(), 1):
         part = labels[path] = label(path, ordinal)
@@ -262,9 +286,7 @@ def scan(parts):
         def add(a0, rule, relation=None):
             findings[a0, rule, part, relation] += 1
 
-        if path.endswith('.vml'):
-            add('U02', 'vml-part')
-        if not path.endswith(('.xml', '.rels')):
+        if not path.endswith(('.xml', '.rels', '.vml')):
             continue
         try:
             events, ns = parse(path, raw, remaining)
@@ -281,18 +303,40 @@ def scan(parts):
             relationships(path, events, parts, links, add)
         else:
             remaining -= len(events)
-            if root.startswith(W):
+            roots[path] = root
+            if path.endswith('.vml'):
+                if dirname(path) == 'xl/drawings' and hidden_notes(events):
+                    add(None, 'hidden-note-unverified')
+                else:
+                    add('U02', 'vml-part')
+            elif root.startswith(W):
                 word(events, ns, add)
             elif root.startswith(X):
                 sheet(events, add)
-            elif root in {P+'presentation', P+'sld', P+'sldMaster', P+'sldLayout'}:
+                if root == X+'worksheet':
+                    legacy[path] = [attrs.get(RID) for tag, attrs, owner in events
+                                    if tag == X+'legacyDrawing' and owner == 0]
+            elif root in {P+'presentation', P+'sld', P+'sldMaster', P+'sldLayout', P+'notesMaster'}:
                 slides(events, add)
+                if root == P+'presentation':
+                    lists = {i for i, (tag, _, owner) in enumerate(events)
+                             if tag == P+'notesMasterIdLst' and owner == 0}
+                    refs = [a.get(RID) if t == P+'notesMasterId' else None
+                            for t, a, parent in events if parent in lists]
+                    master_lists[path] = (len(lists), refs)
             elif root == XDR+'wsDr':
                 for tag, _, parent in events:
                     if parent == 0 and tag in {XDR+'oneCellAnchor', XDR+'twoCellAnchor'}:
-                        add('U17', 'drawing-anchor')
+                        if tag == XDR+'oneCellAnchor':
+                            add('U17', 'drawing-anchor')
+                        else:
+                            add(None, 'two-cell-anchor-unverified')
             elif root == C+'chartSpace':
-                for tag, attrs, _ in events:
+                for tag, attrs, parent in events:
+                    if (path.startswith('xl/') and parent is not None and events[parent][0] == C+'plotArea'
+                            and tag.startswith(C) and tag.endswith('Chart')
+                            and tag not in {C+'barChart', C+'lineChart', C+'doughnutChart', C+'scatterChart'}):
+                        add('U22', 'chart-kind')
                     if tag in {C+'axId', C+'crossAx'} and 'val' in attrs:
                         raw = attrs['val'].strip()
                         if re.fullmatch('[+-]?[0-9]+', raw):
@@ -307,14 +351,52 @@ def scan(parts):
             if root in {X+'worksheet', A+'theme'}:
                 if any(tag.startswith('http://schemas.microsoft.com/') for tag, _, _ in events):
                     add('U07', 'extension-namespace')
-    for edges in links.values():
-        for kind, dest in edges:
-            if kind == 'drawing' and dest in parts:
-                folder, _, name = dest.rpartition('/')
-                key = join(folder, '_rels', name + '.rels')
-                if key in parts and key not in links:
-                    continue  # malformed or over budget, edge presence unknown
-                if not any(k == 'image' for k, _ in links.get(key, [])):
+
+    def related(path):
+        folder, _, name = path.rpartition('/')
+        key = join(folder, '_rels', name + '.rels')
+        # A discarded relationship part cannot establish the absence of a role.
+        return links.get(key) if key in parts else []
+
+    # A17-1, A18-1. Role pairing and explicit references are necessary,
+    # not sufficient. Never infer a product result from a static match.
+    for path, ids in legacy.items():
+        edges = related(path)
+        if edges is None:
+            continue
+        vml = [rid for kind, _, rid in edges if kind == 'vmlDrawing']
+        comments = sum(kind == 'comments' for kind, _, _ in edges)
+        if (ids or vml or comments) and not (comments == len(vml) == 1 and ids == vml and vml[0]):
+            findings['U04', 'note-pair', labels[path], 'vmlDrawing'] += 1
+    for path, (lists, ids) in master_lists.items():
+        edges = related(path)
+        if edges is None:
+            continue
+        masters = [rid for kind, _, rid in edges if kind == 'notesMaster']
+        if lists or masters:
+            if lists == len(masters) == 1 and ids == masters and masters[0]:
+                findings[None, 'notes-master-unverified', labels[path], 'notesMaster'] += 1
+            else:
+                findings['U20', 'notes-master-list', labels[path], 'notesMaster'] += 1
+    for owner, edges in links.items():
+        folder, _, leaf = owner.rpartition('/')
+        source = join(dirname(folder), leaf[:-5])
+        for kind, dest, _ in edges:
+            if kind in {'notesSlide', 'notesMaster'}:
+                owners = {P+'sld'} if kind == 'notesSlide' else {P+'presentation', P+'notes'}
+                if ((source in roots and roots[source] not in owners)
+                        or (dest in roots and roots[dest] != P+('notes' if kind == 'notesSlide' else kind))):
+                    findings['U05', 'unsupported-edge', labels[owner], kind] += 1
+                else:
+                    findings[None, 'notes-edge-unverified', labels[owner], kind] += 1
+            elif kind == 'drawing' and dest in parts:
+                children = related(dest)
+                if children is None:
+                    continue
+                roles = {k for k, _, _ in children}
+                if 'chart' in roles and owner.startswith('xl/worksheets/_rels/'):
+                    findings[None, 'chart-unverified', labels[dest], 'chart'] += 1
+                elif 'image' not in roles:
                     findings['U05', 'drawing-without-picture', labels[dest], 'drawing'] += 1
     return [dict(a0=a0, rule=rule, part=part, relationship=rel, count=n)
             for (a0, rule, part, rel), n in findings.items()]
