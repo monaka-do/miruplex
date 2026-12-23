@@ -9615,3 +9615,31 @@ cases:
       command: python tools/verify.py rebuild
       evidence: [tools/rebuild/check_candidate.py, docs/rebuild/h10.md]
     benchmark: {required: false, status: not_required, reason: 診断結果の分類のみ}
+- id: CT-317
+  registration_version: 2
+  registered_at: '2026-12-23T08:35:40.749565+00:00'
+  files: [tools/second_browser.py]
+  scope: shared
+  category: scheduling
+  tags: []
+  priority: P2
+  release_blocker: false
+  title: 合成Wordの投影を照合した後に静止ページの撮影が停止する
+  target_version: word-projection-capture
+  status: specified
+  targets: [EC-04]
+  fixtures: [W02]
+  assumptions: 3形式の共通投影試験の撮影処理。Chromium 156.0.8078.79 の Word 投影4画面。Rust 試験が生成した projection を使用
+  resolution:
+    policy: proposed
+    criterion: 撮影の時間切れだけを30秒の総枠内で再試行し、毎回の再照合と画面寸法を維持する
+  verification:
+    lean: {required: false, status: not_required, reason: 実ブラウザの撮影}
+    unit_test: {required: false, status: not_required, reason: 実ブラウザで再現と画像を照合}
+    integration_test:
+      required: true
+      status: passed
+      version: word-projection-capture
+      command: python tools/second_browser.py target/replay
+      evidence: [tools/second_browser.py, counterexamples.md]
+    benchmark: {required: false, status: not_required, reason: 性能基準の変更なし}

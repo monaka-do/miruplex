@@ -316,3 +316,4 @@
 - CT-314　画像辺のないExcel図表が描画への関係で停止する。[A17-2](docs/rebuild/a17-2.md) の対照で確認。
 - CT-315　固定12件で成功増加と成功喪失・安全停止の消失が同じ例外になる。[H9](docs/rebuild/h9.md) の合成対照で確認。
 - CT-316　読み込み済みの非表示コメント・図表・ノートを静的に未対応と誤認する。[H10](docs/rebuild/h10.md) の合成対照で確認。
+- CT-317　Chromium 156 で Word 投影の撮影が30秒で停止。検証器のローカルサーバーで `python tools/second_browser.py target/replay`（projection のコピー）を実行。同じページの再試行は8回中4回失敗。[再作成と再照合](tools/second_browser.py)は8回すべて合格し、4画像が変更前とバイト一致。ブラウザ内部の原因は未確定。

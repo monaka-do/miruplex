@@ -3,16 +3,40 @@ import json
 import os
 from pathlib import Path
 import sys
+from time import monotonic
 
 from PIL import Image, ImageChops
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import TimeoutError as CaptureTimeout, sync_playwright
 
 VISIBLE = "公開・保存結果"
 MARKERS = ("HIDDEN_SENTINEL", "INSTR_SENTINEL")
 
 
 def word(browser, probe, output, stem, expected=VISIBLE):
-    page = browser.new_page(viewport={"width": 360 if expected == VISIBLE else 600, "height": 80})
+    # Chromium 156 can stall on capture for the lifetime of a static page.
+    # Retry only a screenshot timeout. Re-run all checks on each fresh page.
+    deadline = monotonic() + 30
+    while True:
+        page = browser.new_page(viewport={"width": 360 if expected == VISIBLE else 600, "height": 80})
+        try:
+            check_word(page, probe, stem, expected)
+            remaining = int((deadline - monotonic()) * 1000)
+            if remaining <= 0:
+                raise CaptureTimeout("Word capture exceeded 30 seconds")
+            try:
+                png = page.screenshot(timeout=min(3000, remaining))
+            except CaptureTimeout:
+                if remaining <= 3000:
+                    raise
+                print(f"Retrying Word capture on a fresh page: {stem}", file=sys.stderr)
+                continue
+            (output / (stem + ".png")).write_bytes(png)
+            return
+        finally:
+            page.close()
+
+
+def check_word(page, probe, stem, expected):
     messages = []
     page.on("console", lambda msg: messages.append(msg.text))
     page.on("pageerror", lambda error: messages.append(str(error)))
@@ -30,8 +54,6 @@ def word(browser, probe, output, stem, expected=VISIBLE):
     assert not messages
     for surface in (response, page.content(), tree, messages):
         assert not any(marker in json.dumps(surface) for marker in MARKERS)
-    page.screenshot(path=output / (stem + ".png"))
-    page.close()
 
 
 def slides(browser, probe, output):
