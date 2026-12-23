@@ -57,6 +57,20 @@ class StopTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     stops.validate(report)
 
+    def test_current_changes_are_explained_but_never_auto_approved(self):
+        for prefix, donor, label in [('31dd0f6c', 'a214c5e3', 'new-read'),
+                                     ('31dd0f6c', '6cb576b8', 'stop-changed'),
+                                     ('a214c5e3', '6cb576b8', 'lost-read'),
+                                     ('28e617cd', 'a214c5e3', 'safety-regression')]:
+            report = deepcopy(self.report)
+            def row(key):
+                return next(r for r in report['originals'] if r['sha256'].startswith(key)
+                            and r['mode'] == 'strict')
+            target = row(prefix)
+            target.update(row(donor), sha256=target['sha256'])
+            with self.assertRaisesRegex(ValueError, label):
+                stops.validate(report)
+
     def test_identity_and_mode(self):
         for defect in ('missing', 'duplicate', 'mode'):
             report = deepcopy(self.report)

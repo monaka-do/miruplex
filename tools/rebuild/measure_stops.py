@@ -148,6 +148,36 @@ CURRENT_STOPS = {
 }
 
 
+def expected_row(h, mode, group, *, current):
+    identity = h[:8] if group == 'originals' else h
+    expected = ORIGINALS[identity] if group == 'originals' else CONTRASTS[identity]
+    if current:
+        expected = CURRENT_STOPS.get(identity, expected)
+    reason, part, name, link, byte, element, code, rule, source = expected
+    stage = 'Read' if reason == 'strict' else reason.split('.')[0]
+    note = 'read-success' if stage == 'Read' else 'package-before-xml-location'
+    return dict(sha256=h, mode=mode, stage=stage, reason=reason, part=part,
+                part_name=name, relationship=link, byte=byte, element=element,
+                a0=code, rule=rule, source=source, position_note=note if byte is None else None)
+
+
+def classify(expected, observed):
+    """Classify an exact mismatch. Neither more reads nor a later stop approves it."""
+    if expected == observed:
+        return 'unchanged'
+    # A16 reveals a second, external-target stop behind the dangling override.
+    if ((expected['a0'] or '').startswith('S') or
+            (expected['sha256'].startswith('8042790f') and observed.get('stage') == 'Read')):
+        return 'safety-regression'
+    if expected['stage'] == 'Read':
+        if observed.get('reason') != 'strict' or observed.get('stage') != 'Read':
+            return 'lost-read'
+        return 'evidence-changed'
+    if observed.get('stage') == 'Read':
+        return 'new-read'
+    return 'stop-changed'
+
+
 def validate(report, *, current=True):
     """Apply the reference expectations separately from collecting observations."""
     require(sha256(''.join(sorted(PINS)).encode()).hexdigest() == IDENTITY)
@@ -160,14 +190,8 @@ def validate(report, *, current=True):
             require(key in remaining)
             remaining.remove(key)
             h = key[0]
-            expected = ORIGINALS[h[:8]] if group == 'originals' else CONTRASTS[h]
-            if current:
-                identity = h[:8] if group == 'originals' else h
-                expected = CURRENT_STOPS.get(identity, expected)
-            reason, part, name, link, byte, element, code, rule, source = expected
-            stage = 'Read' if reason == 'strict' else reason.split('.')[0]
-            note = 'read-success' if stage == 'Read' else 'package-before-xml-location'
-            require(row == dict(sha256=h, mode=key[1], stage=stage, reason=reason, part=part,
-                                part_name=name, relationship=link, byte=byte, element=element,
-                                a0=code, rule=rule, source=source, position_note=note if byte is None else None))
+            expected = expected_row(h, key[1], group, current=current)
+            if current and row != expected:
+                raise ValueError(f'A13 stop evidence mismatch: {h} {key[1]} {classify(expected, row)}')
+            require(row == expected)
         require(not remaining)

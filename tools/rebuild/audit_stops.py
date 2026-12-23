@@ -12,7 +12,7 @@ from load_summary import ROOT, OFFICE, diagnostic
 from a8_controls import replay
 
 FIXTURES = ROOT/'tests/fixtures/office-testset'
-# A7 accepted exactly one. Keep this inventory independent of file names and order.
+# Freeze identities independently of file names and order.
 # The A8 Python diagnostics retain their own 48-entry cap. The engine
 # now reaches OPC for this pinned 51-entry input.
 DIAGNOSTIC_ONLY_SKIP = '6875b1047d670902470878404008fe2f22925376610e9ce358d34597a486b0d1'
@@ -148,10 +148,18 @@ def structures(parts, findings):
     return result
 
 
+# A read alone never establishes the model or the rendered result.
+DISPLAY_EVIDENCE = {
+    'a214c5e35e1ab9f9518924e6daa04431065276c23b822bac120d468e5b84dc1a': 'A7-positive',
+    'b0b9c633ebbc077a81969257270a51d52ac9cfd26e5971854f4ee1388078bf79': 'A10-positive',
+}
+
+
 def audit(source=None):
     from a8_scan import scan
+    from measure_stops import expected_row, classify
     blobs = pinned(inputs() if source is None else source)
-    positive, = (data for h, data in blobs.items() if PINS[h] == ('XLSX', 'strict'))
+    positive, = (blobs[h] for h, evidence in DISPLAY_EVIDENCE.items() if evidence == 'A7-positive')
     theme = unpack(positive)['xl/theme/theme1.xml']
     rows = []
     counts = Counter()
@@ -162,8 +170,16 @@ def audit(source=None):
         parts = unpack(blobs[h])
         if kind == 'DOCX' and parts is not None:
             word_stop(blobs[h], parts, original)
-        if (original['rule'] or original['reason']) != expected:
+        # Compare exactly the fields available to A8. A13 also checks XML offsets,
+        # direct vs inferred evidence and compatible reads on its own run.
+        baseline = expected_row(h, 'strict', 'originals', current=True)
+        if (baseline['rule'] or baseline['reason']) != expected:
             raise ValueError
+        for key in ('mode', 'element', 'source', 'position_note'):
+            del baseline[key]
+        if baseline['byte'] is None or not (kind == 'DOCX' and baseline['stage'] == 'Structure'):
+            del baseline['byte']
+        change = classify(baseline, dict(original, sha256=h))
         success = original['stage'] == 'Read'
         opened += success
         if (parts is None) != (h == DIAGNOSTIC_ONLY_SKIP):
@@ -172,21 +188,23 @@ def audit(source=None):
         isolated = structures(parts, findings) if parts else []
         controls = []
         # Keep the Word controls for comparison after the original opens.
-        if parts and ((success and kind == 'DOCX') or
-                      (not success and not original['a0'].startswith('S'))):
+        if (parts and change == 'unchanged' and
+                ((success and kind == 'DOCX') or (not success and not original['a0'].startswith('S')))):
             controls = replay(kind, parts, lambda d: contrast(kind, d), theme)
         if not success:
             for name, group in [('original', [original]), ('static', findings), ('controls', controls)]:
                 layers[name].update({item['a0'] for item in group if item['a0']})
             counts.update({v['a0'] for v in [original, *findings, *controls] if v['a0']})
-        positive_id = 'A10-positive' if kind == 'DOCX' else 'A7-positive'
-        rows.append(dict(sha256=h, format=kind, original=original, static=findings,
+        positive_id = DISPLAY_EVIDENCE.get(h, 'unassessed') if change == 'unchanged' else 'unassessed'
+        rows.append(dict(sha256=h, format=kind, original=original, static=findings, change=change,
                          members=len(parts) if parts else None,
                          xml_parts=sum(k.endswith(('.xml', '.rels')) for k in parts) if parts else 0,
                          isolated=isolated, controls=controls,
                          model=positive_id if success else 'blocked',
                          layout_and_display=positive_id if success else 'unassessed'))
-    return dict(total=len(rows), opened=opened, affected=dict(sorted(counts.items())),
+    changes = {row['change'] for row in rows} - {'unchanged'}
+    verdict = 'reject' if changes & {'lost-read', 'safety-regression'} else 'review' if changes else 'pass'
+    return dict(total=len(rows), opened=opened, verdict=verdict, affected=dict(sorted(counts.items())),
                 by_evidence=layers, documents=rows)
 
 
@@ -194,6 +212,8 @@ if __name__ == '__main__':
     try:
         if len(sys.argv) != 1:
             raise ValueError
-        print(json.dumps(audit(), indent=2, sort_keys=True))
+        result = audit()
+        print(json.dumps(result, indent=2, sort_keys=True))
+        sys.exit({'pass': 0, 'review': 2, 'reject': 1}[result['verdict']])
     except Exception:
         sys.exit('A8 unavailable: check pinned fixtures and native examples.')

@@ -9549,3 +9549,36 @@ cases:
       command: python tools/verify.py rebuild
       evidence: [tests/rebuild/a17_2_browser.py, docs/rebuild/a17-2.md]
     benchmark: {required: false, status: not_required, reason: 合成入力の機能対照}
+- id: CT-315
+  registration_version: 2
+  registered_at: '2026-12-23T06:48:10.619310+00:00'
+  files: [tools/rebuild/audit_stops.py, tools/rebuild/measure_stops.py]
+  scope: shared
+  category: scheduling
+  tags: [security]
+  priority: P2
+  release_blocker: false
+  title: 固定12件で成功増加と成功喪失・安全停止の消失が同じ例外になる
+  target_version: harness-H9
+  status: tested
+  targets: [EC-01, EC-04]
+  fixtures: [A07]
+  assumptions: 6679a6d の診断器に対する合成入力の回帰検査
+  resolution:
+    policy: proposed
+    criterion: 3件目の成功は審査に回し、同数の入替や安全停止の消失を拒否し、未検証の表示を成功にしない
+  verification:
+    lean: {required: false, status: not_required, reason: 診断ツールの有限対照}
+    unit_test:
+      required: true
+      status: passed
+      version: harness-H9
+      command: python -B tests/rebuild/test_audit_stops.py
+      evidence: [tests/rebuild/test_audit_stops.py, docs/rebuild/h9.md]
+    integration_test:
+      required: true
+      status: passed
+      version: harness-H9
+      command: python tools/verify.py rebuild
+      evidence: [tools/rebuild/check_candidate.py, docs/rebuild/h9.md]
+    benchmark: {required: false, status: not_required, reason: 診断結果の分類のみ}

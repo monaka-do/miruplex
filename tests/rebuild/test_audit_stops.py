@@ -15,7 +15,15 @@ class AuditTests(unittest.TestCase):
     def test_multi_stop(self):
         import audit_stops as a
         report = a.audit()
-        self.assertEqual((report['total'], report['opened']), (12, 2))
+        self.assertEqual(report['total'], 12)
+        self.assertEqual(report['verdict'], 'pass',
+                         [(r['sha256'], r['change']) for r in report['documents'] if r['change'] != 'unchanged'])
+        self.assertEqual({r['sha256'] for r in report['documents'] if r['original']['stage'] == 'Read'},
+                         {h for h, (_, expected) in a.PINS.items() if expected == 'strict'})
+        self.assertTrue(a.DISPLAY_EVIDENCE.keys() <= {r['sha256'] for r in report['documents']
+                                                     if r['original']['stage'] == 'Read'})
+        self.assertEqual({r['sha256']: r['layout_and_display'] for r in report['documents']
+                          if r['layout_and_display'] != 'unassessed'}, a.DISPLAY_EVIDENCE)
         self.assertEqual(report['opened'], sum(r['original']['stage'] == 'Read' for r in report['documents']))
         rows = {r['sha256'][:8]: r for r in report['documents']}
         self.assertEqual(len(rows), 12)
@@ -110,6 +118,40 @@ class AuditTests(unittest.TestCase):
         payload = json.dumps(report)
         for token in ('http:', 'https:', 'file:', 'Target=', '<w:', '.docx', '.xlsx', '.pptx'):
             self.assertNotIn(token, payload)
+
+    def test_read_delta_is_per_hash_and_not_display_evidence(self):
+        import audit_stops as a
+        blobs = a.pinned(a.inputs())
+        strict = a.observe(next(b for h, b in blobs.items() if h.startswith('a214c5e3')))
+        previous = {h[:8]: a.observe(b) for h, b in blobs.items()}
+        moved = {**previous['31dd0f6c'], 'rule': None, 'a0': None}
+
+        def simulate(changes):
+            def observe(data):
+                key = a.sha256(data).hexdigest()[:8]
+                return dict(changes.get(key, previous[key]))
+            with patch.object(a, 'observe', observe), patch.object(a, 'structures', return_value=[]), \
+                    patch.object(a, 'replay', return_value=[]):
+                return a.audit()
+
+        new = {'31dd0f6c': strict}
+        for changes, opened, verdict, labels in [
+                (new, 3, 'review', {'31dd0f6c': 'new-read'}),
+                ({**new, 'a214c5e3': moved}, 2, 'reject',
+                 {'31dd0f6c': 'new-read', 'a214c5e3': 'lost-read'}),
+                ({'31dd0f6c': moved}, 2, 'review', {'31dd0f6c': 'stop-changed'}),
+                ({'7cf89562': strict, '28e617cd': moved}, 3, 'reject',
+                 {'7cf89562': 'safety-regression', '28e617cd': 'safety-regression'}),
+                ({'8042790f': strict}, 3, 'reject', {'8042790f': 'safety-regression'})]:
+            with self.subTest(labels=labels):
+                result = simulate(changes)
+                self.assertEqual((result['opened'], result['verdict']), (opened, verdict))
+                changed = {r['sha256'][:8]: r for r in result['documents'] if r['change'] != 'unchanged'}
+                self.assertEqual({k: v['change'] for k, v in changed.items()}, labels)
+                for row in changed.values():
+                    self.assertEqual(row['layout_and_display'], 'unassessed')
+                    self.assertNotIn('positive', row['model'])
+                    self.assertEqual(row['controls'], [])
 
     def test_identity_before_processing(self):
         import audit_stops as a
