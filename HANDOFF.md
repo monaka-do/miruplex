@@ -15,7 +15,7 @@ H8 の確認時点は `feature/ooxml-engine` の `5d8d1e0`。再開時は現在�
 ## 進行中・保留中の作業
 
 - 再開時に[指示書の優先順](docs/codex-tasks-2026-12-21.md#優先順)と [Git の Task-Done](AGENTS.md#完了判定) を照合し、前提未達・判断待ちを除く。[作業一覧](tracking/work.yaml) は一時的な割り当て用。完了の判定には使わない。
-- `5d8d1e0` 時点では [Excel のグラフ](docs/rebuild/a17-2.md)、[ノート](docs/rebuild/a18-1.md)、[背景・文字装飾](docs/rebuild/a18-3.md) まで統合済み。[ロードマップ](docs/office-variations/roadmap.md)の A18-4（図形の回転）が残り、A19 の統合判定はその完了を待つ。
+- `5d8d1e0` 時点では [Excel のグラフ](docs/rebuild/a17-2.md)、[ノート](docs/rebuild/a18-1.md)、[背景・文字装飾](docs/rebuild/a18-3.md) まで統合済み。[ロードマップ](docs/office-variations/roadmap.md)の [A18-4](docs/rebuild/a18-4.md) は CT-318 の単独長方形を対象とする。グループとプレースホルダーの回転は未検証。A19 の読込目標は未達。
 - 新エンジンの合成12件の読み込みは `python tools/rebuild/load_summary.py tests/fixtures/office-testset` で再測定する。互換解析は `--compatible` を付ける。[ISO・Office の固定評価](docs/office-variations/a13.md)と読み込み件数は別に記録する。
 
 - [Word の実資料試験](tests/word/corpus.md) は利用許諾のある4群12件と正解の照合が必要で、利用者の指示により保留中。D7（実資料の手元測定）は判断待ちのため着手しない。[新エンジンの公開判定](docs/rebuild/release/README.md) には配布版や実機などの検証も残る。

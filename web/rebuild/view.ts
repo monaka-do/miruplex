@@ -364,11 +364,22 @@ interface SheetItem extends RichItem {
     missing: boolean;
 }
 interface SlideItem extends RichItem {
+    angle?: number;
     underline?: "sng" | "none";
     underlines?: (number | "sng" | "none")[];
     insets: [number, number, number, number];
     anchor: 0 | 1 | 2;
     shadow: [number, number, number, string, number] | null;
+}
+// ST_Angle. Keep the exact axes at the resource and page boundaries.
+function slideRotation(angle: number) {
+    const units = ((angle % 21600000) + 21600000) % 21600000;
+    const degrees = units / 60000;
+    const radians = degrees * Math.PI / 180;
+    const quarter = units % 5400000 === 0 ? units / 5400000 : undefined;
+    const c = quarter === undefined ? Math.cos(radians) : [1,0,-1,0][quarter];
+    const s = quarter === undefined ? Math.sin(radians) : [0,1,0,-1][quarter];
+    return { degrees, turn: quarter ?? 0, c, s };
 }
 const trialVersion = "W-DRAW-ID-01/0.2";
 const trialMessage = "描画番号の重複を閲覧中だけ調整しました。原本は変更していません";
@@ -534,6 +545,8 @@ export function validateSection(source: string, position: number, images: Raster
         const extra = sheet ? ["stripe", "autoBorder", "diagonal", "rotation", "indent"].filter(k => Object.hasOwn(item, k)) : [];
         if (word && Object.hasOwn(item, "wordCell")) extra.push("wordCell");
         if (word && Object.hasOwn(item, "hanging")) extra.push("hanging");
+        const rotated = slide && Object.hasOwn(item, "angle");
+        if (rotated) extra.push("angle");
         if (slide && Object.hasOwn(item, "underline")) extra.push("underline");
         if (slide && Object.hasOwn(item, "underlines")) extra.push("underlines");
         expected += extra.length;
@@ -568,7 +581,13 @@ export function validateSection(source: string, position: number, images: Raster
         const [x, y, w, h] = rect;
         if (chart) requireValid(w >= 96 && h >= 96);
         const cx = x + w / 2, cy = y + h / 2;
-        const halfW = (turn % 2 ? h : w) / 2, halfH = (turn % 2 ? w : h) / 2;
+        const angle = rotated ? (item as SlideItem).angle : 0;
+        requireValid(typeof angle === "number" && Number.isSafeInteger(angle) &&
+            angle >= -2147483648 && angle <= 2147483647);
+        const rotation = slideRotation(slide ? angle : turn * 5400000);
+        if (slide) requireValid(turn === rotation.turn);
+        const halfW = (w * Math.abs(rotation.c) + h * Math.abs(rotation.s)) / 2;
+        const halfH = (w * Math.abs(rotation.s) + h * Math.abs(rotation.c)) / 2;
         const tolerance = rich ? 1e-7 : 0;
         requireValid(w > 0 && h > 0 && cx >= halfW && cx + halfW <= width + tolerance &&
             cy >= halfH && cy + halfH <= height * (word ? 64 : 1) + tolerance);
@@ -680,7 +699,7 @@ export function validateSection(source: string, position: number, images: Raster
                 }
                 requireValid(previous === Array.from(text).length);
             }
-            requireValid(turn === 0 && !border && line === 0 && [0,1,2].includes(anchor) &&
+            requireValid(!border && line === 0 && [0,1,2].includes(anchor) &&
                 Array.isArray(insets) && insets.length === 4 &&
                 insets.every(n => Number.isFinite(n) && n >= 0 && n <= 4096));
             const [left, top, right, bottom] = insets;
@@ -691,7 +710,12 @@ export function validateSection(source: string, position: number, images: Raster
                 requireValid([dx, dy, radius, opacity].every(Number.isFinite) &&
                     Math.abs(dx) <= 256 && Math.abs(dy) <= 256 && radius >= 0 && radius <= 64 &&
                     color(rgb) && opacity >= 0 && opacity <= 1);
-                shadowArea += (w + 4 * radius + Math.abs(dx)) * (h + 4 * radius + Math.abs(dy));
+                const localX = dx * rotation.c + dy * rotation.s;
+                const localY = dy * rotation.c - dx * rotation.s;
+                requireValid(Math.abs(localX) <= 256 && Math.abs(localY) <= 256);
+                shadowArea += Math.max(
+                    (w + 4 * radius + Math.abs(localX)) * (h + 4 * radius + Math.abs(localY)),
+                    (2 * halfW + 4 * radius + Math.abs(dx)) * (2 * halfH + 4 * radius + Math.abs(dy)));
                 requireValid(++shadows <= 64 && shadowArea <= 16 * mib);
             }
         }
@@ -1281,7 +1305,8 @@ function drawSection({ kind, items, size: dimensions, background: colors }: Sect
             "data-order": String(i), "data-kind": kind, "data-row": String(row),
             "data-column": String(col), "data-span": String(span),
         });
-        if (turn) box.setAttribute("transform", "rotate(" + turn * 90 + " " + (x+w/2) + " " + (y+h/2) + ")");
+        const rotation = slideRotation((items[i] as SlideItem).angle ?? turn * 5400000);
+        if (rotation.degrees) box.setAttribute("transform", "rotate(" + rotation.degrees + " " + (x+w/2) + " " + (y+h/2) + ")");
         const background = element("rect", { x: "0", y: "0", ...size, fill: fill ? "#" + fill : "none" });
         box.append(background);
         if (dimensions) {
@@ -1290,7 +1315,10 @@ function drawSection({ kind, items, size: dimensions, background: colors }: Sect
             if (kind === "pptx") {
                 const { shadow } = item as SlideItem;
                 if (shadow) {
-                    const [dx, dy, radius, rgb, opacity] = shadow;
+                    const [sx, sy, radius, rgb, opacity] = shadow;
+                    // The model stores slide-space shadows. CSS filters run before the box rotates.
+                    const dx = sx * rotation.c + sy * rotation.s;
+                    const dy = sy * rotation.c - sx * rotation.s;
                     const n = Number.parseInt(rgb, 16);
                     // DrawingML のぼかし半径を CSS の標準偏差へ近似。
                     const rgba = "rgba(" + [n >> 16, (n >> 8) & 255, n & 255, opacity].join(",") + ")";

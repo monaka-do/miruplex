@@ -1,4 +1,4 @@
-//! DrawingML text frame and outer shadow for unrotated rectangular shapes.
+//! DrawingML text frame and outer shadow for rectangular shapes.
 use super::*;
 
 pub(super) fn resolve(item: &mut Item, chain: &[&Node], palette: &Palette) -> Checked<()> {
@@ -70,7 +70,7 @@ fn text_frame(item: &mut Item, bodies: &[&Node]) -> Checked<()> {
 
 // §20.1.8.45. Origin at top left, positive angles clockwise, in 1/60000°.
 // Keep exact axis-aligned vectors also at the resource limits.
-fn offset(dist: f64, dir: i64) -> (f64, f64) {
+pub(super) fn offset(dist: f64, dir: i64) -> (f64, f64) {
     match dir {
         0 => (dist, 0.),
         5400000 => (0., dist),
@@ -93,8 +93,15 @@ fn outer_shadow(item: &mut Item, shadow: &Node) -> Checked<()> {
             Ok(0)
         }
     };
-    let (dx, dy) = offset(value("dist")? as f64 / EMU, value("dir")?);
+    let (distance, mut direction) = (value("dist")? as f64 / EMU, value("dir")?);
     let radius = value("blurRad")? as f64 / EMU;
+    if let Some(angle) = item.angle {
+        source(item, "rotWithShape", shadow.origin("rotWithShape"));
+        if flag(shadow, "rotWithShape", true)? {
+            direction = (direction + i64::from(angle)).rem_euclid(rotation::FULL);
+        }
+    }
+    let (dx, dy) = offset(distance, direction);
     let color = shadow.one("a:srgbClr")?;
     source(item, "shadowColor", color.origin("val"));
     let opacity = if let Some(a) = color.child("a:alpha") {
@@ -116,7 +123,7 @@ pub(super) struct TextArea {
 }
 
 pub(super) fn check_coverage(areas: &mut Vec<TextArea>, item: &Item) -> Checked<()> {
-    let [x, y, w, h] = item.rect;
+    let [x, y, w, h] = item.slide_bounds();
     if let Some((dx, dy, radius, _, opacity)) = &item.shadow {
         let spread = 2. * radius;
         let (sx, sy) = (x + dx, y + dy);
@@ -140,7 +147,11 @@ pub(super) fn check_coverage(areas: &mut Vec<TextArea>, item: &Item) -> Checked<
         let lines = item.text.split('\n').count() as f64 * 1.25 * item.px;
         let top = y + t + (h - t - b - lines) * f64::from(item.anchor) / 2.;
         areas.push(TextArea {
-            edges: [x + l, top, x + w - r, top + lines],
+            edges: if item.angle.unwrap_or(0) != 0 {
+                [x, y, x + w, y + h]
+            } else {
+                [x + l, top, x + w - r, top + lines]
+            },
             transmission: 1.,
         });
     }

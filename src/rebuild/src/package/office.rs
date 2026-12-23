@@ -175,6 +175,7 @@ struct Item {
     col: u32,
     span: u32,
     turn: u8,
+    angle: Option<i32>,
     sources: Vec<u64>,
     origin: BTreeMap<String, (u64, usize, bool)>,
 }
@@ -848,7 +849,9 @@ fn validate(kind: &str, pages: &[Page], files: &Files, doc: &Input) -> Checked<(
             }
             require(item.insets.is_some() == (rich && kind == "pptx"))?;
             if let Some([l, t, r, b]) = item.insets {
-                require(item.turn == 0 && !item.border && item.line == 0.)?;
+                require(
+                    (item.turn == 0 || item.angle.is_some()) && !item.border && item.line == 0.,
+                )?;
                 if item.anchor > 2
                     || ![l, t, r, b].iter().all(|v| (0.0..=4096.0).contains(v))
                     || (!item.text.is_empty()
@@ -868,7 +871,7 @@ fn validate(kind: &str, pages: &[Page], files: &Files, doc: &Input) -> Checked<(
                         && (0.0..=1.0).contains(opacity),
                 )?;
                 shadows += 1;
-                shadow_area += (w + 4. * radius + dx.abs()) * (h + 4. * radius + dy.abs());
+                shadow_area += item.shadow_area(*dx, *dy, *radius)?;
                 if !(dx.abs() <= 256. && dy.abs() <= 256. && (0.0..=64.).contains(radius))
                     || shadows > 64
                     || shadow_area > 16777216.
@@ -877,7 +880,10 @@ fn validate(kind: &str, pages: &[Page], files: &Files, doc: &Input) -> Checked<(
                 }
             }
             let (cx, cy) = (x + w / 2., y + h / 2.);
-            let (a, b) = if item.turn % 2 == 1 {
+            let (a, b) = if item.angle.is_some() {
+                let [_, _, bw, bh] = item.slide_bounds();
+                (bw / 2., bh / 2.)
+            } else if item.turn % 2 == 1 {
                 (h / 2., w / 2.)
             } else {
                 (w / 2., h / 2.)
@@ -939,6 +945,9 @@ impl Item {
                 v["missing"] = json!(missing);
             }
             if let Some(insets) = self.insets {
+                if let Some(angle) = self.angle {
+                    v["angle"] = json!(angle);
+                }
                 if let Some(u) = self.underline {
                     v["underline"] = json!(u);
                 }
@@ -1064,6 +1073,11 @@ impl Book {
                         let mut item = i.wire(p.size.is_some(), None);
                         item["sources"] = json!(i.sources);
                         item["origin"] = json!(i.origin);
+                        if i.angle.is_some() {
+                            let (corners, bounds) = i.rotation_geometry();
+                            item["corners"] = json!(corners);
+                            item["bounds"] = json!(bounds);
+                        }
                         item
                     })
                     .collect::<Vec<_>>();

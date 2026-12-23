@@ -1,0 +1,29 @@
+{
+  "commit": "32706cd49264715ad3c8ebb0636b562535df354a",
+  "dirty": true,
+  "command": "python -B tests/rebuild/a18_4_browser.py",
+  "chromium": "156.0.8078.79",
+  "fonts_sha256": "e68c3f37fb914ea298c842aea11946c56b8bb1a53605b1239eb0ef0e99e13049",
+  "viewports": [
+    "1200x800@1"
+  ],
+  "output": "target/a184/screens-brce6l8g",
+  "sha256": {
+    "-5400000-ref.png": "271f2372fc7e8c241569015d521aa27f4e65fb921da4c8fb9ee46804863b0db7",
+    "-5400000.png": "683f224c2c90a30253fa432d76193805b2e1c6efb2c936514d610e7a7c2f5dbd",
+    "0-ref.png": "a122ada8e83b414c232924b88bb969c63c5bcf5f26650440b2af0b3efd8a7d68",
+    "0.png": "a122ada8e83b414c232924b88bb969c63c5bcf5f26650440b2af0b3efd8a7d68",
+    "10800000-ref.png": "e145255821948319428b910569353ff33ba3427843ee5effd6c90451b305d7d0",
+    "10800000.png": "679810dc4804bbcf995de13367f283e1b4541e42e0b3edd17c2af6875376fe04",
+    "2700000-ref.png": "7e3bc3ff9c0cb2d0921686d4e671a538df1d50f184ff655883dad62ef4aeef9b",
+    "2700000.png": "783fd2a63675200589cadc4c0f106ed001f3e5cb38bb46a90c83db92b7a9c962",
+    "5400000-ref.png": "890c038298ab9e6571696f7daca7653ef8ffa20f12e3b9ebd403924b7addc8c3",
+    "5400000.png": "1adbd72136e7290900aa2bb6f41b8a380af91d57e7a5181b17da81fa11f9015a",
+    "None-ref.png": "a122ada8e83b414c232924b88bb969c63c5bcf5f26650440b2af0b3efd8a7d68",
+    "None.png": "a122ada8e83b414c232924b88bb969c63c5bcf5f26650440b2af0b3efd8a7d68",
+    "report.json": "e5068e4156aed87030ed1d92e10f0602fe766e2ac0244eee96d4dab57add5357",
+    "shadow-0.png": "c307cc1a100fdbd4bdb89156c9f23af0a77abe46059acfebeaedab2c4c87ca15",
+    "shadow-1.png": "a3224d108570c58f78b1549be90f10911d7cf60c3f276daa6f7f1bc7b46b0f7f",
+    "shadow-None.png": "a3224d108570c58f78b1549be90f10911d7cf60c3f276daa6f7f1bc7b46b0f7f"
+  }
+}

@@ -9643,3 +9643,36 @@ cases:
       command: python tools/second_browser.py target/replay
       evidence: [tools/second_browser.py, counterexamples.md]
     benchmark: {required: false, status: not_required, reason: 性能基準の変更なし}
+- id: CT-318
+  registration_version: 2
+  registered_at: '2026-12-23T12:28:29.059817+00:00'
+  files: [src/rebuild/src/package/office/deck/grammar.rs]
+  scope: pptx
+  category: drawing
+  tags: [security]
+  priority: P2
+  release_blocker: false
+  title: 単独長方形の明示回転で停止する
+  target_version: rebuild-A18-4
+  status: tested
+  targets: [EC-01, EC-04]
+  fixtures: [A07]
+  assumptions: Transitional合成入力の局所対照と拒否境界
+  resolution:
+    policy: proposed
+    criterion: 6角度の四隅と外接・印を照合し不正値・越境を拒否する
+  verification:
+    lean: {required: false, status: not_required, reason: 合成資料の読込と表示の検査}
+    unit_test:
+      required: true
+      status: passed
+      version: rebuild-A18-4
+      command: python -B tests/rebuild/a18_4.py
+      evidence: [tests/rebuild/a18_4.py, docs/rebuild/a18-4.md]
+    integration_test:
+      required: true
+      status: passed
+      version: rebuild-A18-4
+      command: python -B tests/rebuild/a18_4_browser.py
+      evidence: [tests/rebuild/a18_4_browser.py, docs/rebuild/a18-4.md]
+    benchmark: {required: false, status: not_required, reason: 合成入力の機能対照}

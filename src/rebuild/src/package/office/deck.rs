@@ -12,6 +12,7 @@ mod color;
 pub(super) mod diagnostics;
 mod effects;
 mod grammar;
+mod rotation;
 
 const EMU: f64 = 9525.;
 type Origin = (u64, usize, bool);
@@ -58,6 +59,7 @@ impl<'a> Sheet<'a> {
             return Err(group.err(Fault::Unsupported));
         }
         if let Some(x) = tree.one("p:grpSpPr")?.child("a:xfrm") {
+            x.check("a:xfrm", &[])?;
             order(x, "a:off a:ext a:chOff a:chExt")?;
             for point in &x.children {
                 for attr in point.attrs.keys() {
@@ -83,6 +85,9 @@ impl<'a> Sheet<'a> {
             }
             if let Some(x) = sp.one("p:spPr")?.child("a:xfrm") {
                 order(x, "a:off? a:ext?")?;
+                if x.attr("rot").is_some() && (kind != "p:sld" || placeholder(sp)?.is_some()) {
+                    return Err(x.err(Fault::Unsupported));
+                }
             }
             if let Some(style) = sp.child("p:style") {
                 palette.style(style)?;
@@ -336,6 +341,9 @@ fn resolve(
         num(ext, "cy")? as f64,
     ]
     .map(|v| v / EMU);
+    if let Some(transform) = props[0].child("a:xfrm").filter(|x| x.attr("rot").is_some()) {
+        rotation::resolve(&mut item, transform)?;
+    }
     let geom = props
         .iter()
         .find_map(|p| p.child("a:prstGeom"))
@@ -563,8 +571,9 @@ fn place(plan: Plan, size: [f64; 2]) -> Checked<Page> {
         return Err(LIMIT);
     }
     let mut text_areas = Vec::new();
+    let mut bounds: Vec<[f64; 4]> = Vec::with_capacity(plan.items.len());
     for (i, item) in plan.items.iter().enumerate() {
-        let [x, y, w, h] = item.rect;
+        let [x, y, w, h] = item.slide_bounds();
         if x < 0.
             || y < 0.
             || w <= 0.
@@ -577,20 +586,27 @@ fn place(plan: Plan, size: [f64; 2]) -> Checked<Page> {
         }
         effects::check_coverage(&mut text_areas, item)?;
         let mut background = None;
-        for prior in &plan.items[..i] {
-            let [a, b, c, d] = prior.rect;
+        for (prior, &[a, b, c, d]) in plan.items[..i].iter().zip(&bounds) {
             if a + c > x + 1e-7 && b + d > y + 1e-7 && a < x + w - 1e-7 && b < y + h - 1e-7 {
                 if !prior.text.is_empty() {
                     return Err(UNSUPPORTED);
                 }
                 if let Some(color) = prior.fill.as_deref() {
-                    if item.fill.is_none() && (a > x || b > y || a + c < x + w || b + d < y + h) {
+                    // A rotated non-axis-aligned fill does not cover its entire bounding box.
+                    if item.fill.is_none()
+                        && (prior.angle.unwrap_or(0) % 5_400_000 != 0
+                            || a > x
+                            || b > y
+                            || a + c < x + w
+                            || b + d < y + h)
+                    {
                         return Err(UNSUPPORTED);
                     }
                     background = Some(color);
                 }
             }
         }
+        bounds.push([x, y, w, h]);
         if !item.text.is_empty()
             && (item.text.trim().is_empty()
                 || item.fill.as_deref().or(background).map_or_else(
@@ -602,7 +618,7 @@ fn place(plan: Plan, size: [f64; 2]) -> Checked<Page> {
                     |rgb| rgb == item.ink,
                 )
                 || item.text.contains(['\t', '\r'])
-                || item.text.split('\n').count() as f64 * 1.25 * item.px > h)
+                || item.text.split('\n').count() as f64 * 1.25 * item.px > item.rect[3])
         {
             return Err(UNSUPPORTED);
         }

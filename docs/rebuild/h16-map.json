@@ -436,7 +436,10 @@
     "pptx/office/reservedIdx": [
       "inset"
     ],
-    "pptx/office/rotate": [],
+    "pptx/office/rotate": [
+      "inset",
+      "shadow"
+    ],
     "pptx/office/unit": [
       "inset"
     ]
@@ -496,7 +499,7 @@
     "pptx/office/layoutIdx": "160px",
     "pptx/office/masterInset": "30px",
     "pptx/office/reservedIdx": "範囲内として受理",
-    "pptx/office/rotate": "Structure.unsupported",
+    "pptx/office/rotate": "時計回り90度",
     "pptx/office/unit": "96px"
   }
 }

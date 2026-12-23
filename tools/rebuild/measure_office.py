@@ -24,7 +24,7 @@ PIN = '50f22c1b5acf443f44005fe29c69979c57b0ae9cd90f21c86e25682e7a611ffe'
 TABLE = ROOT / 'docs/office-variations/roadmap-baseline.tsv'
 OUT = ROOT / 'target/measure-office'
 CURRENT = ROOT / 'src/rebuild'
-EXTENSIONS = ('A18-2', 'A17-1', 'A17-3', 'A18-3', 'A18-1', 'A17-2')
+EXTENSIONS = ('A18-2', 'A17-1', 'A17-3', 'A18-3', 'A18-1', 'A17-2', 'A18-4')
 
 
 def digest(file):
@@ -96,7 +96,7 @@ def validate_rows(rows, current=False):
         expected = {**pending.pop(k), **mapping[identity]}
         # A18-3 §21.1.2.3.10. Keep the historical observation for 440523f.
         if current and k[0] == 'pptx' and (k[2] == 'unit' or k[1:] == ('iso', 'underline') or
-                (k[1] == 'office' and k[2] in ('defaultSize', 'firstSlide', 'conformance'))):
+                (k[1] == 'office' and k[2] in ('defaultSize', 'firstSlide', 'conformance', 'rotate'))):
             expected.update(observed=expected['expected'], result='pass')
         if current and k[0].startswith('excel-'):
             if k[1] == 'iso' or k[2] == 'cell-address':

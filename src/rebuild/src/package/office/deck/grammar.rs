@@ -126,7 +126,7 @@ fn attrs(n: &Node, spec: &str) -> Checked<()> {
             "coord" => {
                 coordinate(n, key)?;
             }
-            "first" => range(n, key, i32::MIN as i64, i32::MAX as i64)?,
+            "first" | "signedAngle" => range(n, key, i32::MIN as i64, i32::MAX as i64)?,
             "class" if val != "transitional" => return Err(n.mismatch(Mismatch::Type)),
             "class" => (),
             "extent" => range(n, key, 0, 27273042316900)?,
@@ -225,7 +225,7 @@ pub(super) fn validate(n: &Node) -> Checked<()> {
         "p:spPr"=>("","a:xfrm? a:prstGeom? a:solidFill|a:noFill? a:ln? a:effectLst? a:extLst?"),
         "a:extLst"=>("",""),
         "a:effectLst"=>return effects(n),
-        "a:xfrm"=>("","a:off? a:ext? a:chOff? a:chExt?"),
+        "a:xfrm"=>("rot=signedAngle","a:off? a:ext? a:chOff? a:chExt?"),
         "a:off"|"a:chOff"=>("x!=coord y!=coord",""),
         "a:ext"|"a:chExt"=>("cx!=extent cy!=extent",""),
         "a:prstGeom"=>("prst!=rect","a:avLst?"),
