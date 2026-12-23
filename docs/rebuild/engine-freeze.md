@@ -17,7 +17,7 @@
 
 `bfbc840` の `src/ooxml/` 配下21ファイルを固定した。V3 で本人の明示許可と独立レビューを経て scene.rs の試験用 title.pptx の参照先だけを変更した。新ツリーIDは `fbcb1bda80448245714e11d3f2733a9ef50b446b`。旧ツリーIDは `264fcc68a2a9f758d0069a4febf7fe8006f5d401`。[work.py](../../tools/work.py) はパスと内容の SHA-256 を照合するため、浅いチェックアウトでも実行できる。新規ファイル、削除、改名、内容変更、シンボリックリンク、代替の `src/ooxml.rs` を検出する。凍結対象の割り当てと提出を拒否し、作業中のファイルには書き込まない。
 
-`python -B tools/verify.py work` と CI の `all` で [凍結試験](../../tools/test_work.py) を実行する。凍結の解除には利用者の明示的な決定が必要。差分が出た場合は `git status --short --untracked-files=all -- src/ooxml src/ooxml.rs` で原因を調べる。従来の意味規則監査や必須試験は維持する。
+`python -B tools/verify.py work` と CI の `all` で [凍結試験](../../tools/test_work.py) を実行する。凍結の解除には利用者の明示的な決定が必要。差分が出た場合は `git status --short --untracked-files=all -- src/ooxml src/ooxml.rs` で原因を調べる。旧版の意味規則監査や試験は開発時の自動実行を停止し、main と main 宛て PR および明示指定時に実行する（H13）。
 
 ## 試験の期待値を引き継ぐ手順
 

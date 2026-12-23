@@ -35,14 +35,21 @@ def generate(path, probe):
         raise ValueError("word_probe requires body and text")
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("x", encoding="utf8") as f:
-        f.write(f'''import unittest
-from boundaries import docx, read, text
+        f.write(f'''import subprocess
+import unittest
+from formats import digest, run, word
 
 
 class WordRegression(unittest.TestCase):
     def test_text(self):
-        result = read(docx({probe["body"]!r}))
-        self.assertEqual(text(result), {probe["text"]!r})
+        subprocess.run(["cargo", "build", "--locked", "--manifest-path", "src/rebuild/Cargo.toml",
+                        "--target-dir", "target/rebuild-vertical", "--example", "office"], check=True)
+        xml = ('<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">'
+               '<w:body>' + {probe["body"]!r} + '</w:body></w:document>')
+        part = dict(xml=xml, sha256=digest(xml.encode()))
+        result = run(word("Transitional", dict(parts={{"word/document.xml": part}})))
+        text = "".join(item["text"] for page in result["pages"] for item in page["items"])
+        self.assertEqual(text, {probe["text"]!r})
 ''')
 
 
@@ -60,9 +67,7 @@ def record(data, row, *, checkpoint):
     probe = data.pop("word_probe", None)
     if not data.get("scope"):
         raise ValueError("missing scope")
-    if data.get("scope") == "word":
-        subprocess.run([sys.executable, "tests/word/build.py"], cwd=ROOT, check=True)
-    elif probe is not None:
+    if probe is not None and data.get("scope") != "word":
         raise ValueError("word_probe requires word scope")
     generated = None
     if probe is not None:
@@ -82,7 +87,7 @@ def record(data, row, *, checkpoint):
 
 def single(path):
     # Empty suites, skips, expected failures and errors are never evidence.
-    sys.path[:0] = [str(ROOT/"tests/word"), str(ROOT)]
+    sys.path[:0] = [str(ROOT/"tests/rebuild"), str(ROOT)]
     suite = unittest.defaultTestLoader.discover(str(path.parent), pattern=path.name)
     result = unittest.TextTestRunner().run(suite)
     if not result.testsRun or result.errors or result.skipped or result.expectedFailures or result.unexpectedSuccesses:
@@ -90,10 +95,15 @@ def single(path):
     return 3 if result.failures else 0
 
 
+def run_registered(rows):
+    # Validate every case/criterion binding, even when cases share a script.
+    scripts = dict.fromkeys(validate(row) for row in rows if "regression_test" in row)
+    for path in scripts:
+        run(path)
+
+
 if __name__ == "__main__":
     if len(sys.argv) > 1:
         raise SystemExit(single(Path(sys.argv[1])))
     from cases import load_cases
-    for row in load_cases():
-        if "regression_test" in row:
-            run(validate(row))
+    run_registered(load_cases())

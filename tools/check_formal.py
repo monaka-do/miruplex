@@ -1,7 +1,12 @@
-"""Check the v0.8 model in a fresh directory with the pinned Lean toolchain."""
+"""Check ZipBudget and optionally the v0.8 models in a fresh directory with the pinned Lean toolchain."""
 from pathlib import Path
 from tempfile import TemporaryDirectory
+import argparse
 import os, re, subprocess
+
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument("--legacy", action="store_true")
+args = parser.parse_args()
 
 root = Path(__file__).resolve().parents[1] / "formal"
 version = (root / "lean-toolchain").read_text().strip().split(":v")[1]
@@ -17,7 +22,7 @@ modules = (
 if set(modules) != {p.stem for p in root.glob("*.lean")}:
     raise SystemExit("Review module order before running the audit")
 with TemporaryDirectory() as out:
-    for name in modules:
+    for name in (modules if args.legacy else ("ZipBudget",)):
         source = root / (name + ".lean")
         cmd = ["lean", "-DwarningAsError=true", "-o", str(Path(out) / (name + ".olean")), source.name]
         result = subprocess.run(cmd, cwd=root, env=dict(os.environ, LEAN_PATH=out),

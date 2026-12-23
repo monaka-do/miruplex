@@ -2,6 +2,9 @@ import hashlib
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
+from unittest.mock import patch
+
+import regressions
 
 from regressions import generate, run, test_path as regression_path, validate
 
@@ -32,8 +35,21 @@ class RegressionTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             run(self.path)
 
+    def test_shared_script_still_validates_each_criterion(self):
+        with patch.object(regressions, "run") as run_script, patch.object(regressions, "validate") as check:
+            check.side_effect = [self.path, self.path, self.path, ValueError("changed criterion")]
+            rows = [dict(regression_test=self.name, id=n) for n in range(2)]
+            regressions.run_registered(rows)
+            run_script.assert_called_once_with(self.path)
+            self.assertEqual(check.call_count, 2)
+            with self.assertRaisesRegex(ValueError, "changed criterion"):
+                regressions.run_registered(rows)
+            run_script.assert_called_once_with(self.path)
+
     def test_generated_literals_and_drift(self):
         generate(self.path, {"body": "'\nraise RuntimeError()", "text": "a"})
+        self.assertNotIn("boundaries", self.path.read_text())
+        self.assertIn("src/rebuild/Cargo.toml", self.path.read_text())
         compile(self.path.read_text(), self.name, "exec")
         digest = hashlib.sha256(self.path.read_bytes()+b"\0a").hexdigest()
         row = dict(id="CT-x", regression_test=self.name, regression_digest=digest,

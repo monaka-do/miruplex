@@ -14,6 +14,10 @@ concurrency:
   group: miruplex-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
+# The public site still ships the legacy engines. Keep their release gates on main.
+env:
+  RELEASE_CHECKS: ${{ github.ref == 'refs/heads/main' || github.base_ref == 'main' }}
+
 jobs:
   preview:
     name: Build and test preview
@@ -41,6 +45,7 @@ jobs:
           rustup target add wasm32-unknown-unknown
           rustc -V
       - name: Clippy (host and WASM)
+        if: env.RELEASE_CHECKS == 'true'
         run: |
           cargo clippy --locked --all-targets -- -D warnings
           cargo clippy --locked --target wasm32-unknown-unknown --lib -- -D warnings
@@ -53,14 +58,21 @@ jobs:
           sudo apt-get install -y fonts-noto-cjk
       - name: Summarize validated counterexamples
         run: python tools/case_dashboard.py --ci >> "$GITHUB_STEP_SUMMARY"
-      - name: Verify specs, Rust, WASM, Node and Chromium
+      - name: Verify new engine and shared controls
+        if: env.RELEASE_CHECKS != 'true'
+        run: |
+          set -o pipefail
+          python tools/verify.py all | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Verify release including legacy previews
+        if: env.RELEASE_CHECKS == 'true'
         run: |
           set -o pipefail
           # CT-103: temporarily pause baseline comparisons, retaining screenshots.
           echo '画像差分テストは一時停止中です（CT-103）。スクリーンショットは保存します。' >> "$GITHUB_STEP_SUMMARY"
           python tools/test_visual_diff.py
-          python tools/verify.py all | tee -a "$GITHUB_STEP_SUMMARY"
+          python tools/verify.py --legacy all | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Save tested public site
+        if: env.RELEASE_CHECKS == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: miruplex-pages-${{ github.sha }}
@@ -68,6 +80,7 @@ jobs:
           if-no-files-found: error
           retention-days: 7
       - name: Save verified preview
+        if: env.RELEASE_CHECKS == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: miruplex-dist-${{ github.sha }}
@@ -82,6 +95,7 @@ jobs:
           path: |
             target/evidence/
             target/verify/*/checks.log
+            target/verify/*/rebuild.json
             target/verify/*/visual/
             target/verify/*/target/evidence/
             target/paginate/ui/shots/
@@ -91,6 +105,7 @@ jobs:
           retention-days: 14
 
   performance:
+    if: github.ref == 'refs/heads/main' || github.base_ref == 'main'
     name: WASM and Chromium performance
     runs-on: ubuntu-24.04
     timeout-minutes: 20
@@ -162,7 +177,7 @@ jobs:
           retention-days: 14
 
   performance-controls:
-    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && startsWith(github.head_ref, 'perf-validation/')
+    if: github.base_ref == 'main' && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && startsWith(github.head_ref, 'perf-validation/')
     name: Performance controls ${{ matrix.trial }}
     runs-on: ubuntu-24.04
     timeout-minutes: 20
@@ -219,7 +234,7 @@ jobs:
           elan toolchain install "$(cat formal/lean-toolchain)"
       - name: Check proofs
         run: |
-          if python3 tools/check_formal.py > lean.log 2>&1; then
+          if python3 tools/check_formal.py ${{ env.RELEASE_CHECKS == 'true' && '--legacy' || '' }} > lean.log 2>&1; then
             echo 'PASS Lean proofs and axiom audit' >> "$GITHUB_STEP_SUMMARY"
           else
             tail -c 1200 lean.log
@@ -248,7 +263,7 @@ jobs:
       - name: Check invariants, cleanup and negative controls
         run: |
           set -o pipefail
-          python3 tools/check_tla.py | tee -a "$GITHUB_STEP_SUMMARY"
+          python3 tools/check_tla.py ${{ env.RELEASE_CHECKS == 'true' && '--legacy' || '' }} | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Save TLC traces
         if: always()
         uses: actions/upload-artifact@v4

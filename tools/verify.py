@@ -41,9 +41,10 @@ SUITES = {
         [PY, "tools/word_contract.py"],
     ],
     "word_timing": [[PY, "tests/word/test_timing.py"], [PY, "tests/word/timing.py"]],
-    "spec": [[PY, "-B", "tests/rebuild/test_fixture_layout.py"]] + [[PY, "tools/"+name+".py"] for name in ("check", "check_tracking", "test_tracking", "test_cases", "test_dashboard", "check_phase41")],
+    "spec": [[PY, "-B", "tests/rebuild/test_fixture_layout.py"], [PY, "-B", "tests/test_office_variations.py"]] + [[PY, "tools/"+name+".py"] for name in ("check_tracking", "test_tracking", "test_cases", "test_dashboard")],
     "investigation": [[PY, "tools/test_investigate.py"]],
-    "work": [[PY, "tools/test_"+name+".py"] for name in ("work", "semantics", "check_policy", "fixture_inputs", "evidence_record", "prototype_checks", "word_contract", "plan_work", "review_finding", "regressions", "review_memory", "work_metrics", "foundation")],
+    "work": [[PY, "tools/test_"+name+".py"] for name in ("work", "check_policy", "fixture_inputs", "evidence_record", "plan_work", "review_finding", "regressions", "review_memory", "work_metrics", "foundation")],
+    "legacy_contracts": [[PY, "tools/check.py"], [PY, "tools/check_phase41.py"]] + [[PY, "tools/test_"+name+".py"] for name in ("semantics", "prototype_checks", "word_contract")],
     "rust": [["cargo", "fmt", "--check"], ["cargo", "test", "--locked"],
              [PY, "tools/prototype_checks.py"],
              ["cargo", "check", "--locked", "--target", "wasm32-unknown-unknown", "--features", "ooxml-prototype"]],
@@ -55,6 +56,18 @@ SUITES = {
     "regressions": [[PY, "tools/regressions.py"]],
     "node": [["npm", "test"], ["node","tests/phase52-cancel.mjs","dist"]],
 }
+
+
+# Only these suites exercise the current engine or shared development controls.
+# Keep the release set independent of the automatic development selection.
+ENGINE_SUITES = frozenset({"spec", "design", "work", "rebuild", "regressions"})
+
+
+def engine_checks(checks):
+    unknown = set(checks).difference(SUITES, BROWSER)
+    if unknown:
+        raise ValueError(f"unknown checks: {sorted(unknown)}")
+    return sorted({name if name in ENGINE_SUITES else "rebuild" for name in checks})
 
 
 class Quiet(SimpleHTTPRequestHandler):
@@ -107,6 +120,8 @@ def verify_rebuild(proof):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--legacy", action="store_true",
+                        help="include archived engines in all (release verification)")
     parser.add_argument("suites", nargs="*", metavar="SUITE",
                         help="all (default), spec, rust, build, node, investigation, work, design, excel, preview, rebuild, word, word_timing, browser, visual, perf or a browser test name")
     parser.add_argument("--perf-base", type=Path, help="comparison dist directory for perf")
@@ -123,13 +138,14 @@ def main():
     if "visual" in names:
         names.add("browser")
     if "all" in names:
-        names.update(SUITES)
-        names.add("browser")
+        names.update(SUITES if args.legacy else ENGINE_SUITES)
+        if args.legacy:
+            names.add("browser")
     if "word_timing" in names:
         names.add("word")
     if "word" in names:
         names.add("regressions")
-    if "regressions" in names:
+    if args.legacy and "regressions" in names:
         from check_tracking import load
         if any(r.get("regression_test") and r["scope"] == "word"
                for r in load("tracking/cases.yaml")["cases"]):

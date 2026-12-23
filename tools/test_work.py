@@ -332,6 +332,13 @@ class WorkTest(unittest.TestCase):
                     path.unlink()
                     shutil.copyfile(ROOT / "src/ooxml/mod.rs", path)
 
+    def test_old_board_cannot_restore_archived_checks(self):
+        (self.root / "tracking").mkdir()
+        task = dict(self.jobs["later"], files=["src/rebuild/src/xml.rs"],
+                    checks=["preview", "word", "excel", "rust", "pptx_browser", "work"])
+        (self.root / "tracking/work.yaml").write_text(json.dumps([task]))
+        self.assertEqual(catalog(self.root)["later"]["checks"], ["rebuild", "work"])
+
     @patch("work.subprocess.run")
     def test_h01_unlisted_shared_change(self, run):
         # A task declared only for Excel acquires a new shared file before submit.
@@ -341,15 +348,14 @@ class WorkTest(unittest.TestCase):
         (self.root / "tracking/work.yaml").write_text(
             "- {id: excel, priority: 1, goal: test, acceptance: checked, files: [tests/excel/contract.py]}")
         job = assign(self.root, catalog(self.root), {}, ["dev", "review"])
-        self.assertEqual(job["task"]["checks"], ["excel"])
+        self.assertEqual(job["task"]["checks"], ["rebuild"])
         for name in ("tests/excel/contract.py", "src/rebuild/src/xml.rs"):
             file = self.root / name
             file.parent.mkdir(parents=True, exist_ok=True)
             file.write_text("new")
         advance(self.root, job, "submit", "dev", "check actual diff", allow_protected="shared XML change")
         self.assertIn("src/rebuild/src/xml.rs", job["changed"])
-        self.assertLessEqual({"excel", "word", "build", "pptx_browser", "rust", "rebuild"},
-                             set(run.call_args.args[0]))
+        self.assertEqual(run.call_args.args[0][2:], ["rebuild"])
 
     def test_h01_catalog_paths(self):
         (self.root / "tracking").mkdir()
@@ -363,7 +369,7 @@ class WorkTest(unittest.TestCase):
                      "package.json", "package-lock.json", "tsconfig.json",
                      "spec/ooxml/nested/types.yaml", "src/rebuild/src/lib.rs"):
             with self.subTest(name=name):
-                self.assertLessEqual({"word", "excel", "build", "pptx_browser"}, checks(name))
+                self.assertIn("rebuild", checks(name))
                 before = inputs(self.root)
                 (self.root / name).parent.mkdir(parents=True, exist_ok=True)
                 (self.root / name).write_text("changed")
@@ -574,14 +580,15 @@ class WorkTest(unittest.TestCase):
         task = dict(self.jobs["later"], files=["tests/word/reader.rs"])
         del task["checks"]
         board.write_text(json.dumps([task]))
-        self.assertEqual(catalog(self.root)["later"]["checks"], ["word"])
+        self.assertEqual(catalog(self.root)["later"]["checks"], ["rebuild"])
         self.file.write_text("new")
         extra = self.root/"tests/word/word.ts"
         extra.parent.mkdir(parents=True)
         extra.write_text("new")
         self.step("submit", "a", allow_protected="test and work list changes")
         self.assertEqual(self.job["changed"], ["tests/word/word.ts"])
-        self.assertIn("word", run.call_args.args[0])
+        self.assertIn("rebuild", run.call_args.args[0])
+        self.assertNotIn("word", run.call_args.args[0])
         extra.unlink()
         with self.assertRaises(ValueError):
             self.step("approve", "b")

@@ -45,17 +45,19 @@ Linux で上記のセットアップを済ませ、Python の仮想環境を有�
 rustup component add rustfmt clippy
 python -m pip install -r .github/requirements-ci.txt
 python -m playwright install --with-deps chromium
-python tools/verify.py all visual
+python tools/verify.py all
 ```
 
-変更中は `python tools/verify.py spec` や `python tools/verify.py rust` で対象を絞れます。画像差分の基準は [visual/baseline/](visual/baseline/) にあります。描画を変えない修正では基準画像を維持します。
+変更中は `python tools/verify.py spec` や `python tools/verify.py rebuild` で対象を絞れます。旧版・PPTX v0.8 の試験を含める場合は `python tools/verify.py --legacy all`、画像比較にはさらに `visual` を指定します。画像差分の基準は [visual/baseline/](visual/baseline/) にあります。描画を変えない修正では基準画像を維持します。
 
 [Miruplex CI](https://github.com/monaka-do/miruplex/actions/workflows/ci.yml) は `main` と `feature/ooxml-engine` の各ブランチへの push、各ブランチをマージ先とする PR、手動実行で動作します。
+
+開発時は新エンジンと共通の検査を実行します。旧版と PPTX v0.8 の検査・証明・配信用ビルドは main と main 宛て PR で追加します。
 
 | ジョブ | 検証内容 |
 |---|---|
 | Build and test preview | Clippy、仕様・反例台帳、Rust、WASM、Node.js、Chromium、スクリーンショット保存（画像差分は一時停止中、CT-103） |
-| WASM and Chromium performance | 同じランナーでの変更前後の性能比較、メモリ容量、処理別の計測 |
+| WASM and Chromium performance | main と main 宛て PR のみ。同じランナーでの変更前後の性能比較、メモリ容量、処理別の計測 |
 | Lean proofs and axiom audit | 定理の検査と使用公理の監査 |
 | TLA+ preview lifecycle | 有限モデルの不変条件、後処理、規則を外した場合の違反検出 |
 

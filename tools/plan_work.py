@@ -8,17 +8,10 @@ from harness import core
 
 # Only files executed by the associated suite. No path comes from ledger text.
 ROUTES = {
-    "excel": {None: "excel/contract.py"},
-    "word": {None: "word/boundaries.py"},
-    "shared": {
-        "scheduling": "phase52-cancel.mjs", "resources": "budget.test.mjs",
-        "deployment": "demo_browser.py", None: "build.test.mjs",
-    },
-    "pptx": {
-        "charts": "charts_browser.py", "media": "image_batches.py",
-        "drawing": "outline_browser.py", "typography": "paragraph_layout_browser.py",
-        None: "pptx_browser.py",
-    },
+    "excel": "a17_3_browser.py",
+    "word": "test_word_rules.py",
+    "shared": "test_load_summary.py",
+    "pptx": "a18_3_browser.py",
 }
 
 
@@ -53,14 +46,14 @@ def plan(rows, state, manual, *, reopen=False, busy_cases=None):
         identity = dict(id=key, auto_case=case, criteria={case: row["resolution"]["criterion"]})
         if key in manual or not core.eligible(state, identity, reopen=reopen):
             continue
-        routes = ROUTES.get(row["scope"])
-        if routes is None:
+        route = ROUTES.get(row["scope"])
+        if route is None:
             raise ValueError(f"{case}: no automatic regression route for {row['scope']}")
-        files = ["tests/" + routes.get(row["category"], routes[None])]
+        files = ["tests/rebuild/" + route]
         tasks.append(dict(
             **identity, priority=int(row["priority"][1:]), cases=[case], files=files,
             checks=required_checks(files, [row]),
-            goal=f"{case} の最小再現と回帰試験を追加する。{row['title']}",
+            goal=f"{case} の新エンジンでの再現性を確認し、再現時に回帰試験を追加する。{row['title']}",
             acceptance=(f"{row['resolution']['criterion']} 対象版 {row['target_version']}。"
                         f"未完了項目 {', '.join(missing) or 'なし'}。再現条件と残る差を報告。"
                         "試験追加だけで解決・公開承認としない。"),

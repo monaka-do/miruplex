@@ -4,7 +4,7 @@ import unittest
 
 from cases import load_cases
 from plan_work import plan
-from verify import ROOT, SUITES, BROWSER
+from verify import ROOT
 
 
 class PlanTest(unittest.TestCase):
@@ -21,13 +21,15 @@ class PlanTest(unittest.TestCase):
         self.assertEqual([t["priority"] for t in tasks], sorted(t["priority"] for t in tasks))
         for task in tasks:
             self.assertTrue(all((ROOT/name).is_file() for name in task["files"]))
-            self.assertTrue(set(task["checks"]) <= set(SUITES) | set(BROWSER))
+            self.assertTrue(all(name.startswith("tests/rebuild/") for name in task["files"]))
+            self.assertIn("rebuild", task["checks"])
+            self.assertTrue(set(task["checks"]) <= {"rebuild", "spec", "work"})
 
     def test_reserved_and_reopen(self):
         row = deepcopy(self.rows[0])
         row.update(scope="word", release_blocker=True)
         task, = plan([row, row], {}, {})
-        self.assertIn("word", task["checks"])
+        self.assertIn("rebuild", task["checks"])
         self.assertEqual(plan([row], {}, {"manual": task}), [])
         state = {task["id"]: dict(task=task, stage="done")}
         self.assertEqual(plan([dict(row, title="別表記")], state, {}), [])
@@ -43,8 +45,8 @@ class PlanTest(unittest.TestCase):
         row["release_blocker"] = True
         self.assertEqual(len(plan([row], {}, {})), 1)
         task, = plan([dict(row, scope="excel")], {}, {})
-        self.assertEqual(task["files"], ["tests/excel/contract.py"])
-        self.assertEqual(task["checks"], ["excel"])
+        self.assertEqual(task["files"], ["tests/rebuild/a17_3_browser.py"])
+        self.assertEqual(task["checks"], ["rebuild"])
         self.assertTrue((ROOT / task["files"][0]).is_file())
         with self.assertRaisesRegex(ValueError, "no automatic regression"):
             plan([dict(row, scope="unknown")], {}, {})

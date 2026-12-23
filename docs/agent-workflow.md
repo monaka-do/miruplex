@@ -8,6 +8,8 @@
 
 ## 既存の PowerPoint プレビューを調査する場合
 
+H13 以降は旧版の手動再現に限る。
+
 以下の表と手順 1〜3 は既存プレビューの再現と回帰確認用。表の優先度はその調査内に限る。旧版との表示差だけで新エンジンの正誤を決めない。実資料の検証は保留中のため、比較には合成資料を使う。
 
 |優先|調査項目・最初の判定条件|XML と実装の入口|対象試験|
@@ -325,7 +327,7 @@ results.json の chromium、viewport、dpr、builds と fontconfig_status を比
 
 ### Word 試作の提出
 
-試作の変更には `word` が自動で追加される。単独実行は `python tools/verify.py word`。通常の `all` にも含む。試作の配布は行わない。試作をビルドし、WASM の返却内容、既存のブラウザ操作、2画面幅での表示を順に確認する。PNG は `target/word/` に出る。集計行の browser と png は通常の PowerPoint 試験用なので、Word の実行内容は checks.log で確認する。提出後の新しい反例は独立した試験で再現し、差し戻し時に同じ試験を提出条件に加える。作業例は [Word 実地検証](../evidence/word-harness/README.md) を参照。
+旧試作の手動再現は `python tools/verify.py word`。開発時の自動選択と通常の `all` からは除外した。試作の配布は行わない。試作をビルドし、WASM の返却内容、既存のブラウザ操作、2画面幅での表示を順に確認する。PNG は `target/word/` に出る。集計行の browser と png は通常の PowerPoint 試験用なので、Word の実行内容は checks.log で確認する。提出後の新しい反例は独立した試験で再現し、差し戻し時に同じ試験を提出条件に加える。作業例は [Word 実地検証](../evidence/word-harness/README.md) を参照。
 
 ### 自律運用の手順
 
@@ -398,7 +400,7 @@ word_probe:
   text: PROBE
 ```
 
-word_probe は段落テキストを WASM の出力と照合する試験を生成する。画面や複雑な条件は独立に確認する。その他の指摘は word_probe を省き、レビューした unittest ファイルを test に用意する。実行時エラー、スキップ、空試験、修正前から成功する試験は登録できない。失敗を実測すると新IDを採番して台帳と counterexamples.md に追記し、試験と合否基準の組を記録する。登録は提出内容を信頼できる場合に限る。中断時は下記の doctor を使う。再提出時に試験の改変や不合格があると承認に進めない。登録だけで対策に合意したり、製品の検証状態や公開判断を変更したりしない。
+word_probe は合成 DOCX の段落テキストを新エンジンのネイティブ出力と照合する試験を生成する。画面や複雑な条件は独立に確認する。その他の指摘は word_probe を省き、レビューした unittest ファイルを test に用意する。実行時エラー、スキップ、空試験、修正前から成功する試験は登録できない。失敗を実測すると新IDを採番して台帳と counterexamples.md に追記し、試験と合否基準の組を記録する。登録は提出内容を信頼できる場合に限る。中断時は下記の doctor を使う。再提出時に試験の改変や不合格があると承認に進めない。登録だけで対策に合意したり、製品の検証状態や公開判断を変更したりしない。
 
 ### 反例登録の中断を調べる（H6、CT-275・276）
 
@@ -422,11 +424,9 @@ word_probe は段落テキストを WASM の出力と照合する試験を生成
 
 ### 共通 OOXML の必須試験（H01）
 
-- 作業の割り当て時と提出時の実差分から選んだ試験を合算する。共通 Rust 部分（形式別モジュールを除く src、Cargo・ビルド・ツールチェーン）、共通プロトコル、共通の生成・試験パス、台帳の shared は word、excel、build、pptx_browser を含む。Rust 変更には rust、Web 変更には node も付く。具体的な対象は tools/check_policy.py の required_checks を参照。
-- Excel の手動検証は python3 tools/verify.py excel。自動起票は python3 tools/work.py plan --scope excel で候補を確認する。合成 XLSX の期待値検査と既存の Rust OPC 試験を実行する。Word は既存の試作、PPTX は実際のブラウザ試験。Excel 製品読み取りを接続したら同じ合成入力を渡して期待値と照合する。それまでは Excel 製品動作の合格としない。
-- [開発方針 D1](rebuild/engine-freeze.md) により共通 OOXML の実装先は `src/rebuild/src/`。クレート内試験は `src/rebuild/tests/`、生成器と検証は `tools/rebuild/`、3形式の合成試験は `tests/rebuild/`、表示側は `web/rebuild/` に置く。新エンジンの確認は `python3 tools/verify.py rebuild`。形式別の必須試験も維持する。
-- `src/ooxml/` は凍結済み。旧版に依存する試験は引き続き実行する。新エンジンに引き継ぐのは仕様に照らして確認した期待値だけとし、旧版の実装は呼び出さない。凍結に違反したら作業を止め、既存の変更を消さずに対象パスを確認する。
-- 試験選定の回帰は python3 tools/verify.py work で確認する。CI の all には excel も含まれる。ローカルの3形式の実行例は python3 tools/verify.py build rust word excel pptx_browser。ブラウザ試験はローカルHTTPサーバーを使用する。
+- H13 以降、割り当てと提出時の実差分から選んだ試験を合算する。tools/check_policy.py の required_checks は旧版向けの選択を rebuild に集約する。旧試験を含む作業一覧は再作成する。自動起票では旧版の反例が新エンジンでも再現するかを先に確認する。
+- [開発方針 D1](rebuild/engine-freeze.md) により共通 OOXML の実装先は `src/rebuild/src/`。3形式の合成試験は `tests/rebuild/`、表示側は `web/rebuild/` に置く。3形式、WASM、ブラウザの検査は `python tools/verify.py rebuild`、試験選択と凍結の検査は `python tools/verify.py work`。凍結違反時は作業を止め、差分を消さず対象パスを確認する。
+- 開発時の `python tools/verify.py all` は spec、design、work、rebuild、regressions を実行する。旧版と PPTX v0.8 は個別指定、または `--legacy all` で再現できる。CI は main と main 宛て PR で配信対象の検査も行う。Lean と TLA+ は開発時に新エンジンとハーネスを対象とし、旧モデルの追加には各コマンドに `--legacy` を付ける。
 
 ### 分担別の改善提案
 
@@ -440,5 +440,5 @@ word_probe は段落テキストを WASM の出力と照合する試験を生成
 
 1. 旧IDを削除せず docs/semantics の形式別TSVに追記する。実装があっても対照を欠く場合、test は - 。未実装は率の分母に残す。本文と両区分のXSDが変わったときは python3 tools/semantic_inventory.py PDF XSD親フォルダ target/index.json で再生成して差分を確認する。規格本文・利用者資料を記録しない。
 2. python3 tools/harness/semantics.py --candidate で変更された条件・入力を抽出する。別担当が実装・呼出経路と正常/省略/異常のアサーションを確認する。変更した試験に依存する全行と関係する他形式を再点検し、根拠と担当を残してから target/semantic-baseline.json を docs/semantics/baseline.json に反映する。更新単独では検証実績にならない。
-3. 親作業の submit で統合試験を一度行う。単独での再現は Python 3.12 で python3 tools/verify.py work rust build pptx_browser word excel preview 。該当スイートが揃ったときだけ target/verify/実行ID/semantics.json を生成する。自動選択は tools/check_policy.py を参照。試験入力と実装を含むハッシュ、成功したRustテスト名、実行したPythonのassert・expect行を確認する。到達だけでは期待値の妥当性や全分岐の実行は保証できないため別担当の確認を省略しない。
+3. 旧版の意味規則監査は main 向け検査で行う。手動での再現は Python 3.12 で python3 tools/verify.py work rust build pptx_browser word excel preview 。該当スイートが揃ったときだけ target/verify/実行ID/semantics.json を生成する。開発時の自動選択からは除外する。試験入力と実装を含むハッシュ、成功したRustテスト名、実行したPythonのassert・expect行を確認する。到達だけでは期待値の妥当性や全分岐の実行は保証できないため別担当の確認を省略しない。
 4. 検証済みと報告する個別IDは python3 tools/harness/semantics.py --claim 証跡JSON ID... で確認し、非ゼロなら差し戻す。CT-176〜178は合成入力の修正前ハッシュ、候補の配信物、両幅と両語彙の全ケース、値と座標、表示結果、異常入力の拒否を照合する。既知の不一致を修正するときは、従来の失敗検出を仕様に基づく期待値との照合に置き換え、負例も維持する。単なる拒否や専用版への切替を合格にしない。担当者名と照合記録は信頼された作業ツリーで親が管理する。公開可否は別途判定する。

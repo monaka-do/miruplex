@@ -9,19 +9,21 @@ from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
+import yaml
+
 import verify
 import work
 
-from check_policy import required_checks
+from check_policy import dependency_checks, required_checks
 from verify import BROWSER, SUITES
 
 
 class PolicyTest(unittest.TestCase):
     def test_isolated_and_shared_inputs(self):
         for path in ("tests/word/reader.rs", "tests/word/word.ts", "tests/word/preflight.py"):
-            self.assertEqual(required_checks([path], []), ["word"])
+            self.assertEqual(dependency_checks([path], []), ["word"])
         for path in ("src/error.rs", "src/package.rs", "src/opc.rs", "Cargo.toml", "Cargo.lock"):
-            self.assertEqual(set(required_checks([path], [])), {"rust", "build", "pptx_browser", "word", "excel","work","preview"})
+            self.assertEqual(set(dependency_checks([path], [])), {"rust", "build", "pptx_browser", "word", "excel","work","preview"})
 
     def test_h01_shared_changes(self):
         # Independent expectations: never derive these from the selector constants.
@@ -33,8 +35,8 @@ class PolicyTest(unittest.TestCase):
                      "web/shared/a.ts", "tools/ooxml/generate.py", "spec/ooxml/types.yaml",
                      "tests/ooxml/parts.py", "tests/shared/check.py"):
             with self.subTest(path=path):
-                self.assertLessEqual(minimum, set(required_checks([path], [])))
-        self.assertLessEqual(minimum | {"spec"}, set(required_checks([], [{"scope": "shared"}])))
+                self.assertLessEqual(minimum, set(dependency_checks([path], [])))
+        self.assertLessEqual(minimum | {"spec"}, set(dependency_checks([], [{"scope": "shared"}])))
         self.assertIn("pptx_browser", BROWSER)
         for suite, script in (("word", "tools/word_contract.py"), ("excel", "tests/excel/contract.py")):
             self.assertTrue(any(script in cmd for cmd in SUITES[suite]), suite)
@@ -51,14 +53,14 @@ class PolicyTest(unittest.TestCase):
                      "tools/verify.py", "tools/check_policy.py", "tools/test_check_policy.py",
                      "tools/work.py", "tools/harness/core.py"):
             with self.subTest(path=path):
-                checks = required_checks([path], [])
+                checks = dependency_checks([path], [])
                 self.assertLessEqual(mandatory, set(checks))
                 self.assertEqual(checks.count("rebuild"), 1)
         self.assertLessEqual({"node", "effects_browser", "links_browser"},
-                             set(required_checks(["web/rebuild/view.ts"], [])))
-        self.assertEqual(required_checks(["docs/rebuild/release/checks.md"], []), ["design", "work"])
+                             set(dependency_checks(["web/rebuild/view.ts"], [])))
+        self.assertEqual(dependency_checks(["docs/rebuild/release/checks.md"], []), ["design", "work"])
         for path in ("src/ooxml/parts.rs", "tools/rebuild-other/check.py", "web/shared/view.ts"):
-            self.assertNotIn("rebuild", required_checks([path], []))
+            self.assertNotIn("rebuild", dependency_checks([path], []))
 
     @staticmethod
     def complete_candidate(args, **kwargs):
@@ -78,7 +80,7 @@ class PolicyTest(unittest.TestCase):
         # Exercise actual CLI expansion and dispatch, without running any nested suites.
         command = [sys.executable, "-B", "tools/rebuild/check_candidate.py"]
         self.assertEqual(SUITES["rebuild"], [command])
-        for args in (["all"], ["all", "rebuild", "rebuild"], ["rebuild"]):
+        for args in (["--legacy","all"], ["all"], ["all", "rebuild", "rebuild"], ["rebuild"]):
             with (self.subTest(args=args), TemporaryDirectory() as folder,
                   patch.object(verify, "ROOT", Path(folder)), patch.object(sys, "argv", ["verify.py", *args]),
                   patch("check_tracking.load", return_value={"cases": []}),
@@ -92,10 +94,12 @@ class PolicyTest(unittest.TestCase):
                 self.assertEqual(len(proofs), 1)
                 launched = [*command, "--proof", str(proofs[0].resolve())]
                 self.assertEqual(commands.count(launched), 1)
-                if "all" in args:
+                if "--legacy" in args:
                     self.assertIn([sys.executable, "tests/ooxml/candidate.py"], commands)
                 else:
-                    self.assertEqual(commands, [launched])
+                    self.assertNotIn([sys.executable, "tests/ooxml/candidate.py"], commands)
+                    if args == ["rebuild"]:
+                        self.assertEqual(commands, [launched])
 
     def test_rebuild_fails_closed_even_if_candidate_exits_zero(self):
         for mutation in (None, {"proof": "another run"}, {"status": "skip"}, {"wasm": "old"},
@@ -114,12 +118,12 @@ class PolicyTest(unittest.TestCase):
                 self.assertIn("rebuild evidence", log.getvalue())
 
     def test_common_semantics(self):
-        self.assertIn("tools/test_semantics.py",[cmd[1] for cmd in SUITES["work"]])
+        self.assertIn("tools/test_semantics.py",[cmd[1] for cmd in SUITES["legacy_contracts"]])
         for item in ("src/lib.rs","tools/verify.py","docs/semantics/word.tsv", "tools/harness/semantics.py",
                      "src/ooxml/scene.rs", "tests/ooxml/meaning.py", "web/ooxml/app.js"):
             with self.subTest(item=item):
                 self.assertLessEqual({"rust","build","excel","word","preview","pptx_browser"},
-                                     set(required_checks([item], [])))
+                                     set(dependency_checks([item], [])))
 
     def test_preview_blockers(self):
         from ooxml.release import blockers
@@ -135,7 +139,7 @@ class PolicyTest(unittest.TestCase):
                      "tools/ooxml/release.py"):
             with self.subTest(path=path):
                 self.assertLessEqual({"preview", "build", "pptx_browser", "word", "excel"},
-                                     set(required_checks([path], [])))
+                                     set(dependency_checks([path], [])))
         self.assertEqual([cmd[1] for cmd in SUITES["preview"]],
                          ["tools/ooxml/release.py", "tests/ooxml/preview.py", "tests/ooxml/word_gate.py"])
 
@@ -144,17 +148,17 @@ class PolicyTest(unittest.TestCase):
                 ("tests/excel/contract.py", "excel", {"excel"}),
                 ("tests/word/reader.rs", "word", {"word"}),
                 ("src/pptx.rs", "pptx", {"build", "pptx_browser"})]:
-            self.assertEqual(set(required_checks([], [{"scope": scope}])), expected)
-            self.assertEqual(set(required_checks([path], [])) - {"rust"}, expected)
+            self.assertEqual(set(dependency_checks([], [{"scope": scope}])), expected)
+            self.assertEqual(set(dependency_checks([path], [])) - {"rust"}, expected)
         for path in ("src/sheet.rs", "src/excel/book.rs", "src/sheet/sheet.rs"):
-            self.assertEqual(set(required_checks([path], [])), {"excel", "rust"})
-        self.assertEqual(set(required_checks(["src/word/reader.rs"], [])), {"word", "rust"})
+            self.assertEqual(set(dependency_checks([path], [])), {"excel", "rust"})
+        self.assertEqual(set(dependency_checks(["src/word/reader.rs"], [])), {"word", "rust"})
 
     def test_union_independent_of_order_and_duplicates(self):
         paths = ["tracking/cases.yaml", "tools/work.py", "web/main.ts", "web/main.ts"]
         rows = [{"scope": "word"}, {"scope": "pptx", "category": "charts"}]
-        checks = required_checks(paths, rows)
-        self.assertEqual(checks, required_checks(paths[::-1], rows[::-1]))
+        checks = dependency_checks(paths, rows)
+        self.assertEqual(checks, dependency_checks(paths[::-1], rows[::-1]))
         self.assertEqual(len(checks), len(set(checks)))
         self.assertTrue({"word", "spec", "work", "node", "build", "charts_browser", "pptx_browser"} <= set(checks))
 
@@ -167,17 +171,75 @@ class PolicyTest(unittest.TestCase):
                             ("src/pptx/render/charts/chart.rs", "plots_browser"),
                             ("tools/investigate.py", "investigation"), ("demo/demo.css", "demo"),
                             ("tests/build.test.mjs", "node"), ("tracking/categories.yaml", "spec")):
-            checks = required_checks([path], [])
+            checks = dependency_checks([path], [])
             self.assertIn(check, checks)
             self.assertTrue(set(checks) <= set(SUITES) | set(BROWSER))
 
     def test_unknown_scope_or_location(self):
         for scope in ("unregistered", None):
             with self.assertRaises(ValueError):
-                required_checks(["tools/work.py"], [{"scope": scope}])
+                dependency_checks(["tools/work.py"], [{"scope": scope}])
         for path in ("unknown/file", "/src/lib.rs", "tests/../web/main.ts"):
             with self.assertRaises(ValueError):
-                required_checks([path], [])
+                dependency_checks([path], [])
+
+
+class EngineChecks(unittest.TestCase):
+    def test_automatic_selection(self):
+        for path in ('src/rebuild/src/xml.rs', 'web/rebuild/view.ts',
+                     'tests/rebuild/e6.py', 'tools/rebuild/a8_scan.py',
+                     'tools/verify.py', 'tools/check_policy.py', 'tools/work.py'):
+            with self.subTest(path=path):
+                checks = required_checks([path], [])
+                self.assertIn('rebuild', checks)
+                self.assertFalse(set(checks) - {'rebuild', 'spec', 'work', 'design', 'regressions'})
+        for scope in ('word', 'excel', 'pptx', 'shared'):
+            self.assertIn('rebuild', required_checks([], [{'scope': scope}]))
+        self.assertEqual(required_checks(['docs/rebuild/vertical.md'], []), ['design', 'rebuild', 'work'])
+
+    def test_ci_keeps_release_artifacts_out_of_engine_runs(self):
+        workflow = yaml.safe_load((verify.ROOT / ".github/workflows/ci.yml").read_text())
+        release = "github.ref == 'refs/heads/main' || github.base_ref == 'main'"
+        self.assertEqual(workflow["env"]["RELEASE_CHECKS"], "${{ " + release + " }}")
+        jobs = workflow["jobs"]
+        self.assertEqual(jobs["performance"]["if"], release)
+        self.assertIn("github.base_ref == 'main'", jobs["performance-controls"]["if"])
+        self.assertIn("github.ref == 'refs/heads/main'", jobs["pages"]["if"])
+        self.assertEqual(set(jobs["pages"]["needs"]), {"preview", "performance", "lean", "tla"})
+        steps = jobs["preview"]["steps"]
+        for marker in ("cargo clippy", "--legacy all", "target/pages/", "path: dist/"):
+            step, = [x for x in steps if marker in yaml.safe_dump(x)]
+            self.assertEqual(step["if"], "env.RELEASE_CHECKS == 'true'")
+        engine, = [x for x in steps if 'python tools/verify.py all' in x.get('run', '')]
+        self.assertEqual(engine["if"], "env.RELEASE_CHECKS != 'true'")
+        for job in ("lean", "tla"):
+            self.assertTrue(any("env.RELEASE_CHECKS == 'true' && '--legacy'" in x.get("run", "")
+                                for x in jobs[job]["steps"]))
+
+    def test_active_dispatch(self):
+        for args in ([], ['all'], ['regressions'], ['all', 'rebuild']):
+            with (self.subTest(args=args), TemporaryDirectory() as folder,
+                  patch.object(verify, "ROOT", Path(folder)), patch.object(sys, "argv", ["verify.py", *args]),
+                  patch("check_tracking.load", return_value={"cases": [{"scope":"word","regression_test":"x"}]}),
+                  patch("harness.semantics.prepare"), patch("harness.semantics.finish"),
+                  patch.object(verify, "browser_tests", return_value=nullcontext()),
+                  patch.object(verify.subprocess, "run", side_effect=PolicyTest.complete_candidate) as run,
+                  redirect_stdout(StringIO())):
+                self.assertEqual(verify.main(), 0)
+                commands = [call.args[0] for call in run.call_args_list]
+                self.assertIn([sys.executable, 'tools/regressions.py'], commands)
+                if args == ['regressions']:
+                    self.assertEqual(len(commands), 1)
+                    continue
+                self.assertEqual(sum('tools/rebuild/check_candidate.py' in c for c in commands), 1)
+                for name in ('spec', 'design', 'work', 'regressions'):
+                    for command in SUITES[name]:
+                        self.assertIn(command, commands)
+                self.assertIn([sys.executable, '-B', 'tests/test_office_variations.py'], commands)
+                self.assertFalse(any(c[0] in ('cargo', 'npm') or any(
+                    token in ' '.join(map(str, c)) for token in
+                    ('tests/word/', 'tests/excel/', 'ooxml/', 'second_browser', 'pptx_browser',
+                     'tools/check.py', 'tools/check_phase41.py', 'prototype_checks', 'word_contract', 'tools/demo.py')) for c in commands))
 
 
 class EvidencePolicyTest(unittest.TestCase):

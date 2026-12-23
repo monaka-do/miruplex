@@ -20,7 +20,7 @@ from harness.metrics import metrics, outcome_command, record_ci, status_rows
 from plan_work import plan, task_id
 from regressions import record
 from check_policy import RUST_INPUTS, check_evidence, required_checks
-from verify import ROOT, SUITES, BROWSER
+from verify import ROOT, SUITES, BROWSER, engine_checks
 
 
 SOURCE_DIRS = ("src", "web", "assets", "tests", "tools", "formal", "demo", "docs")
@@ -104,7 +104,7 @@ def catalog(root, *, scope=None, category=None, blockers=False):
                             or name in BUILD_INPUTS or name.startswith("spec/ooxml/"))):
                 raise ValueError("invalid file path")
         require_editable(task["files"])
-        task["checks"] = list(dict.fromkeys(checks + required_checks(task["files"], rows)))
+        task["checks"] = engine_checks(checks + required_checks(task["files"], rows))
         if not task["checks"]:
             raise ValueError(f"{key}: missing checks")
         tasks[key] = task
@@ -177,6 +177,8 @@ def select_checks(root, row, changes):
 
 
 def run_checks(root, checks, *, draft=None):
+    if set(checks) != set(engine_checks(checks)):
+        raise ValueError("legacy assignment: reassign before verification")
     env = dict(os.environ, MIRUPLEX_WORK_DEMO_SHOTS="1")
     env.pop(observations.DRAFT, None)
     if draft:

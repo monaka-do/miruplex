@@ -1,4 +1,5 @@
-"""Check Preview and Harness, including their negative controls."""
+"""Check Harness, ZipBudget and optionally Preview, including their negative controls."""
+import argparse
 import hashlib
 from pathlib import Path
 import re
@@ -46,6 +47,9 @@ def check(model, *, config=None, fault=None, invariant=None, temporal=None):
 
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--legacy", action="store_true")
+    args = parser.parse_args()
     OUT.mkdir(parents=True, exist_ok=True)
     if not JAR.exists():
         with urllib.request.urlopen(URL, timeout=60) as response:
@@ -55,10 +59,11 @@ if __name__ == "__main__":
         JAR.write_bytes(data)
     if hashlib.sha256(JAR.read_bytes()).hexdigest() != SHA:
         raise SystemExit("Unexpected TLC jar digest")
-    check("Preview")
-    check("Preview", fault="EarlyRelease", invariant="LeaseSafe")
-    check("Preview", fault="IgnoreOverlap", invariant="WithinBudget")
-    check("Preview", fault="IgnoreCancel", invariant="NoStale")
+    if args.legacy:
+        check("Preview")
+        check("Preview", fault="EarlyRelease", invariant="LeaseSafe")
+        check("Preview", fault="IgnoreOverlap", invariant="WithinBudget")
+        check("Preview", fault="IgnoreCancel", invariant="NoStale")
     check("Harness", config="HarnessBefore", temporal="Finishes")
     check("Harness")
     check("Harness", config="HarnessNoLimit", temporal="Finishes")

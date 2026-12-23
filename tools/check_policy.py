@@ -4,7 +4,7 @@ from pathlib import PurePosixPath
 import re
 import subprocess
 
-from verify import BROWSER
+from verify import BROWSER, engine_checks
 
 
 RUST_INPUTS = {"Cargo.toml", "Cargo.lock", "build.rs", "rust-toolchain.toml"}
@@ -20,7 +20,12 @@ CHARTS = {"plots_browser", "charts_browser", "projection_browser"}
 
 
 def required_checks(files, rows) -> list[str]:
-    """Combine dependency and case requirements without reading the workspace."""
+    """Select current-engine equivalents, including indirect legacy dependencies."""
+    return engine_checks(dependency_checks(files, rows))
+
+
+def dependency_checks(files, rows) -> list[str]:
+    """Resolve path and case dependencies before the development policy is applied."""
     checks = set()
     for row in rows:
         scope = row.get("scope")
@@ -45,6 +50,8 @@ def required_checks(files, rows) -> list[str]:
             raise ValueError("invalid check policy path")
         name = str(path)
         group = path.parts[0]
+        if name == "docs/rebuild/vertical.md":  # E6 checks the documented Rust boundaries.
+            checks.add("rebuild")
         # The isolated crate and its test assets are not exercised by the root build.
         if (name.startswith(("src/rebuild/", "web/rebuild/", "tools/rebuild/", "tests/rebuild/"))
                 or (name.startswith("docs/rebuild/") and path.suffix.lower() != ".md")
