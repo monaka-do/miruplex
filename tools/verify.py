@@ -121,6 +121,8 @@ def verify_rebuild(proof):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--dev", action="store_true",
+                        help="local partial checks for H15 edits, otherwise all")
     parser.add_argument("--legacy", action="store_true",
                         help="include archived engines in all (release verification)")
     parser.add_argument("suites", nargs="*", metavar="SUITE",
@@ -128,7 +130,16 @@ def main():
     parser.add_argument("--perf-base", type=Path, help="comparison dist directory for perf")
     parser.add_argument("--perf-browser", action="store_true", help="include paired Chromium runs")
     args = parser.parse_args()
-    names = set(args.suites or ["all"])
+    focus = None
+    if args.dev:
+        from harness import dev_checks
+        if args.suites or args.legacy or args.perf_browser or args.perf_base:
+            parser.error("--dev must be used alone")
+        if os.environ.get("GITHUB_ACTIONS") != "true":
+            focus = dev_checks.select(ROOT)
+        if not focus:
+            print("H15 full verification (no eligible single-file edit)")
+    names = set() if focus else set(args.suites or ["all"])
     if "perf" in names and not args.perf_base:
         parser.error("perf requires --perf-base PATH pointing to a built dist")
     if "perf" not in names and (args.perf_base or args.perf_browser):
@@ -152,6 +163,8 @@ def main():
                for r in load("tracking/cases.yaml")["cases"]):
             names.add("word")
     checks = [c for name, commands in SUITES.items() if name in names for c in commands]
+    if focus:
+        checks = dev_checks.commands(focus[0])
     # Requires all three outputs. Keep the standalone preview suite independent.
     if {"preview", "word", "build"} <= names:
         checks.append([PY, "tests/ooxml/candidate.py"])
@@ -205,6 +218,11 @@ def main():
             if command == REBUILD:
                 command = [*command, "--proof", str(proof.resolve())]
             execute(command)
+        if focus:
+            if dev_checks.select(ROOT) != focus:
+                raise ValueError("development inputs changed, rerun verification")
+            print(f"PARTIAL {focus[0]} checks={len(checks)} (integration still required) | {log.relative_to(ROOT)}")
+            return 0
         if "rebuild" in names:
             verify_rebuild(proof)
         if selected:

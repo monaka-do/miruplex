@@ -184,6 +184,100 @@ class PolicyTest(unittest.TestCase):
                 dependency_checks([path], [])
 
 
+class DevelopmentChecks(unittest.TestCase):
+    def setUp(self):
+        local = patch.dict("os.environ", GITHUB_ACTIONS="false")
+        local.start()
+        self.addCleanup(local.stop)
+
+    def test_dirty_tree_including_index_and_unknown(self):
+        from harness.dev_checks import select
+        with TemporaryDirectory() as folder:
+            root = Path(folder)
+            def git(*args):
+                subprocess.run(["git", *args], cwd=root, check=True)
+            git("init", "-q")
+            base = root / "src/rebuild/src/package/office"
+            word, book = base / "story/table.rs", base / "book/grid.rs"
+            slides = base / "deck/effects.rs"
+            formula = "let scale = w.min(width) / w / 15.;"
+            safety = [(word, "if cols.len() > 64 {", formula),
+                      (book, "let suppressed = value.zero && !s.zeros.0;", "let x = xs[j - 1];"),
+                      (slides, "check_coverage(page)?;", "5400000 => (0., dist),")]
+            for file, guard, line in safety:
+                file.parent.mkdir(parents=True)
+                file.write_text(guard + "\n" + line)
+            git("add", ".")
+            git("-c", "user.name=test", "-c", "user.email=test@example.org", "commit", "-qm", "initial")
+            self.assertIsNone(select(root))
+            for file, guard, line in safety:
+                file.write_text("removed\n" + line)
+                self.assertIsNone(select(root))
+                file.write_text(guard + "\n" + line)
+            initial = word.read_text()
+            word.write_text(initial.replace("15.", "15.0"))
+            before = select(root)
+            self.assertEqual(before[0], "word")
+            git("add", ".")
+            self.assertEqual(select(root)[0], "word")
+            word.write_text(initial.replace("15.", "16."))
+            self.assertIsNone(select(root))  # mixed staged and unstaged
+            git("add", ".")
+            self.assertNotEqual(before, select(root))
+            extra = root / "untracked\nfile"
+            extra.touch()
+            self.assertIsNone(select(root))
+            extra.unlink()
+            old = book.read_text()
+            book.write_text(old.replace("];", "] + 1.;"))
+            self.assertIsNone(select(root))
+            book.write_text(old)
+            word.unlink()
+            self.assertIsNone(select(root))
+
+    def test_dev_does_not_issue_gate_proof(self):
+        for mode, script in (("word", "word_rules.py"), ("excel", "a14.py"), ("pptx", "test_a15.py")):
+            with (self.subTest(mode=mode), TemporaryDirectory() as folder,
+                  patch.object(verify, "ROOT", Path(folder)), patch.object(sys, "argv", ["verify.py", "--dev"]),
+                  patch("harness.dev_checks.select", return_value=(mode, "stamp")),
+                  patch.object(verify.subprocess, "run") as run, redirect_stdout(StringIO()) as out):
+                self.assertEqual(verify.main(), 0)
+                commands = [c.args[0] for c in run.call_args_list]
+                self.assertTrue(any(c[:2] == ["cargo", "test"] and "--all-targets" in c for c in commands))
+                self.assertIn(script, str(commands))
+                self.assertIn("PARTIAL", out.getvalue())
+                self.assertNotIn("PASS", out.getvalue())
+                self.assertFalse(list(Path(folder).rglob("rebuild.json")))
+
+    def test_dev_ci_and_failure(self):
+        with (TemporaryDirectory() as folder, patch.object(verify, "ROOT", Path(folder)),
+              patch.object(sys, "argv", ["verify.py", "--dev"]), redirect_stdout(StringIO()),
+              patch("harness.dev_checks.select", return_value=("word", "first")) as select,
+              patch.object(verify.subprocess, "run", side_effect=PolicyTest.complete_candidate) as run):
+            with patch.dict("os.environ", GITHUB_ACTIONS="true"):
+                self.assertEqual(verify.main(), 0)
+                select.assert_not_called()
+                self.assertTrue(list(Path(folder).rglob("rebuild.json")))
+            run.side_effect = subprocess.CalledProcessError(1, "cargo")
+            self.assertEqual(verify.main(), 1)
+            self.assertEqual(len(list(Path(folder).rglob("rebuild.json"))), 1)
+
+    def test_dev_fallback_and_stale(self):
+        with (TemporaryDirectory() as folder, patch.object(verify, "ROOT", Path(folder)),
+              patch.object(sys, "argv", ["verify.py", "--dev"]), redirect_stdout(StringIO()),
+              patch("harness.dev_checks.select", return_value=None) as select,
+              patch.object(verify.subprocess, "run", side_effect=PolicyTest.complete_candidate) as run):
+            self.assertEqual(verify.main(), 0)
+            for suite in verify.ENGINE_SUITES:
+                for command in SUITES[suite]:
+                    self.assertTrue(any(c.args[0][:len(command)] == command for c in run.call_args_list))
+            select.side_effect = [("excel", "first"), ("excel", "second")]
+            self.assertEqual(verify.main(), 1)
+            sys.argv.append("all")
+            with self.assertRaises(SystemExit), patch("sys.stderr", StringIO()):
+                verify.main()
+
+
 class EngineChecks(unittest.TestCase):
     def test_timing_failure_and_privacy(self):
         from rebuild.check_timing import measure
