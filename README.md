@@ -6,6 +6,8 @@ Miruplex はブラウザ上で PowerPoint（.pptx）を開き、スライドを�
 
 現在は Alpha 版です。フォントやグラフの種類によっては PowerPoint と表示が異なります。アニメーションの再生には対応していません。[描画の検証記録](evidence/compat/README.md)と[既知の反例](counterexamples.md)を参照してください。
 
+**開発を再開する方へ**　Word・Excel・PowerPoint の共通エンジンは [D1](docs/rebuild/engine-freeze.md) に従い `src/rebuild/` で開発します。[引き継ぎ](HANDOFF.md)で環境を準備し、`python tools/verify.py rebuild` で検証してください。以下の標準プレビューの起動手順は既存の配信経路を確認するためのものです。
+
 ## ローカルで動かす
 
 Node.js 22、npm、rustup、Python 3.12 を用意します。リポジトリ直下で実行すると、[固定した Rust と WASM ターゲット](rust-toolchain.toml) を rustup が取得します。
