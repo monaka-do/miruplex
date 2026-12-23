@@ -23,15 +23,17 @@ fn main() {
         };
         return println!("{out}");
     }
-    let entry = match std::env::args().nth(1).as_deref() {
+    let (result, diagnostics) = match mode.as_deref() {
         Some("--images") => return println!("{}", office::image_report(&raw)),
         Some("--image-table") => return println!("{}", office::image_table()),
-        None => office::read,
-        Some("--compatible") => office::read_compatible,
-        Some("--trial") => office::read_trial,
+        None => (office::read(&raw), serde_json::Value::Null),
+        Some("--compatible") => (office::read_compatible(&raw), serde_json::Value::Null),
+        Some("--trial") => (office::read_trial(&raw), serde_json::Value::Null),
+        Some("--excel-diagnostics") => office::excel_diagnostics(&raw, false),
+        Some("--excel-diagnostics-compatible") => office::excel_diagnostics(&raw, true),
         _ => std::process::exit(2),
     };
-    let out = match entry(&raw) {
+    let mut out = match result {
         Err(e) => {
             serde_json::json!({"status":e.error.kind.code(),"stage":format!("{:?}",e.stage),"part":e.error.part_id,"byte":e.error.byte})
         }
@@ -50,5 +52,8 @@ fn main() {
             v
         }
     };
+    if !diagnostics.is_null() {
+        out["office_diagnostics"] = diagnostics;
+    }
     println!("{out}");
 }

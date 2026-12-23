@@ -344,13 +344,19 @@ enum Mode {
 }
 
 fn read_with(bytes: &[u8], mode: Mode) -> Result<Book, LoadError> {
-    read_record(bytes, mode, &mut Default::default(), &mut Stop::default())
+    read_record(
+        bytes,
+        mode,
+        &mut Default::default(),
+        &mut Stop::default(),
+        None,
+    )
 }
 
 /// Synthetic observations only. No original bytes, paths, or display items.
 pub fn image_report(bytes: &[u8]) -> Value {
     let mut images = media::support::Trace::default();
-    let result = read_record(bytes, Mode::Strict, &mut images, &mut Stop::default());
+    let result = read_record(bytes, Mode::Strict, &mut images, &mut Stop::default(), None);
     let status = match result {
         Ok(_) => "strict",
         Err(e) => e.error.kind.code(),
@@ -375,8 +381,28 @@ pub fn diagnose(bytes: &[u8], compatible: bool) -> (Result<Book, LoadError>, Val
         },
         &mut Default::default(),
         &mut stop,
+        None,
     );
     (result, stop.report())
+}
+
+/// Independent, host-only A14 observations from the same checked package.
+#[cfg(not(target_arch = "wasm32"))]
+pub fn excel_diagnostics(bytes: &[u8], compatible: bool) -> (Result<Book, LoadError>, Value) {
+    let mut output = Value::Null;
+    let mode = if compatible && DRAWING_IDS_APPROVED {
+        Mode::Compatible
+    } else {
+        Mode::Strict
+    };
+    let result = read_record(
+        bytes,
+        mode,
+        &mut Default::default(),
+        &mut Stop::default(),
+        Some(&mut output),
+    );
+    (result, output)
 }
 
 fn read_record(
@@ -384,6 +410,7 @@ fn read_record(
     mode: Mode,
     trace: &mut media::support::Trace,
     stop: &mut Stop,
+    _excel: Option<&mut Value>,
 ) -> Result<Book, LoadError> {
     let try_ids = matches!(mode, Mode::Compatible | Mode::Trial);
     trace.display = matches!(mode, Mode::Display);
@@ -450,6 +477,10 @@ fn read_record(
         }
     }
     let main = doc.root(&doc.main).map_err(at(Stage::Structure))?;
+    #[cfg(not(target_arch = "wasm32"))]
+    if let Some(out) = _excel.filter(|_| main.name == "x:workbook") {
+        *out = book::diagnostics::inspect(&doc, main);
+    }
     let mut trial = None;
     let (kind, pages) = match main.name.as_str() {
         "p:presentation" => (
@@ -469,6 +500,7 @@ fn read_record(
             "excel",
             if doc.related(&doc.main, "styles").is_empty()
                 && doc.related(&doc.main, "sharedStrings").is_empty()
+                && !(doc.profile == Profile::Transitional && sheets::needs_grid(&doc))
             {
                 sheets::read(&doc)
             } else if doc.profile == Profile::Transitional {

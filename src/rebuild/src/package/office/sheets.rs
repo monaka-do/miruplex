@@ -61,6 +61,27 @@ pub(super) fn sequence(n: &Node, names: &[&str]) -> Checked<()> {
     Ok(())
 }
 
+// X2 vocabulary can appear without a style part or a shared string table.
+// Select before validation, never retry an invalid workbook on another path.
+pub(super) fn needs_grid(doc: &Input) -> bool {
+    doc.roots
+        .values()
+        .filter(|n| n.name == "x:worksheet")
+        .any(|sheet| {
+            sheet.children.iter().any(|n| match n.name.as_str() {
+                "x:pageMargins" | "x:sheetFormatPr" => true,
+                "x:sheetViews" => n.children.iter().any(|v| v.child("x:pane").is_some()),
+                "x:cols" => n.children.iter().any(|c| c.attr("width").is_some()),
+                "x:sheetData" => n
+                    .children
+                    .iter()
+                    .flat_map(|row| &row.children)
+                    .any(|c| c.attr("t") == Some("b") || c.child("x:f").is_some()),
+                _ => false,
+            })
+        })
+}
+
 // §§18.2.19–20、12.3.24。ブックの所有関係と sheets の論理順だけを使用。
 pub(super) fn read(doc: &Input) -> Checked<Projection> {
     let book = doc.root(&doc.main)?;
@@ -313,9 +334,9 @@ fn fits_cell(text: &str, width: f64, height: f64) -> bool {
 }
 
 // tests/fixtures/entry/geometry.md の暫定表示条件。省略された行は一括で進める。
+pub(super) const HEIGHT: f64 = 24.;
+pub(super) const WIDTH: f64 = 80.;
 fn layout(sheet: Sheet, book: u64) -> Checked<Page> {
-    const HEIGHT: f64 = 24.;
-    const WIDTH: f64 = 80.;
     let (show_zeros, view_origin) = sheet.view_zeros;
     let mut page = Page {
         size: None,

@@ -152,6 +152,16 @@ def _run(office, data, compatible):
     return run_cli(office, data, *(('--compatible', ) if compatible else ()))
 
 
+def _with_diagnostics(office, data, compatible):
+    result = _run(office, data, compatible)
+    flag = '--excel-diagnostics-compatible' if compatible else '--excel-diagnostics'
+    checked = run_cli(office, data, flag)
+    observations = checked.pop('office_diagnostics', {})
+    if checked != result:
+        raise ValueError('Excel diagnostic mode changed reader output')
+    return dict(result, office_diagnostics=observations)
+
+
 def _diagnostic(doc, rule):
     """Independent evidence only. A13 provides no validity oracle in the binary.
 
@@ -183,8 +193,9 @@ def _ordered(seq, reverse):
     return reversed(seq) if reverse else iter(seq)
 
 
-def measure(office, reverse=False):
+def measure(office, reverse=False, diagnostics_enabled=False):
     """Replay all 27 inputs per path in both modes, retaining canonical order."""
+    run = _with_diagnostics if diagnostics_enabled else _run
     rows = []
     diagnostics = []
     digests = []
@@ -201,7 +212,7 @@ def measure(office, reverse=False):
                 data = book(extended, **args)
                 digest = hashlib.sha256(data).hexdigest()
                 digests.append(digest)
-                pair = {mode: _run(office, data, mode) for mode in _ordered([False, True], reverse)}
+                pair = {mode: run(office, data, mode) for mode in _ordered([False, True], reverse)}
                 if pair[False] != pair[True]:
                     raise ValueError('unexpected Excel mode divergence')
                 actual, passed = _observe(pair[False], target, read)

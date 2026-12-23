@@ -5,6 +5,8 @@ use super::sheets::{column, flag, number, sequence, uint};
 use super::*;
 use std::collections::{BTreeMap, BTreeSet};
 
+#[cfg(not(target_arch = "wasm32"))]
+pub(super) mod diagnostics;
 mod grid;
 mod style;
 #[cfg(test)]
@@ -166,9 +168,8 @@ fn workbook<'a>(doc: &'a Input, stop: &mut Stop) -> Checked<Workbook<'a>> {
         entry.leaf("x:sheet", &["name", "sheetId", "r:id", "state"])?;
         let name = plain(entry.get("name")?)?;
         require(!name.is_empty() && names.insert(name.to_lowercase()))?;
-        if name.contains(['!', '\'', '[', ']', ':', '*', '?', '/', '\\'])
-            || name.encode_utf16().count() > 31
-        {
+        // ISO §18.2.19: ST_Xstring has no Office length restriction. See diagnostics.
+        if name.contains(['!', '\'', '[', ']', ':', '*', '?', '/', '\\']) {
             return Err(UNSUPPORTED);
         }
         let id = uint(entry.get("sheetId")?)?;

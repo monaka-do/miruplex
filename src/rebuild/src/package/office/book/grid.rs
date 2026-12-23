@@ -27,6 +27,7 @@ pub(super) struct Sheet {
     zeros: (bool, Origin),
     rows: BTreeMap<u32, f64>,
     default_height: f64,
+    default_width: f64,
     cols: BTreeMap<u32, (u32, f64)>,
     cells: BTreeMap<Address, Cell>,
     merges: Vec<Merge>,
@@ -174,7 +175,11 @@ fn style_id(n: &Node, k: &str, styles: &[Style]) -> Checked<Option<usize>> {
     require(styles.get(i).is_some_and(|s| s.origins.contains_key("xf")))?;
     Ok(Some(i))
 }
-fn columns(root: &Node, styles: &[Style]) -> Checked<BTreeMap<u32, (u32, f64)>> {
+fn columns(
+    root: &Node,
+    styles: &[Style],
+    default_width: f64,
+) -> Checked<BTreeMap<u32, (u32, f64)>> {
     let mut cols = BTreeMap::new();
     for list in root.children.iter().filter(|c| c.name == "x:cols") {
         list.check("x:cols", &[])?;
@@ -191,13 +196,13 @@ fn columns(root: &Node, styles: &[Style]) -> Checked<BTreeMap<u32, (u32, f64)>> 
             if flag(c, "customWidth", false)? && c.attr("width").is_none() {
                 return Err(UNSUPPORTED);
             }
-            // Fixed 7 CSS px maximum digit width, 64 px default width.
+            // Fixed 7 CSS px maximum digit width.
             let width = if let Some(s) = c.attr("width") {
                 let w = number(s)?;
                 require((0.0..=255.).contains(&w))?;
                 ((w * 256. + 18.) * 7. / 256.).floor()
             } else {
-                64.
+                default_width
             };
             let width = if flag(c, "hidden", false)? { 0. } else { width };
             require(cols.insert(first, (last, width)).is_none())?;
@@ -237,15 +242,23 @@ pub(super) fn parse(
     )?;
     metadata(root)?;
     let zeros = view(root, b)?;
+    // Preserve the X2 grid for nonempty shared string tables and styled books.
+    let simple_grid = strings.is_empty() && !styles[0].origins.contains_key("xf");
+    let mut default_width = if simple_grid { sheets::WIDTH } else { 64. };
     let default_height = if let Some(n) = root.child("x:sheetFormatPr") {
-        n.leaf("x:sheetFormatPr", &["defaultRowHeight"])?;
+        n.leaf("x:sheetFormatPr", &["defaultRowHeight", "baseColWidth"])?;
+        // §18.3.1.81: digit width plus four pixels of padding and one gridline.
+        let base = uint(n.attr("baseColWidth").unwrap_or("8"))?;
+        default_width = f64::from(base) * 7. + 5.;
         let h = number(n.get("defaultRowHeight")?)?;
         require((0.0..=409.).contains(&h))?;
         h
+    } else if simple_grid {
+        sheets::HEIGHT * 3. / 4.
     } else {
         15.
     };
-    let cols = columns(root, styles)?;
+    let cols = columns(root, styles, default_width)?;
     let merges = merges(root)?;
     let data = root.one("x:sheetData")?;
     data.check("x:sheetData", &[])?;
@@ -335,6 +348,7 @@ pub(super) fn parse(
         zeros,
         rows,
         cols,
+        default_width,
         default_height: default_height * 4. / 3.,
         cells,
         merges,
@@ -375,7 +389,7 @@ pub(super) fn place(s: Sheet, book: u64, styles: &[Style]) -> Checked<Page> {
         .fold((0, 0), |(r, c), (i, j)| (r.max(i), c.max(j)));
     let xs = offsets(width, |i| match s.cols.range(..=i).next_back() {
         Some((_, &(last, w))) if i <= last => w,
-        _ => 64.,
+        _ => s.default_width,
     })?;
     let ys = offsets(height, |i| {
         s.rows.get(&i).copied().unwrap_or(s.default_height)

@@ -96,6 +96,15 @@ def validate_rows(rows, current=False):
         if current and k[0] == 'pptx' and (k[2] == 'unit' or
                 (k[1] == 'office' and k[2] in ('defaultSize', 'firstSlide', 'conformance'))):
             expected.update(observed=expected['expected'], result='pass')
+        if current and k[0].startswith('excel-'):
+            if k[1] == 'iso' or k[2] == 'cell-address':
+                expected.update(observed=expected['expected'], result='pass')
+            elif k[2] in ('cell-value', 'column-width'):
+                prefix = 'TRUE' if k[2] == 'cell-value' else '受理'
+                expected.update(observed=prefix + ' → Structure.invalid', result='pass')
+            else:
+                # MS-only limits are measured independently from admission.
+                expected.update(observed='受理 → 受理', result='gap')
         require(expected == r, 'different observation: ' + identity)
     require(not pending, 'missing observation')
 
@@ -118,9 +127,12 @@ def cases(rows, axis=None):
     return [h for row in rows if axis is None or row['axis'] == axis for h in row['inputs']]
 
 
-def collect(binary, actual, reverse):
+def collect(binary, actual, reverse, current=False):
     with measure_live.record(binary) as w:
-        excel, diagnostics = measure_excel.measure(binary, reverse)
+        excel, diagnostics = measure_excel.measure(binary, reverse, diagnostics_enabled=current)
+        if current:
+            for flag in ('--excel-diagnostics', '--excel-diagnostics-compatible'):
+                w.require(cases(excel), flag)
         w.require(cases(excel))
         w.require(cases(excel), '--compatible')
     with measure_live.record(binary) as w:
@@ -145,21 +157,26 @@ def validate(report, current=False):
     measure_stops.validate({k: report[k] for k in ('originals', 'contrasts')})
     office = {(r['path'], r['rule']): r for r in report['observations']
               if r['path'].startswith('excel-') and r['axis'] == 'office'}
+    contract = []
     for d in report['diagnostics']:
         k = d['path'], d['rule']
         require(k in office and d['inputs'] == office.pop(k)['inputs'], 'diagnostic identity')
+        if current:
+            require(d['result'] == 'pass' and d['observed'] == d['expected'], 'Excel diagnostic failure')
+            d = dict(d, result='gap', observed=['unimplemented'] * len(d['inputs']))
+        contract.append(d)
         require(d['result'] == 'gap' and d['observed'] == ['unimplemented'] * len(d['inputs']),
                 'Excel diagnostic baseline drift')
     require(not office, 'missing independent diagnostics')
-    require(sha256(json.dumps(report['diagnostics'], sort_keys=True).encode()).hexdigest() ==
+    require(sha256(json.dumps(contract, sort_keys=True).encode()).hexdigest() ==
             'db2d46f294750c094302e1454778a65557138bbdd521acbc17293b5d3384e97d',
             'Excel diagnostic contract drift')
 
 
 def execute(crate, binary):
     normal, reverse = word.probes.measure(crate=crate, both_orders=True)
-    first = collect(binary, normal, False)
-    second = collect(binary, reverse, True)
+    first = collect(binary, normal, False, crate == CURRENT)
+    second = collect(binary, reverse, True, crate == CURRENT)
     require(first == second, 'order-dependent measurements')
     return first
 
@@ -181,7 +198,7 @@ def geometry(binary):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--task', required=True, choices=['A13', 'A15', 'A16'])
+    parser.add_argument('--task', required=True, choices=['A13', 'A14', 'A15', 'A16'])
     parser.parse_args()
     OUT.mkdir(parents=True, exist_ok=True)
     for name in ('reference', 'current'):
@@ -203,6 +220,8 @@ def main():
                 subprocess.run([sys.executable, '-B', 'tests/rebuild/test_a15.py',
                                 '--binary', binary], cwd=ROOT, check=True)
                 report['slide_geometry'] = geometry(binary)
+            if label == 'current':
+                subprocess.run([sys.executable, '-B', 'tests/rebuild/a14.py', binary], cwd=ROOT, check=True)
             report.update(revision=revision, source=src, binary=digest(binary), role=label)
             staged = Path(folder) / (label + '.json')
             staged.write_text(json.dumps(report, ensure_ascii=False, sort_keys=True, indent=2) + '\n',

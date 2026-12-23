@@ -102,6 +102,10 @@ def main():
         expected.update({(route, case): 'strict' for case in accepted})
         expected.update({(route, case): 'unsupported' for case in refused})
 
+    # A14: only Transitional X3/X4 now have a verified projection.
+    for case in ('X3', 'X4'):
+        expected['Transitional', case] = 'strict'
+
     for route, path, files, part in inputs():
         base = None
         for case, xml in probes(path, files[part].decode(), route == 'rich'):
@@ -120,6 +124,15 @@ def main():
                     require(any(t for page in text for t in page), key)
                     base = text
                 require(text == base, key)
+                if route == 'Transitional' and case in ('X3', 'X4'):
+                    actual = [[(i['row'], i['col'], i['text'], i['rect'])
+                               for i in page['items']] for page in result['pages']]
+                    # Only sheet a.xml (second in book order) gets sheetFormatPr.
+                    size = [61, 20] if case == 'X3' else [80, 24]
+                    require(result['retained'] and actual == [
+                        [(7, 4, '0', [240, 144, 80, 24]), (8, 1, '9', [0, 168, 80, 24])],
+                        [(1, 1, '731', [0, 0, *size])],
+                    ], key, actual)
                 if case in ('X2', 'X6', 'W2'):
                     require(result['retained'], key)
             else:
