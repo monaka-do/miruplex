@@ -389,6 +389,17 @@ pub fn diagnose(bytes: &[u8], compatible: bool) -> (Result<Book, LoadError>, Val
 /// Independent, host-only A14 observations from the same checked package.
 #[cfg(not(target_arch = "wasm32"))]
 pub fn excel_diagnostics(bytes: &[u8], compatible: bool) -> (Result<Book, LoadError>, Value) {
+    diagnostics(bytes, compatible, "x:workbook")
+}
+
+/// A18-2: inspect layout placeholders even when projection fails later.
+#[cfg(not(target_arch = "wasm32"))]
+pub fn pptx_diagnostics(bytes: &[u8], compatible: bool) -> (Result<Book, LoadError>, Value) {
+    diagnostics(bytes, compatible, "p:presentation")
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+fn diagnostics(bytes: &[u8], compatible: bool, expected: &str) -> (Result<Book, LoadError>, Value) {
     let mut output = Value::Null;
     let mode = if compatible && DRAWING_IDS_APPROVED {
         Mode::Compatible
@@ -400,7 +411,7 @@ pub fn excel_diagnostics(bytes: &[u8], compatible: bool) -> (Result<Book, LoadEr
         mode,
         &mut Default::default(),
         &mut Stop::default(),
-        Some(&mut output),
+        Some((expected, &mut output)),
     );
     (result, output)
 }
@@ -410,7 +421,7 @@ fn read_record(
     mode: Mode,
     trace: &mut media::support::Trace,
     stop: &mut Stop,
-    _excel: Option<&mut Value>,
+    _diagnostic: Option<(&str, &mut Value)>,
 ) -> Result<Book, LoadError> {
     let try_ids = matches!(mode, Mode::Compatible | Mode::Trial);
     trace.display = matches!(mode, Mode::Display);
@@ -478,8 +489,12 @@ fn read_record(
     }
     let main = doc.root(&doc.main).map_err(at(Stage::Structure))?;
     #[cfg(not(target_arch = "wasm32"))]
-    if let Some(out) = _excel.filter(|_| main.name == "x:workbook") {
-        *out = book::diagnostics::inspect(&doc, main);
+    if let Some((_, out)) = _diagnostic.filter(|(expected, _)| main.name == *expected) {
+        *out = match main.name.as_str() {
+            "x:workbook" => book::diagnostics::inspect(&doc, main),
+            "p:presentation" => deck::diagnostics::inspect(&doc),
+            _ => Value::Null,
+        };
     }
     let mut trial = None;
     let (kind, pages) = match main.name.as_str() {

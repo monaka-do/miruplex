@@ -1,7 +1,8 @@
 //! §§19.3.1.6–7, 20.1.6, 20.1.2.3. 色表は一度だけ適用。
-//! この範囲は masterClrMapping（または省略）と、sysClr の lastClr 代替のみ。
+//! マスターの色対応を共有したまま、上書きのあるページだけ対応先を切り替える。
 use super::*;
 
+#[derive(Clone)]
 pub(super) struct Palette<'a> {
     map: &'a Node,
     slots: BTreeMap<&'static str, (&'a Node, &'static str)>,
@@ -65,6 +66,19 @@ impl<'a> Palette<'a> {
             map: master.one("p:clrMap")?,
             slots,
             matrix,
+        })
+    }
+
+    // Enter the layout only if the slide does not specify a choice.
+    // Explicit masterClrMapping always resets to this master, not the layout.
+    pub(super) fn override_for(&self, slide: &'a Node, layout: &'a Node) -> Option<Self> {
+        let map = slide
+            .child("p:clrMapOvr")
+            .or_else(|| layout.child("p:clrMapOvr"))?
+            .child("a:overrideClrMapping")?;
+        Some(Self {
+            map,
+            ..self.clone()
         })
     }
 

@@ -520,6 +520,7 @@ def verify_candidate(proof, work):
     invoke(*PY, '-m', 'unittest', 'discover', '-s', 'tests/rebuild', '-p', 'test_measure_*.py')
     invoke(*PY, 'tools/rebuild/measure_office.py', '--task', 'A13')
     invoke(*PY, 'tests/rebuild/e5.py')
+    invoke(*PY, 'tests/rebuild/a18_2_browser.py')
     invoke(*PY, 'tests/rebuild/a2.py')
     invoke(*PY, 'tests/rebuild/a4.py')
     invoke(*PY, 'tests/rebuild/a6.py')

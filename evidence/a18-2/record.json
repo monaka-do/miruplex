@@ -1,0 +1,38 @@
+{
+  "commit": "4117f9e276ff99491c79e11083692e0b3836270e",
+  "dirty": true,
+  "command": "python -B tests/rebuild/a18_2_browser.py",
+  "chromium": "156.0.8078.79",
+  "fonts_sha256": "e68c3f37fb914ea298c842aea11946c56b8bb1a53605b1239eb0ef0e99e13049",
+  "viewports": [
+    "1200x800@1"
+  ],
+  "output": "target/a18-2/screens-0tr1_wmh",
+  "sha256": {
+    "inset-layout-1-ref.png": "7480cf2998b3f6f7690f094314b9cf10274d80acfd87f13a99662a0bca4408ea",
+    "inset-layout-1.png": "7480cf2998b3f6f7690f094314b9cf10274d80acfd87f13a99662a0bca4408ea",
+    "inset-layout-2-ref.png": "f7ee2874b42f9414d40cc0c6c85292254c66e5986d52441b538cd656eebb12c1",
+    "inset-layout-2.png": "f7ee2874b42f9414d40cc0c6c85292254c66e5986d52441b538cd656eebb12c1",
+    "inset-master-1-ref.png": "ef669f18173453d6f66415e2d4c7de4b342779e38bca42c4a81f4a3a70f71c0c",
+    "inset-master-1.png": "ef669f18173453d6f66415e2d4c7de4b342779e38bca42c4a81f4a3a70f71c0c",
+    "inset-master-2-ref.png": "0099dd3a877f81ba11b81982491826eb08dec9f659c0ea8cbf3f0430a64a1dcc",
+    "inset-master-2.png": "0099dd3a877f81ba11b81982491826eb08dec9f659c0ea8cbf3f0430a64a1dcc",
+    "inset-slide-1-ref.png": "8fe441fc76204f684df13e5d9813e96d9c1a92890c393d36558ad3a57ae5c9a3",
+    "inset-slide-1.png": "8fe441fc76204f684df13e5d9813e96d9c1a92890c393d36558ad3a57ae5c9a3",
+    "inset-slide-2-ref.png": "f7ee2874b42f9414d40cc0c6c85292254c66e5986d52441b538cd656eebb12c1",
+    "inset-slide-2.png": "f7ee2874b42f9414d40cc0c6c85292254c66e5986d52441b538cd656eebb12c1",
+    "map-layout-1-ref.png": "d40fcce66cbe41410cae3abe601402847a8052b87888267585b7c4250f89689a",
+    "map-layout-1.png": "d40fcce66cbe41410cae3abe601402847a8052b87888267585b7c4250f89689a",
+    "map-layout-2-ref.png": "072c8c5cbff599c94aba139b57ac7f16e59d76a6af5fd2bd3745402de307e441",
+    "map-layout-2.png": "072c8c5cbff599c94aba139b57ac7f16e59d76a6af5fd2bd3745402de307e441",
+    "map-master-1-ref.png": "0dcbfa16a5572fa8344af9b58b31ba94b311a530225eba9462f5b3e7b787ca1a",
+    "map-master-1.png": "0dcbfa16a5572fa8344af9b58b31ba94b311a530225eba9462f5b3e7b787ca1a",
+    "map-master-2-ref.png": "072c8c5cbff599c94aba139b57ac7f16e59d76a6af5fd2bd3745402de307e441",
+    "map-master-2.png": "072c8c5cbff599c94aba139b57ac7f16e59d76a6af5fd2bd3745402de307e441",
+    "map-slide-1-ref.png": "0dcbfa16a5572fa8344af9b58b31ba94b311a530225eba9462f5b3e7b787ca1a",
+    "map-slide-1.png": "0dcbfa16a5572fa8344af9b58b31ba94b311a530225eba9462f5b3e7b787ca1a",
+    "map-slide-2-ref.png": "072c8c5cbff599c94aba139b57ac7f16e59d76a6af5fd2bd3745402de307e441",
+    "map-slide-2.png": "072c8c5cbff599c94aba139b57ac7f16e59d76a6af5fd2bd3745402de307e441",
+    "report.json": "fb3933fcc05e825442f8954fdefddfffdd08316af521a12826df48d033794375"
+  }
+}

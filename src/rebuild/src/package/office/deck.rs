@@ -8,6 +8,8 @@ use color::Palette;
 pub(super) use grammar::percent_literal;
 use grammar::{coordinate, flag, num, rgb, validate, SLOTS};
 mod color;
+#[cfg(not(target_arch = "wasm32"))]
+pub(super) mod diagnostics;
 mod effects;
 mod grammar;
 
@@ -186,11 +188,23 @@ pub(super) fn read(doc: &Input, stop: &mut Stop) -> Checked<Projection> {
             .get(doc.single(path, "slideLayout")?)
             .ok_or(INVALID)?;
         let master = masters.get(key).ok_or(INVALID)?;
-        let slide = Sheet::parse(doc.root(path)?, "p:sld", &master.palette)?;
+        let root_slide = doc.root(path)?;
+        let selected = master.palette.override_for(root_slide, layout.root);
+        let palette = selected.as_ref().unwrap_or(&master.palette);
+        let slide = Sheet::parse(root_slide, "p:sld", palette)?;
+        // A changed bg1 may recolor an inherited white background.
+        if selected.is_some() && root_slide.one("p:cSld")?.child("p:bg").is_none() {
+            if let Some(bg) = [layout.root, master.sheet.root]
+                .iter()
+                .find_map(|n| n.child("p:cSld")?.child("p:bg"))
+            {
+                palette.background(bg)?;
+            }
+        }
         let hidden = !flag(slide.root, "show", true)?;
         let mut items = Vec::new();
         for sp in slide.shapes {
-            let item = resolve(sp, layout, master, root)?;
+            let item = resolve(sp, layout, &master.sheet, root, palette)?;
             if (!item.text.is_empty() || item.fill.is_some())
                 && !hidden
                 && !flag(sp.one("p:nvSpPr")?.one("p:cNvPr")?, "hidden", false)?
@@ -210,7 +224,13 @@ pub(super) fn read(doc: &Input, stop: &mut Stop) -> Checked<Projection> {
     Ok(plans.into_iter().map(|p| place(p, size)).collect())
 }
 
-fn resolve(sp: &Node, layout: &Sheet, master: &Master, root: &Node) -> Checked<Item> {
+fn resolve(
+    sp: &Node,
+    layout: &Sheet,
+    master: &Sheet,
+    root: &Node,
+    palette: &Palette,
+) -> Checked<Item> {
     let mut chain = vec![sp];
     let mut item = Item::default();
     source(&mut item, "element", element(sp));
@@ -224,7 +244,7 @@ fn resolve(sp: &Node, layout: &Sheet, master: &Master, root: &Node) -> Checked<I
         source(&mut item, "slideIdx", ph.origin("idx"));
         for (sheet, kind, key) in [
             (layout, role(ph), "layoutIdx"),
-            (&master.sheet, parent, "masterIdx"),
+            (master, parent, "masterIdx"),
         ] {
             let shape = *sheet.by_index.get(&idx).ok_or(UNSUPPORTED)?;
             let from = placeholder(shape)?.ok_or(INVALID)?;
@@ -275,7 +295,7 @@ fn resolve(sp: &Node, layout: &Sheet, master: &Master, root: &Node) -> Checked<I
         .find_map(|p| p.child("a:solidFill").or_else(|| p.child("a:noFill")))
     {
         if fill.name == "a:solidFill" {
-            item.fill = Some(master.palette.resolve(fill, &mut item, "fill")?);
+            item.fill = Some(palette.resolve(fill, &mut item, "fill")?);
         } else {
             source(&mut item, "fill", element(fill));
         }
@@ -287,15 +307,15 @@ fn resolve(sp: &Node, layout: &Sheet, master: &Master, root: &Node) -> Checked<I
     {
         return Err(UNSUPPORTED);
     }
-    let tx = master.sheet.root.one("p:txStyles")?.child(style);
+    let tx = master.root.one("p:txStyles")?.child(style);
     text(
         &mut item,
         &chain,
         tx,
         root.child("p:defaultTextStyle"),
-        &master.palette,
+        palette,
     )?;
-    effects::resolve(&mut item, &chain, &master.palette)?;
+    effects::resolve(&mut item, &chain, palette)?;
     Ok(item)
 }
 

@@ -24,6 +24,7 @@ PIN = '50f22c1b5acf443f44005fe29c69979c57b0ae9cd90f21c86e25682e7a611ffe'
 TABLE = ROOT / 'docs/office-variations/roadmap-baseline.tsv'
 OUT = ROOT / 'target/measure-office'
 CURRENT = ROOT / 'src/rebuild'
+EXTENSIONS = ('A18-2',)
 
 
 def digest(file):
@@ -198,7 +199,7 @@ def geometry(binary):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--task', required=True, choices=['A13', 'A14', 'A15', 'A16'])
+    parser.add_argument('--task', required=True, choices=['A13', 'A14', 'A15', 'A16', *EXTENSIONS])
     parser.parse_args()
     OUT.mkdir(parents=True, exist_ok=True)
     for name in ('reference', 'current'):
@@ -220,14 +221,20 @@ def main():
                 subprocess.run([sys.executable, '-B', 'tests/rebuild/test_a15.py',
                                 '--binary', binary], cwd=ROOT, check=True)
                 report['slide_geometry'] = geometry(binary)
-            if label == 'current':
                 subprocess.run([sys.executable, '-B', 'tests/rebuild/a14.py', binary], cwd=ROOT, check=True)
+                for task in EXTENSIONS:
+                    test = task.lower().replace('-', '_')
+                    subprocess.run([sys.executable, '-B', f'tests/rebuild/{test}.py', binary],
+                                   cwd=ROOT, check=True)
+                require(src == source_id(crate), 'source changed during controls')
             report.update(revision=revision, source=src, binary=digest(binary), role=label)
             staged = Path(folder) / (label + '.json')
             staged.write_text(json.dumps(report, ensure_ascii=False, sort_keys=True, indent=2) + '\n',
                               encoding='utf8')
-            print(label, '70/70 matched, originals 2/12 strict in both modes, 4 positions, '
-                  'reverse order identical')
+            opened = {mode: sum(r['stage'] == 'Read' for r in report['originals'] if r['mode'] == mode)
+                      for mode in ('strict', 'compatible')}
+            print(label, '70/70 matched, originals opened /12', opened,
+                  '4 contrasts, reverse order identical')
             for path, axis in sorted({key(r)[:2] for r in report['observations']}):
                 items = [r for r in report['observations'] if key(r)[:2] == (path, axis)]
                 print(path, axis, sum(r['result'] == 'pass' for r in items), '/', len(items))

@@ -186,8 +186,8 @@ pub(super) fn validate(n: &Node) -> Checked<()> {
         "p:sldSz"=>("cx!=dim cy!=dim type=screen4x3|screen16x9|screen16x10|custom",""),
         "p:notesSz"=>("cx!=extent cy!=extent",""),
         "p:sldMaster"=>("","!p:cSld !p:clrMap p:sldLayoutIdLst p:txStyles"),
-        "p:clrMap"=>{
-            n.leaf("p:clrMap",&MAP.split_ascii_whitespace().collect::<Vec<_>>())?;
+        "p:clrMap"|"a:overrideClrMapping"=>{
+            n.leaf(&n.name,&MAP.split_ascii_whitespace().collect::<Vec<_>>())?;
             for key in MAP.split_ascii_whitespace(){subset(n,key,SLOTS)?;}
             return Ok(())
         },
@@ -195,7 +195,7 @@ pub(super) fn validate(n: &Node) -> Checked<()> {
         "p:titleStyle"|"p:bodyStyle"|"p:otherStyle"|"p:defaultTextStyle"|"a:lstStyle"=>("",LEVELS),
         "p:sldLayout"=>("preserve=bool type=title|obj|secHead|twoObj|twoTxTwoObj|titleOnly|blank|objTx|picTx|vertTx|vertTitleAndTx","!p:cSld p:clrMapOvr?"),
         "p:sld"=>("show=bool","!p:cSld p:clrMapOvr?"),
-        "p:clrMapOvr"=>("","^a:masterClrMapping"),
+        "p:clrMapOvr"=>("","^a:masterClrMapping|a:overrideClrMapping"),
         "p:cSld"=>("name","p:bg? !p:spTree p:extLst?"),
         "p:extLst"=>("","p:ext"),
         "p:ext"=>("uri!={BB962C8B-B14F-4D97-AF65-F5344CB8AC3E}","p14:creationId"),

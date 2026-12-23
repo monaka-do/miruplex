@@ -9186,3 +9186,69 @@ cases:
       command: python -B tests/rebuild/a14.py
       evidence: [tests/rebuild/a14.py, docs/rebuild/a14.md]
     benchmark: {required: false, status: not_required, reason: 合成入力での動作検証}
+- id: CT-304
+  registration_version: 2
+  registered_at: '2026-12-23T02:56:47.865608+00:00'
+  files: [src/rebuild/src/package/office/deck.rs]
+  scope: pptx
+  category: theme
+  tags: [security]
+  priority: P2
+  release_blocker: false
+  title: 色対応の上書きで詳細読み込みが止まる
+  target_version: rebuild-A18-2
+  status: tested
+  targets: [EC-01, EC-04]
+  fixtures: [A07]
+  assumptions: Transitional合成入力の局所対照と拒否境界
+  resolution:
+    policy: proposed
+    criterion: 色と由来を3階層で検証し兄弟への波及を防ぐ
+  verification:
+    lean: {required: false, status: not_required, reason: 合成資料の読込と表示の検査}
+    unit_test:
+      required: true
+      status: passed
+      version: rebuild-A18-2
+      command: python -B tests/rebuild/a18_2.py
+      evidence: [tests/rebuild/a18_2.py, docs/rebuild/a18-2.md]
+    integration_test:
+      required: true
+      status: passed
+      version: rebuild-A18-2
+      command: python tools/verify.py rebuild
+      evidence: [tests/rebuild/a18_2_browser.py, docs/rebuild/a18-2.md]
+    benchmark: {required: false, status: not_required, reason: 合成入力の機能対照}
+- id: CT-305
+  registration_version: 2
+  registered_at: '2026-12-23T02:56:47.866240+00:00'
+  files: [src/rebuild/src/package/office/deck.rs]
+  scope: pptx
+  category: drawing
+  tags: [security]
+  priority: P2
+  release_blocker: false
+  title: レイアウトの予約番号と重複のOffice診断が欠落する
+  target_version: rebuild-A18-2
+  status: tested
+  targets: [EC-01, EC-04]
+  fixtures: [A07]
+  assumptions: Transitional合成入力の局所対照と拒否境界
+  resolution:
+    policy: proposed
+    criterion: 最大有効値・予約値・重複とスライド側の対照を区別する
+  verification:
+    lean: {required: false, status: not_required, reason: 合成資料の読込と表示の検査}
+    unit_test:
+      required: true
+      status: passed
+      version: rebuild-A18-2
+      command: python -B tests/rebuild/a18_2.py
+      evidence: [tests/rebuild/a18_2.py, docs/rebuild/a18-2.md]
+    integration_test:
+      required: true
+      status: passed
+      version: rebuild-A18-2
+      command: python tools/verify.py rebuild
+      evidence: [tests/rebuild/a18_2_browser.py, docs/rebuild/a18-2.md]
+    benchmark: {required: false, status: not_required, reason: 合成入力の機能対照}

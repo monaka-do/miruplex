@@ -29,6 +29,8 @@ fn main() {
         None => (office::read(&raw), serde_json::Value::Null),
         Some("--compatible") => (office::read_compatible(&raw), serde_json::Value::Null),
         Some("--trial") => (office::read_trial(&raw), serde_json::Value::Null),
+        Some("--pptx-diagnostics") => office::pptx_diagnostics(&raw, false),
+        Some("--pptx-diagnostics-compatible") => office::pptx_diagnostics(&raw, true),
         Some("--excel-diagnostics") => office::excel_diagnostics(&raw, false),
         Some("--excel-diagnostics-compatible") => office::excel_diagnostics(&raw, true),
         _ => std::process::exit(2),
