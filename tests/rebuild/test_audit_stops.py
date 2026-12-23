@@ -19,7 +19,12 @@ class AuditTests(unittest.TestCase):
         self.assertEqual(report['opened'], sum(r['original']['stage'] == 'Read' for r in report['documents']))
         rows = {r['sha256'][:8]: r for r in report['documents']}
         self.assertEqual(len(rows), 12)
-        self.assertEqual(sum(len(r['controls']) for r in rows.values()), 62)
+        # A17-1. Part 4:2026 §19.5.2.12. S04 now occurs on the original.
+        # Do not replay past a safety stop, even to remove VML.
+        self.assertEqual(rows['7cf89562']['controls'], [])
+        self.assertEqual(rows['7cf89562']['original']['relationship'], 'hyperlink')
+        self.assertEqual(rows['31dd0f6c']['original']['a0'], 'U05')
+        self.assertEqual(sum(len(r['controls']) for r in rows.values()), 61)
         self.assertEqual(rows['a214c5e3']['controls'], [])
         # A10 §§17.3.1.12, 17.4.38, 17.4.65. Keep the same 14 Word
         # contrasts, including rejection of an undeclared numbering extension.
@@ -36,7 +41,7 @@ class AuditTests(unittest.TestCase):
         for key in ('189e01f6', 'ce752afd'):
             row = rows[key]
             # A9. Part 2 §6.5.3.3, Part 1 §§11.3.4, 11.3.7, 15.2.12.3,
-            # 17.7.4.3, 17.7.5 and 20.1.2.3.20. Retain all 62 A8 contrasts
+            # 17.7.4.3, 17.7.5 and 20.1.2.3.20. Retain all Word contrasts
             # but require progress past the obsolete failures.
             reason = 'Structure.unsupported'
             code, rule, part = {
@@ -76,8 +81,8 @@ class AuditTests(unittest.TestCase):
                          {'xl/worksheets/sheet2.xml', 'xl/charts/chart1.xml'})
         self.assertNotIn('xl/worksheets/sheet2.xml', {x['part'] for x in rows['28e617cd']['isolated']})
         self.assertTrue({'U20', 'U21'} <= {r['a0'] for r in rows['6cb576b8']['controls']})
-        self.assertEqual(report['by_evidence']['original']['S04'], 1)
-        self.assertEqual(report['by_evidence']['controls']['S04'], 2)
+        self.assertEqual(report['by_evidence']['original']['S04'], 2)
+        self.assertEqual(report['by_evidence']['controls']['S04'], 1)
         self.assertEqual(report['affected']['S06'], 1)
         self.assertEqual(report, a.audit(reversed(list(a.inputs()))))
         payload = json.dumps(report)

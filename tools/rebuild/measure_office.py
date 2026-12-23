@@ -24,7 +24,7 @@ PIN = '50f22c1b5acf443f44005fe29c69979c57b0ae9cd90f21c86e25682e7a611ffe'
 TABLE = ROOT / 'docs/office-variations/roadmap-baseline.tsv'
 OUT = ROOT / 'target/measure-office'
 CURRENT = ROOT / 'src/rebuild'
-EXTENSIONS = ('A18-2',)
+EXTENSIONS = ('A18-2', 'A17-1')
 
 
 def digest(file):
@@ -155,7 +155,7 @@ def collect(binary, actual, reverse, current=False):
 
 def validate(report, current=False):
     validate_rows(report['observations'], current)
-    measure_stops.validate({k: report[k] for k in ('originals', 'contrasts')})
+    measure_stops.validate({k: report[k] for k in ('originals', 'contrasts')}, current=current)
     office = {(r['path'], r['rule']): r for r in report['observations']
               if r['path'].startswith('excel-') and r['axis'] == 'office'}
     contract = []

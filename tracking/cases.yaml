@@ -9252,3 +9252,36 @@ cases:
       command: python tools/verify.py rebuild
       evidence: [tests/rebuild/a18_2_browser.py, docs/rebuild/a18-2.md]
     benchmark: {required: false, status: not_required, reason: 合成入力の機能対照}
+- id: CT-306
+  registration_version: 2
+  registered_at: '2026-12-23T03:05:20.929123+00:00'
+  files: [src/rebuild/src/package/relationships.rs]
+  scope: excel
+  category: visibility
+  tags: [security]
+  priority: P2
+  release_blocker: false
+  title: 非表示のセルコメントを含むシートがVML拡張子で停止する
+  target_version: rebuild-A17-1
+  status: tested
+  targets: [EC-01, EC-04]
+  fixtures: [A07]
+  assumptions: Transitional合成入力の局所対照と拒否境界
+  resolution:
+    policy: proposed
+    criterion: 非表示Noteとセル参照を照合し、作者や本文を出さず外部参照を拒否する
+  verification:
+    lean: {required: false, status: not_required, reason: 合成資料の読込と表示の検査}
+    unit_test:
+      required: true
+      status: passed
+      version: rebuild-A17-1
+      command: python -B tests/rebuild/a17_1.py
+      evidence: [tests/rebuild/a17_1.py, docs/rebuild/a17-1.md]
+    integration_test:
+      required: true
+      status: passed
+      version: rebuild-A17-1
+      command: python tools/verify.py rebuild
+      evidence: [tests/rebuild/a17_1_browser.py, docs/rebuild/a17-1.md]
+    benchmark: {required: false, status: not_required, reason: 合成入力の機能対照}

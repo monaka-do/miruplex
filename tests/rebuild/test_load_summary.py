@@ -44,7 +44,9 @@ class SummaryTests(unittest.TestCase):
                 self.assertEqual(rows[key]["part"], package.namelist().index(path) + 1)
         for key, code, rule in [
                 ("6cb576b8", "U03", "override-without-part"),
-                ("31dd0f6c", "U02", "vml-part"),
+                # A17-1. Part 4:2026 §19.5.2.12. VML no longer masks the next stop.
+                ("31dd0f6c", "U05", "drawing-without-picture"),
+                ("7cf89562", "S04", "external-target"),
                 ("6875b104", "U03", "override-without-part"),
                 ("82420251", "S04", "external-target"),
                 ("28e617cd", "U05", "drawing-without-picture")]:

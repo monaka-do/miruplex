@@ -19,10 +19,10 @@ DIAGNOSTIC_ONLY_SKIP = '6875b1047d670902470878404008fe2f22925376610e9ce358d34597
 PINS = {
     '189e01f6f957162068da542ca195aa401a87e9888fd23bf4e2be01b02737ae5d': ('DOCX', 'document-background'),
     '28e617cdca7170d2d2ca08d233ac06e0be5e7481e8e39b45437e66456369a021': ('XLSX', 'drawing-without-picture'),
-    '31dd0f6cb4c952828d82b64c52dcadb0a9a111ab2a0b3fb9b37d0f6021b82fa0': ('XLSX', 'vml-part'),
+    '31dd0f6cb4c952828d82b64c52dcadb0a9a111ab2a0b3fb9b37d0f6021b82fa0': ('XLSX', 'drawing-without-picture'),
     DIAGNOSTIC_ONLY_SKIP: ('PPTX', 'override-without-part'),
     '6cb576b86c98b94f9c57b25c3fd0ba929de45f55feef3dcddfb4d7c73d0dbc72': ('PPTX', 'override-without-part'),
-    '7cf89562cb8952b5fbd1d1d63d1e8534d89ce4833f055fe698e14aff96097978': ('XLSX', 'vml-part'),
+    '7cf89562cb8952b5fbd1d1d63d1e8534d89ce4833f055fe698e14aff96097978': ('XLSX', 'external-target'),
     '8042790fd584d8ab29f4db2f6120d5da7998e3d77816ad2bca0090365c4b3916': ('PPTX', 'override-without-part'),
     '824202517372f54384ef88da5d40f7680611702433f34f52a74030e5194699e6': ('DOCX', 'external-target'),
     'a214c5e35e1ab9f9518924e6daa04431065276c23b822bac120d468e5b84dc1a': ('XLSX', 'strict'),

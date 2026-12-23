@@ -129,7 +129,17 @@ def measure(office, reverse=False):
     return report
 
 
-def validate(report):
+# Approved current-only observations. Keep the 440523f contracts above intact.
+CURRENT_STOPS = {
+    # A17-1. Part 1 §§12.3.3, 12.3.24 and Part 4:2026 §19.5.2.12.
+    '31dd0f6c': ('Opc.unsupported', 9, 'xl/drawings/drawing1.xml', 'drawing', None,
+                 None, 'U05', 'drawing-without-picture', 'direct'),
+    '7cf89562': ('Opc.forbidden', 17, 'xl/worksheets/_rels/sheet1.xml.rels', 'hyperlink',
+                 140, 'Relationship', 'S04', 'external-target', 'direct'),
+}
+
+
+def validate(report, *, current=True):
     """Apply the reference expectations separately from collecting observations."""
     require(sha256(''.join(sorted(PINS)).encode()).hexdigest() == IDENTITY)
     require(set(report) == {'originals', 'contrasts'})
@@ -142,6 +152,9 @@ def validate(report):
             remaining.remove(key)
             h = key[0]
             expected = ORIGINALS[h[:8]] if group == 'originals' else CONTRASTS[h]
+            if current:
+                identity = h[:8] if group == 'originals' else h
+                expected = CURRENT_STOPS.get(identity, expected)
             reason, part, name, link, byte, element, code, rule, source = expected
             stage = 'Read' if reason == 'strict' else reason.split('.')[0]
             note = 'read-success' if stage == 'Read' else 'package-before-xml-location'

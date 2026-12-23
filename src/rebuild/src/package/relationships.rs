@@ -89,6 +89,7 @@ fn check_default(ext: &str, mime: &str, multi: bool) -> Checked<()> {
         "bin" => require(mime == PRINTER),
         "png" if multi => require(mime == PNG),
         "xlsx" if multi => require(mime == EMBEDDED),
+        "vml" if multi => require(mime == VML),
         _ => Err(UNSUPPORTED),
     }
 }
@@ -191,6 +192,8 @@ const CHART: &str = office!("drawingml.chart+xml");
 const WORD: &str = office!("wordprocessingml.document.main+xml");
 const EXCEL: &str = office!("spreadsheetml.sheet.main+xml");
 const PPT: &str = office!("presentationml.presentation.main+xml");
+pub(super) const VML: &str = office!("vmlDrawing");
+pub(super) const NOTES: &str = office!("spreadsheetml.comments+xml");
 const SHEET: &str = office!("spreadsheetml.worksheet+xml");
 const SLIDE: &str = office!("presentationml.slide+xml");
 const LAYOUT: &str = office!("presentationml.slideLayout+xml");
@@ -311,6 +314,8 @@ pub(super) fn parse_graph_record(files: &Files, multi: bool, stop: &mut Stop) ->
 
     let word_profile =
         multi && profile == Profile::Transitional && types.get(&main).is_some_and(|t| t == WORD);
+    let excel_notes =
+        multi && profile == Profile::Transitional && types.get(&main).is_some_and(|t| t == EXCEL);
     // ルートから有限回の探索。共有の Theme、Master と Layout の往復は一度だけ展開。
     let mut seen = BTreeSet::new();
     let mut pending = vec![("", "")];
@@ -341,6 +346,13 @@ pub(super) fn parse_graph_record(files: &Files, multi: bool, stop: &mut Stop) ->
                     };
                     require(owner == WORD && dest == mime)?;
                     require(links.get(&link.path).is_none_or(BTreeMap::is_empty))?;
+                }
+                // §§12.3.3, 12.3.24: one pair per worksheet. No secondary
+                // relationships and no reuse of private data across sheets.
+                Some(kind @ ("comments" | "vmlDrawing")) if excel_notes => {
+                    let expected = if kind == "comments" { NOTES } else { VML };
+                    require(owner == SHEET && dest == expected)?;
+                    require(!seen.contains(link.path.as_str()) && !links.contains_key(&link.path))?;
                 }
                 Some("comments") => {
                     require(owner == WORD && dest == office!("wordprocessingml.comments+xml"))?
@@ -416,6 +428,7 @@ pub(super) fn parse_graph_record(files: &Files, multi: bool, stop: &mut Stop) ->
         }
         match owner {
             EXCEL => require(roles.contains(SHEET))?,
+            SHEET => require(roles.contains(NOTES) == roles.contains(VML))?,
             PPT => require(roles.contains(SLIDE) && roles.contains(MASTER))?,
             MASTER | SLIDE => require(roles.contains(LAYOUT))?,
             LAYOUT => require(roles.contains(MASTER))?,

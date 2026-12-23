@@ -45,6 +45,18 @@ class StopTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 stops.validate(report)
 
+    def test_new_stops_cannot_replace_reference_or_lose_direct_evidence(self):
+        with self.assertRaises(ValueError):
+            stops.validate(self.report, current=False)
+        for identity in stops.CURRENT_STOPS:
+            group = 'originals' if len(identity) == 8 else 'contrasts'
+            for key, value in [('source', 'inferred'), ('part_name', None), ('rule', None)]:
+                report = deepcopy(self.report)
+                item = next(r for r in report[group] if r['sha256'].startswith(identity))
+                item[key] = value
+                with self.assertRaises(ValueError):
+                    stops.validate(report)
+
     def test_identity_and_mode(self):
         for defect in ('missing', 'duplicate', 'mode'):
             report = deepcopy(self.report)

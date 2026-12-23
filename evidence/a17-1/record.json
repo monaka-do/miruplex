@@ -1,0 +1,18 @@
+{
+  "commit": "4117f9e276ff99491c79e11083692e0b3836270e",
+  "dirty": true,
+  "command": "python -B tests/rebuild/a17_1_browser.py",
+  "chromium": "156.0.8078.79",
+  "fonts_sha256": "e68c3f37fb914ea298c842aea11946c56b8bb1a53605b1239eb0ef0e99e13049",
+  "viewports": [
+    "1280x880@1"
+  ],
+  "output": "target/a171/candidate",
+  "sha256": {
+    "base1.png": "99bc5e5c7266848276bf6055bbf1c4a218d767af08aeda34e3d0d32472731a69",
+    "base2.png": "6dba343a869d2880196d26a920164f08ae81b00273f62bc6780240e36c9d7288",
+    "notes1.png": "99bc5e5c7266848276bf6055bbf1c4a218d767af08aeda34e3d0d32472731a69",
+    "notes2.png": "6dba343a869d2880196d26a920164f08ae81b00273f62bc6780240e36c9d7288",
+    "report.json": "743462e33cb514319be24564fe59378c27bcb45ae25cd2faa512e16a44bb6b79"
+  }
+}

@@ -1,6 +1,7 @@
 //! OPC closure for the office profile. Only project content parts. Auxiliary
 //! XML and opaque resources remain addressable, but never become visible nodes.
 use super::*;
+mod notes;
 mod word_aux;
 mod word_private;
 
@@ -270,6 +271,11 @@ pub(super) fn parse(doc: &mut Input, files: &Files) -> Result<(), LoadError> {
         let id = entry.id;
         let opc = at_part(id, Stage::Opc);
         let structure = at_part(id, Stage::Structure);
+        if matches!(ty.as_str(), relationships::NOTES | relationships::VML) {
+            // The pair is validated below in its owning worksheet context.
+            doc.roots.insert(path.clone(), marker(id, ty, 0));
+            continue;
+        }
         if !path.ends_with(".xml") {
             match ty.as_str() {
                 "image/png" | "image/jpeg" if doc.picture(path) => {}
@@ -370,6 +376,7 @@ pub(super) fn parse(doc: &mut Input, files: &Files) -> Result<(), LoadError> {
             return Err(at(Stage::Structure)(bg.err(Fault::Unsupported)));
         }
     }
+    notes::validate(doc, files, &mut left)?;
     check_charts(doc).map_err(at(Stage::Structure))?;
     Ok(())
 }

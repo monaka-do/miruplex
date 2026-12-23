@@ -98,8 +98,11 @@ fn target(source: &str, path: &str) -> Checked<String> {
             return Err(UNSUPPORTED);
         }
     }
-    require(path.ends_with(".xml") || binary(path) || extended_binary(path))?;
-    Ok(segments.join("/"))
+    let result = segments.join("/");
+    require(
+        path.ends_with(".xml") || binary(path) || extended_binary(path) || vml_candidate(&result),
+    )?;
+    Ok(result)
 }
 
 fn metadata(entry: &Entry) -> Checked<xml::Part<'_>> {
@@ -572,6 +575,14 @@ fn decode(method: u16, data: &[u8], size: usize) -> Checked<Vec<u8>> {
     }
 }
 
+// Candidate only. The office reader requires an exact content type,
+// worksheet ownership, and private Note validation before projection.
+fn vml_candidate(path: &str) -> bool {
+    path.strip_prefix("xl/drawings/")
+        .and_then(|file| file.strip_suffix(".vml"))
+        .is_some_and(|stem| !stem.is_empty() && !stem.contains('/'))
+}
+
 fn extended_binary(path: &str) -> bool {
     path.ends_with(".png") || path.ends_with(".jpg") || path.ends_with(".xlsx")
 }
@@ -655,7 +666,7 @@ fn unpack_record(bytes: &[u8], budget: Budget, stop: &mut Stop) -> Checked<Files
                 || !(name.ends_with(".xml")
                     || name.ends_with(".rels")
                     || budget.allow_binary && binary(name)
-                    || budget.extended && extended_binary(name)))
+                    || budget.extended && (extended_binary(name) || vml_candidate(name))))
         {
             if name.ends_with(".vml") && name.split('/').all(segment) {
                 stop.set("U02", "vml-part", name, index as u64 + 1, None);
