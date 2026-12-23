@@ -57,7 +57,8 @@ def directory_inputs(directory):
 
 
 def diagnostic(result, compatible=False):
-    if compatible and result.get("load") == "compatible" and result["compatibility"]["rule"] == "W-DRAW-ID-01/1.0":
+    if compatible and result.get("load") == "compatible" and result["compatibility"]["rule"] in (
+            "W-DRAW-ID-01/1.0", "P-MASTER-OVERRIDE-01/1.0"):
         return "Read", "compatible", None
     # A layout stop after successful parsing is not a read failure.
     if result.get("load") == "strict":
@@ -91,7 +92,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("directory", type=Path, help="synthetic DOCX, XLSX and PPTX (recursive)")
     parser.add_argument("--baseline", action="store_true", help="also include 20 repository examples")
-    parser.add_argument("--compatible", action="store_true", help="opt in to W-DRAW-ID-01/1.0")
+    parser.add_argument("--compatible", action="store_true", help="opt in to approved Word and PowerPoint rules")
     args = parser.parse_args()
     try:
         result = summarize(chain(directory_inputs(args.directory), baseline() if args.baseline else ()), args.compatible)

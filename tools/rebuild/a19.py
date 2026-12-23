@@ -142,7 +142,18 @@ def screens(before, build):
 
 def safety(current):
     opc = current['opc']
-    require(opc['modes_equal'], 'OPC modes')
+    from measure_stops import MASTER_STOPS
+    require(opc['master_rule'] == 'P-MASTER-OVERRIDE-01/1.0' and not opc['modes_equal'], 'OPC modes')
+    require(set(opc['diagnostics']) == {h for h in PINS if PINS[h][0] == 'PPTX'}, 'PPTX identities')
+    for digest, evidence in opc['diagnostics'].items():
+        expected = MASTER_STOPS[digest[:8]][0]
+        original = evidence['original']
+        require(original['a0'] == 'U03' and original['compatible'] == expected, 'master declaration')
+        for row in evidence['subsets'] or []:
+            if row.get('a0') == 'U03':
+                require(row['compatible'] == expected, 'master subset')
+            else:
+                require(row['reason'] == expected and 'compatible' not in row, 'unmodified modes')
     for fmt in ('xlsx','pptx'):
         for key in ('missing-target','duplicate','wrong-type'):
             require(opc[fmt][key]['reason']=='Opc.invalid', 'OPC refusal')

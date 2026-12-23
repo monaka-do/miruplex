@@ -96,12 +96,24 @@ fn check_default(ext: &str, mime: &str, multi: bool) -> Checked<()> {
 
 #[cfg(test)]
 fn content_types(files: &Files, multi: bool) -> Checked<BTreeMap<String, String>> {
-    content_types_record(files, multi, &mut Stop::default())
+    content_types_record(files, multi, &mut Stop::default(), None)
 }
-pub(super) fn content_types_record(
+// A16-1: only conventional numbered slide master names and their exact MIME.
+fn master_declaration(path: &str, mime: &str) -> bool {
+    mime == MASTER
+        && path
+            .strip_prefix("ppt/slideMasters/slideMaster")
+            .and_then(|s| s.strip_suffix(".xml"))
+            .is_some_and(|n| {
+                !n.is_empty() && !n.starts_with('0') && n.bytes().all(|b| b.is_ascii_digit())
+            })
+}
+
+fn content_types_record(
     files: &Files,
     multi: bool,
     stop: &mut Stop,
+    mut changes: Option<&mut Vec<usize>>,
 ) -> Checked<BTreeMap<String, String>> {
     let part = metadata(files.get(MANIFEST).ok_or(INVALID)?)?;
     let mut tags = Tags::root(&part, TYPES, "Types")?;
@@ -131,17 +143,24 @@ pub(super) fn content_types_record(
             }
             "Override" => {
                 let row = tags.empty(name, &["PartName", "ContentType"])?;
-                let key = get(row, "PartName")?.strip_prefix('/').ok_or(INVALID)?;
-                let key = key.to_ascii_lowercase();
+                let path = get(row, "PartName")?.strip_prefix('/').ok_or(INVALID)?;
+                let key = path.to_ascii_lowercase();
                 if !names.contains(&key) {
-                    stop.set(
-                        "U03",
-                        "override-without-part",
-                        MANIFEST,
-                        files[MANIFEST].id,
-                        None,
-                    );
-                    return Err(INVALID);
+                    if let Some(offsets) = changes.as_mut().filter(|_| {
+                        attr(row, "ContentType").is_some_and(|mime| master_declaration(path, mime))
+                    }) {
+                        // Provisional only. Keep the name in the uniqueness check.
+                        offsets.push(row.byte);
+                    } else {
+                        stop.set(
+                            "U03",
+                            "override-without-part",
+                            MANIFEST,
+                            files[MANIFEST].id,
+                            None,
+                        );
+                        return Err(INVALID);
+                    }
                 }
                 let mime = get(row, "ContentType")?;
                 media_type(mime)?;
@@ -268,10 +287,15 @@ pub(super) fn parse(files: &Files) -> Checked<Graph> {
 }
 
 pub(super) fn parse_graph(files: &Files, multi: bool) -> Checked<Graph> {
-    parse_graph_record(files, multi, &mut Stop::default())
+    parse_graph_record(files, multi, &mut Stop::default(), None)
 }
-pub(super) fn parse_graph_record(files: &Files, multi: bool, stop: &mut Stop) -> Checked<Graph> {
-    let types = content_types_record(files, multi, stop)?;
+pub(super) fn parse_graph_record(
+    files: &Files,
+    multi: bool,
+    stop: &mut Stop,
+    mut changes: Option<&mut Vec<usize>>,
+) -> Checked<Graph> {
+    let types = content_types_record(files, multi, stop, changes.as_deref_mut())?;
     let mut links = BTreeMap::new();
     // At 48 entries, even a manifest, root relationships and 23 pairs
     // (owner + relationships) had at most 24 * 127 edges. Bound both
@@ -318,8 +342,27 @@ pub(super) fn parse_graph_record(files: &Files, multi: bool, stop: &mut Stop) ->
         multi && profile == Profile::Transitional && types.get(&main).is_some_and(|t| t == WORD);
     let excel_profile =
         multi && profile == Profile::Transitional && types.get(&main).is_some_and(|t| t == EXCEL);
-    let ppt_notes =
+    let transitional_ppt =
         multi && profile == Profile::Transitional && types.get(&main).is_some_and(|t| t == PPT);
+    if changes.is_some_and(|v| !v.is_empty()) {
+        // All relationship tables were read above, including unreachable owners.
+        // A missing target can never qualify as an unused declaration.
+        if !transitional_ppt
+            || links
+                .values()
+                .flat_map(|rows| rows.values())
+                .any(|l| !types.contains_key(&l.path))
+        {
+            stop.set(
+                "U03",
+                "override-without-part",
+                MANIFEST,
+                files[MANIFEST].id,
+                None,
+            );
+            return Err(INVALID);
+        }
+    }
     let note_master = links.get(&main).into_iter().flatten().find_map(|(_, l)| {
         (l.kind.rsplit_once('/') == Some((ns, "notesMaster"))).then_some(&l.path)
     });
@@ -357,7 +400,7 @@ pub(super) fn parse_graph_record(files: &Files, multi: bool, stop: &mut Stop) ->
                 // ISO/IEC 29500-1 §§13.3.4–5, 14.2.8. The slide owns
                 // this private part exclusively. Its master, if present, is
                 // the very one declared by the presentation.
-                Some("notesSlide") if ppt_notes => {
+                Some("notesSlide") if transitional_ppt => {
                     require(owner == SLIDE && dest == NOTE && !seen.contains(link.path.as_str()))?;
                     let rows = links.get(&link.path);
                     let find = |kind: &str| {
@@ -370,11 +413,11 @@ pub(super) fn parse_graph_record(files: &Files, multi: bool, stop: &mut Stop) ->
                     // relationship is optional and must point back to its owner.
                     require(find("slide").is_none_or(|back| back == path))?;
                 }
-                Some("notesMaster") if ppt_notes => {
+                Some("notesMaster") if transitional_ppt => {
                     require(matches!(owner, PPT | NOTE) && dest == NOTE_MASTER)?;
                 }
-                Some("slide") if ppt_notes && owner == NOTE => require(dest == SLIDE)?,
-                Some("theme") if ppt_notes && owner == NOTE_MASTER => {
+                Some("slide") if transitional_ppt && owner == NOTE => require(dest == SLIDE)?,
+                Some("theme") if transitional_ppt && owner == NOTE_MASTER => {
                     require(dest == office!("theme+xml"))?;
                 }
                 // §§12.3.3, 12.3.24: one pair per worksheet. No secondary
@@ -565,6 +608,25 @@ mod content_type_tests {
     }
 
     const MAIN: &str = r#"<Override PartName="/main.xml" ContentType="application/xml"/>"#;
+
+    #[test]
+    fn ct_320_withdraw_master_rule() {
+        let row = format!(
+            r#"<Override PartName="/ppt/slideMasters/slideMaster2.xml" ContentType="{MASTER}"/>"#
+        );
+        let parts = files("main.xml", &format!("{MAIN}{row}"));
+        let mut changes = Vec::new();
+        let types =
+            content_types_record(&parts, true, &mut Stop::default(), Some(&mut changes)).unwrap();
+        assert_eq!(types, BTreeMap::from([("main.xml".into(), XML.into())]));
+        assert_eq!(changes.len(), 1);
+        let mut stop = Stop::default();
+        assert_eq!(
+            content_types_record(&parts, true, &mut stop, None),
+            Err(INVALID)
+        );
+        assert_eq!(stop.report()["a0"], "U03");
+    }
 
     #[test]
     fn ct_224_absent_extension_only() {

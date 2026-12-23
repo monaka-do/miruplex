@@ -18,6 +18,49 @@ MISSING = ('Opc.invalid', 'U03', 'override-without-part')
 EXTERNAL = ('Opc.forbidden', 'S04', 'external-target')
 INVALID = ('Opc.invalid', None, None)
 STRICT = ('strict', None, None)
+
+RULE = 'P-MASTER-OVERRIDE-01/1.0'
+
+
+def master_controls(data):
+    parts = unpack(data)
+    path = b'ppt/slideMasters/slideMaster99.xml'
+    tag = (b'<Override PartName="/' + path + b'" ContentType="application/vnd.openxmlformats-'
+           b'officedocument.presentationml.slideMaster+xml"/>')
+
+    def insert(tags, source=parts):
+        return pack({**source, CT: source[CT].replace(b'</Types>', tags + b'</Types>')})
+
+    check(insert(b'<Override PartName="/' + path + b'"/>'), MISSING)
+    baseline = run_cli(load_summary.OFFICE, data)
+    for count, tags in enumerate((tag, tag + tag.replace(b'99', b'98')), 1):
+        changed = insert(tags)
+        strict, = load_summary.summarize([changed])['documents']
+        assert strict['rule'] == MISSING[2]
+        result = run_cli(load_summary.OFFICE, changed, '--compatible')
+        assert result.get('load') == 'compatible', result.get('status')
+        detail = result.pop('compatibility')
+        assert detail['rule'] == RULE and detail['notice'] and detail['original']['a0'] == 'U03'
+        assert detail['original']['part'] == strict['part']
+        assert detail['changes'] == [m.start() for m in re.finditer(b'<Override PartName="/ppt/slideMasters/slideMaster9[89].xml"', unpack(changed)[CT])]
+        assert len(detail['changes']) == count
+        assert result == dict(baseline, load='compatible', status='compatible', retained=True)
+        assert load_summary.summarize([changed], compatible=True)['opened'] == 1
+
+    root = '_rels/.rels'
+    rels = 'ppt/_rels/presentation.xml.rels'
+    ref = parts[rels].replace(b'Target="slideMasters/slideMaster1.xml"', b'Target="slideMasters/slideMaster99.xml"')
+    assert ref != parts[rels]
+    strict = parts[root].replace(b'schemas.openxmlformats.org/officeDocument/2006', b'purl.oclc.org/ooxml/officeDocument')
+    for bad in (insert(tag + tag), insert(tag + tag.replace(path, path.upper())),
+                insert(tag.replace(b'99', b'09')), insert(tag.replace(b'99', b'../9')),
+                insert(tag.replace(b'slideMaster+xml', b'slideLayout+xml')),
+                insert(tag, unpack(book(extended=False))), insert(tag, {**parts, root: strict}),
+                insert(tag, {**parts, rels: ref})):
+        assert run_cli(load_summary.OFFICE, bad, '--compatible')['status'] == 'invalid'
+    return RULE
+
+
 AFTER = {
     '6cb576b8': (3, ('Opc.unsupported', 'U05', 'unsupported-edge'), 'notesMaster'),
     '8042790f': (3, EXTERNAL, 'hyperlink'),
@@ -25,10 +68,15 @@ AFTER = {
 }
 
 
-def check(data, expected):
+def check(data, expected, follow=None):
     normal = load_summary.summarize([data])['documents'][0]
     compatible = load_summary.summarize([data], compatible=True)['documents'][0]
-    assert normal == compatible, (normal, compatible)
+    if follow is None:
+        assert normal == compatible, (normal, compatible)
+    else:
+        assert normal['sha256'] == compatible['sha256']
+        assert tuple(compatible.get(k) for k in ('reason', 'part', 'a0', 'relationship', 'rule')) == follow, compatible
+        normal['compatible'] = compatible['reason']
     assert tuple(normal.get(k) for k in ('reason', 'a0', 'rule')) == expected, normal
     return normal
 
@@ -68,7 +116,13 @@ def subsets(reference):
     for digest, data in pinned(inputs()).items():
         if PINS[digest][0] != 'PPTX':
             continue
-        original = check(data, MISSING)
+        follow = None if reference else {
+            '6875b104': ('Structure.unsupported', 43, None, None, None),
+            '6cb576b8': ('Structure.unsupported', 31, None, None, None),
+            '8042790f': ('Opc.forbidden', 26, 'S04', 'hyperlink', 'external-target'),
+            'af4dfc3a': ('Opc.invalid', None, None, None, None),
+        }[digest[:8]]
+        original = check(data, MISSING, follow)
         parts = unpack(data)
         if digest == DIAGNOSTIC_ONLY_SKIP:
             assert parts is None
@@ -93,7 +147,7 @@ def subsets(reference):
                     manifest = manifest.replace(tag, b'', 1)
             last = mask == (1 << count) - 1
             data = pack({**parts, CT: manifest})
-            obs = check(data, final if last else MISSING)
+            obs = check(data, final if last else MISSING, None if last else follow)
             if last and notes:
                 path = 'ppt/notesMasters/notesMaster1.xml'
                 assert list(parts)[obs['part'] - 1] == path
@@ -122,7 +176,8 @@ if __name__ == '__main__':
     load_summary.OFFICE = args.binary.resolve(strict=True)
     truth = runpy.run_path(str(ROOT / 'tests/fixtures/rc0/truth.py'))['inputs']
     print(json.dumps(dict(
-        modes_equal=True,
+        modes_equal=args.reference,
+        master_rule=None if args.reference else master_controls(truth["examples/meeting.pptx"]),
         xlsx=controls(book(extended=False), b'xl/workbook.xml'),
         pptx=controls(truth['examples/meeting.pptx'], b'ppt/presentation.xml'),
         diagnostics=subsets(args.reference),

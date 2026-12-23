@@ -330,11 +330,13 @@ pub fn read_trial(bytes: &[u8]) -> Result<Book, LoadError> {
 // Independent approval record and withdrawal criteria: docs/rebuild/a2.md.
 const DRAWING_IDS_APPROVED: bool = true;
 
-/// Opt-in W-DRAW-ID-01. The ordinary reader remains strict.
+const MASTER_OVERRIDE_APPROVED: bool = true;
+
+/// Opt-in rules only. The ordinary reader remains strict.
 pub fn read_compatible(bytes: &[u8]) -> Result<Book, LoadError> {
     read_with(
         bytes,
-        if DRAWING_IDS_APPROVED {
+        if DRAWING_IDS_APPROVED || MASTER_OVERRIDE_APPROVED {
             Mode::Compatible
         } else {
             Mode::Strict
@@ -415,7 +417,7 @@ pub fn chart_diagnostics(bytes: &[u8]) -> (Result<Book, LoadError>, Value) {
 #[cfg(not(target_arch = "wasm32"))]
 fn diagnostics(bytes: &[u8], compatible: bool, expected: &str) -> (Result<Book, LoadError>, Value) {
     let mut output = Value::Null;
-    let mode = if compatible && DRAWING_IDS_APPROVED {
+    let mode = if compatible {
         Mode::Compatible
     } else {
         Mode::Strict
@@ -437,7 +439,8 @@ fn read_record(
     stop: &mut Stop,
     mut _diagnostic: Option<(&str, &mut Value)>,
 ) -> Result<Book, LoadError> {
-    let try_ids = matches!(mode, Mode::Compatible | Mode::Trial);
+    let try_ids =
+        matches!(mode, Mode::Trial) || (DRAWING_IDS_APPROVED && matches!(mode, Mode::Compatible));
     trace.display = matches!(mode, Mode::Display);
     let files = unpack_record(
         bytes,
@@ -452,7 +455,11 @@ fn read_record(
         stop,
     )
     .map_err(at(Stage::Zip))?;
-    let graph = relationships::parse_graph_record(&files, true, stop).map_err(at(Stage::Opc))?;
+    let mut offsets = Vec::new();
+    let allow_master = MASTER_OVERRIDE_APPROVED && matches!(mode, Mode::Compatible);
+    let graph =
+        relationships::parse_graph_record(&files, true, stop, allow_master.then_some(&mut offsets))
+            .map_err(at(Stage::Opc))?;
     let mut doc = Input {
         trial_safe: try_ids && graph.profile == Profile::Transitional,
         profile: graph.profile,
@@ -585,7 +592,12 @@ fn read_record(
         }
         Ok(pages)
     });
-    let mut compatibility = None;
+    let mut compatibility = (!offsets.is_empty()).then(|| json!({
+        "rule":"P-MASTER-OVERRIDE-01/1.0",
+        "original":{"stage":"Opc","status":"invalid","part":files[MANIFEST].id,"a0":"U03","rule":"override-without-part"},
+        "changes":offsets,
+        "notice":"実体も参照もないスライドマスターの型宣言を閲覧時だけ除外しました。原本は変更していません"
+    }));
     if matches!(mode, Mode::Compatible) {
         if let Some(t) = trial.take() {
             let mut detail = t.details;

@@ -43,3 +43,7 @@ H8 の確認時点は `feature/ooxml-engine` の `5d8d1e0`。再開時は現在�
 **開発と検証**　[architecture-review](evidence/architecture-review/README.md)、[challenge](evidence/challenge/README.md)、[flow](evidence/flow/README.md)、[flow2](evidence/flow2/README.md)、[gates](evidence/gates/README.md)、[h01](evidence/h01/README.md)、[harness](evidence/harness/README.md)、[harness-efficiency](evidence/harness-efficiency/README.md)、[interop](evidence/interop/README.md)、[lean-harness](evidence/lean-harness/README.md)、[next](evidence/next/README.md)、[next-engine](evidence/next-engine/README.md)、[proposal-scores](evidence/proposal-scores/README.md)、[quality](evidence/quality/README.md)、[quality-trial](evidence/quality-trial/README.md)、[queue](evidence/queue/README.md)、[restore](evidence/restore/README.md)、[ten](evidence/ten/README.md)
 
 **公開判定とデモ**　[file-limit](evidence/file-limit/README.md)、[iso-private](evidence/iso-private/README.md)、[prepub](evidence/prepub/README.md)、[private-demo](evidence/private-demo/README.md)、[publication-issues](evidence/publication-issues/README.md)、[pxd-private](evidence/pxd-private/README.md)、[readiness](evidence/readiness/README.md)、[release-next](evidence/release-next/README.md)、[sample-tabs](evidence/sample-tabs/README.md)、[wordflow-private](evidence/wordflow-private/README.md)
+
+## A16-1 の引き継ぎ
+
+[CT-320 と次の停止](docs/rebuild/a16.md) を参照。明示互換のみで未参照のマスター宣言を除外。厳密・互換とも 2/12。次の共通停止はノートマスターの p:notesStyle が2件。A19 は保留。実機互換の証明や実資料の検証は未実施。

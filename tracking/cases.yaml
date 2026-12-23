@@ -9699,3 +9699,36 @@ cases:
     unit_test: {required: true, status: pending}
     integration_test: {required: true, status: pending}
     benchmark: {required: false, status: not_required, reason: 資源予算の変更なし}
+- id: CT-320
+  registration_version: 2
+  registered_at: '2026-12-23T15:30:11.308229+00:00'
+  files: [src/rebuild/src/package/office.rs, src/rebuild/src/package/relationships.rs, tests/rebuild/a16.py]
+  scope: pptx
+  category: interaction
+  tags: [security]
+  priority: P2
+  release_blocker: false
+  title: 未参照のマスター宣言だけが残ると明示互換でも停止する
+  target_version: rebuild-A16-1
+  status: tested
+  targets: [EC-01, EC-02]
+  fixtures: [A07]
+  assumptions: Transitional PPTX の合成入力。実機の結果は未確認
+  resolution:
+    policy: agreed
+    criterion: 厳密はU03を維持し、明示互換は未参照かつ実体なしの正規マスター宣言だけ警告して除外する
+  verification:
+    lean: {required: false, status: not_required, reason: 部品型宣言の適用範囲の合成対照}
+    unit_test:
+      required: true
+      status: passed
+      version: rebuild-A16-1
+      command: cargo test --manifest-path src/rebuild/Cargo.toml --offline --locked --target-dir target/rebuild-vertical ct_320
+      evidence: [src/rebuild/src/package/relationships.rs, docs/rebuild/a16.md]
+    integration_test:
+      required: true
+      status: passed
+      version: rebuild-A16-1
+      command: python tests/rebuild/a16.py
+      evidence: [tests/rebuild/a16.py, docs/rebuild/a16.md]
+    benchmark: {required: false, status: not_required, reason: 上限は維持}

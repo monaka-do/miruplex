@@ -4,7 +4,7 @@ from io import BytesIO
 import re
 from zipfile import ZipFile, ZipInfo
 
-from audit_stops import PINS, inputs, pinned, unpack
+from audit_stops import DIAGNOSTIC_ONLY_SKIP, PINS, inputs, pinned, unpack
 from load_summary import ROOT, diagnostic
 from measure_live import run as run_cli
 
@@ -98,8 +98,19 @@ def observe(office, data, mode):
     require(set(full) == {'stage', 'status', 'part', 'byte'})
     require(diagnostic(full, compatible) == (stage, reason, index))
     parts = unpack(data)
-    require(parts is not None and 1 <= index <= len(parts))
-    part = list(parts)[index-1]
+    if parts is None and digest == DIAGNOSTIC_ONLY_SKIP and compatible:
+        # A8 still skips this archive. Verify only the indicated XML member
+        # of the hash-pinned original, never unpack the whole 51-entry file.
+        with ZipFile(BytesIO(data)) as archive:
+            entries = archive.infolist()
+            require(len(entries) == 51 and index == 43)
+            info = entries[index - 1]
+            part = info.filename
+            require(part == 'ppt/notesMasters/notesMaster1.xml' and info.file_size == 7508)
+            parts = {part: archive.read(info)}
+    else:
+        require(parts is not None and 1 <= index <= len(parts))
+        part = list(parts)[index-1]
     offset = full['byte']
     require(type(offset) is int and 0 <= offset < len(parts[part]))
     require(not detail or (detail['part_name'], detail['ordinal']) == (part, index))
@@ -148,11 +159,25 @@ CURRENT_STOPS = {
 }
 
 
+# A16-1. Only current compatible reads. No inferred safety ID for an opaque error.
+MASTER_STOPS = {
+    '6875b104': ('Structure.unsupported', 43, 'ppt/notesMasters/notesMaster1.xml', None,
+                 4870, 'p:notesStyle', None, None, 'direct'),
+    '6cb576b8': ('Structure.unsupported', 31, 'ppt/notesMasters/notesMaster1.xml', None,
+                 4870, 'p:notesStyle', None, None, 'direct'),
+    '8042790f': ('Opc.forbidden', 26, 'ppt/slides/_rels/slide4.xml.rels', 'hyperlink',
+                 141, 'Relationship', 'S04', 'external-target', 'direct'),
+    'af4dfc3a': ('Opc.invalid', None, None, None, None, None, None, None, 'direct'),
+}
+
+
 def expected_row(h, mode, group, *, current):
     identity = h[:8] if group == 'originals' else h
     expected = ORIGINALS[identity] if group == 'originals' else CONTRASTS[identity]
     if current:
         expected = CURRENT_STOPS.get(identity, expected)
+        if group == 'originals' and mode == 'compatible':
+            expected = MASTER_STOPS.get(identity, expected)
     reason, part, name, link, byte, element, code, rule, source = expected
     stage = 'Read' if reason == 'strict' else reason.split('.')[0]
     note = 'read-success' if stage == 'Read' else 'package-before-xml-location'
