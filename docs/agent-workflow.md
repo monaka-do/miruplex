@@ -424,6 +424,8 @@ word_probe は合成 DOCX の段落テキストを新エンジンのネイティ
 
 ### 共通 OOXML の必須試験（H01）
 
+[H14 の計測・並列条件](rebuild/h14.md) に従う。通常は最大2系列。直列での再現には `MIRUPLEX_REBUILD_SERIAL=1` を指定する。
+
 - H13 以降、割り当てと提出時の実差分から選んだ試験を合算する。tools/check_policy.py の required_checks は旧版向けの選択を rebuild に集約する。旧試験を含む作業一覧は再作成する。自動起票では旧版の反例が新エンジンでも再現するかを先に確認する。
 - [開発方針 D1](rebuild/engine-freeze.md) により共通 OOXML の実装先は `src/rebuild/src/`。3形式の合成試験は `tests/rebuild/`、表示側は `web/rebuild/` に置く。3形式、WASM、ブラウザの検査は `python tools/verify.py rebuild`、試験選択と凍結の検査は `python tools/verify.py work`。凍結違反時は作業を止め、差分を消さず対象パスを確認する。
 - 開発時の `python tools/verify.py all` は spec、design、work、rebuild、regressions を実行する。旧版と PPTX v0.8 は個別指定、または `--legacy all` で再現できる。CI は main と main 宛て PR で配信対象の検査も行う。Lean と TLA+ は開発時に新エンジンとハーネスを対象とし、旧モデルの追加には各コマンドに `--legacy` を付ける。

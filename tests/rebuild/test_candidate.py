@@ -12,6 +12,85 @@ import check_candidate as gate
 
 
 class GateTest(unittest.TestCase):
+    def test_h14_pair_overlaps_preserves_order_and_waits_for_failure(self):
+        from threading import Barrier, Event
+        barrier = Barrier(2, timeout=5)
+        def first():
+            barrier.wait()
+            return 'first'
+        def second():
+            barrier.wait()
+            return 'second'
+        self.assertEqual(gate.pair(first, second), ('first', 'second'))
+        for before in (True, False):
+            completed = Event()
+            def fail():
+                barrier.wait()
+                raise ValueError('control failed')
+            def finish():
+                barrier.wait()
+                completed.set()
+            with self.assertRaisesRegex(ValueError, 'control failed'):
+                gate.pair(fail, finish) if before else gate.pair(finish, fail)
+            self.assertTrue(completed.is_set())
+
+    def test_h14_coverage_and_barriers(self):
+        from collections import Counter
+        from threading import Lock
+        seen = []
+        guard = Lock()
+        def launch(*cmd, **kwargs):
+            with guard:
+                seen.append(Path(cmd[2]).name)
+        with patch.object(gate, 'invoke', launch):
+            gate.extension_controls()
+        expected = ['measure_office.py', 'e5.py', 'a18_2_browser.py', 'a17_1_browser.py',
+                    'a17_3_browser.py', 'a18_3_browser.py', 'a18_1_browser.py',
+                    'a17_2_browser.py', 'a2.py', 'a4.py', 'a6.py', 'a5.py',
+                    'image_controls.py', 'images.py']
+        self.assertEqual(Counter(seen), Counter(expected))
+        self.assertLess(seen.index('image_controls.py'), seen.index('images.py'))
+
+    def test_h14_serial_and_double_failure(self):
+        seen = []
+        with patch.object(gate, 'SERIAL', True):
+            gate.pair(lambda: seen.append(1), lambda: seen.append(2))
+        self.assertEqual(seen, [1, 2])
+        def fail():
+            raise RuntimeError('failure')
+        with self.assertRaises(ExceptionGroup) as group:
+            gate.pair(fail, fail)
+        self.assertEqual(len(group.exception.exceptions), 2)
+
+    def test_h14_flow_before_pagination(self):
+        with patch.object(gate, 'wordflow_controls', side_effect=ValueError('flow')), \
+             patch.object(gate, 'pagination_controls') as ui:
+            with self.assertRaisesRegex(ValueError, 'flow'):
+                gate.flow_and_pagination('build', 'work')
+            ui.assert_not_called()
+
+    def test_h14_failure_prevents_proof(self):
+        from contextlib import ExitStack
+        with TemporaryDirectory() as folder, ExitStack() as ctx:
+            root = Path(folder)
+            site = root / 'site'
+            (root / 'target').mkdir()
+            proof = root / 'proof.json'
+            for name, value in dict(ROOT=root, SITE=site, CARGO=root, schemas=lambda w: root, digest=lambda p: 'id',
+                                    site_manifest=lambda: {'wasm.wasm': 'id'}).items():
+                ctx.enter_context(patch.object(gate, name, value))
+            for name in ('validate_pins', 'module_identity', 'native', 'controls',
+                         'reading', 'screen_controls', 'check_xsd', 'check_output'):
+                ctx.enter_context(patch.object(gate, name, return_value=None))
+            ctx.enter_context(patch.object(gate, 'format_and_rich_controls', return_value=(None, None)))
+            def invoke(*args):
+                if 'tests/rebuild/a5.py' in args:
+                    raise ValueError('image failed')
+            ctx.enter_context(patch.object(gate, 'invoke', invoke))
+            with self.assertRaisesRegex(ValueError, 'image failed'):
+                gate.verify_candidate(proof, root)
+            self.assertFalse(proof.exists())
+
     def test_browser_font_identity(self):
         from candidate_browser import browser_font
 

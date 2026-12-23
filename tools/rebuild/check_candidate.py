@@ -1,5 +1,6 @@
 """Candidate-only gate. No deployment and no user documents."""
 import argparse
+from concurrent.futures import ThreadPoolExecutor
 import json
 import os
 from pathlib import Path
@@ -7,6 +8,7 @@ import subprocess
 import sys
 from tempfile import TemporaryDirectory
 
+from check_timing import measure
 from fixture_layout import fixture_dir
 from release_baseline import check_xsd, digest, ensure, module_identity
 import verify
@@ -29,9 +31,28 @@ def validate_pins():
     return digest(PIN)
 
 
+TIMINGS = None
+SERIAL = False
+
+
+def pair(left, right):
+    """Only for independent outputs. Join both workers before any consumer runs."""
+    if SERIAL:
+        return left(), right()
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        first = pool.submit(left)
+        second = pool.submit(right)
+    # Observe both failures, preserving the original type for a single failure.
+    errors = [f.exception() for f in (first, second) if f.exception() is not None]
+    if len(errors) == 2:
+        raise BaseExceptionGroup("independent checks failed", errors)
+    return first.result(), second.result()
+
+
 def invoke(*command, capture=False):
-    return subprocess.run(command, cwd=ROOT, check=True,
-                          stdout=subprocess.PIPE if capture else None).stdout
+    with measure(TIMINGS, command):
+        return subprocess.run(command, cwd=ROOT, check=True,
+                              stdout=subprocess.PIPE if capture else None).stdout
 
 
 def schemas(work):
@@ -224,7 +245,7 @@ def format_results(folder, build):
     return {name:digest(folder/(name+'.json')) for name in ('native','screen')}
 
 
-def format_controls(xsd, build, work):
+def format_and_rich_controls(xsd, build, work):
     pins = validate_formats()
     for name in ('p','x','d'):
         base = ROOT/'tests/fixtures/entry'
@@ -238,10 +259,15 @@ def format_controls(xsd, build, work):
         if path.exists():
             path.rename(work/('pxd-'+name))
     invoke(*PY, 'tests/rebuild/formats.py')
-    invoke(*PY, 'tests/rebuild/format_screen.py')
-    result = format_results(folder,build)
-    ensure(validate_formats()==pins,'inputs changed during format checks')
-    return dict(result,pins=pins)
+
+    # formats.py builds the native office reader needed by both branches.
+    def screen():
+        invoke(*PY, 'tests/rebuild/format_screen.py')
+        result = format_results(folder,build)
+        ensure(validate_formats()==pins,'inputs changed during format checks')
+        return dict(result,pins=pins)
+
+    return pair(screen, lambda: rich_controls(build, work))
 
 
 def rich_results(folder, build):
@@ -480,6 +506,28 @@ def pagination_controls(build,work):
     return pagination_results(folder,build)
 
 
+def extension_controls():
+    # A13 builds isolated readers. The second branch reads the existing candidate.
+    def measurement_and_images():
+        invoke(*PY, 'tools/rebuild/measure_office.py', '--task', 'A13')
+        invoke(*PY, 'tests/rebuild/a5.py')
+        invoke(*PY, 'tests/rebuild/image_controls.py', CARGO/'debug/examples/office')
+        invoke(*PY, 'tests/rebuild/images.py')
+
+    def formats_and_compatibility():
+        for name in ('e5', 'a18_2_browser', 'a17_1_browser', 'a17_3_browser',
+                     'a18_3_browser', 'a18_1_browser', 'a17_2_browser', 'a2', 'a4', 'a6'):
+            invoke(*PY, f'tests/rebuild/{name}.py')
+
+    pair(measurement_and_images, formats_and_compatibility)
+
+
+def flow_and_pagination(build, work):
+    # paginate_ui reads the wordflow report as well as the format screen report.
+    flow = wordflow_controls(build, work)
+    return flow, *pagination_controls(build, work)
+
+
 def verify_candidate(proof, work):
     module_identity(Path(verify.__file__))
     before = validate_pins()
@@ -509,8 +557,7 @@ def verify_candidate(proof, work):
     invoke(*PY, 'tests/rebuild/e6.py')
     reports = reading(build, work)
     display = screen_controls(build, work)
-    formats = format_controls(xsd, build, work)
-    rich = rich_controls(build,work)
+    formats, rich = format_and_rich_controls(xsd, build, work)
     invoke(*PY, 'tests/rebuild/test_word_rules.py')
     invoke(*PY, 'tools/rebuild/word_rules.py', '--xsd', xsd/'OfficeOpenXML-XMLSchema-Transitional/wml.xsd')
     invoke(*PY, 'tests/rebuild/a10.py', work/'a10-word')
@@ -519,23 +566,9 @@ def verify_candidate(proof, work):
     invoke(*PY, 'tests/rebuild/test_audit_stops.py')
     invoke(*PY, 'tests/rebuild/test_a8_scan.py')
     invoke(*PY, '-m', 'unittest', 'discover', '-s', 'tests/rebuild', '-p', 'test_measure_*.py')
-    invoke(*PY, 'tools/rebuild/measure_office.py', '--task', 'A13')
-    invoke(*PY, 'tests/rebuild/e5.py')
-    invoke(*PY, 'tests/rebuild/a18_2_browser.py')
-    invoke(*PY, 'tests/rebuild/a17_1_browser.py')
-    invoke(*PY, 'tests/rebuild/a17_3_browser.py')
-    invoke(*PY, 'tests/rebuild/a18_3_browser.py')
-    invoke(*PY, 'tests/rebuild/a18_1_browser.py')
-    invoke(*PY, 'tests/rebuild/a17_2_browser.py')
-    invoke(*PY, 'tests/rebuild/a2.py')
-    invoke(*PY, 'tests/rebuild/a4.py')
-    invoke(*PY, 'tests/rebuild/a6.py')
-    invoke(*PY, 'tests/rebuild/a5.py')
-    invoke(*PY, 'tests/rebuild/image_controls.py', CARGO/'debug/examples/office')
-    invoke(*PY, 'tests/rebuild/images.py')
-    advance = advance_controls(build,work)
-    wordflow = wordflow_controls(build,work)
-    paginate, ui = pagination_controls(build,work)
+    extension_controls()
+    advance, (wordflow, paginate, ui) = pair(
+        lambda: advance_controls(build, work), lambda: flow_and_pagination(build, work))
     browser = json.loads(ticket.read_text())
     check_output(build, assets, browser)
     for group, path in [('vertical', SITE.parent/'browser.json'),
@@ -554,5 +587,8 @@ if __name__ == '__main__':
     parser.add_argument('--proof', required=True, type=Path)
     target = parser.parse_args().proof.resolve()
     ensure(not target.exists() and target.parent.is_dir(), 'proof must be fresh')
+    SERIAL = os.environ.get('MIRUPLEX_REBUILD_SERIAL') == '1'
+    TIMINGS = target.with_suffix('.timings.jsonl')
+    TIMINGS.touch(exist_ok=False)
     with TemporaryDirectory(dir=target.parent) as folder:
         verify_candidate(target, Path(folder))

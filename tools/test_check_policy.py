@@ -185,6 +185,27 @@ class PolicyTest(unittest.TestCase):
 
 
 class EngineChecks(unittest.TestCase):
+    def test_timing_failure_and_privacy(self):
+        from rebuild.check_timing import measure
+        with TemporaryDirectory() as folder:
+            path = Path(folder) / "timings.jsonl"
+            with self.assertRaisesRegex(ValueError, "failed"):
+                with measure(path, ["python", "-B", "tests/rebuild/example.py", "PRIVATE"]):
+                    raise ValueError("failed")
+            data = json.loads(path.read_text())
+            self.assertEqual(data["check"], "example.py")
+            self.assertFalse(data["ok"])
+            self.assertGreaterEqual(data["seconds"], 0)
+            self.assertNotIn("PRIVATE", path.read_text())
+
+    def test_comparison_counts_all_occurrences(self):
+        from rebuild.check_timing import compare
+        case = dict(check='truth.py', seconds=1, ok=True)
+        self.assertEqual(compare([case, case], [case, case])[0]['runs'], 2)
+        for changed in ([case], [case, dict(case, ok=False)], [case, dict(case, check='other')]):
+            with self.assertRaises(ValueError):
+                compare([case, case], changed)
+
     def test_automatic_selection(self):
         for path in ('src/rebuild/src/xml.rs', 'web/rebuild/view.ts',
                      'tests/rebuild/e6.py', 'tools/rebuild/a8_scan.py',

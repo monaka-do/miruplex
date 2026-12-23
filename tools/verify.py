@@ -1,5 +1,6 @@
 """Keep detailed Miruplex check output on disk. Print one result or a short failure."""
 import argparse
+from rebuild.check_timing import measure
 from hashlib import sha256
 import json
 import os
@@ -188,7 +189,7 @@ def main():
             return 1
 
     def execute(command):
-        with log.open("ab") as f:
+        with log.open("ab") as f, measure(run/"timings.jsonl", command):
             f.write(("\n+ "+" ".join(command)+"\n").encode())
             f.flush()
             current = env
