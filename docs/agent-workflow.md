@@ -424,6 +424,8 @@ word_probe は合成 DOCX の段落テキストを新エンジンのネイティ
 
 ### 共通 OOXML の必須試験（H01）
 
+開発中は [H16 の仕様・通過記録による選択](rebuild/h16.md) を `python tools/verify.py --impact` で利用できる。提出・承認・統合と CI は従来どおり全必須検査を実行する。
+
 開発中の座標計算の調整は [H15 の試行条件](rebuild/h15.md) に従い、任意で `python tools/verify.py --dev` を使える。PARTIAL を提出・統合の合格に使わない。
 
 [H14 の計測・並列条件](rebuild/h14.md) に従う。通常は最大2系列。直列での再現には `MIRUPLEX_REBUILD_SERIAL=1` を指定する。

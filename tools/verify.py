@@ -44,7 +44,7 @@ SUITES = {
     "word_timing": [[PY, "tests/word/test_timing.py"], [PY, "tests/word/timing.py"]],
     "spec": [[PY, "-B", "tests/rebuild/test_fixture_layout.py"], [PY, "-B", "tests/test_office_variations.py"]] + [[PY, "tools/"+name+".py"] for name in ("check_tracking", "test_tracking", "test_cases", "test_dashboard")],
     "investigation": [[PY, "tools/test_investigate.py"]],
-    "work": [[PY, "tools/test_"+name+".py"] for name in ("work", "check_policy", "fixture_inputs", "evidence_record", "plan_work", "review_finding", "regressions", "review_memory", "work_metrics", "foundation")],
+    "work": [[PY, "tools/test_"+name+".py"] for name in ("work", "check_policy", "impact", "fixture_inputs", "evidence_record", "plan_work", "review_finding", "regressions", "review_memory", "work_metrics", "foundation")],
     "legacy_contracts": [[PY, "tools/check.py"], [PY, "tools/check_phase41.py"]] + [[PY, "tools/test_"+name+".py"] for name in ("semantics", "prototype_checks", "word_contract")],
     "rust": [["cargo", "fmt", "--check"], ["cargo", "test", "--locked"],
              [PY, "tools/prototype_checks.py"],
@@ -121,6 +121,7 @@ def verify_rebuild(proof):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--impact", action="store_true", help="H16 local impact analysis or full verification")
     parser.add_argument("--dev", action="store_true",
                         help="local partial checks for H15 edits, otherwise all")
     parser.add_argument("--legacy", action="store_true",
@@ -130,6 +131,20 @@ def main():
     parser.add_argument("--perf-base", type=Path, help="comparison dist directory for perf")
     parser.add_argument("--perf-browser", action="store_true", help="include paired Chromium runs")
     args = parser.parse_args()
+    if args.impact:
+        if args.dev or args.suites or args.legacy or args.perf_browser or args.perf_base:
+            parser.error("--impact must be used alone")
+        from harness import impact, impact_runner
+        task = impact.snapshot()
+        if task and not impact.blocked(task) and os.environ.get("GITHUB_ACTIONS") != "true":
+            try:
+                status = impact_runner.run(task)
+                if status is not None:
+                    return status
+            except (OSError, ValueError, subprocess.SubprocessError) as error:
+                print("FAIL H16", str(error)[:300])
+                return 1
+        print("H16 full verification")
     focus = None
     if args.dev:
         from harness import dev_checks
@@ -162,6 +177,16 @@ def main():
         if any(r.get("regression_test") and r["scope"] == "word"
                for r in load("tracking/cases.yaml")["cases"]):
             names.add("word")
+    from harness import impact
+    task = impact.snapshot() if 'rebuild' in names and impact.STATE.is_dir() else None
+    status = run_suites(args, names, focus)
+    if task and impact.snapshot() == task:
+        impact.feedback(task, status)
+    return status
+
+
+def run_suites(args, names, focus):
+    from harness import dev_checks
     checks = [c for name, commands in SUITES.items() if name in names for c in commands]
     if focus:
         checks = dev_checks.commands(focus[0])

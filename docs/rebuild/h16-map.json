@@ -1,0 +1,502 @@
+{
+  "coverage": {
+    "excel-book/iso/cell-address": [
+      "width"
+    ],
+    "excel-book/iso/cell-value": [
+      "width"
+    ],
+    "excel-book/iso/column-width": [
+      "width"
+    ],
+    "excel-book/iso/frozen-pane": [
+      "width"
+    ],
+    "excel-book/iso/page-margin": [
+      "width"
+    ],
+    "excel-book/iso/row-index": [
+      "width"
+    ],
+    "excel-book/iso/sheet-format": [
+      "width"
+    ],
+    "excel-book/iso/sheet-id": [
+      "width"
+    ],
+    "excel-book/iso/sheet-name": [
+      "width"
+    ],
+    "excel-book/office/cell-address": [
+      "width"
+    ],
+    "excel-book/office/cell-value": [
+      "width"
+    ],
+    "excel-book/office/column-width": [
+      "width"
+    ],
+    "excel-book/office/frozen-pane": [
+      "width"
+    ],
+    "excel-book/office/page-margin": [
+      "width"
+    ],
+    "excel-book/office/row-index": [
+      "width"
+    ],
+    "excel-book/office/sheet-format": [
+      "width"
+    ],
+    "excel-book/office/sheet-id": [
+      "width"
+    ],
+    "excel-book/office/sheet-name": [
+      "width"
+    ],
+    "excel-simple/iso/cell-address": [],
+    "excel-simple/iso/cell-value": [
+      "width"
+    ],
+    "excel-simple/iso/column-width": [
+      "width"
+    ],
+    "excel-simple/iso/frozen-pane": [
+      "width"
+    ],
+    "excel-simple/iso/page-margin": [
+      "width"
+    ],
+    "excel-simple/iso/row-index": [],
+    "excel-simple/iso/sheet-format": [
+      "width"
+    ],
+    "excel-simple/iso/sheet-id": [],
+    "excel-simple/iso/sheet-name": [],
+    "excel-simple/office/cell-address": [],
+    "excel-simple/office/cell-value": [
+      "width"
+    ],
+    "excel-simple/office/column-width": [
+      "width"
+    ],
+    "excel-simple/office/frozen-pane": [
+      "width"
+    ],
+    "excel-simple/office/page-margin": [
+      "width"
+    ],
+    "excel-simple/office/row-index": [],
+    "excel-simple/office/sheet-format": [
+      "width"
+    ],
+    "excel-simple/office/sheet-id": [],
+    "excel-simple/office/sheet-name": [],
+    "mce::tests::ct_248_ignore_and_unwrap": [],
+    "mce::tests::ct_250_same_capabilities": [],
+    "mce::tests::ct_251_opaque_payload": [],
+    "mce::tests::unused_namespace_policy": [],
+    "package::office::book::tests::a7_diagonal": [
+      "width"
+    ],
+    "package::office::book::tests::a7_fit_height": [
+      "width"
+    ],
+    "package::office::book::tests::a7_integer_percent": [
+      "width"
+    ],
+    "package::office::book::tests::a7_pattern": [
+      "width"
+    ],
+    "package::office::book::tests::a7_print_titles": [
+      "width"
+    ],
+    "package::office::book::tests::a7_rotation": [
+      "width"
+    ],
+    "package::office::book::tests::blank_zero_retains_formatting": [
+      "width"
+    ],
+    "package::office::book::tests::later_hidden_part_checked_before_projection": [
+      "width"
+    ],
+    "package::office::book::tests::merges_preserve_visible_extents_and_never_unhide_the_anchor": [
+      "width"
+    ],
+    "package::office::book::tests::no_cache_marker_for_hidden_cells_or_merge_continuations": [
+      "width"
+    ],
+    "package::office::book::tests::row_default_and_apply_flags": [
+      "width"
+    ],
+    "package::office::book::tests::shared_counts_and_cached_strings": [
+      "width"
+    ],
+    "package::office::book::tests::stored_values_are_not_recalculated": [
+      "width"
+    ],
+    "package::office::book::tests::wrapping_follows_the_chosen_alignment_record": [
+      "width"
+    ],
+    "package::office::book::value::tests::date_systems": [],
+    "package::office::book::value::tests::decimal_percent_ties": [],
+    "package::office::book::value::tests::formula_owners": [],
+    "package::office::compat::tests::deferred_checks_keep_first_error_and_stop_collecting_after_overflow": [],
+    "package::office::compat::tests::mapping_limits_and_domains": [],
+    "package::office::compat::tests::raw_id_is_bounded_and_canonical": [],
+    "package::office::compat::tests::reserve_every_original_before_assigning": [],
+    "package::office::deck::color::tint_uses_linear_light": [],
+    "package::office::deck::effects::tests::alpha_is_local_to_shadow_and_must_be_a_single_fixed_percentage": [
+      "shadow"
+    ],
+    "package::office::deck::effects::tests::clockwise_offsets_use_fixed_angle_units": [
+      "shadow"
+    ],
+    "package::office::deck::effects::tests::defaults_and_per_attribute_inheritance_have_separate_origins": [
+      "inset"
+    ],
+    "package::office::deck::effects::tests::later_shadows_cannot_cover_prior_text_even_if_shapes_do_not_intersect": [],
+    "package::office::deck::effects::tests::transitional_unit_literals_are_outside_the_integer_profile": [],
+    "package::office::deck::grammar::tests::ct_261_field_pattern_accepts_all_optional_children": [],
+    "package::office::deck::grammar::tests::ct_262_pattern_vs_schema": [],
+    "package::office::extended::tests::a9_numbering_no_restart": [],
+    "package::office::extended::tests::a9_settings_false_and_background": [],
+    "package::office::extended::tests::a9_unused_font_declarations": [],
+    "package::office::guard::tests::bibliography_is_not_arbitrary_xml": [],
+    "package::office::guard::tests::core_dates_check_namespace_binding_and_literals": [],
+    "package::office::guard::tests::dates_use_real_calendar": [],
+    "package::office::guard::tests::extended_properties_cardinality": [],
+    "package::office::guard::tests::settings_and_font_table_values": [],
+    "package::office::guard::tests::wml_is_closed_before_mce": [],
+    "package::office::image_tests::ct_254_late_failure_wins": [],
+    "package::office::image_tests::ct_255_bind_to_drawing_owner": [],
+    "package::office::media::a3::ct_246_layout_stop_still_checks_iend": [],
+    "package::office::media::a3::ct_247_trial_keeps_original_diagnostic_on_picture_failure": [],
+    "package::office::media::a3::image_requires_exact_jpeg_scan": [],
+    "package::office::media::a3::screen_totals_count_every_placement_before_expansion": [],
+    "package::office::media::a3::translucent_image_part_is_accepted": [],
+    "package::office::media::support::tests::budgets_are_inclusive": [],
+    "package::office::media::support::tests::ct_252_require_whole_stream": [],
+    "package::office::media::support::tests::ct_253_unchecked_chunks_stop": [],
+    "package::office::media::tests::deflate_and_row_boundaries_even_when_crc_matches": [],
+    "package::office::media::tests::enforce_budgets_before_inflating": [],
+    "package::office::media::tests::palette_and_critical_chunks_are_checked_before_expansion": [],
+    "package::office::media::tests::standard_base64": [],
+    "package::office::media::tests::validate_every_chunk_and_the_entire_file": [],
+    "package::office::placements::tests::ct_258_rotated_overlap_and_touch": [],
+    "package::office::sheets::tests::a1_mixed_and_grid_edges": [],
+    "package::office::sheets::tests::origins_distinguish_explicit_and_implicit_addresses_and_views": [],
+    "package::office::sheets::tests::repeated_views_stop_loading_before_numeric_overflow_stops_layout": [],
+    "package::office::sheets::tests::sparse_offsets_keep_addresses_but_drop_suppressed_values": [],
+    "package::office::sheets::tests::visible_numbers_must_fit_the_fixed_svg_box": [],
+    "package::office::sheets::tests::zero_filter_never_accepts_underflow": [],
+    "package::office::slides::ct_249_extension_list_is_optional_and_last": [],
+    "package::office::slides::tests::overlap_uses_rotated_bounds_before_rounding": [],
+    "package::office::slides::tests::quarter_turn_uses_rotated_edges_and_child_origin": [],
+    "package::office::slides::tests::transformed_bounds_decide_visibility": [],
+    "package::office::story::palette::hsl_endpoints_and_identity": [],
+    "package::office::story::table::tests::a10_cell_indent_unsupported": [
+      "cell",
+      "edges",
+      "height",
+      "indent",
+      "merge",
+      "paragraphs",
+      "shared",
+      "table"
+    ],
+    "package::office::story::table::tests::a10_cell_invalid": [
+      "cell",
+      "edges",
+      "height",
+      "merge",
+      "shared",
+      "table"
+    ],
+    "package::office::story::table::tests::a10_cell_valid": [
+      "cell",
+      "edges",
+      "height",
+      "merge",
+      "paragraphs",
+      "scale",
+      "shared",
+      "table"
+    ],
+    "package::office::story::table::tests::a10_edges_invalid": [
+      "cell",
+      "edges",
+      "height",
+      "merge",
+      "shared",
+      "table"
+    ],
+    "package::office::story::table::tests::a10_edges_valid": [
+      "cell",
+      "edges",
+      "height",
+      "merge",
+      "paragraphs",
+      "scale",
+      "shared",
+      "table"
+    ],
+    "package::office::story::table::tests::a10_height_invalid": [
+      "height",
+      "merge",
+      "shared",
+      "table"
+    ],
+    "package::office::story::table::tests::a10_height_valid": [
+      "cell",
+      "edges",
+      "height",
+      "merge",
+      "paragraphs",
+      "scale",
+      "shared",
+      "table"
+    ],
+    "package::office::story::table::tests::a10_merge_invalid": [
+      "cell",
+      "edges",
+      "height",
+      "merge",
+      "paragraphs",
+      "shared",
+      "table"
+    ],
+    "package::office::story::table::tests::a10_merge_split_edge_invalid": [
+      "cell",
+      "edges",
+      "height",
+      "merge",
+      "paragraphs",
+      "shared",
+      "table"
+    ],
+    "package::office::story::table::tests::a10_merge_uniform_edge_valid": [
+      "cell",
+      "edges",
+      "height",
+      "merge",
+      "paragraphs",
+      "scale",
+      "shared",
+      "table"
+    ],
+    "package::office::story::table::tests::a10_merge_valid": [
+      "cell",
+      "edges",
+      "height",
+      "merge",
+      "paragraphs",
+      "scale",
+      "shared",
+      "table"
+    ],
+    "package::office::story::table::tests::a10_paragraphs_invalid": [
+      "cell",
+      "edges",
+      "height",
+      "merge",
+      "paragraphs",
+      "shared",
+      "table"
+    ],
+    "package::office::story::table::tests::a10_paragraphs_valid": [
+      "cell",
+      "edges",
+      "height",
+      "merge",
+      "paragraphs",
+      "scale",
+      "shared",
+      "table"
+    ],
+    "package::office::story::table::tests::a10_shared_edge": [
+      "cell",
+      "edges",
+      "height",
+      "merge",
+      "paragraphs",
+      "scale",
+      "shared",
+      "table"
+    ],
+    "package::office::story::table::tests::a10_table_invalid": [
+      "merge",
+      "shared",
+      "table"
+    ],
+    "package::office::story::table::tests::a10_table_valid": [
+      "cell",
+      "edges",
+      "height",
+      "merge",
+      "paragraphs",
+      "scale",
+      "shared",
+      "table"
+    ],
+    "package::office::story::tests::a10_indent_inheritance": [
+      "indent"
+    ],
+    "package::office::story::tests::a10_indent_invalid": [
+      "indent"
+    ],
+    "package::office::story::tests::a9_orphan_is_root_and_preserves_local_properties": [],
+    "package::office::story::tests::a9_page_defaults": [],
+    "package::office::story::tests::a9_styles::deferred_dark_color_does_not_authorize_cached_rgb": [],
+    "package::office::story::tests::a9_styles::deferred_vertical_position_requires_a_known_value": [],
+    "package::office::story::tests::a9_styles::missing_parent_does_not_bypass_depth_or_kind_checks": [],
+    "package::office::story::tests::a9_styles::optional_properties_keep_order_and_cardinality": [],
+    "package::office::story::tests::first_line_and_auto_pitch_survive_placement": [
+      "indent"
+    ],
+    "package::office::story::tests::flow_cannot_expand_into_margins_or_lose_a_cell_boundary": [],
+    "package::office::story::tests::inherited_vanish_and_direct_override_are_run_scoped": [],
+    "package::office::story::tests::malformed_style_graph_stops_even_before_projection": [],
+    "package::office::story::tests::never_flatten_deleted_or_unvalidated_hidden_content": [],
+    "package::office::story::tests::only_explicit_standalone_page_break_can_split_pages": [],
+    "package::office::story::tests::pagination_inherits_only_paragraph_properties_and_explicit_false_wins": [],
+    "package::office::story::tests::reject_ambiguous_or_unbounded_virtual_blocks": [],
+    "package::office::story::tests::toggles_resolve_once_per_style_level": [],
+    "package::office::story::tests::virtual_body_is_bounded_and_restarts_after_explicit_breaks": [],
+    "package::office::theme::tests::word_only_line_join_and_shadow_alignment": [],
+    "package::office::theme::tests::word_palette_is_not_a_style_matrix": [],
+    "package::office::theme::tests::word_scheme_transforms_repeat_in_source_order": [],
+    "package::office::word::tests::empty_or_wrong_kind_parent_cannot_toggle_hidden_paragraph_visible": [],
+    "package::office::word::tests::field_checks_hidden_codes_and_suppresses_hidden_results": [],
+    "package::office::word::tests::inline_deletion_requires_deleted_text_and_cell_control_is_singular": [],
+    "package::office::word::tests::lexical_boolean_depends_on_vocabulary": [],
+    "package::office::word::tests::reject_clipped_paragraph_and_cell_without_returning_prefix": [],
+    "package::office::word::tests::three_toggles_and_explicit_false_preserve_origins": [],
+    "package::relationships::content_type_tests::ct_224_absent_extension_only": [],
+    "package::relationships::content_type_tests::ct_225_override_ascii_and_uniqueness": [],
+    "package::relationships::content_type_tests::validate_even_unapplied_rows": [],
+    "package::relationships::ct_245_two_distinct_thumbnails_are_invalid": [],
+    "pptx/iso/bold": [
+      "inset",
+      "shadow"
+    ],
+    "pptx/iso/break": [
+      "inset",
+      "shadow"
+    ],
+    "pptx/iso/fontSize": [
+      "inset",
+      "shadow"
+    ],
+    "pptx/iso/leftInset": [
+      "inset",
+      "shadow"
+    ],
+    "pptx/iso/show": [
+      "inset"
+    ],
+    "pptx/iso/sizeLimit": [
+      "inset"
+    ],
+    "pptx/iso/solid": [
+      "inset",
+      "shadow"
+    ],
+    "pptx/iso/underline": [
+      "inset",
+      "shadow"
+    ],
+    "pptx/iso/unit": [
+      "inset"
+    ],
+    "pptx/iso/xOffset": [
+      "inset"
+    ],
+    "pptx/office/conformance": [
+      "inset"
+    ],
+    "pptx/office/defaultSize": [
+      "inset"
+    ],
+    "pptx/office/explicitSize": [
+      "inset"
+    ],
+    "pptx/office/extent": [
+      "inset"
+    ],
+    "pptx/office/firstSlide": [
+      "inset"
+    ],
+    "pptx/office/layoutIdx": [
+      "inset"
+    ],
+    "pptx/office/masterInset": [
+      "inset"
+    ],
+    "pptx/office/reservedIdx": [
+      "inset"
+    ],
+    "pptx/office/rotate": [],
+    "pptx/office/unit": [
+      "inset"
+    ]
+  },
+  "observations": {
+    "excel-book/iso/cell-address": "1/1=1,1/3=2,1/4=3",
+    "excel-book/iso/cell-value": "17",
+    "excel-book/iso/column-width": "61px",
+    "excel-book/iso/frozen-pane": "受理",
+    "excel-book/iso/page-margin": "受理",
+    "excel-book/iso/row-index": "1/1=1,2/1=2",
+    "excel-book/iso/sheet-format": "28px",
+    "excel-book/iso/sheet-id": "受理",
+    "excel-book/iso/sheet-name": "受理",
+    "excel-book/office/cell-address": "1/1=1,1/3=2,1/4=3",
+    "excel-book/office/cell-value": "TRUE → Structure.invalid",
+    "excel-book/office/column-width": "受理 → Structure.invalid",
+    "excel-book/office/frozen-pane": "受理 → 受理",
+    "excel-book/office/page-margin": "受理 → 受理",
+    "excel-book/office/row-index": "受理 → 受理",
+    "excel-book/office/sheet-format": "受理 → 受理",
+    "excel-book/office/sheet-id": "受理 → 受理",
+    "excel-book/office/sheet-name": "受理 → 受理",
+    "excel-simple/iso/cell-address": "1/1=1,1/3=2,1/4=3",
+    "excel-simple/iso/cell-value": "17",
+    "excel-simple/iso/column-width": "61px",
+    "excel-simple/iso/frozen-pane": "受理",
+    "excel-simple/iso/page-margin": "受理",
+    "excel-simple/iso/row-index": "1/1=1,2/1=2",
+    "excel-simple/iso/sheet-format": "28px",
+    "excel-simple/iso/sheet-id": "受理",
+    "excel-simple/iso/sheet-name": "受理",
+    "excel-simple/office/cell-address": "1/1=1,1/3=2,1/4=3",
+    "excel-simple/office/cell-value": "TRUE → Structure.invalid",
+    "excel-simple/office/column-width": "受理 → Structure.invalid",
+    "excel-simple/office/frozen-pane": "受理 → 受理",
+    "excel-simple/office/page-margin": "受理 → 受理",
+    "excel-simple/office/row-index": "受理 → 受理",
+    "excel-simple/office/sheet-format": "受理 → 受理",
+    "excel-simple/office/sheet-id": "受理 → 受理",
+    "excel-simple/office/sheet-name": "受理 → 受理",
+    "pptx/iso/bold": "False",
+    "pptx/iso/break": "改行1個",
+    "pptx/iso/fontSize": "24px",
+    "pptx/iso/leftInset": "20px",
+    "pptx/iso/show": "非表示・要素0",
+    "pptx/iso/sizeLimit": "構造受理",
+    "pptx/iso/solid": "123456",
+    "pptx/iso/underline": "単一下線",
+    "pptx/iso/unit": "96px",
+    "pptx/iso/xOffset": "96px",
+    "pptx/office/conformance": "不変",
+    "pptx/office/defaultSize": "960x720px",
+    "pptx/office/explicitSize": "1120x720px",
+    "pptx/office/extent": "800x150px",
+    "pptx/office/firstSlide": "受理",
+    "pptx/office/layoutIdx": "160px",
+    "pptx/office/masterInset": "30px",
+    "pptx/office/reservedIdx": "範囲内として受理",
+    "pptx/office/rotate": "Structure.unsupported",
+    "pptx/office/unit": "96px"
+  }
+}
