@@ -162,7 +162,7 @@ def execute(crate, binary):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--task', required=True, choices=['A13'])
+    parser.add_argument('--task', required=True, choices=['A13', 'A16'])
     parser.parse_args()
     OUT.mkdir(parents=True, exist_ok=True)
     for name in ('reference', 'current'):
@@ -176,6 +176,9 @@ def main():
             report = execute(crate, binary)
             require(src == source_id(crate), 'source changed during measurement')
             validate(report)
+            controls = subprocess.check_output(
+                [sys.executable, '-B', 'tests/rebuild/a16.py', '--binary', binary], cwd=ROOT)
+            report['opc'] = json.loads(controls)
             report.update(revision=revision, source=src, binary=digest(binary), role=label)
             staged = Path(folder) / (label + '.json')
             staged.write_text(json.dumps(report, ensure_ascii=False, sort_keys=True, indent=2) + '\n',
