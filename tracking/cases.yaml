@@ -9483,3 +9483,36 @@ cases:
       command: python tools/verify.py rebuild
       evidence: [tests/rebuild/a18_3_browser.py, docs/rebuild/a18-3.md]
     benchmark: {required: false, status: not_required, reason: 合成入力の機能対照}
+- id: CT-313
+  registration_version: 2
+  registered_at: '2026-12-23T05:10:15.918878+00:00'
+  files: [src/rebuild/src/package/relationships.rs]
+  scope: pptx
+  category: visibility
+  tags: [security]
+  priority: P2
+  release_blocker: false
+  title: ノートマスターを内部参照した正常なデッキが停止する
+  target_version: rebuild-A18-1
+  status: tested
+  targets: [EC-01, EC-04]
+  fixtures: [A07]
+  assumptions: Transitional合成入力の局所対照と拒否境界
+  resolution:
+    policy: proposed
+    criterion: ノートの所有元・逆参照を照合し、本文を見せず全ページを維持する
+  verification:
+    lean: {required: false, status: not_required, reason: 合成資料の読込と表示の検査}
+    unit_test:
+      required: true
+      status: passed
+      version: rebuild-A18-1
+      command: python -B tests/rebuild/a18_1.py
+      evidence: [tests/rebuild/a18_1.py, docs/rebuild/a18-1.md]
+    integration_test:
+      required: true
+      status: passed
+      version: rebuild-A18-1
+      command: python tools/verify.py rebuild
+      evidence: [tests/rebuild/a18_1_browser.py, docs/rebuild/a18-1.md]
+    benchmark: {required: false, status: not_required, reason: 合成入力の機能対照}

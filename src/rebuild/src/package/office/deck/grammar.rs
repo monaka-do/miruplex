@@ -181,9 +181,13 @@ fn attrs(n: &Node, spec: &str) -> Checked<()> {
 
 pub(super) fn validate(n: &Node) -> Checked<()> {
     let (spec,pattern)=match n.name.as_str(){
-        "p:presentation"=>("firstSlideNum=first conformance=class saveSubsetFonts=bool autoCompressPictures=bool","p:sldMasterIdLst p:sldIdLst p:sldSz? !p:notesSz p:defaultTextStyle?"),
+        "p:presentation"=>("firstSlideNum=first conformance=class saveSubsetFonts=bool autoCompressPictures=bool","p:sldMasterIdLst p:notesMasterIdLst? p:sldIdLst p:sldSz? !p:notesSz p:defaultTextStyle?"),
         "p:sldMasterIdLst"|"p:sldIdLst"|"p:sldLayoutIdLst"=>return n.check(&n.name,&[]),
         "p:sldSz"=>("cx!=dim cy!=dim type=screen4x3|screen16x9|screen16x10|custom",""),
+        "p:notesMasterIdLst"=>("","p:notesMasterId?"),
+        "p:notesMasterId"=>("r:id!",""),
+        "p:notes"=>("","!p:cSld p:clrMapOvr?"),
+        "p:notesMaster"=>("","!p:cSld !p:clrMap"),
         "p:notesSz"=>("cx!=extent cy!=extent",""),
         "p:sldMaster"=>("","!p:cSld !p:clrMap p:sldLayoutIdLst p:txStyles"),
         "p:clrMap"|"a:overrideClrMapping"=>{

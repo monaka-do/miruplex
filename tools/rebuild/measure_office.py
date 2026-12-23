@@ -24,7 +24,7 @@ PIN = '50f22c1b5acf443f44005fe29c69979c57b0ae9cd90f21c86e25682e7a611ffe'
 TABLE = ROOT / 'docs/office-variations/roadmap-baseline.tsv'
 OUT = ROOT / 'target/measure-office'
 CURRENT = ROOT / 'src/rebuild'
-EXTENSIONS = ('A18-2', 'A17-1', 'A17-3', 'A18-3')
+EXTENSIONS = ('A18-2', 'A17-1', 'A17-3', 'A18-3', 'A18-1')
 
 
 def digest(file):
@@ -215,7 +215,8 @@ def main():
             require(src == source_id(crate), 'source changed during measurement')
             validate(report, label == "current")
             controls = subprocess.check_output(
-                [sys.executable, '-B', 'tests/rebuild/a16.py', '--binary', binary], cwd=ROOT)
+                [sys.executable, '-B', 'tests/rebuild/a16.py', '--binary', binary,
+                 *(['--reference'] if label == 'reference' else [])], cwd=ROOT)
             report['opc'] = json.loads(controls)
 
             if label == 'current':

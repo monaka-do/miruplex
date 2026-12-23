@@ -198,6 +198,8 @@ const SHEET: &str = office!("spreadsheetml.worksheet+xml");
 const SLIDE: &str = office!("presentationml.slide+xml");
 const LAYOUT: &str = office!("presentationml.slideLayout+xml");
 const MASTER: &str = office!("presentationml.slideMaster+xml");
+const NOTE: &str = office!("presentationml.notesSlide+xml");
+const NOTE_MASTER: &str = office!("presentationml.notesMaster+xml");
 
 // 所有元の MIME、関係型 URI、宛先の MIME を同時に照合。
 // 受理範囲外の関係を「未使用」として落とさない。
@@ -316,6 +318,11 @@ pub(super) fn parse_graph_record(files: &Files, multi: bool, stop: &mut Stop) ->
         multi && profile == Profile::Transitional && types.get(&main).is_some_and(|t| t == WORD);
     let excel_notes =
         multi && profile == Profile::Transitional && types.get(&main).is_some_and(|t| t == EXCEL);
+    let ppt_notes =
+        multi && profile == Profile::Transitional && types.get(&main).is_some_and(|t| t == PPT);
+    let note_master = links.get(&main).into_iter().flatten().find_map(|(_, l)| {
+        (l.kind.rsplit_once('/') == Some((ns, "notesMaster"))).then_some(&l.path)
+    });
     // ルートから有限回の探索。共有の Theme、Master と Layout の往復は一度だけ展開。
     let mut seen = BTreeSet::new();
     let mut pending = vec![("", "")];
@@ -346,6 +353,29 @@ pub(super) fn parse_graph_record(files: &Files, multi: bool, stop: &mut Stop) ->
                     };
                     require(owner == WORD && dest == mime)?;
                     require(links.get(&link.path).is_none_or(BTreeMap::is_empty))?;
+                }
+                // ISO/IEC 29500-1 §§13.3.4–5, 14.2.8. The slide owns
+                // this private part exclusively. Its master, if present, is
+                // the very one declared by the presentation.
+                Some("notesSlide") if ppt_notes => {
+                    require(owner == SLIDE && dest == NOTE && !seen.contains(link.path.as_str()))?;
+                    let rows = links.get(&link.path);
+                    let find = |kind: &str| {
+                        rows.into_iter().flatten().find_map(|(_, l)| {
+                            (l.kind.rsplit_once('/') == Some((ns, kind))).then_some(&l.path)
+                        })
+                    };
+                    require(find("notesMaster") == note_master)?;
+                    // MS-OI29500 §2.1.17: the additional implicit slide
+                    // relationship is optional and must point back to its owner.
+                    require(find("slide").is_none_or(|back| back == path))?;
+                }
+                Some("notesMaster") if ppt_notes => {
+                    require(matches!(owner, PPT | NOTE) && dest == NOTE_MASTER)?;
+                }
+                Some("slide") if ppt_notes && owner == NOTE => require(dest == SLIDE)?,
+                Some("theme") if ppt_notes && owner == NOTE_MASTER => {
+                    require(dest == office!("theme+xml"))?;
                 }
                 // §§12.3.3, 12.3.24: one pair per worksheet. No secondary
                 // relationships and no reuse of private data across sheets.

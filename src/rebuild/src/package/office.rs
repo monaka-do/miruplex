@@ -292,6 +292,8 @@ fn expected(mime: &str) -> Checked<&'static str> {
         "spreadsheetml.worksheet+xml" => "x:worksheet",
         "presentationml.presentation.main+xml" => "p:presentation",
         "presentationml.slide+xml" => "p:sld",
+        "presentationml.notesSlide+xml" => "p:notes",
+        "presentationml.notesMaster+xml" => "p:notesMaster",
         "presentationml.slideLayout+xml" => "p:sldLayout",
         "presentationml.slideMaster+xml" => "p:sldMaster",
         "theme+xml" => "a:theme",
@@ -492,6 +494,9 @@ fn read_record(
         }
     }
     let main = doc.root(&doc.main).map_err(at(Stage::Structure))?;
+    if main.name == "p:presentation" {
+        deck::note_reference(&doc, main).map_err(at(Stage::Structure))?;
+    }
     #[cfg(not(target_arch = "wasm32"))]
     if let Some((_, out)) = _diagnostic.filter(|(expected, _)| main.name == *expected) {
         *out = match main.name.as_str() {

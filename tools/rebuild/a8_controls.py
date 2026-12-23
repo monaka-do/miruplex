@@ -127,8 +127,10 @@ def replay(kind, source, observe, theme):
                 row['part_name'] = DOC
     elif kind == 'PPTX':
         trim(parts)
-        row = step('unused-overrides')
-        if row['rule'] == 'unsupported-edge' and row['relationship'] == 'notesMaster':
+        # A18-1 §§13.3.4–5. The trimmed deck now reaches notesStyle.
+        master_notes = 'ppt/notesMasters/notesMaster1.xml'
+        row = step('unused-overrides', master_notes, 'U21')
+        if row['part_name'] == master_notes and row['reason'] == 'Structure.unsupported':
             drop(parts, 'notesMaster', 'notesSlide')
             step('notes', THEME, 'U07')
             parts[THEME] = re.sub(rb'<a:extLst>.*?</a:extLst>', b'', parts[THEME], flags=re.S)

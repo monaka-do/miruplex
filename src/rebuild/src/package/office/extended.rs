@@ -363,7 +363,14 @@ pub(super) fn parse(doc: &mut Input, files: &Files) -> Result<(), LoadError> {
             if n.name != root {
                 return Err(at(Stage::Structure)(n.err(Fault::Invalid)));
             }
-            n
+            if matches!(root, "p:notes" | "p:notesMaster") {
+                deck::private_part(&n).map_err(structure)?;
+                // Keep the XML and relationships in the original package.
+                // Store only the root's provenance in the projection input.
+                marker(id, root, n.byte)
+            } else {
+                n
+            }
         } else {
             auxiliary(&part, doc.profile, ty).map_err(structure)?
         };

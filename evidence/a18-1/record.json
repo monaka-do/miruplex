@@ -1,0 +1,20 @@
+{
+  "commit": "cc2009d0104056f0aadaa6be46bbd4944dc327f7",
+  "dirty": true,
+  "command": "python -B tests/rebuild/a18_1_browser.py",
+  "chromium": "156.0.8078.79",
+  "fonts_sha256": "e68c3f37fb914ea298c842aea11946c56b8bb1a53605b1239eb0ef0e99e13049",
+  "viewports": [
+    "1200x800@1"
+  ],
+  "output": "target/a18-1/candidate-bdt2_tyt",
+  "sha256": {
+    "notes-1-1.png": "5beb98ac2ccd6302358944665856b303e226fb4c719d7412c073d3d78915acc6",
+    "notes-2-1.png": "5beb98ac2ccd6302358944665856b303e226fb4c719d7412c073d3d78915acc6",
+    "notes-2-2.png": "ba47945df5f22d3269f7c1b84807ddeb7b9fea903710b19d4333d45130b74a44",
+    "ref-1-1.png": "5beb98ac2ccd6302358944665856b303e226fb4c719d7412c073d3d78915acc6",
+    "ref-2-1.png": "5beb98ac2ccd6302358944665856b303e226fb4c719d7412c073d3d78915acc6",
+    "ref-2-2.png": "ba47945df5f22d3269f7c1b84807ddeb7b9fea903710b19d4333d45130b74a44",
+    "report.json": "421e3c5f9fd16602a5aebf24b293bfb1845101e2abb7795a1094ed64985bdf3d"
+  }
+}

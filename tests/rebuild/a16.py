@@ -11,6 +11,7 @@ sys.path.insert(0, str(ROOT / 'tools/rebuild'))
 from a8_controls import CT
 from audit_stops import DIAGNOSTIC_ONLY_SKIP, PINS, inputs, pack, pinned, unpack
 import load_summary
+from measure_live import run as run_cli
 from measure_excel import book
 
 MISSING = ('Opc.invalid', 'U03', 'override-without-part')
@@ -62,7 +63,7 @@ def controls(data, main):
             for name, (path, content, expected) in probes.items()}
 
 
-def subsets():
+def subsets(reference):
     rows = {}
     for digest, data in pinned(inputs()).items():
         if PINS[digest][0] != 'PPTX':
@@ -74,6 +75,11 @@ def subsets():
             rows[digest] = dict(original=original, subsets=None)
             continue
         count, final, edge = AFTER[digest[:8]]
+        # A18-1 §§13.3.4–5, 19.3.1.27. Only the diagnostic copy with
+        # all dangling declarations removed reaches the notes master style.
+        notes = not reference and digest.startswith('6cb576b8')
+        if notes:
+            final, edge = ('Structure.unsupported', None, None), None
         keys = {name.lower() for name in parts}
         missing = [m[0] for m in re.finditer(rb'<Override [^>]*PartName="/([^"]+)"[^>]*/>', parts[CT])
                    if m[1].decode().lower() not in keys]
@@ -86,7 +92,15 @@ def subsets():
                 if mask & (1 << i):
                     manifest = manifest.replace(tag, b'', 1)
             last = mask == (1 << count) - 1
-            obs = check(pack({**parts, CT: manifest}), final if last else MISSING)
+            data = pack({**parts, CT: manifest})
+            obs = check(data, final if last else MISSING)
+            if last and notes:
+                path = 'ppt/notesMasters/notesMaster1.xml'
+                assert list(parts)[obs['part'] - 1] == path
+                assert obs['part'] == 31 and parts[path].startswith(b'<p:notesStyle>', 4870)
+                for flags in ([], ['--compatible']):
+                    error = run_cli(load_summary.OFFICE, data, *flags)
+                    assert error == dict(stage='Structure', status='unsupported', part=31, byte=4870)
             if last:
                 assert obs.get('relationship') == edge
             else:
@@ -103,11 +117,13 @@ if __name__ == '__main__':
         sys.exit('A16 requires assertions')
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--binary', type=Path, default=load_summary.OFFICE)
-    load_summary.OFFICE = parser.parse_args().binary.resolve(strict=True)
+    parser.add_argument('--reference', action='store_true', help='verify the 440523f reader')
+    args = parser.parse_args()
+    load_summary.OFFICE = args.binary.resolve(strict=True)
     truth = runpy.run_path(str(ROOT / 'tests/fixtures/rc0/truth.py'))['inputs']
     print(json.dumps(dict(
         modes_equal=True,
         xlsx=controls(book(extended=False), b'xl/workbook.xml'),
         pptx=controls(truth['examples/meeting.pptx'], b'ppt/presentation.xml'),
-        diagnostics=subsets(),
+        diagnostics=subsets(args.reference),
     ), indent=2))

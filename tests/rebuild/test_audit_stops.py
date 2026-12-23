@@ -87,7 +87,16 @@ class AuditTests(unittest.TestCase):
         self.assertEqual({x['part'] for x in rows['28e617cd']['static'] if x['a0'] == 'S06'},
                          {'xl/worksheets/sheet2.xml', 'xl/charts/chart1.xml'})
         self.assertNotIn('xl/worksheets/sheet2.xml', {x['part'] for x in rows['28e617cd']['isolated']})
-        self.assertTrue({'U20', 'U21'} <= {r['a0'] for r in rows['6cb576b8']['controls']})
+        # A18-1 §§13.3.4–5, 19.3.1.27. The master is now recognized.
+        # Removing notes but retaining the referencing ID makes the deck invalid.
+        deck = {c['change']: c for c in rows['6cb576b8']['controls']}
+        self.assertEqual(len(deck), 8)
+        style = deck['unused-overrides']
+        self.assertEqual((style['reason'], style['part_name'], style['a0']),
+                         ('Structure.unsupported', 'ppt/notesMasters/notesMaster1.xml', 'U21'))
+        dangling = deck['known-theme']
+        self.assertEqual((dangling['reason'], dangling['part']), ('Structure.invalid', 7))
+        self.assertEqual(deck['notes-master-reference']['a0'], 'U21')
         self.assertEqual(report['by_evidence']['original']['S04'], 2)
         self.assertEqual(report['by_evidence']['controls']['S04'], 1)
         self.assertEqual(report['affected']['S06'], 1)

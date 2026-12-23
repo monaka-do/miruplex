@@ -145,6 +145,40 @@ struct Plan {
     items: Vec<Item>,
 }
 
+// §§19.3.1.26–27. Only the checked structure is needed for notes,
+// never visible layout, inheritance or text extraction.
+pub(super) fn private_part(root: &Node) -> Checked<()> {
+    validate(root)
+}
+
+// CT_NotesMasterIdListEntry/@r:id belongs to this presentation, not
+// to a slide or a note. A relationship without a matching ID is invalid.
+pub(super) fn note_reference(doc: &Input, root: &Node) -> Checked<()> {
+    let reference = if root.child("p:notesMasterIdLst").is_some() {
+        let list = root.one("p:notesMasterIdLst")?;
+        if list
+            .children
+            .iter()
+            .filter(|c| c.name == "p:notesMasterId")
+            .count()
+            > 1
+        {
+            return Err(list.err(Fault::Invalid));
+        }
+        validate(list)?;
+        list.child("p:notesMasterId")
+    } else {
+        None
+    };
+    match (reference, doc.related(&doc.main, "notesMaster").as_slice()) {
+        (None, []) => Ok(()),
+        (Some(entry), [(id, path)]) if entry.get("r:id")? == *id => {
+            require(doc.root(path)?.name == "p:notesMaster")
+        }
+        (entry, _) => Err(entry.unwrap_or(root).err(Fault::Invalid)),
+    }
+}
+
 pub(super) fn read(doc: &Input, stop: &mut Stop) -> Checked<Projection> {
     let root = doc.root(&doc.main)?;
     validate(root)?;

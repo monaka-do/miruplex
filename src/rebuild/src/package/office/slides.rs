@@ -96,7 +96,13 @@ fn presentation(doc: &Input) -> Checked<()> {
     root.check("p:presentation", &[])?;
     sequence(
         root,
-        &["p:sldMasterIdLst", "p:sldIdLst", "p:sldSz", "p:notesSz"],
+        &[
+            "p:sldMasterIdLst",
+            "p:notesMasterIdLst",
+            "p:sldIdLst",
+            "p:sldSz",
+            "p:notesSz",
+        ],
     )?;
     let size = root.child("p:sldSz").ok_or(UNSUPPORTED)?;
     size.leaf("p:sldSz", &["cx", "cy"])?;
