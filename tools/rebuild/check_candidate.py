@@ -529,6 +529,8 @@ def flow_and_pagination(build, work):
 
 
 def verify_candidate(proof, work):
+    import a19
+    (ROOT/'target/a19/result.json').unlink(missing_ok=True)
     module_identity(Path(verify.__file__))
     before = validate_pins()
     xsd = schemas(work)
@@ -566,6 +568,7 @@ def verify_candidate(proof, work):
     invoke(*PY, 'tests/rebuild/test_audit_stops.py')
     invoke(*PY, 'tests/rebuild/test_a8_scan.py')
     invoke(*PY, '-m', 'unittest', 'discover', '-s', 'tests/rebuild', '-p', 'test_measure_*.py')
+    prior_screens = a19.folders()
     extension_controls()
     advance, (wordflow, paginate, ui) = pair(
         lambda: advance_controls(build, work), lambda: flow_and_pagination(build, work))
@@ -578,6 +581,7 @@ def verify_candidate(proof, work):
     check_xsd(xsd)
     result = dict(status='pass', proof=str(proof), wasm=build, assets=assets, pins=before,
                   groups=[34,70], reading=reports, display=display, formats=formats, rich=rich, advance=advance, wordflow=wordflow, paginate=paginate, paginationUI=ui, browser=browser, xsd=47)
+    a19.finish(prior_screens,build)
     proof.write_text(json.dumps(result, indent=2)+'\n')
     print('rebuild passed',build, 'XSD 47, browser 34 + 70')
 

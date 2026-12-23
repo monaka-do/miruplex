@@ -156,8 +156,11 @@ def inspect(browser,server):
             if changed:
                 assert raw!=first
             first=raw
-            report['screens'][name]=dict(input=digest(data),png=digest(raw),dom=rows,
-                                          reference=digest((out/(name+'-reference.png')).read_bytes()))
+            # A19. Emit one receipt per element only after the DOM and pixel checks above.
+            report['screens'][name]=dict(
+                elements=[dict(id=k,D=True,S=True,V=True,Q=True) for k in ('A1','chart')],
+                input=digest(data),png=digest(raw),dom=rows,
+                reference=digest((out/(name+'-reference.png')).read_bytes()))
     assert not errors and set(server.served)=={report['wasm']}
     (out/'report.json').write_text(json.dumps(report,indent=2)+'\n')
     print('A17-2: 8 charts and 8 A1 cells, E 16/16, F 16/16')

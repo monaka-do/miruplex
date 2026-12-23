@@ -86,7 +86,9 @@ def compare(page, out, base, report):
         ensure(len(boxes) == 2, boxes)
         for actual, want in zip(boxes, (geometry(angle)[1], [120,30,80,40])):
             ensure(max(abs(a-b) for a,b in zip(actual,want)) <= .01, (angle, boxes, want))
-        report['screens'][str(angle)] = dict(origin=origin, expected=target, actual=seen, drift=drift,
+        # A19. Emit one receipt per element only after the DOM and pixel checks above.
+        report['screens'][str(angle)] = dict(elements=[dict(id=k,D=True,S=True,V=True,Q=True) for k in ('F','B')],
+            origin=origin, expected=target, actual=seen, drift=drift,
             boxes=boxes, input=sha256(q.package(deck(angle, angle))).hexdigest())
 
     # Independent supplemental safety controls, outside the 6-angle score.

@@ -200,8 +200,17 @@ def geometry(binary):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--task', required=True, choices=['A13', 'A14', 'A15', 'A16', *EXTENSIONS])
-    parser.parse_args()
+    parser.add_argument('--task', required=True, choices=['A13', 'A14', 'A15', 'A16', 'A19', *EXTENSIONS])
+    if parser.parse_args().task == 'A19':
+        import a19
+        # The gate measures A13 including all extensions in the same build.
+        a19.RESULT.unlink(missing_ok=True)
+        subprocess.run([sys.executable, 'tools/verify.py', 'rebuild', 'spec'], cwd=ROOT, check=True)
+        decision = a19.read(a19.RESULT)
+        print('A19',decision['status'],decision['loading']['unique'],'/12',a19.RESULT.relative_to(ROOT))
+        if decision['status'] != 'pass':
+            raise SystemExit(2)
+        return
     OUT.mkdir(parents=True, exist_ok=True)
     for name in ('reference', 'current'):
         (OUT / (name + '.json')).unlink(missing_ok=True)

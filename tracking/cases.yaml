@@ -9676,3 +9676,26 @@ cases:
       command: python -B tests/rebuild/a18_4_browser.py
       evidence: [tests/rebuild/a18_4_browser.py, docs/rebuild/a18-4.md]
     benchmark: {required: false, status: not_required, reason: 合成入力の機能対照}
+- id: CT-319
+  registration_version: 2
+  registered_at: '2026-12-23T14:37:15.429675+00:00'
+  files: [src/rebuild/src/package/office/extended.rs, src/rebuild/src/package/office/book/grid.rs]
+  scope: excel
+  category: drawing
+  tags: [visibility, security]
+  priority: P2
+  release_blocker: false
+  title: 図表付きワークシートで x14 の識別子と標準データバーが順に停止する
+  target_version: rebuild-A19
+  status: specified
+  targets: [EC-01, EC-04]
+  fixtures: [A07]
+  assumptions: 合成ブックのA1、折れ線1個、条件付き書式1規則。原本の成功数には加えない
+  resolution:
+    policy: proposed
+    criterion: 拡張と標準の対応を照合し、隠し値を露出せず条件付き書式と図表を表示する
+  verification:
+    lean: {required: false, status: not_required, reason: 条件付き書式の読込と描画}
+    unit_test: {required: true, status: pending}
+    integration_test: {required: true, status: pending}
+    benchmark: {required: false, status: not_required, reason: 資源予算の変更なし}
