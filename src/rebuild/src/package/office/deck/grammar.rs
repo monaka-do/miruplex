@@ -200,8 +200,14 @@ pub(super) fn validate(n: &Node) -> Checked<()> {
         "p:extLst"=>("","p:ext"),
         "p:ext"=>("uri!={BB962C8B-B14F-4D97-AF65-F5344CB8AC3E}","p14:creationId"),
         "p14:creationId"=>("val!=uint",""),
-        "p:bg"=>("","^p:bgRef"),
-        "p:bgRef"|"a:lnRef"|"a:fillRef"|"a:effectRef"=>("idx!=uint",FILL),
+        "p:bg"=>("","^p:bgRef|p:bgPr"),
+        "p:bgPr"=>("shadeToTitle=bool","^a:solidFill|a:gradFill a:effectLst?"),
+        "a:gradFill"=>("rotWithShape=bool","a:gsLst a:lin"),
+        "a:gsLst"=>("","!a:gs !a:gs+"),
+        "a:gs"=>("pos!=pct",FILL),
+        "a:lin"=>("ang=angle scaled=bool",""),
+        "p:bgRef"=>("idx!=uint","a:srgbClr|a:schemeClr?"),
+        "a:lnRef"|"a:fillRef"|"a:effectRef"=>("idx!=uint",FILL),
         "p:spTree"=>("","!p:nvGrpSpPr !p:grpSpPr p:sp*"),
         "p:nvGrpSpPr"=>("","!p:cNvPr !p:cNvGrpSpPr !p:nvPr"),
         "p:grpSpPr"=>("","a:xfrm?"),
@@ -231,7 +237,7 @@ pub(super) fn validate(n: &Node) -> Checked<()> {
         "a:spcPct"=>("val!=space",""),
         "a:buChar"=>("char!",""),
         "a:buFont"|"a:latin"|"a:ea"|"a:cs"=>("typeface!",""),
-        "a:rPr"|"a:endParaRPr"|"a:defRPr"=>("b=bool i=bool cap=all|none kern=kern lang sz=sz smtClean=bool","a:solidFill? a:latin? a:ea? a:cs?"),
+        "a:rPr"|"a:endParaRPr"|"a:defRPr"=>("b=bool i=bool cap=all|none u=sng|none kern=kern lang sz=sz smtClean=bool","a:solidFill? a:latin? a:ea? a:cs?"),
         "a:solidFill"=>("",FILL),
         "a:srgbClr"=>("val!=rgb",""),
         "a:schemeClr"=>("val!=scheme","a:tint?"),
@@ -258,6 +264,29 @@ pub(super) fn validate(n: &Node) -> Checked<()> {
     order(n, pattern)?;
     for c in &n.children {
         validate(c)?;
+    }
+    if n.name == "p:bgPr" {
+        // §§19.3.1.2, 20.1.8.33/41. Check the supported background
+        // before inspecting unrelated foreground shapes in the same slide.
+        if flag(n, "shadeToTitle", false)?
+            || n.child("a:effectLst")
+                .is_some_and(|e| !e.children.is_empty())
+        {
+            return Err(n.err(Fault::Unsupported));
+        }
+        if let Some(fill) = n.child("a:gradFill") {
+            let lin = fill.one("a:lin")?;
+            let [left, right] = fill.one("a:gsLst")?.children.as_slice() else {
+                return Err(n.err(Fault::Unsupported));
+            };
+            if num(left, "pos")? != 0
+                || num(right, "pos")? != 100000
+                || lin.attr("ang").is_none()
+                || num(lin, "ang")? != 0
+            {
+                return Err(n.err(Fault::Unsupported));
+            }
+        }
     }
     Ok(())
 }

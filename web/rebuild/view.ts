@@ -20,7 +20,7 @@ function requireValid(valid: boolean): asserts valid {
     if (!valid) throw new Error("invalid svg");
 }
 
-function element<K extends "svg" | "text" | "rect" | "g" | "path">(name: K, attributes: Record<string, string>) {
+function element<K extends "svg" | "tspan" | "text" | "rect" | "g" | "path">(name: K, attributes: Record<string, string>) {
     const node = document.createElementNS(svgNS, name);
     for (const [key, value] of Object.entries(attributes)) node.setAttribute(key, value);
     return node;
@@ -363,6 +363,8 @@ interface SheetItem extends RichItem {
     missing: boolean;
 }
 interface SlideItem extends RichItem {
+    underline?: "sng" | "none";
+    underlines?: (number | "sng" | "none")[];
     insets: [number, number, number, number];
     anchor: 0 | 1 | 2;
     shadow: [number, number, number, string, number] | null;
@@ -384,6 +386,7 @@ export async function sourceHash(input: ArrayBuffer) {
 }
 
 interface Section {
+    background?: string[];
     trial?: Adjustment;
     size?: [number, number];
     kind: "pptx" | "excel" | "word";
@@ -490,6 +493,11 @@ export function validateSection(source: string, position: number, images: Raster
             info.count >= 1 && info.count <= 4);
         keys.push("trial");
     }
+    if (slide && Object.hasOwn(section, "background")) {
+        const bg = section.background;
+        requireValid(Array.isArray(bg) && (bg.length === 1 || bg.length === 2) && bg.every(color));
+        keys.push("background");
+    }
     exactFields(section, keys);
     if (rich) {
         const size = section.size;
@@ -524,6 +532,8 @@ export function validateSection(source: string, position: number, images: Raster
         const extra = sheet ? ["stripe", "autoBorder", "diagonal", "rotation", "indent"].filter(k => Object.hasOwn(item, k)) : [];
         if (word && Object.hasOwn(item, "wordCell")) extra.push("wordCell");
         if (word && Object.hasOwn(item, "hanging")) extra.push("hanging");
+        if (slide && Object.hasOwn(item, "underline")) extra.push("underline");
+        if (slide && Object.hasOwn(item, "underlines")) extra.push("underlines");
         expected += extra.length;
         exactFields(item, overlay ? [...fieldsPerItem, "image"] : extra.length ? [...fieldsPerItem, ...extra] : fieldsPerItem);
         const { text, rect, px, bold, fill, ink, row, col, span, turn } = item;
@@ -645,7 +655,23 @@ export function validateSection(source: string, position: number, images: Raster
             }
         }
         if (slide) {
-            const { insets, anchor, shadow } = item as SlideItem;
+            const { insets, anchor, shadow, underline, underlines } = item as SlideItem;
+            if (Object.hasOwn(item, "underline")) {
+                requireValid(underline === "sng" || underline === "none");
+            }
+            if (Object.hasOwn(item, "underlines")) {
+                // Alternating Unicode scalar end offset and style. Never raw markup.
+                requireValid(!underline && count === 1 && Array.isArray(underlines) &&
+                    underlines.length >= 4 && underlines.length <= 8192 && underlines.length % 2 === 0);
+                let previous = 0;
+                for (let k = 0; k < underlines.length; k += 2) {
+                    const end = underlines[k], u = underlines[k+1];
+                    requireValid(typeof end === "number" && Number.isSafeInteger(end) &&
+                        end > previous && (u === "sng" || u === "none"));
+                    previous = end;
+                }
+                requireValid(previous === Array.from(text).length);
+            }
             requireValid(turn === 0 && !border && line === 0 && [0,1,2].includes(anchor) &&
                 Array.isArray(insets) && insets.length === 4 &&
                 insets.every(n => Number.isFinite(n) && n >= 0 && n <= 4096));
@@ -1089,7 +1115,22 @@ function richText(box: SVGSVGElement, item: RichItem, ctx: CanvasRenderingContex
             node.setAttribute("lengthAdjust", "spacingAndGlyphs");
         }
         node.setAttributeNS("http://www.w3.org/XML/1998/namespace", "xml:space", "preserve");
-        node.textContent = value;
+        if (slide?.underlines) {
+            const chars = Array.from(value);
+            let start = 0;
+            for (let k = 0; k < slide.underlines.length; k += 2) {
+                const end = slide.underlines[k] as number;
+                const part = element("tspan", {
+                    "text-decoration": slide.underlines[k+1] === "sng" ? "underline" : "none"
+                });
+                part.textContent = chars.slice(start, end).join("");
+                node.append(part);
+                start = end;
+            }
+        } else {
+            if (slide?.underline === "sng") node.setAttribute("text-decoration", "underline");
+            node.textContent = value;
+        }
         box.append(node);
     });
 }
@@ -1101,10 +1142,15 @@ interface DisplayResult {
     frames: {order: number; reason: string}[];
 }
 
-function drawSection({ kind, items, size: dimensions }: Section, rasters: ReturnType<typeof imagePaths>, fragment = 1) {
+function drawSection({ kind, items, size: dimensions, background: colors }: Section, rasters: ReturnType<typeof imagePaths>, fragment = 1) {
     const [width, height] = dimensions ?? [960, 720];
     const svg = element("svg", { width: String(width), height: String(height),
         viewBox: dimensions ? "0 0 " + width + " " + height : page });
+    if (colors) {
+        // Only six-digit RGBs accepted by validateSection, no document URLs or SVG fragments.
+        svg.style.background = colors.length === 1 ? "#" + colors[0] :
+            "linear-gradient(to right, #" + colors[0] + ", #" + colors[1] + ")";
+    }
     const sheet = dimensions && kind === "excel" ? new SheetLines() : undefined;
     if (sheet) {
         svg.setAttribute("aria-description", "数式は再計算していません。保存値の鮮度は不明です。未保存の計算結果は「未計算」と表示します。");

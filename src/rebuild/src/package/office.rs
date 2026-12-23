@@ -135,6 +135,7 @@ impl Node {
 }
 #[derive(Debug, PartialEq)]
 struct Page {
+    background: Option<deck::Background>,
     size: Option<[f64; 2]>,
     part: u64,
     hidden: bool,
@@ -142,6 +143,8 @@ struct Page {
 }
 #[derive(Debug, Default, PartialEq)]
 struct Item {
+    underline: Option<&'static str>,
+    underlines: Vec<(usize, &'static str)>,
     flow: Option<story::Flow>,
     word_cell: Option<Value>,
     hanging: f64,
@@ -762,6 +765,17 @@ fn validate(kind: &str, pages: &[Page], files: &Files, doc: &Input) -> Checked<(
         {
             return Err(LIMIT);
         }
+        if let Some(bg) = &p.background {
+            require(
+                rich && kind == "pptx"
+                    && !p.hidden
+                    && (1..=2).contains(&bg.colors.len())
+                    && bg
+                        .origin
+                        .values()
+                        .all(|(id, at, _)| sizes.get(id).is_some_and(|len| at < len)),
+            )?;
+        }
         if rich && kind == "word" {
             story::check_page(&p.items, height)?;
         }
@@ -903,6 +917,18 @@ impl Item {
                 v["missing"] = json!(missing);
             }
             if let Some(insets) = self.insets {
+                if let Some(u) = self.underline {
+                    v["underline"] = json!(u);
+                }
+                if !self.underlines.is_empty() {
+                    // Flat pairs preserve the section JSON depth bound.
+                    let values = self
+                        .underlines
+                        .iter()
+                        .flat_map(|(end, u)| [json!(end), json!(u)])
+                        .collect();
+                    v["underlines"] = Value::Array(values);
+                }
                 v["insets"] = json!(insets);
                 v["anchor"] = json!(self.anchor);
                 v["shadow"] = json!(self.shadow);
@@ -950,6 +976,13 @@ impl Book {
                     .map(|i| i.wire(p.size.is_some(), Some(self)))
                     .collect();
                 let mut v = json!({"kind":self.kind,"position":position,"items":items});
+                // The Reader already paints a white canvas. Preserve the RC0
+                // Worker shape while retaining the resolved color in report().
+                if let Some(bg) = &p.background {
+                    if bg.colors != ["FFFFFF"] {
+                        v["background"] = json!(bg.colors);
+                    }
+                }
                 if let Some(size) = p.size {
                     v["size"] = json!(size)
                 }
@@ -1012,7 +1045,12 @@ impl Book {
                         item
                     })
                     .collect::<Vec<_>>();
-                json!({"part":p.part,"hidden":p.hidden,"items":items,"size":p.size})
+                let mut page = json!({"part":p.part,"hidden":p.hidden,"items":items,"size":p.size});
+                if let Some(bg) = &p.background {
+                    page["background"] = json!(bg.colors);
+                    page["backgroundOrigin"] = json!(bg.origin);
+                }
+                page
             })
             .collect::<Vec<_>>();
         if let Some(detail) = self.compatibility() {

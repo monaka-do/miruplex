@@ -137,7 +137,7 @@ class SummaryTests(unittest.TestCase):
             (deck, "ppt/slides/slide1.xml", b'<p:spTree>', b'<p:bg/><p:spTree>', "invalid"),
             (deck, "ppt/slides/slide1.xml", b'<p:spTree>',
              b'<p:bg><p:bgPr><a:solidFill><a:srgbClr val="FFFFFF"/></a:solidFill>'
-             b'</p:bgPr></p:bg><p:spTree>', "unsupported"),
+             b'</p:bgPr></p:bg><p:spTree>', "strict"),
         )
         self.assertEqual(summarize([book.read_bytes(), deck.read_bytes()])["opened"], 2)
         for source, part, old, new, status in variants:
@@ -157,6 +157,14 @@ class SummaryTests(unittest.TestCase):
                 row = summarize([out.getvalue()])["documents"][0]
                 if status == "strict":
                     self.assertEqual((row["stage"], row["reason"], row["part"]), ("Read", "strict", None))
+                    if source == deck:
+                        # A18-3 §§19.3.1.1–3. An explicit white fill must survive projection.
+                        from load_summary import OFFICE
+                        from measure_pptx import invoke
+                        for axis in ('iso', 'office'):
+                            page = invoke(OFFICE, axis, out.getvalue())['pages'][0]
+                            self.assertEqual(page['background'], ['FFFFFF'])
+                            self.assertTrue(page['items'])
                 else:
                     self.assertEqual(row["reason"], "Structure." + status)
 

@@ -1,7 +1,7 @@
 //! §§13.3.6, 13.3.8–10, 19.2–3, 20.1. 直指定の長方形とテンプレートの表題・副題。
 //! H2/H3 継承試作の拡張仮説。副題は同じ idx の body と bodyStyle を採用し、
 //! 親の a:p は案内文なので継承しない。内余白と垂直位置は属性ごとに継承。
-//! 行内混在書式、動的フィールド、親の装飾、白以外のテーマ背景は表示しない。
+//! 下線以外の行内混在書式、動的フィールド、親の装飾は表示しない。
 //! 影のぼかし方・書体・文字の高さの忠実度は未評価。
 use super::*;
 use color::Palette;
@@ -120,7 +120,26 @@ struct Master<'a> {
     sheet: Sheet<'a>,
     palette: Palette<'a>,
 }
+#[derive(Debug, PartialEq)]
+pub(super) struct Background {
+    pub(super) colors: Vec<String>,
+    pub(super) origin: BTreeMap<String, Origin>,
+}
+impl Background {
+    // Conservative coverage test. An uncovered text color must be outside the
+    // component range of the interpolated background.
+    fn may_hide(&self, ink: &str) -> bool {
+        let [a, b] = self.colors.as_slice() else {
+            return self.colors[0] == ink;
+        };
+        [0, 2, 4].into_iter().all(|i| {
+            let (a, b, c) = (&a[i..i + 2], &b[i..i + 2], &ink[i..i + 2]);
+            a.min(b) <= c && c <= a.max(b)
+        })
+    }
+}
 struct Plan {
+    background: Option<Background>,
     part: u64,
     hidden: bool,
     items: Vec<Item>,
@@ -192,15 +211,12 @@ pub(super) fn read(doc: &Input, stop: &mut Stop) -> Checked<Projection> {
         let selected = master.palette.override_for(root_slide, layout.root);
         let palette = selected.as_ref().unwrap_or(&master.palette);
         let slide = Sheet::parse(root_slide, "p:sld", palette)?;
-        // A changed bg1 may recolor an inherited white background.
-        if selected.is_some() && root_slide.one("p:cSld")?.child("p:bg").is_none() {
-            if let Some(bg) = [layout.root, master.sheet.root]
-                .iter()
-                .find_map(|n| n.child("p:cSld")?.child("p:bg"))
-            {
-                palette.background(bg)?;
-            }
-        }
+        let background = [root_slide, layout.root, master.sheet.root]
+            .iter()
+            .find_map(|n| n.child("p:cSld")?.child("p:bg"))
+            .map(|bg| palette.background(bg))
+            .transpose()?
+            .flatten();
         let hidden = !flag(slide.root, "show", true)?;
         let mut items = Vec::new();
         for sp in slide.shapes {
@@ -213,6 +229,7 @@ pub(super) fn read(doc: &Input, stop: &mut Stop) -> Checked<Projection> {
             }
         }
         plans.push(Plan {
+            background: if hidden { None } else { background },
             part: slide.root.part,
             hidden,
             items,
@@ -404,6 +421,11 @@ fn text(
     if attr("cap").is_some_and(|p| p.attr("cap") == Some("all")) {
         return Err(UNSUPPORTED);
     }
+    let inherited = cascade
+        .iter()
+        .filter_map(|p| p.child("a:defRPr"))
+        .find(|p| p.attr("u").is_some());
+    underline(item, para, inherited)?;
     let sz = attr("sz").ok_or(UNSUPPORTED)?;
     source(item, "size", sz.origin("sz"));
     item.px = num(sz, "sz")? as f64 / 75.;
@@ -435,12 +457,59 @@ fn text(
     item.ink = palette.resolve(color, item, "ink")?;
     Ok(())
 }
+// §21.1.2.3.10. Resolve "none" as an explicit cancellation, preserving
+// absolute Unicode scalar offsets when adjacent runs disagree.
+fn underline(item: &mut Item, para: &Node, inherited: Option<&Node>) -> Checked<()> {
+    let mut segments = Vec::new();
+    let mut end = 0;
+    for r in para.children.iter().filter(|n| n.name == "a:r") {
+        let count = r.one("a:t")?.text.chars().count();
+        if count == 0 {
+            continue;
+        }
+        end += count;
+        let owner = r
+            .child("a:rPr")
+            .filter(|p| p.attr("u").is_some())
+            .or(inherited);
+        let u = if owner.and_then(|p| p.attr("u")) == Some("sng") {
+            "sng"
+        } else {
+            "none"
+        };
+        segments.push((end, u, owner));
+    }
+    if let Some(owner) = segments.iter().find_map(|s| s.2) {
+        if segments.iter().all(|s| s.1 == segments[0].1) {
+            source(item, "underline", owner.origin("u"));
+            item.underline = Some(segments[0].1);
+        } else {
+            if item.text.contains('\n') {
+                return Err(para.err(Fault::Unsupported));
+            }
+            if segments.len() > 4096 {
+                return Err(LIMIT);
+            }
+            for (i, (offset, u, owner)) in segments.into_iter().enumerate() {
+                if let Some(p) = owner {
+                    source(item, &format!("underline{i}"), p.origin("u"));
+                }
+                item.underlines.push((offset, u));
+            }
+        }
+    }
+    Ok(())
+}
+
 fn same_style(a: Option<&Node>, b: Option<&Node>) -> bool {
+    let count = |n: &Node| n.attrs.len() - usize::from(n.name == "a:rPr" && n.attr("u").is_some());
     match (a, b) {
         (Some(a), Some(b)) => {
             a.name == b.name
-                && a.attrs.len() == b.attrs.len()
-                && a.attrs.iter().all(|(k, (v, _))| b.attr(k) == Some(v))
+                && count(a) == count(b)
+                && a.attrs
+                    .iter()
+                    .all(|(k, (v, _))| (a.name == "a:rPr" && k == "u") || b.attr(k) == Some(v))
                 && a.children.len() == b.children.len()
                 && a.children
                     .iter()
@@ -448,7 +517,9 @@ fn same_style(a: Option<&Node>, b: Option<&Node>) -> bool {
                     .all(|(l, r)| same_style(Some(l), Some(r)))
         }
         (None, None) => true,
-        _ => false,
+        (Some(n), None) | (None, Some(n)) => {
+            n.name == "a:rPr" && count(n) == 0 && n.children.is_empty()
+        }
     }
 }
 
@@ -471,7 +542,7 @@ fn place(plan: Plan, size: [f64; 2]) -> Checked<Page> {
             return Err(UNSUPPORTED);
         }
         effects::check_coverage(&mut text_areas, item)?;
-        let mut background = "FFFFFF";
+        let mut background = None;
         for prior in &plan.items[..i] {
             let [a, b, c, d] = prior.rect;
             if a + c > x + 1e-7 && b + d > y + 1e-7 && a < x + w - 1e-7 && b < y + h - 1e-7 {
@@ -482,13 +553,20 @@ fn place(plan: Plan, size: [f64; 2]) -> Checked<Page> {
                     if item.fill.is_none() && (a > x || b > y || a + c < x + w || b + d < y + h) {
                         return Err(UNSUPPORTED);
                     }
-                    background = color;
+                    background = Some(color);
                 }
             }
         }
         if !item.text.is_empty()
             && (item.text.trim().is_empty()
-                || item.fill.as_deref().unwrap_or(background) == item.ink
+                || item.fill.as_deref().or(background).map_or_else(
+                    || {
+                        plan.background
+                            .as_ref()
+                            .map_or(item.ink == "FFFFFF", |bg| bg.may_hide(&item.ink))
+                    },
+                    |rgb| rgb == item.ink,
+                )
                 || item.text.contains(['\t', '\r'])
                 || item.text.split('\n').count() as f64 * 1.25 * item.px > h)
         {
@@ -496,6 +574,7 @@ fn place(plan: Plan, size: [f64; 2]) -> Checked<Page> {
         }
     }
     Ok(Page {
+        background: plan.background,
         part: plan.part,
         hidden: plan.hidden,
         items: plan.items,

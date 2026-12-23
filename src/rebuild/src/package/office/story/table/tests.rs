@@ -63,6 +63,7 @@ fn render(source: &str) -> Checked<Vec<Item>> {
     };
     let grid = read(&mut owner, &xml_node(source))?;
     let mut page = Page {
+        background: None,
         part: 1,
         hidden: false,
         size: Some([400., 400.]),

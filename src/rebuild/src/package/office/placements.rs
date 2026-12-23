@@ -217,6 +217,7 @@ mod tests {
     fn ct_258_rotated_overlap_and_touch() {
         for (y, ok) in [(69., false), (70., true)] {
             let mut pages = Ok(vec![Page {
+                background: None,
                 part: 1,
                 size: None,
                 hidden: false,

@@ -343,6 +343,7 @@ pub(super) const WIDTH: f64 = 80.;
 fn layout(sheet: Sheet, book: u64) -> Checked<Page> {
     let (show_zeros, view_origin) = sheet.view_zeros;
     let mut page = Page {
+        background: None,
         size: None,
         part: sheet.part,
         hidden: sheet.hidden,

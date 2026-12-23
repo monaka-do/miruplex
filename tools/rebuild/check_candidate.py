@@ -523,6 +523,7 @@ def verify_candidate(proof, work):
     invoke(*PY, 'tests/rebuild/a18_2_browser.py')
     invoke(*PY, 'tests/rebuild/a17_1_browser.py')
     invoke(*PY, 'tests/rebuild/a17_3_browser.py')
+    invoke(*PY, 'tests/rebuild/a18_3_browser.py')
     invoke(*PY, 'tests/rebuild/a2.py')
     invoke(*PY, 'tests/rebuild/a4.py')
     invoke(*PY, 'tests/rebuild/a6.py')

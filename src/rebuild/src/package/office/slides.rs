@@ -869,6 +869,7 @@ fn page(plan: Plan<'_>) -> Checked<Page> {
         }
     }
     Ok(Page {
+        background: None,
         size: None,
         part: plan.part,
         hidden: plan.hidden,

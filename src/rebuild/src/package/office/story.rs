@@ -564,6 +564,7 @@ fn place(story: Story) -> Projection {
     let mut pages = Vec::new();
     for blocks in story.pages {
         let mut page = Page {
+            background: None,
             part: story.part,
             hidden: false,
             size: Some(s.size),

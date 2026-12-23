@@ -791,6 +791,7 @@ pub(super) fn read(doc: &Input) -> Checked<Projection> {
     let lines = story.resolve(&content)?;
     Ok(place(lines).map(|items| {
         vec![Page {
+            background: None,
             size: None,
             part: root.part,
             hidden: false,

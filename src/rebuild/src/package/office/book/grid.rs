@@ -374,6 +374,7 @@ fn offsets(end: u32, extent: impl Fn(u32) -> f64) -> Checked<Vec<f64>> {
 }
 pub(super) fn place(s: Sheet, book: u64, styles: &[Style]) -> Checked<Page> {
     let mut page = Page {
+        background: None,
         part: s.part,
         hidden: s.hidden,
         size: Some([24., 24.]),

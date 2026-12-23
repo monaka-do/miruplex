@@ -41,7 +41,7 @@ impl<'a> Palette<'a> {
             slots.insert(slot, (c, k));
         }
         require(slots.len() == scheme.children.len())?;
-        // 母体フォントと線・グラデーションの描画は範囲外。参照先の種類と個数を照合する。
+        // 母体フォントと線、テーマのグラデーションの描画は範囲外。参照先の種類と個数を照合する。
         let fonts = e.one("a:fontScheme")?;
         fonts.check("a:fontScheme", &["name"])?;
         fonts.get("name")?;
@@ -116,28 +116,61 @@ impl<'a> Palette<'a> {
         Ok(Some(style.one("a:effectLst")?))
     }
 
-    // The canvas is white. Never use it as a substitute for a different background.
-    pub(super) fn background(&self, bg: &Node) -> Checked<()> {
-        let r = bg.one("p:bgRef")?;
-        let idx = num(r, "idx")?;
-        if idx <= 1000 {
-            return Err(r.err(Fault::Unsupported));
-        }
-        let fill = self
-            .matrix
-            .one("a:bgFillStyleLst")?
-            .children
-            .get((idx - 1001) as usize)
-            .ok_or(INVALID)?;
-        fill.check("a:solidFill", &[])?;
-        order(fill, "a:schemeClr")?;
-        let color = fill.one("a:schemeClr")?;
-        color.leaf("a:schemeClr", &["val"])?;
-        if color.get("val")? != "phClr" || self.resolve(r, &mut Item::default(), "bg")? != "FFFFFF"
-        {
-            return Err(r.err(Fault::Unsupported));
-        }
-        Ok(())
+    // §§19.3.1.1–3. An explicit no-background reference cancels inheritance.
+    pub(super) fn background(&self, bg: &Node) -> Checked<Option<Background>> {
+        let mut trace = Item::default();
+        source(&mut trace, "background", element(bg));
+        let colors = if let Some(r) = bg.child("p:bgRef") {
+            let (list, index) = match num(r, "idx")? {
+                0 | 1000 => return Ok(None),
+                n @ 1..=999 => ("a:fillStyleLst", n - 1),
+                n => ("a:bgFillStyleLst", n - 1001),
+            };
+            let fill = self
+                .matrix
+                .one(list)?
+                .children
+                .get(index as usize)
+                .ok_or(INVALID)?;
+            // Only a simple placeholder or a fully validated explicit color.
+            if fill.name != "a:solidFill" {
+                return Err(fill.err(Fault::Unsupported));
+            }
+            fill.check("a:solidFill", &[])?;
+            order(fill, "^a:schemeClr|a:srgbClr")?;
+            let color = &fill.children[0];
+            source(&mut trace, "index", r.origin("idx"));
+            source(&mut trace, "style", element(fill));
+            if color.name == "a:schemeClr" && color.get("val")? == "phClr" {
+                color.leaf("a:schemeClr", &["val"])?;
+                vec![self.resolve(r, &mut trace, "start")?]
+            } else {
+                validate(fill)?;
+                vec![self.resolve(fill, &mut trace, "start")?]
+            }
+        } else {
+            let p = bg.one("p:bgPr")?;
+            if let Some(fill) = p.child("a:solidFill") {
+                vec![self.resolve(fill, &mut trace, "start")?]
+            } else {
+                // §§20.1.8.33, 20.1.8.41. Horizontal end-to-end stops only.
+                let fill = p.one("a:gradFill")?;
+                let list = fill.one("a:gsLst")?;
+                let lin = fill.one("a:lin")?;
+                let [left, right] = list.children.as_slice() else {
+                    return Err(p.err(Fault::Unsupported));
+                };
+                source(&mut trace, "direction", lin.origin("ang"));
+                vec![
+                    self.resolve(left, &mut trace, "start")?,
+                    self.resolve(right, &mut trace, "end")?,
+                ]
+            }
+        };
+        Ok(Some(Background {
+            colors,
+            origin: trace.origin,
+        }))
     }
 
     pub(super) fn resolve(&self, fill: &Node, item: &mut Item, field: &str) -> Checked<String> {

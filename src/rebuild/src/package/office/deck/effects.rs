@@ -232,6 +232,7 @@ mod tests {
             }
             place(
                 Plan {
+                    background: None,
                     part: 1,
                     hidden: false,
                     items,

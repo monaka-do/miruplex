@@ -96,10 +96,26 @@ class Inheritance(unittest.TestCase):
                         self.assertAlmostEqual(item['insets'][0], size, delta=.01)
                         self.assertEqual(item['origin']['lIns'], origin(doc, part, f'lIns="{size * 9525}"'))
 
+    def test_mapped_master_background(self):
+        # A18-3 §§19.3.1.1–3, 20.1.6.8. A valid override can recolor bg1.
+        mapped = override('accent1').replace('bg1="lt1"', 'bg1="accent2"')
+        doc = q.edit(BASE, q.S, MASTER, mapped)
+        for axis in ('iso', 'office'):
+            self.read(doc, axis)
+            first, sibling = q.invoke(OFFICE, axis, q.package(doc))['pages']
+            self.assertEqual(first['background'], ['C0504D'])
+            self.assertEqual(sibling['background'], ['FFFFFF'])
+            self.assertEqual(first['backgroundOrigin']['startMap'], origin(doc, q.S, 'bg1="accent2"'))
+            # The previous nonwhite case also maps text to the same color.
+            # Reject invisible text at layout once the background resolves.
+            hidden = override('accent2').replace('bg1="lt1"', 'bg1="accent2"')
+            result = q.invoke(OFFICE, axis, q.package(q.edit(BASE, q.S, MASTER, hidden)))
+            self.assertEqual((result['stage'], result['status']), ('Layout', 'unsupported'))
+            self.assertFalse(result.get('pages'))
+
     def test_map_invalid(self):
         for bad in ('', MASTER + override('accent1'), override('badSlot'),
-                    override('accent2').replace('tx1="accent2"', ''),
-                    override('accent2').replace('bg1="lt1"', 'bg1="accent2"')):
+                    override('accent2').replace('tx1="accent2"', '')):
             with self.subTest(bad=bad):
                 result = q.invoke(OFFICE, 'office', q.package(q.edit(BASE, q.S, MASTER, bad)))
                 self.assertEqual(result.get('stage'), 'Structure')
