@@ -7,6 +7,56 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2]/'tools/rebuild'))
 import a19
 
 
+class Product(unittest.TestCase):
+    def setUp(self):
+        import measure_office as m
+        mapping = m.bindings()
+        self.rows = [dict(r, **mapping['/'.join(m.key(r))]) for r in m.baseline()]
+
+    def assess(self):
+        return a19.product(self.rows, 'hold-load')
+
+    def test_office_first_and_separate(self):
+        decision = self.assess()
+        self.assertEqual(decision['priority'], 'office')
+        self.assertEqual(decision['loading'], 'hold-load')
+        for name, count in [('office', 11), ('iso', 25)]:
+            axis = decision['axes'][name]
+            self.assertEqual((axis['passed'], axis['total']), (count, 35))
+            self.assertEqual(len(axis['gaps']), 35-count)
+
+    def test_iso_cannot_offset_office(self):
+        before = self.assess()['axes']['office']
+        for r in self.rows:
+            if r['axis'] == 'iso':
+                r['result'] = 'pass'
+        self.assertEqual(self.assess()['axes']['office'], before)
+        self.assertEqual(self.assess()['priority'], 'office')
+
+    def test_no_automatic_release(self):
+        for r in self.rows:
+            if r['axis'] == 'office':
+                r['result'] = 'pass'
+        self.assertEqual(self.assess()['priority'], 'hold-load')
+        self.assertEqual(self.assess()['axes']['iso']['passed'], 25)
+
+    def test_missing_duplicate_unknown_or_relabelled(self):
+        for rows in [self.rows[:-1], self.rows[:-1]+[self.rows[0]],
+                     [dict(self.rows[0], result='unknown'), *self.rows[1:]],
+                     [dict(self.rows[0], axis='office'), *self.rows[1:]]]:
+            with self.assertRaises(ValueError):
+                a19.product(rows, 'hold-load')
+
+    def test_safety_stops_before_product(self):
+        from unittest.mock import patch
+        with patch.object(a19, 'read', return_value={'opc': {'master_rule':'unknown'}}), \
+             patch.object(a19, 'product') as product, patch.object(a19, 'RESULT') as result:
+            with self.assertRaisesRegex(ValueError, 'OPC modes'):
+                a19.finish({}, 'fake')
+            product.assert_not_called()
+            result.write_text.assert_not_called()
+
+
 class Decision(unittest.TestCase):
     def setUp(self):
         self.rows = [dict(sha256=h, mode=mode, stage='Read' if h.startswith(('a214c5e3','b0b9c633')) else 'Structure',

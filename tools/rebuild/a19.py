@@ -193,10 +193,33 @@ def compare_rules(reference,current):
     return dict(gained=sorted(new-old),lost=sorted(old-new))
 
 
+def product(rows, loading_status):
+    """Prioritize measured gaps. This is neither a weighted score nor release approval."""
+    from measure_office import bindings, key
+    expected = set(bindings())
+    axes = {}
+    for r in rows:
+        identity = '/'.join(key(r))
+        require(identity in expected and r['id'] == identity and r['result'] in ('pass','gap'),
+                'invalid product observation')
+        expected.remove(identity)
+    require(not expected, 'missing product observation')
+    for axis in ('office', 'iso'):
+        items = [r for r in rows if r['axis'] == axis]
+        require(len(items) == 35, 'axis denominator')
+        gaps = sorted(r['id'] for r in items if r['result'] == 'gap')
+        axes[axis] = dict(passed=len(items)-len(gaps), total=len(items), gaps=gaps)
+    return dict(priority='office' if axes['office']['gaps'] else loading_status,
+                loading=loading_status, axes=axes)
+
+
 def finish(before,build):
+    from measure_office import validate
     current = read(TARGET/'measure-office/current.json')
     reference = read(TARGET/'measure-office/reference.json')
     safety(current)
+    validate(reference)
+    validate(current, current=True)
     load = loading(current['originals'])
     display,folders_used = screens(before,build)
     result = dict(status=load['status'], loading=load, reference=score(reference), current=score(current),
@@ -204,6 +227,10 @@ def finish(before,build):
                   diagnostics=dict(Counter(r['path'] for r in current['diagnostics'] if r['result']=='pass')),
                   display=display, wasm=build, screens=folders_used, reproduction=reproduce())
     require(result['diagnostics']=={'excel-book':9,'excel-simple':9},'Office diagnostics')
+    result['product'] = product(current['observations'], load['status'])
     RESULT.parent.mkdir(exist_ok=True)
     RESULT.write_text(json.dumps(result,sort_keys=True,indent=2)+'\n')
+    policy = result['product']
+    print('H18 priority', policy['priority'], *(f"{k} {v['passed']}/{v['total']}"
+          for k,v in policy['axes'].items()))
     print('A19',result['status'],load['unique'],'/12',display)
