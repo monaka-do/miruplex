@@ -9120,3 +9120,36 @@ cases:
       version: rebuild-A11
       command: python -B tools/rebuild/bench_zip.py product
       evidence: [docs/rebuild/a11-bench.md]
+- id: CT-302
+  registration_version: 2
+  registered_at: '2026-12-22T23:41:44.601142+00:00'
+  files: [src/rebuild/src/package/office/deck.rs]
+  scope: pptx
+  category: drawing
+  tags: [security]
+  priority: P2
+  release_blocker: false
+  title: 単位付き座標と省略可能なスライド寸法で停止する
+  target_version: rebuild-A15
+  status: tested
+  targets: [EC-01, EC-04]
+  fixtures: [A07]
+  assumptions: A13の固定合成資料と単一条件を変えた対照
+  resolution:
+    policy: proposed
+    criterion: 位置単位を96dpiで換算し、寸法・番号・適合クラスの境界を区別する
+  verification:
+    lean: {required: false, status: not_required, reason: 有限入力の構造・描画の対照}
+    unit_test:
+      required: true
+      status: passed
+      version: rebuild-A15
+      command: cargo test --locked --manifest-path src/rebuild/Cargo.toml --target-dir target/rebuild-vertical --lib
+      evidence: [docs/rebuild/a15.md]
+    integration_test:
+      required: true
+      status: passed
+      version: rebuild-A15
+      command: python -B tests/rebuild/test_a15.py
+      evidence: [tests/rebuild/test_a15.py, docs/rebuild/a15.md]
+    benchmark: {required: false, status: not_required, reason: 合成入力での動作検証}

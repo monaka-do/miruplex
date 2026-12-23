@@ -457,7 +457,7 @@ fn read_record(
             if main.child("p:defaultTextStyle").is_some() || main.attr("saveSubsetFonts").is_some()
             {
                 if doc.profile == Profile::Transitional {
-                    deck::read(&doc)
+                    deck::read(&doc, stop)
                 } else {
                     Err(UNSUPPORTED)
                 }

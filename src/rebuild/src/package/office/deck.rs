@@ -6,7 +6,7 @@
 use super::*;
 use color::Palette;
 pub(super) use grammar::percent_literal;
-use grammar::{flag, num, rgb, validate, SLOTS};
+use grammar::{coordinate, flag, num, rgb, validate, SLOTS};
 mod color;
 mod effects;
 mod grammar;
@@ -59,7 +59,11 @@ impl<'a> Sheet<'a> {
             order(x, "a:off a:ext a:chOff a:chExt")?;
             for point in &x.children {
                 for attr in point.attrs.keys() {
-                    if num(point, attr)? != 0 {
+                    let zero = match point.name.as_str() {
+                        "a:off" | "a:chOff" => coordinate(point, attr)? == 0.,
+                        _ => num(point, attr)? == 0,
+                    };
+                    if !zero {
                         return Err(point.err(Fault::Unsupported));
                     }
                 }
@@ -120,11 +124,27 @@ struct Plan {
     items: Vec<Item>,
 }
 
-pub(super) fn read(doc: &Input) -> Checked<Projection> {
+pub(super) fn read(doc: &Input, stop: &mut Stop) -> Checked<Projection> {
     let root = doc.root(&doc.main)?;
     validate(root)?;
-    let sz = root.one("p:sldSz")?;
-    let size = [num(sz, "cx")? as f64 / EMU, num(sz, "cy")? as f64 / EMU];
+    // xs:int already checked. MS-OI29500 §2.1.1108(a) is a product
+    // restriction, not an ISO schema error or a compatibility repair.
+    if root.attr("firstSlideNum").is_some() && !(0..=9999).contains(&num(root, "firstSlideNum")?) {
+        stop.set(
+            "U20",
+            "office-first-slide-range",
+            &doc.main,
+            root.part,
+            None,
+        );
+        return Err(root.err(Fault::Unsupported));
+    }
+    let size = match root.child("p:sldSz") {
+        Some(sz) => [num(sz, "cx")?, num(sz, "cy")?],
+        // Optional CT_Presentation particle. MS-OI29500 §2.1.1110(d).
+        None => [9144000, 6858000],
+    }
+    .map(|v| v as f64 / EMU);
     let mut masters = BTreeMap::new();
     let mut layouts = BTreeMap::new();
     let mut layout_ids = BTreeSet::new();
@@ -239,12 +259,12 @@ fn resolve(sp: &Node, layout: &Sheet, master: &Master, root: &Node) -> Checked<I
     source(&mut item, "off", element(off));
     source(&mut item, "ext", element(ext));
     item.rect = [
-        num(off, "x")?,
-        num(off, "y")?,
-        num(ext, "cx")?,
-        num(ext, "cy")?,
+        coordinate(off, "x")?,
+        coordinate(off, "y")?,
+        num(ext, "cx")? as f64,
+        num(ext, "cy")? as f64,
     ]
-    .map(|v| v as f64 / EMU);
+    .map(|v| v / EMU);
     let geom = props
         .iter()
         .find_map(|p| p.child("a:prstGeom"))

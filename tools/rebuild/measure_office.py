@@ -84,7 +84,7 @@ def bindings():
     return result
 
 
-def validate_rows(rows):
+def validate_rows(rows, current=False):
     mapping = bindings()
     pending = {key(r): r for r in baseline()}
     require(len(pending) == 70, 'reference count')
@@ -92,7 +92,11 @@ def validate_rows(rows):
         k = key(r)
         require(k in pending, 'duplicate or foreign observation')
         identity = '/'.join(k)
-        require({**pending.pop(k), **mapping[identity]} == r, 'different observation: ' + identity)
+        expected = {**pending.pop(k), **mapping[identity]}
+        if current and k[0] == 'pptx' and (k[2] == 'unit' or
+                (k[1] == 'office' and k[2] in ('defaultSize', 'firstSlide', 'conformance'))):
+            expected.update(observed=expected['expected'], result='pass')
+        require(expected == r, 'different observation: ' + identity)
     require(not pending, 'missing observation')
 
 
@@ -136,8 +140,8 @@ def collect(binary, actual, reverse):
     return dict(observations=rows, diagnostics=diagnostics, **stops)
 
 
-def validate(report):
-    validate_rows(report['observations'])
+def validate(report, current=False):
+    validate_rows(report['observations'], current)
     measure_stops.validate({k: report[k] for k in ('originals', 'contrasts')})
     office = {(r['path'], r['rule']): r for r in report['observations']
               if r['path'].startswith('excel-') and r['axis'] == 'office'}
@@ -160,9 +164,24 @@ def execute(crate, binary):
     return first
 
 
+def geometry(binary):
+    records = {}
+    for case in measure_pptx.cases():
+        if case.rule not in ('sizeLimit', 'unit', 'defaultSize', 'firstSlide', 'conformance'):
+            continue
+        data = measure_pptx.package(case.parts)
+        doc = measure_pptx.invoke(binary, case.axis, data)
+        page = (doc.get('pages') or [{}])[0]
+        title = (page.get('items') or [{}])[0]
+        records[case.axis + '/' + case.rule] = dict(
+            sha256=sha256(data).hexdigest(), size=page.get('size'), rect=title.get('rect'),
+            off=title.get('origin', {}).get('off'), stage=doc.get('stage'), status=doc['status'])
+    return records
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--task', required=True, choices=['A13', 'A16'])
+    parser.add_argument('--task', required=True, choices=['A13', 'A15', 'A16'])
     parser.parse_args()
     OUT.mkdir(parents=True, exist_ok=True)
     for name in ('reference', 'current'):
@@ -175,16 +194,25 @@ def main():
             binary = build(crate, OUT / ('cargo-' + src))
             report = execute(crate, binary)
             require(src == source_id(crate), 'source changed during measurement')
-            validate(report)
+            validate(report, label == "current")
             controls = subprocess.check_output(
                 [sys.executable, '-B', 'tests/rebuild/a16.py', '--binary', binary], cwd=ROOT)
             report['opc'] = json.loads(controls)
+
+            if label == 'current':
+                subprocess.run([sys.executable, '-B', 'tests/rebuild/test_a15.py',
+                                '--binary', binary], cwd=ROOT, check=True)
+                report['slide_geometry'] = geometry(binary)
             report.update(revision=revision, source=src, binary=digest(binary), role=label)
             staged = Path(folder) / (label + '.json')
             staged.write_text(json.dumps(report, ensure_ascii=False, sort_keys=True, indent=2) + '\n',
                               encoding='utf8')
             print(label, '70/70 matched, originals 2/12 strict in both modes, 4 positions, '
-                  'Excel diagnostics 0/18, reverse order identical')
+                  'reverse order identical')
+            for path, axis in sorted({key(r)[:2] for r in report['observations']}):
+                items = [r for r in report['observations'] if key(r)[:2] == (path, axis)]
+                print(path, axis, sum(r['result'] == 'pass' for r in items), '/', len(items))
+            print('Excel diagnostics', sum(d['result'] == 'pass' for d in report['diagnostics']), '/ 18')
         for label in ('reference.json', 'current.json'):
             (Path(folder) / label).replace(OUT / label)
 

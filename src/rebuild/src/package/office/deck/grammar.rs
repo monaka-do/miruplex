@@ -61,14 +61,43 @@ pub(in super::super) fn percent_literal(s: &str) -> bool {
     s.strip_suffix('%')
         .is_some_and(|s| unsigned_decimal(s, true))
 }
-fn measure_literal(s: &str) -> bool {
-    let s = s.strip_prefix('-').unwrap_or(s);
-    ["mm", "cm", "in", "pt", "pc", "pi"].iter().any(|unit| {
-        s.strip_suffix(unit)
-            .is_some_and(|x| unsigned_decimal(x, false))
-    })
+// ISO 29500-1 §§20.1.10.16, 22.9.2.15. Do not coerce integers or
+// dimension attributes into lengths, or silently round lengths to EMUs.
+fn length(s: &str) -> Option<(&str, f64)> {
+    let (number, unit) = s.split_at_checked(s.len().checked_sub(2)?)?;
+    let scale = match unit {
+        "in" => 914400.,
+        "pt" => 12700.,
+        "pc" | "pi" => 152400.,
+        "mm" => 36000.,
+        "cm" => 360000.,
+        _ => return None,
+    };
+    unsigned_decimal(number.strip_prefix('-').unwrap_or(number), false).then_some((number, scale))
 }
 
+pub(super) fn coordinate(n: &Node, k: &str) -> Checked<f64> {
+    let Some((number, scale)) = length(n.get(k)?) else {
+        let value = num(n, k)?;
+        return if (-27273042329600..=27273042316900).contains(&value) {
+            Ok(value as f64)
+        } else {
+            Err(n.mismatch(Mismatch::Type))
+        };
+    };
+    let emu = number
+        .parse::<f64>()
+        .map_err(|_| n.err(Fault::Unsupported))?
+        * scale;
+    // Preserve the existing projection budget for the unit-bearing branch.
+    // A nonzero group transform must not underflow to the identity.
+    if !(-27273042329600.0..=27273042316900.0).contains(&emu)
+        || (emu == 0. && number.bytes().any(|b| matches!(b, b'1'..=b'9')))
+    {
+        return Err(n.err(Fault::Unsupported));
+    }
+    Ok(emu)
+}
 // "!" means required. No unchecked extra attributes or mixed content.
 fn attrs(n: &Node, spec: &str) -> Checked<()> {
     n.check(
@@ -90,11 +119,16 @@ fn attrs(n: &Node, spec: &str) -> Checked<()> {
             "bool" => {
                 flag(n, key, false)?;
             }
-            INT | "coord" if measure_literal(val) => return Err(n.mismatch(Mismatch::Pattern)),
+            INT if length(val).is_some() => return Err(n.mismatch(Mismatch::Pattern)),
             INT => range(n, key, i32::MIN as i64, i32::MAX as i64)?,
             "uint" => range(n, key, 0, u32::MAX as i64)?,
             "dim" => range(n, key, 914400, 51206400)?,
-            "coord" => range(n, key, -27273042329600, 27273042316900)?,
+            "coord" => {
+                coordinate(n, key)?;
+            }
+            "first" => range(n, key, i32::MIN as i64, i32::MAX as i64)?,
+            "class" if val != "transitional" => return Err(n.mismatch(Mismatch::Type)),
+            "class" => (),
             "extent" => range(n, key, 0, 27273042316900)?,
             "angle" => range(n, key, 0, 21599999)?,
             "margin" => range(n, key, 0, 51206400)?,
@@ -147,7 +181,7 @@ fn attrs(n: &Node, spec: &str) -> Checked<()> {
 
 pub(super) fn validate(n: &Node) -> Checked<()> {
     let (spec,pattern)=match n.name.as_str(){
-        "p:presentation"=>("saveSubsetFonts=bool autoCompressPictures=bool","p:sldMasterIdLst p:sldIdLst p:sldSz !p:notesSz p:defaultTextStyle?"),
+        "p:presentation"=>("firstSlideNum=first conformance=class saveSubsetFonts=bool autoCompressPictures=bool","p:sldMasterIdLst p:sldIdLst p:sldSz? !p:notesSz p:defaultTextStyle?"),
         "p:sldMasterIdLst"|"p:sldIdLst"|"p:sldLayoutIdLst"=>return n.check(&n.name,&[]),
         "p:sldSz"=>("cx!=dim cy!=dim type=screen4x3|screen16x9|screen16x10|custom",""),
         "p:notesSz"=>("cx!=extent cy!=extent",""),

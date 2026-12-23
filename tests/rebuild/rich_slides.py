@@ -91,7 +91,6 @@ def slides(inputs):
         ('no-list-style', (second, '<a:lstStyle/>', ''), 'unsupported'),
         ('reverse-body', (second, '<a:bodyPr/><a:lstStyle/>', '<a:lstStyle/><a:bodyPr/>'), 'unsupported'),
         ('no-shape-props', (second, '<p:spPr/>', ''), 'invalid'),
-        ('coordinate-unit', (layout, 'x="685800"', 'x="1.5cm"'), 'unsupported'),
         ('coordinate-invalid', (layout, 'x="685800"', 'x="1.5px"'), 'invalid'),
         ('coordinate-overflow', (layout, 'x="685800"', 'x="27273042316901"'), 'invalid'),
     ):
@@ -136,6 +135,12 @@ def slides(inputs):
     position = '<p:spPr><a:xfrm><a:off x="0" y="0"/></a:xfrm></p:spPr>'
     item = visible('split-transform', (first, '<p:spPr/>', position))[0]
     ids = {path: i for i, path in enumerate(title, 1)}
+    # A15: ST_Coordinate allows a length. Keep the other axis and the layout origin.
+    unit = visible('coordinate-unit', (layout, 'x="685800"', 'x="1.5cm"'))[0]
+    offset = title[layout].index(b'<a:off x="685800"')
+    require(unit['origin']['off'] == [ids[layout], offset, True]
+            and abs(unit['rect'][0] - 1.5 * 96 / 2.54) <= .01
+            and abs(unit['rect'][1] - 2130425 / 9525) <= .01, 'coordinate-unit')
     require(item['origin']['off'][0] == ids[first] and item['origin']['ext'][0] == ids[layout]
             and [round(x * 9525) for x in item['rect']] == [0, 0, 7772400, 1470025],
             'inherited size with explicit position')
