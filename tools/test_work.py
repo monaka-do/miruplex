@@ -77,6 +77,150 @@ class OutputTest(unittest.TestCase):
         self.assertEqual(output.dumps(output.status(full)), before)
 
 
+class ObservationTest(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name)
+        self.engine = self.root/'src/rebuild/src/example.rs'
+        self.engine.parent.mkdir(parents=True)
+        self.engine.write_text('old')
+        self.name = 'tests/rebuild/observations/example.json'
+        self.path = self.root/self.name
+        self.path.parent.mkdir(parents=True)
+        self.test = self.root/'tests/rebuild/e5.py'
+        self.test.write_text('safety')
+        self.data = dict(kind='observation', reason='Implement valid paragraph end properties',
+                         safety=dict(external='no fetching', scripts='inert', privacy='hidden stays hidden',
+                                     resources='same budget'),
+                         changes=[dict(case='Strict/P1', spec='ISO/IEC 29500-1 §21.1.2.2.3',
+                                       before='unsupported', after='strict')])
+        self.task = dict(id='example', files=['src/rebuild/src/example.rs', self.name],
+                         priority=1, goal='g', acceptance='a', checks=['rebuild'])
+        self.row = self.assign()
+        self.engine.write_text('new')
+        self.path.write_text(json.dumps(self.data))
+        self.runner = patch('work.run_checks', return_value=SimpleNamespace(returncode=0, stdout='pass'))
+        self.run_checks = self.runner.start()
+        self.addCleanup(self.runner.stop)
+
+    def assign(self):
+        return assign(self.root, {'example': self.task}, {}, ['dev', 'peer'])
+
+    def step(self, action='submit', actor='dev', **kw):
+        return advance(self.root, self.row, action, actor, 'checked rendering and denial controls', **kw)
+
+    def test_block_without_basis(self):
+        for kind in ('iso', 'office', 'safety', 'unknown'):
+            self.path.write_text(json.dumps(dict(self.data, kind=kind)))
+            with self.assertRaises(ValueError):
+                self.step(allow_protected='no bypass')
+        change = self.data['changes'][0]
+        for bad in [dict(spec=''), dict(spec='ISO/IEC 29500-1 §18.3.1.81'), dict(after='invalid'),
+                    dict(before='strict'), dict(case='Transitional/X3'), dict(case='Strict/unsafe')]:
+            self.path.write_text(json.dumps(dict(self.data, changes=[dict(change, **bad)])))
+            with self.assertRaises(ValueError):
+                self.step()
+        for bad in [dict(safety={}), dict(reason=' '), dict(review={}), dict(changes=[change, change])]:
+            self.path.write_text(json.dumps(dict(self.data, **bad)))
+            with self.assertRaises(ValueError):
+                self.step()
+        self.run_checks.assert_not_called()
+
+
+    def test_word_final_section(self):
+        from harness import observations
+        for case in ('W9', 'W10'):
+            change = dict(self.data['changes'][0], case='Strict/' + case)
+            for clause in ('17.6.18', '17.6.17'):
+                change['spec'] = 'ISO/IEC 29500-1 §' + clause
+                raw = json.dumps(dict(self.data, changes=[change]))
+                if clause == '17.6.18':
+                    with self.assertRaisesRegex(ValueError, 'incorrect clause'):
+                        observations.read(raw, draft=True)
+                else:
+                    observations.read(raw, draft=True)
+
+    def test_control_and_deletion_cannot_be_overridden(self):
+        self.test.write_text('changed')
+        with self.assertRaisesRegex(ValueError, 'separate protected'):
+            self.step(allow_protected='manual')
+        self.row = self.assign()
+        self.path.unlink()
+        with self.assertRaisesRegex(ValueError, 'assigned record'):
+            self.step(allow_protected='manual')
+        self.run_checks.assert_not_called()
+
+    def test_failed_checks_no_approval(self):
+        self.run_checks.return_value.returncode = 1
+        with self.assertRaises(work.CheckFailed):
+            self.step()
+        with self.assertRaises(ValueError):
+            self.step('approve', 'peer', confirm_safety=True)
+        self.assertNotIn('review', json.loads(self.path.read_text()))
+
+    def test_review_exact_inputs(self):
+        self.step()
+        with self.assertRaisesRegex(ValueError, 'confirm-safety'):
+            self.step('approve', 'peer')
+        with self.assertRaisesRegex(ValueError, 'current reviewer'):
+            self.step('approve', 'dev', confirm_safety=True)
+        self.engine.write_text('later')
+        with self.assertRaisesRegex(ValueError, 'inputs changed'):
+            self.step('approve', 'peer', confirm_safety=True)
+        self.assertEqual(self.row['stage'], 'review')
+
+    def test_git_and_replay(self):
+        import os
+        import subprocess
+        from harness import observations
+
+        def git(*args):
+            return subprocess.check_output(['git', *args], cwd=self.root, text=True)
+
+        git('init', '-q')
+        self.step()
+        base = {('Strict', 'P1'): 'unsupported'}
+        with patch.dict(os.environ, {observations.DRAFT: ''}):
+            with self.assertRaises(ValueError):
+                observations.apply(self.root, base.copy())
+        with patch.dict(os.environ, {observations.DRAFT: self.run_checks.call_args.kwargs['draft']}):
+            trial = base.copy()
+            observations.apply(self.root, trial)
+            self.assertEqual(trial[('Strict', 'P1')], 'strict')
+        self.step('changes', 'peer')
+        self.path.write_text(json.dumps(dict(self.data, reason='new controls')))
+        self.step()
+        with patch('harness.observations.subprocess.run', side_effect=OSError('index locked')):
+            with self.assertRaises(OSError):
+                self.step('approve', 'peer', confirm_safety=True)
+        self.assertEqual(self.row['stage'], 'review')
+        self.assertNotIn('review', json.loads(self.path.read_text()))
+        self.step('approve', 'peer', confirm_safety=True)
+        self.assertEqual(self.row['stage'], 'done')
+        self.assertEqual(git('diff', '--cached', '--name-only').splitlines(), [self.name])
+        git('-c', 'user.name=Reviewer', '-c', 'user.email=test@example.invalid',
+            '-c', 'commit.gpgsign=false', 'commit', '-qm', 'example')
+        approved = json.loads(git('show', 'HEAD:' + self.name))
+        self.assertEqual(approved['review']['reviewer'], 'peer')
+        self.assertEqual(approved['review']['inputs'], self.row['inputs'])
+        self.assertEqual(len(approved['review']['returns']), 1)
+        for patch_review in (dict(inputs='?'), dict(reviewer=' dev'), dict(reviewer='dev'),
+                             dict(checks=['spec']), dict(returns=None), dict(safe=False),
+                             dict(decision='rejected'), dict(reason='')):
+            invalid = dict(approved, review=dict(approved['review'], **patch_review))
+            with self.assertRaisesRegex(ValueError, 'stale review'):
+                observations.read(json.dumps(invalid), draft=False)
+        observations.apply(self.root, base)
+        self.assertEqual(base[('Strict', 'P1')], 'strict')
+        with self.assertRaises(ValueError):
+            observations.apply(self.root, base)
+        approved['reason'] = 'unreviewed'
+        self.path.write_text(json.dumps(approved))
+        with self.assertRaisesRegex(ValueError, 'stale review'):
+            observations.apply(self.root, {})
+
+
 class WorkTest(unittest.TestCase):
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()

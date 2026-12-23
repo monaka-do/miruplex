@@ -1,5 +1,6 @@
 """Local task dispatch for a trusted checkout. Only the coordinator writes state."""
 import argparse
+from copy import deepcopy
 from datetime import datetime
 import hashlib
 import json
@@ -8,7 +9,7 @@ from pathlib import Path
 import re
 import subprocess
 import sys
-from harness import core, output, proposals
+from harness import core, observations, output, proposals
 from harness.core import CheckFailed, cancel, digest, handoff, locked
 
 import yaml
@@ -175,10 +176,14 @@ def select_checks(root, row, changes):
     return checks
 
 
-def run_checks(root, checks):
+def run_checks(root, checks, *, draft=None):
+    env = dict(os.environ, MIRUPLEX_WORK_DEMO_SHOTS="1")
+    env.pop(observations.DRAFT, None)
+    if draft:
+        env[observations.DRAFT] = draft
     return subprocess.run([sys.executable, "tools/verify.py", *checks],
                           cwd=root, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
-                          env=dict(os.environ, MIRUPLEX_WORK_DEMO_SHOTS="1"))
+                          env=env)
 
 
 def evidence_preflight(root, baseline, current):
@@ -188,10 +193,35 @@ def evidence_preflight(root, baseline, current):
         return subprocess.CompletedProcess(["evidence"], 1, f"evidence: {exc}")
 
 
-def advance(root, row, action, actor, note, *, cases=(), finding=False, allow_protected=None, override=None):
-    return core.advance(root, row, action, actor, note, cases=cases, finding=finding, manifest=manifest,
-                        select_checks=select_checks, run_checks=run_checks, allow_protected=allow_protected,
-                        check_inputs=check_inputs, override=override, preflight=evidence_preflight)
+def advance(root, row, action, actor, note, *, cases=(), finding=False, allow_protected=None,
+            override=None, confirm_safety=False):
+    draft = None
+
+    def select(folder, assignment, changed):
+        nonlocal draft
+        draft = observations.candidate(folder, assignment, changed)
+        return select_checks(folder, assignment, changed)
+
+    def check(folder, checks):
+        if draft:
+            if 'rebuild' not in checks:
+                raise ValueError('observation requires rebuild')
+            return run_checks(folder, checks, draft=draft)
+        return run_checks(folder, checks)
+
+    publish = action == 'approve' and any(
+        name.startswith(observations.PREFIX) for name in row.get('changed', []))
+    if publish and not confirm_safety:
+        raise ValueError('review safety evidence and specify --confirm-safety')
+    result = core.advance(root, deepcopy(row) if publish else row, action, actor, note,
+                          cases=cases, finding=finding, manifest=manifest, select_checks=select,
+                          run_checks=check, allow_protected=allow_protected, check_inputs=check_inputs,
+                          override=override, preflight=evidence_preflight)
+    if publish:
+        observations.publish(root, result, actor, note)
+        row.clear()
+        row.update(result)
+    return row
 
 
 def cycle(state, agents, filters, **options):
@@ -322,6 +352,8 @@ def main():
         cmd.add_argument("actor")
         proposals.note_option(cmd)
         proposals.option(cmd)
+        if name == "approve":
+            cmd.add_argument("--confirm-safety", action="store_true", help="現状記録の安全対照を独立確認済み")
         if name == "changes":
             cmd.add_argument("--finding", type=Path)
             cmd.add_argument("--case", action="append", default=[])
@@ -386,6 +418,7 @@ def main():
             try:
                 with board.submission(args, state):
                     result = advance(ROOT, row, args.action, args.actor, args.note,
+                                     confirm_safety=getattr(args, "confirm_safety", False),
                                      allow_protected=getattr(args, "allow_protected", None),
                                      override=getattr(args, "override", None),
                                      cases=getattr(args, "case", ()), finding=bool(getattr(args, "finding", None)))

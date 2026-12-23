@@ -1,9 +1,13 @@
 """E5. Differential probes of synthetic Office save shapes through office::read."""
+import sys
 from xml.etree import ElementTree
 
-from formats import PROFILES, require, run, trials, unpack
+from formats import ROOT, PROFILES, require, run, trials, unpack
 from load import MC
 from rich import controls, distinct, pack
+
+sys.path.insert(0, str(ROOT/'tools'))
+from harness import observations
 
 X = 'xl/worksheets/a.xml'
 P = 's1.xml'
@@ -106,6 +110,7 @@ def main():
     for case in ('X3', 'X4'):
         expected['Transitional', case] = 'strict'
 
+    observations.apply(ROOT, expected)
     for route, path, files, part in inputs():
         base = None
         for case, xml in probes(path, files[part].decode(), route == 'rich'):
