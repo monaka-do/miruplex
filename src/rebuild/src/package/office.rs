@@ -5,6 +5,7 @@ pub const MAX_INPUT: usize = 16 << 20;
 pub(super) const MAX_XML: usize = 2 << 20;
 use crate::schema::uri;
 mod book;
+mod charts;
 mod compat;
 mod deck;
 mod extended;
@@ -145,6 +146,7 @@ struct Page {
 struct Item {
     underline: Option<&'static str>,
     underlines: Vec<(usize, &'static str)>,
+    chart: Option<Vec<Value>>,
     flow: Option<story::Flow>,
     word_cell: Option<Value>,
     hanging: f64,
@@ -405,6 +407,11 @@ pub fn pptx_diagnostics(bytes: &[u8], compatible: bool) -> (Result<Book, LoadErr
 }
 
 #[cfg(not(target_arch = "wasm32"))]
+pub fn chart_diagnostics(bytes: &[u8]) -> (Result<Book, LoadError>, Value) {
+    diagnostics(bytes, false, "xdr:wsDr")
+}
+
+#[cfg(not(target_arch = "wasm32"))]
 fn diagnostics(bytes: &[u8], compatible: bool, expected: &str) -> (Result<Book, LoadError>, Value) {
     let mut output = Value::Null;
     let mode = if compatible && DRAWING_IDS_APPROVED {
@@ -427,7 +434,7 @@ fn read_record(
     mode: Mode,
     trace: &mut media::support::Trace,
     stop: &mut Stop,
-    _diagnostic: Option<(&str, &mut Value)>,
+    mut _diagnostic: Option<(&str, &mut Value)>,
 ) -> Result<Book, LoadError> {
     let try_ids = matches!(mode, Mode::Compatible | Mode::Trial);
     trace.display = matches!(mode, Mode::Display);
@@ -472,8 +479,15 @@ fn read_record(
             }));
         }
     }
-    extended::parse(&mut doc, &files)?;
-    let mut layers = placements::Layers::new();
+    let witness = match _diagnostic.as_mut() {
+        Some(("xdr:wsDr", out)) => Some(&mut **out),
+        _ => None,
+    };
+    let frames = extended::parse_with_charts(&mut doc, &files, witness, stop)?;
+    let mut layers = charts::project(&mut doc, frames).map_err(at(Stage::Structure))?;
+    if !layers.is_empty() && !pixels.is_empty() {
+        return Err(at(Stage::Structure)(UNSUPPORTED));
+    }
     if !pixels.is_empty() && expected(&doc.types[&doc.main]) != Ok("w:document") {
         drawing_references(&doc).map_err(at(Stage::Structure))?;
         if trace.display {
@@ -891,6 +905,9 @@ impl Item {
     fn wire(&self, rich: bool, book: Option<&Book>) -> Value {
         let mut v = json!({"text":self.text,"rect":self.rect,"px":self.px,"bold":self.bold,"fill":self.fill,"ink":self.ink,
             "row":self.row,"col":self.col,"span":self.span,"turn":self.turn});
+        if let Some(chart) = &self.chart {
+            v["chart"] = json!(chart);
+        }
         if rich {
             if let Some(flow) = self.flow {
                 if self.hanging > 0. {

@@ -221,6 +221,10 @@ fn check_charts(doc: &Input) -> Checked<()> {
                 continue;
             }
             let slide = doc.root(owner)?;
+            if slide.name == "xdr:wsDr" {
+                // Sheet anchors are checked separately by charts::bind.
+                continue;
+            }
             require(slide.name == "p:sld")?;
             let tree = slide.one("p:cSld")?.one("p:spTree")?;
             let mut count = 0;
@@ -259,11 +263,32 @@ fn check_charts(doc: &Input) -> Checked<()> {
     }
 }
 
+#[cfg(test)]
 pub(super) fn parse(doc: &mut Input, files: &Files) -> Result<(), LoadError> {
+    parse_with_charts(doc, files, None, &mut Stop::default()).map(|_| ())
+}
+
+pub(super) fn parse_with_charts(
+    doc: &mut Input,
+    files: &Files,
+    mut witness: Option<&mut Value>,
+    stop: &mut Stop,
+) -> Result<Vec<charts::Frame>, LoadError> {
     let mut left = 32768;
     let mut show_background = false;
 
-    for (path, entry) in files {
+    // Bind the drawing references first. An oversized chart must stop at
+    // the normal XML budget, without concealing which frame referenced it.
+    let mut frames = Vec::<charts::Frame>::new();
+    let mut ordered: Vec<_> = files.iter().collect();
+    ordered.sort_by_key(|(path, _)| {
+        doc.related(path, "chart").is_empty()
+            || doc
+                .types
+                .get(*path)
+                .is_none_or(|t| t != relationships::DRAWING)
+    });
+    for (path, entry) in ordered {
         if path == MANIFEST || path.ends_with(".rels") {
             continue;
         }
@@ -292,6 +317,11 @@ pub(super) fn parse(doc: &mut Input, files: &Files) -> Result<(), LoadError> {
         let role = expected(ty);
         let style = role == Ok("w:styles") || ty == EFFECTS;
         let mut part = document::parse_limited(entry, if style { 12000 } else { 4096 })
+            .inspect_err(|e| {
+                if e.kind == Fault::Limit && role == Ok("c:chartSpace") && !frames.is_empty() {
+                    stop.set("S06", "chart-xml-limit", path, id, None);
+                }
+            })
             .map_err(at_part(id, Stage::Xml))?;
         if doc.trial_safe {
             doc.trial_safe = guard::inspect(&part, ty);
@@ -340,6 +370,27 @@ pub(super) fn parse(doc: &mut Input, files: &Files) -> Result<(), LoadError> {
                 crate::mce::select(&part, &[])
             }
             .map_err(at_part(id, Stage::Mce))?;
+            // The selected sheet still has to pass normal namespace checks.
+            // Identify the first unsupported name without exporting its URI.
+            if root == "x:worksheet" && frames.iter().any(|f| f.owns(path)) {
+                let mut pending = vec![&selected];
+                while let Some(element) = pending.pop() {
+                    let start = element.start;
+                    if key(doc.profile, &start.name).is_err()
+                        || start
+                            .attributes
+                            .iter()
+                            .any(|a| key(doc.profile, &a.name).is_err())
+                    {
+                        stop.set("U07", "extension-namespace", path, id, None);
+                        return Err(structure(Error {
+                            byte: start.byte,
+                            ..UNSUPPORTED
+                        }));
+                    }
+                    pending.extend(element.children.iter().rev());
+                }
+            }
             let n = node(doc.profile, id, selected, &mut left).map_err(&structure)?;
             if root == "a:theme" {
                 if n.child("a:objectDefaults").is_some()
@@ -364,7 +415,7 @@ pub(super) fn parse(doc: &mut Input, files: &Files) -> Result<(), LoadError> {
                 return Err(at(Stage::Structure)(n.err(Fault::Invalid)));
             }
             if matches!(root, "p:notes" | "p:notesMaster") {
-                deck::private_part(&n).map_err(structure)?;
+                deck::private_part(&n).map_err(&structure)?;
                 // Keep the XML and relationships in the original package.
                 // Store only the root's provenance in the projection input.
                 marker(id, root, n.byte)
@@ -372,8 +423,17 @@ pub(super) fn parse(doc: &mut Input, files: &Files) -> Result<(), LoadError> {
                 n
             }
         } else {
-            auxiliary(&part, doc.profile, ty).map_err(structure)?
+            auxiliary(&part, doc.profile, ty).map_err(&structure)?
         };
+        if n.name == "xdr:wsDr" && !doc.related(path, "chart").is_empty() {
+            charts::bind(doc, files, path, &n, &mut frames).map_err(structure)?;
+            if let Some(out) = witness.as_deref_mut() {
+                *out = json!(frames
+                    .iter()
+                    .map(charts::Frame::witness)
+                    .collect::<Vec<_>>());
+            }
+        }
         doc.roots.insert(path.clone(), n);
     }
     if show_background {
@@ -385,7 +445,7 @@ pub(super) fn parse(doc: &mut Input, files: &Files) -> Result<(), LoadError> {
     }
     notes::validate(doc, files, &mut left)?;
     check_charts(doc).map_err(at(Stage::Structure))?;
-    Ok(())
+    Ok(frames)
 }
 
 #[cfg(test)]

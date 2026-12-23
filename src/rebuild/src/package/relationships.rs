@@ -316,7 +316,7 @@ pub(super) fn parse_graph_record(files: &Files, multi: bool, stop: &mut Stop) ->
 
     let word_profile =
         multi && profile == Profile::Transitional && types.get(&main).is_some_and(|t| t == WORD);
-    let excel_notes =
+    let excel_profile =
         multi && profile == Profile::Transitional && types.get(&main).is_some_and(|t| t == EXCEL);
     let ppt_notes =
         multi && profile == Profile::Transitional && types.get(&main).is_some_and(|t| t == PPT);
@@ -379,7 +379,7 @@ pub(super) fn parse_graph_record(files: &Files, multi: bool, stop: &mut Stop) ->
                 }
                 // §§12.3.3, 12.3.24: one pair per worksheet. No secondary
                 // relationships and no reuse of private data across sheets.
-                Some(kind @ ("comments" | "vmlDrawing")) if excel_notes => {
+                Some(kind @ ("comments" | "vmlDrawing")) if excel_profile => {
                     let expected = if kind == "comments" { NOTES } else { VML };
                     require(owner == SHEET && dest == expected)?;
                     require(!seen.contains(link.path.as_str()) && !links.contains_key(&link.path))?;
@@ -391,11 +391,13 @@ pub(super) fn parse_graph_record(files: &Files, multi: bool, stop: &mut Stop) ->
                 Some("footer") => require(owner == WORD && dest == FTR)?,
                 Some("drawing") => {
                     require(owner == SHEET && dest == DRAWING)?;
-                    // Admit only the picture subset. Chart-only drawings keep
-                    // their original unsupported diagnostic.
+                    // A17-2: drawings must have a supported outgoing role.
+                    // Actual chart anchors and references are bound before display.
                     if !links.get(&link.path).is_some_and(|rows| {
-                        rows.values()
-                            .any(|r| r.kind.rsplit_once('/') == Some((ns, "image")))
+                        rows.values().any(|r| {
+                            r.kind.rsplit_once('/') == Some((ns, "image"))
+                                || excel_profile && r.kind.rsplit_once('/') == Some((ns, "chart"))
+                        })
                     }) {
                         stop.set(
                             "U05",
@@ -411,7 +413,16 @@ pub(super) fn parse_graph_record(files: &Files, multi: bool, stop: &mut Stop) ->
                     matches!(owner, WORD | HDR | FTR | SLIDE | DRAWING)
                         && matches!(dest, PNG | JPEG),
                 )?,
-                Some("chart") => require(owner == SLIDE && dest == CHART)?,
+                Some("chart") => {
+                    require(
+                        (owner == SLIDE || excel_profile && owner == DRAWING) && dest == CHART,
+                    )?;
+                    if owner == DRAWING {
+                        require(
+                            !seen.contains(link.path.as_str()) && !links.contains_key(&link.path),
+                        )?;
+                    }
+                }
                 Some("package") => require(owner == CHART && dest == EMBEDDED)?,
                 _ => check_edge(owner, &link.kind, dest, ns).inspect_err(|e| {
                     if *e == UNSUPPORTED

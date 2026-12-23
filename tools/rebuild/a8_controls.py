@@ -152,7 +152,8 @@ def replay(kind, source, observe, theme):
         if any(path.endswith('.vml') for path in parts):
             drop(parts, 'vmlDrawing')
             row = step('vml')
-            if row['rule'] != 'drawing-without-picture':
+            # A17-2. Removing only VML leaves the comments edge unpaired.
+            if row['reason'] != 'Opc.invalid':
                 return runs
         drop(parts, 'drawing', 'chart')
         if step('chart-drawing', SHEET, 'U07')['reason'] == 'Opc.invalid':

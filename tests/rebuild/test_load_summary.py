@@ -45,11 +45,11 @@ class SummaryTests(unittest.TestCase):
         for key, code, rule in [
                 ("6cb576b8", "U03", "override-without-part"),
                 # A17-1. Part 4:2026 §19.5.2.12. VML no longer masks the next stop.
-                ("31dd0f6c", "U05", "drawing-without-picture"),
+                ("31dd0f6c", "U07", "extension-namespace"),
                 ("7cf89562", "S04", "external-target"),
                 ("6875b104", "U03", "override-without-part"),
                 ("82420251", "S04", "external-target"),
-                ("28e617cd", "U05", "drawing-without-picture")]:
+                ("28e617cd", "S06", "chart-xml-limit")]:
             self.assertEqual((rows[key]["a0"], rows[key]["rule"]), (code, rule))
         # A11. ISO/IEC 29500-2 §7.3.6 limits individual headers, not the
         # entry count. CT-231 retains the old archive API boundary separately.
@@ -61,7 +61,13 @@ class SummaryTests(unittest.TestCase):
                          ("Opc", "Opc.invalid", 1, "[Content_Types].xml"))
         self.assertIsNone(pptx["relationship"])
         self.assertEqual(rows["82420251"]["relationship"], "hyperlink")
-        self.assertEqual(rows["28e617cd"]["relationship"], "drawing")
+        # A17-2 §§18.3.1.36, 20.5.2.33. Check the first failure after the drawing.
+        for key, reason, path in [("28e617cd", "Xml.limit", "xl/charts/chart1.xml"),
+                                  ("31dd0f6c", "Structure.unsupported", "xl/worksheets/sheet1.xml")]:
+            row = rows[key]
+            with ZipFile(BytesIO(samples[key])) as package:
+                self.assertEqual((row["reason"], row["part_name"], row["part"], row["relationship"]),
+                                 (reason, path, package.namelist().index(path) + 1, None))
         self.assertEqual(rows["6cb576b8"]["part_name"], "[Content_Types].xml")
 
     def test_private_directory(self):

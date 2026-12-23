@@ -55,6 +55,7 @@ impl Stop {
         );
         let numbered = [
             ("xl/worksheets/sheet", ".xml"),
+            ("xl/charts/chart", ".xml"),
             ("xl/drawings/vmlDrawing", ".vml"),
             ("xl/drawings/drawing", ".xml"),
             ("xl/worksheets/_rels/sheet", ".xml.rels"),

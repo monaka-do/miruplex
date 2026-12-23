@@ -20,7 +20,7 @@ function requireValid(valid: boolean): asserts valid {
     if (!valid) throw new Error("invalid svg");
 }
 
-function element<K extends "svg" | "tspan" | "text" | "rect" | "g" | "path">(name: K, attributes: Record<string, string>) {
+function element<K extends "svg" | "tspan" | "text" | "rect" | "g" | "path" | "circle">(name: K, attributes: Record<string, string>) {
     const node = document.createElementNS(svgNS, name);
     for (const [key, value] of Object.entries(attributes)) node.setAttribute(key, value);
     return node;
@@ -322,6 +322,7 @@ export class Viewer {
 
 // P1・X1・D1。WASM からは描画命令や SVG を受け取らず、選択した1面の値だけを渡す。
 interface SectionItem {
+    chart?: (string | number)[];
     text: string;
     rect: [number, number, number, number];
     px: number;
@@ -528,14 +529,15 @@ export function validateSection(source: string, position: number, images: Raster
     let block: WordItem | undefined;
     for (const item of items) {
         const overlay = !rich && allowFrames && kind !== "word" && Object.hasOwn(item, "image");
-        requireValid(!overlays || overlay);
+        const chart = !rich && kind === "excel" && Object.hasOwn(item, "chart");
+        requireValid(!overlays || overlay || chart);
         const extra = sheet ? ["stripe", "autoBorder", "diagonal", "rotation", "indent"].filter(k => Object.hasOwn(item, k)) : [];
         if (word && Object.hasOwn(item, "wordCell")) extra.push("wordCell");
         if (word && Object.hasOwn(item, "hanging")) extra.push("hanging");
         if (slide && Object.hasOwn(item, "underline")) extra.push("underline");
         if (slide && Object.hasOwn(item, "underlines")) extra.push("underlines");
         expected += extra.length;
-        exactFields(item, overlay ? [...fieldsPerItem, "image"] : extra.length ? [...fieldsPerItem, ...extra] : fieldsPerItem);
+        exactFields(item, chart ? [...fieldsPerItem, "chart"] : overlay ? [...fieldsPerItem, "image"] : extra.length ? [...fieldsPerItem, ...extra] : fieldsPerItem);
         const { text, rect, px, bold, fill, ink, row, col, span, turn } = item;
         requireValid(typeof text === "string" && !/[\x00-\x08\x0B-\x1F\uD800-\uDFFF\uFFFE\uFFFF]/u.test(text));
         const length = utf8.encode(text).length;
@@ -544,7 +546,12 @@ export function validateSection(source: string, position: number, images: Raster
             (fill === null || color(fill)));
         requireValid([row, col, span, turn].every(n => Number.isSafeInteger(n) && n >= 0 && n <= 0xffffffff));
         requireValid(turn <= 3 && (kind === "pptx" || turn === 0));
-        if (overlay) {
+        if (chart) {
+            requireValid(!row && !col && !span && !turn && !text && fill === null && ++placements <= 32);
+            chartSeries(item.chart);
+            expected++;
+            overlays++;
+        } else if (overlay) {
             requireValid(!row && !col && !span && !turn && !text && fill === null);
             expected++;
             overlays++;
@@ -559,6 +566,7 @@ export function validateSection(source: string, position: number, images: Raster
         }
         requireValid(Array.isArray(rect) && rect.length === 4 && rect.every(Number.isFinite));
         const [x, y, w, h] = rect;
+        if (chart) requireValid(w >= 96 && h >= 96);
         const cx = x + w / 2, cy = y + h / 2;
         const halfW = (turn % 2 ? h : w) / 2, halfH = (turn % 2 ? w : h) / 2;
         const tolerance = rich ? 1e-7 : 0;
@@ -1135,6 +1143,98 @@ function richText(box: SVGSVGElement, item: RichItem, ctx: CanvasRenderingContex
     });
 }
 
+// A17-2. The wire format is a flat array, retaining the existing JSON depth
+// and size limits. One header per series, followed by literal (category|x,y).
+type ChartSeries = {
+    kind: string;
+    xmax: number;
+    ymax: number;
+    points: [string | number, number][];
+};
+function chartSeries(raw: unknown): ChartSeries[] {
+    requireValid(Array.isArray(raw) && raw.length <= 84);
+    const result: ChartSeries[] = [];
+    const axes = new Set<number>(), ids = new Set<number>();
+    let at = 0;
+    while (at < raw.length) {
+        const [kind, id, order, xId, yId, xmin, xmax, ymin, ymax, count] = raw.slice(at, at + 10);
+        at += 10;
+        requireValid(["bar", "line", "scatter", "doughnut"].includes(kind) &&
+            (!result.length || (result.length === 1 && result[0].kind === "bar" && kind === "line")));
+        requireValid([id, order, xId, yId, count].every(n => Number.isInteger(n) && n >= 0 && n <= 0xffffffff)
+            && order === result.length && !ids.has(id) && count >= 2 && count <= 16);
+        ids.add(id);
+        requireValid(xmin === 0 && ymin === 0 && Number.isFinite(xmax) && Number.isFinite(ymax));
+        if (kind === "doughnut") requireValid(!xId && !yId && xmax === 0 && ymax === 0);
+        else {
+            requireValid((kind === "scatter" ? xmax > 0 : xmax === 0) && ymax > 0 && xId !== yId && !axes.has(xId) && !axes.has(yId));
+            axes.add(xId); axes.add(yId);
+        }
+        const points: ChartSeries["points"] = [];
+        for (let i = 0; i < count; i++) {
+            const x = raw[at++], y = raw[at++];
+            requireValid(kind === "scatter" ? Number.isFinite(x) && x >= 0 && x <= xmax :
+                typeof x === "string" && /^[a-zA-Z0-9]{1,8}$/.test(x));
+            requireValid(Number.isFinite(y) && (kind === "doughnut" ? y > 0 : y >= 0 && y <= ymax));
+            points.push([x,y]);
+        }
+        if (kind === "doughnut") {
+            const sum = points.reduce((a, p) => a + p[1], 0);
+            requireValid(Number.isFinite(sum) && points.every(p => p[1] < sum));
+        }
+        result.push({kind, xmax, ymax, points});
+    }
+    requireValid(result.length > 0 && result.at(-1)?.kind !== "bar");
+    return result;
+}
+
+function drawChart(box: SVGSVGElement, series: ChartSeries[], w: number, h: number) {
+    const colors = ["#2570AB", "#DE6221", "#147C68", "#8A539D"];
+    const pad = 24, width = w - 2*pad, height = h - 2*pad;
+    box.append(element("rect", {x:"0", y:"0", width:String(w), height:String(h),
+        fill:"#FFFFFF", stroke:"#334155", "stroke-width":"2"}));
+    series.forEach(({kind,xmax,ymax,points}, order) => {
+        const group = element("g", {"data-chart":kind, role:"img", "aria-label":
+            kind + " " + points.map(([x,y])=>x + ": " + y).join(", ")});
+        box.append(group);
+        if (kind === "doughnut") {
+            const r = Math.min(width,height)/2;
+            const sum = points.reduce((a,p)=>a+p[1],0);
+            const polar = (radius:number, angle:number) =>
+                (w/2 + radius*Math.sin(angle)) + " " + (h/2 - radius*Math.cos(angle));
+            let start = 0;
+            points.forEach(([,y],i)=>{
+                const end = start + y/sum * 2*Math.PI;
+                const large = end-start > Math.PI ? 1 : 0;
+                const d = "M"+polar(r,start)+" A"+r+" "+r+" 0 "+large+" 1 "+polar(r,end)
+                    +" L"+polar(r/2,end)+" A"+r/2+" "+r/2+" 0 "+large+" 0 "+polar(r/2,start)+" Z";
+                group.append(element("path",{d, fill:colors[i%colors.length]}));
+                start = end;
+            });
+            return;
+        }
+        const stroke = kind === "bar" ? colors[0] : colors[1];
+        const axes = order ? "M24 24h"+width+"v"+height : "M24 24v"+height+"h"+width;
+        group.append(element("path",{d:axes, fill:"none", stroke:"#64748B"}));
+        const band = width/points.length;
+        const xy = points.map(([x,y],i)=>[
+            pad + (typeof x === "number" ? x/xmax*width : (i+0.5)*band),
+            pad + (1-y/ymax)*height
+        ]);
+        if (kind === "line") group.append(element("path", {d:"M"+xy.join(" L"), stroke, fill:"none","stroke-width":"2"}));
+        xy.forEach(([x,y],i)=>{
+            if (kind === "bar") group.append(element("rect", {
+                x:String(x-band*0.25), y:String(y), width:String(band/2),
+                height:String(h-pad-y), fill:stroke}));
+            else group.append(element("circle",{cx:String(x),cy:String(y),r:"4", fill:stroke}));
+            const label = element("text",{x:String(x),y:order ? "16" : String(h-7),
+                "font-family":latin, "font-size":"12", "text-anchor":"middle",fill:"#334155"});
+            label.textContent=String(points[i][0]);
+            group.append(label);
+        });
+    });
+}
+
 interface DisplayResult {
     status: "partial" | "complete";
     displayedImages: number;
@@ -1245,6 +1345,7 @@ function drawSection({ kind, items, size: dimensions, background: colors }: Sect
                 box.append(node);
             });
         }
+        if (items[i].chart) drawChart(box, chartSeries(items[i].chart), w, h);
         if (image && gap) {
             outcome.status = "partial";
             outcome.frames.push({order:i, reason:image});

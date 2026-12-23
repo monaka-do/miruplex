@@ -9516,3 +9516,36 @@ cases:
       command: python tools/verify.py rebuild
       evidence: [tests/rebuild/a18_1_browser.py, docs/rebuild/a18-1.md]
     benchmark: {required: false, status: not_required, reason: 合成入力の機能対照}
+- id: CT-314
+  registration_version: 2
+  registered_at: '2026-12-23T05:22:19.339444+00:00'
+  files: [src/rebuild/src/package/relationships.rs]
+  scope: excel
+  category: drawing
+  tags: [security]
+  priority: P2
+  release_blocker: false
+  title: 画像辺のないExcel図表が描画への関係で停止する
+  target_version: rebuild-A17-2
+  status: tested
+  targets: [EC-01, EC-04]
+  fixtures: [A07]
+  assumptions: Transitional合成入力の局所対照と拒否境界
+  resolution:
+    policy: proposed
+    criterion: 4図種で系列・軸・出典と位置・値変更を照合し、不正な辺や外部データを拒否する
+  verification:
+    lean: {required: false, status: not_required, reason: 合成資料の読込と表示の検査}
+    unit_test:
+      required: true
+      status: passed
+      version: rebuild-A17-2
+      command: python -B tests/rebuild/a17_2.py
+      evidence: [tests/rebuild/a17_2.py, docs/rebuild/a17-2.md]
+    integration_test:
+      required: true
+      status: passed
+      version: rebuild-A17-2
+      command: python tools/verify.py rebuild
+      evidence: [tests/rebuild/a17_2_browser.py, docs/rebuild/a17-2.md]
+    benchmark: {required: false, status: not_required, reason: 合成入力の機能対照}

@@ -23,8 +23,10 @@ class AuditTests(unittest.TestCase):
         # Do not replay past a safety stop, even to remove VML.
         self.assertEqual(rows['7cf89562']['controls'], [])
         self.assertEqual(rows['7cf89562']['original']['relationship'], 'hyperlink')
-        self.assertEqual(rows['31dd0f6c']['original']['a0'], 'U05')
-        self.assertEqual(sum(len(r['controls']) for r in rows.values()), 61)
+        # A17-2 §§18.3.1.36, 20.5.2.33. S06 on the original precludes
+        # the two former drawing and sheet-extension replays.
+        self.assertEqual(rows['31dd0f6c']['original']['a0'], 'U07')
+        self.assertEqual(sum(len(r['controls']) for r in rows.values()), 59)
         self.assertEqual(rows['a214c5e3']['controls'], [])
         # A10 §§17.3.1.12, 17.4.38, 17.4.65. Keep the same 14 Word
         # contrasts, including rejection of an undeclared numbering extension.
@@ -78,12 +80,16 @@ class AuditTests(unittest.TestCase):
         self.assertEqual(pptx['xml_parts'], 0)
         for name in ('controls', 'static', 'isolated'):
             self.assertEqual(pptx[name], [])
-        self.assertIn('S06', [r['a0'] for r in rows['28e617cd']['controls']])
+        self.assertEqual(len(steps), 6)
+        self.assertEqual(steps['vml']['reason'], 'Opc.invalid')
+        self.assertEqual(rows['28e617cd']['controls'], [])
         self.assertEqual(report['affected']['S04'], 3)
         for key in ('7cf89562', '8042790f', '82420251'):
             self.assertEqual((rows[key]['controls'] or [rows[key]['original']])[-1]['a0'], 'S04')
         self.assertEqual(rows['a214c5e3']['static'], [])
-        self.assertEqual(rows['28e617cd']['controls'][-1]['a0'], 'S06')
+        limit = rows['28e617cd']['original']
+        self.assertEqual((limit['a0'], limit['reason'], limit['part_name']),
+                         ('S06', 'Xml.limit', 'xl/charts/chart1.xml'))
         self.assertEqual({x['part'] for x in rows['28e617cd']['static'] if x['a0'] == 'S06'},
                          {'xl/worksheets/sheet2.xml', 'xl/charts/chart1.xml'})
         self.assertNotIn('xl/worksheets/sheet2.xml', {x['part'] for x in rows['28e617cd']['isolated']})

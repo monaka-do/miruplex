@@ -29,6 +29,7 @@ fn main() {
         None => (office::read(&raw), serde_json::Value::Null),
         Some("--compatible") => (office::read_compatible(&raw), serde_json::Value::Null),
         Some("--trial") => (office::read_trial(&raw), serde_json::Value::Null),
+        Some("--chart-diagnostics") => office::chart_diagnostics(&raw),
         Some("--pptx-diagnostics") => office::pptx_diagnostics(&raw, false),
         Some("--pptx-diagnostics-compatible") => office::pptx_diagnostics(&raw, true),
         Some("--excel-diagnostics") => office::excel_diagnostics(&raw, false),

@@ -196,7 +196,11 @@ class Shared(unittest.TestCase):
         data = path.read_bytes()
         self.assertEqual(digest(data), '28e617cdca7170d2d2ca08d233ac06e0be5e7481e8e39b45437e66456369a021')
         result = run(data)
-        self.assertEqual((result['stage'], result['status']), ('Opc','unsupported'))
+        # A17-2 §§18.3.1.36, 20.5.2.33. The drawing now binds both
+        # charts. The XML budget must stop chart1 before any projection.
+        self.assertEqual(result, dict(stage='Xml', status='limit', part=7, byte=106344))
+        self.assertEqual(invoke(data, '--images'),
+                         dict(decision='stop', status='limit', images=[], placement=None))
 
     def test_unused(self):
         _, ext, data, _ = next(pictures())

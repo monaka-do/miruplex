@@ -132,8 +132,12 @@ def measure(office, reverse=False):
 # Approved current-only observations. Keep the 440523f contracts above intact.
 CURRENT_STOPS = {
     # A17-1. Part 1 §§12.3.3, 12.3.24 and Part 4:2026 §19.5.2.12.
-    '31dd0f6c': ('Opc.unsupported', 9, 'xl/drawings/drawing1.xml', 'drawing', None,
-                 None, 'U05', 'drawing-without-picture', 'direct'),
+    # A17-2 §§18.3.1.36, 20.5.2.33. Drawing edges now lead to the
+    # actual chart XML budget or a sheet extension, never a substituted image.
+    '28e617cd': ('Xml.limit', 7, 'xl/charts/chart1.xml', None, 106344, 'c:pt',
+                 'S06', 'chart-xml-limit', 'direct'),
+    '31dd0f6c': ('Structure.unsupported', 4, 'xl/worksheets/sheet1.xml', None, 6313,
+                 'x14:id', 'U07', 'extension-namespace', 'direct'),
     '7cf89562': ('Opc.forbidden', 17, 'xl/worksheets/_rels/sheet1.xml.rels', 'hyperlink',
                  140, 'Relationship', 'S04', 'external-target', 'direct'),
     # A17-3. §§18.8.1 and 18.3.1.32–33. Both reach the list rule directly.
