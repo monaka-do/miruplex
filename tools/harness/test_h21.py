@@ -50,3 +50,34 @@ class StopPolicy(unittest.TestCase):
                 self.assertEqual(json.loads(path.read_text())['review']['inputs'],'candidate')
                 with self.assertRaises(ValueError):
                     h21.publish(root,row,'qa','stale')
+
+
+class OfficePolicy(unittest.TestCase):
+    def test_axes(self):
+        self.assertEqual(set(h21.AXES), {'iso','office','fidelity','observation','safety'})
+        self.assertIn('office', h21.POLICIES)
+
+    def test_office_scope(self):
+        from harness.h21_office import registry, match, office
+        root = Path(__file__).resolve().parents[2]
+        reg = registry(root)
+        k = 'pptx/office/defaultSize'
+        r = dict(reg[k], result='pass', observed='960x720px')
+        match(reg,k,'2.1.1110',r)
+        for field,value in [('axis','iso'), ('inputs',[]), ('path','word'), ('rule','size'),
+                            ('subject','other'), ('expected','x'), ('observed','x'), ('result','gap')]:
+            with self.assertRaises(ValueError):
+                match(reg,k,'2.1.1110',dict(r,**{field:value}))
+        for authority in ['guess','LibreOffice','MS-OI29500/2.1.1108','A21/Order']:
+            with self.assertRaises(ValueError):
+                office(root,dict(kind='office',case=k,authority=authority,reason='x'),[])
+
+    def test_order_cannot_skip_strict(self):
+        from harness.h21_office import office, ORDER
+        root = Path(__file__).resolve().parents[2]
+        data = dict(kind='office',case=ORDER,authority='A21/Order',reason='same conditions')
+        with self.assertRaisesRegex(ValueError,'rotation'):
+            office(root,data,['deck/rotation.rs'])
+        with patch('subprocess.run'), patch('subprocess.check_output',return_value=b'[[],[]]'):
+            with self.assertRaisesRegex(ValueError,'strict'):
+                office(root,data,[])

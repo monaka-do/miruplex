@@ -7,6 +7,7 @@ import sys
 from zipfile import ZipFile
 
 from .core import digest
+from .h21_office import office
 from .observations import unique
 
 PREFIX = 'docs/h21/'
@@ -88,10 +89,17 @@ def stop(root, data, changed):
     subprocess.run([sys.executable,TESTS[1],'RoundRect'], cwd=root, check=True)
 
 
-POLICIES = {'stop': stop}
+AXES = {'iso':'manual','office':'registered','safety':'fixed',
+        'observation':'registered','fidelity':'fixed reference'}
+POLICIES = {'stop': stop, 'office': office}
 FILES = {'stop': {MEASURE,*TESTS,'tests/rebuild/a28_browser.py','web/rebuild/view.ts',
                   'src/rebuild/src/package/office/deck/grammar.rs',
                   'src/rebuild/src/package/office/deck/preset.rs'}}
+
+
+FILES['office'] = {'src/rebuild/src/package/office/deck.rs',
+                   'src/rebuild/src/package/office/deck/grammar.rs',
+                   'src/rebuild/src/package/office/deck/rotation.rs'}
 
 
 def request(root, row, changed):

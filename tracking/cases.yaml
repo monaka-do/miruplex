@@ -10440,3 +10440,26 @@ cases:
     unit_test: {required: true, status: passed, version: harness-H21-1, command: python tools/test_work.py StopPolicy, evidence: [tools/harness/test_h21.py]}
     integration_test: {required: true, status: passed, version: harness-H21-1, command: python tools/verify.py work, evidence: [docs/agent-workflow.md, tools/test_work.py]}
     benchmark: {required: false, status: not_required, reason: 判定条件を検査}
+- id: CT-348
+  registration_version: 2
+  registered_at: '2026-12-24T13:23:00+00:00'
+  files: [tools/harness/h21.py, tools/harness/test_h21.py, tools/harness/h21_office.py]
+  scope: shared
+  category: performance
+  tags: [resources]
+  priority: P2
+  release_blocker: false
+  title: 節番号だけでは別の互換挙動を区別できない
+  target_version: harness-H21-2
+  status: tested
+  targets: [EC-01, EC-02]
+  fixtures: [A07]
+  assumptions: 固定した合成対照と登録済みの証拠に限定
+  resolution:
+    policy: agreed
+    criterion: 固定入力と対象規則を結び両経路で厳密ハッシュを検査
+  verification:
+    lean: {required: false, status: not_required, reason: 検査運用の判定}
+    unit_test: {required: true, status: passed, version: harness-H21-2, command: python tools/test_work.py OfficePolicy, evidence: [tools/harness/test_h21.py]}
+    integration_test: {required: true, status: passed, version: harness-H21-2, command: python tools/verify.py work, evidence: [docs/agent-workflow.md, tools/test_work.py]}
+    benchmark: {required: false, status: not_required, reason: 判定条件を検査}
