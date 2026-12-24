@@ -147,11 +147,9 @@ class OrderPin(unittest.TestCase):
             path = folder/'tests/rebuild/a21.py'
             path.parent.mkdir(parents=True)
             with patch('harness.h21_office.registry',return_value={}):
-                for offset in (1467,2476,2533,8429):
-                    variant = raw.replace(b'(21,1467)',b'(21,2476)').replace(
-                        b'(21,2533)',b'(21,2476)').replace(
-                        b'(21,8429)',b'(21,2476)').replace(
-                        b'(21,2476)',f'(21,{offset})'.encode())
+                for part, offset in ((21,1467),(21,2476),(21,2533),(21,8429),(29,1217)):
+                    variant = raw.replace(b'(29,1217)', f'({part},{offset})'.encode())
+                    self.assertEqual(variant.count(f'({part},{offset})'.encode()), 1)
                     path.write_bytes(variant)
                     with self.assertRaisesRegex(ValueError,'strict'):
                         office(folder,data,[])

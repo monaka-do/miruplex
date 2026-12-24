@@ -579,6 +579,7 @@ def verify_candidate(proof, work):
     invoke(*PY, "tests/rebuild/a28.py")
     invoke(*PY, "tests/rebuild/a289.py")
     invoke(*PY, "tests/rebuild/a2810.py")
+    invoke(*PY, "tests/rebuild/a2811.py")
     invoke(*PY, "tests/rebuild/a28_browser.py")
     extension_controls()
     advance, (wordflow, paginate, ui) = pair(

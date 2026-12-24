@@ -10447,5 +10447,149 @@
         "cost_basis": "estimate"
       }
     }
+  },
+  {
+    "version": 2,
+    "metric": "誤生成検出数",
+    "predicted": "3/3",
+    "method": "順番・既定値・表示元の3条件で比較",
+    "id": "84abb0052a1d480f84eb0211442c9c62",
+    "created": "2026-12-24T22:26:35+00:00",
+    "status": "implemented",
+    "peer": "qa2810",
+    "category": "安全性",
+    "files": [
+      "src/rebuild/src/package/office/deck.rs",
+      "tests/rebuild/a2811.py",
+      "tests/rebuild/a28_browser.py",
+      "docs/rebuild/a28.md",
+      "tests/rebuild/a21.py",
+      "tests/rebuild/a28.py",
+      "tests/rebuild/a29.py",
+      "tests/rebuild/test_measure_stops.py",
+      "tools/harness/h21_office.py",
+      "tools/harness/test_h21.py"
+    ],
+    "cases": [],
+    "history": [
+      {
+        "actor": "coordinator",
+        "decision": "candidate",
+        "reason": "A28-11の範囲で生成結果を検証",
+        "at": "2026-12-24T22:26:44+00:00"
+      },
+      {
+        "actor": "coordinator",
+        "decision": "implemented",
+        "reason": "A28-11でqa2810が単体8件と誤生成対照・順序変更を独立確認",
+        "at": "2026-12-24T22:31:34+00:00"
+      }
+    ],
+    "task": "engine-a2811",
+    "author": "root",
+    "idea": "非表示スライド先行・開始0・異なる親キャッシュを併用",
+    "basis": "runs提案。可視順や親の誤用を識別",
+    "check": "番号・出所・秘匿を照合",
+    "scores": {
+      "expected": {
+        "version": 1,
+        "actor": "coordinator",
+        "at": "2026-12-24T22:26:43+00:00",
+        "retrospective": false,
+        "ratings": {
+          "impact": 4,
+          "evidence": 4,
+          "reach": 2,
+          "efficiency": 5,
+          "safety": 5,
+          "testability": 5
+        },
+        "total": 81,
+        "critical": null,
+        "reason": "番号の誤用と秘匿に対し既存対照への小変更で試験可能",
+        "source": "A28-11 設計時の原本4図形と親の相違",
+        "cost_basis": "estimate"
+      },
+      "actual": {
+        "version": 2,
+        "actor": "coordinator",
+        "at": "2026-12-24T22:31:35+00:00",
+        "hit": "yes",
+        "measured": "3/3",
+        "evidence": "evidence/a28-11/README.md"
+      }
+    }
+  },
+  {
+    "version": 2,
+    "metric": "誤番号・キャッシュ露出件数",
+    "predicted": "各0件",
+    "method": "生成値と対象文字を比較",
+    "id": "2a70396aa11a42bd9ef5a65f0174cd2c",
+    "created": "2026-12-24T22:26:35+00:00",
+    "status": "implemented",
+    "peer": "qa2810",
+    "category": "テスト",
+    "files": [
+      "src/rebuild/src/package/office/deck.rs",
+      "tests/rebuild/a2811.py",
+      "tests/rebuild/a28_browser.py",
+      "docs/rebuild/a28.md",
+      "tests/rebuild/a21.py",
+      "tests/rebuild/a28.py",
+      "tests/rebuild/a29.py",
+      "tests/rebuild/test_measure_stops.py",
+      "tools/harness/h21_office.py",
+      "tools/harness/test_h21.py"
+    ],
+    "cases": [],
+    "history": [
+      {
+        "actor": "coordinator",
+        "decision": "candidate",
+        "reason": "A28-11の範囲で生成結果を検証",
+        "at": "2026-12-24T22:26:44+00:00"
+      },
+      {
+        "actor": "coordinator",
+        "decision": "implemented",
+        "reason": "A28-11でqa2810が単体8件と誤生成対照・順序変更を独立確認",
+        "at": "2026-12-24T22:31:35+00:00"
+      }
+    ],
+    "task": "engine-a2811",
+    "author": "root",
+    "idea": "番号キャッシュと順序を独立に変える対照を追加",
+    "basis": "paint提案。固定値の描画では並べ替え後に誤番号",
+    "check": "同一スライドを入れ替え前後で照合",
+    "scores": {
+      "expected": {
+        "version": 1,
+        "actor": "coordinator",
+        "at": "2026-12-24T22:26:44+00:00",
+        "retrospective": false,
+        "ratings": {
+          "impact": 4,
+          "evidence": 4,
+          "reach": 2,
+          "efficiency": 5,
+          "safety": 5,
+          "testability": 5
+        },
+        "total": 81,
+        "critical": null,
+        "reason": "番号の誤用と秘匿に対し既存対照への小変更で試験可能",
+        "source": "A28-11 設計時の原本4図形と親の相違",
+        "cost_basis": "estimate"
+      },
+      "actual": {
+        "version": 2,
+        "actor": "coordinator",
+        "at": "2026-12-24T22:31:35+00:00",
+        "hit": "yes",
+        "measured": "各0件",
+        "evidence": "evidence/a28-11/README.md"
+      }
+    }
   }
 ]

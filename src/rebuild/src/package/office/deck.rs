@@ -1,7 +1,7 @@
 //! §§13.3.6, 13.3.8–10, 19.2–3, 20.1. 直指定の長方形とテンプレートの表題・副題。
 //! H2/H3 継承試作の拡張仮説。副題は同じ idx の body と bodyStyle を採用し、
 //! 親の a:p は案内文なので継承しない。内余白と垂直位置は属性ごとに継承。
-//! 下線以外の行内混在書式、動的フィールド、マスターの装飾は表示しない。
+//! 混在書式は単独テキストボックス、動的フィールドは明示スライド番号に限定。
 //! 影のぼかし方・書体・文字の高さの忠実度は未評価。
 use super::*;
 use color::Palette;
@@ -342,7 +342,7 @@ pub(super) fn read(
         // Never project master decorations, placeholders or hidden text.
         if !hidden {
             for &label in &layout.labels {
-                let mut item = resolve(label, layout, &master.sheet, root, palette)?;
+                let mut item = resolve(label, layout, &master.sheet, root, palette, None)?;
                 let [x, y, w, h] = item.rect;
                 if x < 0. || y < 0. || x + w > size[0] + 1e-7 || y + h > size[1] + 1e-7 {
                     return Err(label.err(Fault::Unsupported));
@@ -377,7 +377,7 @@ pub(super) fn read(
                 }
                 continue;
             }
-            let item = resolve(sp, layout, &master.sheet, root, palette)?;
+            let item = resolve(sp, layout, &master.sheet, root, palette, Some(plans.len()))?;
             if (!item.text.is_empty() || item.fill.is_some() || item.preset.is_some())
                 && !hidden
                 && !flag(sp.one("p:nvSpPr")?.one("p:cNvPr")?, "hidden", false)?
@@ -423,12 +423,26 @@ fn resolve(
     master: &Sheet,
     root: &Node,
     palette: &Palette,
+    ordinal: Option<usize>,
 ) -> Checked<Item> {
     let mut chain = vec![sp];
     let mut item = Item::default();
     source(&mut item, "element", element(sp));
     let direct = direct_text(sp)?;
-    let style = if let Some(ph) = placeholder(sp)? {
+    let ph = placeholder(sp)?;
+    let number = ph.filter(|p| role(p) == "sldNum");
+    let style = if let Some(ph) = number {
+        // MS-OI29500 §2.1.1127: the slide sentinel does not bind to
+        // a layout, even when the layout has the same (reserved) idx.
+        if index(ph)? != i64::from(u32::MAX)
+            || ph.attr("orient") == Some("vert")
+            || sp.child("p:style").is_some()
+        {
+            return Err(ph.err(Fault::Unsupported));
+        }
+        source(&mut item, "slideIdx", ph.origin("idx"));
+        None
+    } else if let Some(ph) = ph {
         let (parent, style) = match role(ph) {
             "title" | "ctrTitle" => ("title", "p:titleStyle"),
             "subTitle" => ("body", "p:bodyStyle"),
@@ -464,9 +478,9 @@ fn resolve(
         if ph.attr("orient") == Some("vert") {
             return Err(UNSUPPORTED);
         }
-        style
+        Some(style)
     } else {
-        "p:otherStyle"
+        Some("p:otherStyle")
     };
     let props = chain
         .iter()
@@ -506,7 +520,7 @@ fn resolve(
         } else {
             source(&mut item, "fill", element(fill));
         }
-    } else if chain.len() == 1 {
+    } else if chain.len() == 1 && number.is_none() {
         return Err(UNSUPPORTED);
     }
     if chain.iter().any(|s| s.child("p:style").is_some())
@@ -515,7 +529,7 @@ fn resolve(
         return Err(UNSUPPORTED);
     }
     if sp.child("p:txBody").is_none() {
-        if chain.len() != 1 || sp.child("p:style").is_some() {
+        if number.is_some() || chain.len() != 1 || sp.child("p:style").is_some() {
             return Err(sp.err(Fault::Unsupported));
         }
         preset::shape(&mut item, sp, props[0], geom, palette)?;
@@ -525,14 +539,18 @@ fn resolve(
     if geom.get("prst")? != "rect" {
         return Err(geom.err(Fault::Unsupported));
     }
-    let tx = master.root.one("p:txStyles")?.child(style);
-    text(
-        &mut item,
-        &chain,
-        tx,
-        root.child("p:defaultTextStyle"),
-        palette,
-    )?;
+    if let Some(style) = style {
+        let tx = master.root.one("p:txStyles")?.child(style);
+        text(
+            &mut item,
+            &chain,
+            tx,
+            root.child("p:defaultTextStyle"),
+            palette,
+        )?;
+    } else {
+        slide_number(&mut item, sp, root, ordinal.ok_or(UNSUPPORTED)?, palette)?;
+    }
     effects::resolve(&mut item, &chain, palette)?;
     if flag(sp.one("p:nvSpPr")?.one("p:cNvSpPr")?, "txBox", false)? {
         if chain.len() != 1 || sp.child("p:style").is_some() {
@@ -541,6 +559,74 @@ fn resolve(
         preset::text_box(&mut item, props[0], sp.one("p:txBody")?.one("a:bodyPr")?)?;
     }
     Ok(item)
+}
+
+// §21.1.2.2.4 and MS-OI29500 §2.1.1385(b). Generate the reserved
+// field from the validated slide list. Its a:t cache is never projected.
+fn slide_number(
+    item: &mut Item,
+    sp: &Node,
+    root: &Node,
+    ordinal: usize,
+    palette: &Palette,
+) -> Checked<()> {
+    let body = sp.one("p:txBody")?;
+    body.one("a:bodyPr")?.leaf("a:bodyPr", &[])?;
+    let para = body.one("a:p").map_err(|_| body.err(Fault::Unsupported))?;
+    order(para, "a:pPr a:fld a:endParaRPr?")?;
+    let p = para.one("a:pPr")?;
+    p.leaf("a:pPr", &["algn"])?;
+    if p.attr("algn") != Some("r") {
+        return Err(p.err(Fault::Unsupported));
+    }
+    let field = para.one("a:fld")?;
+    if field.attr("type") != Some("slidenum") || field.child("a:pPr").is_some() {
+        return Err(field.err(Fault::Unsupported));
+    }
+    let list = body.one("a:lstStyle")?;
+    order(list, "a:lvl1pPr")?;
+    let level = list.one("a:lvl1pPr")?;
+    level.check("a:lvl1pPr", &[])?;
+    order(level, "a:defRPr")?;
+    let defaults = level.one("a:defRPr")?;
+    defaults.check("a:defRPr", &["sz"])?;
+    order(defaults, "a:solidFill")?;
+    let fmt = field.child("a:rPr");
+    if let Some(r) = fmt {
+        r.leaf("a:rPr", &["b", "lang"])?;
+    }
+    let style = run_style(
+        item,
+        fmt,
+        &[defaults],
+        defaults.child("a:solidFill"),
+        palette,
+        "",
+    )?;
+    item.ink = style.ink;
+    item.bold = style.bold;
+    item.px = style.px;
+    item.align = 2;
+    source(item, "align", p.origin("algn"));
+    source(item, "field", field.origin("type"));
+    // plans includes hidden slides. Position is independent of numeric ID.
+    let entry = root
+        .one("p:sldIdLst")?
+        .children
+        .get(ordinal)
+        .ok_or(INVALID)?;
+    source(item, "slideOrder", element(entry));
+    let first = if root.attr("firstSlideNum").is_some() {
+        source(item, "firstSlideNum", root.origin("firstSlideNum"));
+        num(root, "firstSlideNum")?
+    } else {
+        1
+    };
+    item.text = first
+        .checked_add(i64::try_from(ordinal).map_err(|_| LIMIT)?)
+        .ok_or(LIMIT)?
+        .to_string();
+    Ok(())
 }
 
 fn text(

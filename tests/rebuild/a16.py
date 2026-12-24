@@ -141,7 +141,7 @@ def subsets(reference):
         if PINS[digest][0] != 'PPTX':
             continue
         follow = None if reference else {
-            '6875b104': ('Structure.unsupported', 21, None, None, None),
+            '6875b104': ('Structure.unsupported', 29, None, None, None),
             '6cb576b8': ('compatible', None, None, None, None),
             '8042790f': ('Opc.forbidden', 26, 'S04', 'hyperlink', 'external-target'),
             'af4dfc3a': ('Opc.invalid', None, None, None, None),

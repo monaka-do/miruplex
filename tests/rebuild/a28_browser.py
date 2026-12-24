@@ -299,6 +299,8 @@ def inspect(browser, server):
     page.screenshot(path=out/'paragraph-notice.png')
     from a2810_browser import check as check_mixed_runs
     check_mixed_runs(page, svg, notice, load_pair, out)
+    from a2811_browser import check as check_number
+    check_number(page, svg, notice, load_pair, out)
     assert not errors
     report = dict(browser=browser.version, wasm=digest(WASM.read_bytes()), font=font_identity(),
                   viewport=[1280,800], dpr=1, mixed=digest(mixed), input=digest(raw), png=digest(png))

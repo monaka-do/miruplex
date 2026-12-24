@@ -10555,3 +10555,26 @@ cases:
     unit_test: {required: true, status: passed, version: rebuild-A28-10, command: python tests/rebuild/a2810.py, evidence: [tests/rebuild/a2810.py]}
     integration_test: {required: true, status: passed, version: rebuild-A28-10, command: python tests/rebuild/a28_browser.py, evidence: [evidence/a28-10/README.md, tests/rebuild/a2810_browser.py]}
     benchmark: {required: false, status: not_required, reason: 既存の上限を維持}
+- id: CT-353
+  registration_version: 2
+  registered_at: '2026-12-24T22:31:13+00:00'
+  files: [src/rebuild/src/package/office/deck.rs, tests/rebuild/a2811.py, tests/rebuild/a2811_browser.py]
+  scope: pptx
+  category: typography
+  tags: [visibility]
+  priority: P2
+  release_blocker: false
+  title: 明示のスライド番号フィールドを解決できず停止
+  target_version: rebuild-A28-11
+  status: tested
+  targets: [EC-01, EC-02]
+  fixtures: [A07]
+  assumptions: 位置と書式を直接指定した単独の番号フィールド
+  resolution:
+    policy: agreed
+    criterion: 開始番号と順序で生成し、非表示・親・キャッシュを露出しない
+  verification:
+    lean: {required: false, status: not_required, reason: 番号と描画の検査}
+    unit_test: {required: true, status: passed, version: rebuild-A28-11, command: python tests/rebuild/a2811.py, evidence: [tests/rebuild/a2811.py]}
+    integration_test: {required: true, status: passed, version: rebuild-A28-11, command: python tests/rebuild/a28_browser.py, evidence: [evidence/a28-11/README.md, tests/rebuild/a2811_browser.py]}
+    benchmark: {required: false, status: not_required, reason: 既存の上限を維持}

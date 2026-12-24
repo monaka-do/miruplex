@@ -105,7 +105,7 @@ def observe(office, data, mode):
         # of the hash-pinned original, never unpack the whole 51-entry file.
         with ZipFile(BytesIO(data)) as archive:
             entries = archive.infolist()
-            require(len(entries) == 51 and index in (7,13,15,17,21,48))
+            require(len(entries) == 51 and index in (7,13,15,17,21,29,48))
             info = entries[index - 1]
             part = info.filename
             if index == 7:
@@ -118,6 +118,7 @@ def observe(office, data, mode):
                         15: ('ppt/slideLayouts/slideLayout3.xml', 2921),
                         17: ('ppt/slides/slide1.xml', 2423),
                         21: ('ppt/slides/slide2.xml', 9257),
+                        29: ('ppt/slides/slide4.xml', 30114),
                         48: ('ppt/charts/chart1.xml', 7186)}
             require((part, info.file_size) == expected[index])
             parts = {part:archive.read(info)}
@@ -176,8 +177,8 @@ CURRENT_STOPS = {
 
 # A16-1. Only current compatible reads. No inferred safety ID for an opaque error.
 MASTER_STOPS = {
-    '6875b104': ('Structure.unsupported', 21, 'ppt/slides/slide2.xml', None,
-                 8429, 'p:ph', None, None, 'direct'),
+    '6875b104': ('Structure.unsupported', 29, 'ppt/slides/slide4.xml', None,
+                 1217, 'p:graphicFrame', None, None, 'direct'),
     '6cb576b8': ('compatible', None, None, None, None, None, None,
                  'P-MASTER-OVERRIDE-01/1.0', 'direct'),
     '8042790f': ('Opc.forbidden', 26, 'ppt/slides/_rels/slide4.xml.rels', 'hyperlink',
