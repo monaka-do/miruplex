@@ -171,6 +171,39 @@ def inspect(browser, server):
             baseline = svg.screenshot()
         else:
             assert svg.screenshot(path=out/'prompt.png') == baseline
+    # A28-6. The same unselected or hidden layout text must leave no visible ink.
+    from a28 import LayoutStatic
+    shared = LayoutStatic.fixture()
+    hidden = q.edit(shared, q.L, 'id="901"', 'id="901" hidden="1"')
+    unused = LayoutStatic.fixture(LayoutStatic.other)
+    for serial, method, deck, pos, visible in [
+        (11, 'openDisplay', shared, 1, True),
+        (12, 'openCompatible', shared, 2, True),
+        (13, 'openDisplay', hidden, 1, False),
+        (14, 'openCompatible', unused, 1, False),
+    ]:
+        payload = q.package(deck)
+        assert page.evaluate('([d,id,m,p])=>reader[m](new Uint8Array(d),id,p)',
+                             [list(payload), serial, method, pos]) == 'ok'
+        page.evaluate('document.fonts.ready')
+        assert svg.get_attribute('viewBox') == '0 0 1280 720'
+        text = svg.text_content()
+        assert ('月次報告' if pos == 1 else '今後の計画') in text
+        assert text.count(LayoutStatic.label) == int(visible)
+        if visible:
+            assert text.startswith(LayoutStatic.label)
+        else:
+            assert LayoutStatic.label not in page.locator('#page').inner_html()
+        raw_pixels = svg.screenshot(path=out/'static.png') if serial == 11 else svg.screenshot()
+        viewport = Image.open(BytesIO(raw_pixels)).convert('RGB')
+        assert viewport.size == (1280,720)
+        ink = viewport.crop((58,672,633,701))
+        assert (ink.getextrema()[0][0] < 200) == visible
+    # A single unbreakable run must not be compressed or silently clipped.
+    wide = q.edit(shared, q.L, LayoutStatic.label, 'W'*160)
+    assert page.evaluate('d=>reader.openDisplay(new Uint8Array(d),15,1)',
+                         list(q.package(wide))) != 'ok'
+    assert not svg.count() and 'W'*160 not in page.locator('#page').inner_html()
     assert not errors
     report = dict(browser=browser.version, wasm=digest(WASM.read_bytes()), font=font_identity(),
                   viewport=[1280,800], dpr=1, mixed=digest(mixed), input=digest(raw), png=digest(png))

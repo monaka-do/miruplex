@@ -79,7 +79,7 @@ class Diagnostics(unittest.TestCase):
         result = scan(self.corpus['6875b104'], True)
         self.assertEqual(result['visited']['charts'], 2)
         self.assertEqual([(r['stage'], r['part'], r['byte']) for r in result['issues']],
-                         [('Structure', 15, 1573)])
+                         [('Structure', 17, 588)])
         mixed = scan(q.package(pictures(True)), True)
         self.assertEqual([(r['rule'], r['part'], r['byte']) for r in mixed['issues']],
                          [('plot-bar', 43, 1114), ('plot-doughnut', 46, 1087)])
@@ -142,7 +142,7 @@ class Diagnostics(unittest.TestCase):
             source = Path(folder) / 'PRIVATE.pptx'
             source.write_bytes(self.corpus['6875b104'])
             cmd = [sys.executable, notes.ROOT/'tools/rebuild/diagnose.py', source, '--compatible']
-            self.assertIn(b'part 15 +1573', subprocess.check_output(cmd))
+            self.assertIn(b'part 17 +588', subprocess.check_output(cmd))
             source.write_bytes(q.package(pictures(True)))
             human = subprocess.check_output(cmd)
             self.assertIn(b'plot-bar', human)

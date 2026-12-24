@@ -238,6 +238,7 @@ enum Context {
     Slide,
     Layout,
     LayoutText,
+    LayoutLabel,
     Geometry,
     TextBox,
     ShapeFill,
@@ -273,10 +274,12 @@ fn check_node(n: &Node, mut scope: Context) -> Checked<()> {
     if scope == Context::Layout && n.name == "p:sp" {
         scope = match super::placeholder(n)?.map(super::role) {
             Some("title" | "body") => Context::LayoutText,
+            None => Context::LayoutLabel,
             _ => Context::Ordinary,
         };
     }
     let layout_text = scope == Context::LayoutText;
+    let label = scope == Context::LayoutLabel;
     let notes = scope == Context::Notes;
     let shape = scope == Context::Geometry;
     let textbox = scope == Context::TextBox;
@@ -298,6 +301,7 @@ fn check_node(n: &Node, mut scope: Context) -> Checked<()> {
             return Ok(())
         },
         "p:txStyles"=>("","p:titleStyle? p:bodyStyle? p:otherStyle?"),
+        "a:lstStyle" if label=>("",""),
         "p:notesStyle"|"p:titleStyle"|"p:bodyStyle"|"p:otherStyle"|"p:defaultTextStyle"|"a:lstStyle"=>("",LEVELS),
         "p:sldLayout"=>("preserve=bool type=title|obj|secHead|twoObj|twoTxTwoObj|titleOnly|blank|objTx|picTx|vertTx|vertTitleAndTx","!p:cSld p:clrMapOvr?"),
         "p:sld"=>("show=bool","!p:cSld p:clrMapOvr?"),
@@ -318,6 +322,17 @@ fn check_node(n: &Node, mut scope: Context) -> Checked<()> {
         "p:spTree"=>("","!p:nvGrpSpPr !p:grpSpPr p:sp*"),
         "p:nvGrpSpPr"=>("","!p:cNvPr !p:cNvGrpSpPr !p:nvPr"),
         "p:grpSpPr"=>("","a:xfrm?"),
+        // A28-6. A non-placeholder on a layout is not an editing prompt.
+        "p:sp" if label=>("","!p:nvSpPr !p:spPr !p:txBody"),
+        "p:spPr" if label=>("","!a:xfrm !a:prstGeom a:noFill a:ln?"),
+        "a:ln" if label=>("",""),
+        "a:bodyPr" if label=>("wrap!=square anchor=t|ctr|b rtlCol=0|false",""),
+        "a:p" if label=>("","a:pPr? a:r a:endParaRPr?"),
+        "a:pPr" if label=>("indent=0 marL=0 algn=l|ctr|r","a:buNone"),
+        "a:r" if label=>("","a:rPr !a:t"),
+        "a:rPr" if label=>("lang sz!=sz dirty=bool b=bool i=bool","a:solidFill"),
+        "a:solidFill" if label=>("","a:srgbClr"),
+        "a:endParaRPr" if label=>("lang sz=sz dirty=bool",""),
         "p:sp" if shape=>("","!p:nvSpPr !p:spPr"),
         "p:sp" if notes=>("","!p:nvSpPr !p:spPr p:style? p:txBody?"),
         "p:sp"=>("","!p:nvSpPr !p:spPr p:style? p:txBody"),

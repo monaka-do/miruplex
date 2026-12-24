@@ -1,7 +1,7 @@
 //! §§13.3.6, 13.3.8–10, 19.2–3, 20.1. 直指定の長方形とテンプレートの表題・副題。
 //! H2/H3 継承試作の拡張仮説。副題は同じ idx の body と bodyStyle を採用し、
 //! 親の a:p は案内文なので継承しない。内余白と垂直位置は属性ごとに継承。
-//! 下線以外の行内混在書式、動的フィールド、親の装飾は表示しない。
+//! 下線以外の行内混在書式、動的フィールド、マスターの装飾は表示しない。
 //! 影のぼかし方・書体・文字の高さの忠実度は未評価。
 use super::*;
 use color::Palette;
@@ -46,6 +46,7 @@ struct Sheet<'a> {
     root: &'a Node,
     shapes: Vec<&'a Node>,
     by_index: BTreeMap<i64, &'a Node>,
+    labels: Vec<&'a Node>,
 }
 impl<'a> Sheet<'a> {
     fn parse(root: &'a Node, kind: &str, palette: &Palette) -> Checked<Self> {
@@ -79,6 +80,7 @@ impl<'a> Sheet<'a> {
         let mut ids = BTreeSet::from([num(props, "id")?]);
         let mut by_index = BTreeMap::new();
         let mut shapes = vec![];
+        let mut labels = Vec::new();
         let mut title = false;
         let mut subtitle = false;
         for sp in tree.children.iter().skip(2) {
@@ -126,8 +128,12 @@ impl<'a> Sheet<'a> {
                 }
                 title |= is_title;
                 subtitle |= r == "subTitle";
+            } else if kind == "p:sldLayout" {
+                if !flag(p, "hidden", false)? {
+                    labels.push(sp);
+                }
+                continue;
             } else if kind != "p:sld" {
-                // No static rendering of a template's own decoration yet.
                 return Err(sp.err(Fault::Unsupported));
             }
             shapes.push(sp);
@@ -136,6 +142,7 @@ impl<'a> Sheet<'a> {
             root,
             shapes,
             by_index,
+            labels,
         })
     }
 }
@@ -284,6 +291,7 @@ pub(super) fn read(
         masters.insert(path, Master { sheet, palette });
     }
     let mut plans = Vec::new();
+    let mut repeated = LabelBudget::default();
     for path in slides::listing(
         doc,
         &doc.main,
@@ -308,6 +316,24 @@ pub(super) fn read(
             .flatten();
         let hidden = !flag(slide.root, "show", true)?;
         let mut items = Vec::new();
+        // §19.3.1.45. The selected layout paints below all slide content.
+        // Never project master decorations, placeholders or hidden text.
+        if !hidden {
+            for &label in &layout.labels {
+                let mut item = resolve(label, layout, &master.sheet, root, palette)?;
+                let [x, y, w, h] = item.rect;
+                if x < 0. || y < 0. || x + w > size[0] + 1e-7 || y + h > size[1] + 1e-7 {
+                    return Err(label.err(Fault::Unsupported));
+                }
+                preset::text_box(
+                    &mut item,
+                    label.one("p:spPr")?,
+                    label.one("p:txBody")?.one("a:bodyPr")?,
+                )?;
+                repeated.charge(item.text.len())?;
+                items.push(item);
+            }
+        }
         for sp in slide.shapes {
             if sp.name == "p:pic" {
                 if hidden {
@@ -348,6 +374,25 @@ pub(super) fn read(
         return Err(UNSUPPORTED);
     }
     Ok(plans.into_iter().map(|p| place(p, size)).collect())
+}
+
+// Bound amplification from repeated layout text before retaining the plans.
+// Each label has one run and no explicit line break. The full document gate
+// also charges all slide items, chart primitives and any soft breaks.
+#[derive(Default)]
+struct LabelBudget {
+    count: usize,
+    bytes: usize,
+}
+impl LabelBudget {
+    fn charge(&mut self, bytes: usize) -> Checked<()> {
+        if self.count >= 4096 || bytes > (256 << 10) - self.bytes {
+            return Err(LIMIT);
+        }
+        self.count += 1;
+        self.bytes += bytes;
+        Ok(())
+    }
 }
 
 fn resolve(
@@ -739,4 +784,19 @@ fn place(mut plan: Plan, size: [f64; 2]) -> Checked<Page> {
         items: plan.items,
         size: Some(size),
     })
+}
+
+#[cfg(test)]
+#[test]
+fn repeated_layout_text_limits() {
+    let mut many = LabelBudget::default();
+    for _ in 0..4096 {
+        many.charge(1).unwrap();
+    }
+    assert_eq!(many.charge(1), Err(LIMIT));
+    let mut large = LabelBudget::default();
+    for _ in 0..128 {
+        large.charge(2048).unwrap();
+    }
+    assert_eq!(large.charge(1), Err(LIMIT));
 }

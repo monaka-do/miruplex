@@ -10371,3 +10371,26 @@ cases:
     unit_test: {required: true, status: passed, version: rebuild-A28-5, command: python tests/rebuild/a28.py LayoutPrompt, evidence: [tests/rebuild/a28.py]}
     integration_test: {required: true, status: passed, version: rebuild-A28-5, command: python tests/rebuild/a28_browser.py, evidence: [evidence/a28-5/README.md, tests/rebuild/a28_browser.py]}
     benchmark: {required: false, status: not_required, reason: 描画予算を維持}
+- id: CT-345
+  registration_version: 2
+  registered_at: '2026-12-24T11:54:00+00:00'
+  files: [src/rebuild/src/package/office/deck.rs, src/rebuild/src/package/office/deck/grammar.rs, tests/rebuild/a28.py, tests/rebuild/a28_browser.py]
+  scope: pptx
+  category: typography
+  tags: [visibility, resources]
+  priority: P2
+  release_blocker: false
+  title: 選択レイアウトの静的テキスト矩形が描画前に停止
+  target_version: rebuild-A28-6
+  status: tested
+  targets: [EC-01, EC-02]
+  fixtures: [A07]
+  assumptions: 非プレースホルダーの単一ランと共有2枚の合成対照
+  resolution:
+    policy: agreed
+    criterion: 位置・配置元・表示順を維持し遮蔽と非表示情報の露出を防止
+  verification:
+    lean: {required: false, status: not_required, reason: 直接指定の矩形の限定描画}
+    unit_test: {required: true, status: passed, version: rebuild-A28-6, command: python tests/rebuild/a28.py LayoutStatic, evidence: [tests/rebuild/a28.py]}
+    integration_test: {required: true, status: passed, version: rebuild-A28-6, command: python tests/rebuild/a28_browser.py, evidence: [evidence/a28-6/README.md, tests/rebuild/a28_browser.py]}
+    benchmark: {required: false, status: not_required, reason: 既存予算を維持}

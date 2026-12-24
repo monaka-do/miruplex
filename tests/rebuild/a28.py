@@ -80,7 +80,7 @@ class Charts(unittest.TestCase):
     def test_a29_causes(self):
         raw = next(v for h, v in pinned(inputs()).items() if h.startswith('6875b104'))
         report = scan(raw, True)
-        self.assertEqual([(r['part'], r['byte']) for r in report['issues']], [(15,1573)])
+        self.assertEqual([(r['part'], r['byte']) for r in report['issues']], [(17,588)])
         self.assertEqual(report['warnings'][-1], AXIS)
         self.assertEqual(report['load'], 'rejected')
         report = scan(q.package(pictures(True)), True)
@@ -267,6 +267,97 @@ class LayoutPrompt(unittest.TestCase):
                     result = n.read({**doc, part:doc[part].replace(old, new, 1)}, mode)
                     self.assertNotIn('pages', result)
                     self.assertNotIn('PRIVATE_PROMPT', str(result))
+
+
+class LayoutStatic(unittest.TestCase):
+    label = 'Layout286'
+    other = 'ppt/slideLayouts/slideLayout2.xml'
+
+    @classmethod
+    def fixture(cls, owner=q.L):
+        # Keep the layout geometry and styling, but use only a synthetic label.
+        source = q.parts(next(v for h, v in pinned(inputs()).items() if h.startswith('6875b104')))
+        layout = source['ppt/slideLayouts/slideLayout3.xml']
+        shape = re.findall(rb'<p:sp>.*?</p:sp>', layout, re.S)[1]
+        assert b'<p:ph' not in shape and shape.count(b'<a:t>') == 1
+        shape = re.sub(rb'<a:t>.*?</a:t>', b'<a:t>'+cls.label.encode()+b'</a:t>', shape, flags=re.S)
+        shape = shape.replace(b'id="3"', b'id="901"', 1)
+        doc = n.deck(2, False)
+        doc[q.P] = doc[q.P].replace(b'9144000', b'12192000').replace(b'screen4x3', b'screen16x9')
+        end = b'</p:spTree>'
+        assert b'id="901"' not in doc[owner] and end in doc[owner]
+        doc[owner] = doc[owner].replace(end, shape+end)
+        return doc
+
+    def test_shared_layout(self):
+        doc = self.fixture()
+        layout = list(doc).index(q.L)+1
+        shape = doc[q.L].rindex(b'<p:sp>')
+        for mode in ([], ['--compatible']):
+            result = n.read(doc, mode)
+            self.assertEqual(result['status'], 'strict')
+            self.assertEqual(len(result['pages']), 2)
+            for pos, page in enumerate(result['pages'], 1):
+                self.assertEqual(page['part'], list(doc).index(n.slide(pos))+1)
+                self.assertEqual(page['size'], [1280.,720.])
+                expected = (['月次報告', '営業チーム'], ['今後の計画', '第 2 四半期'])[pos-1]
+                self.assertEqual([i['text'] for i in page['items']], [self.label, *expected])
+                item = page['items'][0]
+                self.assertEqual(item['preset']['kind'], 'textBox')
+                self.assertEqual(item['preset']['frame'], [57.6,672.,576.,28.8])
+                line = 10*96/72*1.25
+                for value, expected_pos in zip(item['rect'], [57.6, 672+(28.8-line)/2, 576., line], strict=True):
+                    self.assertAlmostEqual(value, expected_pos)
+                self.assertEqual((item['anchor'], item['ink'], item['fill']), (1,'8A8FA0',None))
+                self.assertAlmostEqual(item['px'], 10*96/72)
+                origins = item['origin']
+                self.assertEqual(origins['element'], [layout, shape, True])
+                for prop in ('off', 'ext', 'size', 'ink'):
+                    self.assertEqual(origins[prop][0], layout)
+                self.assertNotIn('layoutIdx', origins)
+                self.assertEqual(item['sources'], [layout, list(doc).index(LayoutPrompt.master)+1])
+
+    def test_nonvisible(self):
+        doc = self.fixture()
+        hidden = q.edit(doc, q.L, 'id="901"', 'id="901" hidden="1"')
+        unused = self.fixture(self.other)
+        for mode in ([], ['--compatible']):
+            for excluded in (hidden, unused):
+                result = n.read(excluded, mode)
+                self.assertEqual(result['status'], 'strict')
+                self.assertNotIn(self.label, str(result))
+                self.assertEqual([len(p['items']) for p in result['pages']], [2,2])
+            result = n.read(q.edit(doc, SLIDE, '<p:sld ', '<p:sld show="0" '), mode)
+            self.assertEqual(result['status'], 'strict')
+            first, second = result['pages']
+            self.assertTrue(first['hidden'])
+            self.assertEqual(first['items'], [])
+            self.assertEqual(second['items'][0]['text'], self.label)
+
+    def test_static_limits(self):
+        doc = self.fixture()
+        self.reject(q.edit(doc, q.L, 'y="6400800"', 'y="2130425"'), stage='Layout')  # covered by title
+        for old, new in [
+            ('<a:lstStyle/><a:p><a:pPr indent="0"', '<a:lstStyle><a:lvl1pPr/></a:lstStyle><a:p><a:pPr indent="0"'),
+            ('sz="1000" dirty="0"', 'sz="1000" dirty="bad"'),
+            ('y="6400800"', 'y="6858000"'),  # outside slide
+            ('<a:ln></a:ln>', '<a:ln w="12700"/>'),
+            ('<a:ln></a:ln>', '<a:ln><a:solidFill><a:srgbClr val="000000"/></a:solidFill></a:ln>'),
+            ('id="901"', 'id="2"'),
+            ('<p:sldLayout ', '<p:sldLayout showMasterSp="0" '),
+        ]:
+            with self.subTest(change=new):
+                self.reject(q.edit(doc, q.L, old, new))
+        self.reject(self.fixture(LayoutPrompt.master))
+        self.reject(q.edit(doc, SLIDE, '<p:sld ', '<p:sld showMasterSp="0" '))
+
+    def reject(self, doc, stage='Structure'):
+        for mode in ([], ['--compatible']):
+            result = n.read(doc, mode)
+            self.assertEqual(result.get('stage'), stage)
+            self.assertIn(result['status'], ('invalid', 'unsupported'))
+            self.assertFalse(result.get('pages'))
+            self.assertNotIn(self.label, str(result))
 
 
 if __name__ == '__main__':
