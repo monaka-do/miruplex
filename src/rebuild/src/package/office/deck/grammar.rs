@@ -418,6 +418,9 @@ fn check_node(n: &Node, mut scope: Context) -> Checked<()> {
     }
     attrs(n, spec)?;
     order(n, pattern)?;
+    if shape && n.name == "a:prstGeom" && n.attr("prst") == Some("roundRect") {
+        return super::preset::adjustment(n).map(|_| ());
+    }
     for c in &n.children {
         let child_scope = if shape && n.name == "p:spPr" && c.name == "a:solidFill" {
             Context::ShapeFill
@@ -530,6 +533,20 @@ mod tests {
         ] {
             assert_eq!(check(body), Err(expected), "{body}");
         }
+    }
+
+    #[test]
+    fn a28_adjustable_round_rect_is_geometry_only() {
+        let p = Profile::Transitional;
+        let input = format!(
+            r#"<a:prstGeom xmlns:a="{}" prst="roundRect"><a:avLst><a:gd name="adj" fmla="val 4688"/></a:avLst></a:prstGeom>"#,
+            uri(p, "a")
+        );
+        let part = xml::parse(1, input.as_bytes(), Default::default()).unwrap();
+        let tree = crate::mce::select(&part, &[]).unwrap();
+        let root = node(p, 1, tree, &mut 128).unwrap();
+        assert!(check_node(&root, Context::Ordinary).is_err());
+        assert!(check_node(&root, Context::Geometry).is_ok());
     }
 
     #[test]

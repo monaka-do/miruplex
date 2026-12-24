@@ -10,6 +10,7 @@ pub(in super::super) struct Preset {
     frame: [f64; 4],
     opacity: f64,
     flip: [bool; 2],
+    adjustment: Option<i32>,
     stroke: Option<(f64, String, bool, bool)>,
 }
 impl Preset {
@@ -18,7 +19,7 @@ impl Preset {
     pub(in super::super) fn section(&self) -> Value {
         let [x, y, w, h] = self.frame;
         let [fx, fy] = self.flip;
-        match &self.stroke {
+        let mut data = match &self.stroke {
             Some((width, color, dash, arrow)) => {
                 json!([
                     self.kind,
@@ -36,13 +37,48 @@ impl Preset {
                 ])
             }
             None => json!([self.kind, x, y, w, h, self.opacity, fx, fy]),
+        };
+        if let Some(adj) = self.adjustment {
+            // Keep the four stroke slots reserved even for a fill-only shape.
+            if let Value::Array(values) = &mut data {
+                values.resize(12, Value::Null);
+                values.push(json!(adj));
+            }
         }
+        data
     }
 
     pub(in super::super) fn wire(&self) -> Value {
-        json!({"kind":self.kind,"frame":self.frame,"opacity":self.opacity,
-            "flip":self.flip,"stroke":self.stroke})
+        let mut value = json!({"kind":self.kind,"frame":self.frame,"opacity":self.opacity,
+            "flip":self.flip,"stroke":self.stroke});
+        if let Some(adj) = self.adjustment {
+            value["adjustment"] = json!(adj);
+        }
+        value
     }
+}
+
+// DrawingML roundRect: a = pin(0, adj, 50000). No guide evaluation.
+pub(super) fn adjustment(geom: &Node) -> Checked<Option<(i32, &Node)>> {
+    let Some(list) = geom.child("a:avLst") else {
+        return Ok(None);
+    };
+    list.check("a:avLst", &[])?;
+    order(list, "a:gd?")?;
+    let Some(gd) = list.child("a:gd") else {
+        return Ok(None);
+    };
+    gd.leaf("a:gd", &["name", "fmla"])?;
+    if geom.get("prst")? != "roundRect" || gd.get("name")? != "adj" {
+        return Err(gd.err(Fault::Unsupported));
+    }
+    let value = gd
+        .get("fmla")?
+        .strip_prefix("val ")
+        .filter(|s| s.strip_prefix('-').unwrap_or(s).len() <= 10 && !s.starts_with('+'))
+        .and_then(|s| s.parse::<i32>().ok())
+        .ok_or_else(|| gd.err(Fault::Unsupported))?;
+    Ok(Some((value.clamp(0, 50000), gd)))
 }
 
 pub(super) fn shape(
@@ -140,6 +176,10 @@ pub(super) fn shape(
         frame: item.rect,
         opacity,
         flip: flips,
+        adjustment: adjustment(geom)?.map(|(value, gd)| {
+            source(item, "adjustment", gd.origin("fmla"));
+            value
+        }),
         stroke,
     });
     Ok(())
@@ -182,6 +222,7 @@ pub(super) fn text_box(item: &mut Item, props: &Node, body: &Node) -> Checked<()
         frame: item.rect,
         opacity: 1.,
         flip: [false, false],
+        adjustment: None,
         stroke: None,
     });
     Ok(())
@@ -369,6 +410,7 @@ mod tests {
                 split: None,
                 opacity: 1.,
                 flip: [false; 2],
+                adjustment: None,
                 stroke: None,
             }),
             ..Item::default()
@@ -411,6 +453,7 @@ mod tests {
                 split: None,
                 opacity: 1.,
                 flip: [false; 2],
+                adjustment: None,
                 stroke: Some((8., "0000FF".into(), false, false)),
             }),
             shadow: Some((0., 100., 0., "FF0000".into(), 1.)),
@@ -475,6 +518,7 @@ mod tests {
                         split: Some(6),
                         opacity: 1.,
                         flip: [false; 2],
+                        adjustment: None,
                         stroke: None,
                     }),
                     ..item("春夏秋".into())

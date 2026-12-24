@@ -1,0 +1,20 @@
+{
+  "kind": "stop",
+  "byte": 2476,
+  "spec": "20.1.9.18",
+  "reason": "CT-350。角丸の調整値を適用し部品21 +1467のa:gdを通過、+2476の重複a:pPrへ。厳密・旧版・警告・安全条件を維持。",
+  "review": {
+    "inputs": "778120b8284fd62bbadcaa0d1988a1b4dbcbf2cdc26f10ca9099a20d6b501764",
+    "developer": "root",
+    "reviewer": "qa288",
+    "checks": [
+      "design",
+      "rebuild",
+      "spec",
+      "work",
+      "regressions"
+    ],
+    "safety": true,
+    "reason": "CT-350。qa288がH21-1の再測定・候補ハッシュ・安全性を照合。角丸単独3試験と統合21検査、70判定、H20全5項目合格。現行位置のみ変更、厳密拒否と旧版維持。\n"
+  }
+}

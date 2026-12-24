@@ -80,7 +80,7 @@ class Charts(unittest.TestCase):
     def test_a29_causes(self):
         raw = next(v for h, v in pinned(inputs()).items() if h.startswith('6875b104'))
         report = scan(raw, True)
-        self.assertEqual([(r['part'], r['byte']) for r in report['issues']], [(21,1467)])
+        self.assertEqual([(r['part'], r['byte']) for r in report['issues']], [(21,2476)])
         self.assertEqual(report['warnings'][-1], AXIS)
         self.assertEqual(report['load'], 'rejected')
         report = scan(q.package(pictures(True)), True)
@@ -459,6 +459,73 @@ class SlideTitle(unittest.TestCase):
                     self.assertIn(result['status'], ('unsupported','invalid'))
                     self.assertFalse(result.get('pages'))
                     self.assertNotIn('月次報告', str(result))
+
+
+GUIDE = b'<a:gd name="adj" fmla="val 4688"/>'
+
+
+def round_rects(portrait=False, stroke=True):
+    """A28-8. Three original cards, isolated from overlaid text on a synthetic slide."""
+    source = q.parts(next(v for h, v in pinned(inputs()).items() if h.startswith('6875b104')))
+    cards = [sp for sp in re.findall(rb'<p:sp>.*?</p:sp>', source['ppt/slides/slide2.xml'], re.S)
+             if b'prst="roundRect"' in sp]
+    assert len(cards) == 3 and all(sp.count(GUIDE) == 1 and b'<p:txBody' not in sp for sp in cards)
+    shapes = b''.join(cards)
+    if portrait:
+        shapes = shapes.replace(b'cx="3383280" cy="2926080"', b'cx="2926080" cy="3383280"')
+    if not stroke:
+        shapes = re.sub(rb'<a:ln .*?</a:ln>', b'', shapes, flags=re.S)
+    doc = n.deck(1, False)
+    doc[q.P] = doc[q.P].replace(b'9144000', b'12192000').replace(b'screen4x3', b'screen16x9')
+    doc[SLIDE] = re.sub(rb'<p:sp>.*?</p:spTree>', shapes+b'</p:spTree>', doc[SLIDE], flags=re.S)
+    return doc
+
+
+class RoundRect(unittest.TestCase):
+    def test_three_cards(self):
+        doc = round_rects()
+        for mode in ([], ['--compatible']):
+            result = n.read(doc, mode)
+            self.assertEqual(result['status'], 'strict', str(result)[:150])
+            page, = result['pages']
+            self.assertEqual([i['rect'] for i in page['items']],
+                             [[x,172.8,355.2,307.2] for x in (76.8,470.4,864.)])
+            offsets = [m.start() for m in re.finditer(b'fmla="val 4688"', doc[SLIDE])]
+            self.assertEqual(len(offsets), 3)
+            for item, offset in zip(page['items'], offsets):
+                self.assertEqual(item['preset']['kind'], 'roundRect')
+                self.assertEqual(item['preset']['adjustment'], 4688)
+                self.assertEqual(item['origin']['adjustment'], [page['part'], offset, True])
+                self.assertEqual(item['preset']['stroke'], [4/3, 'EEECE1', False, False])
+                self.assertEqual(item['shadow'], [0., 4., 8., '000000', .15])
+
+    def test_pin_and_default(self):
+        doc = round_rects(portrait=True, stroke=False)
+        for value, expected in [(None, None), (-1, 0), (0, 0), (50000, 50000), (50001, 50000)]:
+            with self.subTest(value=value):
+                guide = b'' if value is None else GUIDE.replace(b'4688', str(value).encode())
+                result = n.read({**doc, SLIDE:doc[SLIDE].replace(GUIDE, guide)}, [])
+                self.assertEqual(result['status'], 'strict')
+                first = result['pages'][0]['items'][0]
+                self.assertEqual(first['rect'][2:], [307.2, 355.2])
+                self.assertIsNone(first['preset']['stroke'])
+                self.assertEqual(first['preset'].get('adjustment'), expected)
+                self.assertEqual('adjustment' in first['origin'], value is not None)
+
+    def test_unsupported_guides(self):
+        doc = round_rects()
+        for old, new in [
+            (GUIDE, GUIDE*2), (b'prst="roundRect"', b'prst="ellipse"'),
+            (b'name="adj"', b'name="adj2"'), (b'name="adj"', b'name="adj" x="1"'),
+            (GUIDE, GUIDE[:-2]+b'><a:gd/></a:gd>'),
+            *((b'val 4688', bad) for bad in [b'val', b'val 1 2', b'val adj', b'val 1.1',
+                 b'val 2147483648', b'val -2147483649', b'*/ w 1 2']),
+        ]:
+            for mode in ([], ['--compatible']):
+                with self.subTest(new=new, mode=mode):
+                    result = n.read({**doc, SLIDE:doc[SLIDE].replace(old, new, 1)}, mode)
+                    self.assertIn(result['status'], ('invalid', 'unsupported'))
+                    self.assertFalse(result.get('pages'))
 
 
 if __name__ == '__main__':

@@ -1596,7 +1596,7 @@ interface DisplayResult {
 // A23. DrawingML unadjusted presets, ISO/IEC 29500-1 §§20.1.9.18, 20.1.10.56.
 // No document path commands or URL-valued paints cross this boundary.
 type Preset = [string, number, number, number, number, number, boolean, boolean,
-               number?, string?, boolean?, boolean?];
+               (number|null)?, (string|null)?, (boolean|null)?, (boolean|null)?, number?];
 
 // At 1:1 Chromium rasterizes fractional CSS shadow offsets unevenly.
 // Keep the original DrawingML values for layout, rotation and diagnostics.
@@ -1609,13 +1609,19 @@ function shadowOffset(item: SlideItem, radius:number, value:number):number {
 // axis-aligned lines have a verified path length here.
 function validatePreset(item: SlideItem, width: number, height: number): number {
     const p = item.preset;
-    requireValid(Array.isArray(p) && (p.length === 8 || p.length === 12));
+    requireValid(Array.isArray(p) && (p.length === 8 || p.length === 12 || p.length === 13));
     const [kind, x, y, w, h, opacity, fx, fy, weight, rgb, dash, arrow] = p;
     requireValid(typeof kind === "string" && [x,y,w,h,opacity].every(Number.isFinite) &&
         opacity > 0 && opacity <= 1 && typeof fx === "boolean" && typeof fy === "boolean" &&
         w >= 0 && h >= 0 && w <= 4096 && h <= 4096 && w*h <= 8*mib &&
         x < width && y < height && x+w >= 0 && y+h >= 0 && item.image === null);
-    if (p.length === 12) {
+    if (p.length === 13) {
+        const adj = p[12];
+        requireValid(kind === "roundRect" && typeof adj === "number" &&
+            Number.isInteger(adj) && adj >= 0 && adj <= 50000);
+    }
+    const noStroke = p.length === 13 && weight === null && rgb === null && dash === null && arrow === null;
+    if (p.length !== 8 && !noStroke) {
         requireValid(typeof weight === "number" && weight > 0 && weight <= 128 && color(rgb) &&
             typeof dash === "boolean" && typeof arrow === "boolean" && (!(dash || arrow) || kind === "line"));
     }
@@ -1693,7 +1699,7 @@ function drawPreset(box: SVGSVGElement, item: SlideItem) {
         return "#" + [1,3,5].map(i=>Math.round(target*f + (1-f) *
             parseInt(fill.slice(i,i+2),16)).toString(16).padStart(2,"0")).join("");
     }
-    const a=w/2, b=h/2, s=Math.min(w,h), q=s/4, r=s*.16667;
+    const a=w/2, b=h/2, s=Math.min(w,h), q=s/4;
     const oval = (rx:number, ry:number, cy=b) =>
         `M${a-rx} ${cy}a${rx} ${ry} 0 1 1 ${rx*2} 0a${rx} ${ry} 0 1 1 ${-rx*2} 0Z`;
     switch (kind) {
@@ -1726,6 +1732,8 @@ function drawPreset(box: SVGSVGElement, item: SlideItem) {
     case "rightArrow":
         path(`M0 ${b/2}H${w-s/2}V0L${w} ${b}L${w-s/2} ${h}V${1.5*b}H0Z`); break;
     case "roundRect": case "wedgeRoundRectCallout": {
+        const adj = item.preset![12];
+        const r = adj === undefined ? s*.16667 : s*adj/100000;
         const arc=`A${r} ${r} 0 0 1 `;
         const tail = kind==="roundRect" ? "" : `H${w*5/12}L${w*.29167} ${h*1.125}L${w/6} ${h}`;
         path(`M0 ${r}${arc}${r} 0H${w-r}${arc}${w} ${r}V${h-r}${arc}${w-r} ${h}${tail}H${r}${arc}0 ${h-r}Z`);

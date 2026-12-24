@@ -10486,3 +10486,26 @@ cases:
     unit_test: {required: true, status: passed, version: harness-H21-3, command: python tools/test_work.py FidelityPolicy, evidence: [tools/harness/test_h21.py]}
     integration_test: {required: true, status: passed, version: harness-H21-3, command: python tools/verify.py work, evidence: [docs/agent-workflow.md, tools/test_work.py]}
     benchmark: {required: false, status: not_required, reason: 判定条件を検査}
+- id: CT-350
+  registration_version: 2
+  registered_at: '2026-12-24T13:00:00+00:00'
+  files: [src/rebuild/src/package/office/deck/preset.rs, web/rebuild/view.ts, src/rebuild/src/package/office/deck/grammar.rs, tests/rebuild/a28.py, tests/rebuild/a28_browser.py]
+  scope: pptx
+  category: drawing
+  tags: [visibility]
+  priority: P2
+  release_blocker: false
+  title: 単一の整数で角丸長方形の半径を指定すると停止
+  target_version: rebuild-A28-8
+  status: tested
+  targets: [EC-01, EC-02]
+  fixtures: [A07]
+  assumptions: 合成原本から生成した1枚、文字なしの単独図形のみ
+  resolution:
+    policy: agreed
+    criterion: 短辺と調整値による半径・出所・線を照合し未知の式と不正な伝送値を拒否
+  verification:
+    lean: {required: false, status: not_required, reason: 整数指定と描画の限定対応}
+    unit_test: {required: true, status: passed, version: rebuild-A28-8, command: python tests/rebuild/a28.py RoundRect, evidence: [tests/rebuild/a28.py]}
+    integration_test: {required: true, status: passed, version: rebuild-A28-8, command: python tests/rebuild/a28_browser.py, evidence: [evidence/a28-8/README.md, tests/rebuild/a28_browser.py]}
+    benchmark: {required: false, status: not_required, reason: 既存予算を維持}

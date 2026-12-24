@@ -229,6 +229,53 @@ def inspect(browser, server):
                          list(q.package(masked))) == 'ok'
     assert svg.text_content() == '営業チーム'
     assert '月次報告' not in page.locator('#page').inner_html()
+    from a28 import GUIDE, round_rects
+    for serial, (portrait, stroke, adjusted) in enumerate([
+            (False, True, True), (False, False, True), (True, True, True),
+            (True, False, True), (False, True, False)], start=19):
+        cards = round_rects(portrait, stroke)
+        if not adjusted:
+            cards[SLIDE] = cards[SLIDE].replace(GUIDE, b'')
+        assert page.evaluate('([d,id])=>reader.openDisplay(new Uint8Array(d),id,1)',
+                             [list(q.package(cards)),serial]) == 'ok'
+        paths = svg.locator('[data-preset="roundRect"] path[data-part="body"]')
+        assert paths.count() == 3
+        radius = 2926080/9525 * (4688 if adjusted else 16667)/100000
+        for path in paths.all():
+            assert path.get_attribute('fill') == '#EEECE1'
+            assert path.get_attribute('stroke') == ('#EEECE1' if stroke else 'none')
+            arcs = path.get_attribute('d').split('A')[1:]
+            assert len(arcs) == 4
+            for arc in arcs:
+                rx, ry, angle, large, sweep, _ = arc.split(maxsplit=5)
+                assert math.isclose(float(rx), radius) and math.isclose(float(ry), radius)
+                assert (angle, large, sweep) == ('0', '0', '1')
+        if serial == 19:
+            viewport = Image.open(BytesIO(svg.screenshot(path=out/'cards.png'))).convert('RGB')
+            assert viewport.size == (1280, 720)
+            for x in (77, 470, 864):
+                assert viewport.getpixel((x+1,174)) != (238,236,225)
+                assert viewport.getpixel((x+8,181)) == (238,236,225)
+    page.evaluate("""async () => {
+        const {validateSection} = await import('./view.js');
+        const shape = {rect:[10,10,64,48], fill:"AABBCC", ink:"000000", text:"",
+            px:1, bold:false, italic:false, align:0, border:false, line:0, image:null,
+            row:0, col:0, rowSpan:0, span:0, turn:0, insets:[0,0,0,0], anchor:0, shadow:null};
+        const check = preset => validateSection(JSON.stringify({position:1,kind:"pptx",
+            size:[96,96],items:[{...shape,preset}]}),1);
+        const base = ["roundRect",10,10,64,48,1,false,false];
+        const bare = [...base,null,null,null,null,0];
+        const outlined = [...base,1,"EEECE1",false,false,50000];
+        check(bare);
+        check(outlined);
+        for (const invalid of [[...base,4688], [...bare,1], ...[-1,50001,0.5,"1",null].map(
+                value => [...outlined.slice(0,12),value]), ["ellipse",...bare.slice(1)],
+                [...base,null,"EEECE1",null,null,4688], [...base,0,null,null,null,4688],
+                [...base,1,"EEECE1",false,true,4688]]) {
+            try { check(invalid); } catch { continue; }
+            throw Error("invalid adjusted preset accepted");
+        }
+    }""")
     assert not errors
     report = dict(browser=browser.version, wasm=digest(WASM.read_bytes()), font=font_identity(),
                   viewport=[1280,800], dpr=1, mixed=digest(mixed), input=digest(raw), png=digest(png))
