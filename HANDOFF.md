@@ -6,6 +6,8 @@ H8 の確認時点は `feature/ooxml-engine` の `5d8d1e0`。再開時は現在�
 
 ## 再開手順
 
+次は [A23 の PowerPoint 再現改善](docs/rebuild/a23.md) を優先する。実機照合は引き続き保留。3枚目の折り返し・自動調整と回転・影付き図形の見切れを合成対照で確認する。Excel の配色・文字・凡例は [A26](docs/codex-tasks-2026-12-21.md#a26) に引き継ぎ、A20 の外観判定は保留する。
+
 `5d8d1e0` で確認した手順。再開時の [CI 設定](.github/workflows/ci.yml)、[検証器](tools/verify.py)、[新エンジンの検査](tools/rebuild/check_candidate.py) を参照し、Linux でリポジトリのルートから実行する。
 
 1. Node.js 22、npm、Python 3.12 の仮想環境、rustup と [Rust 1.85.1・WASM ターゲット](rust-toolchain.toml) を用意する。初回は [README の検証手順](README.md#検証する) に従って rustfmt、Clippy、Python 依存、Playwright と日本語フォントを準備し、`npm ci` で依存を揃える。
@@ -44,11 +46,11 @@ H8 の確認時点は `feature/ooxml-engine` の `5d8d1e0`。再開時は現在�
 
 **公開判定とデモ**　[file-limit](evidence/file-limit/README.md)、[iso-private](evidence/iso-private/README.md)、[prepub](evidence/prepub/README.md)、[private-demo](evidence/private-demo/README.md)、[publication-issues](evidence/publication-issues/README.md)、[pxd-private](evidence/pxd-private/README.md)、[readiness](evidence/readiness/README.md)、[release-next](evidence/release-next/README.md)、[sample-tabs](evidence/sample-tabs/README.md)、[wordflow-private](evidence/wordflow-private/README.md)
 
-## A16-1 の引き継ぎ
+### A16-1 の引き継ぎ
 
 [CT-320 と次の停止](docs/rebuild/a16.md) を参照。明示互換のみで未参照のマスター宣言を除外。厳密・互換とも 2/12。次の共通停止はノートマスターの p:notesStyle が2件。A19 は保留。実機互換の証明や実資料の検証は未実施。
 
-## A21 の引き継ぎ
+### A21 の引き継ぎ
 
 [CT-321](docs/rebuild/a19.md) で合計件数による判定を廃止し、元から開けた原本の成功を両モードで個別に検査する。[PPTX の停止履歴](docs/rebuild/a21.md) を参照。実機忠実度と公開の画面確認は保留。
 CT-322 は明示互換のホストで 6cb576b8 の4枚を確認。A19 は hold-new-screen。通常入口の厳密解析と公開保留を維持する。
@@ -59,10 +61,10 @@ CT-326・327 は表示時の改行と破線の上限検査。大量描画は行�
 CT-328 は非公開デモの互換表示時の終端。A23 は実機照合保留、完了判定なし。
 CT-329・330 は a0884c7 の CI 失敗に対応。TLC 7設定、A18-4 2ブラウザで合格。CI と同一版での確認は保留。
 
-## A22 の引き継ぎ
+### A22 の引き継ぎ
 
 [CT-331](docs/rebuild/a22.md) を参照。A20 と組み合わせた原本は図表付きシートの寸法で停止。
 
-## A20 の引き継ぎ
+### A20 の引き継ぎ
 
 [CT-319 と CT-332](docs/rebuild/a20.md) を参照。[A24](docs/rebuild/a24.md) 統合で原本の2シートを表示。[A25](docs/rebuild/a25.md) で重なり順を Excel 印刷と照合し第2軸を修正。配色など外観全体の判定は保留。
