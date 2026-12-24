@@ -50,7 +50,9 @@ impl Item {
             (w + 4. * radius + a.abs()) * (h + 4. * radius + b.abs())
         };
         let [_, _, w, h] = self.rect;
-        let [_, _, bw, bh] = self.slide_bounds();
+        let (margin, tip) = preset::paint_padding(self);
+        let (w, h) = (w + 2. * margin, h + 2. * margin + tip);
+        let [_, _, bw, bh] = preset::paint_bounds(self);
         let angle = i64::from(self.angle.unwrap_or(0)).rem_euclid(FULL);
         let (c, s) = effects::offset(1., angle);
         let (a, b) = (dx * c + dy * s, dy * c - dx * s);

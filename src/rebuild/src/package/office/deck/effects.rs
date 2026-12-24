@@ -128,6 +128,7 @@ pub(super) fn check_coverage(areas: &mut Vec<TextArea>, item: &Item) -> Checked<
     let [x, y, w, h] = item.slide_bounds();
     if let Some((dx, dy, radius, _, opacity)) = &item.shadow {
         let spread = 2. * radius;
+        let [x, y, w, h] = preset::paint_bounds(item);
         let (sx, sy) = (x + dx, y + dy);
         let transmission = 1. - (opacity * 255.).round() / 255.;
         for area in &mut *areas {

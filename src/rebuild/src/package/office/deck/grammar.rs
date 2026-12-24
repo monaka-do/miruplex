@@ -61,6 +61,41 @@ pub(in super::super) fn percent_literal(s: &str) -> bool {
     s.strip_suffix('%')
         .is_some_and(|s| unsigned_decimal(s, true))
 }
+// §21.1.2.1.3, CT_TextNormalAutofit. Transitional accepts thousandths
+// of a percent or a percentage string. Avoid floating-point rounding of
+// unsupported precision (especially a nonzero spacing reduction to zero).
+pub(super) fn fit_percent(n: &Node, key: &str) -> Checked<i64> {
+    let (low, high) = if key == "fontScale" {
+        (1000, 100000)
+    } else {
+        (0, 13200000)
+    };
+    let Some(value) = n.get(key)?.strip_suffix('%') else {
+        range(n, key, low, high)?;
+        return num(n, key);
+    };
+    if !unsigned_decimal(value.strip_prefix('-').unwrap_or(value), false) {
+        return Err(n.mismatch(Mismatch::Type));
+    }
+    let (whole, fraction) = value.split_once('.').unwrap_or((value, ""));
+    let fraction = fraction.trim_end_matches('0');
+    let unsupported = || n.mismatch(Mismatch::Pattern);
+    if value.starts_with('-') || fraction.len() > 3 {
+        return Err(unsupported());
+    }
+    let mut scaled = whole
+        .parse::<i64>()
+        .ok()
+        .filter(|v| *v <= high / 1000)
+        .ok_or_else(unsupported)?;
+    for digit in fraction.bytes().chain(std::iter::repeat(b'0')).take(3) {
+        scaled = scaled * 10 + i64::from(digit - b'0');
+    }
+    if !(low..=high).contains(&scaled) {
+        return Err(unsupported());
+    }
+    Ok(scaled)
+}
 // ISO 29500-1 §§20.1.10.16, 22.9.2.15. Do not coerce integers or
 // dimension attributes into lengths, or silently round lengths to EMUs.
 fn length(s: &str) -> Option<(&str, f64)> {
@@ -147,6 +182,14 @@ fn attrs(n: &Node, spec: &str) -> Checked<()> {
             "lvl" => range(n, key, 0, 8)?,
             "pct" if percent_literal(val) => return Err(n.mismatch(Mismatch::Pattern)),
             "pct" => range(n, key, 0, 100000)?,
+            "scale" => {
+                fit_percent(n, key)?;
+            }
+            "reduction" => {
+                if fit_percent(n, key)? != 0 {
+                    return Err(n.mismatch(Mismatch::Pattern));
+                }
+            }
             "space"
                 if val
                     .strip_suffix('%')
@@ -296,7 +339,9 @@ fn check_node(n: &Node, mut scope: Context) -> Checked<()> {
         "p:style"=>("","!a:lnRef !a:fillRef !a:effectRef !a:fontRef"),
         "a:fontRef"=>("idx!=major|minor",FILL),
         "p:txBody"=>("","!a:bodyPr a:lstStyle !a:p+"),
-        "a:bodyPr" if textbox=>("wrap=square anchor=t|ctr|b lIns=int rIns=int tIns=int bIns=int rtlCol=bool vert=horz|eaVert","a:normAutofit?"),
+        "a:bodyPr" if textbox=>("wrap=square anchor=t|ctr|b lIns=int rIns=int tIns=int bIns=int rtlCol=bool vert=horz|eaVert","a:noAutofit|a:normAutofit?"),
+        "a:noAutofit" if textbox=>("",""),
+        "a:normAutofit" if textbox=>("fontScale=scale lnSpcReduction=reduction",""),
         "a:bodyPr"=>("anchor=t|ctr|b lIns=int rIns=int tIns=int bIns=int rtlCol=bool vert=horz|eaVert","a:normAutofit?"),
         "a:pPr"|"a:defPPr"|"a:lvl1pPr"|"a:lvl2pPr"|"a:lvl3pPr"|"a:lvl4pPr"|"a:lvl5pPr"|"a:lvl6pPr"|"a:lvl7pPr"|"a:lvl8pPr"|"a:lvl9pPr"=>
             ("lvl=lvl algn=l|ctr|r defTabSz=int eaLnBrk=bool hangingPunct=bool indent=indent latinLnBrk=bool marL=margin rtl=bool",

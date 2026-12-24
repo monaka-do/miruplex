@@ -768,9 +768,14 @@ export function validateSection(source: string, position: number, images: Raster
                 const localX = dx * rotation.c + dy * rotation.s;
                 const localY = dy * rotation.c - dx * rotation.s;
                 requireValid(Math.abs(localX) <= 256 && Math.abs(localY) <= 256);
+                // Charge the same expanded viewport that drawPreset paints.
+                const [margin, tip] = paintPadding((item as SlideItem).preset);
+                const localW = w + 2*margin, localH = h + 2*margin + tip;
+                const projectedW = localW*Math.abs(rotation.c) + localH*Math.abs(rotation.s);
+                const projectedH = localW*Math.abs(rotation.s) + localH*Math.abs(rotation.c);
                 shadowArea += Math.max(
-                    (w + 4 * radius + Math.abs(localX)) * (h + 4 * radius + Math.abs(localY)),
-                    (2 * halfW + 4 * radius + Math.abs(dx)) * (2 * halfH + 4 * radius + Math.abs(dy)));
+                    (localW + 4 * radius + Math.abs(localX)) * (localH + 4 * radius + Math.abs(localY)),
+                    (projectedW + 4 * radius + Math.abs(dx)) * (projectedH + 4 * radius + Math.abs(dy)));
                 requireValid(++shadows <= 64 && shadowArea <= 16 * mib);
             }
         }
@@ -1511,6 +1516,14 @@ function validatePreset(item: SlideItem, width: number, height: number): number 
     return 0;
 }
 
+// Match deck/preset.rs. Expand only the local clip, never the
+// transformation origin. The callout's extra height is below the body.
+function paintPadding(preset?: Preset): [number,number] {
+    if (!preset) return [0,0];
+    const margin = (preset[8] ?? 0) * (preset[11] ? 3 : preset[0] === "line" ? 0 : .5);
+    return [margin, preset[0] === "wedgeRoundRectCallout" ? preset[4] / 8 : 0];
+}
+
 // Default preset guides, adapted from Apache POI 5.4.1 (assets/presets-LICENSE.txt).
 // Compute in the uncut frame; the outer page clips off-slide portions.
 function drawPreset(box: SVGSVGElement, item: SlideItem) {
@@ -1519,11 +1532,10 @@ function drawPreset(box: SVGSVGElement, item: SlideItem) {
     const group = element("g", {transform:`translate(${x-left} ${y-top})`});
     // The line viewport includes the pen but the triangle extends to both
     // sides. The placement checks reserve its full halo and the outline.
-    if ((weight || kind === "wedgeRoundRectCallout") && !item.shadow && item.angle === undefined) {
+    const [margin,tip] = paintPadding(item.preset);
+    if (margin || tip) {
         // Clip all curves at their validated paint bounds, including Bézier
         // overshoot. Preserve the uncut geometry with a local viewBox.
-        const margin = (weight ?? 0) * (arrow ? 3 : kind === "line" ? 0 : .5);
-        const tip = kind === "wedgeRoundRectCallout" ? h / 8 : 0;
         const width = item.rect[2] + 2*margin, height = item.rect[3] + 2*margin + tip;
         box.setAttribute("x",String(left-margin));
         box.setAttribute("y",String(top-margin));

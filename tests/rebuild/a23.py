@@ -92,9 +92,12 @@ def inspect(browser, server):
     assert page.evaluate('reader.openDisplay(source.slice(),2,1)') == strict
     assert not warning.count() and not svg.count()
     from a23_boundary import check_boundary
-    from a23_shapes import check_wrapping
+    from a23_shapes import check_wrapping, check_clipping
+    from a23_text import check_autofit
     check_boundary(page)
     check_wrapping(page)
+    check_clipping(page, out)
+    check_autofit(page, out)
     assert not errors and set(server.served) == {report['wasm']}
     (out/'report.json').write_text(json.dumps(report,indent=2)+'\n')
     print('A23 synthetic screens',out.relative_to(ROOT))

@@ -1,0 +1,29 @@
+{
+  "commit": "4e0a40f87358f4a0ce694be616aae968a9edf906",
+  "dirty": true,
+  "command": "sh tools/rebuild/build.sh && python tests/rebuild/a23.py",
+  "chromium": "156.0.8078.79",
+  "fonts_sha256": "e68c3f37fb914ea298c842aea11946c56b8bb1a53605b1239eb0ef0e99e13049",
+  "viewports": [
+    "1200x800@1"
+  ],
+  "output": "target/a23/screens-_550p0mz",
+  "sha256": {
+    "initial-1.png": "ecfe4d502879c98f31f8cb516b911aa2356b2031520c0e93c0cde7d37bac9a7e",
+    "initial-2.png": "1419101e0f81cdd99fb5bd291dc7c6bb930ce0233acbd1c76581b7ce4b791cce",
+    "initial-3.png": "70813f61183f04abc2ab25f62c22288438a3d4543bc64fea9e48ea111ffd42e3",
+    "initial-4.png": "dc1a137fdefbd78a9a7bd649433aa38d987cc35f7ba6c73867045e465bbb2c25",
+    "notice.png": "3918df7ce4bf535a22e3d830a68006367d1310b084e249a079161771a9343c05",
+    "repeat-1.png": "ecfe4d502879c98f31f8cb516b911aa2356b2031520c0e93c0cde7d37bac9a7e",
+    "repeat-2.png": "1419101e0f81cdd99fb5bd291dc7c6bb930ce0233acbd1c76581b7ce4b791cce",
+    "repeat-3.png": "70813f61183f04abc2ab25f62c22288438a3d4543bc64fea9e48ea111ffd42e3",
+    "repeat-4.png": "dc1a137fdefbd78a9a7bd649433aa38d987cc35f7ba6c73867045e465bbb2c25",
+    "report.json": "f65edad28ac3e06f73115aedbd6297ddbfbbc66d7afc2381df84ddf55e049a3d",
+    "restored-1.png": "ecfe4d502879c98f31f8cb516b911aa2356b2031520c0e93c0cde7d37bac9a7e",
+    "restored-2.png": "1419101e0f81cdd99fb5bd291dc7c6bb930ce0233acbd1c76581b7ce4b791cce",
+    "restored-3.png": "70813f61183f04abc2ab25f62c22288438a3d4543bc64fea9e48ea111ffd42e3",
+    "restored-4.png": "dc1a137fdefbd78a9a7bd649433aa38d987cc35f7ba6c73867045e465bbb2c25",
+    "shape.png": "b8920dde755d82c62a4b18fc6b8ab57f0f134a841f5cee0d0e7278c3c64d922e",
+    "text.png": "2ee81981697c6ac339962c48e5079f208f2522ed4aa34c4582e6cfeb36f6ac31"
+  }
+}

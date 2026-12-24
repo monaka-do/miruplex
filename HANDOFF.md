@@ -6,7 +6,7 @@ H8 の確認時点は `feature/ooxml-engine` の `5d8d1e0`。再開時は現在�
 
 ## 再開手順
 
-次は [A23 の PowerPoint 再現改善](docs/rebuild/a23.md) を優先する。実機照合は引き続き保留。3枚目の折り返し・自動調整と回転・影付き図形の見切れを合成対照で確認する。Excel の配色・文字・凡例は [A26](docs/codex-tasks-2026-12-21.md#a26) に引き継ぎ、A20 の外観判定は保留する。
+[A23 の PowerPoint 再現改善](docs/rebuild/a23.md) は直接指定の縮率・折り返し、回転時の尾と輪郭、外影の保護範囲を合成対照で検証済み。実機照合は引き続き保留。再開時は同じ原本の修復有無と4枚の参照を確認する。Excel の配色・文字・凡例は [A26](docs/codex-tasks-2026-12-21.md#a26) に引き継ぎ、A20 の外観判定は保留する。
 
 `5d8d1e0` で確認した手順。再開時の [CI 設定](.github/workflows/ci.yml)、[検証器](tools/verify.py)、[新エンジンの検査](tools/rebuild/check_candidate.py) を参照し、Linux でリポジトリのルートから実行する。
 

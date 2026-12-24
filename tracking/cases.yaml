@@ -9834,68 +9834,68 @@ cases:
 - id: CT-324
   registration_version: 2
   registered_at: '2026-12-24T00:59:24+00:00'
-  files: [src/rebuild/src/package/office/deck/preset.rs, web/rebuild/view.ts, tests/rebuild/a23_shapes.py]
+  files: [src/rebuild/src/package/office/deck/grammar.rs, tests/rebuild/a23_text.py, src/rebuild/src/package/office/deck/preset.rs, web/rebuild/view.ts, tests/rebuild/a23_shapes.py]
   scope: pptx
   category: interaction
   tags: [drawing, visibility, security]
   priority: P2
   release_blocker: false
   title: 全角文字の折り返し指定を無視して一行に横圧縮する
-  target_version: rebuild-A23
+  target_version: rebuild-A23-resume
   status: tested
   targets: [EC-01, EC-02]
   fixtures: [A07]
   assumptions: 合成の文字枠と図形。PowerPoint実機との照合は別途必要
   resolution:
     policy: agreed
-    criterion: 全文字と描画幅、二行分の安全領域を検査。切れや後続の重なりは拒否
+    criterion: 全文字と描画幅、二行分の安全領域を検査。切れや後続の重なりは拒否。直接指定した縮率での折り返し・行高も検査
   verification:
     lean: {required: false, status: not_required, reason: 製品ブラウザでの有限対照}
     unit_test:
       required: true
       status: passed
-      version: rebuild-A23
+      version: rebuild-A23-resume
       command: python tests/rebuild/a23.py
-      evidence: [tests/rebuild/a23.py, docs/rebuild/a23.md, evidence/a23/record.json]
+      evidence: [tests/rebuild/a23.py, docs/rebuild/a23.md, evidence/a23/record.json, evidence/a23-resume/record.json]
     integration_test:
       required: true
       status: passed
-      version: rebuild-A23
+      version: rebuild-A23-resume
       command: python tests/rebuild/a23.py
-      evidence: [tests/rebuild/a23.py, docs/rebuild/a23.md, evidence/a23/record.json]
+      evidence: [tests/rebuild/a23.py, docs/rebuild/a23.md, evidence/a23/record.json, evidence/a23-resume/record.json]
     benchmark: {required: false, status: not_required, reason: 資源上限は変更しない}
 - id: CT-325
   registration_version: 2
   registered_at: '2026-12-24T00:59:25+00:00'
-  files: [src/rebuild/src/package/office/deck/preset.rs, web/rebuild/view.ts, tests/rebuild/a23_shapes.py]
+  files: [src/rebuild/src/package/office/deck/effects.rs, src/rebuild/src/package/office/deck/rotation.rs, src/rebuild/src/package/office/deck/preset.rs, web/rebuild/view.ts, tests/rebuild/a23_shapes.py]
   scope: pptx
   category: interaction
   tags: [drawing, visibility, security]
   priority: P2
   release_blocker: false
   title: 吹き出しの尾が先行する文字の領域を覆える
-  target_version: rebuild-A23
+  target_version: rebuild-A23-resume
   status: tested
   targets: [EC-01, EC-02]
   fixtures: [A07]
   assumptions: 合成の文字枠と図形。PowerPoint実機との照合は別途必要
   resolution:
     policy: agreed
-    criterion: 尾の高さを描画範囲に含め、前の文字にかかる場合は拒否し離れた対照を表示
+    criterion: 尾の高さを描画範囲に含め、前の文字にかかる場合は拒否し離れた対照を表示。回転時の輪郭・尾と影による遮蔽も検査
   verification:
     lean: {required: false, status: not_required, reason: 製品ブラウザでの有限対照}
     unit_test:
       required: true
       status: passed
-      version: rebuild-A23
+      version: rebuild-A23-resume
       command: python tests/rebuild/a23.py
-      evidence: [tests/rebuild/a23.py, docs/rebuild/a23.md, evidence/a23/record.json]
+      evidence: [tests/rebuild/a23.py, docs/rebuild/a23.md, evidence/a23/record.json, evidence/a23-resume/record.json]
     integration_test:
       required: true
       status: passed
-      version: rebuild-A23
+      version: rebuild-A23-resume
       command: python tests/rebuild/a23.py
-      evidence: [tests/rebuild/a23.py, docs/rebuild/a23.md, evidence/a23/record.json]
+      evidence: [tests/rebuild/a23.py, docs/rebuild/a23.md, evidence/a23/record.json, evidence/a23-resume/record.json]
     benchmark: {required: false, status: not_required, reason: 資源上限は変更しない}
 - id: CT-326
   registration_version: 2
@@ -10139,3 +10139,26 @@ cases:
     unit_test: {required: true, status: passed, version: rebuild-A25, command: python tests/rebuild/a24_chart.py, evidence: [docs/rebuild/a25.md]}
     integration_test: {required: true, status: passed, version: rebuild-A25, command: python tests/rebuild/a24_browser.py, evidence: [docs/rebuild/a25.md]}
     benchmark: {required: false, status: not_required, reason: 入力予算を維持し目盛数を制限}
+- id: CT-335
+  registration_version: 2
+  registered_at: '2026-12-24T05:34:00+00:00'
+  files: [src/rebuild/src/package/office/deck/rotation.rs, src/rebuild/src/package/office/deck/preset.rs, web/rebuild/view.ts, tests/rebuild/a23_shapes.py]
+  scope: pptx
+  category: resources
+  tags: [drawing, security]
+  priority: P1
+  release_blocker: false
+  title: 外影の累積面積が吹き出しの尾と輪郭を含まず上限超過を見逃す
+  target_version: rebuild-A23-resume
+  status: tested
+  targets: [EC-01, EC-02]
+  fixtures: [A07]
+  assumptions: 512px四方の影付き図形64個で本体面積が上限と一致する合成対照
+  resolution:
+    policy: agreed
+    criterion: 余白なしは受理し、尾または2pxの線による超過を拒否。回転後と局所の大きい面積を加算
+  verification:
+    lean: {required: false, status: not_required, reason: 描画境界の有限対照}
+    unit_test: {required: true, status: passed, version: rebuild-A23-resume, command: cargo test --manifest-path src/rebuild/Cargo.toml --lib callout_viewport, evidence: [docs/rebuild/a23.md]}
+    integration_test: {required: true, status: passed, version: rebuild-A23-resume, command: python tests/rebuild/a23.py, evidence: [tests/rebuild/a23_shapes.py, evidence/a23-resume/record.json]}
+    benchmark: {required: false, status: not_required, reason: 既存の面積・個数制限の計上漏れを境界値で検証}

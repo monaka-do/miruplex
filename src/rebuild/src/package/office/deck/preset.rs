@@ -161,9 +161,23 @@ pub(super) fn text_box(item: &mut Item, props: &Node, body: &Node) -> Checked<()
     if flag(tr, "flipH", false)? || flag(tr, "flipV", false)? {
         return Err(UNSUPPORTED);
     }
+    // §§21.1.2.1.1–3. Wrapping is independent of the autofit choice.
+    // Use the saved scale of the standalone textbox before line breaking,
+    // anchoring and occlusion checks. Never infer an extra shrink-to-fit.
+    if let Some(fit) = body
+        .child("a:normAutofit")
+        .filter(|n| n.attr("fontScale").is_some())
+    {
+        let scaled = item.px * grammar::fit_percent(fit, "fontScale")? as f64 / 100000.;
+        if item.px > 512. || scaled < 1. {
+            return Err(UNSUPPORTED);
+        }
+        item.px = scaled;
+        source(item, "fontScale", fit.origin("fontScale"));
+    }
     item.preset = Some(Preset {
         kind: "textBox".into(),
-        square: body.attr("wrap") == Some("square") && body.children.is_empty(),
+        square: body.attr("wrap") == Some("square"),
         split: None,
         frame: item.rect,
         opacity: 1.,
@@ -283,16 +297,12 @@ pub(super) fn covers(prior: &Item, item: &Item) -> bool {
     }
 }
 
-// The fill frame and the painted extent differ for outlines and arrowheads.
-pub(super) fn paint_bounds(item: &Item) -> [f64; 4] {
-    let [x, y, w, h] = item.slide_bounds();
+// Local viewport expansion, shared with shadow allocation. The line
+// rectangle already accounts for the pen, but not its triangular head.
+pub(super) fn paint_padding(item: &Item) -> (f64, f64) {
     let Some(p) = &item.preset else {
-        return [x, y, w, h];
+        return (0., 0.);
     };
-    if p.kind == "textBox" {
-        let [l, _, r, _] = item.insets.unwrap_or_default();
-        return [x + l, y, w - l - r, h];
-    }
     let margin = p.stroke.as_ref().map_or(0., |(width, _, _, arrow)| {
         if *arrow {
             3. * width
@@ -302,19 +312,35 @@ pub(super) fn paint_bounds(item: &Item) -> [f64; 4] {
             width / 2.
         }
     });
-    // The unadjusted callout's tip reaches y = 1.125 h. In the
-    // rotated/shadowed case the browser clips to the validated frame.
-    let tip = if p.kind == "wedgeRoundRectCallout" && item.angle.is_none() && item.shadow.is_none()
-    {
+    let tip = if p.kind == "wedgeRoundRectCallout" {
         p.frame[3] / 8.
     } else {
         0.
     };
+    (margin, tip)
+}
+
+pub(super) fn paint_bounds(item: &Item) -> [f64; 4] {
+    let [x, y, w, h] = item.slide_bounds();
+    if item.preset.as_ref().is_some_and(|p| p.kind == "textBox") {
+        let [l, _, r, _] = item.insets.unwrap_or_default();
+        return [x + l, y, w - l - r, h];
+    }
+    let (margin, tip) = paint_padding(item);
+    if margin == 0. && tip == 0. {
+        return [x, y, w, h];
+    }
+    // Project the local pen and downward-only tail around the original
+    // xfrm centre. The extra tail moves left under a clockwise quarter turn.
+    let angle = i64::from(item.angle.unwrap_or(0)).rem_euclid(rotation::FULL);
+    let (c, s) = effects::offset(1., angle);
+    let pad = margin * (c.abs() + s.abs());
+    let (dx, dy) = (-tip * s, tip * c);
     [
-        x - margin,
-        y - margin,
-        w + 2. * margin,
-        h + 2. * margin + tip,
+        x - pad + dx.min(0.),
+        y - pad + dy.min(0.),
+        w + 2. * pad + dx.abs(),
+        h + 2. * pad + dy.abs(),
     ]
 }
 
@@ -330,6 +356,45 @@ pub(super) fn matching_line(prior: &Item, ink: &str) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn callout_viewport_rotates_about_the_body_and_charges_its_shadow() {
+        let frame = [100., 50., 400., 400.];
+        let mut item = Item {
+            rect: frame,
+            preset: Some(Preset {
+                kind: "wedgeRoundRectCallout".into(),
+                frame,
+                square: false,
+                split: None,
+                opacity: 1.,
+                flip: [false; 2],
+                stroke: Some((8., "0000FF".into(), false, false)),
+            }),
+            shadow: Some((0., 100., 0., "FF0000".into(), 1.)),
+            ..Item::default()
+        };
+        for (angle, expected) in [
+            (0, [96., 46., 408., 458.]),
+            (5_400_000, [46., 46., 458., 408.]),
+            (10_800_000, [96., -4., 408., 458.]),
+            (-5_400_000, [96., 46., 458., 408.]),
+        ] {
+            item.angle = Some(angle);
+            assert_eq!(paint_bounds(&item), expected);
+            assert_eq!(
+                item.shadow_area(0., 100., 0.),
+                Ok(expected[2] * (expected[3] + 100.))
+            );
+        }
+        item.angle = Some(2_700_000);
+        let [x, y, w, h] = paint_bounds(&item);
+        let c = std::f64::consts::FRAC_1_SQRT_2;
+        assert!((x - (300. - 458. * c)).abs() < 1e-7);
+        assert!((y - (250. - 408. * c)).abs() < 1e-7);
+        assert!((w - 866. * c).abs() < 1e-7 && (h - w).abs() < 1e-7);
+        assert_eq!(item.shadow_area(0., 100., 0.), Ok(w * (h + 100.)));
+    }
 
     #[test]
     fn soft_break_counts_against_document_byte_and_line_limits() {
