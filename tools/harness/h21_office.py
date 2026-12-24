@@ -66,8 +66,11 @@ def office(root,data,changed):
     if case == ORDER:
         require(not any(p.endswith('/rotation.rs') for p in changed), 'unrelated rotation')
         require(data['authority']=='A21/Order' and
-                hashlib.sha256((root/'tests/rebuild/a21.py').read_bytes()).hexdigest() ==
-                '584d7e4993b44a699c5cf6453cd1146a0ec09f33cc4db54c8752f8c4f5bc5760','approval scope')
+                hashlib.sha256((root/'tests/rebuild/a21.py').read_bytes()).hexdigest() in {
+                    '584d7e4993b44a699c5cf6453cd1146a0ec09f33cc4db54c8752f8c4f5bc5760',
+                    # A28-8. Only EmbeddedWorkbook's stop changed, never Order.
+                    'a57bbab90a65b74c81cc91a476177dce725e88b1725fcb726ae0316c7a06aa82',
+                },'approval scope')
     else:
         require(case in reg and data['authority']=='MS-OI29500/'+reg[case]['clause'], 'authority')
     build(root)

@@ -134,3 +134,25 @@ class FidelityPolicy(unittest.TestCase):
                 bad['screens']['initial-1'][field] = value
                 with self.assertRaises(ValueError):
                     run(bad)
+
+class OrderPin(unittest.TestCase):
+    def test_a21_pinned_versions(self):
+        from harness.h21_office import office, ORDER
+        root = Path(__file__).resolve().parents[2]
+        data = dict(kind='office',case=ORDER,authority='A21/Order',reason='unchanged order')
+        raw = (root/'tests/rebuild/a21.py').read_bytes()
+        with tempfile.TemporaryDirectory() as tmp, patch('subprocess.run'), \
+                patch('subprocess.check_output',return_value=b'[[],[]]'):
+            folder = Path(tmp)
+            path = folder/'tests/rebuild/a21.py'
+            path.parent.mkdir(parents=True)
+            with patch('harness.h21_office.registry',return_value={}):
+                for offset in (1467,2476):
+                    variant = raw.replace(b'(21,1467)',b'(21,2476)').replace(
+                        b'(21,2476)',f'(21,{offset})'.encode())
+                    path.write_bytes(variant)
+                    with self.assertRaisesRegex(ValueError,'strict'):
+                        office(folder,data,[])
+                    path.write_bytes(variant.replace(b'P-NOTES-ORDER-01',b'P-NOTES-ORDER-02'))
+                    with self.assertRaisesRegex(ValueError,'approval scope'):
+                        office(folder,data,[])
