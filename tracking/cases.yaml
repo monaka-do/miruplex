@@ -10093,3 +10093,26 @@ cases:
     unit_test: {required: true, status: passed, version: rebuild-A24, command: python tests/rebuild/a24.py, evidence: [docs/rebuild/a24.md]}
     integration_test: {required: true, status: passed, version: rebuild-A24, command: python tests/rebuild/a24_browser.py, evidence: [docs/rebuild/a24.md]}
     benchmark: {required: false, status: not_required, reason: 資源制限変更なし}
+- id: CT-333
+  registration_version: 2
+  registered_at: '2026-12-24T04:20:00+00:00'
+  files: [tools/harness/read_gate.py, tests/rebuild/a5.py, tests/rebuild/test_measure_read_gate.py]
+  scope: excel
+  category: drawing
+  tags: [visibility, security]
+  priority: P2
+  release_blocker: false
+  title: Excel の全表示成功を旧16件固定の画面観測が拒否する
+  target_version: harness-H19
+  status: tested
+  targets: [EC-01, EC-04]
+  fixtures: [A07]
+  assumptions: A1 固定32件の先頭画面。A24で31dd0f6cが厳密成功
+  resolution:
+    policy: agreed
+    criterion: 入力別の成功と安全拒否を維持し独立承認後に上限を引き下げる
+  verification:
+    lean: {required: false, status: not_required, reason: 画面観測の集計}
+    unit_test: {required: true, status: passed, version: harness-H19, command: python tests/rebuild/test_measure_read_gate.py, evidence: [docs/agent-workflow.md]}
+    integration_test: {required: true, status: passed, version: harness-H19, command: python tests/rebuild/a5.py, evidence: [docs/agent-workflow.md]}
+    benchmark: {required: false, status: not_required, reason: 資源制限変更なし}

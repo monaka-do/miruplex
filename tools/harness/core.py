@@ -359,4 +359,5 @@ def handoff(row):
                 hints=row.get("hints", []), findings=row.get("findings", []),
                 changed=row.get("changed") if review else None,
                 executed=row.get("executed") if review else None,
-                checks=row.get("checks") if review else None)
+                checks=row.get("checks") if review else None,
+                **({"new_reads":row["new_reads"]} if review and row.get("new_reads") else {}))

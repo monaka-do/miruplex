@@ -9,7 +9,8 @@ from pathlib import Path
 import re
 import subprocess
 import sys
-from harness import core, observations, output, proposals
+from harness import core, observations, output, proposals, read_gate
+from tempfile import TemporaryDirectory
 from harness.core import CheckFailed, cancel, digest, handoff, locked
 
 import yaml
@@ -183,9 +184,21 @@ def run_checks(root, checks, *, draft=None):
     env.pop(observations.DRAFT, None)
     if draft:
         env[observations.DRAFT] = draft
-    return subprocess.run([sys.executable, "tools/verify.py", *checks],
-                          cwd=root, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
-                          env=env)
+    env.pop(read_gate.RECEIPT, None)
+    with TemporaryDirectory() as tmp:
+        receipt = Path(tmp)/'a5.json'
+        track = 'rebuild' in checks and (root/read_gate.LEDGER).is_file()
+        if track:
+            env[read_gate.RECEIPT] = str(receipt)
+        result = subprocess.run([sys.executable, "tools/verify.py", *checks],
+                                cwd=root, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
+                                env=env)
+        if track and not result.returncode:
+            try:
+                result.new_reads = read_gate.policy(root).check(json.loads(receipt.read_bytes()))['new']
+            except (ValueError, OSError, TypeError, KeyError) as exc:
+                return subprocess.CompletedProcess(result.args, 1, 'invalid current A5 measurement: '+str(exc))
+        return result
 
 
 def evidence_preflight(root, baseline, current):
@@ -198,29 +211,45 @@ def evidence_preflight(root, baseline, current):
 def advance(root, row, action, actor, note, *, cases=(), finding=False, allow_protected=None,
             override=None, confirm_safety=False):
     draft = None
+    additions = []
 
     def select(folder, assignment, changed):
         nonlocal draft
+        read_gate.check_ledger(folder)
         draft = observations.candidate(folder, assignment, changed)
         return select_checks(folder, assignment, changed)
 
     def check(folder, checks):
-        if draft:
-            if 'rebuild' not in checks:
-                raise ValueError('observation requires rebuild')
-            return run_checks(folder, checks, draft=draft)
-        return run_checks(folder, checks)
+        if draft and 'rebuild' not in checks:
+            raise ValueError('observation requires rebuild')
+        test = run_checks(folder, checks, draft=draft) if draft else run_checks(folder, checks)
+        additions.extend(vars(test).get("new_reads", []))
+        return test
 
     publish = action == 'approve' and any(
         name.startswith(observations.PREFIX) for name in row.get('changed', []))
-    if publish and not confirm_safety:
+    promote = action == 'approve' and bool(row.get('new_reads'))
+    if (publish or promote) and not confirm_safety:
         raise ValueError('review safety evidence and specify --confirm-safety')
-    result = core.advance(root, deepcopy(row) if publish else row, action, actor, note,
+    result = core.advance(root, deepcopy(row) if publish or promote else row, action, actor, note,
                           cases=cases, finding=finding, manifest=manifest, select_checks=select,
                           run_checks=check, allow_protected=allow_protected, check_inputs=check_inputs,
                           override=override, preflight=evidence_preflight)
+    if action in ('submit', 'recheck'):
+        result.pop('new_reads', None)
+        if additions:
+            result['new_reads'] = additions
+    if promote:
+        prior = (root/read_gate.LEDGER).read_bytes()
+        read_gate.publish(root, result, actor, note)
     if publish:
-        observations.publish(root, result, actor, note)
+        try:
+            observations.publish(root, result, actor, note)
+        except Exception:
+            if promote:
+                (root/read_gate.LEDGER).write_bytes(prior)
+            raise
+    if publish or promote:
         row.clear()
         row.update(result)
     return row

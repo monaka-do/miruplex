@@ -110,6 +110,31 @@ class ObservationTest(unittest.TestCase):
     def step(self, action='submit', actor='dev', **kw):
         return advance(self.root, self.row, action, actor, 'checked rendering and denial controls', **kw)
 
+    def test_reviewed_read_promotes_only_after_independent_safety_check(self):
+        from harness import read_gate
+        self.path.unlink()
+        for f in (read_gate.LEDGER, 'tests/fixtures/a1/summary.json'):
+            (self.root/f).parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy(ROOT/f, self.root/f)
+        self.row = self.assign()
+        self.engine.write_text("fixed")
+        gate = read_gate.policy(self.root)
+        candidates = gate.inputs - gate.required - gate.protected.keys()
+        if not candidates:
+            self.skipTest("all eligible reads promoted")
+        new = sorted(candidates)[:1]
+        self.run_checks.return_value.new_reads = new
+        self.step()
+        self.assertEqual(handoff(self.row)['new_reads'], new)
+        for actor, safety in [('peer', False), ('dev', True)]:
+            with self.assertRaises(ValueError):
+                self.step('approve', actor, confirm_safety=safety)
+        self.assertEqual(read_gate.policy(self.root).limit, gate.limit)
+        self.step('approve', 'peer', confirm_safety=True)
+        self.assertEqual(self.row['stage'], 'done')
+        self.assertEqual(read_gate.policy(self.root).limit, gate.limit-1)
+        self.assertEqual(read_gate.history(self.root)[-1]['evidence'],self.row['inputs'])
+
     def test_block_without_basis(self):
         for kind in ('iso', 'office', 'safety', 'unknown'):
             self.path.write_text(json.dumps(dict(self.data, kind=kind)))
