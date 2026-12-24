@@ -184,6 +184,64 @@ class Impact(unittest.TestCase):
         self.assertEqual(sum(cmd[:2] == ['cargo','test'] for cmd in steps), 1)
         self.assertFalse(any('word_rules' in str(cmd) for cmd in steps))
 
+    def test_chart_dependencies(self):
+        from check_policy import required_checks
+        from harness import dev_checks
+        for name in ('src/rebuild/src/package/office/charts/cached.rs',
+                     'src/rebuild/src/package/office/extended/ppt_charts.rs',
+                     'src/rebuild/src/package/relationships.rs', 'web/rebuild/view.ts',
+                     'tests/rebuild/chart_word.py', 'tests/rebuild/test_measure_chart_impact.py'):
+            with self.subTest(name=name):
+                self.assertIn('rebuild', required_checks([name], []))
+                with patch('subprocess.check_output', side_effect=[
+                        b'head', b' M '+name.encode()+b'\0']):
+                    self.assertIsNone(dev_checks.select(i.ROOT))
+                self.assertIsNone(i.change(name.removeprefix('src/rebuild/src/package/office/'),
+                                           'fn scale() {}', 'fn scale() { 1; }'))
+
+    def test_chart_discovery(self):
+        # Same discovery as check_candidate. Isolate the rebuild module path.
+        script = '''
+import unittest
+def ids(suite):
+    for case in suite:
+        if isinstance(case, unittest.TestSuite):
+            yield from ids(case)
+        else:
+            yield case.id()
+suite = unittest.defaultTestLoader.discover('tests/rebuild', 'test_measure_*.py')
+count = list(ids(suite)).count('test_measure_chart_impact.ChartImpact.test_matrix')
+if count != 1:
+    raise SystemExit('H20 expected one chart matrix, found ' + str(count))
+'''
+        import sys
+        subprocess.run([sys.executable, '-B', '-c', script], cwd=i.ROOT, check=True)
+
+    def test_chart_requires_current_build(self):
+        from harness import impact_runner as runner
+        with (patch.object(runner, 'collect', return_value=({}, 'cache')),
+              patch.object(i, 'combine', return_value=dict(native=[]))):
+            self.assertIsNone(runner.run(('head', 'width', 'stamp')))
+
+    def test_chart_shortcut(self):
+        from harness import impact_runner as runner
+        for keys, expected in [('width', True), ('format_excel_parse+width', True),
+                               ('format_excel_parse+inset', True), ('scale', False)]:
+            task = ('head', keys, 'stamp')
+            plan = dict(rust=['unit'], native=['probe'], cases=[])
+            with (self.subTest(keys=keys), patch.object(runner, 'collect', return_value=({}, 'cache')),
+                  patch.object(i, 'combine', return_value=plan),
+                  patch.object(runner.iteration, 'plan', return_value=plan),
+                  patch.object(runner.iteration, 'run'), patch.object(runner, 'build'),
+                  patch.object(runner, 'tests'), patch.object(runner, 'probes', return_value=({}, [])),
+                  patch.object(i, 'snapshot', return_value=task), patch.object(i, 'blocked', return_value=False),
+                  patch.object(i, 'remember'), patch.object(i, 'save'), patch('subprocess.run') as run):
+                self.assertEqual(runner.run(task), 0)
+                scripts = [c.args[0][-1] for c in run.call_args_list]
+                self.assertEqual(scripts, ['tests/rebuild/test_measure_chart_impact.py',
+                                           'tests/rebuild/a24.py'] if expected else [])
+                self.assertTrue(all(c.kwargs['check'] for c in run.call_args_list))
+
     def test_zero_tests(self):
         with self.assertRaises(ValueError):
             i.check_tests('test result: ok. 0 passed; 0 failed;', ['unmatched'])

@@ -93,6 +93,9 @@ def run(task):
             tarfile.TarError, ImportError) as exc:
         print('H17 full verification, unusable mapping:', type(exc).__name__)
         return None
+    charts = bool({'width', 'format_excel_parse'}.intersection(task[1].split('+')))
+    if charts and not broad and not plan['native']:
+        return None  # No current office example would be built. Require full verification.
     prepared = perf_counter()
     if broad:
         iteration.run(plan, probes)
@@ -109,6 +112,12 @@ def run(task):
                 raise ValueError('changed A13 observations: ' + ', '.join(failures))
         if plan['cases']:
             subprocess.run([sys.executable, '-B', policy.CT], cwd=ROOT, check=True)
+    # Both explicit and default column widths feed Sheet::place_charts.
+    # Both branches above build the current office example for these probes.
+    if charts:
+        plan['chart_checks'] = ['tests/rebuild/test_measure_chart_impact.py', 'tests/rebuild/a24.py']
+        for script in plan['chart_checks']:
+            subprocess.run([sys.executable, '-B', script], cwd=ROOT, check=True)
     if task != policy.snapshot() or policy.blocked(task):
         raise ValueError('changed selection inputs')
     plan.update(task=task, coverage=source, preparation=prepared-start, total=perf_counter()-start)

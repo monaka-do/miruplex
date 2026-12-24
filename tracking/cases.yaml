@@ -10325,3 +10325,26 @@ cases:
     unit_test: {required: true, status: passed, version: rebuild-A28-4, command: python tests/rebuild/a28.py, evidence: [tests/rebuild/a28.py]}
     integration_test: {required: true, status: passed, version: rebuild-A28-4, command: python tests/rebuild/a28_browser.py, evidence: [evidence/a28-4/README.md, tests/rebuild/a28_browser.py]}
     benchmark: {required: false, status: not_required, reason: 上限と描画予算を維持}
+- id: CT-343
+  registration_version: 2
+  registered_at: '2026-12-24T10:25:00+00:00'
+  files: [tools/harness/impact_runner.py, tools/test_impact.py, tests/rebuild/test_measure_chart_impact.py, tests/rebuild/chart_word.py, tests/rebuild/chart_scale.py]
+  scope: shared
+  category: charts
+  tags: [resources]
+  priority: P2
+  release_blocker: false
+  title: グラフ配置に影響する列幅の短縮検査で3形式の横断検査が選択されない
+  target_version: harness-H20
+  status: tested
+  targets: [EC-01, EC-02]
+  fixtures: [A07]
+  assumptions: 合成の数値と到達位置の比較。実機の画素差は対象外
+  resolution:
+    policy: agreed
+    criterion: 明示・既定列幅で3形式とアンカーを追加し、主軸・第2軸・拒否を区別する
+  verification:
+    lean: {required: false, status: not_required, reason: 開発時の検査選択}
+    unit_test: {required: true, status: passed, version: harness-H20, command: python tools/test_impact.py, evidence: [tools/test_impact.py]}
+    integration_test: {required: true, status: passed, version: harness-H20, command: python tests/rebuild/test_measure_chart_impact.py, evidence: [tests/rebuild/test_measure_chart_impact.py, docs/agent-workflow.md]}
+    benchmark: {required: false, status: not_required, reason: 検査範囲の確認}
