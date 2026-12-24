@@ -70,6 +70,8 @@ def office(root,data,changed):
                     '584d7e4993b44a699c5cf6453cd1146a0ec09f33cc4db54c8752f8c4f5bc5760',
                     # A28-8. Only EmbeddedWorkbook's stop changed, never Order.
                     'a57bbab90a65b74c81cc91a476177dce725e88b1725fcb726ae0316c7a06aa82',
+                    # A28-9. Same Order; next stop is the second run.
+                    '05d3617cf52e820703edce8cee463a40e28650c7125c3a2e1854ad81210db2dc',
                 },'approval scope')
     else:
         require(case in reg and data['authority']=='MS-OI29500/'+reg[case]['clause'], 'authority')

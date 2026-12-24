@@ -359,6 +359,7 @@ const DRAWING_IDS_APPROVED: bool = true;
 const MASTER_OVERRIDE_APPROVED: bool = true;
 const NOTES_ORDER_APPROVED: bool = true;
 const BAR_AXIS_APPROVED: bool = true;
+const DUP_PPR_APPROVED: bool = true;
 
 fn detailed_presentation(root: &Node) -> bool {
     root.child("p:defaultTextStyle").is_some() || root.attr("saveSubsetFonts").is_some()
@@ -412,6 +413,7 @@ pub fn read_compatible(bytes: &[u8]) -> Result<Book, LoadError> {
             || MASTER_OVERRIDE_APPROVED
             || NOTES_ORDER_APPROVED
             || BAR_AXIS_APPROVED
+            || DUP_PPR_APPROVED
         {
             Mode::Compatible
         } else {
@@ -588,6 +590,8 @@ fn read_record(
         _ => None,
     };
     let mut order_notice = None;
+    let mut plain_slides = BTreeSet::new();
+    let allow_ppr = DUP_PPR_APPROVED && allow_pptx && doc.profile == Profile::Transitional;
     let allow_order = NOTES_ORDER_APPROVED && allow_pptx && doc.profile == Profile::Transitional;
     let mut plots = extended::Plots::new(
         BAR_AXIS_APPROVED && allow_pptx && doc.profile == Profile::Transitional,
@@ -598,6 +602,7 @@ fn read_record(
         witness,
         stop,
         allow_order.then_some(&mut order_notice),
+        allow_ppr.then_some(&mut plain_slides),
         &mut plots,
     );
     #[cfg(not(target_arch = "wasm32"))]
@@ -613,6 +618,11 @@ fn read_record(
         }
     }
     let frames = frames?;
+    let paragraph_notice = deck::paragraph::repair(&mut doc, &plain_slides);
+    #[cfg(not(target_arch = "wasm32"))]
+    if paragraph_notice.is_some() {
+        stop.warn(deck::paragraph::RULE);
+    }
     let mut layers = charts::project(&mut doc, frames).map_err(at(Stage::Structure))?;
     if !layers.is_empty() && !pixels.is_empty() {
         return Err(at(Stage::Structure)(UNSUPPORTED));
@@ -727,7 +737,11 @@ fn read_record(
         "changes":offsets,
         "notice":"実体も参照もないスライドマスターの型宣言を閲覧時だけ除外しました。原本は変更していません"
     }));
-    for detail in order_notice.into_iter().chain(plots.axis_notice()) {
+    for detail in order_notice
+        .into_iter()
+        .chain(plots.axis_notice())
+        .chain(paragraph_notice)
+    {
         if let Some(first) = &mut compatibility {
             first["notice"] = json!(format!(
                 "{}。{}",

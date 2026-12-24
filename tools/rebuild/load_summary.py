@@ -58,7 +58,8 @@ def directory_inputs(directory):
 
 def diagnostic(result, compatible=False):
     if compatible and result.get("load") == "compatible" and result["compatibility"]["rule"] in (
-            "W-DRAW-ID-01/1.0", "P-MASTER-OVERRIDE-01/1.0", "P-NOTES-ORDER-01/1.0", "P-BAR-AXIS-01/1.0"):
+            "W-DRAW-ID-01/1.0", "P-MASTER-OVERRIDE-01/1.0", "P-NOTES-ORDER-01/1.0", "P-BAR-AXIS-01/1.0",
+            "P-DUP-PPR-01/1.0"):
         return "Read", "compatible", None
     # A layout stop after successful parsing is not a read failure.
     if result.get("load") == "strict":

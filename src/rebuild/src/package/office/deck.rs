@@ -12,6 +12,7 @@ mod color;
 pub(super) mod diagnostics;
 mod effects;
 mod grammar;
+pub(super) mod paragraph;
 mod preset;
 mod rotation;
 mod slide_picture;

@@ -422,6 +422,7 @@ pub(super) fn parse(doc: &mut Input, files: &Files) -> Result<(), LoadError> {
         None,
         &mut Stop::default(),
         None,
+        None,
         &mut Plots::default(),
     )
     .map(|_| ())
@@ -433,6 +434,7 @@ pub(super) fn parse_with_charts(
     mut witness: Option<&mut Value>,
     stop: &mut Stop,
     mut order_notice: Option<&mut Option<Value>>,
+    mut plain_slides: Option<&mut BTreeSet<u64>>,
     plots: &mut Plots,
 ) -> Result<Vec<charts::Frame>, LoadError> {
     let mut left = 32768;
@@ -525,6 +527,21 @@ pub(super) fn parse_with_charts(
             {
                 marker(id, ty, 0)
             } else if let Ok(root) = role {
+                // A28-9. Do not mistake nodes made adjacent by MCE processing
+                // for adjacent properties in the unmodified paragraph.
+                if root == "p:sld" {
+                    if let Some(ids) = plain_slides.as_deref_mut() {
+                        const MC: &str =
+                            "http://schemas.openxmlformats.org/markup-compatibility/2006";
+                        if !part.events().iter().any(|e| {
+                            matches!(e, Event::Start(s)
+                            if s.name.uri.as_deref() == Some(MC)
+                            || s.attributes.iter().any(|a| a.name.uri.as_deref() == Some(MC)))
+                        }) {
+                            ids.insert(id);
+                        }
+                    }
+                }
                 let mut selected = if office_mce {
                     crate::mce::office(&mut part, doc.profile, |ns| {
                         prefix(doc.profile, ns).is_some()

@@ -92,11 +92,11 @@ def inspect(browser, server):
         const check = value => validateSection(JSON.stringify({
             position:1,kind:"pptx",size:[1280,720],items:value}),1);
         check(items);
-        const rules = ['P-MASTER-OVERRIDE-01/1.0', 'P-NOTES-ORDER-01/1.0', 'P-BAR-AXIS-01/1.0'];
+        const rules = ['P-MASTER-OVERRIDE-01/1.0', 'P-NOTES-ORDER-01/1.0', 'P-BAR-AXIS-01/1.0', 'P-DUP-PPR-01/1.0'];
         const test = (compatibility, enabled=true) => validateSection(JSON.stringify({
             position:1,kind:'pptx',size:[1280,720],items,compatibility}),1,[],false,false,enabled);
-        for(let mask=1;mask<8;mask++) test(rules.filter((r,i)=>mask & (1<<i)));
-        for(const invalid of [[],[rules[2],rules[0]],[rules[2],rules[2]],['unknown'],[rules]]) {
+        for(let mask=1;mask<16;mask++) test(rules.filter((r,i)=>mask & (1<<i)));
+        for(const invalid of [[],[rules[3],rules[2]],[rules[3],rules[3]],[rules[2],rules[0]],[rules[2],rules[2]],['unknown'],[rules]]) {
             try {test(invalid)} catch {continue}
             return false;
         }
@@ -276,6 +276,29 @@ def inspect(browser, server):
             throw Error("invalid adjusted preset accepted");
         }
     }""")
+    # A28-9. Compare the visible result with an isolated, single-pPr control.
+    from a289 import duplicate, replace_second, RULE
+    pair = duplicate()
+    original_pair = q.package(pair)
+    clean_pair = q.package(replace_second(pair, b''))
+    def load_pair(raw, serial, compatible=False):
+        method = 'openCompatible' if compatible else 'openDisplay'
+        return page.evaluate('([raw,id,method])=>reader[method](new Uint8Array(raw),id,1)',
+                             [list(raw),serial,method])
+    assert load_pair(original_pair,24) != 'ok' and not svg.count() and not notice.count()
+    assert load_pair(clean_pair,25) == 'ok' and not notice.count()
+    assert ''.join(svg.locator('text').all_text_contents()) == 'AB'
+    page.locator('#page').evaluate("p=>p.style.paddingTop='32px'")
+    clean_pixels = svg.screenshot()
+    page.locator('#page').evaluate("p=>p.style.removeProperty('padding-top')")
+    assert load_pair(original_pair,26,True) == 'ok'
+    assert page.evaluate('reader.snapshot().compatibility') == dict(
+        rules=[RULE],sourceSha256=digest(original_pair))
+    assert notice.is_visible() and '重複した同一の段落設定' in notice.inner_text()
+    assert svg.screenshot() == clean_pixels
+    page.screenshot(path=out/'paragraph-notice.png')
+    assert load_pair(q.package(duplicate(mixed=True)),27,True) != 'ok'
+    assert not svg.count() and not notice.count()
     assert not errors
     report = dict(browser=browser.version, wasm=digest(WASM.read_bytes()), font=font_identity(),
                   viewport=[1280,800], dpr=1, mixed=digest(mixed), input=digest(raw), png=digest(png))

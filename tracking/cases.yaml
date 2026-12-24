@@ -10509,3 +10509,26 @@ cases:
     unit_test: {required: true, status: passed, version: rebuild-A28-8, command: python tests/rebuild/a28.py RoundRect, evidence: [tests/rebuild/a28.py]}
     integration_test: {required: true, status: passed, version: rebuild-A28-8, command: python tests/rebuild/a28_browser.py, evidence: [evidence/a28-8/README.md, tests/rebuild/a28_browser.py]}
     benchmark: {required: false, status: not_required, reason: 既存予算を維持}
+- id: CT-351
+  registration_version: 2
+  registered_at: '2026-12-24T15:03:51+00:00'
+  files: [src/rebuild/src/package/office/deck/paragraph.rs, src/rebuild/src/package/office.rs, src/rebuild/src/package/office/extended.rs, src/rebuild/examples/wasm.rs, web/rebuild/view.ts, tests/rebuild/a289.py, tests/rebuild/a28_browser.py]
+  scope: pptx
+  category: typography
+  tags: [visibility]
+  priority: P2
+  release_blocker: false
+  title: 同一段落設定の重複で可視テキストボックスが停止
+  target_version: rebuild-A28-9
+  status: tested
+  targets: [EC-01, EC-02]
+  fixtures: [A07]
+  assumptions: Transitional PPTX の明示互換、単一段落の可視テキストボックスだけ
+  resolution:
+    policy: agreed
+    criterion: 同じ設定だけを補正し厳密拒否・文字順・位置・警告と異書式の停止を確認
+  verification:
+    lean: {required: false, status: not_required, reason: 承認済みの限定補正}
+    unit_test: {required: true, status: passed, version: rebuild-A28-9, command: python tests/rebuild/a289.py, evidence: [tests/rebuild/a289.py]}
+    integration_test: {required: true, status: passed, version: rebuild-A28-9, command: python tests/rebuild/a28_browser.py, evidence: [evidence/a28-9/README.md, tests/rebuild/a28_browser.py]}
+    benchmark: {required: false, status: not_required, reason: 既存の上限を維持}
