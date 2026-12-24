@@ -338,3 +338,4 @@
 - CT-336　[スマホ版 PDF とプリセット外影](docs/rebuild/a23.md) の小数変位。輪郭からの濃度減衰と先行文字の保護を検査。
 - CT-337　[PowerPoint の矢印](docs/rebuild/a23.md) で実線の軸が三角の先端まで重なる。4方向、短線と破線の周期を検査。
 - CT-338　[PowerPoint の編集用拡張](docs/rebuild/a28.md)で主部品・レイアウトが停止。拡張の親要素・重複・スライドの所属を検査。
+- CT-339　[PowerPoint の埋め込みブック](docs/rebuild/a28.md)の非表示行をグラフ描画前に検出できない。

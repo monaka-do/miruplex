@@ -1,6 +1,7 @@
 //! OPC closure for the office profile. Only project content parts. Auxiliary
 //! XML and opaque resources remain addressable, but never become visible nodes.
 use super::*;
+mod embedded;
 mod notes;
 mod ppt_metadata;
 mod word_aux;
@@ -242,7 +243,8 @@ fn chart_axes(node: &Node) -> Checked<()> {
     }
     Ok(())
 }
-fn check_charts(doc: &Input) -> Checked<()> {
+fn check_charts(doc: &Input, files: &Files, left: &mut usize) -> Checked<()> {
+    let mut budget = None;
     let mut found = None;
     for (owner, links) in &doc.links {
         for (id, link) in links {
@@ -271,16 +273,27 @@ fn check_charts(doc: &Input) -> Checked<()> {
             require(count == 1)?;
             let chart = doc.root(&link.path)?;
             let plot = chart.one("c:chart")?.one("c:plotArea")?;
-            if let Some(ext) = chart.child("c:externalData") {
+            let embedded = if let Some(ext) = chart.child("c:externalData") {
                 let rel = chart.one("c:externalData")?.get("r:id")?;
                 let book = doc
                     .resolve(&link.path, rel, "package")
                     .map_err(|_| ext.err(Fault::Invalid))?;
                 require(doc.single(&link.path, "package")? == book)?;
+                Some((ext, book))
             } else {
                 require(doc.related(&link.path, "package").is_empty())?;
-            }
+                None
+            };
             chart_axes(plot)?;
+            if let Some((ext, book)) = embedded {
+                if budget.is_none() {
+                    budget = Some(embedded::Shared::new(doc, files)?);
+                }
+                let shared = budget.as_mut().ok_or(INVALID)?;
+                shared
+                    .verify(files.get(book).ok_or(INVALID)?, chart, plot, left)
+                    .map_err(|e| ext.err(e.kind))?;
+            }
             found.get_or_insert_with(|| plot.err(Fault::Unsupported));
         }
     }
@@ -387,8 +400,7 @@ pub(super) fn parse_with_charts(
             match ty.as_str() {
                 "image/png" | "image/jpeg" if doc.picture(path) => {}
                 EMBED => {
-                    // An embedded object is never executed or recursively opened.
-                    // It can occur only behind a chart, which cannot be accepted here.
+                    // Only check_charts may inspect a single internal workbook layer.
                     require(entry.bytes.starts_with(b"PK\x03\x04")).map_err(opc)?;
                 }
                 _ => binary_part(ty, &entry.bytes).map_err(opc)?,
@@ -551,7 +563,7 @@ pub(super) fn parse_with_charts(
         }
     }
     notes::validate(doc, files, &mut left)?;
-    check_charts(doc).map_err(at(Stage::Structure))?;
+    check_charts(doc, files, &mut left).map_err(at(Stage::Structure))?;
     Ok(frames)
 }
 

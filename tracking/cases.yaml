@@ -10233,3 +10233,26 @@ cases:
     unit_test: {required: true, status: passed, version: rebuild-A28-1, command: python tests/rebuild/a21.py EditingMetadata, evidence: [tests/rebuild/a21.py]}
     integration_test: {required: true, status: passed, version: rebuild-A28-1, command: python tests/rebuild/test_measure_stops.py, evidence: [docs/rebuild/a28.md]}
     benchmark: {required: false, status: not_required, reason: ノードと画像の予算は変更せず境界を試験}
+- id: CT-339
+  registration_version: 2
+  registered_at: '2026-12-24T08:15:00+00:00'
+  files: [src/rebuild/src/package/office/extended/embedded.rs, src/rebuild/src/package/office/extended.rs, tests/rebuild/a21.py]
+  scope: pptx
+  category: charts
+  tags: [visibility, resources]
+  priority: P2
+  release_blocker: false
+  title: グラフが参照する埋め込みブックの非表示行を描画前に検出できない
+  target_version: rebuild-A28-2
+  status: tested
+  targets: [EC-01, EC-02]
+  fixtures: [A07]
+  assumptions: 棒とドーナツの内部参照1階層。表示成功は別判定
+  resolution:
+    policy: agreed
+    criterion: 親子の予算を通算し可視セルと系列を照合、非表示や不一致を拒否
+  verification:
+    lean: {required: false, status: not_required, reason: 既存上限内の参照検査}
+    unit_test: {required: true, status: passed, version: rebuild-A28-2, command: cargo test --manifest-path src/rebuild/Cargo.toml --lib a28_sibling, evidence: [src/rebuild/src/package/office/extended/embedded.rs]}
+    integration_test: {required: true, status: passed, version: rebuild-A28-2, command: python tests/rebuild/a21.py EmbeddedWorkbook, evidence: [tests/rebuild/a21.py, docs/rebuild/a28.md]}
+    benchmark: {required: false, status: not_required, reason: 上限を維持し兄弟の境界を試験}

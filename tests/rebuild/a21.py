@@ -322,5 +322,74 @@ class EditingMetadata(unittest.TestCase):
         self.assertNotIn(read(ext,'</p:sp>')['status'], ('compatible','strict'))
 
 
+class EmbeddedWorkbook(unittest.TestCase):
+    """A28-2. Mutate only pinned in-memory copies. Never print private cells."""
+    def test_embedded_sources(self):
+        from audit_stops import pinned, inputs
+        from io import BytesIO
+        from zipfile import ZipFile
+        from xml.etree import ElementTree as ET
+        raw, = [d for h,d in pinned(inputs()).items() if h.startswith('6875b104')]
+        with ZipFile(BytesIO(raw)) as outer:
+            doc = {p:outer.read(p) for p in outer.namelist()}
+        books = [p for p in doc if p.startswith('ppt/embeddings/')]
+        self.assertEqual(len(books),2)
+        def check(original, path, old, new, extra=None):
+            buf = BytesIO()
+            with ZipFile(BytesIO(doc[original])) as before, ZipFile(buf,'w') as after:
+                for entry in before.infolist():
+                    data = before.read(entry)
+                    if entry.filename == path:
+                        self.assertIn(old,data)
+                        data = data.replace(old,new,1)
+                    after.writestr(entry,data)
+                if extra:
+                    after.writestr(extra,b'not a workbook')
+            return compatible({**doc,original:buf.getvalue()})
+        def stop(r):
+            self.assertEqual(set(r), {'stage','status','part','byte'})
+            self.assertEqual(r['stage'],'Structure')
+            return r['part'],r['byte']
+        self.assertEqual(stop(compatible(doc)), (48,1114))
+        sheet = 'xl/worksheets/sheet1.xml'
+        for book in books:
+            chart, = [p for p in doc if p.startswith('ppt/charts/chart') and
+                      ET.fromstring(doc['ppt/charts/_rels/'+p.split('/')[-1]+'.rels'])[0].get('Target')[3:]==book[4:]]
+            location = list(doc).index(chart)+1,doc[chart].index(b'<c:externalData')
+            for path, old, new in (
+                (sheet,b'<dimension ref="A1:',b'<dimension ref="B1:'),
+                ('xl/workbook.xml',b'sheetId="1"',b'sheetId="bogus"'),
+                ('xl/sharedStrings.xml',b' count="',b' count="bad'),
+                ('xl/styles.xml',b'</fonts>',b'<f>1+2</f></fonts>'),
+                (sheet,b'<row ',b'<row hidden="1" '),
+                (sheet,b'<sheetData>',b'<cols><col min="1" max="3" hidden="1"/></cols><sheetData>'),
+                (sheet,b'<c r="B2">',b'<c r="B2"><f>1+1</f>'),
+                (sheet,b'<c r="B2"><v>',b'<c r="B2"><v>999'),
+                ('xl/workbook.xml',b'<sheet ',b'<sheet state="veryHidden" '),
+                ('xl/styles.xml',b'</styleSheet>',b'<cellXfs count="1"><xf numFmtId="1"/></cellXfs></styleSheet>'),
+                ('xl/_rels/workbook.xml.rels',b' Target=',b' TargetMode="External" Target='),
+                ('xl/sharedStrings.xml',b'<t>',b'<t>PRIVATE_CELL'),
+                ('xl/tables/table1.xml',b'</table>',b'<autoFilter ref="A1:B2"/></table>'),
+                ('xl/',b'',b'x'),
+            ):
+                self.assertEqual(stop(check(book,path,old,new)),location)
+            self.assertEqual(stop(check(book,sheet,b'',b'','xl/embeddings/nested.xlsx')),location)
+            with ZipFile(BytesIO(doc[book])) as archive:
+                raw_sheet = archive.read(sheet)
+            data_block = raw_sheet[raw_sheet.index(b'<sheetData>'):raw_sheet.index(b'</sheetData>')+12]
+            alt = (b'<mc:AlternateContent xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" '
+                   b'xmlns:x99="urn:unknown"><mc:Choice Requires="x99"/><mc:Fallback>'+data_block+
+                   b'</mc:Fallback></mc:AlternateContent>')
+            self.assertEqual(stop(check(book,sheet,data_block,alt)),location)
+            if b'<c:barChart>' in doc[chart]:
+                line = doc[chart].replace(b'c:barChart',b'c:lineChart')
+                self.assertEqual(stop(compatible({**doc,chart:line})),(location[0],line.index(b'<c:externalData')))
+            for old,new in ((b'$B$2',b'$B$3'),(b'idx="0"',b'idx="9"')):
+                start = doc[chart].index(b'<c:ser>')
+                data = doc[chart][:start]+doc[chart][start:].replace(old,new,1)
+                self.assertNotEqual(data,doc[chart])
+                self.assertEqual(stop(compatible({**doc,chart:data})),location)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -109,7 +109,7 @@ fn master_declaration(path: &str, mime: &str) -> bool {
             })
 }
 
-fn content_types_record(
+pub(super) fn content_types_record(
     files: &Files,
     multi: bool,
     stop: &mut Stop,

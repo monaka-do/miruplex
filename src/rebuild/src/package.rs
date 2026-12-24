@@ -617,7 +617,19 @@ fn unpack(bytes: &[u8]) -> Checked<Files> {
 fn unpack_with(bytes: &[u8], budget: Budget) -> Checked<Files> {
     unpack_record(bytes, budget, &mut Stop::default())
 }
-fn unpack_record(bytes: &[u8], budget: Budget, stop: &mut Stop) -> Checked<Files> {
+fn unpack_record(bytes: &[u8], mut budget: Budget, stop: &mut Stop) -> Checked<Files> {
+    unpack_charged(bytes, &mut budget, stop, &mut Ledger::new(25 << 20), false)
+}
+
+// Only the embedded worksheet reader can opt in to empty folder records.
+// It supplies the remaining ZIP allowance, shared across all sibling books.
+fn unpack_charged(
+    bytes: &[u8],
+    budget: &mut Budget,
+    stop: &mut Stop,
+    cost: &mut Ledger,
+    embedded: bool,
+) -> Checked<Files> {
     if bytes.len() > budget.input {
         return Err(LIMIT);
     }
@@ -639,19 +651,19 @@ fn unpack_record(bytes: &[u8], budget: Budget, stop: &mut Stop) -> Checked<Files
     let local_size = local.len();
     // A11: keep the independent 24 MiB payload ceiling. The extra
     // 1 MiB covers admission costs (including the inflater sentinel).
-    let mut cost = Ledger::new(25 << 20);
-    let mut remaining = budget.total;
+    budget.entries -= count;
     let mut files = Files::new();
     let mut names = BTreeSet::new();
     for index in 0..count {
         let c = consume(&mut central, 46)?;
         require(&c[..4] == b"PK\x01\x02" && dword(c, 42) as usize == local_size - local.len())?;
         // extra・注釈・分割・暗号化・descriptor・非通常ファイルを対象外とする。
+        let directory = embedded && dword(c, 38) == 0x10;
         let mode = word(c, 40) & 0xf000;
         if c[30..36] != [0; 6]
             || word(c, 8) & !0x0800 != 0
             || !matches!(mode, 0 | 0x8000)
-            || c[38] & 0x10 != 0
+            || !directory && c[38] & 0x10 != 0
         {
             return Err(UNSUPPORTED);
         }
@@ -661,12 +673,29 @@ fn unpack_record(bytes: &[u8], budget: Budget, stop: &mut Stop) -> Checked<Files
         }
         let raw = consume(&mut central, name_len)?;
         let name = std::str::from_utf8(raw).map_err(|_| INVALID)?;
-        if name != MANIFEST
+        if directory {
+            require(
+                matches!(
+                    name,
+                    "_rels/"
+                        | "docProps/"
+                        | "xl/"
+                        | "xl/_rels/"
+                        | "xl/tables/"
+                        | "xl/theme/"
+                        | "xl/worksheets/"
+                        | "xl/worksheets/_rels/"
+                ) && word(c, 10) == 0
+                    && c[16..28] == [0; 12],
+            )?;
+        } else if name != MANIFEST
             && (!name.split('/').all(segment)
                 || !(name.ends_with(".xml")
                     || name.ends_with(".rels")
                     || budget.allow_binary && binary(name)
-                    || budget.extended && (extended_binary(name) || vml_candidate(name))))
+                    || !embedded
+                        && budget.extended
+                        && (extended_binary(name) || vml_candidate(name))))
         {
             if name.ends_with(".vml") && name.split('/').all(segment) {
                 stop.set("U02", "vml-part", name, index as u64 + 1, None);
@@ -697,10 +726,13 @@ fn unpack_record(bytes: &[u8], budget: Budget, stop: &mut Stop) -> Checked<Files
         if size > limit {
             return Err(LIMIT);
         }
-        remaining = remaining.checked_sub(size).ok_or(LIMIT)?;
+        budget.total = budget.total.checked_sub(size).ok_or(LIMIT)?;
         let data = consume(&mut local, dword(c, 20) as usize)?;
         let out = decode(word(c, 10), data, size)?;
         require(crc32fast::hash(&out) == dword(c, 16))?;
+        if directory {
+            continue;
+        }
         files.insert(
             name.to_owned(),
             Entry {
