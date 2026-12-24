@@ -10116,3 +10116,26 @@ cases:
     unit_test: {required: true, status: passed, version: harness-H19, command: python tests/rebuild/test_measure_read_gate.py, evidence: [docs/agent-workflow.md]}
     integration_test: {required: true, status: passed, version: harness-H19, command: python tests/rebuild/a5.py, evidence: [docs/agent-workflow.md]}
     benchmark: {required: false, status: not_required, reason: 資源制限変更なし}
+- id: CT-334
+  registration_version: 2
+  registered_at: '2026-12-24T05:09:00+00:00'
+  files: [src/rebuild/src/package/office/charts/cached.rs, web/rebuild/view.ts, tests/rebuild/a24_chart.py, tests/rebuild/a24_browser.py]
+  scope: excel
+  category: drawing
+  tags: [visibility]
+  priority: P2
+  release_blocker: false
+  title: Excel の狭い第2軸がゼロ起点に固定され折れ線が平坦になる
+  target_version: rebuild-A25
+  status: tested
+  targets: [EC-01, EC-04]
+  fixtures: [A07]
+  assumptions: A24 の合成原本で非負の集合棒と第2軸折れ線、Excel 2019 印刷
+  resolution:
+    policy: agreed
+    criterion: 原本の主軸と折れ線6点の縦位置をPDF換算0.10pt以内で確認し明示範囲と目盛を尊重
+  verification:
+    lean: {required: false, status: not_required, reason: 表示用の近似}
+    unit_test: {required: true, status: passed, version: rebuild-A25, command: python tests/rebuild/a24_chart.py, evidence: [docs/rebuild/a25.md]}
+    integration_test: {required: true, status: passed, version: rebuild-A25, command: python tests/rebuild/a24_browser.py, evidence: [docs/rebuild/a25.md]}
+    benchmark: {required: false, status: not_required, reason: 入力予算を維持し目盛数を制限}

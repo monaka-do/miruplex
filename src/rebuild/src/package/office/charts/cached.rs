@@ -277,11 +277,12 @@ fn decorations(space: &Node, root: &Node, donut: bool) -> Checked<()> {
     Ok(())
 }
 
-fn axes<'a>(area: &'a Node, group: &Node, secondary: bool) -> Checked<(u32, u32, &'a str)> {
+fn axes<'a>(area: &'a Node, group: &Node, secondary: bool) -> Checked<(u32, u32, &'a str, Axis)> {
     let len = group.children.len();
     let x = id(&group.children[len - 2], "c:axId")?;
     let y = id(&group.children[len - 1], "c:axId")?;
     let mut name = "";
+    let mut axis = Axis::default();
     for (key, other, cat) in [(x, y, true), (y, x, false)] {
         let n = area
             .children
@@ -297,12 +298,24 @@ fn axes<'a>(area: &'a Node, group: &Node, secondary: bool) -> Checked<(u32, u32,
             if cat {
                 "c:axId c:scaling c:delete? c:axPos c:tickLblPos c:crossAx c:crosses c:auto c:lblAlgn c:lblOffset"
             } else {
-                "c:axId c:scaling c:axPos c:majorGridlines? c:title? c:numFmt c:tickLblPos c:crossAx c:crosses c:crossBetween"
+                "c:axId c:scaling c:axPos c:majorGridlines? c:title? c:numFmt c:tickLblPos c:crossAx c:crosses c:crossBetween c:majorUnit?"
             },
         )?;
         let scaling = n.one("c:scaling")?;
-        shape(scaling, "c:orientation")?;
-        property(scaling, "c:orientation", "minMax")?;
+        if cat {
+            shape(scaling, "c:orientation")?;
+        } else {
+            shape(scaling, "c:orientation? c:max? c:min?")?;
+            axis.min = setting(scaling, "c:min")?;
+            axis.max = setting(scaling, "c:max")?;
+            axis.major = setting(n, "c:majorUnit")?;
+            if let Some(unit) = axis.major {
+                require(unit > 0.)?;
+            }
+        }
+        if scaling.child("c:orientation").is_some() {
+            property(scaling, "c:orientation", "minMax")?;
+        }
         property(
             n,
             "c:axPos",
@@ -344,10 +357,11 @@ fn axes<'a>(area: &'a Node, group: &Node, secondary: bool) -> Checked<(u32, u32,
                 (fmt.get("formatCode")?, fmt.get("sourceLinked")?),
                 ("#,##0", "0") | ("General", "1")
             ))?;
+            axis.grouped = fmt.get("formatCode")? == "#,##0";
             name = title(n)?;
         }
     }
-    Ok((x, y, name))
+    Ok((x, y, name, axis))
 }
 
 fn line_style(ser: &Node) -> Checked<()> {
@@ -365,14 +379,85 @@ fn line_style(ser: &Node) -> Checked<()> {
     property(marker, "c:symbol", "circle")
 }
 
-fn upper(max: f64) -> Checked<f64> {
-    supported(max > 0.)?;
-    let base = 10_f64.powi(max.log10().floor() as i32);
-    supported(base.is_finite() && base > 0.)?;
-    let step = base * if max < base * 2. { 0.2 } else { 0.5 };
-    let limit = (max / step).ceil() * step;
-    supported(limit.is_finite() && limit >= max)?;
-    Ok(limit)
+#[derive(Default)]
+struct Axis {
+    min: Option<f64>,
+    max: Option<f64>,
+    major: Option<f64>,
+    grouped: bool,
+}
+
+fn setting(node: &Node, tag: &str) -> Checked<Option<f64>> {
+    node.child(tag)
+        .map(|n| {
+            let v = number(val(n, tag)?)?;
+            supported(!v.is_sign_negative() && v <= 2e12)?;
+            Ok(v)
+        })
+        .transpose()
+}
+
+fn automatic_step(span: f64) -> Checked<f64> {
+    let target = span / 5.;
+    supported(target.is_normal())?;
+    let unit = 10_f64.powi(target.log10().floor() as i32);
+    [1., 2., 5., 10.]
+        .into_iter()
+        .map(|factor| unit * factor)
+        .find(|v| *v >= target)
+        .ok_or(UNSUPPORTED)
+}
+
+impl Axis {
+    // Explicit CT_Scaling and CT_ValAx settings take precedence. Automatic
+    // margins are an Excel approximation calibrated against A25, not ISO rules.
+    fn resolve(&self, low: f64, high: f64, line: bool) -> Checked<[f64; 3]> {
+        let spread = high - low;
+        let narrow = line && spread > 0. && spread < high / 6.;
+        let bottom = self
+            .min
+            .unwrap_or(if narrow { low - spread / 3. } else { 0. });
+        // Give constant series pinned at their lower bound some headroom.
+        let end = self.max.unwrap_or_else(|| {
+            if high > bottom {
+                high
+            } else if high == 0. {
+                1.
+            } else {
+                high + high / 10.
+            }
+        });
+        let top = if narrow && self.max.is_none() {
+            end + spread / 10.
+        } else {
+            end
+        };
+        supported(bottom <= low && high <= end && end > bottom)?;
+        let span = end - self.min.unwrap_or(if narrow { low } else { 0. });
+        let step = match self.major {
+            Some(v) => v,
+            None => automatic_step(span)?,
+        };
+        supported(step > 0. && step <= 2e12)?;
+        let min = self.min.unwrap_or_else(|| (bottom / step).floor() * step);
+        let max = self.max.unwrap_or_else(|| {
+            let intervals = ((top - min) / step).ceil().max(1.);
+            min + intervals * step
+        });
+        // No unbounded tick loop or clipped data. Check the rounded bounds
+        // again because an extreme unit may be smaller than one ULP.
+        supported(
+            min <= low
+                && high <= max
+                && min < max
+                && max <= 2e12
+                && min + step > min
+                && step >= max * 1e-14
+                // Tolerate decimal roundoff at exactly 32 intervals, as in view.ts.
+                && (max - min) / step <= 32. + 1e-10,
+        )?;
+        Ok([step, min, max])
+    }
 }
 
 pub(super) fn plot(doc: &Input, sheet: &Node, chart: &Node) -> Checked<(Vec<Value>, usize)> {
@@ -395,7 +480,7 @@ pub(super) fn plot(doc: &Input, sheet: &Node, chart: &Node) -> Checked<(Vec<Valu
         property(ring, "c:varyColors", "1")?;
         property(ring, "c:firstSliceAng", "0")?;
         property(ring, "c:holeSize", "50")?;
-        (vec![("doughnut", ring, 0, 0)], "", "")
+        (vec![("doughnut", ring, 0, 0, Axis::default())], "", "")
     } else {
         shape(
             area,
@@ -410,10 +495,14 @@ pub(super) fn plot(doc: &Input, sheet: &Node, chart: &Node) -> Checked<(Vec<Valu
         shape(line, "c:grouping c:ser c:marker c:axId c:axId")?;
         property(line, "c:grouping", "standard")?;
         property(line, "c:marker", "1")?;
-        let (x, y, left) = axes(area, bar, false)?;
-        let (u, v, right) = axes(area, line, true)?;
+        let (x, y, left, primary) = axes(area, bar, false)?;
+        let (u, v, right, secondary) = axes(area, line, true)?;
         require(BTreeSet::from([x, y, u, v]).len() == 4)?;
-        (vec![("bar", bar, x, y), ("line", line, u, v)], left, right)
+        (
+            vec![("bar", bar, x, y, primary), ("line", line, u, v, secondary)],
+            left,
+            right,
+        )
     };
     let source = Source::read(doc, sheet)?;
     let mut data = vec![
@@ -424,8 +513,9 @@ pub(super) fn plot(doc: &Input, sheet: &Node, chart: &Node) -> Checked<(Vec<Valu
     ];
     let mut seq = 0;
     let mut categories = vec![];
-    for (kind, group, x, y) in groups {
+    for (kind, group, x, y, axis) in groups {
         let mut indices = vec![];
+        let mut low = f64::INFINITY;
         let mut high = 0_f64;
         for ser in group.children.iter().filter(|n| n.name == "c:ser") {
             shape(
@@ -462,14 +552,14 @@ pub(super) fn plot(doc: &Input, sheet: &Node, chart: &Node) -> Checked<(Vec<Valu
             } else {
                 supported(labels == categories)?;
             }
-            indices.push(data.len() + 8);
+            indices.push(data.len() + 6);
             data.extend([
                 json!(kind),
                 json!(seq),
                 json!(seq),
                 json!(x),
                 json!(y),
-                json!(0),
+                json!(u8::from(axis.grouped)),
                 json!(0),
                 json!(0),
                 json!(0),
@@ -482,17 +572,102 @@ pub(super) fn plot(doc: &Input, sheet: &Node, chart: &Node) -> Checked<(Vec<Valu
                 if donut {
                     supported(v > 0. && v < total)?;
                 }
+                low = low.min(v);
                 high = high.max(v);
                 data.extend([key, value]);
             }
             seq += 1;
         }
         if !donut {
-            let limit = upper(high)?;
+            let [major, min, max] = axis.resolve(low, high, kind == "line")?;
             for at in indices {
-                data[at] = json!(limit);
+                data[at] = json!(major);
+                data[at + 1] = json!(min);
+                data[at + 2] = json!(max);
             }
         }
     }
     Ok((data, area.byte))
+}
+
+#[cfg(test)]
+mod axis_tests {
+    use super::Axis;
+
+    #[test]
+    fn same_data_independent_scales() {
+        let auto = Axis::default();
+        for factor in [1., 100., 10000.] {
+            let (lo, hi) = (910. * factor, 990. * factor);
+            assert_eq!(
+                auto.resolve(lo, hi, true).unwrap(),
+                [20. * factor, 880. * factor, 1000. * factor]
+            );
+            assert_eq!(
+                auto.resolve(lo, hi, false).unwrap(),
+                [200. * factor, 0., 1000. * factor]
+            );
+        }
+        assert_eq!(auto.resolve(2., 23., true).unwrap(), [5., 0., 25.]);
+        // At exactly one sixth, the line still has a zero baseline.
+        assert_eq!(auto.resolve(500., 600., true).unwrap(), [200., 0., 600.]);
+        assert_eq!(auto.resolve(501., 600., true).unwrap(), [20., 460., 620.]);
+    }
+
+    #[test]
+    fn constant_ranges() {
+        let auto = Axis::default();
+        for line in [true, false] {
+            assert_eq!(auto.resolve(0., 0., line).unwrap(), [0.2, 0., 1.]);
+            assert_eq!(auto.resolve(75., 75., line).unwrap(), [20., 0., 80.]);
+            let fixed = Axis {
+                min: Some(100.),
+                ..Axis::default()
+            };
+            assert_eq!(fixed.resolve(100., 100., line).unwrap(), [2., 100., 110.]);
+        }
+    }
+
+    #[test]
+    fn explicit_bounds_and_density() {
+        let fixed = Axis {
+            min: Some(5.),
+            max: Some(69.),
+            major: Some(2.),
+            grouped: false,
+        };
+        assert_eq!(fixed.resolve(5., 69., true).unwrap(), [2., 5., 69.]);
+        assert!(fixed.resolve(4., 69., true).is_err());
+        assert!(fixed.resolve(5., 70., true).is_err());
+        assert!(Axis {
+            max: Some(70.),
+            ..fixed
+        }
+        .resolve(5., 69., true)
+        .is_err());
+        assert!(Axis {
+            major: Some(0.),
+            ..fixed
+        }
+        .resolve(5., 69., true)
+        .is_err());
+    }
+
+    #[test]
+    fn tick_precision() {
+        let decimal = Axis {
+            min: Some(0.7),
+            max: Some(1.02),
+            major: Some(0.01),
+            grouped: false,
+        };
+        assert!(decimal.resolve(0.7, 1.02, true).is_ok());
+        let tiny = Axis {
+            min: Some(999_999_999_999.999),
+            max: Some(1e12),
+            major: Some(0.0001),
+            grouped: false,
+        };
+        assert!(tiny.resolve(999_999_999_999.999, 1e12, true).is_err());
+    }
 }

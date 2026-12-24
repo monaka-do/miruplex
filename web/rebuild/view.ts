@@ -1237,6 +1237,7 @@ function richText(box: SVGSVGElement, item: RichItem, ctx: CanvasRenderingContex
 // A17-2. The wire format is a flat array, retaining the existing JSON depth
 // and size limits. One header per series, followed by literal (category|x,y).
 type ChartSeries = {
+    axis?: {min:number; step:number; grouped:boolean};
     label?: string;
     titles?: string[];
     kind: string;
@@ -1259,19 +1260,21 @@ function cachedSeries(raw: unknown[]): ChartSeries[] {
     const ids = new Set<number>(), axes = new Set<number>();
     let at = 4;
     do {
-        const [kind,id,order,xId,yId,xmin,xmax,ymin,ymax,count,label] = raw.slice(at,at+11) as
+        const [kind,id,order,xId,yId,grouped,step,ymin,ymax,count,label] = raw.slice(at,at+11) as
             [string,number,number,number,number,number,number,number,number,number,string];
         at += 11;
         requireValid([id,order,xId,yId,count].every(v => Number.isInteger(v) && v>=0 && v<=0xffffffff) &&
             id === order && !ids.has(id) && order === series.length && count >= 2 && count <= 16 &&
-            xmin === 0 && xmax === 0 && ymin === 0 && Number.isFinite(ymax));
+            (grouped === 0 || grouped === 1) && [step,ymin,ymax].every(Number.isFinite));
         ids.add(id);
-        if (donut) requireValid(order === 0 && !xId && !yId && ymax === 0 && !titles[1] && !titles[2]);
+        if (donut) requireValid(order === 0 && !xId && !yId && !grouped && step === 0 && ymin === 0 && ymax === 0 && !titles[1] && !titles[2]);
         else {
             requireValid(order < 5 && (kind === "bar" || (kind === "line" && order>0)) &&
-                xId !== yId && ymax > 0 && (!order || series[order-1].kind === "bar"));
+                xId !== yId && ymin >= 0 && ymin < ymax && ymax <= 2e12 &&
+                step > 0 && step >= ymax*1e-14 && ymin+step > ymin && step <= 2e12 && (ymax-ymin)/step <= 32 + 1e-10 && (!order || series[order-1].kind === "bar"));
             if (kind === "bar" && order) {
-                requireValid(xId === raw[7] && yId === raw[8] && ymax === series[0].ymax);
+                requireValid(xId === raw[7] && yId === raw[8] && grouped === raw[9] &&
+                    step === raw[10] && ymin === raw[11] && ymax === raw[12]);
             } else {
                 requireValid(!axes.has(xId) && !axes.has(yId));
                 axes.add(xId); axes.add(yId);
@@ -1281,7 +1284,7 @@ function cachedSeries(raw: unknown[]): ChartSeries[] {
         for (let i=0;i<count;i++) {
             const x = cacheText(raw[at++],64), y = raw[at++];
             requireValid(typeof y === "number" && Number.isFinite(y) && y<=1e12 && !Object.is(y,-0) &&
-                (donut ? y>0 : y>=0 && y<=ymax) && (!order || series[0].points[i]?.[0] === x));
+                (donut ? y>0 : y>=ymin && y<=ymax) && (!order || series[0].points[i]?.[0] === x));
             points.push([x,y]);
         }
         if (donut) {
@@ -1289,7 +1292,7 @@ function cachedSeries(raw: unknown[]): ChartSeries[] {
             requireValid(Number.isFinite(sum) && points.every(p=>p[1]<sum));
         }
         requireValid(!order || count===series[0].points.length);
-        series.push({kind,xmax,ymax,points,label:cacheText(label,64),titles});
+        series.push({kind,xmax:0,ymax,axis:{min:ymin,step,grouped:!!grouped},points,label:cacheText(label,64),titles});
     } while (at<raw.length);
     requireValid(at===raw.length && (donut || series.at(-1)?.kind === "line"));
     return series;
@@ -1310,7 +1313,7 @@ function drawCachedChart(box: SVGSVGElement, series: ChartSeries[], w:number, h:
         group.append(element("rect",{x:String(x),y:String(y-9),width:"9",height:"9",fill:paint}));
         text(group,name,x+13,y,11,"start");
     }
-    series.forEach(({kind,points,label,ymax},order)=>{
+    series.forEach(({kind,points,label,ymax,axis},order)=>{
         const group=element("g",{"data-chart":kind,role:"img","aria-label":label+" "+points.map(p=>p.join(": ")).join(", ")});
         box.append(group);
         if (kind==="doughnut") {
@@ -1333,19 +1336,25 @@ function drawCachedChart(box: SVGSVGElement, series: ChartSeries[], w:number, h:
             return;
         }
         const width=w-116,height=h-94,band=width/points.length;
+        const {min,step,grouped}=axis!;
+        const position=(value:number)=>40+height*(1-(value-min)/(ymax-min));
         const line=kind==="line", color=line?"#C00000":colors[order];
         const bars=series.length-1,bar=band*0.72/bars;
         if (!order || line) {
             const edge=line?w-58:58;
-            for(let j=0;j<=5;j++){
-                const y=40+height*(1-j/5);
+            // The validator caps the number of intervals before drawing.
+            const intervals=Math.floor((ymax-min)/step+1e-10);
+            for(let j=0;j<=intervals;j++){
+                const value=min+step*j;
+                const y=position(value);
                 if(!line)group.append(element("path",{d:"M58 "+y+"h"+width,stroke:"#D9D9D9"}));
-                text(group,String(Number((ymax*(j/5)).toPrecision(5))),edge+(line?5:-5),y+4,10,line?"start":"end");
+                const tick=grouped ? Math.round(value).toLocaleString("en-US") : String(Number(value.toPrecision(15)));
+                text(group,tick,edge+(line?5:-5),y+4,10,line?"start":"end");
             }
             const title=text(group,titles[line?2:1],0,0);
             title.setAttribute("transform","translate("+(line?w-9:13)+" "+(40+height/2)+") rotate(-90)");
         }
-        const coords=points.map(([,y],i)=>[58+(i+0.5)*band,40+height*(1-y/ymax)]);
+        const coords=points.map(([,y],i)=>[58+(i+0.5)*band,position(y)]);
         if(line)group.append(element("path",{d:"M"+coords.join(" L"),fill:"none",stroke:color,"stroke-width":"3"}));
         coords.forEach(([x,y],i)=>{
             if(line)group.append(element("circle",{cx:String(x),cy:String(y),r:"3",fill:color}));

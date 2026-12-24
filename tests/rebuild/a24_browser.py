@@ -85,6 +85,23 @@ def inspect(browser, server):
             # independently of the element count. No movement to expose data.
             assert svg.locator('[data-chart="bar"] rect').count()==28
             assert svg.locator('[data-chart="line"] circle').count()==6
+            # A25. Excel 2019 PDF p.1, normalized against the plot grid (pt).
+            # The last point is covered in paint but present in both vector paths.
+            ys = svg.locator('[data-chart="line"] circle').evaluate_all(
+                'nodes=>nodes.map(n=>n.cy.baseVal.value)')
+            path_points = svg.locator('[data-chart="line"] path').evaluate(
+                "p=>p.getAttribute('d').slice(1).split(' L').map(pair=>pair.split(',').map(Number))")
+            assert all(abs(point[1]-y)<0.0001 for point,y in zip(path_points,ys,strict=True))
+            grid = svg.locator('[data-chart="bar"] path').evaluate_all(
+                'nodes=>nodes.map(n=>n.getBBox().y)')
+            assert len(grid)==6 and max(grid)>min(grid)
+            pdf = [350.44,401.40,386.28,419.51,406.20,400.20]
+            projected = [340.62+(y-min(grid))*114.65/(max(grid)-min(grid)) for y in ys]
+            error = max(abs(a-b) for a,b in zip(projected,pdf,strict=True))
+            assert error <= 0.10, error
+            ticks = svg.locator('[data-chart="bar"] text').all_text_contents()
+            assert all(label in ticks for label in ('0','500','1,000','1,500','2,000','2,500'))
+            report['axis_error_pt'] = error
             assert svg.locator('[data-chart="doughnut"] path').count()==8
             assert image.getpixel((530,400))==(255,255,255)
             assert image.getpixel((80,550))==(68,114,196)

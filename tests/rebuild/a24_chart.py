@@ -48,10 +48,56 @@ class Cache(unittest.TestCase):
             for i in range(5):
                 at = 4 + 23*i
                 kind, x, y, limit = (('bar', 50010001, 50010002, 2500) if i < 4 else
-                                     ('line', 60010001, 60010002, 14000))
-                self.assertEqual(combo[at:at+10], [kind, i, i, x, y, 0, 0, 0, limit, 6])
+                                     ('line', 60010001, 60010002, 12800))
+                self.assertEqual(combo[at:at+10], [kind, i, i, x, y, *([1,500,0] if i < 4 else [0,200,11200]), limit, 6])
                 self.assertTrue(combo[at+10] and combo[at+11:at+23:2] == combo[15:27:2])
                 self.assertTrue(all(0 <= y <= limit for y in combo[at+12:at+23:2]))
+
+    def test_explicit_primary_is_shared_by_bars_only(self):
+        package = unpack(pinned(inputs())[BOOK])
+        data = package[PART].replace(
+            b'<c:orientation val="minMax"/></c:scaling><c:axPos val="l"/>',
+            b'<c:max val="3000"/><c:min val="100"/></c:scaling><c:axPos val="l"/>'
+        ).replace(b'</c:valAx>', b'<c:majorUnit val="250"/></c:valAx>', 1)
+        doc = invoke(OFFICE, zip_parts({**package, PART:data}), None)
+        self.assertEqual(doc['status'],'strict')
+        chart = next(i['chart'] for i in doc['pages'][0]['items'] if 'chart' in i)
+        for start in range(9,101,23):
+            self.assertEqual(chart[start:start+4],[1,250,100,3000])
+        self.assertEqual(chart[101:105],[0,200,11200,12800])
+
+    def test_value_axis_settings(self):
+        package = unpack(pinned(inputs())[BOOK])
+        prefix = b'<c:axId val="60010002"/><c:scaling>'
+        before, rest = package[PART].split(prefix)
+        def read(bounds, step='', flag=None):
+            cache = rest.replace(b'</c:scaling>', bounds.encode()+b'</c:scaling>', 1)
+            if step:
+                cache = cache.replace(b'</c:valAx>', f'<c:majorUnit val="{step}"/></c:valAx>'.encode(), 1)
+            return invoke(OFFICE,zip_parts({**package,PART:before+prefix+cache}),flag)
+
+        lo = '<c:min val="10000"/>'
+        hi = '<c:max val="15000"/>'
+        for flag in (None,'--compatible'):
+            for bounds,step in [(hi+lo,'1000'), (lo,''), (hi,''), ('','500')]:
+                with self.subTest(bounds=bounds,step=step,flag=flag):
+                    r = read(bounds,step,flag)
+                    self.assertEqual(r['status'],'strict')
+                    combo = next(i['chart'] for i in r['pages'][0]['items'] if 'chart' in i)
+                    self.assertEqual(combo[9:13],[1,500,0,2500])
+                    unit,low,high = combo[102:105]
+                    if step:
+                        self.assertEqual(unit,float(step))
+                    if lo in bounds:
+                        self.assertEqual(low,10000)
+                    if hi in bounds:
+                        self.assertEqual(high,15000)
+                    self.assertTrue(low<=11699 and high>=12663)
+            for bounds,step in [(lo+hi,''),(lo+lo,''),('<c:min val="NaN"/>',''),
+                                ('<c:max val="9000"/>'+lo,''),('<c:min val="12000"/>',''),
+                                ('','0'),('','-2'),('','1e-8'),('','INF')]:
+                with self.subTest(bounds=bounds,step=step,flag=flag):
+                    self.assertNotIn('pages',read(bounds,step,flag))
 
     def test_combo_refuse(self):
         package = unpack(pinned(inputs())[BOOK])

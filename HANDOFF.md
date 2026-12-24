@@ -65,4 +65,4 @@ CT-329・330 は a0884c7 の CI 失敗に対応。TLC 7設定、A18-4 2ブラウ
 
 ## A20 の引き継ぎ
 
-[CT-319 と CT-332](docs/rebuild/a20.md) を参照。[A24](docs/rebuild/a24.md) 統合で原本の2シートを表示。図表の重なりがあり、外観判定は保留。
+[CT-319 と CT-332](docs/rebuild/a20.md) を参照。[A24](docs/rebuild/a24.md) 統合で原本の2シートを表示。[A25](docs/rebuild/a25.md) で重なり順を Excel 印刷と照合し第2軸を修正。配色など外観全体の判定は保留。
