@@ -1571,12 +1571,18 @@ function drawPreset(box: SVGSVGElement, item: SlideItem) {
     switch (kind) {
     case "line": {
         const x0=fx?w:0, y0=fy?h:0, x1=w-x0, y1=h-y0;
-        path(`M${x0} ${y0}L${x1} ${y1}`);
         if (arrow && weight) {
             const d = Math.min(3*weight,w+h);
             const dx = Math.sign(x1-x0)*d, dy = Math.sign(y1-y0)*d;
+            // CT-337: overlap the base by 1/6 of the head length. Short
+            // lines fit entirely inside the head. Keep the dash origin.
+            if (d < w+h) {
+                path(`M${x0} ${y0}L${x1-dx*5/6} ${y1-dy*5/6}`);
+            }
             path(`M${x1} ${y1}L${x1-dx+dy/2} ${y1-dy-dx/2}L${x1-dx-dy/2} ${y1-dy+dx/2}Z`,
                 "arrow",ink,"none");
+        } else {
+            path(`M${x0} ${y0}L${x1} ${y1}`);
         }
         break;
     }

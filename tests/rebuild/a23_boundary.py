@@ -119,3 +119,51 @@ def check_dash_budget(page):
             preset:["ellipse",10,10,50,50,1,false,false,2,"445566",true,false]});
         if (accepted.length) throw Error("dash budget: "+accepted.join(", "));
     }""")
+
+
+def check_arrowheads(page):
+    """CT-337. A single 4px pen; no label, fill or other shape."""
+    from io import BytesIO
+    from PIL import Image
+    from a21 import deck_guard, q
+
+    for n, length in enumerate((40, 11, 12, 13, 40), 1):
+        doc = deck_guard('line')
+        before, shapes = doc[q.S].split(b'<p:sp>', 1)
+        shape, rest = shapes.split(b'</p:sp>', 1)
+        head = b'<a:tailEnd type="triangle"/>' if n != 5 else b''
+        shape = shape.replace(b'cx="3810000" cy="3810000"',
+                              f'cx="{length*9525}" cy="0"'.encode())
+        shape = shape.split(b'</a:prstGeom>')[0] + (
+            b'</a:prstGeom><a:noFill/><a:ln w="38100"><a:solidFill><a:srgbClr val="000000"/>'
+            b'</a:solidFill><a:prstDash val="solid"/>' + head + b'</a:ln></p:spPr>')
+        doc[q.S] = before + b'<p:sp>' + shape + b'</p:sp></p:spTree>' + rest.split(b'</p:spTree>', 1)[1]
+        assert page.evaluate('([d,n])=>reader.openDisplay(new Uint8Array(d),n,1)',
+                             [list(q.package(doc)), n]) == 'ok'
+        svg = page.locator('#page > svg')
+        def widths():
+            im = Image.open(BytesIO(svg.screenshot())).convert('RGB')
+            return [sum(im.getpixel((x,y))[0]<128 for y in range(42,58))
+                    for x in range(100,100+length)]
+        actual = widths()
+        if not head:
+            assert actual == [4]*length, actual
+            continue
+        d = min(12, length)
+        assert actual[:-d] == [4]*(length-d), actual
+        assert all(abs(w-(d-i-0.5))<=1 for i,w in enumerate(actual[-d:])), actual
+
+
+def check_mobile_tips(image):
+    # PDF at 96 dpi, RGB red < 150. Scan from each tip to the base
+    # and one pixel into the shaft. Allow one edge pixel of rasterization.
+    reference = (0,2,2,4,4,6,6,8,8,10,10,12,4)
+    for x,y,dx,dy in ((221,298,0,1),(605,221,-1,0),(739,461,0,-1),(355,538,1,0)):
+        for j, expected in enumerate(reference):
+            cx = x + j*dx - int(dx < 0)
+            cy = y + j*dy - int(dy < 0)
+            width = sum(image.getpixel((cx+k*dy,cy+k*dx))[0] < 150 for k in range(-7,7))
+            assert abs(width-expected) <= 1, (x,y,j,width,expected)
+    # Full periods of the left-facing arrow, starting at the tail.
+    assert [image.getpixel((604-i,538))[0] < 150 for i in range(224)] == (
+        [True]*16 + [False]*12)*8

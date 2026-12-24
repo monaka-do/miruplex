@@ -10185,3 +10185,27 @@ cases:
     unit_test: {required: true, status: passed, version: rebuild-A23-mobile, command: cargo test --manifest-path src/rebuild/Cargo.toml --lib mobile_shadow, evidence: [docs/rebuild/a23.md]}
     integration_test: {required: true, status: passed, version: rebuild-A23-mobile, command: python tests/rebuild/a23.py, evidence: [tests/rebuild/a23_pdf.py, evidence/a23-mobile/record.json]}
     benchmark: {required: false, status: not_required, reason: 既存の資源上限を変更せず境界を試験}
+
+- id: CT-337
+  registration_version: 2
+  registered_at: '2026-12-24T07:09:00+00:00'
+  files: [web/rebuild/view.ts, tests/rebuild/a23.py, tests/rebuild/a23_boundary.py]
+  scope: pptx
+  category: drawing
+  tags: [visibility, resources]
+  priority: P2
+  release_blocker: false
+  title: 三角矢印の先端まで軸が描かれ実線の先が平らになる
+  target_version: rebuild-A27
+  status: tested
+  targets: [EC-01, EC-02]
+  fixtures: [A07]
+  assumptions: A23の未編集スマホ版PDF2枚目、線幅4pxの水平・垂直線
+  resolution:
+    policy: agreed
+    criterion: 三角の先端4方向各13走査の差が1px以内、短線・破線の対照と従来の描画上限を維持
+  verification:
+    lean: {required: false, status: not_required, reason: SVGでの線の描画}
+    unit_test: {required: true, status: passed, version: rebuild-A27, command: python tests/rebuild/a23.py, evidence: [tests/rebuild/a23_boundary.py]}
+    integration_test: {required: true, status: passed, version: rebuild-A27, command: python tests/rebuild/a23.py, evidence: [docs/rebuild/a23.md, evidence/a27/record.json]}
+    benchmark: {required: false, status: not_required, reason: 描画予算の変更なし}

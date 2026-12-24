@@ -79,6 +79,11 @@ def inspect(browser, server):
                 assert rows[14]['breaks'] == [10,4]
                 assert len(rows[14]['widths'])==2 and max(rows[14]['widths'])<=240.000001
             base = svg.screenshot(path=out/(name+'.png'))
+            if number == 2:
+                check_endpoints(parts, rows)
+                from a23_boundary import check_mobile_tips
+                with Image.open(out/(name+".png")) as image:
+                    check_mobile_tips(image)
             record = dict(png=digest(base), items=rows)
             if visit == 'initial':
                 record["mobile"] = mobile(svg,number,rows)
@@ -95,10 +100,11 @@ def inspect(browser, server):
             report['screens'][name] = record
     assert page.evaluate('reader.openDisplay(source.slice(),2,1)') == strict
     assert not warning.count() and not svg.count()
-    from a23_boundary import check_boundary
+    from a23_boundary import check_boundary, check_arrowheads
     from a23_shapes import check_wrapping, check_clipping
     from a23_text import check_autofit
     check_boundary(page)
+    check_arrowheads(page)
     check_wrapping(page)
     check_clipping(page, out)
     check_autofit(page, out)
@@ -132,6 +138,7 @@ def observe(svg):
         return {shadow:n.getAttribute('filter'),contour:body?.getAttribute('d'),opacity:body?.getAttribute('fill-opacity'),
             dash:body?.getAttribute('stroke-dasharray'),stroke:body?.getAttribute('stroke-width'),
             start:body&&p(body,0),end:body&&p(body,body.getTotalLength()),tip:arrow&&p(arrow,0),
+            head:arrow&&[0,1].map(i=>p(arrow,Math.hypot(12,6)+12*i)),
             rule:body?.getAttribute('fill-rule'), order:+n.dataset.order, kind:n.dataset.preset,
             body:n.querySelector('[data-part="body"]')?.tagName??null,
             text:texts.map(t=>t.textContent).join(''),
@@ -165,7 +172,28 @@ def compare(rows, expected):
             if kind == 'line':
                 dx,dy = (b-a for a,b in zip(row['start'],row['end']))
                 assert [(dx>0)-(dx<0),(dy>0)-(dy<0)] == [[0,-1],[1,0],[0,1],[-1,0]][i-9]
-                assert row['end']==row['tip'] and row['stroke']=='4' and bool(row['dash'])==(i==12)
+                assert row['stroke']=='4' and row['dash']==('16 12' if i==12 else None)
+
+
+def check_endpoints(parts, rows):
+    # Local SVG coordinates. XML fixes the endpoints, the mobile PDF fixes
+    # the shaft overlap and the two corners of the triangular head.
+    shapes = ET.fromstring(parts['ppt/slides/slide2.xml']).findall('{*}cSld/{*}spTree/{*}sp')
+    for shape, row in zip(shapes[9:13], rows[9:13], strict=True):
+        xf = shape.find('{*}spPr/{*}xfrm')
+        extent = xf.find('{*}ext')
+        w, h = (int(extent.get(k))/9525 for k in ('cx','cy'))
+        x = w if xf.get('flipH') == '1' else 0
+        y = h if xf.get('flipV') == '1' else 0
+        tx, ty = w-x, h-y
+        dx, dy = (tx-x)/(w+h), (ty-y)/(w+h)
+        def point(actual, u, v):
+            assert abs(actual[0]-u)<0.001 and abs(actual[1]-v)<0.001, (actual,u,v)
+        point(row['start'], x, y)
+        point(row['tip'], tx, ty)
+        point(row['end'], tx-10*dx, ty-10*dy)
+        for corner, offset in zip(row['head'], (6,-6), strict=True):
+            point(corner, tx-12*dx+offset*dy, ty-12*dy-offset*dx)
 
 
 def controls(svg, expected, number):
