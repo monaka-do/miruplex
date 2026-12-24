@@ -81,3 +81,56 @@ class OfficePolicy(unittest.TestCase):
         with patch('subprocess.run'), patch('subprocess.check_output',return_value=b'[[],[]]'):
             with self.assertRaisesRegex(ValueError,'strict'):
                 office(root,data,[])
+
+
+class FidelityPolicy(unittest.TestCase):
+    def test_registration(self):
+        self.assertIn('fidelity',h21.POLICIES)
+
+    def test_geometry_and_missing(self):
+        from harness.h21_fidelity import item
+        shape = dict(id=2, edgeDrift=3, shadow=[[3,10,0]])
+        ref = dict(shadow=[[]])
+        item(shape,ref,2)
+        for delta in (dict(id=3),dict(edgeDrift=4),dict(edgeDrift=float('nan')),
+                      dict(shadow=[]),dict(shadow=[[4,0,0]]),dict(shadow=[[0,-11,0]])):
+            with self.assertRaises(ValueError):
+                item(dict(shape,**delta),ref,2)
+
+    def test_width_is_informative(self):
+        from harness.h21_fidelity import item
+        text = dict(id=3,centerDrift=10,widthDelta=[120])
+        ref = dict(lines=[dict(em=16)])
+        item(text,ref,3)
+        for delta in (dict(centerDrift=11),dict(widthDelta=[]),dict(widthDelta=[float('inf')])):
+            with self.assertRaises(ValueError):
+                item(dict(text,**delta),ref,3)
+
+    def test_separate_from_office(self):
+        self.assertFalse(h21.FILES['office'] & h21.FILES['fidelity'])
+        self.assertIn('web/rebuild/view.ts', h21.FILES['fidelity'])
+
+    def test_archive_integrity(self):
+        from harness.h21_fidelity import check, PDF, INPUT
+        pages = [dict(items=[{}]) for _ in range(4)]
+        png = hashlib.sha256(b'test').hexdigest()
+        row = dict(items=[{}], pixelCounts=[1], mobile=[dict(id=2,edgeDrift=0,shadow=[])],png=png)
+        screens = {f'{visit}-{n}':copy.deepcopy(row) for n in range(1,5) for visit in ['initial','repeat']}
+        data = dict(input=INPUT,mobilePDF=PDF,strict='package:invalid',viewport=[1200,800],dpr=1,
+                    wasm='1'*64,screens=screens)
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            for name in list(screens)+['restored-'+str(n) for n in range(1,5)]:
+                (folder/(name+'.png')).write_bytes(b'test')
+            def run(candidate):
+                (folder/'report.json').write_text(json.dumps(candidate))
+                return check(folder,pages,data['wasm'])
+            self.assertEqual(run(data),4)
+            for field in ('input','mobilePDF','strict','viewport','wasm','dpr'):
+                with self.assertRaises(ValueError):
+                    run(dict(data,**{field:None}))
+            for field,value in [('pixelCounts',[0]),('items',[]),('png','stale'),('mobile',[])]:
+                bad = copy.deepcopy(data)
+                bad['screens']['initial-1'][field] = value
+                with self.assertRaises(ValueError):
+                    run(bad)

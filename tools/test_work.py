@@ -8,7 +8,7 @@ from types import SimpleNamespace
 from unittest.mock import patch
 
 import work
-from harness.test_h21 import StopPolicy, OfficePolicy
+from harness.test_h21 import StopPolicy, OfficePolicy, FidelityPolicy
 from harness import output
 from work import ROOT, advance, assign, cancel, catalog, handoff, inputs, locked
 

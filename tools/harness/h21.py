@@ -8,6 +8,7 @@ from zipfile import ZipFile
 
 from .core import digest
 from .h21_office import office
+from .h21_fidelity import fidelity
 from .observations import unique
 
 PREFIX = 'docs/h21/'
@@ -91,7 +92,7 @@ def stop(root, data, changed):
 
 AXES = {'iso':'manual','office':'registered','safety':'fixed',
         'observation':'registered','fidelity':'fixed reference'}
-POLICIES = {'stop': stop, 'office': office}
+POLICIES = {'stop': stop, 'office': office, 'fidelity': fidelity}
 FILES = {'stop': {MEASURE,*TESTS,'tests/rebuild/a28_browser.py','web/rebuild/view.ts',
                   'src/rebuild/src/package/office/deck/grammar.rs',
                   'src/rebuild/src/package/office/deck/preset.rs'}}
@@ -100,6 +101,11 @@ FILES = {'stop': {MEASURE,*TESTS,'tests/rebuild/a28_browser.py','web/rebuild/vie
 FILES['office'] = {'src/rebuild/src/package/office/deck.rs',
                    'src/rebuild/src/package/office/deck/grammar.rs',
                    'src/rebuild/src/package/office/deck/rotation.rs'}
+
+
+FILES['fidelity'] = {'web/rebuild/view.ts',
+                                    'src/rebuild/src/package/office/deck/preset.rs',
+                                    'src/rebuild/src/package/office/deck/effects.rs'}
 
 
 def request(root, row, changed):
@@ -116,7 +122,7 @@ def request(root, row, changed):
         if p == name or p in ('tracking/cases.yaml','counterexamples.md') or p.endswith('.md') and p.startswith('docs/'):
             continue
         require(p in FILES[data['kind']], 'mixed changes: '+p)
-    require(any(p.startswith('src/rebuild/src/') and p.endswith('.rs') for p in changed), 'implementation')
+    require(any(p in FILES[data['kind']] and p.endswith(('.rs','.ts')) for p in changed), 'implementation')
     try:
         POLICIES[data['kind']](root,data,changed)
     except (KeyError, TypeError, IndexError, subprocess.CalledProcessError) as exc:
