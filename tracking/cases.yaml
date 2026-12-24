@@ -9991,3 +9991,59 @@ cases:
       command: python demo/private/next/check.py local target/paginate/ui/static
       evidence: [demo/private/next/check.py, docs/rebuild/a23.md]
     benchmark: {required: false, status: not_required, reason: 移動操作のみ}
+- id: CT-329
+  registration_version: 2
+  registered_at: '2026-12-24T01:50:00+00:00'
+  files: [tools/check_tla.py]
+  scope: shared
+  category: deployment
+  tags: [performance]
+  priority: P2
+  release_blocker: false
+  title: 同じTLCタグの再配布で検証開始前に停止
+  target_version: ci-a0884c7
+  status: specified
+  targets: [HARNESS-01]
+  fixtures: [H01]
+  assumptions: ローカルの有限対照。CI再実行は別途必要
+  resolution:
+    policy: agreed
+    criterion: 確認済みの固定SHAで全7設定を実行し、異なる内容は拒否
+  verification:
+    lean: {required: false, status: not_required, reason: 検証器の動作確認}
+    unit_test: {required: false, status: not_required, reason: 実際の検証器で確認}
+    integration_test:
+      required: true
+      status: passed
+      version: ci-a0884c7
+      command: python tools/check_tla.py
+      evidence: [formal/tla/README.md]
+    benchmark: {required: false, status: not_required, reason: 性能変更なし}
+- id: CT-330
+  registration_version: 2
+  registered_at: '2026-12-24T01:50:00+00:00'
+  files: [tests/rebuild/a18_4_browser.py]
+  scope: pptx
+  category: drawing
+  tags: [performance]
+  priority: P2
+  release_blocker: false
+  title: 角度省略時の文字画素を一定の色比率で判定しCIで停止
+  target_version: ci-a0884c7
+  status: specified
+  targets: [EC-01]
+  fixtures: [A07]
+  assumptions: ローカルの有限対照。CI再実行は別途必要
+  resolution:
+    policy: agreed
+    criterion: 実効色と背景色を別々に検査し誤色と欠落を検出
+  verification:
+    lean: {required: false, status: not_required, reason: 検証器の動作確認}
+    unit_test: {required: false, status: not_required, reason: 実際の検証器で確認}
+    integration_test:
+      required: true
+      status: passed
+      version: ci-a0884c7
+      command: python tests/rebuild/a18_4_browser.py
+      evidence: [docs/rebuild/a18-4.md]
+    benchmark: {required: false, status: not_required, reason: 性能変更なし}

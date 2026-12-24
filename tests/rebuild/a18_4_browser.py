@@ -38,6 +38,10 @@ def frame(page, n, doc):
     result = page.evaluate('([data,n])=>reader.openSection(new Uint8Array(data),n,1)', [list(data), n])
     ensure(result == 'ok', (n, result))
     ensure(page.locator('#page text').all_text_contents() == ['F', 'B'], n)
+    return capture(page)
+
+
+def capture(page):
     png = page.screenshot()
     return Image.open(BytesIO(png)).convert('RGB').crop((0, 0, 340, 100))
 
@@ -48,6 +52,73 @@ def marker(image):
     mass = sum(weight for _, _, weight in pixels)
     ensure(25 <= mass/255 <= 55, mass)
     return [sum(pixel[i]*pixel[2] for pixel in pixels)/mass for i in range(2)]
+
+
+def check_paint(image, black, background, angle):
+    # Compare against the same rasterizer with explicit source colours.
+    # Subpixel text coverage need not be identical across RGB channels.
+    ensure(ImageChops.difference(image, black).getbbox() is None, (angle, 'ink or fill'))
+    ensure(ImageChops.difference(image, background).getbbox() is not None, (angle, 'missing F'))
+    for y in range(100):
+        for x in range(100):
+            a, b = point(x+.5, y+.5, -(angle or 0))
+            edge = min(a-10, 90-a, b-30, 70-b)
+            if edge < -1:
+                ensure(image.getpixel((x,y)) == background.getpixel((x,y)) == (255,)*3, (angle,x,y))
+            elif edge > 1:
+                ensure(background.getpixel((x,y)) == (255,204,102), (angle,x,y))
+
+
+def require_black(text):
+    ensure(text.evaluate("""t => [t, ...t.querySelectorAll('*')].every(node => {
+        const style = getComputedStyle(node);
+        return style.fill === "rgb(0, 0, 0)" && style.fillOpacity === "1"
+            && style.opacity === "1" && style.stroke === "none";
+    })"""), 'incorrect glyph paint')
+
+
+def paint_controls(page, image, angle):
+    box = page.locator('#page [data-order="0"]')
+    text, rect = box.locator('text'), box.locator('rect')
+    require_black(text)
+    ink, fill = text.get_attribute('fill'), rect.get_attribute('fill')
+    ensure(ink and fill and text.get_attribute('visibility') is None, 'paint attributes')
+    try:
+        text.evaluate("t=>t.setAttribute('fill','#000000')")
+        rect.evaluate("r=>r.setAttribute('fill','#FFCC66')")
+        require_black(text)
+        black = capture(page)
+        text.evaluate("t=>t.setAttribute('visibility','hidden')")
+        background = capture(page)
+    finally:
+        text.evaluate("(t,c)=>{t.setAttribute('fill',c);t.removeAttribute('visibility')}", ink)
+        rect.evaluate("(r,c)=>r.setAttribute('fill',c)", fill)
+    check_paint(image, black, background, angle)
+    if angle is None:
+        # A CSS rule overrides SVG presentation attributes in both captures.
+        previous = text.get_attribute('style')
+        try:
+            text.evaluate("t=>t.style.fill='navy'")
+            require_black(text)
+        except AssertionError:
+            pass
+        else:
+            raise AssertionError('CSS override missed')
+        finally:
+            text.evaluate("""(t,s)=>s===null ? t.removeAttribute('style')
+                : t.setAttribute('style',s)""", previous)
+        wrong = black.copy()
+        wrong.putpixel((50,50), (254,203,102))
+        tinted = black.copy()
+        glyph = next((x,y) for y in range(100) for x in range(100)
+                     if black.getpixel((x,y))[0] < 100)
+        tinted.putpixel(glyph, (0,0,128))
+        for bad in (wrong, tinted, background):
+            try:
+                check_paint(bad, black, background, angle)
+            except AssertionError:
+                continue
+            raise AssertionError('paint mutation missed')
 
 
 def compare(page, out, base, report):
@@ -69,16 +140,7 @@ def compare(page, out, base, report):
         seen = marker(image)
         drift = math.dist(seen, target)
         ensure(drift <= 1, (angle, target, seen, drift))
-        # Compare the entire footprint except a 1px antialiasing band.
-        for y in range(100):
-            for x in range(100):
-                a, b = point(x+.5, y+.5, -(angle or 0))
-                edge = min(a-10, 90-a, b-30, 70-b)
-                red, green, blue = image.getpixel((x, y))
-                if edge < -1:
-                    ensure((red, green, blue) == (255,)*3, (angle, x, y))
-                elif edge > 1:
-                    ensure(abs(green-.8*red) <= 2 and abs(blue-.4*red) <= 2, (angle, x, y))
+        paint_controls(page, image, angle)
         # The marker must move with its box, not merely be present in the DOM.
         boxes = page.evaluate("""()=>Array.from(document.querySelectorAll('#page [data-order]'), box=>{
             const {x,y,width,height}=box.getBoundingClientRect();

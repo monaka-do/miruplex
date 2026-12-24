@@ -24,7 +24,13 @@ v0.8 run13の web/main.ts、web/view.ts、web/budget.ts の処理を手で抽象
 
 コードとモデルの対応証明、同一スライドの再要求、Worker異常、複数文書、物理メモリ量、未完了のLean検査は対象外。CT-43のLean、CT-25の性能検証、CT-06の再要求を含む競合試験は引き続き必要。
 
-2026-12-17に [v1.8.0 の配布物](https://github.com/tlaplus/tlaplus/releases/tag/v1.8.0) を再確認。GitHub Releases API の asset 888255022 の SHA-256 と配布ファイルが一致し、リリースノートの SHA-1 とも一致。固定値の変更後も既存キャッシュを含めて SHA-256 を照合する。古いJARが残る場合は target/tla/tla2tools.jar のみを退避して再取得する。
+2026-12-17に [v1.8.0 の配布物](https://github.com/tlaplus/tlaplus/releases/tag/v1.8.0) を再確認。GitHub Releases API の asset 888255022 の SHA-256 と配布ファイルが一致し、リリースノートの SHA-1 とも一致。固定値の変更後も既存キャッシュを含めて SHA-256 を照合する。
+
+### CT-329　TLC の再配布
+
+[CI 51482130389](https://github.com/monaka-do/miruplex/actions/runs/51482130389) では旧 SHA-256 との不一致で停止。2026-12-24 に v1.8.0 の asset 931496851 について GitHub API と取得した JAR の SHA-256 がともに `146093074e502bcb04763af8c32bb70d29f7ce7bc1a0f1107b139725385dcf89` と確認。[上流差分](https://github.com/tlaplus/tlaplus/compare/7c00e6c4f31e587b17fdd8a9a619ddd150d2bd6e...865079098ff49444e6e0b814adf9f88699db9d61) は活性違反の経路表示の修正と試験。JAR 内の2,232項目中、変更はマニフェストと LiveWorker 関連3クラス。キャッシュ名に固定 SHA-256 を含め、取得時も使用前も照合する。今後同じタグが更新された場合も自動追従しない。
+
+`python tools/check_tla.py` は7設定合格。Harness 71,228状態、ZipBudget 81状態で違反なし。残り5設定は所定の違反と終了コードを検出。不一致のダウンロードとキャッシュを別々に模擬し、いずれも Java 起動前に停止。a23review が固定値と検査維持を確認。
 
 ## T1 ハーネスの状態遷移
 
