@@ -596,6 +596,7 @@ fn text(
         }
     }
     let mut run = None;
+    let mut mixed = false;
     for r in &para.children {
         match r.name.as_str() {
             "a:br" => item.text.push('\n'),
@@ -603,7 +604,21 @@ fn text(
                 let fmt = r.child("a:rPr");
                 if let Some(first) = run {
                     if !same_style(first, fmt) {
-                        return Err(r.err(Fault::Unsupported));
+                        if chain.len() != 1
+                            || placeholder(chain[0])?.is_some()
+                            || !flag(chain[0].one("p:nvSpPr")?.one("p:cNvSpPr")?, "txBox", false)?
+                            // Font selection and per-run kerning have no wire fields.
+                            || first.and_then(|n| n.attr("kern")) != fmt.and_then(|n| n.attr("kern"))
+                            || ["a:latin", "a:ea", "a:cs"].iter().any(|k| {
+                                !same_style(
+                                    first.and_then(|n| n.child(k)),
+                                    fmt.and_then(|n| n.child(k)),
+                                )
+                            })
+                        {
+                            return Err(r.err(Fault::Unsupported));
+                        }
+                        mixed = true;
                     }
                 } else {
                     run = Some(fmt);
@@ -619,50 +634,132 @@ fn text(
         item.ink = "000000".into();
         return Ok(());
     }
-    let fonts = run
-        .flatten()
-        .into_iter()
-        .chain(cascade.iter().filter_map(|p| p.child("a:defRPr")))
-        .collect::<Vec<_>>();
-    let attr = |k: &str| fonts.iter().copied().find(|p| p.attr(k).is_some());
-    if attr("cap").is_some_and(|p| p.attr("cap") == Some("all")) {
-        return Err(UNSUPPORTED);
-    }
-    let inherited = cascade
+    // §§21.1.2.3.3, .9, .10. Each run resolves against paragraph defaults,
+    // never against the preceding run. Keep legacy uniform and underline-only wire.
+    let defaults = cascade
         .iter()
         .filter_map(|p| p.child("a:defRPr"))
-        .find(|p| p.attr("u").is_some());
-    underline(item, para, inherited)?;
-    let sz = attr("sz").ok_or(UNSUPPORTED)?;
-    source(item, "size", sz.origin("sz"));
-    item.px = num(sz, "sz")? as f64 / 75.;
-    if let Some(b) = attr("b") {
-        source(item, "bold", b.origin("b"));
-        item.bold = flag(b, "b", false)?;
-    }
-    if let Some(i) = attr("i") {
-        source(item, "italic", i.origin("i"));
-        item.italic = flag(i, "i", false)?;
-    }
-    // A local shape's fontRef supplies its color before the slide
-    // master's otherStyle. Text run and paragraph colors are more specific.
-    let color = run
-        .flatten()
-        .and_then(|p| p.child("a:solidFill"))
-        .or_else(|| {
-            cascade[..local_end]
-                .iter()
-                .find_map(|p| p.child("a:defRPr")?.child("a:solidFill"))
-        })
+        .collect::<Vec<_>>();
+    let inherited = defaults.iter().copied().find(|p| p.attr("u").is_some());
+    let local = cascade[..local_end]
+        .iter()
+        .find_map(|p| p.child("a:defRPr")?.child("a:solidFill"));
+    let color = local
         .or_else(|| chain[0].child("p:style")?.child("a:fontRef"))
         .or_else(|| {
             cascade[local_end..]
                 .iter()
                 .find_map(|p| p.child("a:defRPr")?.child("a:solidFill"))
-        })
-        .ok_or(UNSUPPORTED)?;
-    item.ink = palette.resolve(color, item, "ink")?;
+        });
+    if !mixed {
+        underline(item, para, inherited)?;
+        let style = run_style(item, run.flatten(), &defaults, color, palette, "")?;
+        item.px = style.px;
+        item.bold = style.bold;
+        item.italic = style.italic;
+        item.ink = style.ink;
+        return Ok(());
+    }
+    let mut end = 0;
+    for r in para.children.iter().filter(|n| n.name == "a:r") {
+        let t = r.one("a:t")?;
+        if t.text.is_empty() {
+            return Err(r.err(Fault::Unsupported));
+        }
+        let i = item.runs.len();
+        if i >= 4096 {
+            return Err(LIMIT);
+        }
+        end += t.text.chars().count();
+        let mut style = run_style(
+            item,
+            r.child("a:rPr"),
+            &defaults,
+            color,
+            palette,
+            &i.to_string(),
+        )?;
+        style.end = end;
+        source(item, &format!("text{i}"), element(t));
+        if i == 0 {
+            item.bold = style.bold;
+            item.italic = style.italic;
+            item.ink = style.ink.clone();
+            for k in ["bold", "italic", "ink", "inkMap", "inkTheme", "inkTint"] {
+                if let Some(&pos) = item.origin.get(&format!("{k}0")) {
+                    source(item, k, pos);
+                }
+            }
+        }
+        if style.px > item.px {
+            item.px = style.px;
+            source(item, "size", item.origin[&format!("size{i}")]);
+        }
+        item.runs.push(style);
+    }
+    if item.runs.len() < 2 || item.text.contains(['\r', '\n', '\t']) {
+        return Err(para.err(Fault::Unsupported));
+    }
     Ok(())
+}
+
+fn run_style(
+    item: &mut Item,
+    fmt: Option<&Node>,
+    defaults: &[&Node],
+    color: Option<&Node>,
+    palette: &Palette,
+    suffix: &str,
+) -> Checked<TextRun> {
+    let attr = |k: &str| {
+        fmt.into_iter()
+            .chain(defaults.iter().copied())
+            .find(|p| p.attr(k).is_some())
+    };
+    if attr("cap").is_some_and(|p| p.attr("cap") == Some("all")) {
+        return Err(UNSUPPORTED);
+    }
+    let sz = attr("sz").ok_or(UNSUPPORTED)?;
+    source(item, &format!("size{suffix}"), sz.origin("sz"));
+    let px = num(sz, "sz")? as f64 / 75.;
+    if !suffix.is_empty() && !(1.0..=512.).contains(&px) {
+        return Err(UNSUPPORTED);
+    }
+    let mut boolean = |key: &str, name: &str| {
+        if let Some(owner) = attr(key) {
+            source(item, &format!("{name}{suffix}"), owner.origin(key));
+            flag(owner, key, false)
+        } else {
+            Ok(false)
+        }
+    };
+    let bold = boolean("b", "bold")?;
+    let italic = boolean("i", "italic")?;
+    let underline = if let Some(owner) = attr("u") {
+        if !suffix.is_empty() {
+            source(item, &format!("underline{suffix}"), owner.origin("u"));
+        }
+        if owner.get("u")? == "sng" {
+            "sng"
+        } else {
+            "none"
+        }
+    } else {
+        "none"
+    };
+    let fill = fmt
+        .and_then(|f| f.child("a:solidFill"))
+        .or(color)
+        .ok_or(UNSUPPORTED)?;
+    let ink = palette.resolve(fill, item, &format!("ink{suffix}"))?;
+    Ok(TextRun {
+        end: 0,
+        px,
+        bold,
+        italic,
+        ink,
+        underline,
+    })
 }
 // §21.1.2.3.10. Resolve "none" as an explicit cancellation, preserving
 // absolute Unicode scalar offsets when adjacent runs disagree.
@@ -767,7 +864,11 @@ fn place(mut plan: Plan, size: [f64; 2]) -> Checked<Page> {
                 if !prior.text.is_empty()
                     || (!item.text.is_empty()
                         && item.fill.is_none()
-                        && preset::matching_line(prior, &item.ink))
+                        && (preset::matching_line(prior, &item.ink)
+                            || item
+                                .runs
+                                .iter()
+                                .any(|r| preset::matching_line(prior, &r.ink))))
                 {
                     return Err(UNSUPPORTED);
                 }
@@ -794,16 +895,20 @@ fn place(mut plan: Plan, size: [f64; 2]) -> Checked<Page> {
             }
         }
         bounds.push([x, y, w, h]);
+        let hidden = |ink: &str| {
+            item.fill.as_deref().or(background).map_or_else(
+                || {
+                    plan.background
+                        .as_ref()
+                        .map_or(ink == "FFFFFF", |bg| bg.may_hide(ink))
+                },
+                |rgb| rgb == ink,
+            )
+        };
         if !item.text.is_empty()
             && (item.text.trim().is_empty()
-                || item.fill.as_deref().or(background).map_or_else(
-                    || {
-                        plan.background
-                            .as_ref()
-                            .map_or(item.ink == "FFFFFF", |bg| bg.may_hide(&item.ink))
-                    },
-                    |rgb| rgb == item.ink,
-                )
+                || hidden(&item.ink)
+                || item.runs.iter().any(|r| hidden(&r.ink))
                 || item.text.contains(['\t', '\r'])
                 || item.text.split('\n').count() as f64 * 1.25 * item.px > item.rect[3])
         {

@@ -125,14 +125,21 @@ class DuplicateParagraph(unittest.TestCase):
         self.assertNotIn('pages', result)
         self.assertNotIn(RULE, scan(q.package(doc), True)['warnings'])
 
-    def test_mixed_runs_still_rejected(self):
+    def test_mixed_runs_keep_style_and_repair(self):
         doc = duplicate(mixed=True)
         normalized = replace_second(doc, b'')
-        self.assertNotIn('pages', n.read(normalized, []))
+        strict = n.read(doc, [])
+        self.assertEqual((strict['stage'],strict['byte']),('Structure',doc[SLIDE].rindex(PPR)))
         result = n.read(doc, ['--compatible'])
-        self.assertNotIn('pages', result)
-        self.assertEqual(result['stage'], 'Structure')
-        self.assertEqual(result['byte'], doc[SLIDE].rindex(b'<a:r>'))
+        self.assertEqual(result['load'], 'compatible')
+        self.assertEqual(result['compatibility']['rule'], RULE)
+        self.assertEqual(result['compatibility']['original'], strict)
+        repaired = result['pages'][0]['items'][0]
+        clean = n.read(normalized, [])['pages'][0]['items'][0]
+        self.assertEqual(repaired['text'], 'AB')
+        self.assertEqual(repaired['runs'], [1,96,True,False,'C0504D','none',2,2000/75,False,False,'1F497D','none'])
+        for key in ('text','runs','rect'):
+            self.assertEqual(repaired[key], clean[key])
 
 
 if __name__ == '__main__':

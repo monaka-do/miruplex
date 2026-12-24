@@ -72,6 +72,8 @@ def office(root,data,changed):
                     'a57bbab90a65b74c81cc91a476177dce725e88b1725fcb726ae0316c7a06aa82',
                     # A28-9. Same Order; next stop is the second run.
                     '05d3617cf52e820703edce8cee463a40e28650c7125c3a2e1854ad81210db2dc',
+                    # A28-10. Same Order, current slide-number stop.
+                    '8ccce05baf2ba6a3b4441f14fb87fd7d2cd8fa6643e2b3319a21f12e56a8a1ef',
                 },'approval scope')
     else:
         require(case in reg and data['authority']=='MS-OI29500/'+reg[case]['clause'], 'authority')

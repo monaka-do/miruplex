@@ -297,8 +297,8 @@ def inspect(browser, server):
     assert notice.is_visible() and '重複した同一の段落設定' in notice.inner_text()
     assert svg.screenshot() == clean_pixels
     page.screenshot(path=out/'paragraph-notice.png')
-    assert load_pair(q.package(duplicate(mixed=True)),27,True) != 'ok'
-    assert not svg.count() and not notice.count()
+    from a2810_browser import check as check_mixed_runs
+    check_mixed_runs(page, svg, notice, load_pair, out)
     assert not errors
     report = dict(browser=browser.version, wasm=digest(WASM.read_bytes()), font=font_identity(),
                   viewport=[1280,800], dpr=1, mixed=digest(mixed), input=digest(raw), png=digest(png))

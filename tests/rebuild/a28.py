@@ -80,7 +80,7 @@ class Charts(unittest.TestCase):
     def test_a29_causes(self):
         raw = next(v for h, v in pinned(inputs()).items() if h.startswith('6875b104'))
         report = scan(raw, True)
-        self.assertEqual([(r['part'], r['byte']) for r in report['issues']], [(21,2533)])
+        self.assertEqual([(r['part'], r['byte']) for r in report['issues']], [(21,8429)])
         self.assertEqual(report['warnings'][-2:], [AXIS, 'P-DUP-PPR-01/1.0'])
         self.assertEqual(report['load'], 'rejected')
         report = scan(q.package(pictures(True)), True)

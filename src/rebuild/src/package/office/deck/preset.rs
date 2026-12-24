@@ -208,7 +208,14 @@ pub(super) fn text_box(item: &mut Item, props: &Node, body: &Node) -> Checked<()
         .child("a:normAutofit")
         .filter(|n| n.attr("fontScale").is_some())
     {
-        let scaled = item.px * grammar::fit_percent(fit, "fontScale")? as f64 / 100000.;
+        let percent = grammar::fit_percent(fit, "fontScale")? as f64;
+        let scaled = item.px * percent / 100000.;
+        for run in &mut item.runs {
+            run.px = run.px * percent / 100000.;
+            if !(1.0..=512.).contains(&run.px) {
+                return Err(UNSUPPORTED);
+            }
+        }
         if item.px > 512. || scaled < 1. {
             return Err(UNSUPPORTED);
         }
@@ -257,24 +264,32 @@ pub(super) fn visible_box(item: &mut Item, [width, height]: [f64; 2]) -> Checked
             matches!(c, 'あ'..='ん' | 'ア'..='ン' | '一'..='鿿')
                 && !"ぃぅぇぉっゃゅょゎィゥェォッャュョヮ".contains(c)
         };
-        let chars = item.text.chars().count();
         if p.square
-            && chars as f64 * item.px > available + 1e-7
             && item
                 .text
                 .chars()
                 .all(|c| ordinary(c) || matches!(c, '？' | '！' | '。' | '、'))
         {
-            let cols = ((available + 1e-7) / item.px).floor() as usize;
-            let at = item.text.char_indices().nth(cols);
-            if cols == 0
-                || chars.saturating_sub(cols) > cols
-                || !item.underlines.is_empty()
-                || at.is_none_or(|(_, c)| !ordinary(c))
-            {
-                return Err(UNSUPPORTED);
+            let mut run = item.runs.iter().peekable();
+            let mut used = 0.;
+            for (index, (byte, c)) in item.text.char_indices().enumerate() {
+                if run.peek().is_some_and(|r| r.end == index) {
+                    run.next();
+                }
+                let px = run.peek().map_or(item.px, |r| r.px);
+                if used + px > available + 1e-7 {
+                    if p.split.is_some()
+                        || !item.underlines.is_empty()
+                        || px > available + 1e-7
+                        || !ordinary(c)
+                    {
+                        return Err(UNSUPPORTED);
+                    }
+                    p.split = Some(byte);
+                    used = 0.;
+                }
+                used += px;
             }
-            p.split = at.map(|(i, _)| i);
         }
         let lines = if p.split.is_some() { 2. * line } else { line };
         if lines > h - t - b + 1e-7 {

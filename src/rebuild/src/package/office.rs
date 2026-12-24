@@ -152,8 +152,19 @@ struct Page {
     hidden: bool,
     items: Vec<Item>,
 }
+#[derive(Debug, PartialEq)]
+struct TextRun {
+    end: usize, // Unicode scalar position, excluding soft breaks
+    px: f64,
+    bold: bool,
+    italic: bool,
+    ink: String,
+    underline: &'static str,
+}
+
 #[derive(Debug, Default, PartialEq)]
 struct Item {
+    runs: Vec<TextRun>,
     conditional: Option<Value>,
     preset: Option<deck::Preset>,
     underline: Option<&'static str>,
@@ -1008,6 +1019,10 @@ fn validate(kind: &str, pages: &[Page], files: &Files, doc: &Input) -> Checked<(
                     .map(str::len)
                     .sum::<usize>();
             }
+            if !item.runs.is_empty() {
+                // A break inside a run can create one extra SVG span.
+                count += item.runs.len() + soft;
+            }
             total += item.text.len() + soft;
             count += 1;
             let n = usize::from(!item.text.is_empty()) + item.text.matches('\n').count() + soft;
@@ -1148,6 +1163,24 @@ impl Item {
             if let Some(insets) = self.insets {
                 if let Some(angle) = self.angle {
                     v["angle"] = json!(angle);
+                }
+                if !self.runs.is_empty() {
+                    // Preserve the section depth bound, just as for underlines.
+                    let values = self
+                        .runs
+                        .iter()
+                        .flat_map(|run| {
+                            [
+                                json!(run.end),
+                                json!(run.px),
+                                json!(run.bold),
+                                json!(run.italic),
+                                json!(run.ink),
+                                json!(run.underline),
+                            ]
+                        })
+                        .collect();
+                    v["runs"] = Value::Array(values);
                 }
                 if let Some(u) = self.underline {
                     v["underline"] = json!(u);

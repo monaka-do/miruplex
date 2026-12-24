@@ -371,6 +371,7 @@ interface SlideItem extends RichItem {
     angle?: number;
     underline?: "sng" | "none";
     underlines?: (number | "sng" | "none")[];
+    runs?: (number | string | boolean)[];
     insets: [number, number, number, number];
     anchor: 0 | 1 | 2;
     shadow: [number, number, number, string, number] | null;
@@ -590,6 +591,7 @@ export function validateSection(source: string, position: number, images: Raster
         if (slide && Object.hasOwn(item, "preset")) extra.push("preset");
         if (slide && Object.hasOwn(item, "underline")) extra.push("underline");
         if (slide && Object.hasOwn(item, "underlines")) extra.push("underlines");
+        if (slide && Object.hasOwn(item, "runs")) extra.push("runs");
         expected += extra.length;
         exactFields(item, chart ? [...fieldsPerItem, "chart"] : overlay ? [...fieldsPerItem, "image"] : extra.length ? [...fieldsPerItem, ...extra] : fieldsPerItem);
         const { text, rect, px, bold, fill, ink, row, col, span, turn } = item;
@@ -770,6 +772,16 @@ export function validateSection(source: string, position: number, images: Raster
                 drawingUnits += validatePreset(item as SlideItem,width,height);
                 requireValid(drawingUnits <= itemLimit);
             }
+            if (Object.hasOwn(item, "runs")) {
+                const {runs} = item as SlideItem;
+                requireValid(Array.isArray(runs) && count >= 1 && count <= 2 &&
+                    !Object.hasOwn(item,"angle") && !Object.hasOwn(item,"underline") &&
+                    !Object.hasOwn(item,"underlines"));
+                // At most one extra tspan if a soft break splits a run.
+                drawingUnits += runs.length/6 + count-1;
+                requireValid(drawingUnits <= itemLimit);
+                slideRunLines(item as SlideItem);
+            }
             if (Object.hasOwn(item, "underline")) {
                 requireValid(underline === "sng" || underline === "none");
             }
@@ -790,6 +802,7 @@ export function validateSection(source: string, position: number, images: Raster
                 Array.isArray(insets) && insets.length === 4 &&
                 insets.every(n => Number.isFinite(n) && n >= 0 && n <= 4096));
             const [left, top, right, bottom] = insets;
+            if (Object.hasOwn(item,"runs")) requireValid(top === 0 && bottom === 0);
             requireValid(!text || (w > left + right && h - top - bottom + tolerance >= px * 1.25 * count));
             if (shadow !== null) {
                 requireValid(fill !== null && Array.isArray(shadow) && shadow.length === 5);
@@ -1168,12 +1181,100 @@ interface WordBlock {
     height: number;
 }
 
+// A28-10. The textBox viewport already reserves a full line for each
+// soft break. Offsets count source scalars, never UTF-16 units or the break.
+type SlideRun = Pick<RichItem, "px" | "bold" | "italic" | "ink" | "text"> & {
+    underline: "none" | "sng";
+};
+
+function slideRunLines(item: SlideItem): SlideRun[][] {
+    const {runs, text} = item;
+    requireValid(item.preset?.[0] === "textBox" && !item.underline && !item.underlines &&
+        Array.isArray(runs) && runs.length >= 12 && runs.length <= itemLimit * 6 && runs.length % 6 === 0);
+    const parts = text.split("\n");
+    const source = parts.join("");
+    const chars = Array.from(source);
+    const split = Array.from(parts[0]).length;
+    const rows: SlideRun[][] = parts.map(() => []);
+    // A formatting boundary must not fragment a grapheme (e.g. a combining
+    // mark or a ZWJ sequence), even if the scalar count is internally valid.
+    const segments = new Intl.Segmenter("ja", {granularity:"grapheme"}).segment(source);
+    let start = 0, offset = 0, max = 0;
+    for (let i=0; i<runs.length; i+=6) {
+        const [end,px,bold,italic,ink,underline] = runs.slice(i,i+6);
+        requireValid(typeof end === "number" && Number.isSafeInteger(end) && end > start && end <= chars.length &&
+            typeof px === "number" && Number.isFinite(px) && px >= 1 && px <= 512 &&
+            typeof bold === "boolean" && typeof italic === "boolean" &&
+            typeof ink === "string" && color(ink) && (underline === "none" || underline === "sng"));
+        if (!i) requireValid(bold === item.bold && italic === item.italic && ink === item.ink);
+        max = Math.max(max,px);
+        while (start < end) {
+            const first = start < split;
+            const stop = first ? Math.min(split,end) : end;
+            const part = chars.slice(start,stop).join("");
+            offset += part.length;
+            requireValid(offset === source.length || segments.containing(offset)?.index === offset);
+            rows[first ? 0 : 1].push({text:part,px,bold,italic,ink,underline});
+            start = stop;
+        }
+    }
+    requireValid(start === chars.length && max === item.px);
+    return rows;
+}
+
+function slideRunLayout(item: SlideItem, ctx: CanvasRenderingContext2D) {
+    const [left,,right] = item.insets;
+    const w = item.rect[2], line = item.px * 1.25;
+    const available = w - left - right;
+    return slideRunLines(item).map((runs,i) => {
+        let ascent = 0, descent = 0, width = 0, minX = 0, maxX = 0;
+        for (const run of runs) {
+            setFont(ctx,run);
+            const m = ctx.measureText(run.text);
+            // Stacked combining marks can extend beyond the nominal font box.
+            ascent = Math.max(ascent,m.fontBoundingBoxAscent,m.actualBoundingBoxAscent);
+            descent = Math.max(descent,m.fontBoundingBoxDescent,m.actualBoundingBoxDescent);
+            minX = Math.min(minX,width - m.actualBoundingBoxLeft);
+            maxX = Math.max(maxX,width + m.actualBoundingBoxRight);
+            width += m.width;
+        }
+        const x = left + (available-width) * item.align / 2;
+        requireValid(width <= available + 1e-7 && x+minX >= -1e-7 && x+maxX <= w+1e-7 &&
+            Number.isFinite(ascent+descent) && ascent+descent > 0);
+        // One baseline for all sizes. Match the existing vertical line-fit
+        // transform; never alter horizontal advances or individual baselines.
+        const scale = Math.min(1,line/(ascent+descent));
+        const y = (i+.5)*line/scale + (ascent-descent)/2;
+        return {runs, x, y, scale};
+    });
+}
+
 function richText(box: SVGSVGElement, item: RichItem, ctx: CanvasRenderingContext2D,
                   sheet?: SheetLines, word?: WordBox) {
     const { text, align, bold, italic, ink, px } = item;
     const [, , w, h] = word?.rect ?? item.rect;
     const line = word?.pitch ?? (item.line || px * 1.25);
     const slide = Object.hasOwn(item, "insets") ? item as SlideItem : undefined;
+    if (slide?.runs) {
+        for (const {runs,x,y,scale} of slideRunLayout(slide,ctx)) {
+            const node = element("text", {
+                x: String(x), y: String(y), "font-family": japanese, "white-space": "pre",
+            });
+            if (scale < 1) node.setAttribute("transform", "scale(1 " + scale + ")");
+            node.setAttributeNS("http://www.w3.org/XML/1998/namespace", "xml:space", "preserve");
+            for (const run of runs) {
+                const span = element("tspan", {
+                    "font-size": String(run.px), "font-weight": run.bold ? "700" : "400",
+                    "font-style": run.italic ? "italic" : "normal", fill: "#" + run.ink,
+                    "text-decoration": run.underline === "sng" ? "underline" : "none",
+                });
+                span.textContent = run.text;
+                node.append(span);
+            }
+            box.append(node);
+        }
+        return;
+    }
     const direct = word && (item as WordItem).wordCell;
     const pad = word && !item.row ? 0 : 4;
     const [padding, top, right, bottom] = slide?.insets ??
