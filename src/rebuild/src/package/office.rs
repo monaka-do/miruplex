@@ -390,6 +390,11 @@ pub fn read_compatible(bytes: &[u8]) -> Result<Book, LoadError> {
     )
 }
 
+/// Browser opt-in for PPTX only. Never enters the Word ID recovery path.
+pub fn read_pptx_compatible(bytes: &[u8]) -> Result<Book, LoadError> {
+    read_with(bytes, Mode::PptxCompatible)
+}
+
 pub fn read_display(bytes: &[u8]) -> Result<Book, LoadError> {
     read_with(bytes, Mode::Display)
 }
@@ -398,6 +403,7 @@ enum Mode {
     Strict,
     Trial,
     Compatible,
+    PptxCompatible,
 }
 
 fn read_with(bytes: &[u8], mode: Mode) -> Result<Book, LoadError> {
@@ -502,7 +508,8 @@ fn read_record(
     )
     .map_err(at(Stage::Zip))?;
     let mut offsets = Vec::new();
-    let allow_master = MASTER_OVERRIDE_APPROVED && matches!(mode, Mode::Compatible);
+    let allow_pptx = matches!(mode, Mode::Compatible | Mode::PptxCompatible);
+    let allow_master = MASTER_OVERRIDE_APPROVED && allow_pptx;
     let graph =
         relationships::parse_graph_record(&files, true, stop, allow_master.then_some(&mut offsets))
             .map_err(at(Stage::Opc))?;
@@ -514,6 +521,15 @@ fn read_record(
         links: graph.links,
         types: graph.types,
     };
+    if matches!(mode, Mode::PptxCompatible)
+        && doc
+            .types
+            .get(&doc.main)
+            .and_then(|mime| expected(mime).ok())
+            != Some("p:presentation")
+    {
+        return Err(at(Stage::Structure)(UNSUPPORTED));
+    }
     // Budget every distinct display part before any pixel plane is allocated.
     let mut pixels = media::DocumentPixels::default();
     for (path, entry) in &files {
@@ -538,9 +554,7 @@ fn read_record(
         _ => None,
     };
     let mut order_notice = None;
-    let allow_order = NOTES_ORDER_APPROVED
-        && matches!(mode, Mode::Compatible)
-        && doc.profile == Profile::Transitional;
+    let allow_order = NOTES_ORDER_APPROVED && allow_pptx && doc.profile == Profile::Transitional;
     let frames = extended::parse_with_charts(
         &mut doc,
         &files,
@@ -904,9 +918,12 @@ fn validate(kind: &str, pages: &[Page], files: &Files, doc: &Input) -> Checked<(
                         && doc.picture(path),
                 )?;
             }
-            total += item.text.len();
+            // The section wire adds one LF at a verified soft break. Charge
+            // its byte and line to the document-wide limits before emitting it.
+            let soft = usize::from(item.preset.as_ref().is_some_and(|p| p.split.is_some()));
+            total += item.text.len() + soft;
             count += 1;
-            let n = usize::from(!item.text.is_empty()) + item.text.matches('\n').count();
+            let n = usize::from(!item.text.is_empty()) + item.text.matches('\n').count() + soft;
             lines += n;
             if count > 4096 || total > 256 << 10 || lines > 4096 {
                 return Err(LIMIT);
@@ -991,7 +1008,16 @@ impl Item {
         let mut v = json!({"text":self.text,"rect":self.rect,"px":self.px,"bold":self.bold,"fill":self.fill,"ink":self.ink,
             "row":self.row,"col":self.col,"span":self.span,"turn":self.turn});
         if let Some(preset) = &self.preset {
-            v["preset"] = preset.wire();
+            v["preset"] = if book.is_some() {
+                if let Some(at) = preset.split {
+                    let mut text = self.text.clone();
+                    text.insert(at, '\n');
+                    v["text"] = json!(text);
+                }
+                preset.section()
+            } else {
+                preset.wire()
+            };
         }
         if let Some(chart) = &self.chart {
             v["chart"] = json!(chart);

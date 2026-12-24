@@ -146,7 +146,11 @@ pub(super) fn check_coverage(areas: &mut Vec<TextArea>, item: &Item) -> Checked<
     }
     if !item.text.is_empty() {
         let [l, t, r, b] = item.insets.ok_or(INVALID)?;
-        let lines = item.text.split('\n').count() as f64 * 1.25 * item.px;
+        let lines = if item.preset.as_ref().is_some_and(|p| p.split.is_some()) {
+            h
+        } else {
+            item.text.split('\n').count() as f64 * 1.25 * item.px
+        };
         let top = y + t + (h - t - b - lines) * f64::from(item.anchor) / 2.;
         areas.push(TextArea {
             edges: if item.angle.unwrap_or(0) != 0 {

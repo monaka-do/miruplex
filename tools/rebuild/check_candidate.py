@@ -569,6 +569,7 @@ def verify_candidate(proof, work):
     invoke(*PY, 'tests/rebuild/test_a8_scan.py')
     invoke(*PY, '-m', 'unittest', 'discover', '-s', 'tests/rebuild', '-p', 'test_measure_*.py')
     prior_screens = a19.folders()
+    invoke(*PY, "tests/rebuild/a23.py")
     extension_controls()
     advance, (wordflow, paginate, ui) = pair(
         lambda: advance_controls(build, work), lambda: flow_and_pagination(build, work))

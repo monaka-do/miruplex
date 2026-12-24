@@ -140,6 +140,48 @@ mod tests {
     }
 
     #[test]
+    fn pptx_warnings_require_explicit_opt_in() {
+        let deck = std::fs::read(
+            "../../tests/fixtures/office-testset/pptx-02_学習教材_図形矢印_4対3.pptx",
+        )
+        .unwrap();
+        let open = |entry: extern "C" fn(u32) -> u32| {
+            STATE.with_borrow_mut(|state| *state = State::Input(deck.clone()));
+            assert!(entry(1) > 0);
+            let value: serde_json::Value = STATE.with_borrow(|state| {
+                let State::Output(json, _) = state else {
+                    panic!()
+                };
+                serde_json::from_str(json).unwrap()
+            });
+            assert_eq!(entry(1), 0);
+            (mp_loaded(), value)
+        };
+        let (strict, diagnostic) = open(mp_display);
+        assert_eq!(strict, 0);
+        assert_eq!(diagnostic["package"], "invalid");
+        let (compatible, slide) = open(mp_compatible);
+        assert_eq!(compatible, 3);
+        assert_eq!(
+            slide["compatibility"],
+            serde_json::json!(["P-MASTER-OVERRIDE-01/1.0", "P-NOTES-ORDER-01/1.0"])
+        );
+        assert_eq!(slide["items"].as_array().unwrap().len(), 5);
+        assert_eq!(open(mp_display), (strict, diagnostic));
+    }
+
+    #[test]
+    fn pptx_opt_in_excludes_other_formats_before_projection() {
+        use rebuild_xml::package::office;
+        let word = std::fs::read(
+            "../../tests/fixtures/office-testset/docx-04_申込書_罫線結合セル縦書き.docx",
+        )
+        .unwrap();
+        assert!(office::read(&word).is_ok());
+        assert!(office::read_pptx_compatible(&word).is_err());
+    }
+
+    #[test]
     fn one_shot() {
         assert!(mp_output().is_null());
         assert_eq!(mp_render(), 0);
@@ -159,30 +201,74 @@ mod tests {
 // SAFETY: one-shot request with a scalar, one-based position. No caller pointers.
 #[unsafe(no_mangle)]
 pub extern "C" fn mp_section(position: u32) -> u32 {
-    section(position, false, false)
+    section(position, SectionMode::Strict)
 }
 // SAFETY: scalar input, isolated one-shot state as in mp_section.
 #[unsafe(no_mangle)]
 pub extern "C" fn mp_trial(position: u32) -> u32 {
-    section(position, true, false)
+    section(position, SectionMode::Trial)
 }
 // SAFETY: scalar position, same one-shot state as mp_section.
 #[unsafe(no_mangle)]
 pub extern "C" fn mp_display(position: u32) -> u32 {
-    section(position, false, true)
+    section(position, SectionMode::Display)
 }
-fn section(position: u32, trial: bool, display: bool) -> u32 {
+// SAFETY: same scalar and one-shot state. Only an explicit PPTX request uses this ABI.
+#[unsafe(no_mangle)]
+pub extern "C" fn mp_compatible(position: u32) -> u32 {
+    section(position, SectionMode::PptxCompatible)
+}
+
+enum SectionMode {
+    Strict,
+    Trial,
+    Display,
+    PptxCompatible,
+}
+
+// Only fixed rule IDs cross the boundary. No offsets, notices or document data
+// from the host-side diagnostic become part of the browser's warning.
+fn pptx_section(mut value: serde_json::Value) -> (serde_json::Value, u32) {
+    use serde_json::json;
+    const MASTER: &str = "P-MASTER-OVERRIDE-01/1.0";
+    const ORDER: &str = "P-NOTES-ORDER-01/1.0";
+    if value.get("kind").is_none() {
+        return (value, 0); // suppressed, invalid position or layout stop
+    }
+    if value["kind"] != "pptx" {
+        return (json!({"structure":"unsupported"}), 0);
+    }
+    let Some(detail) = value.get("compatibility") else {
+        return (value, 1);
+    };
+    value["compatibility"] = match (detail["rule"].as_str(), detail.get("additional")) {
+        (Some(MASTER), None) => json!([MASTER]),
+        (Some(ORDER), None) => json!([ORDER]),
+        (Some(MASTER), Some(more))
+            if matches!(more.as_array().map(Vec::as_slice), Some([one])
+                if one["rule"] == ORDER && one.get("additional").is_none()) =>
+        {
+            json!([MASTER, ORDER])
+        }
+        _ => return (json!({"structure":"unsupported"}), 0),
+    };
+    (value, 3)
+}
+
+fn section(position: u32, mode: SectionMode) -> u32 {
     use rebuild_xml::package::{office, Stage};
-    let read = if display {
-        office::read_display
-    } else if trial {
-        office::read_trial
-    } else {
-        office::read
+    let read = match mode {
+        SectionMode::Strict => office::read,
+        SectionMode::Trial => office::read_trial,
+        SectionMode::Display => office::read_display,
+        SectionMode::PptxCompatible => office::read_pptx_compatible,
     };
     STATE.with_borrow_mut(|state| {
         let State::Input(bytes) = state else { return 0 };
         let (value, loaded) = match read(bytes) {
+            Ok(doc) if matches!(mode, SectionMode::PptxCompatible) => {
+                pptx_section(doc.section(position))
+            }
             Ok(doc) => (doc.section(position), if doc.is_trial() { 2 } else { 1 }),
             Err(e) => {
                 let stage = match e.stage {

@@ -99,6 +99,46 @@ def test(browser,width):
             page.mouse.move(0,0)
             shots[key]=sha256(page.screenshot(path=evidence/fn)).hexdigest()
     check('HEAD2SUB2','pptx')
+    # A23. Opt in only after the selected PPTX has failed strict parsing.
+    deck, = (root/'tests/fixtures/office-testset').glob('pptx-02*.pptx')
+    assert sha256(deck.read_bytes()).hexdigest()=='6cb576b86c98b94f9c57b25c3fd0ba929de45f55feef3dcddfb4d7c73d0dbc72'
+    button=page.locator('#compatible')
+    page.locator('#file').set_input_files(str(deck))
+    check('',result='error')
+    assert button.is_visible()
+    button.click()
+    for step,n in enumerate((1,2,3,4,3)):
+        page.wait_for_selector('#status[data-state="ready"]')
+        assert page.locator('#position').inner_text()==f'スライド {n}'
+        assert page.locator('[data-pptx-compatibility]').is_visible()
+        assert page.locator('#page svg[data-order]').count()==[5,17,17,25][n-1]
+        assert not button.is_visible() and not errors
+        if n==3:
+            text=page.locator('#page [data-order="14"] text')
+            assert list(map(len,text.all_text_contents()))==[10,4]
+            assert not page.locator('#page [textLength]').count()
+            # The pagination manifest covers its original 11 captures.
+            if not candidate:
+                shots['a23']=sha256(page.locator('#page').screenshot(path=evidence/f'{sys.argv[1]}-{width}-a23.png')).hexdigest()
+        if step==4:
+            break
+        back=n==4
+        if back:
+            page.click('#next')
+            page.wait_for_selector('#status[data-state="error"]')
+            assert page.locator('#next').is_disabled(),page.locator('#status').inner_text()
+            assert page.locator('#position').inner_text()=='スライド 4'
+            assert page.locator('#page svg[data-order]').count()==25
+            assert page.locator('[data-pptx-compatibility]').is_visible()
+        page.click('#prev' if back else '#next')
+    page.locator('#file').set_input_files(str(deck))
+    check('',result='error')
+    assert button.is_visible() and not page.locator('[data-pptx-compatibility]').count()
+    page.click('#clear')
+    check('',result='idle')
+    assert not button.is_visible()
+    page.click('[data-kind="P1"]')
+    check('HEAD2SUB2')
     page.click('#next')
     check('HEAD1SUB1')
     page.select_option('#sample','1')

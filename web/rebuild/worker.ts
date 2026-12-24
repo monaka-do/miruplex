@@ -14,6 +14,7 @@ interface Engine {
     mp_document(): number;
     mp_section(position: number): number;
     mp_display(position: number): number;
+    mp_compatible(position: number): number;
     mp_trial(position: number): number;
     mp_loaded(): number;
     mp_output(): number;
@@ -60,7 +61,7 @@ function diagnostic(source: string): string {
 
 interface Receipt {
     generation: number;
-    load: "none" | "strict" | "trial" | "rejected";
+    load: "none" | "strict" | "trial" | "compatible" | "rejected";
     sourceSha256?: string;
     capacity: number;
     pixels?: Uint8Array[];
@@ -100,7 +101,7 @@ async function decode({ bytes, width, height, alpha }: Raster) {
     }
 }
 
-async function render(input: unknown, receipt?: Receipt, position?: number, trial = false, display = false): Promise<string> {
+async function render(input: unknown, receipt?: Receipt, position?: number, mode?: "document" | "section" | "trial" | "display" | "compatible"): Promise<string> {
     if (!(input instanceof ArrayBuffer) || !input.byteLength) return "package:invalid";
     if (input.byteLength > (position === undefined ? inputLimit : sectionInputLimit)) return "package:limit";
 
@@ -118,13 +119,16 @@ async function render(input: unknown, receipt?: Receipt, position?: number, tria
     const ptr = position === undefined ? engine.mp_input(input.byteLength) : engine.mp_section_input(input.byteLength);
     region(engine, ptr, input.byteLength).set(new Uint8Array(input));
     // 呼出前に経路を決める。新入口の失敗時にも旧 ABI に移らない。
-    const length = position !== undefined ? (display ? engine.mp_display(position) : trial ? engine.mp_trial(position) : engine.mp_section(position)) :
+    const length = position !== undefined ?
+        (mode === "compatible" ? engine.mp_compatible(position) :
+         mode === "display" ? engine.mp_display(position) :
+         mode === "trial" ? engine.mp_trial(position) : engine.mp_section(position)) :
         receipt ? engine.mp_document() : engine.mp_render();
     let adjusted = false;
     if (receipt) {
         receipt.capacity = engine.memory.buffer.byteLength;
         const state = engine.mp_loaded();
-        adjusted = trial && state === 2;
+        adjusted = (mode === "trial" && state === 2) || (mode === "compatible" && state === 3);
         if (state !== 0 && state !== 1 && !adjusted) return "worker:invalid";
         // 変更を伴う試験では表示応答を検査し終えるまで成功にしない。
         receipt.load = state === 1 ? "strict" : "rejected";
@@ -137,8 +141,10 @@ async function render(input: unknown, receipt?: Receipt, position?: number, tria
         const { validateSection, imagePaths, sourceHash } = await import("./view.js");
         const images: Raster[] = [];
         try {
-            const section = validateSection(source, position, images, adjusted, display);
-            if (adjusted !== !!section.trial) return "worker:invalid";
+            const section = validateSection(source, position, images,
+                mode === "trial" && adjusted, mode === "display", mode === "compatible" && adjusted);
+            if (mode === "compatible" && section.kind !== "pptx") return "worker:invalid";
+            if (adjusted !== !!(section.trial || section.compatibility)) return "worker:invalid";
         }
         catch {
             try { return diagnostic(source); } catch { return "worker:invalid"; }
@@ -158,7 +164,7 @@ async function render(input: unknown, receipt?: Receipt, position?: number, tria
         }
         if (digest) {
             receipt.sourceSha256 = digest;
-            receipt.load = "trial";
+            receipt.load = mode === "compatible" ? "compatible" : "trial";
         }
         return source;
     }
@@ -177,7 +183,7 @@ self.addEventListener("message", async (event: MessageEvent<unknown>) => {
         if (data instanceof ArrayBuffer) {
             self.postMessage(await render(data).catch(() => "worker:failed"));
         } else if (data && typeof data === "object" && "mode" in data &&
-                   (data.mode === "document" || data.mode === "section" || data.mode === "display" || data.mode === "trial") &&
+                   (data.mode === "document" || data.mode === "section" || data.mode === "display" || data.mode === "trial" || data.mode === "compatible") &&
                    "generation" in data && typeof data.generation === "number" &&
                    Number.isSafeInteger(data.generation) && data.generation > 0 && "input" in data) {
             const receipt: Receipt = { generation: data.generation, load: "none", capacity: 0 };
@@ -194,7 +200,7 @@ self.addEventListener("message", async (event: MessageEvent<unknown>) => {
                 }
                 position = data.position;
             }
-            const source = await render(data.input, receipt, position, data.mode === "trial", data.mode === "display").catch(() => "worker:failed");
+            const source = await render(data.input, receipt, position, data.mode).catch(() => "worker:failed");
             self.postMessage({ ...receipt, source }, { transfer: receipt.pixels?.map(rgb => rgb.buffer) });
         } else {
             self.postMessage("package:invalid");

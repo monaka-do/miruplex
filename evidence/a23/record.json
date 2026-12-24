@@ -1,0 +1,66 @@
+{
+  "browser": "156.0.8078.79",
+  "wasm": "10c3673e0c76756c33be8cf3aa53e90c64a266ac0660de4ad3a842c9ead236b7",
+  "font": {
+    "family": "Liberation Sans",
+    "style": "Regular",
+    "file": "LiberationSans-Regular.ttf",
+    "sha256": "bade59d822652f76e6941aa87b40a87c13d1cc70db98ededb5011127efafd1d3"
+  },
+  "viewport": [
+    1200,
+    800
+  ],
+  "dpr": 1,
+  "fonts": "e68c3f37fb914ea298c842aea11946c56b8bb1a53605b1239eb0ef0e99e13049",
+  "input": "6cb576b86c98b94f9c57b25c3fd0ba929de45f55feef3dcddfb4d7c73d0dbc72",
+  "strict": "package:invalid",
+  "reference": null,
+  "notice": "3918df7ce4bf535a22e3d830a68006367d1310b084e249a079161771a9343c05",
+  "sha256": {
+    "initial-1.png": "ecfe4d502879c98f31f8cb516b911aa2356b2031520c0e93c0cde7d37bac9a7e",
+    "initial-2.png": "1419101e0f81cdd99fb5bd291dc7c6bb930ce0233acbd1c76581b7ce4b791cce",
+    "initial-3.png": "70813f61183f04abc2ab25f62c22288438a3d4543bc64fea9e48ea111ffd42e3",
+    "initial-4.png": "dc1a137fdefbd78a9a7bd649433aa38d987cc35f7ba6c73867045e465bbb2c25",
+    "notice.png": "3918df7ce4bf535a22e3d830a68006367d1310b084e249a079161771a9343c05",
+    "repeat-1.png": "ecfe4d502879c98f31f8cb516b911aa2356b2031520c0e93c0cde7d37bac9a7e",
+    "repeat-2.png": "1419101e0f81cdd99fb5bd291dc7c6bb930ce0233acbd1c76581b7ce4b791cce",
+    "repeat-3.png": "70813f61183f04abc2ab25f62c22288438a3d4543bc64fea9e48ea111ffd42e3",
+    "repeat-4.png": "dc1a137fdefbd78a9a7bd649433aa38d987cc35f7ba6c73867045e465bbb2c25",
+    "report.json": "4a90de44ae2fdf358d575ad61dc6e3b1623834f242c3e2a673cea4d2d6768e6d",
+    "restored-1.png": "ecfe4d502879c98f31f8cb516b911aa2356b2031520c0e93c0cde7d37bac9a7e",
+    "restored-2.png": "1419101e0f81cdd99fb5bd291dc7c6bb930ce0233acbd1c76581b7ce4b791cce",
+    "restored-3.png": "70813f61183f04abc2ab25f62c22288438a3d4543bc64fea9e48ea111ffd42e3",
+    "restored-4.png": "dc1a137fdefbd78a9a7bd649433aa38d987cc35f7ba6c73867045e465bbb2c25"
+  },
+  "slides": [
+    {
+      "elements": 5,
+      "texts": 2,
+      "minimumChangedPixels": 3303,
+      "repeat": true
+    },
+    {
+      "elements": 17,
+      "texts": 9,
+      "minimumChangedPixels": 331,
+      "repeat": true
+    },
+    {
+      "elements": 17,
+      "texts": 10,
+      "minimumChangedPixels": 299,
+      "repeat": true
+    },
+    {
+      "elements": 25,
+      "texts": 13,
+      "minimumChangedPixels": 98,
+      "repeat": true
+    }
+  ],
+  "widths": [
+    238.4901580810547,
+    95.96649169921875
+  ]
+}

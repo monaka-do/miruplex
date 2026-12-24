@@ -392,7 +392,7 @@ fn resolve(
         if chain.len() != 1 || sp.child("p:style").is_some() {
             return Err(sp.err(Fault::Unsupported));
         }
-        preset::text_box(&mut item, props[0])?;
+        preset::text_box(&mut item, props[0], sp.one("p:txBody")?.one("a:bodyPr")?)?;
     }
     Ok(item)
 }

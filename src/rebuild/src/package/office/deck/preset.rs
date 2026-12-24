@@ -5,12 +5,40 @@ use super::*;
 #[derive(Debug, PartialEq)]
 pub(in super::super) struct Preset {
     kind: String,
+    square: bool,
+    pub(in super::super) split: Option<usize>,
     frame: [f64; 4],
     opacity: f64,
     flip: [bool; 2],
     stroke: Option<(f64, String, bool, bool)>,
 }
 impl Preset {
+    // The Worker protocol caps JSON at depth four. Keep the host report
+    // descriptive while encoding section coordinates and stroke as scalars.
+    pub(in super::super) fn section(&self) -> Value {
+        let [x, y, w, h] = self.frame;
+        let [fx, fy] = self.flip;
+        match &self.stroke {
+            Some((width, color, dash, arrow)) => {
+                json!([
+                    self.kind,
+                    x,
+                    y,
+                    w,
+                    h,
+                    self.opacity,
+                    fx,
+                    fy,
+                    width,
+                    color,
+                    dash,
+                    arrow
+                ])
+            }
+            None => json!([self.kind, x, y, w, h, self.opacity, fx, fy]),
+        }
+    }
+
     pub(in super::super) fn wire(&self) -> Value {
         json!({"kind":self.kind,"frame":self.frame,"opacity":self.opacity,
             "flip":self.flip,"stroke":self.stroke})
@@ -107,6 +135,8 @@ pub(super) fn shape(
     item.ink = "000000".into();
     item.preset = Some(Preset {
         kind: kind.into(),
+        square: false,
+        split: None,
         frame: item.rect,
         opacity,
         flip: flips,
@@ -115,7 +145,7 @@ pub(super) fn shape(
     Ok(())
 }
 
-pub(super) fn text_box(item: &mut Item, props: &Node) -> Checked<()> {
+pub(super) fn text_box(item: &mut Item, props: &Node, body: &Node) -> Checked<()> {
     if item.text.is_empty()
         || item.fill.is_some()
         || item.angle.is_some()
@@ -133,6 +163,8 @@ pub(super) fn text_box(item: &mut Item, props: &Node) -> Checked<()> {
     }
     item.preset = Some(Preset {
         kind: "textBox".into(),
+        square: body.attr("wrap") == Some("square") && body.children.is_empty(),
+        split: None,
         frame: item.rect,
         opacity: 1.,
         flip: [false, false],
@@ -144,7 +176,9 @@ pub(super) fn text_box(item: &mut Item, props: &Node) -> Checked<()> {
 // §20.1.7.6. Retain the unmodified shape frame. Use the visible
 // intersection only for the bounded placement and coverage checks.
 pub(super) fn visible_box(item: &mut Item, [width, height]: [f64; 2]) -> Checked<()> {
-    let Some(p) = &item.preset else { return Ok(()) };
+    let Some(p) = &mut item.preset else {
+        return Ok(());
+    };
     let [mut x, mut y, mut w, mut h] = p.frame;
     if p.kind == "textBox" {
         let [l, t, r, b] = item.insets.ok_or(INVALID)?;
@@ -152,9 +186,6 @@ pub(super) fn visible_box(item: &mut Item, [width, height]: [f64; 2]) -> Checked
         if line > h - t - b + 1e-7 || w <= l + r || t < 0. || b < 0. || t > 4096. || b > 4096. {
             return Err(UNSUPPORTED);
         }
-        y += t + (h - t - b - line) * f64::from(item.anchor) / 2.;
-        h = line;
-        item.insets = Some([l, 0., r, 0.]);
         let trim = (-x).max(x + w - width).max(0.);
         if trim > 0. {
             if item.align != 1 || l != r || trim * 2. >= w - l - r {
@@ -163,6 +194,40 @@ pub(super) fn visible_box(item: &mut Item, [width, height]: [f64; 2]) -> Checked
             x += trim;
             w -= 2. * trim;
         }
+        // §21.1.2.1.1 wrap="square". Only a single soft break between
+        // ordinary full-width Japanese characters; never divide a cluster.
+        // Reserve the complete block before all overlap and visibility checks.
+        let available = w - l - r;
+        let ordinary = |c: char| {
+            matches!(c, 'あ'..='ん' | 'ア'..='ン' | '一'..='鿿')
+                && !"ぃぅぇぉっゃゅょゎィゥェォッャュョヮ".contains(c)
+        };
+        let chars = item.text.chars().count();
+        if p.square
+            && chars as f64 * item.px > available + 1e-7
+            && item
+                .text
+                .chars()
+                .all(|c| ordinary(c) || matches!(c, '？' | '！' | '。' | '、'))
+        {
+            let cols = ((available + 1e-7) / item.px).floor() as usize;
+            let at = item.text.char_indices().nth(cols);
+            if cols == 0
+                || chars.saturating_sub(cols) > cols
+                || !item.underlines.is_empty()
+                || at.is_none_or(|(_, c)| !ordinary(c))
+            {
+                return Err(UNSUPPORTED);
+            }
+            p.split = at.map(|(i, _)| i);
+        }
+        let lines = if p.split.is_some() { 2. * line } else { line };
+        if lines > h - t - b + 1e-7 {
+            return Err(UNSUPPORTED);
+        }
+        y += t + (h - t - b - lines) * f64::from(item.anchor) / 2.;
+        h = lines;
+        item.insets = Some([l, 0., r, 0.]);
     } else {
         if p.kind == "line" {
             let weight = p.stroke.as_ref().ok_or(INVALID)?.0;
@@ -228,17 +293,29 @@ pub(super) fn paint_bounds(item: &Item) -> [f64; 4] {
         let [l, _, r, _] = item.insets.unwrap_or_default();
         return [x + l, y, w - l - r, h];
     }
-    let Some((width, _, _, arrow)) = &p.stroke else {
-        return [x, y, w, h];
-    };
-    let margin = if *arrow {
-        3. * width
-    } else if p.kind == "line" {
-        0.
+    let margin = p.stroke.as_ref().map_or(0., |(width, _, _, arrow)| {
+        if *arrow {
+            3. * width
+        } else if p.kind == "line" {
+            0.
+        } else {
+            width / 2.
+        }
+    });
+    // The unadjusted callout's tip reaches y = 1.125 h. In the
+    // rotated/shadowed case the browser clips to the validated frame.
+    let tip = if p.kind == "wedgeRoundRectCallout" && item.angle.is_none() && item.shadow.is_none()
+    {
+        p.frame[3] / 8.
     } else {
-        width / 2.
+        0.
     };
-    [x - margin, y - margin, w + 2. * margin, h + 2. * margin]
+    [
+        x - margin,
+        y - margin,
+        w + 2. * margin,
+        h + 2. * margin + tip,
+    ]
 }
 
 pub(super) fn matching_line(prior: &Item, ink: &str) -> bool {
@@ -248,4 +325,70 @@ pub(super) fn matching_line(prior: &Item, ink: &str) -> bool {
                 .as_ref()
                 .is_some_and(|(_, color, _, _)| color == ink)
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn soft_break_counts_against_document_byte_and_line_limits() {
+        let doc = Input {
+            trial_safe: false,
+            profile: Profile::Transitional,
+            main: "slide.xml".into(),
+            roots: BTreeMap::new(),
+            links: BTreeMap::new(),
+            types: BTreeMap::new(),
+        };
+        let files = Files::from([(
+            doc.main.clone(),
+            Entry {
+                id: 1,
+                bytes: vec![0],
+            },
+        )]);
+        let frame = [0., 0., 32., 40.];
+        let item = |text: String| Item {
+            text,
+            rect: frame,
+            px: 16.,
+            sources: vec![1],
+            origin: BTreeMap::from([("element".into(), (1, 0, true))]),
+            insets: Some([0.; 4]),
+            ..Item::default()
+        };
+        let check = |count: usize, filler: usize| {
+            let mut items: Vec<_> = (0..count)
+                .map(|_| Item {
+                    preset: Some(Preset {
+                        kind: "textBox".into(),
+                        frame,
+                        square: true,
+                        split: Some(6),
+                        opacity: 1.,
+                        flip: [false; 2],
+                        stroke: None,
+                    }),
+                    ..item("春夏秋".into())
+                })
+                .collect();
+            if filler > 0 {
+                items.push(item("x".repeat(filler)));
+            }
+            let page = Page {
+                background: None,
+                size: Some([960., 720.]),
+                part: 1,
+                hidden: false,
+                items,
+            };
+            super::super::super::validate("pptx", &[page], &files, &doc)
+        };
+        // At the limits, then a single emitted byte or line over.
+        assert_eq!(check(1, (256 << 10) - 10), Ok(()));
+        assert_eq!(check(2048, 0), Ok(()));
+        assert_eq!(check(1, (256 << 10) - 9), Err(LIMIT));
+        assert_eq!(check(2048, 1), Err(LIMIT));
+    }
 }

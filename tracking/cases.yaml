@@ -9798,3 +9798,196 @@ cases:
       command: python tests/rebuild/a21.py Original
       evidence: [tests/rebuild/a21.py, docs/rebuild/a21.md]
     benchmark: {required: false, status: not_required, reason: 資源上限は変更しない}
+- id: CT-323
+  registration_version: 2
+  registered_at: '2026-12-24T00:55:58+00:00'
+  files: [src/rebuild/examples/wasm.rs, web/rebuild/view.ts, web/rebuild/worker.ts, tests/rebuild/a23.py]
+  scope: pptx
+  category: interaction
+  tags: [drawing, visibility, security]
+  priority: P2
+  release_blocker: false
+  title: A21の原本を明示互換で表示する入口がなくプリセット図形も検証境界を越えられない
+  target_version: rebuild-A23
+  status: tested
+  targets: [EC-01, EC-02]
+  fixtures: [A07]
+  assumptions: 合成原本と楕円の縮小例。PowerPoint実機との照合は別途必要
+  resolution:
+    policy: agreed
+    criterion: 既定の拒否と互換時の警告を保持し、全4枚の図形と文字の可視性・再表示を検査
+  verification:
+    lean: {required: false, status: not_required, reason: 製品ブラウザでの有限対照}
+    unit_test:
+      required: true
+      status: passed
+      version: rebuild-A23
+      command: cargo test --manifest-path src/rebuild/Cargo.toml --example wasm
+      evidence: [tests/rebuild/a23.py, docs/rebuild/a23.md, evidence/a23/record.json]
+    integration_test:
+      required: true
+      status: passed
+      version: rebuild-A23
+      command: python tests/rebuild/a23.py
+      evidence: [tests/rebuild/a23.py, docs/rebuild/a23.md, evidence/a23/record.json]
+    benchmark: {required: false, status: not_required, reason: 資源上限は変更しない}
+- id: CT-324
+  registration_version: 2
+  registered_at: '2026-12-24T00:59:24+00:00'
+  files: [src/rebuild/src/package/office/deck/preset.rs, web/rebuild/view.ts, tests/rebuild/a23_shapes.py]
+  scope: pptx
+  category: interaction
+  tags: [drawing, visibility, security]
+  priority: P2
+  release_blocker: false
+  title: 全角文字の折り返し指定を無視して一行に横圧縮する
+  target_version: rebuild-A23
+  status: tested
+  targets: [EC-01, EC-02]
+  fixtures: [A07]
+  assumptions: 合成の文字枠と図形。PowerPoint実機との照合は別途必要
+  resolution:
+    policy: agreed
+    criterion: 全文字と描画幅、二行分の安全領域を検査。切れや後続の重なりは拒否
+  verification:
+    lean: {required: false, status: not_required, reason: 製品ブラウザでの有限対照}
+    unit_test:
+      required: true
+      status: passed
+      version: rebuild-A23
+      command: python tests/rebuild/a23.py
+      evidence: [tests/rebuild/a23.py, docs/rebuild/a23.md, evidence/a23/record.json]
+    integration_test:
+      required: true
+      status: passed
+      version: rebuild-A23
+      command: python tests/rebuild/a23.py
+      evidence: [tests/rebuild/a23.py, docs/rebuild/a23.md, evidence/a23/record.json]
+    benchmark: {required: false, status: not_required, reason: 資源上限は変更しない}
+- id: CT-325
+  registration_version: 2
+  registered_at: '2026-12-24T00:59:25+00:00'
+  files: [src/rebuild/src/package/office/deck/preset.rs, web/rebuild/view.ts, tests/rebuild/a23_shapes.py]
+  scope: pptx
+  category: interaction
+  tags: [drawing, visibility, security]
+  priority: P2
+  release_blocker: false
+  title: 吹き出しの尾が先行する文字の領域を覆える
+  target_version: rebuild-A23
+  status: tested
+  targets: [EC-01, EC-02]
+  fixtures: [A07]
+  assumptions: 合成の文字枠と図形。PowerPoint実機との照合は別途必要
+  resolution:
+    policy: agreed
+    criterion: 尾の高さを描画範囲に含め、前の文字にかかる場合は拒否し離れた対照を表示
+  verification:
+    lean: {required: false, status: not_required, reason: 製品ブラウザでの有限対照}
+    unit_test:
+      required: true
+      status: passed
+      version: rebuild-A23
+      command: python tests/rebuild/a23.py
+      evidence: [tests/rebuild/a23.py, docs/rebuild/a23.md, evidence/a23/record.json]
+    integration_test:
+      required: true
+      status: passed
+      version: rebuild-A23
+      command: python tests/rebuild/a23.py
+      evidence: [tests/rebuild/a23.py, docs/rebuild/a23.md, evidence/a23/record.json]
+    benchmark: {required: false, status: not_required, reason: 資源上限は変更しない}
+- id: CT-326
+  registration_version: 2
+  registered_at: '2026-12-24T01:01:26+00:00'
+  files: [src/rebuild/src/package/office.rs, src/rebuild/src/package/office/deck/preset.rs]
+  scope: pptx
+  category: interaction
+  tags: [drawing, visibility, security]
+  priority: P2
+  release_blocker: false
+  title: 折り返し改行が文書単位の行数とバイト数の集計に入らない
+  target_version: rebuild-A23
+  status: tested
+  targets: [EC-01, EC-02]
+  fixtures: [A07]
+  assumptions: 合成の文字枠と図形。PowerPoint実機との照合は別途必要
+  resolution:
+    policy: agreed
+    criterion: 改行を含む256 KiBと4096行の直上を拒否
+  verification:
+    lean: {required: false, status: not_required, reason: 製品ブラウザでの有限対照}
+    unit_test:
+      required: true
+      status: passed
+      version: rebuild-A23
+      command: cargo test --manifest-path src/rebuild/Cargo.toml --lib soft_break_counts
+      evidence: [tests/rebuild/a23.py, docs/rebuild/a23.md, evidence/a23/record.json]
+    integration_test:
+      required: true
+      status: passed
+      version: rebuild-A23
+      command: python tests/rebuild/a23.py
+      evidence: [tests/rebuild/a23.py, docs/rebuild/a23.md, evidence/a23/record.json]
+    benchmark: {required: false, status: not_required, reason: 資源上限は変更しない}
+- id: CT-327
+  registration_version: 2
+  registered_at: '2026-12-24T01:01:27+00:00'
+  files: [web/rebuild/view.ts, tests/rebuild/a23_boundary.py]
+  scope: pptx
+  category: interaction
+  tags: [drawing, visibility, security]
+  priority: P2
+  release_blocker: false
+  title: 1 EMUの破線で描画項目の上限を超える周期数を要求できる
+  target_version: rebuild-A23
+  status: tested
+  targets: [EC-01, EC-02]
+  fixtures: [A07]
+  assumptions: 合成の文字枠と図形。PowerPoint実機との照合は別途必要
+  resolution:
+    policy: agreed
+    criterion: 全項目と破線周期の合計が4096を超える場合に描画前に拒否
+  verification:
+    lean: {required: false, status: not_required, reason: 製品ブラウザでの有限対照}
+    unit_test:
+      required: true
+      status: passed
+      version: rebuild-A23
+      command: python tests/rebuild/a23.py
+      evidence: [tests/rebuild/a23.py, docs/rebuild/a23.md, evidence/a23/record.json]
+    integration_test:
+      required: true
+      status: passed
+      version: rebuild-A23
+      command: python tests/rebuild/a23.py
+      evidence: [tests/rebuild/a23.py, docs/rebuild/a23.md, evidence/a23/record.json]
+    benchmark: {required: false, status: not_required, reason: 資源上限は変更しない}
+- id: CT-328
+  registration_version: 2
+  registered_at: '2026-12-24T01:23:49+00:00'
+  files: [demo/private/next/ui.js, demo/private/next/check.py]
+  scope: pptx
+  category: interaction
+  tags: [drawing, visibility]
+  priority: P2
+  release_blocker: false
+  title: 非公開デモで互換表示したスライドの終端を越えても次へが有効なまま
+  target_version: rebuild-A23
+  status: specified
+  targets: [EC-01, EC-02]
+  fixtures: [A07]
+  assumptions: 合成原本を明示互換で表示した後の操作
+  resolution:
+    policy: agreed
+    criterion: 存在しない5枚目の要求後は4枚目を保持し次へを無効化、前へで3枚目を表示
+  verification:
+    lean: {required: false, status: not_required, reason: ブラウザ操作の検査}
+    unit_test: {required: false, status: not_required, reason: 非公開デモの実操作で検査}
+    integration_test:
+      required: true
+      status: passed
+      version: rebuild-A23
+      command: python demo/private/next/check.py local target/paginate/ui/static
+      evidence: [demo/private/next/check.py, docs/rebuild/a23.md]
+    benchmark: {required: false, status: not_required, reason: 移動操作のみ}

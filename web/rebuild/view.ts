@@ -364,6 +364,7 @@ interface SheetItem extends RichItem {
     missing: boolean;
 }
 interface SlideItem extends RichItem {
+    preset?: Preset;
     angle?: number;
     underline?: "sng" | "none";
     underlines?: (number | "sng" | "none")[];
@@ -383,6 +384,20 @@ function slideRotation(angle: number) {
 }
 const trialVersion = "W-DRAW-ID-01/0.2";
 const trialMessage = "描画番号の重複を閲覧中だけ調整しました。原本は変更していません";
+const masterRule = "P-MASTER-OVERRIDE-01/1.0";
+const notesRule = "P-NOTES-ORDER-01/1.0";
+type SlideRule = typeof masterRule | typeof notesRule;
+interface SlideReport {
+    rules: SlideRule[];
+    sourceSha256: string;
+}
+function slideMessage({rules}: SlideReport) {
+    return rules.map(rule => rule === masterRule ?
+        "実体も参照もないスライドマスターの型宣言を閲覧時だけ除外しました。" :
+        "スライド一覧とノートマスター一覧の配置順を閲覧時だけ補正しました。スライド順は保持しています。"
+    ).join("") + "原本は変更していません";
+}
+
 interface Adjustment {
     rule: typeof trialVersion;
     count: number;
@@ -400,6 +415,7 @@ export async function sourceHash(input: ArrayBuffer) {
 interface Section {
     background?: string[];
     trial?: Adjustment;
+    compatibility?: SlideRule[];
     size?: [number, number];
     kind: "pptx" | "excel" | "word";
     position: number;
@@ -485,7 +501,7 @@ function codec(value: string) {
         value === "unsupported-cmyk-jpeg" ? "CMYK JPEG" : undefined;
 }
 
-export function validateSection(source: string, position: number, images: Raster[] = [], trial = false, allowFrames = false): Section {
+export function validateSection(source: string, position: number, images: Raster[] = [], trial = false, allowFrames = false, compatible = false): Section {
     const utf8 = new TextEncoder();
     requireValid(typeof source === "string" && source.length <= mib && utf8.encode(source).length <= mib);
     const fields = fieldCount(source);
@@ -504,6 +520,13 @@ export function validateSection(source: string, position: number, images: Raster
         requireValid(info.rule === trialVersion && Number.isSafeInteger(info.count) &&
             info.count >= 1 && info.count <= 4);
         keys.push("trial");
+    }
+    if (Object.hasOwn(section, "compatibility")) {
+        const rules = section.compatibility;
+        requireValid(compatible && !trial && slide && Array.isArray(rules) &&
+            ((rules.length === 1 && (rules[0] === masterRule || rules[0] === notesRule)) ||
+             (rules.length === 2 && rules[0] === masterRule && rules[1] === notesRule)));
+        keys.push("compatibility");
     }
     if (slide && Object.hasOwn(section, "background")) {
         const bg = section.background;
@@ -534,6 +557,7 @@ export function validateSection(source: string, position: number, images: Raster
     }
     let bytes = 0, lines = 0, imageBytes = 0, pixels = 0;
     let shadows = 0, shadowArea = 0;
+    let drawingUnits = items.length;
     let bodyEnd: number | undefined;
     let region = 0;
     let bodyStart: number | undefined;
@@ -547,6 +571,7 @@ export function validateSection(source: string, position: number, images: Raster
         if (word && Object.hasOwn(item, "hanging")) extra.push("hanging");
         const rotated = slide && Object.hasOwn(item, "angle");
         if (rotated) extra.push("angle");
+        if (slide && Object.hasOwn(item, "preset")) extra.push("preset");
         if (slide && Object.hasOwn(item, "underline")) extra.push("underline");
         if (slide && Object.hasOwn(item, "underlines")) extra.push("underlines");
         expected += extra.length;
@@ -683,6 +708,10 @@ export function validateSection(source: string, position: number, images: Raster
         }
         if (slide) {
             const { insets, anchor, shadow, underline, underlines } = item as SlideItem;
+            if (Object.hasOwn(item,"preset")) {
+                drawingUnits += validatePreset(item as SlideItem,width,height);
+                requireValid(drawingUnits <= itemLimit);
+            }
             if (Object.hasOwn(item, "underline")) {
                 requireValid(underline === "sng" || underline === "none");
             }
@@ -1139,6 +1168,10 @@ function richText(box: SVGSVGElement, item: RichItem, ctx: CanvasRenderingContex
             node.setAttribute("y", String(top + [0,inner / 2,inner][align]));
         } else if (word) {
             requireValid(metrics.width <= w - (inset + right) + 1e-7);
+        } else if (slide?.preset?.[0] === "textBox") {
+            // A soft break is already part of Rust's validated paint area.
+            // Never squeeze or clip an unmeasured run to make it fit.
+            requireValid(metrics.width <= available + 1e-7);
         } else if (metrics.width > available) {
             requireValid(!cell?.wrap && !cell?.missing);
             // 元の文字と選択順は保つ。極端な圧縮で読めなくなる場合は未対応。
@@ -1266,6 +1299,199 @@ interface DisplayResult {
     frames: {order: number; reason: string}[];
 }
 
+// A23. DrawingML unadjusted presets, ISO/IEC 29500-1 §§20.1.9.18, 20.1.10.56.
+// No document path commands or URL-valued paints cross this boundary.
+type Preset = [string, number, number, number, number, number, boolean, boolean,
+               number?, string?, boolean?, boolean?];
+
+// Charge repeated dashes in addition to the item itself. Only straight
+// axis-aligned lines have a verified path length here.
+function validatePreset(item: SlideItem, width: number, height: number): number {
+    const p = item.preset;
+    requireValid(Array.isArray(p) && (p.length === 8 || p.length === 12));
+    const [kind, x, y, w, h, opacity, fx, fy, weight, rgb, dash, arrow] = p;
+    requireValid(typeof kind === "string" && [x,y,w,h,opacity].every(Number.isFinite) &&
+        opacity > 0 && opacity <= 1 && typeof fx === "boolean" && typeof fy === "boolean" &&
+        w >= 0 && h >= 0 && w <= 4096 && h <= 4096 && w*h <= 8*mib &&
+        x < width && y < height && x+w >= 0 && y+h >= 0 && item.image === null);
+    if (p.length === 12) {
+        requireValid(typeof weight === "number" && weight > 0 && weight <= 128 && color(rgb) &&
+            typeof dash === "boolean" && typeof arrow === "boolean" && (!(dash || arrow) || kind === "line"));
+    }
+    const [left,top,boxWidth,boxHeight] = item.rect;
+    const same = (a: number, b: number) => Math.abs(a-b) <= 1e-7;
+    if (kind === "textBox") {
+        const trim = Math.max(0,-x,x+w-width);
+        requireValid(!fx && !fy && !weight && !item.angle && !item.shadow && opacity === 1 &&
+            /^[^\n\r\t]+(?:\n[^\n\r\t]+)?$/.test(item.text) && !item.fill &&
+            same(boxHeight,item.px*1.25*item.text.split("\n").length) &&
+            same(x+trim,left) && same(w-2*trim,boxWidth) &&
+            top >= y-1e-7 && top+boxHeight <= y+h+1e-7);
+        return 0;
+    }
+    requireValid(!item.text && !item.underline && !item.underlines);
+    if (kind === "line") {
+        requireValid(!!weight && !item.angle && opacity === 1 && !item.fill &&
+            (w === 0) !== (h === 0) && same(left,x-weight/2) && same(top,y-weight/2) &&
+            same(boxWidth,w+weight) && same(boxHeight,h+weight));
+        if (!dash) return 0;
+        // The wire uses px. Recover exact integer EMU before division so that
+        // rounding never grants an extra dash at the 4-on, 3-off boundary.
+        const pen = Math.round(weight*9525), length = Math.round((w+h)*9525);
+        requireValid(pen > 0 && pen/9525 === weight && length > 0 && length/9525 === w+h);
+        return Math.ceil(length / (7*pen));
+    }
+    requireValid(["rect","ellipse","cloud","wave","can","cube","diamond","donut","flowChartDecision",
+        "heart","hexagon","homePlate","lightningBolt","rightArrow","roundRect","star5","triangle",
+        "wedgeRoundRectCallout"].includes(kind) && !fx && !fy && !!item.fill && w > 0 && h > 0);
+    const clip = !weight && !item.shadow && item.angle === undefined;
+    requireValid(same(left,clip ? Math.max(x,0) : x) && same(top,clip ? Math.max(y,0) : y) &&
+        same(left+boxWidth,clip ? Math.min(width,x+w) : x+w) &&
+        same(top+boxHeight,clip ? Math.min(height,y+h) : y+h));
+    return 0;
+}
+
+// Default preset guides, adapted from Apache POI 5.4.1 (assets/presets-LICENSE.txt).
+// Compute in the uncut frame; the outer page clips off-slide portions.
+function drawPreset(box: SVGSVGElement, item: SlideItem) {
+    const [kind, x, y, w, h, opacity, fx, fy, weight, rgb, dash, arrow] = item.preset!;
+    const [left,top] = item.rect;
+    const group = element("g", {transform:`translate(${x-left} ${y-top})`});
+    // The line viewport includes the pen but the triangle extends to both
+    // sides. The placement checks reserve its full halo and the outline.
+    if ((weight || kind === "wedgeRoundRectCallout") && !item.shadow && item.angle === undefined) {
+        // Clip all curves at their validated paint bounds, including Bézier
+        // overshoot. Preserve the uncut geometry with a local viewBox.
+        const margin = (weight ?? 0) * (arrow ? 3 : kind === "line" ? 0 : .5);
+        const tip = kind === "wedgeRoundRectCallout" ? h / 8 : 0;
+        const width = item.rect[2] + 2*margin, height = item.rect[3] + 2*margin + tip;
+        box.setAttribute("x",String(left-margin));
+        box.setAttribute("y",String(top-margin));
+        box.setAttribute("width",String(width));
+        box.setAttribute("height",String(height));
+        box.setAttribute("viewBox",[-margin,-margin,width,height].join(" "));
+    }
+    box.append(group);
+    const ink = rgb ? "#" + rgb : "none";
+    const fill = item.fill ? "#" + item.fill : "none";
+    function path(d: string, part = "body", paint = fill, stroke = ink) {
+        const node = element("path", { d, "data-part":part, "fill-rule":"evenodd",
+            fill:paint, "fill-opacity":String(opacity), stroke, "stroke-linejoin":"round",
+            "stroke-width": String(weight ?? 0) });
+        if (dash && weight) node.setAttribute("stroke-dasharray", `${weight*4} ${weight*3}`);
+        group.append(node);
+    }
+    function tone(target:number, f:number) {
+        return "#" + [1,3,5].map(i=>Math.round(target*f + (1-f) *
+            parseInt(fill.slice(i,i+2),16)).toString(16).padStart(2,"0")).join("");
+    }
+    const a=w/2, b=h/2, s=Math.min(w,h), q=s/4, r=s*.16667;
+    const oval = (rx:number, ry:number, cy=b) =>
+        `M${a-rx} ${cy}a${rx} ${ry} 0 1 1 ${rx*2} 0a${rx} ${ry} 0 1 1 ${-rx*2} 0Z`;
+    switch (kind) {
+    case "line": {
+        const x0=fx?w:0, y0=fy?h:0, x1=w-x0, y1=h-y0;
+        path(`M${x0} ${y0}L${x1} ${y1}`);
+        if (arrow && weight) {
+            const d = Math.min(3*weight,w+h);
+            const dx = Math.sign(x1-x0)*d, dy = Math.sign(y1-y0)*d;
+            path(`M${x1} ${y1}L${x1-dx+dy/2} ${y1-dy-dx/2}L${x1-dx-dy/2} ${y1-dy+dx/2}Z`,
+                "arrow",ink,"none");
+        }
+        break;
+    }
+    case "ellipse": path(oval(a,b)); break;
+    case "donut": path(oval(a,b)+oval(a-q,b-q)); break;
+    case "rect": path(`M0 0H${w}V${h}H0Z`); break;
+    case "triangle": path(`M0 ${h}L${a} 0L${w} ${h}Z`); break;
+    case "diamond": case "flowChartDecision":
+        path(`M0 ${b}L${a} 0L${w} ${b}L${a} ${h}Z`); break;
+    case "hexagon":
+        path(`M0 ${b}L${q} 0H${w-q}L${w} ${b}L${w-q} ${h}H${q}Z`); break;
+    case "homePlate": path(`M0 0H${w-s/2}L${w} ${b}L${w-s/2} ${h}H0Z`); break;
+    case "rightArrow":
+        path(`M0 ${b/2}H${w-s/2}V0L${w} ${b}L${w-s/2} ${h}V${1.5*b}H0Z`); break;
+    case "roundRect": case "wedgeRoundRectCallout": {
+        const arc=`A${r} ${r} 0 0 1 `;
+        const tail = kind==="roundRect" ? "" : `H${w*5/12}L${w*.29167} ${h*1.125}L${w/6} ${h}`;
+        path(`M0 ${r}${arc}${r} 0H${w-r}${arc}${w} ${r}V${h-r}${arc}${w-r} ${h}${tail}H${r}${arc}0 ${h-r}Z`);
+        break;
+    }
+    case "cube":
+        path(`M0 ${q}H${w-q}V${h}H0Z`,"body",fill,"none");
+        path(`M${w-q} ${q}L${w} 0V${h-q}L${w-q} ${h}Z`,"shade",tone(0,.2),"none");
+        path(`M0 ${q}L${q} 0H${w}L${w-q} ${q}Z`,"shade",tone(255,.2),"none");
+        path(`M0 ${q}L${q} 0H${w}V${h-q}L${w-q} ${h}H0ZM0 ${q}H${w-q}L${w} 0M${w-q} ${q}V${h}`,
+            "detail","none");
+        break;
+    case "can": {
+        const c=q/2;
+        const body=`M0 ${c}A${a} ${c} 0 0 0 ${w} ${c}V${h-c}A${a} ${c} 0 0 1 0 ${h-c}Z`;
+        path(body,"body",fill,"none");
+        path(oval(a,c,c),"shade",tone(255,.4),"none");
+        path(body+`M0 ${c}A${a} ${c} 0 0 1 ${w} ${c}`,"detail","none");
+        break;
+    }
+    case "heart":
+        path(`M${a} ${b/2}C${a+w*10/48} ${-h/3} ${a+w*49/48} ${b/2} ${a} ${h}`+
+             `C${a-w*49/48} ${b/2} ${a-w*10/48} ${-h/3} ${a} ${b/2}Z`); break;
+    case "wave":
+        path(`M0 ${h/8}C${w/3} ${-7*h/24} ${w*2/3} ${13*h/24} ${w} ${h/8}V${h*7/8}`+
+            `C${w*2/3} ${31*h/24} ${w/3} ${11*h/24} 0 ${h*7/8}Z`); break;
+    case "star5":
+        path(Array.from({length:10}, (_,i)=>{
+            const angle = i*Math.PI/5, k = i%2 ? .38196 : 1;
+            return (i ? "L":"M")+(a+a*1.05146*k*Math.sin(angle))+" "+(b*1.10557*(1-k*Math.cos(angle)));
+        }).join("")+"Z"); break;
+    case "lightningBolt": {
+        const points = [[8472,0],[12860,6080],[11050,6797],[16577,12007],[14767,12877],[21600,21600],
+            [10012,14915],[12222,13987],[5022,9705],[7602,8382],[0,3890]];
+        path("M"+points.map(([x,y])=>x*w/21600+" "+y*h/21600).join("L")+"Z"); break;
+    }
+    case "cloud":
+        path(
+            `M${3900*w/43200} ${14370*h/43200}` +
+            `A${6753*w/43200} ${9190*h/43200} 0 0 1 ${14005.13041*w/43200} ${5202.04907*h/43200}` +
+            `A${5333*w/43200} ${7267*h/43200} 0 0 1 ${22456.00665*w/43200} ${3432.08565*h/43200}` +
+            `A${4365*w/43200} ${5945*h/43200} 0 0 1 ${29832.93713*w/43200} ${2480.87362*h/43200}` +
+            `A${4857*w/43200} ${6595*h/43200} 0 0 1 ${38318.08162*w/43200} ${5575.99952*h/43200}` +
+            `A${5333*w/43200} ${7273*h/43200} 0 0 1 ${41818.38520*w/43200} ${15459.72903*h/43200}` +
+            `A${6775*w/43200} ${9220*h/43200} 0 0 1 ${37404.34357*w/43200} ${30203.04875*h/43200}` +
+            `A${5785*w/43200} ${7867*h/43200} 0 0 1 ${28556.00888*w/43200} ${36813.28790*h/43200}` +
+            `A${6752*w/43200} ${9215*h/43200} 0 0 1 ${16480.47061*w/43200} ${39264.18542*h/43200}` +
+            `A${7720*w/43200} ${10543*h/43200} 0 0 1 ${5804.93918*w/43200} ${35470.02622*h/43200}` +
+            `A${4360*w/43200} ${5918*h/43200} 0 0 1 ${2113.54104*w/43200} ${25548.24821*h/43200}` +
+            `A${4345*w/43200} ${5945*h/43200} 0 0 1 ${3863.61087*w/43200} ${14504.55471*h/43200}` +
+            "Z");
+        path(
+            `M${4693*w/43200} ${26177*h/43200}` +
+            `A${4345*w/43200} ${5945*h/43200} 0 0 1 ${2159.88664*w/43200} ${25379.99668*h/43200}` +
+            `M${6928*w/43200} ${34899*h/43200}` +
+            `A${4360*w/43200} ${5918*h/43200} 0 0 1 ${5819.70933*w/43200} ${35280.44751*h/43200}` +
+            `M${16478*w/43200} ${39090*h/43200}` +
+            `A${6752*w/43200} ${9215*h/43200} 0 0 1 ${15810.21419*w/43200} ${37349.98042*h/43200}` +
+            `M${28827*w/43200} ${34751*h/43200}` +
+            `A${6752*w/43200} ${9215*h/43200} 0 0 1 ${28560.35229*w/43200} ${36660.26837*h/43200}` +
+            `M${34129*w/43200} ${22954*h/43200}` +
+            `A${5785*w/43200} ${7867*h/43200} 0 0 1 ${37380.41828*w/43200} ${30089.63061*h/43200}` +
+            `M${41798*w/43200} ${15354*h/43200}` +
+            `A${5333*w/43200} ${7273*h/43200} 0 0 1 ${40350.21791*w/43200} ${18029.69042*h/43200}` +
+            `M${38324*w/43200} ${5426*h/43200}` +
+            `A${4857*w/43200} ${6595*h/43200} 0 0 1 ${38400.43577*w/43200} ${6689.65834*h/43200}` +
+            `M${29078*w/43200} ${3952*h/43200}` +
+            `A${4857*w/43200} ${6595*h/43200} 0 0 1 ${29819.67734*w/43200} ${2340.45280*h/43200}` +
+            `M${22141*w/43200} ${4720*h/43200}` +
+            `A${4365*w/43200} ${5945*h/43200} 0 0 1 ${22500.22311*w/43200} ${3330.15707*h/43200}` +
+            `M${14000*w/43200} ${5192*h/43200}` +
+            `A${6753*w/43200} ${9190*h/43200} 0 0 1 ${15299.86830*w/43200} ${6540.38446*h/43200}` +
+            `M${4127*w/43200} ${15789*h/43200}` +
+            `A${6753*w/43200} ${9190*h/43200} 0 0 1 ${3900.15211*w/43200} ${14370.34549*h/43200}` +
+            "","detail","none");
+        break;
+    default: throw new Error("unsupported preset");
+    }
+}
+
 function drawSection({ kind, items, size: dimensions, background: colors }: Section, rasters: ReturnType<typeof imagePaths>, fragment = 1) {
     const [width, height] = dimensions ?? [960, 720];
     const svg = element("svg", { width: String(width), height: String(height),
@@ -1308,7 +1534,13 @@ function drawSection({ kind, items, size: dimensions, background: colors }: Sect
         const rotation = slideRotation((items[i] as SlideItem).angle ?? turn * 5400000);
         if (rotation.degrees) box.setAttribute("transform", "rotate(" + rotation.degrees + " " + (x+w/2) + " " + (y+h/2) + ")");
         const background = element("rect", { x: "0", y: "0", ...size, fill: fill ? "#" + fill : "none" });
-        box.append(background);
+        const preset = (items[i] as SlideItem).preset;
+        if (preset) {
+            box.setAttribute("data-preset",preset[0]);
+            if (preset[0] !== "textBox") drawPreset(box,items[i] as SlideItem);
+        } else {
+            box.append(background);
+        }
         if (dimensions) {
             const item = items[i] as RichItem;
             box.setAttribute("data-row-span", String(item.rowSpan));
@@ -1409,12 +1641,13 @@ function drawSection({ kind, items, size: dimensions, background: colors }: Sect
 
 // R3 用。読み込みと描画を同じ一回限りの Worker で行う。
 // 1 Reader につき最新の明示要求だけが待つ。全 Reader 間で FIFO に交替する。
-type Load = "none" | "strict" | "trial" | "rejected";
+type Load = "none" | "strict" | "trial" | "compatible" | "rejected";
 interface Ticket extends Request {
     inputCharge: number;
-    mode: "document" | "section" | "trial" | "display";
+    mode: "document" | "section" | "trial" | "display" | "compatible";
     outcome?: DisplayResult;
     trial?: TrialReport;
+    compatibility?: SlideReport;
     digest?: Promise<string>;
     fonts?: string[];
     draw?: () => ReturnType<typeof drawSection>;
@@ -1457,7 +1690,8 @@ export class Reader {
     #generation = 0;
     #committed = 0;
     #load: Load = "none";
-    #experimental = false;
+    #optIn?: "trial" | "compatible";
+    #compatibility?: SlideReport;
     #notice?: HTMLDivElement;
     #report?: TrialReport;
     #display?: DisplayResult;
@@ -1473,6 +1707,7 @@ export class Reader {
     snapshot() {
         return {
             ...(this.#display ? {display: structuredClone(this.#display)} : {}),
+            ...(this.#compatibility ? { compatibility: structuredClone(this.#compatibility) } : {}),
             ...(this.#report ? { trial: { ...this.#report } } : {}),
             ...(this.#shown?.getAttribute("aria-description") ? { notice: "cached-values" } : {}),
             documentId: this.#documentId, position: this.#position, requested: this.#requested,
@@ -1495,6 +1730,11 @@ export class Reader {
         return this.#open("display", bytes, documentId, position, fragment);
     }
 
+    // Per-request PPTX opt-in. Strict display never retries through this method.
+    openCompatible(bytes: Uint8Array, documentId: number, position: number): Promise<string> {
+        return this.#open("compatible", bytes, documentId, position);
+    }
+
     openSection(bytes: Uint8Array, documentId: number, position: number, fragment = 1): Promise<string> {
         return this.#open("section", bytes, documentId, position, fragment);
     }
@@ -1509,10 +1749,10 @@ export class Reader {
         // OPEN-005。同じ文書の待機中の更新では順番を継承する。
         const place = documentId === this.#documentId && this.#current ?
             waiting.indexOf(this.#current) : -1;
-        const experimental = mode === "trial";
-        if (documentId !== this.#documentId || experimental !== this.#experimental) this.clear();
+        const optIn = mode === "trial" || mode === "compatible" ? mode : undefined;
+        if (documentId !== this.#documentId || optIn !== this.#optIn) this.clear();
         else this.cancel();
-        this.#experimental = experimental;
+        this.#optIn = optIn;
         if (!this.#alive()) return Promise.resolve("cancelled");
         this.#load = "none";
         this.#capacity = 0;
@@ -1577,13 +1817,13 @@ export class Reader {
                 if (t.cancelled || !this.#alive()) return this.#finish(t, "cancelled");
                 const data = event.data;
                 if (!data || data.generation !== t.generation ||
-                    !["none","strict","rejected","trial"].includes(data.load) ||
+                    !["none","strict","rejected","trial","compatible"].includes(data.load) ||
                     typeof data.source !== "string" || !Number.isSafeInteger(data.capacity) ||
                     data.capacity < 0 || data.capacity > 64 * mib ||
                     (data.load !== "none" && !data.capacity)) return this.#finish(t, "worker:invalid");
                 const hasPixels = Object.hasOwn(data, "pixels");
-                const adjusted = data.load === "trial";
-                if (adjusted && (t.mode !== "trial" || typeof data.sourceSha256 !== "string" ||
+                const adjusted = data.load === "trial" || data.load === "compatible";
+                if (adjusted && (t.mode !== data.load || typeof data.sourceSha256 !== "string" ||
                         !/^[a-f0-9]{64}$/.test(data.sourceSha256) || failure.test(data.source)) ||
                     !adjusted && Object.hasOwn(data,"sourceSha256") ||
                     Array.isArray(data) || Object.keys(data).length !== (hasPixels ? 5 : 4) + Number(adjusted) ||
@@ -1598,8 +1838,11 @@ export class Reader {
                 try {
                     if (t.mode !== "document") {
                         const images: Raster[] = [];
-                        const section = validateSection(data.source, t.position, images, adjusted, t.mode === "display");
-                        requireValid(!!section.trial === adjusted);
+                        const section = validateSection(data.source, t.position, images,
+                            data.load === "trial", t.mode === "display", data.load === "compatible");
+                        requireValid(t.mode !== "compatible" || section.kind === "pptx");
+                        requireValid(!!(section.trial || section.compatibility) === adjusted);
+                        if (section.compatibility) t.compatibility = {rules: section.compatibility, sourceSha256: data.sourceSha256};
                         if (section.trial) t.trial = { ...section.trial, sourceSha256: data.sourceSha256 };
                         const paths = imagePaths(images, data.pixels);
                         t.draw = () => drawSection(section, paths, t.fragment);
@@ -1618,7 +1861,7 @@ export class Reader {
             t.input = undefined;
             const message = { mode: t.mode, input, generation: t.generation };
             // 転送前のコピーを WebCrypto が取り込む。待機中の複製は作らない。
-            if (t.mode === "trial") t.digest = sourceHash(input).catch(() => "");
+            if (t.mode === "trial" || t.mode === "compatible") t.digest = sourceHash(input).catch(() => "");
             w.postMessage(t.mode !== "document" ? { ...message, position: t.position } : message, [input]);
         } catch {
             this.#finish(t, "worker:failed");
@@ -1633,10 +1876,11 @@ export class Reader {
     }
 
     async #prepare(t: Ticket) {
-        if (t.trial) {
+        const report = t.trial ?? t.compatibility;
+        if (report) {
             const expected = await t.digest;
             if (running !== t) return;
-            if (expected !== t.trial.sourceSha256) return this.#finish(t, "worker:invalid");
+            if (expected !== report.sourceSha256) return this.#finish(t, "worker:invalid");
         }
         try {
             const fonts = t.fonts ?? [font];
@@ -1655,7 +1899,7 @@ export class Reader {
                 requireValid(t.fragment <= drawn.fragments && drawn.fragments <= 64);
                 t.svg = drawn.svg;
                 t.fragments = drawn.fragments;
-                if (t.mode === "display") t.outcome = drawn.outcome;
+                if (t.mode === "display" || t.mode === "compatible") t.outcome = drawn.outcome;
             }
             catch { return this.#finish(t, "viewer:invalid"); }
         }
@@ -1671,16 +1915,19 @@ export class Reader {
             notice.textContent = "部分表示 ・ 復号未対応の画像を枠で表示 " +
                 t.outcome.frames.map(f => "要素" + (f.order+1) + "（" + codec(f.reason) + "）").join("、");
         }
-        if (t.trial) {
+        if (report) {
             // 見える通知を確立してから文書を出す。画像や選択領域とは分ける。
             try {
+                const partial = notice?.textContent;
                 notice = document.createElement("div");
                 notice.setAttribute("role", "status");
                 notice.setAttribute("aria-live", "polite");
                 notice.setAttribute("aria-atomic", "true");
                 notice.style.cssText = "box-sizing:border-box;padding:4px 8px;min-height:32px;" +
                     "font:14px/24px sans-serif;color:#15344b;background:#fef3d4;white-space:normal";
-                notice.textContent = trialMessage;
+                if (t.compatibility) notice.setAttribute("data-pptx-compatibility", "");
+                notice.textContent = (t.compatibility ? slideMessage(t.compatibility) : trialMessage) +
+                    (partial ? "。 " + partial : "");
                 this.#host.prepend(notice);
                 this.#visible(notice);
             } catch {
@@ -1717,8 +1964,10 @@ export class Reader {
         }
         this.#display = t.outcome;
         this.#report = t.trial;
+        this.#compatibility = t.compatibility;
         this.#notice = notice;
         if (t.trial) this.#load = "trial";
+        if (t.compatibility) this.#load = "compatible";
         this.#position = t.position;
         this.#fragment = t.fragment;
         this.#fragments = t.fragments;
@@ -1786,7 +2035,7 @@ export class Reader {
         this.#notice?.remove();
         this.#display = undefined;
         this.#notice = this.#report = undefined;
-        this.#experimental = false;
+        this.#optIn = this.#compatibility = undefined;
         this.#requested = this.#position = this.#documentId = null;
         this.#fragment = this.#fragments = 0;
         this.#load = "none";

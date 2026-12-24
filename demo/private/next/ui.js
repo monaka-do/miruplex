@@ -26,6 +26,7 @@ function controls(pending) {
     el("zoom").disabled = !doc?.at;
 }
 function status(state, text, hint="") {
+    el("compatible").hidden = true;
     el("status").dataset.state = state;
     el("status").textContent = text;
     el("empty").textContent = hint;
@@ -49,11 +50,15 @@ async function show(position, fragment = 1) {
     if (!doc || position<1 || position>doc.max) return;
     status("busy","読み込み中","読み込んでいます");
     let result;
-    try { result = await reader.openDisplay(doc.data,generation,position,fragment); }
+    try {
+        result = doc.compatible
+            ? await reader.openCompatible(doc.data,generation,position)
+            : await reader.openDisplay(doc.data,generation,position,fragment);
+    }
     catch { result="worker:failed"; }
     if (current!==doc) return;
     const snapshot = reader.snapshot();
-    const loaded = snapshot.load==="strict";
+    const loaded = snapshot.load==="strict" || snapshot.load==="compatible";
     if (result==="ok") {
         doc.at = doc.cursor = position;
         doc.fragment = snapshot.fragment;
@@ -65,7 +70,7 @@ async function show(position, fragment = 1) {
     }
     let label = "読み込みを停止しました";
     let hint = "この試作版の対応範囲を超えているか、文書の構造に問題があります。従来版もお試しください。";
-    if (result==="meaning:invalid-reference" && loaded) {
+    if (result==="meaning:invalid-reference" && (loaded || (doc.compatible && doc.at && position===doc.cursor+1))) {
         doc.max = doc.cursor;
         if (doc.kind === "D1") doc.total = doc.cursor;
         label = "これより先の位置はありません";
@@ -83,7 +88,11 @@ async function show(position, fragment = 1) {
         hint = "通信状況やログイン状態を確認してから、もう一度お試しください。";
     }
     if (doc.at) label += "（前の表示を維持）";
+    const retry = doc.selected && doc.kind==="P1" && !doc.at && !doc.compatible &&
+        (result==="package:invalid" || result==="structure:unsupported");
+    if (retry) hint = "厳密な読み込みを停止しました。互換で開くと、マスターの宣言や一覧の順序を補正できる場合があります。原本は変更しません。";
     status("error",label,hint);
+    el("compatible").hidden = !retry;
 }
 function sample(kind,index=0) {
     reset();
@@ -110,6 +119,11 @@ el("next").onclick=()=>{
     else void show(cursor+1);
 };
 el("clear").onclick=reset;
+el("compatible").onclick=()=>{
+    if (!current?.selected || current.kind!=="P1" || el("compatible").hidden) return;
+    current.compatible=true;
+    void show(1);
+};
 el("zoom").onclick=()=>{
     const on=el("stage").classList.toggle("full");
     el("zoom").setAttribute("aria-pressed",String(on));
@@ -131,7 +145,7 @@ el("file").onchange=async event=>{
     try {
         const data=new Uint8Array(await file.arrayBuffer());
         if (tick!==generation) return;
-        current={kind,parts:[],data,at:0,max:48};
+        current={kind,parts:[],data,at:0,max:48,selected:true};
         await show(1);
     } catch {
         if (tick===generation) status("error","読み込みを停止しました","ファイルを開き直してください。");

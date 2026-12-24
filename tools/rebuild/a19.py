@@ -97,7 +97,7 @@ def metrics(count, elements):
 
 
 def folders():
-    return {k:set((TARGET/k).glob('screens-*')) for k in ('a17-2','a184')}
+    return {k:set((TARGET/k).glob('screens-*')) for k in ('a17-2','a184','a23')}
 
 
 def pair(elements, ids):
@@ -144,6 +144,19 @@ def screens(before, build):
         require(0<=row['drift']<=1, 'mark drift')
         require(len(row['boxes'])==2 and row['boxes'][1]==[120,30,80,40], 'neighbour')
         shapes.extend(pair(row['elements'],['F','B']))
+    # Additional A21 original. Synthetic visibility never substitutes for Office.
+    deck, extra = fresh('a23',{f'{v}-{n}' for v in ('initial','repeat') for n in range(1,5)})
+    require(extra['input']==A21_DECK and extra['strict']=='package:invalid'
+            and extra['reference'] is None, 'original provenance')
+    verify_image(deck/'notice.png',extra['notice'])
+    for n,count in enumerate((5,17,17,25),1):
+        initial = extra['screens'][f'initial-{n}']
+        repeat = extra['screens'][f'repeat-{n}']
+        require(len(initial['items'])==count and len(initial['pixelCounts'])==count
+                and min(initial['pixelCounts'])>0 and initial['items']==repeat['items']
+                and initial['png']==repeat['png'], 'deck visibility')
+        for v in ('initial','repeat'):
+            verify_image(deck/f'{v}-{n}.png',initial['png'])
     return dict(word=metrics(6,items),excel=metrics(16,cells),pptx=metrics(12,shapes)),evidence
 
 

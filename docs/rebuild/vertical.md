@@ -71,7 +71,7 @@ CT-260、対象版 e1-visibility-v1。ISO/IEC 29500-1:2026 §19.3.1.12（pp.2031
 
 ## L5　描画と確定
 
-[生成](../../src/rebuild/src/drawing.rs) は固定ページの可視命令だけから UTF-8 の長さを先に測り、1 MiB を超える場合や未対応の必須資源がある場合は停止する。試作で許可する候補は svg、rect、text に限定。文字はエスケープする。[試験用 WASM 境界](../../src/rebuild/examples/wasm.rs) では固定名のエクスポート10個（`mp_input`、`mp_section_input`、`mp_load`、`mp_render`、`mp_document`、`mp_loaded`、`mp_output`、`mp_section`、`mp_trial`、`mp_display`）に限って unsafe 属性を使用する。外部ポインターを Rust で参照する処理はない。入力は1回だけ書き込み、描画後にメモリを再取得して結果を読む。ライブラリの unsafe 禁止は維持した。
+[生成](../../src/rebuild/src/drawing.rs) は固定ページの可視命令だけから UTF-8 の長さを先に測り、1 MiB を超える場合や未対応の必須資源がある場合は停止する。試作で許可する候補は svg、rect、text に限定。文字はエスケープする。[試験用 WASM 境界](../../src/rebuild/examples/wasm.rs) では固定名のエクスポート11個（`mp_input`、`mp_section_input`、`mp_load`、`mp_render`、`mp_document`、`mp_loaded`、`mp_output`、`mp_section`、`mp_trial`、`mp_display`、`mp_compatible`）に限って unsafe 属性を使用する。外部ポインターを Rust で参照する処理はない。入力は1回だけ書き込み、描画後にメモリを再取得して結果を読む。ライブラリの unsafe 禁止は維持した。
 
 [Worker](../../web/rebuild/worker.ts) は要求ごとに1回起動し、同一オリジンの固定 WASM だけを取得する。[Viewer](../../web/rebuild/view.ts) は許可した書式を検査した後、各要素を名前空間付きで作成。文字列を HTML として挿入しない。初回試験では文字だけを枠外に移した候補が通過した。座標・基準線・列幅の上限を追加検査し、[13件の異常入力](../../tests/fixtures/rebuild-next/browser.py) で再審査した。最新要求の同一性と生存を確認し、フォント準備後にまとめて確定する。
 
