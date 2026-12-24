@@ -42,11 +42,28 @@ fn index(ph: &Node) -> Checked<i64> {
     }
 }
 
+// §19.3.1.36. An editing prompt flag is not a visibility flag. Limit
+// this additional slide grammar to directly positioned text; leave the
+// previous inheritance-only profile and its validation unchanged.
+fn direct_text(sp: &Node) -> Checked<bool> {
+    let Some(ph) = placeholder(sp)? else {
+        return Ok(false);
+    };
+    Ok(matches!(role(ph), "title" | "body")
+        && sp
+            .child("p:txBody")
+            .and_then(|t| t.child("a:bodyPr"))
+            .is_some_and(|b| b.attr("wrap") == Some("square"))
+        && sp.one("p:spPr")?.child("a:xfrm").is_some())
+}
+
 struct Sheet<'a> {
     root: &'a Node,
     shapes: Vec<&'a Node>,
     by_index: BTreeMap<i64, &'a Node>,
     labels: Vec<&'a Node>,
+    has_body: bool,
+    has_title: bool,
 }
 impl<'a> Sheet<'a> {
     fn parse(root: &'a Node, kind: &str, palette: &Palette) -> Checked<Self> {
@@ -83,6 +100,7 @@ impl<'a> Sheet<'a> {
         let mut labels = Vec::new();
         let mut title = false;
         let mut subtitle = false;
+        let mut has_body = false;
         for sp in tree.children.iter().skip(2) {
             if sp.name == "p:pic" {
                 let p = sp.one("p:nvPicPr")?.one("p:cNvPr")?;
@@ -127,6 +145,7 @@ impl<'a> Sheet<'a> {
                     return Err(ph.err(Fault::Unsupported));
                 }
                 title |= is_title;
+                has_body |= r == "body";
                 subtitle |= r == "subTitle";
             } else if kind == "p:sldLayout" {
                 if !flag(p, "hidden", false)? {
@@ -143,6 +162,8 @@ impl<'a> Sheet<'a> {
             shapes,
             by_index,
             labels,
+            has_body,
+            has_title: title,
         })
     }
 }
@@ -405,18 +426,29 @@ fn resolve(
     let mut chain = vec![sp];
     let mut item = Item::default();
     source(&mut item, "element", element(sp));
+    let direct = direct_text(sp)?;
     let style = if let Some(ph) = placeholder(sp)? {
         let (parent, style) = match role(ph) {
             "title" | "ctrTitle" => ("title", "p:titleStyle"),
             "subTitle" => ("body", "p:bodyStyle"),
+            "body" if direct => ("body", "p:bodyStyle"),
             _ => return Err(ph.err(Fault::Unsupported)),
         };
         let idx = index(ph)?;
         source(&mut item, "slideIdx", ph.origin("idx"));
-        for (sheet, kind, key) in [
-            (layout, role(ph), "layoutIdx"),
-            (master, parent, "masterIdx"),
-        ] {
+        let absent = direct
+            && !master.by_index.contains_key(&idx)
+            && !(if parent == "body" {
+                master.has_body
+            } else {
+                master.has_title
+            });
+        // MS-OI29500 §2.1.1127(b) matches slide to layout by idx.
+        // Use the master's text styles even if no matching shape exists.
+        // Never substitute an unrelated master shape or invent its origin.
+        for (sheet, kind, key) in std::iter::once((layout, role(ph), "layoutIdx"))
+            .chain((!absent).then_some((master, parent, "masterIdx")))
+        {
             let shape = *sheet.by_index.get(&idx).ok_or(UNSUPPORTED)?;
             let from = placeholder(shape)?.ok_or(INVALID)?;
             if role(from) != kind

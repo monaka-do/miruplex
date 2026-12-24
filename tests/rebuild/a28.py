@@ -80,7 +80,7 @@ class Charts(unittest.TestCase):
     def test_a29_causes(self):
         raw = next(v for h, v in pinned(inputs()).items() if h.startswith('6875b104'))
         report = scan(raw, True)
-        self.assertEqual([(r['part'], r['byte']) for r in report['issues']], [(17,588)])
+        self.assertEqual([(r['part'], r['byte']) for r in report['issues']], [(21,1467)])
         self.assertEqual(report['warnings'][-1], AXIS)
         self.assertEqual(report['load'], 'rejected')
         report = scan(q.package(pictures(True)), True)
@@ -358,6 +358,107 @@ class LayoutStatic(unittest.TestCase):
             self.assertIn(result['status'], ('invalid', 'unsupported'))
             self.assertFalse(result.get('pages'))
             self.assertNotIn(self.label, str(result))
+
+
+def single_title():
+    """A28-7. One synthetic slide using the original layout, master and image."""
+    source = q.parts(next(v for h, v in pinned(inputs()).items() if h.startswith('6875b104')))
+    layout = 'ppt/slideLayouts/slideLayout2.xml'
+    links = {
+        '_rels/.rels': {3},                 # officeDocument
+        n.rels(q.P): {1, 2},               # master, first slide
+        n.rels(SLIDE): {1, 2},             # image, selected layout
+        n.rels(layout): {1},               # master
+        n.rels(q.M): {2, 4},               # selected layout, theme
+    }
+    keep = {n.CT, q.P, q.M, layout, SLIDE, n.THEME, 'ppt/media/image-1-1.png', *links}
+    doc = {k: v for k, v in source.items() if k in keep}
+    assert set(doc) == keep
+    for path, ids in links.items():
+        doc[path] = re.sub(rb'<Relationship Id="rId(\d+)"[^>]*/>',
+                           lambda m: m[0] if int(m[1]) in ids else b'', doc[path])
+    doc[n.CT] = re.sub(rb'<Override PartName="/([^"]+)"[^>]*/>',
+                       lambda m: m[0] if m[1].decode() in keep else b'', doc[n.CT])
+    doc[n.CT] = re.sub(rb'<Default Extension="(?!(?:xml|rels|png)")[^>]*/>', b'', doc[n.CT])
+    doc[q.P] = re.sub(rb'<p:notesMasterIdLst>.*?</p:notesMasterIdLst>', b'', doc[q.P])
+    doc[q.P] = re.sub(rb'<p:sldId id="\d+" r:id="(?!rId2")[^>]*/>', b'', doc[q.P])
+    doc[q.M] = re.sub(rb'<p:sldLayoutId id="\d+" r:id="(?!rId2")[^>]*/>', b'', doc[q.M])
+    # The original editing sections also refer to the omitted slides.
+    doc[q.P] = re.sub(rb'<p:extLst>.*?</p:extLst>', b'', doc[q.P], flags=re.S)
+    labels = iter(('月次報告', '営業チーム'))
+    doc[SLIDE], count = re.subn(rb'<a:t>.*?</a:t>', lambda _: f'<a:t>{next(labels)}</a:t>'.encode(),
+                                doc[SLIDE], flags=re.S)
+    assert count == 2
+    return doc
+
+
+class SlideTitle(unittest.TestCase):
+    def test_title_and_body(self):
+        doc = single_title()
+        slide, layout, master = [list(doc).index(k)+1 for k in (SLIDE, LayoutStatic.other, q.M)]
+        for mode in ([], ['--compatible']):
+            result = n.read(doc, mode)
+            self.assertEqual(result['status'], 'strict')
+            page, = result['pages']
+            self.assertEqual((page['part'], page['size'], page['background']), (slide, [1280,720], ['1E2761']))
+            title, body, logo = page['items']
+            for item, label, rect, pt, bold, ink in [
+                (title, '月次報告', [76.8,220.8,1123.2,134.4], 44, True, 'FFFFFF'),
+                (body, '営業チーム', [76.8,364.8,1123.2,76.8], 20, False, '81A4CD'),
+            ]:
+                self.assertEqual((item['text'],item['rect'],item['bold'],item['ink']), (label,rect,bold,ink))
+                self.assertAlmostEqual(item['px'], pt*96/72)
+                origins = item['origin']
+                for key in ('element', 'slideIdx', 'off', 'ext', 'size', 'ink'):
+                    self.assertEqual(origins[key][0], slide)
+                self.assertEqual(origins['layoutIdx'][0], layout)
+                self.assertEqual(origins['align'][0], master)
+                self.assertNotIn('masterIdx', origins)
+            self.assertEqual(logo['rect'], [1056.,57.6,144.,144.])
+            self.assertTrue(logo['image'])
+
+    def test_prompt_not_projected(self):
+        doc = single_title()
+        layout = LayoutStatic.other
+        doc[layout] = doc[layout].replace(b'<a:endParaRPr',
+            b'<a:r><a:t>PRIVATE_PROMPT</a:t></a:r><a:endParaRPr')
+        for mode in ([], ['--compatible']):
+            for flag in (b'', b'hasCustomPrompt="false"', b'hasCustomPrompt="1"'):
+                slide = doc[SLIDE].replace(b'hasCustomPrompt="1"', flag)
+                result = n.read({**doc, SLIDE:slide}, mode)
+                self.assertEqual(result['status'], 'strict')
+                self.assertNotIn('PRIVATE_PROMPT', str(result))
+                self.assertEqual(result['pages'][0]['items'][0]['text'], '月次報告')
+            hidden = q.edit(doc, SLIDE, 'id="2"', 'id="2" hidden="1"')
+            result = n.read(hidden, mode)
+            self.assertEqual(result['status'], 'strict')
+            self.assertEqual([i['text'] for i in result['pages'][0]['items']], ['営業チーム', ''])
+            self.assertNotIn('月次報告', str(result))
+
+    def test_conflicts(self):
+        doc = single_title()
+        layout = LayoutStatic.other
+        for owner, old, new in [
+            (layout, 'idx="100"', 'idx="99"'),
+            (layout, 'type="title"', 'type="body"'),
+            (layout, 'id="2"', 'id="2" hidden="1"'),
+            (SLIDE, 'dirty="0"', 'dirty="bad"'),
+            (SLIDE, 'hasCustomPrompt="1"', 'hasCustomPrompt="bad"'),
+            (SLIDE, 'type="title"', 'type="title" orient="vert"'),
+            (SLIDE, 'wrap="square"', 'wrap="none"'),
+            (SLIDE, '<a:ln>', '<a:ln w="9525">'),
+            (SLIDE, 'sz="4400"', 'sz="0"'),
+            (q.M, 'idx="4294967295"', 'idx="100"'),
+            (q.M, 'type="sldNum"', 'type="title"'),
+        ]:
+            self.assertIn(old.encode(), doc[owner])
+            data = {**doc, owner:doc[owner].replace(old.encode(),new.encode(),1)}
+            for mode in ([], ['--compatible']):
+                with self.subTest(new=new, mode=mode):
+                    result = n.read(data, mode)
+                    self.assertIn(result['status'], ('unsupported','invalid'))
+                    self.assertFalse(result.get('pages'))
+                    self.assertNotIn('月次報告', str(result))
 
 
 if __name__ == '__main__':

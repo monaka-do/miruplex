@@ -10394,3 +10394,26 @@ cases:
     unit_test: {required: true, status: passed, version: rebuild-A28-6, command: python tests/rebuild/a28.py LayoutStatic, evidence: [tests/rebuild/a28.py]}
     integration_test: {required: true, status: passed, version: rebuild-A28-6, command: python tests/rebuild/a28_browser.py, evidence: [evidence/a28-6/README.md, tests/rebuild/a28_browser.py]}
     benchmark: {required: false, status: not_required, reason: 既存予算を維持}
+- id: CT-346
+  registration_version: 2
+  registered_at: '2026-12-24T12:00:00+00:00'
+  files: [src/rebuild/src/package/office/deck.rs, src/rebuild/src/package/office/deck/grammar.rs, tests/rebuild/a28.py, tests/rebuild/a28_browser.py]
+  scope: pptx
+  category: typography
+  tags: [visibility]
+  priority: P2
+  release_blocker: false
+  title: 直接指定の表題と本文で対応するマスター図形がないと停止
+  target_version: rebuild-A28-7
+  status: tested
+  targets: [EC-01, EC-02]
+  fixtures: [A07]
+  assumptions: 合成原本から生成した1枚、既存の完全継承型は変更しない
+  resolution:
+    policy: agreed
+    criterion: 同じ役割とidxのレイアウトを照合し表題と本文の色・位置・継承元と非表示を検査
+  verification:
+    lean: {required: false, status: not_required, reason: 直接指定の単一ランの限定対応}
+    unit_test: {required: true, status: passed, version: rebuild-A28-7, command: python tests/rebuild/a28.py SlideTitle, evidence: [tests/rebuild/a28.py]}
+    integration_test: {required: true, status: passed, version: rebuild-A28-7, command: python tests/rebuild/a28_browser.py, evidence: [evidence/a28-7/README.md, tests/rebuild/a28_browser.py]}
+    benchmark: {required: false, status: not_required, reason: 既存予算を維持}

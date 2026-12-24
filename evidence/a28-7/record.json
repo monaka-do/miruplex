@@ -1,0 +1,20 @@
+{
+  "commit": "3b34acd07d0b7d4790d06b4e7d3e5e3a578d32da",
+  "dirty": true,
+  "command": "python tests/rebuild/a28_browser.py",
+  "chromium": "156.0.8078.79",
+  "fonts_sha256": "e68c3f37fb914ea298c842aea11946c56b8bb1a53605b1239eb0ef0e99e13049",
+  "viewports": [
+    "1280x800@1"
+  ],
+  "output": "target/a28/plots-ikw_jwih",
+  "sha256": {
+    "axis-notice.png": "5f19d2e86174ad49248c5745b34f1e3a0f4c23dbf2bb3cf9c7ee58bbd0775799",
+    "charts.png": "798e3f52eff586e99ac9942782b1530a946a3691bdb75491bab8b23f80315594",
+    "picture.png": "3bd06f248190c396c2ac6da7951e12c19a01bb4bc799f254a3f966eb3f7aed47",
+    "prompt.png": "675c32b755465ead28ba66afd18d8892f303f256e247af57773a8d2b164da1a9",
+    "report.json": "f73c0bd9954361eb73da9de04247d82a2019f7373d8453534eb7b9514b6a4250",
+    "static.png": "9db0dc2b7368874edecb8692b33e39e3b930cb45b8c559181bfebe0d2d55d8b3",
+    "title.png": "acfb7ebba7a16303973099f9ea5d2c447d1a6085aa0620aa27a701131f1acb95"
+  }
+}

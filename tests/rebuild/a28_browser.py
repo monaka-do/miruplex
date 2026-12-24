@@ -204,6 +204,31 @@ def inspect(browser, server):
     assert page.evaluate('d=>reader.openDisplay(new Uint8Array(d),15,1)',
                          list(q.package(wide))) != 'ok'
     assert not svg.count() and 'W'*160 not in page.locator('#page').inner_html()
+    # A28-7. Use the first slide's real geometry, with synthetic text.
+    from a28 import single_title, SLIDE
+    title = single_title()
+    for serial, method in [(16, 'openDisplay'), (17, 'openCompatible')]:
+        assert page.evaluate('([d,id,m])=>reader[m](new Uint8Array(d),id,1)',
+                             [list(q.package(title)),serial,method]) == 'ok'
+        page.evaluate('document.fonts.ready')
+        assert svg.get_attribute('viewBox') == '0 0 1280 720'
+        assert svg.text_content() == '月次報告営業チーム'
+        if serial == 16:
+            cover = svg.screenshot(path=out/'title.png')
+            viewport = Image.open(BytesIO(cover)).convert('RGB')
+            assert viewport.size == (1280,720)
+            assert viewport.getpixel((40,40)) == (30,39,97)
+            for box, color in [((76,220,1201,356),(255,255,255)),
+                               ((76,364,1201,442),(129,164,205)),
+                               ((1056,57,1201,202),(231,111,81))]:
+                assert color in set(viewport.crop(box).getdata())
+        else:
+            assert svg.screenshot() == cover
+    masked = q.edit(title, SLIDE, 'id="2"', 'id="2" hidden="1"')
+    assert page.evaluate('d=>reader.openDisplay(new Uint8Array(d),18,1)',
+                         list(q.package(masked))) == 'ok'
+    assert svg.text_content() == '営業チーム'
+    assert '月次報告' not in page.locator('#page').inner_html()
     assert not errors
     report = dict(browser=browser.version, wasm=digest(WASM.read_bytes()), font=font_identity(),
                   viewport=[1280,800], dpr=1, mixed=digest(mixed), input=digest(raw), png=digest(png))

@@ -239,6 +239,7 @@ enum Context {
     Layout,
     LayoutText,
     LayoutLabel,
+    SlideText,
     Geometry,
     TextBox,
     ShapeFill,
@@ -259,7 +260,9 @@ pub(in super::super) fn validate(n: &Node) -> Checked<()> {
 fn check_node(n: &Node, mut scope: Context) -> Checked<()> {
     if scope == Context::Slide && n.name == "p:sp" {
         let nv = n.one("p:nvSpPr")?;
-        scope = if nv.one("p:nvPr")?.child("p:ph").is_some() {
+        scope = if super::direct_text(n)? {
+            Context::SlideText
+        } else if nv.one("p:nvPr")?.child("p:ph").is_some() {
             Context::Ordinary
         } else if n.child("p:txBody").is_none() {
             Context::Geometry
@@ -279,7 +282,8 @@ fn check_node(n: &Node, mut scope: Context) -> Checked<()> {
         };
     }
     let layout_text = scope == Context::LayoutText;
-    let label = scope == Context::LayoutLabel;
+    let direct = scope == Context::SlideText;
+    let label = scope == Context::LayoutLabel || direct;
     let notes = scope == Context::Notes;
     let shape = scope == Context::Geometry;
     let textbox = scope == Context::TextBox;
@@ -331,6 +335,9 @@ fn check_node(n: &Node, mut scope: Context) -> Checked<()> {
         "a:pPr" if label=>("indent=0 marL=0 algn=l|ctr|r","a:buNone"),
         "a:r" if label=>("","a:rPr !a:t"),
         "a:rPr" if label=>("lang sz!=sz dirty=bool b=bool i=bool","a:solidFill"),
+        "a:solidFill" if direct=>("",FILL),
+        "a:xfrm" if direct=>("","!a:off !a:ext"),
+        "p:ph" if direct=>("type!=title|body idx!=uint hasCustomPrompt=bool",""),
         "a:solidFill" if label=>("","a:srgbClr"),
         "a:endParaRPr" if label=>("lang sz=sz dirty=bool",""),
         "p:sp" if shape=>("","!p:nvSpPr !p:spPr"),
