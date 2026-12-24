@@ -129,14 +129,19 @@ pub(super) fn check_coverage(areas: &mut Vec<TextArea>, item: &Item) -> Checked<
     if let Some((dx, dy, radius, _, opacity)) = &item.shadow {
         let spread = 2. * radius;
         let [x, y, w, h] = preset::paint_bounds(item);
-        let (sx, sy) = (x + dx, y + dy);
+        // Protect the union, but charge the opacity only once.
+        let (px, py) = (
+            item.shadow_offset(*dx, *radius),
+            item.shadow_offset(*dy, *radius),
+        );
+        let (sx, sy) = (x + dx.min(px), y + dy.min(py));
         let transmission = 1. - (opacity * 255.).round() / 255.;
         for area in &mut *areas {
             let [left, top, right, bottom] = area.edges;
             if sx - spread < right
                 && sy - spread < bottom
-                && sx + w + spread > left
-                && sy + h + spread > top
+                && x + dx.max(px) + w + spread > left
+                && y + dy.max(py) + h + spread > top
             {
                 area.transmission *= transmission;
                 if area.transmission * 255. < 0.5 {

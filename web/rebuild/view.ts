@@ -773,9 +773,10 @@ export function validateSection(source: string, position: number, images: Raster
                 const localW = w + 2*margin, localH = h + 2*margin + tip;
                 const projectedW = localW*Math.abs(rotation.c) + localH*Math.abs(rotation.s);
                 const projectedH = localW*Math.abs(rotation.s) + localH*Math.abs(rotation.c);
+                const bound = (v:number)=>Math.max(Math.abs(v),Math.abs(shadowOffset(item as SlideItem,radius,v)));
                 shadowArea += Math.max(
-                    (localW + 4 * radius + Math.abs(localX)) * (localH + 4 * radius + Math.abs(localY)),
-                    (projectedW + 4 * radius + Math.abs(dx)) * (projectedH + 4 * radius + Math.abs(dy)));
+                    (localW + 4 * radius + bound(localX)) * (localH + 4 * radius + bound(localY)),
+                    (projectedW + 4 * radius + bound(dx)) * (projectedH + 4 * radius + bound(dy)));
                 requireValid(++shadows <= 64 && shadowArea <= 16 * mib);
             }
         }
@@ -1469,6 +1470,13 @@ interface DisplayResult {
 type Preset = [string, number, number, number, number, number, boolean, boolean,
                number?, string?, boolean?, boolean?];
 
+// At 1:1 Chromium rasterizes fractional CSS shadow offsets unevenly.
+// Keep the original DrawingML values for layout, rotation and diagnostics.
+function shadowOffset(item: SlideItem, radius:number, value:number):number {
+    return item.preset && !item.angle && !item.turn && radius>0
+        ? Math.sign(value)*Math.round(Math.abs(value)) : value;
+}
+
 // Charge repeated dashes in addition to the item itself. Only straight
 // axis-aligned lines have a verified path length here.
 function validatePreset(item: SlideItem, width: number, height: number): number {
@@ -1744,8 +1752,8 @@ function drawSection({ kind, items, size: dimensions, background: colors }: Sect
                 if (shadow) {
                     const [sx, sy, radius, rgb, opacity] = shadow;
                     // The model stores slide-space shadows. CSS filters run before the box rotates.
-                    const dx = sx * rotation.c + sy * rotation.s;
-                    const dy = sy * rotation.c - sx * rotation.s;
+                    const dx = shadowOffset(item as SlideItem,radius,sx * rotation.c + sy * rotation.s);
+                    const dy = shadowOffset(item as SlideItem,radius,sy * rotation.c - sx * rotation.s);
                     const n = Number.parseInt(rgb, 16);
                     // DrawingML のぼかし半径を CSS の標準偏差へ近似。
                     const rgba = "rgba(" + [n >> 16, (n >> 8) & 255, n & 255, opacity].join(",") + ")";

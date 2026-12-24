@@ -10162,3 +10162,26 @@ cases:
     unit_test: {required: true, status: passed, version: rebuild-A23-resume, command: cargo test --manifest-path src/rebuild/Cargo.toml --lib callout_viewport, evidence: [docs/rebuild/a23.md]}
     integration_test: {required: true, status: passed, version: rebuild-A23-resume, command: python tests/rebuild/a23.py, evidence: [tests/rebuild/a23_shapes.py, evidence/a23-resume/record.json]}
     benchmark: {required: false, status: not_required, reason: 既存の面積・個数制限の計上漏れを境界値で検証}
+- id: CT-336
+  registration_version: 2
+  registered_at: '2026-12-24T06:14:00+00:00'
+  files: [web/rebuild/view.ts, src/rebuild/src/package/office/deck/effects.rs, src/rebuild/src/package/office/deck/rotation.rs, tests/rebuild/a23_pdf.py]
+  scope: pptx
+  category: drawing
+  tags: [visibility, resources]
+  priority: P2
+  release_blocker: false
+  title: プリセット楕円の外影が小数画素の変位でスマホ版PDFより薄くなる
+  target_version: rebuild-A23-mobile
+  status: tested
+  targets: [EC-01, EC-02]
+  fixtures: [A07]
+  assumptions: 960×720の合成原本2枚目、未回転のぼかし付き図形と直接指定の楕円対照
+  resolution:
+    policy: agreed
+    criterion: 外影8走査で平均濃度差10以内と位置差3px以内。丸め前後の文字保護と面積上限を維持
+  verification:
+    lean: {required: false, status: not_required, reason: ブラウザの外影描画}
+    unit_test: {required: true, status: passed, version: rebuild-A23-mobile, command: cargo test --manifest-path src/rebuild/Cargo.toml --lib mobile_shadow, evidence: [docs/rebuild/a23.md]}
+    integration_test: {required: true, status: passed, version: rebuild-A23-mobile, command: python tests/rebuild/a23.py, evidence: [tests/rebuild/a23_pdf.py, evidence/a23-mobile/record.json]}
+    benchmark: {required: false, status: not_required, reason: 既存の資源上限を変更せず境界を試験}

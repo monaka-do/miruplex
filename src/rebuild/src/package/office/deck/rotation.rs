@@ -43,6 +43,15 @@ impl Item {
         }
     }
 
+    // Match the CSS reference-pixel placement without changing the source offset.
+    pub(super) fn shadow_offset(&self, value: f64, radius: f64) -> f64 {
+        if self.preset.is_some() && radius > 0. && self.angle.unwrap_or_default() == 0 {
+            value.round()
+        } else {
+            value
+        }
+    }
+
     // SVG applies a drop-shadow in local coordinates before rotating the
     // element. Bound both that allocation and its footprint on the slide.
     pub(in super::super) fn shadow_area(&self, dx: f64, dy: f64, radius: f64) -> Checked<f64> {
@@ -59,6 +68,7 @@ impl Item {
         if a.abs() > 256. || b.abs() > 256. {
             return Err(LIMIT);
         }
-        Ok(area(w, h, a, b).max(area(bw, bh, dx, dy)))
+        let bound = |v: f64| v.abs().max(self.shadow_offset(v, radius).abs());
+        Ok(area(w, h, bound(a), bound(b)).max(area(bw, bh, bound(dx), bound(dy))))
     }
 }

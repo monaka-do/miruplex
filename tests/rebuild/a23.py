@@ -17,6 +17,7 @@ from candidate_browser import CandidateHandler, ROOT, WASM, font_identity, verti
 from xml.etree import ElementTree as ET
 from audit_stops import inputs, pinned, unpack
 from a19 import A21_DECK
+from a23_pdf import PDF, mobile, shadow_control
 
 
 def digest(data):
@@ -55,7 +56,7 @@ def inspect(browser, server):
     check_presets(page)
     assert strict == 'package:invalid'
     parts = unpack(raw)
-    report.update(input=digest(raw), strict=strict, screens={}, reference=None)
+    report.update(input=digest(raw), strict=strict, screens={}, reference=None, mobilePDF=PDF)
     svg = page.locator('#page > svg')
     warning = page.locator('[data-pptx-compatibility]')
     for visit in ('initial', 'repeat'):
@@ -80,13 +81,16 @@ def inspect(browser, server):
             base = svg.screenshot(path=out/(name+'.png'))
             record = dict(png=digest(base), items=rows)
             if visit == 'initial':
+                record["mobile"] = mobile(svg,number,rows)
                 controls(svg, expected, number)
                 record['pixelCounts'] = visibility(svg, base, len(rows))
                 assert svg.screenshot(path=out/f'restored-{number}.png') == base
                 if number == 1:
                     report['notice'] = digest(page.screenshot(path=out/'notice.png'))
             else:
+                record["mobile"] = mobile(svg,number,rows)
                 prior = report['screens'][f'initial-{number}']
+                assert prior["mobile"] == record["mobile"]
                 assert prior['png'] == record['png'] and prior['items'] == rows
             report['screens'][name] = record
     assert page.evaluate('reader.openDisplay(source.slice(),2,1)') == strict
@@ -98,6 +102,7 @@ def inspect(browser, server):
     check_wrapping(page)
     check_clipping(page, out)
     check_autofit(page, out)
+    shadow_control(page)
     assert not errors and set(server.served) == {report['wasm']}
     (out/'report.json').write_text(json.dumps(report,indent=2)+'\n')
     print('A23 synthetic screens',out.relative_to(ROOT))

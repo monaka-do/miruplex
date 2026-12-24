@@ -158,11 +158,17 @@ def screens(before, build):
     # Additional A21 original. Synthetic visibility never substitutes for Office.
     deck, extra = fresh('a23',{f'{v}-{n}' for v in ('initial','repeat') for n in range(1,5)})
     require(extra['input']==A21_DECK and extra['strict']=='package:invalid'
-            and extra['reference'] is None, 'original provenance')
+            and extra['reference'] is None
+            and extra['mobilePDF']=='c268c6d9e832894bedd750641d800a08f7a4bd78768d851e9bc6296105266b43',
+            'original provenance')
     verify_image(deck/'notice.png',extra['notice'])
     for n,count in enumerate((5,17,17,25),1):
         initial = extra['screens'][f'initial-{n}']
         repeat = extra['screens'][f'repeat-{n}']
+        require(initial['mobile']==repeat['mobile'] and
+                [m['id'] for m in initial['mobile']]==list(range(2,count+2)) and
+                all(('centerDrift' in m) != ('edgeDrift' in m) for m in initial['mobile']),
+                'mobile export comparison')
         require(len(initial['items'])==count and len(initial['pixelCounts'])==count
                 and min(initial['pixelCounts'])>0 and initial['items']==repeat['items']
                 and initial['png']==repeat['png'], 'deck visibility')

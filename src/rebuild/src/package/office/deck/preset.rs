@@ -358,6 +358,48 @@ mod tests {
     use super::*;
 
     #[test]
+    fn mobile_shadow_preserves_fractional_and_painted_extents() {
+        let frame = [0., 0., 100., 50.];
+        let mut item = Item {
+            rect: frame,
+            preset: Some(Preset {
+                kind: "ellipse".into(),
+                frame,
+                square: false,
+                split: None,
+                opacity: 1.,
+                flip: [false; 2],
+                stroke: None,
+            }),
+            ..Item::default()
+        };
+        for (dx, edge) in [(1.5, 103.9), (1.4, 103.3)] {
+            item.shadow = Some((dx, 0., 1., "000000".into(), 1.));
+            let mut areas = vec![];
+            let label = Item {
+                text: "x".into(),
+                rect: [edge, 10., 10., 12.],
+                px: 8.,
+                insets: Some([0.; 4]),
+                ..Item::default()
+            };
+            effects::check_coverage(&mut areas, &label).unwrap();
+            assert_eq!(effects::check_coverage(&mut areas, &item), Err(UNSUPPORTED));
+            assert_eq!(
+                item.shadow_area(dx, 0., 1.).unwrap(),
+                (104. + dx.max(dx.round())) * 54.
+            );
+        }
+        assert_eq!(item.shadow_offset(-1.5, 1.), -2.);
+        assert_eq!(item.shadow_offset(-1.5, 0.), -1.5);
+        item.angle = Some(5_400_000);
+        assert_eq!(item.shadow_offset(1.5, 1.), 1.5);
+        item.angle = None;
+        item.preset = None;
+        assert_eq!(item.shadow_offset(1.5, 1.), 1.5);
+    }
+
+    #[test]
     fn callout_viewport_rotates_about_the_body_and_charges_its_shadow() {
         let frame = [100., 50., 400., 400.];
         let mut item = Item {
