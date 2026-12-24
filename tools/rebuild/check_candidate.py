@@ -564,11 +564,17 @@ def verify_candidate(proof, work):
     invoke(*PY, 'tools/rebuild/word_rules.py', '--xsd', xsd/'OfficeOpenXML-XMLSchema-Transitional/wml.xsd')
     invoke(*PY, 'tests/rebuild/a10.py', work/'a10-word')
     invoke(*PY, 'tests/rebuild/test_zip_budget.py')
+    invoke(*PY, 'tests/rebuild/a20.py')
+    invoke(*PY, 'tests/rebuild/a20_browser.py')
     invoke(*PY, 'tests/rebuild/test_load_summary.py')
     invoke(*PY, 'tests/rebuild/test_audit_stops.py')
     invoke(*PY, 'tests/rebuild/test_a8_scan.py')
     invoke(*PY, '-m', 'unittest', 'discover', '-s', 'tests/rebuild', '-p', 'test_measure_*.py')
+    for control in ('a24','a24_style','a24_chart'):
+        invoke(*PY, f'tests/rebuild/{control}.py')
+    invoke('node', 'tests/rebuild/a24_web.mjs')
     prior_screens = a19.folders()
+    invoke(*PY, 'tests/rebuild/a24_browser.py')
     invoke(*PY, "tests/rebuild/a23.py")
     extension_controls()
     advance, (wordflow, paginate, ui) = pair(

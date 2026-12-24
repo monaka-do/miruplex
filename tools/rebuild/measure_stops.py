@@ -157,8 +157,7 @@ CURRENT_STOPS = {
     # actual chart XML budget or a sheet extension, never a substituted image.
     '28e617cd': ('Xml.limit', 7, 'xl/charts/chart1.xml', None, 106344, 'c:pt',
                  'S06', 'chart-xml-limit', 'direct'),
-    '31dd0f6c': ('Structure.unsupported', 4, 'xl/worksheets/sheet1.xml', None, 6313,
-                 'x14:id', 'U07', 'extension-namespace', 'direct'),
+    '31dd0f6c': READ,  # A24. Historical ORIGINALS remain pinned.
     '7cf89562': ('Opc.forbidden', 17, 'xl/worksheets/_rels/sheet1.xml.rels', 'hyperlink',
                  140, 'Relationship', 'S04', 'external-target', 'direct'),
     # A17-3. §§18.8.1 and 18.3.1.32–33. Both reach the list rule directly.

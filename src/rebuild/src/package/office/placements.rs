@@ -184,13 +184,29 @@ pub(super) fn attach(mut layers: Layers, pages: &mut Projection) -> Checked<()> 
     }
     for page in pages.as_mut().map_err(|e| *e)? {
         if let Some(items) = layers.remove(&page.part) {
-            require(!page.hidden && page.size.is_none())?;
+            require(!page.hidden)?;
+            if let Some(size) = &mut page.size {
+                // Detailed chart rectangles have been resolved using the validated cell grid.
+                require(items.iter().all(|i| i.chart.is_some() && i.excel.is_some()))?;
+                require(size[0] <= 960. && size[1] <= 720.)?;
+                *size = [960., 720.];
+            }
             if items.len() > 32 {
                 return Err(LIMIT);
             }
             for item in items {
+                require(item.chart_anchor.is_none())?;
                 let [x, y, w, h] = item.rect;
                 for prior in &page.items {
+                    // Drawing order is significant for overlapping cached charts.
+                    // A chart can never cover a projected cell or a picture.
+                    if item.chart.is_some()
+                        && prior.chart.is_some()
+                        && item.origin.contains_key("cache")
+                        && prior.origin.contains_key("cache")
+                    {
+                        continue;
+                    }
                     let [px, py, pw, ph] = prior.rect;
                     let (a, b) = if prior.turn % 2 == 1 {
                         (ph, pw)

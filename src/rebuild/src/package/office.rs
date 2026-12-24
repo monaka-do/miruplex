@@ -85,6 +85,13 @@ struct Node {
     byte: usize,
 }
 impl Node {
+    // CT_Worksheet ends in optional extLst; never discard that subtree when
+    // consuming the verified relationship immediately before it.
+    fn before_extensions(&self) -> Option<usize> {
+        let len = self.children.len();
+        let last = self.children.last()?;
+        len.checked_sub(if last.name == "x:extLst" { 2 } else { 1 })
+    }
     fn origin(&self, key: &str) -> (u64, usize, bool) {
         match self.attrs.get(key) {
             Some((_, at)) => (self.part, *at, true),
@@ -144,15 +151,18 @@ struct Page {
 }
 #[derive(Debug, Default, PartialEq)]
 struct Item {
+    conditional: Option<Value>,
     preset: Option<deck::Preset>,
     underline: Option<&'static str>,
     underlines: Vec<(usize, &'static str)>,
     chart: Option<Vec<Value>>,
+    chart_anchor: Option<charts::Anchor>,
     flow: Option<story::Flow>,
     word_cell: Option<Value>,
     hanging: f64,
     rotation: u8,
     auto_border: bool,
+    medium_top: bool,
     diagonal: u8,
     stripe: Option<String>,
     excel: Option<(bool, bool)>,
@@ -202,11 +212,23 @@ fn key(profile: Profile, name: &xml::Name<'_>) -> Checked<String> {
     Ok(format!("{prefix}:{}", name.local))
 }
 fn node(profile: Profile, part: u64, e: crate::Element<'_, '_>, left: &mut usize) -> Checked<Node> {
+    selected_node(profile, part, e, left, false)
+}
+
+// Extension names are confined to Transitional worksheet elements. Attributes
+// still use the normal vocabulary; the book parser checks exact ancestry.
+fn selected_node(
+    profile: Profile,
+    part: u64,
+    e: crate::Element<'_, '_>,
+    left: &mut usize,
+    sheet: bool,
+) -> Checked<Node> {
     *left = left
         .checked_sub(1 + e.start.attributes.len())
         .ok_or(LIMIT)?;
     Ok(Node {
-        name: key(profile, &e.start.name)?,
+        name: extended::element_key(profile, &e.start.name, sheet)?,
         part,
         byte: e.start.byte,
         text: e.text,
@@ -219,7 +241,7 @@ fn node(profile: Profile, part: u64, e: crate::Element<'_, '_>, left: &mut usize
         children: e
             .children
             .into_iter()
-            .map(|c| node(profile, part, c, left))
+            .map(|c| selected_node(profile, part, c, left, sheet))
             .collect::<Checked<_>>()?,
     })
 }
@@ -619,7 +641,7 @@ fn read_record(
             {
                 sheets::read(&doc)
             } else if doc.profile == Profile::Transitional {
-                book::read_record(&doc, stop)
+                book::read_record(&doc, stop, &mut layers)
             } else {
                 Err(UNSUPPORTED)
             },
@@ -1034,11 +1056,17 @@ impl Item {
                 v["paging"] = flow.paging_wire();
             }
             if let Some((wrap, missing)) = self.excel {
+                if let Some(cf) = &self.conditional {
+                    v["conditional"] = cf.clone();
+                }
                 if let Some(font) = self.indent {
                     v["indent"] = json!(font);
                 }
                 if self.rotation != 0 {
                     v["rotation"] = json!(self.rotation);
+                }
+                if self.medium_top {
+                    v["mediumTop"] = json!(true);
                 }
                 if self.auto_border {
                     v["autoBorder"] = json!(true);

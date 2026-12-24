@@ -1,0 +1,16 @@
+{
+  "commit": "c9d5d1486b754df185e47c82daa32476a29a1638",
+  "dirty": true,
+  "command": "sh tools/rebuild/build.sh && python tests/rebuild/a24_browser.py",
+  "chromium": "156.0.8078.79",
+  "fonts_sha256": "e68c3f37fb914ea298c842aea11946c56b8bb1a53605b1239eb0ef0e99e13049",
+  "viewports": [
+    "1200x800@1"
+  ],
+  "output": "target/a24/screens-w8bgb5wc",
+  "sha256": {
+    "report.json": "e5ecbced2c86d407ce48b3bae7f321d23d6d8d5a5ba7280b81a2f9164ee89922",
+    "sheet2.png": "214997df508b30709c8a73f2cb533f83d6e31da8b1d268b61467ab8d6edc67f4",
+    "sheet1.png": "3c9a552fe782de6e56ae7275d98b99cfae0d38751972729f3b2555a9d339e746"
+  }
+}

@@ -10070,3 +10070,26 @@ cases:
     unit_test: {required: true, status: passed, version: rebuild-A22, command: python tests/rebuild/a22.py, evidence: [docs/rebuild/a22.md]}
     integration_test: {required: true, status: passed, version: rebuild-A22, command: python tests/rebuild/a17_1_browser.py, evidence: [docs/rebuild/a22.md]}
     benchmark: {required: false, status: not_required, reason: 資源上限は変更しない}
+- id: CT-332
+  registration_version: 2
+  registered_at: '2026-12-24T02:32:51.371649+00:00'
+  files: [src/rebuild/src/package/office/charts.rs, tests/rebuild/a20.py]
+  scope: excel
+  category: drawing
+  tags: [visibility]
+  priority: P2
+  release_blocker: false
+  title: 固定ピッチの図表経路がシート寸法を処理できず停止位置も欠落する
+  target_version: rebuild-A24
+  status: tested
+  targets: [EC-01, EC-04]
+  fixtures: [A07]
+  assumptions: 折れ線図表1個のブックで既定行高、列幅、個別行高、非表示行を個別に指定
+  resolution:
+    policy: agreed
+    criterion: 可視セルの実寸でアンカーを解決し非表示情報を漏らさず図表を表示する
+  verification:
+    lean: {required: false, status: not_required, reason: 位置診断と描画}
+    unit_test: {required: true, status: passed, version: rebuild-A24, command: python tests/rebuild/a24.py, evidence: [docs/rebuild/a24.md]}
+    integration_test: {required: true, status: passed, version: rebuild-A24, command: python tests/rebuild/a24_browser.py, evidence: [docs/rebuild/a24.md]}
+    benchmark: {required: false, status: not_required, reason: 資源制限変更なし}

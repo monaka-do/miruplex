@@ -165,10 +165,14 @@ def replay(kind, source, observe, theme):
         parts[SHEET] = re.sub(rb'<extLst>.*?</extLst>', b'', parts[SHEET], flags=re.S)
         row = step('sheet-extensions', 'xl/worksheets/sheet2.xml', 'S06')
         # A17-3 §18.2.5. Keep the independent removal after names become readable.
-        if row['rule'] in ('defined-name', 'number-format') and b'<definedNames>' in parts[BOOK]:
+        if (row['rule'] in ('defined-name', 'number-format') or row['reason']=='strict') and b'<definedNames>' in parts[BOOK]:
+            original_book = parts[BOOK]
             parts[BOOK] = re.sub(rb'<definedNames>.*?</definedNames>', b'', parts[BOOK], flags=re.S)
             row = step('defined-names')
-            if row['rule'] == 'number-format':
+            if row['rule'] == 'number-format' or runs[-2]['reason']=='strict':
+                # A24: restore names so their absence cannot mask the format test.
+                if runs[-2]['reason']=='strict':
+                    parts[BOOK] = original_book
                 styles = 'xl/styles.xml'
                 parts[styles] = re.sub(rb' formatCode="[^"]+"', b' formatCode="General"', parts[styles])
                 step('number-formats', styles, 'U18')

@@ -59,19 +59,19 @@ class Product(unittest.TestCase):
 
 class Decision(unittest.TestCase):
     def setUp(self):
-        self.rows = [dict(sha256=h, mode=mode, stage='Read' if h.startswith(('a214c5e3','b0b9c633')) else 'Structure',
-                          reason='strict' if h.startswith(('a214c5e3','b0b9c633')) else 'Structure.unsupported',
+        self.rows = [dict(sha256=h, mode=mode, stage='Read' if h.startswith(('a214c5e3','b0b9c633','31dd0f6c')) else 'Structure',
+                          reason='strict' if h.startswith(('a214c5e3','b0b9c633','31dd0f6c')) else 'Structure.unsupported',
                           a0='U07') for h in a19.PINS for mode in ('strict','compatible')]
 
-    def test_two_are_not_four(self):
+    def test_three_are_not_four(self):
         result = a19.loading(self.rows)
-        self.assertEqual(result['unique'], 2)
+        self.assertEqual(result['unique'], 3)
         self.assertEqual(result['status'], 'hold-review')
         for r in self.rows:
-            if r['sha256'].startswith('31dd0f6c'):
+            if r['sha256'].startswith('6875b104'):
                 r.update(stage='Read',reason='strict')
         self.assertEqual(a19.loading(self.rows)['status'], 'hold-new-screen')
-        self.assertEqual(a19.loading(self.rows)['unique'], 3)
+        self.assertEqual(a19.loading(self.rows)['unique'], 4)
 
     def test_every_new_read_needs_screen(self):
         for r in self.rows:

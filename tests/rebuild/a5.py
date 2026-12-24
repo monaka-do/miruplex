@@ -205,7 +205,9 @@ def stops():
 
 
 def measure(show):
-    from collections import Counter
+    import sys
+    sys.path.insert(0,str(ROOT/"tools"))
+    from harness import read_gate
     from hashlib import sha256
     import json
     import load_summary as ls
@@ -220,21 +222,7 @@ def measure(show):
         display=state['display']['status'] if result=='ok' else ('failed' if load=='strict' else 'unmeasured')
         rows.append(dict(sha256=sha256(data).hexdigest(),load=load,display=display,result=result))
     (SHOTS.parent/'baseline.json').write_text(json.dumps(rows,indent=2))
-    counts=Counter((r['load'],r['display']) for r in rows)
-    # A7, CT-285..290. ISO/IEC 29500-1 §§18.2.5, 18.17.2.3.1, 18.8.30,
-    # 18.8.32, 18.8.4, 18.8.1, 18.3.1.63. A7 added this workbook.
-    workbook = 'a214c5e35e1ab9f9518924e6daa04431065276c23b822bac120d468e5b84dc1a'
-    # A10, CT-297..300. ISO/IEC 29500-1 §§17.3.1.12, 17.4.65, 17.4.66,
-    # 17.4.84. Require complete display of the exact Word input tested in a10.py.
-    word = 'b0b9c633ebbc077a81969257270a51d52ac9cfd26e5971854f4ee1388078bf79'
-    added = {workbook, word}
-    original = {r['sha256'] for r in expected['documents'] if r['reason'] == 'strict'}
-    ensure(len(original) == 14 and len(added) == 2 and added.isdisjoint(original), 'A1 success set')
-    for row in rows:
-        wanted = ('strict', 'complete') if row['sha256'] in (original | added) else ('rejected', 'unmeasured')
-        ensure((row['load'], row['display']) == wanted, row['sha256'])
-    ensure(counts=={('strict','complete'):16,('rejected','unmeasured'):16},counts)
-    print('A1 first position',counts)
+    print('A1 first position',read_gate.measure(ROOT,rows))
 
 
 def main():

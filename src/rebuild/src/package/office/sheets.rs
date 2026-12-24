@@ -56,7 +56,11 @@ pub(super) fn sequence(n: &Node, names: &[&str]) -> Checked<()> {
             .position(|&s| s == child.name)
             .ok_or_else(|| child.err(Fault::Unsupported))?;
         require(index >= next)?;
-        next = index + usize::from(child.name != "x:cols");
+        next = index
+            + usize::from(!matches!(
+                child.name.as_str(),
+                "x:cols" | "x:conditionalFormatting"
+            ));
     }
     Ok(())
 }
@@ -73,7 +77,11 @@ pub(super) fn needs_grid(doc: &Input) -> bool {
             .filter(|n| n.name == "x:worksheet")
             .any(|sheet| {
                 sheet.children.iter().any(|n| match n.name.as_str() {
-                    "x:pageMargins" | "x:sheetFormatPr" | "x:dataValidations" => true,
+                    "x:pageMargins"
+                    | "x:sheetFormatPr"
+                    | "x:dataValidations"
+                    | "x:conditionalFormatting"
+                    | "x:extLst" => true,
                     "x:sheetViews" => n.children.iter().any(|v| v.child("x:pane").is_some()),
                     "x:cols" => n.children.iter().any(|c| c.attr("width").is_some()),
                     "x:sheetData" => n

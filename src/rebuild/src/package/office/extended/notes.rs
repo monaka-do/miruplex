@@ -357,6 +357,7 @@ pub(super) fn validate(doc: &mut Input, files: &Files, left: &mut usize) -> Resu
             return Err(fail(INVALID));
         };
         let path = doc.single(owner, "comments").map_err(&fail)?;
+        let position = sheet.before_extensions().ok_or_else(|| fail(INVALID))?;
         let drawing = sheet.one("x:legacyDrawing").map_err(&fail)?;
         drawing.leaf("x:legacyDrawing", &["r:id"]).map_err(&fail)?;
         require(
@@ -364,7 +365,7 @@ pub(super) fn validate(doc: &mut Input, files: &Files, left: &mut usize) -> Resu
                 && sheet.child("x:sheetData").is_some()
                 && sheet
                     .children
-                    .last()
+                    .get(position)
                     .is_some_and(|n| n.name == "x:legacyDrawing")
                 && drawing.get("r:id").map_err(&fail)? == *id,
         )
@@ -387,7 +388,7 @@ pub(super) fn validate(doc: &mut Input, files: &Files, left: &mut usize) -> Resu
             .get_mut(owner)
             .ok_or_else(|| fail(INVALID))?
             .children
-            .pop();
+            .remove(position);
     }
     Ok(())
 }

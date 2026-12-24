@@ -5,6 +5,7 @@ use super::sheets::{column, flag, number, sequence, uint};
 use super::*;
 use std::collections::{BTreeMap, BTreeSet};
 
+mod conditional;
 mod definitions;
 #[cfg(not(target_arch = "wasm32"))]
 pub(super) mod diagnostics;
@@ -273,11 +274,16 @@ fn shared(sst: Option<&Node>) -> Checked<Vec<(&str, Origin)>> {
 }
 #[cfg(test)]
 fn read(doc: &Input) -> Checked<Projection> {
-    read_record(doc, &mut Stop::default())
+    read_record(doc, &mut Stop::default(), &mut placements::Layers::new())
 }
-pub(super) fn read_record(doc: &Input, stop: &mut Stop) -> Checked<Projection> {
+pub(super) fn read_record(
+    doc: &Input,
+    stop: &mut Stop,
+    layers: &mut placements::Layers,
+) -> Checked<Projection> {
     let book = workbook(doc, stop)?;
     let styles = style::parse(doc, stop)?;
+    let dxfs = related(doc, "styles")?.and_then(|s| s.child("x:dxfs"));
     let sst = related(doc, "sharedStrings")?;
     let strings = shared(sst)?;
     let mut totals = grid::Totals::default();
@@ -296,7 +302,8 @@ pub(super) fn read_record(doc: &Input, stop: &mut Stop) -> Checked<Projection> {
                 rules.err(error.kind)
             })?;
         }
-        sheets.push(
+        let rules = conditional::parse(table.root, dxfs)?;
+        sheets.push((
             grid::parse(table, &book, &styles, &strings, &mut totals).inspect_err(|e| {
                 if e.kind == Fault::Unsupported
                     && table
@@ -312,8 +319,10 @@ pub(super) fn read_record(doc: &Input, stop: &mut Stop) -> Checked<Projection> {
                     stop.set("U17", "page-setup", path, e.part_id, None);
                 }
             })?,
-        );
+            rules,
+        ));
     }
+    grid::check_references(&sheets)?;
     // Workbook text count includes cached strings and inline values, never an index bound.
     if let Some(s) = sst.filter(|s| s.attr("count").is_some()) {
         require(index(s, "count")? == totals.strings)?;
@@ -323,6 +332,11 @@ pub(super) fn read_record(doc: &Input, stop: &mut Stop) -> Checked<Projection> {
     }
     Ok(sheets
         .into_iter()
-        .map(|s| grid::place(s, doc.root(&doc.main)?.part, &styles))
+        .map(|(s, rules)| {
+            s.place_charts(layers)?;
+            let mut page = grid::place(s, doc.root(&doc.main)?.part, &styles)?;
+            rules.apply(&mut page)?;
+            Ok(page)
+        })
         .collect())
 }

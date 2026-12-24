@@ -9,6 +9,7 @@ pub(super) enum Format {
     Percent,
     WholePercent,
     Grouped,
+    YenRed,
 }
 
 #[derive(Clone)]
@@ -54,7 +55,7 @@ fn list<'a>(root: &'a Node, key: &str, child: &str) -> Checked<&'a [Node]> {
     require(n.children.iter().all(|v| v.name == child))?;
     Ok(&n.children)
 }
-fn color(c: &Node) -> Checked<String> {
+pub(super) fn color(c: &Node) -> Checked<String> {
     c.leaf(&c.name, &["rgb"])?;
     let argb = c.get("rgb")?;
     require(argb.len() == 8 && argb.bytes().all(|v| v.is_ascii_hexdigit()))?;
@@ -72,6 +73,13 @@ fn font(n: &Node, theme: Option<&Node>) -> Checked<Style> {
     for p in &n.children {
         require(keys.insert(&p.name))?;
         if p.name == "x:color" {
+            // A private note font may use an indexed colour. No
+            // cell XF may consume it until we have a screen mapping.
+            if p.attr("indexed") == Some("81") {
+                p.leaf("x:color", &["indexed"])?;
+                s.origins.insert("privateColor".into(), explicit(p));
+                continue;
+            }
             s.ink = if p.attr("theme").is_some() {
                 p.leaf("x:color", &["theme"])?;
                 if index(p, "theme")? != 1 {
@@ -152,6 +160,7 @@ fn fill(n: &Node) -> Checked<Fill> {
 pub(super) struct Border {
     pub frame: bool,
     pub auto: bool,
+    pub medium_top: bool,
     pub diagonal: u8,
 }
 fn border(n: &Node) -> Checked<Border> {
@@ -166,7 +175,13 @@ fn border(n: &Node) -> Checked<Border> {
         s.check(&s.name, &["style"])?;
         match s.attr("style").unwrap_or("none") {
             "none" => require(s.children.is_empty())?,
-            "thin" => {
+            "thin" | "medium" => {
+                if s.attr("style") == Some("medium") {
+                    if s.name != "x:top" {
+                        return Err(UNSUPPORTED);
+                    }
+                    result.medium_top = true;
+                }
                 sequence(s, &["x:color"])?;
                 let mut auto = false;
                 if let Some(c) = s.child("x:color") {
@@ -201,6 +216,9 @@ fn border(n: &Node) -> Checked<Border> {
     }
     result.frame = edges == 4;
     result.auto = automatic == 4;
+    if result.medium_top && !result.auto {
+        return Err(UNSUPPORTED);
+    }
     Ok(result)
 }
 
@@ -256,6 +274,9 @@ impl Tables<'_> {
         };
         let f = id("fontId")?;
         let mut s = self.fonts.get(f).ok_or(INVALID)?.clone();
+        if s.origins.contains_key("privateColor") {
+            return Err(UNSUPPORTED);
+        }
         if let Some(b) = base {
             if !local("fontId", "applyFont")? {
                 s.px = b.px;
@@ -418,6 +439,7 @@ pub(super) fn parse(doc: &Input, stop: &mut Stop) -> Checked<Vec<Style>> {
                 "yyyy-mm-dd" => Format::Date,
                 "hh:mm" => Format::Time,
                 "#,##0" => Format::Grouped,
+                r##""¥"#,##0;[Red]-"¥"#,##0"## => Format::YenRed,
                 "0.0%" => Format::Percent,
                 "0%" => Format::WholePercent,
                 "General" => Format::General,
@@ -485,16 +507,15 @@ pub(super) fn parse(doc: &Input, stop: &mut Stop) -> Checked<Vec<Style>> {
             }
         }
     }
-    for key in ["x:dxfs", "x:tableStyles"] {
-        if let Some(n) = root.child(key) {
-            let attrs: &[&str] = if key == "x:dxfs" {
-                &["count"]
-            } else {
-                &["count", "defaultTableStyle", "defaultPivotStyle"]
-            };
-            n.leaf(key, attrs)?;
-            count(n)?;
-        }
+    if let Some(n) = root.child("x:dxfs") {
+        conditional::dxfs(n)?;
+    }
+    if let Some(n) = root.child("x:tableStyles") {
+        n.leaf(
+            "x:tableStyles",
+            &["count", "defaultTableStyle", "defaultPivotStyle"],
+        )?;
+        count(n)?;
     }
     Ok(styles)
 }

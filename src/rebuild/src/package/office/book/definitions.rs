@@ -2,7 +2,10 @@
 use super::*;
 
 #[derive(Default)]
-pub(super) struct Definitions(BTreeMap<(Option<usize>, String), Origin>);
+pub(super) struct Definitions(
+    BTreeMap<(Option<usize>, String), Origin>,
+    BTreeMap<Origin, (usize, Address)>,
+);
 
 impl Definitions {
     pub(super) fn add(&mut self, n: &Node, label: &str, tables: &[Table]) -> Checked<()> {
@@ -35,18 +38,28 @@ impl Definitions {
         } else {
             sheet
         };
-        require(tables.iter().any(|t| {
-            t.entry
-                .attr("name")
-                .is_some_and(|s| s.eq_ignore_ascii_case(sheet))
-        }))?;
+        let table = tables
+            .iter()
+            .find(|t| {
+                t.entry
+                    .attr("name")
+                    .is_some_and(|s| s.eq_ignore_ascii_case(sheet))
+            })
+            .ok_or(INVALID)?;
         for endpoint in range.split(':') {
             if !endpoint.starts_with('$') || endpoint.matches('$').count() != 2 {
                 return Err(UNSUPPORTED);
             }
         }
-        area(range)?;
+        let (first, last) = area(range)?;
+        if first == last {
+            self.1.insert(explicit(n), (table.position, first));
+        }
         require(self.0.insert((local, name), explicit(n)).is_none())
+    }
+
+    pub(super) fn cell(&self, origin: Origin) -> Checked<(usize, Address)> {
+        self.1.get(&origin).copied().ok_or(UNSUPPORTED)
     }
 
     pub(super) fn resolve(&self, position: usize, expr: &str) -> Option<Origin> {

@@ -1,0 +1,14 @@
+[
+  {
+    "task": "A24",
+    "developer": "a24grid",
+    "reviewer": "a24review",
+    "reason": "両モードで原本を読込。2画面と安全対照を独立照合。A5の先頭位置を必須化し外観は別判定。",
+    "decision": "approved",
+    "safe": true,
+    "evidence": "45d04af2a1c9083fd224809633a630dd75195854611eeaa5fc0249fffd222b89",
+    "new": [
+      "31dd0f6cb4c952828d82b64c52dcadb0a9a111ab2a0b3fb9b37d0f6021b82fa0"
+    ]
+  }
+]

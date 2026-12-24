@@ -354,10 +354,13 @@ interface WordItem extends RichItem {
     // Body start, logical block, unpaginated y/height, paragraph flags, spacing before.
     paging: [number, number, number, number, number, number];
 }
+type Conditional = ["bar", number, string, boolean, boolean] | ["light", 0 | 1 | 2];
 interface SheetItem extends RichItem {
+    conditional?: Conditional;
     rotation?: 45 | 255;
     indent?: [number, boolean, boolean];
     autoBorder?: true;
+    mediumTop?: true;
     diagonal?: number;
     stripe?: string;
     wrap: boolean;
@@ -564,9 +567,9 @@ export function validateSection(source: string, position: number, images: Raster
     let block: WordItem | undefined;
     for (const item of items) {
         const overlay = !rich && allowFrames && kind !== "word" && Object.hasOwn(item, "image");
-        const chart = !rich && kind === "excel" && Object.hasOwn(item, "chart");
+        const chart = kind === "excel" && Object.hasOwn(item, "chart");
         requireValid(!overlays || overlay || chart);
-        const extra = sheet ? ["stripe", "autoBorder", "diagonal", "rotation", "indent"].filter(k => Object.hasOwn(item, k)) : [];
+        const extra = sheet ? ["stripe", "autoBorder", "mediumTop", "diagonal", "rotation", "indent", "conditional"].filter(k => Object.hasOwn(item, k)) : [];
         if (word && Object.hasOwn(item, "wordCell")) extra.push("wordCell");
         if (word && Object.hasOwn(item, "hanging")) extra.push("hanging");
         const rotated = slide && Object.hasOwn(item, "angle");
@@ -586,6 +589,11 @@ export function validateSection(source: string, position: number, images: Raster
         requireValid(turn <= 3 && (kind === "pptx" || turn === 0));
         if (chart) {
             requireValid(!row && !col && !span && !turn && !text && fill === null && ++placements <= 32);
+            if (sheet) {
+                const cell = item as SheetItem;
+                requireValid(!cell.wrap && !cell.missing && cell.image === null &&
+                    !cell.rowSpan && !cell.border && !extra.length && width === 960 && height === 720);
+            }
             chartSeries(item.chart);
             expected++;
             overlays++;
@@ -604,7 +612,10 @@ export function validateSection(source: string, position: number, images: Raster
         }
         requireValid(Array.isArray(rect) && rect.length === 4 && rect.every(Number.isFinite));
         const [x, y, w, h] = rect;
-        if (chart) requireValid(w >= 96 && h >= 96);
+        if (chart) {
+            const cache = item.chart?.[0] === "cache";
+            requireValid(w >= (cache ? 240 : 96) && h >= (cache ? 160 : 96));
+        }
         const cx = x + w / 2, cy = y + h / 2;
         const angle = rotated ? (item as SlideItem).angle : 0;
         requireValid(typeof angle === "number" && Number.isSafeInteger(angle) &&
@@ -622,6 +633,20 @@ export function validateSection(source: string, position: number, images: Raster
         if (sheet) {
             const { wrap, missing, stripe } = item as SheetItem;
             const { diagonal, autoBorder, rotation, indent } = item as SheetItem;
+            if (Object.hasOwn(item, "conditional")) {
+                const rule = (item as SheetItem).conditional;
+                requireValid(Array.isArray(rule) && !missing && !wrap && !rotation && !indent &&
+                    !stripe && !diagonal && !!text.trim() && count === 1 && span === 1 &&
+                    (item as SheetItem).rowSpan === 0 && h >= 8);
+                if (rule[0] === "bar") {
+                    requireValid(rule.length === 5 && Number.isFinite(rule[1]) &&
+                        rule[1] >= 0 && rule[1] <= 1 && color(rule[2]) &&
+                        typeof rule[3] === "boolean" && typeof rule[4] === "boolean");
+                } else {
+                    requireValid(rule[0] === "light" && rule.length === 2 &&
+                        [0,1,2].includes(rule[1]) && w > 24 && h >= 14);
+                }
+            }
             if (Object.hasOwn(item, "indent")) requireValid(Array.isArray(indent) &&
                 indent.length === 3 && Number.isFinite(indent[0]) && indent[0] >= 1 && indent[0] <= 512 &&
                 typeof indent[1] === "boolean" && typeof indent[2] === "boolean" && !rotation &&
@@ -629,6 +654,7 @@ export function validateSection(source: string, position: number, images: Raster
             if (Object.hasOwn(item, "rotation")) requireValid((rotation === 45 || rotation === 255) &&
                 !wrap && !missing && !text.includes("\n"));
             if (Object.hasOwn(item, "diagonal")) requireValid(typeof diagonal === "number" && [1,2,3].includes(diagonal));
+            if (Object.hasOwn(item, "mediumTop")) requireValid((item as SheetItem).mediumTop === true && autoBorder === true);
             if (Object.hasOwn(item, "autoBorder")) requireValid(autoBorder === true && (item as SheetItem).border);
             if (Object.hasOwn(item, "stripe")) requireValid(color(stripe) && color(fill));
             requireValid(typeof wrap === "boolean" && typeof missing === "boolean" &&
@@ -1106,7 +1132,8 @@ function richText(box: SVGSVGElement, item: RichItem, ctx: CanvasRenderingContex
         (direct ? [direct[7], direct[4], direct[5], direct[6]] : [pad, 0, pad, 0]);
     const cell = sheet ? item as SheetItem : undefined;
     // ISO/IEC 29500-1 §18.8.1. The workbook default font supplies the space advance.
-    let left = padding;
+    // Reserve a left gutter even for centered and compressed numbers.
+    let left = padding + (cell?.conditional?.[0] === "light" ? 16 : 0);
     if (cell?.indent) {
         const [px, bold, italic] = cell.indent;
         setFont(ctx, {px, bold, italic});
@@ -1142,6 +1169,13 @@ function richText(box: SVGSVGElement, item: RichItem, ctx: CanvasRenderingContex
         });
         if (scale < 1) node.setAttribute("transform", "scale(1 " + scale + ")");
         if (cell?.missing) node.setAttribute("text-decoration", "underline");
+        if (cell?.conditional?.[0] === "bar") {
+            // Keep the number legible even if the bar and ink colors coincide.
+            node.setAttribute("paint-order", "stroke fill");
+            node.setAttribute("stroke", "#" + markerInk(ink));
+            node.setAttribute("stroke-width", "2");
+            node.setAttribute("stroke-linejoin", "round");
+        }
         if (cell?.rotation) {
             // §18.8.1. Keep the text as one selectable node within the cell clip.
             const upright = cell.rotation === 255;
@@ -1203,12 +1237,128 @@ function richText(box: SVGSVGElement, item: RichItem, ctx: CanvasRenderingContex
 // A17-2. The wire format is a flat array, retaining the existing JSON depth
 // and size limits. One header per series, followed by literal (category|x,y).
 type ChartSeries = {
+    label?: string;
+    titles?: string[];
     kind: string;
     xmax: number;
     ymax: number;
     points: [string | number, number][];
 };
+// Cached series are accepted only after the native reader checked the source cells.
+const cacheEncoder = new TextEncoder();
+function cacheText(value: unknown, limit: number): string {
+    requireValid(typeof value === "string" && cacheEncoder.encode(value).length <= limit &&
+        !/[\x00-\x1f\x7f-\x9f\uD800-\uDFFF\uFFFE\uFFFF]/u.test(value));
+    return value;
+}
+function cachedSeries(raw: unknown[]): ChartSeries[] {
+    requireValid(raw.length <= 219);
+    const titles = raw.slice(1,4).map(v => cacheText(v,128));
+    const donut = raw[4] === "doughnut";
+    const series: ChartSeries[] = [];
+    const ids = new Set<number>(), axes = new Set<number>();
+    let at = 4;
+    do {
+        const [kind,id,order,xId,yId,xmin,xmax,ymin,ymax,count,label] = raw.slice(at,at+11) as
+            [string,number,number,number,number,number,number,number,number,number,string];
+        at += 11;
+        requireValid([id,order,xId,yId,count].every(v => Number.isInteger(v) && v>=0 && v<=0xffffffff) &&
+            id === order && !ids.has(id) && order === series.length && count >= 2 && count <= 16 &&
+            xmin === 0 && xmax === 0 && ymin === 0 && Number.isFinite(ymax));
+        ids.add(id);
+        if (donut) requireValid(order === 0 && !xId && !yId && ymax === 0 && !titles[1] && !titles[2]);
+        else {
+            requireValid(order < 5 && (kind === "bar" || (kind === "line" && order>0)) &&
+                xId !== yId && ymax > 0 && (!order || series[order-1].kind === "bar"));
+            if (kind === "bar" && order) {
+                requireValid(xId === raw[7] && yId === raw[8] && ymax === series[0].ymax);
+            } else {
+                requireValid(!axes.has(xId) && !axes.has(yId));
+                axes.add(xId); axes.add(yId);
+            }
+        }
+        const points: ChartSeries["points"] = [];
+        for (let i=0;i<count;i++) {
+            const x = cacheText(raw[at++],64), y = raw[at++];
+            requireValid(typeof y === "number" && Number.isFinite(y) && y<=1e12 && !Object.is(y,-0) &&
+                (donut ? y>0 : y>=0 && y<=ymax) && (!order || series[0].points[i]?.[0] === x));
+            points.push([x,y]);
+        }
+        if (donut) {
+            const sum = points.reduce((a,p)=>a+p[1],0);
+            requireValid(Number.isFinite(sum) && points.every(p=>p[1]<sum));
+        }
+        requireValid(!order || count===series[0].points.length);
+        series.push({kind,xmax,ymax,points,label:cacheText(label,64),titles});
+    } while (at<raw.length);
+    requireValid(at===raw.length && (donut || series.at(-1)?.kind === "line"));
+    return series;
+}
+
+function drawCachedChart(box: SVGSVGElement, series: ChartSeries[], w:number, h:number) {
+    const colors = ["#4472C4","#ED7D31","#A5A5A5","#FFC000","#5B9BD5","#70AD47","#264478","#9E480E"];
+    const titles = series[0].titles!;
+    function text(parent: SVGElement, value:string,x:number,y:number, size=11,anchor="middle") {
+        const node = element("text",{x:String(x),y:String(y),"font-size":String(size),
+            "text-anchor":anchor,fill:"#334155","font-family":latin});
+        node.textContent=value;
+        parent.append(node);
+        return node;
+    }
+    text(box,titles[0],w/2,23,16);
+    function key(group: SVGElement, x:number,y:number,paint:string,name:string) {
+        group.append(element("rect",{x:String(x),y:String(y-9),width:"9",height:"9",fill:paint}));
+        text(group,name,x+13,y,11,"start");
+    }
+    series.forEach(({kind,points,label,ymax},order)=>{
+        const group=element("g",{"data-chart":kind,role:"img","aria-label":label+" "+points.map(p=>p.join(": ")).join(", ")});
+        box.append(group);
+        if (kind==="doughnut") {
+            const cx=w*0.36,cy=h/2+12,r=Math.min(cx-10,cy-36);
+            const total=points.reduce((a,p)=>a+p[1],0);
+            const polar=(rad:number,a:number)=>[cx+rad*Math.sin(a),cy-rad*Math.cos(a)];
+            let start=0;
+            points.forEach(([x,y],i)=>{
+                const fraction=y/total,end=start+fraction*2*Math.PI,large=fraction>0.5?1:0;
+                const d="M"+polar(r,start)+" A"+[r,r,0,large,1,...polar(r,end)]+" L"+polar(r/2,end)+
+                    " A"+[r/2,r/2,0,large,0,...polar(r/2,start)]+" Z";
+                const color=colors[i%colors.length];
+                group.append(element("path",{d,fill:color,stroke:"white"}));
+                const [tx,ty]=polar(r*0.75,(start+end)/2);
+                const pct=text(group,Math.round(fraction*100)+"%",tx,ty+4);
+                pct.setAttribute("paint-order","stroke");pct.setAttribute("stroke","white");pct.setAttribute("stroke-width","2");
+                key(group,w*0.73,cy+(i-(points.length-1)/2)*19,color,String(x));
+                start=end;
+            });
+            return;
+        }
+        const width=w-116,height=h-94,band=width/points.length;
+        const line=kind==="line", color=line?"#C00000":colors[order];
+        const bars=series.length-1,bar=band*0.72/bars;
+        if (!order || line) {
+            const edge=line?w-58:58;
+            for(let j=0;j<=5;j++){
+                const y=40+height*(1-j/5);
+                if(!line)group.append(element("path",{d:"M58 "+y+"h"+width,stroke:"#D9D9D9"}));
+                text(group,String(Number((ymax*(j/5)).toPrecision(5))),edge+(line?5:-5),y+4,10,line?"start":"end");
+            }
+            const title=text(group,titles[line?2:1],0,0);
+            title.setAttribute("transform","translate("+(line?w-9:13)+" "+(40+height/2)+") rotate(-90)");
+        }
+        const coords=points.map(([,y],i)=>[58+(i+0.5)*band,40+height*(1-y/ymax)]);
+        if(line)group.append(element("path",{d:"M"+coords.join(" L"),fill:"none",stroke:color,"stroke-width":"3"}));
+        coords.forEach(([x,y],i)=>{
+            if(line)group.append(element("circle",{cx:String(x),cy:String(y),r:"3",fill:color}));
+            else group.append(element("rect",{x:String(x+bar*(order-bars/2)),y:String(y),
+                width:String(bar),height:String(40+height-y),fill:color}));
+            if(!order)text(group,String(points[i][0]),x,h-37);
+        });
+        key(group,58+order*width/series.length,h-12,color,label!);
+    });
+}
+
 function chartSeries(raw: unknown): ChartSeries[] {
+    if (Array.isArray(raw) && raw[0] === "cache") return cachedSeries(raw);
     requireValid(Array.isArray(raw) && raw.length <= 84);
     const result: ChartSeries[] = [];
     const axes = new Set<number>(), ids = new Set<number>();
@@ -1250,6 +1400,7 @@ function drawChart(box: SVGSVGElement, series: ChartSeries[], w: number, h: numb
     const pad = 24, width = w - 2*pad, height = h - 2*pad;
     box.append(element("rect", {x:"0", y:"0", width:String(w), height:String(h),
         fill:"#FFFFFF", stroke:"#334155", "stroke-width":"2"}));
+    if (series[0].titles) return drawCachedChart(box,series,w,h);
     series.forEach(({kind,xmax,ymax,points}, order) => {
         const group = element("g", {"data-chart":kind, role:"img", "aria-label":
             kind + " " + points.map(([x,y])=>x + ": " + y).join(", ")});
@@ -1492,6 +1643,29 @@ function drawPreset(box: SVGSVGElement, item: SlideItem) {
     }
 }
 
+// A20. Paint inside the cell clip before its value. No URL or document SVG.
+function drawConditional(box: SVGSVGElement, rule: Conditional, w: number, h: number) {
+    if (rule[0] === "light") {
+        const fill = ["#F8696B", "#FFEB84", "#63BE7B"][rule[1]];
+        box.append(element("circle", {"data-conditional":"light", cx:"9", cy:String(h / 2),
+            r:"5.5", fill, stroke:"#475569", "stroke-width":"1"}));
+        return;
+    }
+    const [,fraction,rgb,gradient,border] = rule;
+    const width = (w - 4) * fraction;
+    if (!width) return;
+    const size = {x:"2", y:"2", width:String(width), height:String(h - 4)};
+    box.append(element("rect", {...size, "data-conditional":"bar", fill:"#"+rgb}));
+    if (gradient) {
+        // A fixed eight-band approximation avoids document IDs and paint servers.
+        for (let i = 1; i < 8; i++) {
+            box.append(element("rect", {...size, x:String(2 + width * i / 8), width:String(width / 8),
+                fill:"#FFFFFF", "fill-opacity":String(i / 10), "shape-rendering":"crispEdges"}));
+        }
+    }
+    if (border) box.append(element("rect", {...size, fill:"none", stroke:"#"+rgb, "stroke-width":"1"}));
+}
+
 function drawSection({ kind, items, size: dimensions, background: colors }: Section, rasters: ReturnType<typeof imagePaths>, fragment = 1) {
     const [width, height] = dimensions ?? [960, 720];
     const svg = element("svg", { width: String(width), height: String(height),
@@ -1557,6 +1731,8 @@ function drawSection({ kind, items, size: dimensions, background: colors }: Sect
                     box.setAttribute("filter", "drop-shadow(" + dx + "px " + dy + "px " + radius / 2 + "px " + rgba + ")");
                 }
             }
+            const rule = sheet && (item as SheetItem).conditional;
+            if (rule) drawConditional(box, rule, w, h);
             const stripe = sheet && (item as SheetItem).stripe;
             if (stripe) {
                 // One clipped stroke, independent of the number of stripe repeats.
@@ -1585,6 +1761,8 @@ function drawSection({ kind, items, size: dimensions, background: colors }: Sect
             } else if (item.border) {
                 background.setAttribute("stroke", sheet && (item as SheetItem).autoBorder ? "#000000" : "#64748B");
                 background.setAttribute("stroke-width", "1");
+                if (sheet && (item as SheetItem).mediumTop) box.append(element("path",
+                    {d:"M0 1H"+w, stroke:"#000000","stroke-width":"2"}));
             }
             if (!image && (text || (sheet && (item as SheetItem).missing))) {
                 requireValid(!!ctx);

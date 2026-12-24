@@ -139,19 +139,34 @@ def originals(binary):
         if key=='28e617cd':
             assert before==dict(stage='Xml',status='limit',part=7,byte=106344)
         else:
-            assert before==dict(stage='Structure',status='unsupported',part=4,byte=6313)
+            assert before['status']=='strict' and before['retained']
+            charts=[c for c in before['pages'][0]['items'] if 'chart' in c]
+            assert [c['chart'][4] for c in charts]==['bar','doughnut']
+            assert [c['origin']['anchor'][:2] for c in charts]==[frame[:2] for frame in frames]
+            assert [c['origin']['cache'][0] for c in charts]==[frame[2] for frame in frames]
+            for c,rect in zip(charts,([0,914/3,720,340],[511,914/3,417,340]),strict=True):
+                assert all(abs(a-b)<1e-6 for a,b in zip(c['rect'],rect,strict=True))
             # A17-1 requires comments and VML to be paired. Verify the
             # broken edge independently before removing its dependents.
+            original_parts=list(p)
             drop(p,'vmlDrawing')
             assert invoke(binary,zip_parts(p))['status']=='invalid'
             drop(p,'comments')
-            p[SHEET],n=re.subn(b'<legacyDrawing [^>]+/>',b'',p[SHEET])
+            p[SHEET],n=re.subn(b'<legacyDrawing [^>]+/>',lambda m:b' '*len(m[0]),p[SHEET])
             assert n==1 and p[DRAW]==drawing
             contrast=zip_parts(p)
             result=invoke(binary,contrast,'--chart-diagnostics')
             assert result.pop('office_diagnostics')==frames
-            assert result==before
-        print(key,frames,before['stage'],before['status'])
+            # Removing two parts changes ordinals. Match original names before
+            # comparing the complete projection, including all source offsets.
+            ids=[0]+[original_parts.index(name)+1 for name in p]
+            for page in result['pages']:
+                for item in page['items']:
+                    item['sources']=[ids[k] for k in item['sources']]
+                    for origin in item['origin'].values():
+                        origin[0]=ids[origin[0]]
+            assert result['status']=='strict' and result['pages']==before['pages']
+        print(key,frames,before.get('stage','Read'),before['status'])
     assert len(found)==2
 
 
@@ -182,15 +197,21 @@ def run(binary):
     for name,data in negatives():
         for mode in (None,'--compatible'):
             doc=invoke(binary,data,mode)
+            if name=='row-pitch':
+                assert doc['status']=='strict'
+                cell,chart=doc['pages'][0]['items']
+                assert cell['rect']==[0,0,61,16] and cell['text']=='7'
+                assert chart['rect']==[65,34,305,160] and chart['chart'][0]=='line'
+                continue
             assert 'pages' not in doc, (name,doc)
             if name=='xml-limit':
                 assert (doc['stage'],doc['status'])==('Xml','limit'),doc
-            if name in ('row-pitch','missing-frame'):
+            if name=='missing-frame':
                 assert (doc['stage'],doc['status'])==('Structure','unsupported'),doc
             if name=='outside':
                 assert doc['status']=='forbidden',doc
     originals(binary)
-    print('A17-2: 4 charts, 4 mutations, 13 rejections in both modes')
+    print('A17-2: 4 charts, 4 mutations, 1 variable pitch, 12 rejections in both modes')
 
 
 if __name__=='__main__':

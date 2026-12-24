@@ -1,8 +1,10 @@
 //! ISO/IEC 29500-1 §§12.3.8, 18.3.1.36, 20.5.2.33, 21.2.2.
-//! Only literal data in visible, simple sheets. Unknown decorations, hidden
+//! Literal and checked cached series in visible sheets. Unknown decorations, hidden
 //! data, formulas and embedded packages are never used as plotting inputs.
 use super::*;
 use sheets::uint;
+
+mod cached;
 
 fn supported(ok: bool) -> Checked<()> {
     ok.then_some(()).ok_or(UNSUPPORTED)
@@ -13,7 +15,7 @@ pub(super) struct Frame {
     drawing: u64,
     chart: u64,
     byte: usize,
-    rect: [f64; 4],
+    anchor: Anchor,
 }
 impl Frame {
     pub(super) fn owns(&self, path: &str) -> bool {
@@ -28,16 +30,46 @@ fn plain(n: &Node) -> Checked<&str> {
     require(n.attrs.is_empty() && n.children.is_empty())?;
     Ok(&n.text)
 }
-fn marker(n: &Node) -> Checked<[f64; 2]> {
+#[derive(Debug, PartialEq)]
+struct Marker {
+    col: u32,
+    row: u32,
+    dx: f64,
+    dy: f64,
+}
+
+fn marker(n: &Node) -> Checked<Marker> {
     n.check(&n.name, &[])?;
     order(n, "!xdr:col !xdr:colOff !xdr:row !xdr:rowOff")?;
-    let value = |i: usize| uint(plain(&n.children[i])?).map(f64::from);
+    let value = |i: usize| uint(plain(&n.children[i])?);
     let (col, row) = (value(0)?, value(2)?);
-    require(col < 16384. && row < 1048576.)?;
-    Ok([
-        col * sheets::WIDTH + value(1)? / 9525.,
-        row * sheets::HEIGHT + value(3)? / 9525.,
-    ])
+    require(col < 16384 && row < 1048576)?;
+    Ok(Marker {
+        col,
+        row,
+        dx: f64::from(value(1)?) / 9525.,
+        dy: f64::from(value(3)?) / 9525.,
+    })
+}
+
+// §20.5.2.33. Keep zero-based cell indices until the grid has been sized.
+// Preserve drawing order. Do not use the zero graphicFrame transform as size.
+#[derive(Debug, PartialEq)]
+pub(super) struct Anchor(Marker, Marker);
+impl Anchor {
+    pub(super) fn bounds(&self) -> [u32; 2] {
+        [self.0.col.max(self.1.col), self.0.row.max(self.1.row)]
+    }
+    pub(super) fn resolve(&self, cell: impl Fn(u32, u32) -> [f64; 2]) -> Checked<[f64; 4]> {
+        let at = |m: &Marker| {
+            let [x, y] = cell(m.col, m.row);
+            [x + m.dx, y + m.dy]
+        };
+        let [x, y] = at(&self.0);
+        let [r, b] = at(&self.1);
+        supported(r - x >= 96. && b - y >= 96.)?;
+        Ok([x, y, r - x, b - y])
+    }
 }
 
 fn reference(frame: &Node) -> Checked<(&str, u32)> {
@@ -102,8 +134,7 @@ pub(super) fn bind(
             return Err(INVALID);
         };
         client.leaf("xdr:clientData", &[])?;
-        let [x, y] = marker(from)?;
-        let [right, bottom] = marker(to)?;
+        let anchor = Anchor(marker(from)?, marker(to)?);
         let (id, shape) = reference(frame)?;
         let path = doc.resolve(drawing, id, "chart")?;
         require(ids.insert(shape) && targets.insert(path))?;
@@ -113,7 +144,7 @@ pub(super) fn bind(
             drawing: root.part,
             byte: n.byte,
             chart: files[path].id,
-            rect: [x, y, right - x, bottom - y],
+            anchor,
         });
     }
     require(targets.len() == doc.related(drawing, "chart").len())
@@ -316,8 +347,45 @@ fn plot(chart: &Node) -> Checked<(Vec<Value>, usize)> {
     Ok((data, plot.byte))
 }
 
+// All plotted sheets reject hidden or zero-sized rows and columns. The
+// simple projection uses fixed width and height overrides in points (§18.3.1.73).
+fn row_heights(sheet: &Node) -> Checked<BTreeMap<u32, f64>> {
+    for list in sheet.children.iter().filter(|n| n.name == "x:cols") {
+        for col in &list.children {
+            // Rounding a positive width to zero is also rejected by grid::Sheet::place_charts.
+            if sheets::flag(col, "hidden", false)? {
+                return Err(col.err(Fault::Unsupported));
+            }
+        }
+    }
+    if let Some(n) = sheet.child("x:sheetFormatPr") {
+        if sheets::number(n.get("defaultRowHeight")?)? <= 0. {
+            return Err(n.err(Fault::Unsupported));
+        }
+    }
+    let mut overrides = BTreeMap::new();
+    let mut index = 0_u32;
+    for row in &sheet.one("x:sheetData")?.children {
+        index = row.attr("r").map(uint).transpose()?.unwrap_or(index + 1);
+        require((1..=1048576).contains(&index))?;
+        let height = row.attr("ht").map(sheets::number).transpose()?;
+        if sheets::flag(row, "hidden", false)? || height.is_some_and(|h| h <= 0. || h > 409.) {
+            return Err(row.err(Fault::Unsupported));
+        }
+        if let Some(h) = height {
+            overrides.insert(index, h * (96. / 72.) - sheets::HEIGHT);
+        }
+    }
+    Ok(overrides)
+}
+
 pub(super) fn project(doc: &mut Input, frames: Vec<Frame>) -> Checked<placements::Layers> {
     let mut layers = placements::Layers::new();
+    let detailed = !frames.is_empty()
+        && (sheets::needs_grid(doc)
+            || !doc.related(&doc.main, "styles").is_empty()
+            || !doc.related(&doc.main, "sharedStrings").is_empty());
+    let mut heights = BTreeMap::new();
     for frame in frames {
         let sheet = doc.root(&frame.owner)?;
         if !layers.contains_key(&sheet.part) {
@@ -325,23 +393,23 @@ pub(super) fn project(doc: &mut Input, frames: Vec<Frame>) -> Checked<placements
             d.leaf("x:drawing", &["r:id"])?;
             let drawing = doc.resolve(&frame.owner, d.get("r:id")?, "drawing")?;
             require(doc.root(drawing)?.part == frame.drawing)?;
-            // The X1 grid has fixed pitch only in the absence of custom
-            // dimensions and hidden rows/columns. Defer other sheets.
             supported(
-                sheet.children.last().is_some_and(|n| n.name == "x:drawing")
-                    && sheet.child("x:sheetFormatPr").is_none()
-                    && sheet.child("x:cols").is_none()
-                    && sheet
-                        .one("x:sheetData")?
-                        .children
-                        .iter()
-                        .all(|r| r.attr("hidden").is_none() && r.attr("ht").is_none()),
+                sheet
+                    .before_extensions()
+                    .is_some_and(|i| sheet.children[i].name == "x:drawing"),
             )?;
+            heights.insert(sheet.part, row_heights(sheet)?);
         }
-        supported(frame.rect[2] >= 96. && frame.rect[3] >= 96.)?;
-        let (data, byte) = plot(doc.root(&frame.path)?)?;
-        layers.entry(sheet.part).or_default().push(Item {
-            rect: frame.rect,
+        let root = doc.root(&frame.path)?;
+        let cached = root.child("c:lang").is_some();
+        let (data, byte) = if cached {
+            supported(detailed)?;
+            cached::plot(doc, sheet, root)?
+        } else {
+            plot(root)?
+        };
+        let mut chart = Item {
+            chart_anchor: Some(frame.anchor),
             px: 1.,
             ink: "000000".into(),
             chart: Some(data),
@@ -351,14 +419,37 @@ pub(super) fn project(doc: &mut Input, frames: Vec<Frame>) -> Checked<placements
                 ("plot".into(), (frame.chart, byte, true)),
             ]),
             ..Default::default()
-        });
+        };
+        if cached {
+            chart
+                .origin
+                .insert("cache".into(), (frame.chart, byte, true));
+        }
+        if detailed {
+            supported(sheet.child("x:mergeCells").is_none())?;
+            chart.origin.insert(
+                "element".into(),
+                (sheet.part, sheet.one("x:drawing")?.byte, true),
+            );
+        } else {
+            let overrides = &heights[&sheet.part];
+            chart.rect = chart.chart_anchor.take().ok_or(INVALID)?.resolve(|c, r| {
+                [
+                    f64::from(c) * sheets::WIDTH,
+                    f64::from(r) * sheets::HEIGHT
+                        + overrides.range(..=r).map(|(_, d)| d).sum::<f64>(),
+                ]
+            })?;
+        }
+        layers.entry(sheet.part).or_default().push(chart);
     }
     for root in doc
         .roots
         .values_mut()
         .filter(|r| layers.contains_key(&r.part))
     {
-        root.children.pop();
+        let i = root.before_extensions().ok_or(INVALID)?;
+        root.children.remove(i);
     }
     Ok(layers)
 }

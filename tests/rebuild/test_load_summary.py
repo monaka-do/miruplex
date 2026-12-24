@@ -35,7 +35,7 @@ class SummaryTests(unittest.TestCase):
         # A10 §§17.3.1.12, 17.4.65–66. Left-only indent and multiple
         # paragraphs in a cell are valid. Both original controls must open.
         self.assertEqual({k for k, row in rows.items() if row["reason"] == "strict"},
-                         {"b0b9c633", "a214c5e3"})
+                         {"b0b9c633", "a214c5e3", "31dd0f6c"})
         for key, reason, path in [
                 ("189e01f6", "Structure.unsupported", "word/document.xml"),
                 ("ce752afd", "Structure.unsupported", "word/settings.xml")]:
@@ -44,8 +44,6 @@ class SummaryTests(unittest.TestCase):
                 self.assertEqual(rows[key]["part"], package.namelist().index(path) + 1)
         for key, code, rule in [
                 ("6cb576b8", "U03", "override-without-part"),
-                # A17-1. Part 4:2026 §19.5.2.12. VML no longer masks the next stop.
-                ("31dd0f6c", "U07", "extension-namespace"),
                 ("7cf89562", "S04", "external-target"),
                 ("6875b104", "U03", "override-without-part"),
                 ("82420251", "S04", "external-target"),
@@ -62,8 +60,7 @@ class SummaryTests(unittest.TestCase):
         self.assertIsNone(pptx["relationship"])
         self.assertEqual(rows["82420251"]["relationship"], "hyperlink")
         # A17-2 §§18.3.1.36, 20.5.2.33. Check the first failure after the drawing.
-        for key, reason, path in [("28e617cd", "Xml.limit", "xl/charts/chart1.xml"),
-                                  ("31dd0f6c", "Structure.unsupported", "xl/worksheets/sheet1.xml")]:
+        for key, reason, path in [("28e617cd", "Xml.limit", "xl/charts/chart1.xml")]:
             row = rows[key]
             with ZipFile(BytesIO(samples[key])) as package:
                 self.assertEqual((row["reason"], row["part_name"], row["part"], row["relationship"]),

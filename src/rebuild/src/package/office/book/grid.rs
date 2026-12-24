@@ -99,7 +99,11 @@ fn view(root: &Node, b: &Workbook) -> Checked<(bool, Origin)> {
 fn metadata(root: &Node) -> Checked<()> {
     if let Some(n) = root.child("x:sheetPr") {
         n.check("x:sheetPr", &[])?;
-        sequence(n, &["x:pageSetUpPr"])?;
+        sequence(n, &["x:tabColor", "x:pageSetUpPr"])?;
+        if let Some(tab) = n.child("x:tabColor") {
+            // A sheet tab colour is workbook UI metadata, never a cell fill.
+            style::color(tab)?;
+        }
         if let Some(p) = n.child("x:pageSetUpPr") {
             p.leaf("x:pageSetUpPr", &["fitToPage"])?;
             flag(p, "fitToPage", false)?;
@@ -235,10 +239,12 @@ pub(super) fn parse(
             "x:cols",
             "x:sheetData",
             "x:mergeCells",
+            "x:conditionalFormatting",
             "x:dataValidations",
             "x:printOptions",
             "x:pageMargins",
             "x:pageSetup",
+            "x:extLst",
         ],
     )?;
     metadata(root)?;
@@ -321,6 +327,25 @@ pub(super) fn parse(
                 None => (0, c.origin("s")),
             };
             let value = value::read(c, b, table.position, &styles[style], strings, totals)?;
+            // A row without an explicit height may grow to fit its font.
+            // Never make a suppressed row visible or size it from a hidden column.
+            if h > 0.
+                && n.attr("ht").is_none()
+                && !value.text.is_empty()
+                && (!value.zero || zeros.0)
+                && !merges.iter().any(|m| {
+                    m.start.0 <= row
+                        && row <= m.end.0
+                        && m.start.1 <= col
+                        && col <= m.end.1
+                        && m.start != (row, col)
+                })
+                && !matches!(cols.range(..=col).next_back(), Some((_, &(last, w))) if col <= last && w == 0.)
+                && styles[style].px > h
+            {
+                let height = rows.get_mut(&row).ok_or(INVALID)?;
+                *height = height.max(styles[style].px.ceil());
+            }
             let origins = BTreeMap::from([
                 ("element".into(), explicit(c)),
                 ("address".into(), c.origin("r")),
@@ -356,6 +381,64 @@ pub(super) fn parse(
     })
 }
 
+// Check the entire dependency path of new cached expressions, without
+// evaluation. Only two nested levels of SUM over a local rectangle are in
+// scope. This rejects cycles and bounds the call stack even for huge ranges.
+fn check_source(
+    sheet: &Sheet,
+    (row, col): Address,
+    depth: u8,
+    remaining: &mut usize,
+) -> Checked<()> {
+    *remaining = remaining.checked_sub(1).ok_or(LIMIT)?;
+    if sheet.hidden
+        || sheet.height(row) == 0.
+        || sheet.width(col) == 0.
+        || sheet.merges.iter().any(|m| {
+            m.start.0 <= row
+                && row <= m.end.0
+                && m.start.1 <= col
+                && col <= m.end.1
+                && m.start != (row, col)
+        })
+    {
+        return Err(UNSUPPORTED);
+    }
+    let Some(cell) = sheet.cells.get(&(row, col)) else {
+        return Ok(()); // Valid blank reference.
+    };
+    if !sheet.zeros.0 && cell.value.zero {
+        return Err(UNSUPPORTED);
+    }
+    if cell.value.formula.is_some() {
+        let ((first_row, first_col), (last_row, last_col)) =
+            cell.value.sum_range.ok_or(UNSUPPORTED)?;
+        if depth == 0 {
+            return Err(UNSUPPORTED);
+        }
+        for r in first_row..=last_row {
+            for c in first_col..=last_col {
+                check_source(sheet, (r, c), depth - 1, remaining)?;
+            }
+        }
+    }
+    Ok(())
+}
+
+pub(super) fn check_references(sheets: &[(Sheet, conditional::Rules)]) -> Checked<()> {
+    // Count visits, including blank cells and repeated paths, across the workbook.
+    let mut remaining = 4096;
+    for (s, _) in sheets {
+        for c in s.cells.values() {
+            for &(index, address) in &c.value.references {
+                let (target, _) = sheets.get(index).ok_or(INVALID)?;
+                check_source(target, address, 2, &mut remaining)?;
+            }
+        }
+    }
+    Ok(())
+}
+
 // Prefixes bound work by grid dimensions, never by the area of a merge or dimension hint.
 fn offsets(end: u32, extent: impl Fn(u32) -> f64) -> Checked<Vec<f64>> {
     if end > MAX_COL {
@@ -372,6 +455,41 @@ fn offsets(end: u32, extent: impl Fn(u32) -> f64) -> Checked<Vec<f64>> {
     }
     Ok(p)
 }
+impl Sheet {
+    fn width(&self, i: u32) -> f64 {
+        match self.cols.range(..=i).next_back() {
+            Some((_, &(last, w))) if i <= last => w,
+            _ => self.default_width,
+        }
+    }
+
+    fn height(&self, i: u32) -> f64 {
+        self.rows.get(&i).copied().unwrap_or(self.default_height)
+    }
+
+    // Use exactly the same grid as the cells, including empty rows and columns.
+    pub(super) fn place_charts(&self, layers: &mut placements::Layers) -> Checked<()> {
+        let Some(items) = layers.get_mut(&self.part) else {
+            return Ok(());
+        };
+        if self.cols.values().any(|(_, w)| *w == 0.) {
+            return Err(UNSUPPORTED);
+        }
+        for item in items.iter_mut().filter(|i| i.chart.is_some()) {
+            let anchor = item.chart_anchor.take().ok_or(INVALID)?;
+            let [col, row] = anchor.bounds();
+            let xs = offsets(col, |i| self.width(i))?;
+            let ys = offsets(row, |i| self.height(i))?;
+            item.rect = anchor.resolve(|c, r| [xs[c as usize], ys[r as usize]])?;
+            if item.origin.contains_key("cache") && (item.rect[2] < 240. || item.rect[3] < 160.) {
+                return Err(UNSUPPORTED);
+            }
+            item.excel = Some((false, false));
+        }
+        Ok(())
+    }
+}
+
 pub(super) fn place(s: Sheet, book: u64, styles: &[Style]) -> Checked<Page> {
     let mut page = Page {
         background: None,
@@ -389,14 +507,21 @@ pub(super) fn place(s: Sheet, book: u64, styles: &[Style]) -> Checked<Page> {
         .copied()
         .chain(s.merges.iter().map(|m| m.end))
         .fold((0, 0), |(r, c), (i, j)| (r.max(i), c.max(j)));
-    let xs = offsets(width, |i| match s.cols.range(..=i).next_back() {
-        Some((_, &(last, w))) if i <= last => w,
-        _ => s.default_width,
-    })?;
-    let ys = offsets(height, |i| {
-        s.rows.get(&i).copied().unwrap_or(s.default_height)
-    })?;
+    let xs = offsets(width, |i| s.width(i))?;
+    let ys = offsets(height, |i| s.height(i))?;
     page.size = Some([xs[width as usize].max(24.), ys[height as usize].max(24.)]);
+    let hidden_cols: Vec<_> = xs
+        .windows(2)
+        .enumerate()
+        .filter_map(|(index, pair)| (pair[0] == pair[1]).then_some(index as u32 + 1))
+        .collect();
+    let mut solitary = BTreeMap::new();
+    for &(row, _) in s.cells.keys() {
+        solitary
+            .entry(row)
+            .and_modify(|v| *v = false)
+            .or_insert(true);
+    }
     for ((row, col), cell) in s.cells {
         let (i, j) = (row as usize, col as usize);
         if xs[j] == xs[j - 1] || ys[i] == ys[i - 1] {
@@ -416,6 +541,23 @@ pub(super) fn place(s: Sheet, book: u64, styles: &[Style]) -> Checked<Page> {
             }
             origin.insert("merge".into(), m.origin);
             end = m.end;
+        }
+        // A single left-aligned shared string may overflow into empty
+        // columns. Never cross a merge, a hidden column or occupied cell.
+        if value.shared.is_some()
+            && solitary.get(&row) == Some(&true)
+            && !s.merges.iter().any(|m| m.start.0 <= row && row <= m.end.0)
+            && style.rotation == 0
+            && !style.wrap
+            && style.align.unwrap_or(0) == 0
+            && !style.border.frame
+            && style.border.diagonal == 0
+            && style.fill.is_none()
+            && !value.text.contains('\n')
+            && (value.text.chars().count() as f64 * style.px > xs[j] - xs[j - 1])
+        {
+            let next = hidden_cols.partition_point(|&c| c < col);
+            end.1 = hidden_cols.get(next).map_or(width, |&c| c - 1);
         }
         // §18.3.1.87 hides the numeric glyph, not the cell's fill or borders.
         let suppressed = value.zero && !s.zeros.0;
@@ -478,8 +620,13 @@ pub(super) fn place(s: Sheet, book: u64, styles: &[Style]) -> Checked<Page> {
             align: style.align.unwrap_or(value.align),
             border: style.border.frame,
             auto_border: style.border.auto,
+            medium_top: style.border.medium_top,
             diagonal: style.border.diagonal,
-            ink: style.ink.clone(),
+            ink: if value.red {
+                "FF0000".into()
+            } else {
+                style.ink.clone()
+            },
             fill: style.fill.clone(),
             stripe: style.stripe.clone(),
             px: style.px,

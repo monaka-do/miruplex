@@ -33,6 +33,34 @@ pub(super) fn prefix(profile: Profile, ns: &str) -> Option<&'static str> {
         _ => None,
     }
 }
+pub(super) fn element_key(profile: Profile, name: &xml::Name<'_>, sheet: bool) -> Checked<String> {
+    if sheet && profile == Profile::Transitional {
+        let local = name.local;
+        match name.uri.as_deref() {
+            Some("http://schemas.microsoft.com/office/spreadsheetml/2009/9/main")
+                if matches!(
+                    local,
+                    "id" | "conditionalFormattings"
+                        | "conditionalFormatting"
+                        | "cfRule"
+                        | "dataBar"
+                        | "cfvo"
+                        | "borderColor"
+                        | "negativeFillColor"
+                        | "negativeBorderColor"
+                        | "axisColor"
+                ) =>
+            {
+                return Ok(format!("x14:{local}"))
+            }
+            Some("http://schemas.microsoft.com/office/excel/2006/main") if local == "sqref" => {
+                return Ok("xm:sqref".into())
+            }
+            _ => (),
+        }
+    }
+    key(profile, name)
+}
 fn marker(id: u64, name: &str, byte: usize) -> Node {
     Node {
         part: id,
@@ -429,7 +457,7 @@ pub(super) fn parse_with_charts(
                 let mut pending = vec![&selected];
                 while let Some(element) = pending.pop() {
                     let start = element.start;
-                    if key(doc.profile, &start.name).is_err()
+                    if element_key(doc.profile, &start.name, true).is_err()
                         || start
                             .attributes
                             .iter()
@@ -450,7 +478,8 @@ pub(super) fn parse_with_charts(
             if ppt_theme {
                 ppt_theme_family(&mut selected, &mut left).map_err(&structure)?;
             }
-            let mut n = node(doc.profile, id, selected, &mut left).map_err(&structure)?;
+            let mut n = selected_node(doc.profile, id, selected, &mut left, root == "x:worksheet")
+                .map_err(&structure)?;
             if path == &doc.main && root == "p:presentation" && n.name == root {
                 if let Some(out) = order_notice.take() {
                     *out = repair_list_order(&mut n, &part);

@@ -53,7 +53,7 @@ class StopTests(unittest.TestCase):
             for key, value in [('source', 'inferred'), ('part_name', None), ('rule', None)]:
                 report = deepcopy(self.report)
                 item = next(r for r in report[group] if r['sha256'].startswith(identity))
-                item[key] = 'forged' if key == 'rule' and item[key] is None else value
+                item[key] = 'forged' if item[key] == value else value
                 with self.assertRaises(ValueError):
                     stops.validate(report)
 
@@ -76,8 +76,8 @@ class StopTests(unittest.TestCase):
                 stops.validate(report)
 
     def test_current_changes_are_explained_but_never_auto_approved(self):
-        for prefix, donor, label in [('31dd0f6c', 'a214c5e3', 'new-read'),
-                                     ('31dd0f6c', '6cb576b8', 'stop-changed'),
+        for prefix, donor, label in [('6875b104', 'a214c5e3', 'new-read'),
+                                     ('6875b104', '189e01f6', 'stop-changed'),
                                      ('a214c5e3', '6cb576b8', 'lost-read'),
                                      ('28e617cd', 'a214c5e3', 'safety-regression')]:
             report = deepcopy(self.report)

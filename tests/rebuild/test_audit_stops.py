@@ -33,7 +33,7 @@ class AuditTests(unittest.TestCase):
         self.assertEqual(rows['7cf89562']['original']['relationship'], 'hyperlink')
         # A17-2 §§18.3.1.36, 20.5.2.33. S06 on the original precludes
         # the two former drawing and sheet-extension replays.
-        self.assertEqual(rows['31dd0f6c']['original']['a0'], 'U07')
+        self.assertEqual(rows['31dd0f6c']['original']['reason'], 'strict')
         self.assertEqual(sum(len(r['controls']) for r in rows.values()), 59)
         self.assertEqual(rows['a214c5e3']['controls'], [])
         # A10 §§17.3.1.12, 17.4.38, 17.4.65. Keep the same 14 Word
@@ -73,11 +73,9 @@ class AuditTests(unittest.TestCase):
             self.assertEqual(steps['unresolved-parents']['removed'], 6)
         # A17-3 §§18.2.5, 18.8.30. Keep both controls after resolving names.
         steps = {c['change']: c for c in rows['31dd0f6c']['controls']}
-        for change in ('sheet-extensions', 'defined-names', 'number-formats'):
-            item = steps[change]
-            self.assertEqual((item['reason'], item['part_name'], item['a0'], item['rule']),
-                             ('Structure.unsupported', 'xl/styles.xml', 'U18',
-                              None if change == 'number-formats' else 'number-format'))
+        self.assertEqual({k:v['reason'] for k,v in steps.items()}, {
+            'vml':'Opc.invalid', 'chart-drawing':'Opc.invalid', 'comments':'Structure.unsupported',
+            'sheet-extensions':'strict','defined-names':'Structure.invalid','number-formats':'strict'})
         # A11. The reader admits 51 entries under its new budget. The
         # independent A8 scanner still stops before extraction at 49.
         pptx = rows['6875b104']
@@ -131,7 +129,7 @@ class AuditTests(unittest.TestCase):
         blobs = a.pinned(a.inputs())
         strict = a.observe(next(b for h, b in blobs.items() if h.startswith('a214c5e3')))
         previous = {h[:8]: a.observe(b) for h, b in blobs.items()}
-        moved = {**previous['31dd0f6c'], 'rule': None, 'a0': None}
+        moved = {**previous['6875b104'], 'rule': None, 'a0': None}
 
         def simulate(changes):
             def observe(data):
@@ -141,15 +139,15 @@ class AuditTests(unittest.TestCase):
                     patch.object(a, 'replay', return_value=[]):
                 return a.audit()
 
-        new = {'31dd0f6c': strict}
+        new = {'6875b104': strict}
         for changes, opened, verdict, labels in [
-                (new, 3, 'review', {'31dd0f6c': 'new-read'}),
-                ({**new, 'a214c5e3': moved}, 2, 'reject',
-                 {'31dd0f6c': 'new-read', 'a214c5e3': 'lost-read'}),
-                ({'31dd0f6c': moved}, 2, 'review', {'31dd0f6c': 'stop-changed'}),
-                ({'7cf89562': strict, '28e617cd': moved}, 3, 'reject',
+                (new, 4, 'review', {'6875b104': 'new-read'}),
+                ({**new, 'a214c5e3': moved}, 3, 'reject',
+                 {'6875b104': 'new-read', 'a214c5e3': 'lost-read'}),
+                ({'6875b104': moved}, 3, 'review', {'6875b104': 'stop-changed'}),
+                ({'7cf89562': strict, '28e617cd': moved}, 4, 'reject',
                  {'7cf89562': 'safety-regression', '28e617cd': 'safety-regression'}),
-                ({'8042790f': strict}, 3, 'reject', {'8042790f': 'safety-regression'})]:
+                ({'8042790f': strict}, 4, 'reject', {'8042790f': 'safety-regression'})]:
             with self.subTest(labels=labels):
                 result = simulate(changes)
                 self.assertEqual((result['opened'], result['verdict']), (opened, verdict))

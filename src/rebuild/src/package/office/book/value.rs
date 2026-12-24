@@ -98,6 +98,15 @@ fn percent(raw: &str, tenth: bool) -> Checked<String> {
 fn display(raw: &str, v: f64, fmt: Format, b: &Workbook) -> Checked<String> {
     Ok(match fmt {
         Format::General => v.to_string(),
+        Format::YenRed if v == 0. => "¥0".into(),
+        Format::YenRed => {
+            let amount = grouped(raw)?;
+            format!(
+                "{}¥{}",
+                if v < 0. { "-" } else { "" },
+                amount.trim_start_matches('-')
+            )
+        }
         Format::Grouped if v == 0. => "0".into(),
         Format::Grouped => grouped(raw)?,
         Format::Percent if v == 0. => "0.0%".into(),
@@ -174,6 +183,9 @@ pub(super) struct Value {
     pub text: String,
     pub align: u8,
     pub zero: bool,
+    pub red: bool,
+    pub references: Vec<(usize, Address)>,
+    pub sum_range: Option<(Address, Address)>,
     pub value: Option<Origin>,
     pub shared: Option<Origin>,
     pub formula: Option<Origin>,
@@ -193,7 +205,51 @@ pub(super) fn read(
         let expr = text(f, &[])?;
         result.definition = b.definitions.resolve(position, expr);
         if result.definition.is_none() {
-            formula(expr, &b.names)?;
+            // §18.17. Only recognize these bounded expressions. Never
+            // evaluate them, and retain dependency positions for visibility.
+            if let Some((guard, ratio)) = expr
+                .strip_prefix("IF(")
+                .and_then(|s| s.strip_suffix(')'))
+                .and_then(|s| s.split_once("=0,0,"))
+            {
+                let (num, den) = ratio.split_once('/').ok_or(UNSUPPORTED)?;
+                require(address(guard)? == address(den)?)?;
+                result
+                    .references
+                    .extend([(position, address(num)?), (position, address(den)?)]);
+            } else if let Some((source, name)) =
+                expr.strip_suffix(')').and_then(|s| s.split_once("*(1+"))
+            {
+                let (sheet, cell) = source.split_once('!').ok_or(UNSUPPORTED)?;
+                let table = b
+                    .tables
+                    .iter()
+                    .find(|t| {
+                        t.entry
+                            .attr("name")
+                            .is_some_and(|s| s.eq_ignore_ascii_case(sheet))
+                    })
+                    .ok_or(INVALID)?;
+                let origin = b.definitions.resolve(position, name).ok_or(INVALID)?;
+                result.definition = Some(origin);
+                result.references.extend([
+                    (table.position, address(cell)?),
+                    b.definitions.cell(origin)?,
+                ]);
+            } else {
+                formula(expr, &b.names)?;
+                // A24 may depend on a numeric SUM of a single local range.
+                // Other formulas keep their old behaviour in isolation.
+                if c.attr("t").unwrap_or("n") == "n" {
+                    result.sum_range = expr
+                        .strip_prefix("SUM(")
+                        .and_then(|v| v.strip_suffix(')'))
+                        .and_then(|v| area(v).ok());
+                }
+            }
+            if !result.references.is_empty() {
+                require(c.attr("t").unwrap_or("n") == "n")?;
+            }
         }
         result.formula = Some(explicit(f));
     }
@@ -232,6 +288,7 @@ pub(super) fn read(
         "n" => {
             let n = number(raw)?;
             result.zero = n == 0.;
+            result.red = n < 0. && matches!(style.fmt, Format::YenRed);
             result.align = 2;
             stored = display(raw, n, style.fmt, b)?;
             stored.as_str()
