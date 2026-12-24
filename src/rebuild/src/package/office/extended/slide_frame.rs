@@ -5,15 +5,26 @@ use super::*;
 #[derive(Default)]
 pub(in crate::package::office) struct Plots {
     frames: BTreeMap<(u64, usize), Item>,
-    pictures: bool,
+
+    allow_axis: bool,
+    removed: Vec<(u64, usize, usize)>,
 }
 
 impl Plots {
-    pub(in crate::package::office) fn new(pictures: bool) -> Self {
+    pub(in crate::package::office) fn new(allow_axis: bool) -> Self {
         Self {
-            pictures,
+            allow_axis,
             ..Self::default()
         }
+    }
+    pub(in crate::package::office) fn axis_notice(&self) -> Option<Value> {
+        let &(part, byte, _) = self.removed.first()?;
+        Some(json!({
+            "rule":"P-BAR-AXIS-01/1.0",
+            "original":{"stage":"Structure","status":"unsupported","part":part,"byte":byte},
+            "changes": self.removed.iter().map(|&(id, _, at)| (id,at)).collect::<Vec<_>>(),
+            "notice":"棒グラフの末尾にある未定義の第3軸参照を閲覧時だけ除外しました。原本は変更していません"
+        }))
     }
     pub(in crate::package::office) fn is_empty(&self) -> bool {
         self.frames.is_empty()
@@ -27,6 +38,7 @@ impl Plots {
 
     pub(super) fn bind(
         &mut self,
+        same_slide_image: bool,
         frame: &Node,
         chart: &Node,
         plot: &Node,
@@ -66,13 +78,24 @@ impl Plots {
         if rect[2] < 240. || rect[3] < 160. {
             return Err(UNSUPPORTED);
         }
-        if ppt_charts::extra_axis(plot)? {
+        let extra = ppt_charts::extra_axis(plot)?;
+        if extra && !self.allow_axis {
             return Ok(Some("extra-axis-reference"));
         }
         let data = ppt_charts::series(chart, plot, rect[2])?;
+        // series() checks the complete group sequence. Only two axis
+        // definitions and their reciprocal crossAx are permitted. No other
+        // group, axis, extension or unmatched reference may consume this ID.
+        if extra {
+            let tail = plot.one("c:barChart")?.children.last().ok_or(INVALID)?;
+            if self.removed.len() >= 32 {
+                return Err(plot.err(Fault::Limit));
+            }
+            self.removed.push((plot.part, plot.byte, tail.byte));
+        }
         // Same no-mixing contract as spreadsheet layers: the image path
         // appends overlays and cannot preserve the slide's drawing order.
-        if self.pictures {
+        if same_slide_image {
             return Ok(Some("mixed-picture-chart"));
         }
         let item = Item {

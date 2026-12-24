@@ -327,7 +327,7 @@ fn check_charts(
                     && detailed_presentation(doc.root(&doc.main)?)
                 {
                     rule = "chart-frame";
-                    match plots.bind(frame, chart, plot) {
+                    match plots.bind(!doc.related(owner, "image").is_empty(), frame, chart, plot) {
                         Ok(None) => return Ok(()),
                         Ok(detail) => reason = detail,
                         Err(e) if e.kind == Fault::Unsupported => (),

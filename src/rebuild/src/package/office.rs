@@ -358,6 +358,7 @@ const DRAWING_IDS_APPROVED: bool = true;
 
 const MASTER_OVERRIDE_APPROVED: bool = true;
 const NOTES_ORDER_APPROVED: bool = true;
+const BAR_AXIS_APPROVED: bool = true;
 
 fn detailed_presentation(root: &Node) -> bool {
     root.child("p:defaultTextStyle").is_some() || root.attr("saveSubsetFonts").is_some()
@@ -407,7 +408,11 @@ fn repair_list_order(root: &mut Node, part: &xml::Part<'_>) -> Option<Value> {
 pub fn read_compatible(bytes: &[u8]) -> Result<Book, LoadError> {
     read_with(
         bytes,
-        if DRAWING_IDS_APPROVED || MASTER_OVERRIDE_APPROVED || NOTES_ORDER_APPROVED {
+        if DRAWING_IDS_APPROVED
+            || MASTER_OVERRIDE_APPROVED
+            || NOTES_ORDER_APPROVED
+            || BAR_AXIS_APPROVED
+        {
             Mode::Compatible
         } else {
             Mode::Strict
@@ -584,7 +589,9 @@ fn read_record(
     };
     let mut order_notice = None;
     let allow_order = NOTES_ORDER_APPROVED && allow_pptx && doc.profile == Profile::Transitional;
-    let mut plots = extended::Plots::new(!pixels.is_empty());
+    let mut plots = extended::Plots::new(
+        BAR_AXIS_APPROVED && allow_pptx && doc.profile == Profile::Transitional,
+    );
     let frames = extended::parse_with_charts(
         &mut doc,
         &files,
@@ -598,6 +605,9 @@ fn read_record(
         if order_notice.is_some() {
             stop.warn("P-NOTES-ORDER-01/1.0");
         }
+        if plots.axis_notice().is_some() {
+            stop.warn("P-BAR-AXIS-01/1.0");
+        }
         if frames.is_err() {
             stop.dependencies(&doc, &files);
         }
@@ -609,7 +619,15 @@ fn read_record(
     }
     if !pixels.is_empty() && expected(&doc.types[&doc.main]) != Ok("w:document") {
         drawing_references(&doc).map_err(at(Stage::Structure))?;
-        if trace.display {
+        if doc.profile == Profile::Transitional
+            && expected(&doc.types[&doc.main]) == Ok("p:presentation")
+            && detailed_presentation(doc.root(&doc.main).map_err(at(Stage::Structure))?)
+        {
+            // Rich slides place pictures in spTree order. Do not route a codec
+            // failure to the partial-frame renderer in this profile.
+            trace.display = false;
+            deck::check_picture_owners(&doc).map_err(at(Stage::Structure))?;
+        } else if trace.display {
             layers = placements::extract(&mut doc).map_err(at(Stage::Structure))?;
         } else {
             let result = checked_pictures(&Err(UNSUPPORTED), &files, &doc, None, trace);
@@ -709,14 +727,18 @@ fn read_record(
         "changes":offsets,
         "notice":"実体も参照もないスライドマスターの型宣言を閲覧時だけ除外しました。原本は変更していません"
     }));
-    if let Some(detail) = order_notice {
+    for detail in order_notice.into_iter().chain(plots.axis_notice()) {
         if let Some(first) = &mut compatibility {
             first["notice"] = json!(format!(
                 "{}。{}",
                 first["notice"].as_str().unwrap(),
                 detail["notice"].as_str().unwrap()
             ));
-            first["additional"] = json!([detail]);
+            if let Some(more) = first["additional"].as_array_mut() {
+                more.push(detail);
+            } else {
+                first["additional"] = json!([detail]);
+            }
         } else {
             compatibility = Some(detail);
         }

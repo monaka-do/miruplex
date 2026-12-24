@@ -389,7 +389,9 @@ const trialVersion = "W-DRAW-ID-01/0.2";
 const trialMessage = "描画番号の重複を閲覧中だけ調整しました。原本は変更していません";
 const masterRule = "P-MASTER-OVERRIDE-01/1.0";
 const notesRule = "P-NOTES-ORDER-01/1.0";
-type SlideRule = typeof masterRule | typeof notesRule;
+const barAxisRule = "P-BAR-AXIS-01/1.0";
+const slideRules = [masterRule, notesRule, barAxisRule] as const;
+type SlideRule = typeof slideRules[number];
 interface SlideReport {
     rules: SlideRule[];
     sourceSha256: string;
@@ -397,7 +399,9 @@ interface SlideReport {
 function slideMessage({rules}: SlideReport) {
     return rules.map(rule => rule === masterRule ?
         "実体も参照もないスライドマスターの型宣言を閲覧時だけ除外しました。" :
-        "スライド一覧とノートマスター一覧の配置順を閲覧時だけ補正しました。スライド順は保持しています。"
+        rule === notesRule ?
+        "スライド一覧とノートマスター一覧の配置順を閲覧時だけ補正しました。スライド順は保持しています。" :
+        "棒グラフの末尾にある3番目の軸参照は、対応する軸がないため閲覧時だけ除外しました。"
     ).join("") + "原本は変更していません";
 }
 
@@ -527,8 +531,13 @@ export function validateSection(source: string, position: number, images: Raster
     if (Object.hasOwn(section, "compatibility")) {
         const rules = section.compatibility;
         requireValid(compatible && !trial && slide && Array.isArray(rules) &&
-            ((rules.length === 1 && (rules[0] === masterRule || rules[0] === notesRule)) ||
-             (rules.length === 2 && rules[0] === masterRule && rules[1] === notesRule)));
+            rules.length > 0 && rules.length <= slideRules.length);
+        let previous = -1;
+        for (const rule of rules) {
+            const index = slideRules.indexOf(rule);
+            requireValid(index > previous);
+            previous = index;
+        }
         keys.push("compatibility");
     }
     if (slide && Object.hasOwn(section, "background")) {
@@ -561,6 +570,7 @@ export function validateSection(source: string, position: number, images: Raster
     let bytes = 0, lines = 0, imageBytes = 0, pixels = 0;
     let shadows = 0, shadowArea = 0;
     let drawingUnits = items.length;
+    let slidePicture = false;
     let bodyEnd: number | undefined;
     let region = 0;
     let bodyStart: number | undefined;
@@ -597,7 +607,7 @@ export function validateSection(source: string, position: number, images: Raster
             }
             if (slide) {
                 const frame = item as SlideItem;
-                requireValid(!extra.length && px === 1 && !bold && ink === "000000" &&
+                requireValid(!slidePicture && !extra.length && px === 1 && !bold && ink === "000000" &&
                     frame.image === null && !frame.italic && frame.align === 0 &&
                     frame.anchor === 0 && frame.shadow === null && Array.isArray(frame.insets) &&
                     frame.insets.every(n => n === 0));
@@ -800,7 +810,17 @@ export function validateSection(source: string, position: number, images: Raster
             }
         }
         if (image !== null) {
-            requireValid(kind === "word" && !text && !row && images.length < 32);
+            if (slide) {
+                // A28-4: exactly one real picture, no mixed chart or placeholder.
+                const frame = item as SlideItem;
+                requireValid(placements === 0 && !extra.length && !text && !turn && !bold &&
+                    px === 1 && ink === "000000" && fill === null && !italic && align === 0 &&
+                    frame.anchor === 0 && frame.shadow === null && frame.insets.every(n => n === 0) &&
+                    codec(image) === undefined);
+                slidePicture = true;
+            } else {
+                requireValid(kind === "word" && !text && !row && images.length < 32);
+            }
             picture(image);
         }
     }

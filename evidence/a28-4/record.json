@@ -1,0 +1,17 @@
+{
+  "commit": "fb0a530dedc88f3ee1b64d6bdf2d491703f63ab7",
+  "dirty": true,
+  "command": "python tests/rebuild/a28_browser.py",
+  "chromium": "156.0.8078.79",
+  "fonts_sha256": "e68c3f37fb914ea298c842aea11946c56b8bb1a53605b1239eb0ef0e99e13049",
+  "viewports": [
+    "1280x800@1"
+  ],
+  "output": "target/a28/plots-wzsrjea5",
+  "sha256": {
+    "axis-notice.png": "5f19d2e86174ad49248c5745b34f1e3a0f4c23dbf2bb3cf9c7ee58bbd0775799",
+    "charts.png": "798e3f52eff586e99ac9942782b1530a946a3691bdb75491bab8b23f80315594",
+    "picture.png": "3bd06f248190c396c2ac6da7951e12c19a01bb4bc799f254a3f966eb3f7aed47",
+    "report.json": "f8f5068ef16cb878a6cdeba4bdb95c8792945e0e6406c1b8903ae43256bebbf7"
+  }
+}

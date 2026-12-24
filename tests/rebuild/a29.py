@@ -7,6 +7,7 @@ from pathlib import Path
 import unittest
 import a18_1 as notes
 from a18_1 import q, OFFICE
+from a28 import pictures
 from audit_stops import inputs, pinned
 from diagnose import scan, compare
 from copy import deepcopy
@@ -77,21 +78,25 @@ class Diagnostics(unittest.TestCase):
     def test_two_charts_and_warnings(self):
         result = scan(self.corpus['6875b104'], True)
         self.assertEqual(result['visited']['charts'], 2)
-        self.assertEqual([(r['rule'], r['part'], r['byte']) for r in result['issues']],
-                         [('plot-bar', 48, 1114), ('plot-doughnut', 51, 1087)])
-        self.assertEqual(result['referencesToFailedParts'], [[25, 48], [25, 51]])
-        self.assertEqual(result['warnings'], ['P-MASTER-OVERRIDE-01/1.0', 'P-NOTES-ORDER-01/1.0'])
-        self.assertEqual(result['warnings'], scan(self.corpus['6cb576b8'], True)['warnings'])
+        self.assertEqual([(r['stage'], r['part'], r['byte']) for r in result['issues']],
+                         [('Structure', 13, 690)])
+        mixed = scan(q.package(pictures(True)), True)
+        self.assertEqual([(r['rule'], r['part'], r['byte']) for r in mixed['issues']],
+                         [('plot-bar', 43, 1114), ('plot-doughnut', 46, 1087)])
+        self.assertEqual(mixed['referencesToFailedParts'], [[36, 43], [36, 46]])
+        previous = ['P-MASTER-OVERRIDE-01/1.0', 'P-NOTES-ORDER-01/1.0']
+        self.assertEqual(result['warnings'], previous + ['P-BAR-AXIS-01/1.0'])
+        self.assertEqual(previous, scan(self.corpus['6cb576b8'], True)['warnings'])
 
     def test_axes_and_priority(self):
-        doc = q.parts(self.corpus['6875b104'])
+        doc = pictures(True)
         key = 'ppt/charts/chart1.xml'
         doc[key], count = re.subn(rb'<c:(?:axId|crossAx) val="(?=\d)', rb'\g<0>-', doc[key])
         self.assertGreater(count, 1)
         report = scan(q.package(doc), True)
         self.assertEqual(sum(e['rule'] == 'chart-axis' for e in report['issues']), count)
         self.assertEqual(report['issues'][-1]['rule'], 'plot-doughnut')
-        doc = q.parts(self.corpus['6875b104'])
+        doc = pictures(True)
         key = 'ppt/charts/chart2.xml'
         doc[key] = doc[key].replace(b'<c:externalData r:id="', b'<c:externalData r:id="bad')
         raw = q.package(doc)
@@ -137,6 +142,8 @@ class Diagnostics(unittest.TestCase):
             source = Path(folder) / 'PRIVATE.pptx'
             source.write_bytes(self.corpus['6875b104'])
             cmd = [sys.executable, notes.ROOT/'tools/rebuild/diagnose.py', source, '--compatible']
+            self.assertIn(b'part 13 +690', subprocess.check_output(cmd))
+            source.write_bytes(q.package(pictures(True)))
             human = subprocess.check_output(cmd)
             self.assertIn(b'plot-bar', human)
             self.assertIn(b'plot-doughnut', human)

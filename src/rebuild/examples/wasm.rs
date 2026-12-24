@@ -140,6 +140,43 @@ mod tests {
     }
 
     #[test]
+    fn a28_slide_rule_order() {
+        use serde_json::json;
+        let rules = [
+            "P-MASTER-OVERRIDE-01/1.0",
+            "P-NOTES-ORDER-01/1.0",
+            "P-BAR-AXIS-01/1.0",
+        ];
+        let section = |detail| pptx_section(json!({"kind":"pptx","compatibility":detail}));
+        for mask in 1..8 {
+            let list: Vec<_> = rules
+                .iter()
+                .enumerate()
+                .filter_map(|(i, r)| (mask & (1 << i) != 0).then_some(*r))
+                .collect();
+            let mut detail = json!({"rule":list[0]});
+            if list.len() > 1 {
+                detail["additional"] = json!(list[1..]
+                    .iter()
+                    .map(|r| json!({"rule":r}))
+                    .collect::<Vec<_>>());
+            }
+            let (s, status) = section(detail);
+            assert_eq!(status, 3);
+            assert_eq!(s["compatibility"], json!(list));
+        }
+        for bad in [
+            json!({"rule":"unknown"}),
+            json!({"rule":rules[2],"additional":[{"rule":rules[2]}]}),
+            json!({"rule":rules[2],"additional":[{"rule":rules[1]}]}),
+            json!({"rule":rules[0],"additional":[{"rule":rules[1],"additional":[{"rule":rules[2]}]}]}),
+            json!({"rule":rules[1],"additional":[]}),
+        ] {
+            assert_eq!(section(bad).1, 0);
+        }
+    }
+
+    #[test]
     fn pptx_warnings_require_explicit_opt_in() {
         let deck = std::fs::read(
             "../../tests/fixtures/office-testset/pptx-02_学習教材_図形矢印_4対3.pptx",
@@ -241,17 +278,25 @@ fn pptx_section(mut value: serde_json::Value) -> (serde_json::Value, u32) {
     let Some(detail) = value.get("compatibility") else {
         return (value, 1);
     };
-    value["compatibility"] = match (detail["rule"].as_str(), detail.get("additional")) {
-        (Some(MASTER), None) => json!([MASTER]),
-        (Some(ORDER), None) => json!([ORDER]),
-        (Some(MASTER), Some(more))
-            if matches!(more.as_array().map(Vec::as_slice), Some([one])
-                if one["rule"] == ORDER && one.get("additional").is_none()) =>
-        {
-            json!([MASTER, ORDER])
-        }
-        _ => return (json!({"structure":"unsupported"}), 0),
+    const AXIS: &str = "P-BAR-AXIS-01/1.0";
+    let rejected = || (json!({"structure":"unsupported"}), 0);
+    let more = match detail.get("additional") {
+        None => &[][..],
+        Some(serde_json::Value::Array(a)) if (1..=2).contains(&a.len()) => a.as_slice(),
+        _ => return rejected(),
     };
+    let mut rules = Vec::new();
+    let mut allowed = [MASTER, ORDER, AXIS].into_iter();
+    for (i, event) in std::iter::once(detail).chain(more).enumerate() {
+        let Some(rule) = event["rule"].as_str() else {
+            return rejected();
+        };
+        if (i > 0 && event.get("additional").is_some()) || !allowed.any(|v| v == rule) {
+            return rejected();
+        }
+        rules.push(rule);
+    }
+    value["compatibility"] = json!(rules);
     (value, 3)
 }
 

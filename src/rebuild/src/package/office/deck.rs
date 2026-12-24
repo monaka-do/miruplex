@@ -14,6 +14,7 @@ mod effects;
 mod grammar;
 mod preset;
 mod rotation;
+mod slide_picture;
 pub(super) use preset::Preset;
 
 const EMU: f64 = 9525.;
@@ -81,6 +82,14 @@ impl<'a> Sheet<'a> {
         let mut title = false;
         let mut subtitle = false;
         for sp in tree.children.iter().skip(2) {
+            if sp.name == "p:pic" {
+                let p = sp.one("p:nvPicPr")?.one("p:cNvPr")?;
+                if !ids.insert(num(p, "id")?) {
+                    return Err(p.err(Fault::Invalid));
+                }
+                shapes.push(sp);
+                continue;
+            }
             if sp.name == "p:graphicFrame" {
                 let p = sp.one("p:nvGraphicFramePr")?.one("p:cNvPr")?;
                 if !ids.insert(num(p, "id")?) {
@@ -194,6 +203,33 @@ pub(super) fn note_reference(doc: &Input, root: &Node) -> Checked<()> {
     }
 }
 
+pub(super) fn check_picture_owners(doc: &Input) -> Checked<()> {
+    for path in doc.links.keys() {
+        let images = doc.related(path, "image");
+        if images.is_empty() {
+            continue;
+        }
+        let root = doc.root(path)?;
+        if root.name != "p:sld"
+            || images.len() != 1
+            || doc
+                .related(&doc.main, "slide")
+                .iter()
+                .filter(|(_, p)| *p == path)
+                .count()
+                != 1
+        {
+            return Err(root.err(Fault::Unsupported));
+        }
+        let tree = root.one("p:cSld")?.one("p:spTree")?;
+        tree.one("p:pic")?;
+        if tree.child("p:graphicFrame").is_some() {
+            return Err(tree.err(Fault::Unsupported));
+        }
+    }
+    Ok(())
+}
+
 pub(super) fn read(
     doc: &Input,
     stop: &mut Stop,
@@ -273,6 +309,13 @@ pub(super) fn read(
         let hidden = !flag(slide.root, "show", true)?;
         let mut items = Vec::new();
         for sp in slide.shapes {
+            if sp.name == "p:pic" {
+                if hidden {
+                    return Err(sp.err(Fault::Unsupported));
+                }
+                items.push(slide_picture::picture(doc, path, sp)?);
+                continue;
+            }
             if sp.name == "p:graphicFrame" {
                 let chart = plots.take(sp)?;
                 if !hidden
@@ -636,7 +679,11 @@ fn place(mut plan: Plan, size: [f64; 2]) -> Checked<Page> {
         let [x, y, w, h] = preset::paint_bounds(item);
         for (prior, &[a, b, c, d]) in plan.items[..i].iter().zip(&bounds) {
             if a + c > x + 1e-7 && b + d > y + 1e-7 && a < x + w - 1e-7 && b < y + h - 1e-7 {
-                if prior.chart.is_some() || item.chart.is_some() {
+                if prior.chart.is_some()
+                    || item.chart.is_some()
+                    || prior.image.is_some()
+                    || item.image.is_some()
+                {
                     return Err(UNSUPPORTED);
                 }
                 if !prior.text.is_empty()

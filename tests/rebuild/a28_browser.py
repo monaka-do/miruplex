@@ -12,7 +12,7 @@ from xml.etree import ElementTree as ET
 from playwright.sync_api import sync_playwright
 
 from a23 import CandidateHandler, ROOT, WASM, digest, vertical, font_identity
-from a28 import control, q, BAR, DONUT
+from a28 import control, q, BAR, DONUT, extra_axis, AXIS, pictures
 
 
 def inspect(browser, server):
@@ -92,6 +92,17 @@ def inspect(browser, server):
         const check = value => validateSection(JSON.stringify({
             position:1,kind:"pptx",size:[1280,720],items:value}),1);
         check(items);
+        const rules = ['P-MASTER-OVERRIDE-01/1.0', 'P-NOTES-ORDER-01/1.0', 'P-BAR-AXIS-01/1.0'];
+        const test = (compatibility, enabled=true) => validateSection(JSON.stringify({
+            position:1,kind:'pptx',size:[1280,720],items,compatibility}),1,[],false,false,enabled);
+        for(let mask=1;mask<8;mask++) test(rules.filter((r,i)=>mask & (1<<i)));
+        for(const invalid of [[],[rules[2],rules[0]],[rules[2],rules[2]],['unknown'],[rules]]) {
+            try {test(invalid)} catch {continue}
+            return false;
+        }
+        let blocked=false;
+        try {test([rules[2]],false)} catch {blocked=true}
+        if(!blocked) return false;
         for(const [index,value] of [[0,'cache'],[2,'#bad'],[5,''],[5,'M'.repeat(64)],
                 [13,1],[14,0],[18,''],[19,''],[20,31]]) {
             const copy=structuredClone(items);copy[0].chart[index]=value;
@@ -100,10 +111,53 @@ def inspect(browser, server):
         }
         return true;
     }""", wire)
+    before = svg.evaluate('s=>s.outerHTML')
     png = svg.screenshot(path=out/'charts.png')
+    # Capture the strict baseline at the same viewport offset as the notice.
+    page.locator('#page').evaluate("p=>p.style.paddingTop='32px'")
+    aligned = svg.screenshot()
+    page.locator('#page').evaluate("p=>p.style.removeProperty('padding-top')")
+    original = q.package(extra_axis())
+    page.evaluate("d=>{window.axisInput=new Uint8Array(d)}", list(original))
+    assert page.evaluate('reader.openDisplay(axisInput.slice(),2,1)') != 'ok'
+    assert not svg.count()
+    assert page.evaluate('reader.openCompatible(axisInput.slice(),3,1)') == 'ok'
+    notice = page.locator('[data-pptx-compatibility]')
+    assert notice.is_visible() and '軸参照' in notice.inner_text()
+    assert page.evaluate('reader.snapshot().compatibility') == dict(
+        rules=[AXIS], sourceSha256=digest(original))
+    page.screenshot(path=out/'axis-notice.png')
+
+    def same_charts():
+        assert svg.evaluate('s=>s.outerHTML') == before
+        assert notice.is_visible() and svg.bounding_box()['y'] == 32
+        assert svg.screenshot() == aligned
+
+    same_charts()
+    assert page.evaluate('reader.openDisplay(axisInput.slice(),4,1)') != 'ok'
+    assert not svg.count() and not notice.count()
+    from PIL import Image
+    from io import BytesIO
+    mixed = q.package(pictures())
+    page.evaluate("d=>{window.mixed=new Uint8Array(d)}", list(mixed))
+    assert page.evaluate('reader.openCompatible(mixed.slice(),5,2)') == 'ok'
+    assert not svg.locator('[data-chart]').count()
+    assert page.evaluate('reader.snapshot().compatibility') == dict(
+        rules=[AXIS], sourceSha256=digest(mixed))
+    shot = Image.open(BytesIO(svg.screenshot(path=out/'picture.png'))).convert('RGB')
+    assert shot.size == (1280,720)
+    # Transparent, opaque and partially transparent regions on white.
+    for x,y,expected in [(30,70,(255,255,255)), (270,70,(231,111,81)), (90,300,(246,175,119))]:
+        actual = shot.getpixel((round(1056+x*.24),round(57.6+y*.24)))
+        assert max(abs(a-b) for a,b in zip(actual,expected)) <= 1, (x,y,actual)
+    assert page.evaluate('reader.openCompatible(mixed.slice(),6,1)') == 'ok'
+    same_charts()
+    assert page.evaluate('d=>reader.openCompatible(new Uint8Array(d),7,1)',
+                         list(q.package(pictures(True)))) != 'ok'
+    assert not svg.count()
     assert not errors
     report = dict(browser=browser.version, wasm=digest(WASM.read_bytes()), font=font_identity(),
-                  viewport=[1280,800], dpr=1, input=digest(raw), png=digest(png))
+                  viewport=[1280,800], dpr=1, mixed=digest(mixed), input=digest(raw), png=digest(png))
     (out/'report.json').write_text(json.dumps(report))
     print('A28-3 plots', out.relative_to(ROOT))
 

@@ -10302,3 +10302,26 @@ cases:
     unit_test: {required: true, status: passed, version: rebuild-A28-3, command: python tests/rebuild/a28.py, evidence: [tests/rebuild/a28.py]}
     integration_test: {required: true, status: passed, version: rebuild-A28-3, command: python tests/rebuild/a28_browser.py, evidence: [evidence/a28-3/README.md, tests/rebuild/a28_browser.py]}
     benchmark: {required: false, status: not_required, reason: 上限と描画予算を維持}
+- id: CT-342
+  registration_version: 2
+  registered_at: '2026-12-24T09:37:00+00:00'
+  files: [src/rebuild/src/package/office/deck/slide_picture.rs, src/rebuild/src/package/office/extended/slide_frame.rs, web/rebuild/view.ts, tests/rebuild/a28.py, tests/rebuild/a28_browser.py]
+  scope: pptx
+  category: charts
+  tags: [visibility, resources]
+  priority: P2
+  release_blocker: false
+  title: 未定義の末尾軸と別スライドのPNGを含むと明示互換でも停止する
+  target_version: rebuild-A28-4
+  status: tested
+  targets: [EC-01, EC-02]
+  fixtures: [A07]
+  assumptions: 合成の1枚と2枚、原本の全要素表示とは別判定
+  resolution:
+    policy: agreed
+    criterion: 通常拒否と限定互換の警告を分離し、別枚の透過PNGを表示、同一枚は拒否
+  verification:
+    lean: {required: false, status: not_required, reason: 有限描画プロファイル}
+    unit_test: {required: true, status: passed, version: rebuild-A28-4, command: python tests/rebuild/a28.py, evidence: [tests/rebuild/a28.py]}
+    integration_test: {required: true, status: passed, version: rebuild-A28-4, command: python tests/rebuild/a28_browser.py, evidence: [evidence/a28-4/README.md, tests/rebuild/a28_browser.py]}
+    benchmark: {required: false, status: not_required, reason: 上限と描画予算を維持}
