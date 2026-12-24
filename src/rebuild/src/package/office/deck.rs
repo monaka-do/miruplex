@@ -81,6 +81,14 @@ impl<'a> Sheet<'a> {
         let mut title = false;
         let mut subtitle = false;
         for sp in tree.children.iter().skip(2) {
+            if sp.name == "p:graphicFrame" {
+                let p = sp.one("p:nvGraphicFramePr")?.one("p:cNvPr")?;
+                if !ids.insert(num(p, "id")?) {
+                    return Err(p.err(Fault::Invalid));
+                }
+                shapes.push(sp);
+                continue;
+            }
             let p = sp.one("p:nvSpPr")?.one("p:cNvPr")?;
             if !ids.insert(num(p, "id")?) {
                 return Err(p.err(Fault::Invalid));
@@ -186,7 +194,11 @@ pub(super) fn note_reference(doc: &Input, root: &Node) -> Checked<()> {
     }
 }
 
-pub(super) fn read(doc: &Input, stop: &mut Stop) -> Checked<Projection> {
+pub(super) fn read(
+    doc: &Input,
+    stop: &mut Stop,
+    plots: &mut extended::Plots,
+) -> Checked<Projection> {
     let root = doc.root(&doc.main)?;
     validate(root)?;
     // xs:int already checked. MS-OI29500 §2.1.1108(a) is a product
@@ -261,6 +273,19 @@ pub(super) fn read(doc: &Input, stop: &mut Stop) -> Checked<Projection> {
         let hidden = !flag(slide.root, "show", true)?;
         let mut items = Vec::new();
         for sp in slide.shapes {
+            if sp.name == "p:graphicFrame" {
+                let chart = plots.take(sp)?;
+                if !hidden
+                    && !flag(
+                        sp.one("p:nvGraphicFramePr")?.one("p:cNvPr")?,
+                        "hidden",
+                        false,
+                    )?
+                {
+                    items.push(chart);
+                }
+                continue;
+            }
             let item = resolve(sp, layout, &master.sheet, root, palette)?;
             if (!item.text.is_empty() || item.fill.is_some() || item.preset.is_some())
                 && !hidden
@@ -611,6 +636,9 @@ fn place(mut plan: Plan, size: [f64; 2]) -> Checked<Page> {
         let [x, y, w, h] = preset::paint_bounds(item);
         for (prior, &[a, b, c, d]) in plan.items[..i].iter().zip(&bounds) {
             if a + c > x + 1e-7 && b + d > y + 1e-7 && a < x + w - 1e-7 && b < y + h - 1e-7 {
+                if prior.chart.is_some() || item.chart.is_some() {
+                    return Err(UNSUPPORTED);
+                }
                 if !prior.text.is_empty()
                     || (!item.text.is_empty()
                         && item.fill.is_none()

@@ -567,7 +567,7 @@ export function validateSection(source: string, position: number, images: Raster
     let block: WordItem | undefined;
     for (const item of items) {
         const overlay = !rich && allowFrames && kind !== "word" && Object.hasOwn(item, "image");
-        const chart = kind === "excel" && Object.hasOwn(item, "chart");
+        const chart = (slide || kind === "excel") && Object.hasOwn(item, "chart");
         requireValid(!overlays || overlay || chart);
         const extra = sheet ? ["stripe", "autoBorder", "mediumTop", "diagonal", "rotation", "indent", "conditional"].filter(k => Object.hasOwn(item, k)) : [];
         if (word && Object.hasOwn(item, "wordCell")) extra.push("wordCell");
@@ -587,6 +587,7 @@ export function validateSection(source: string, position: number, images: Raster
             (fill === null || color(fill)));
         requireValid([row, col, span, turn].every(n => Number.isSafeInteger(n) && n >= 0 && n <= 0xffffffff));
         requireValid(turn <= 3 && (kind === "pptx" || turn === 0));
+        let titleWidth = 0;
         if (chart) {
             requireValid(!row && !col && !span && !turn && !text && fill === null && ++placements <= 32);
             if (sheet) {
@@ -594,9 +595,27 @@ export function validateSection(source: string, position: number, images: Raster
                 requireValid(!cell.wrap && !cell.missing && cell.image === null &&
                     !cell.rowSpan && !cell.border && !extra.length && width === 960 && height === 720);
             }
-            chartSeries(item.chart);
+            if (slide) {
+                const frame = item as SlideItem;
+                requireValid(!extra.length && px === 1 && !bold && ink === "000000" &&
+                    frame.image === null && !frame.italic && frame.align === 0 &&
+                    frame.anchor === 0 && frame.shadow === null && Array.isArray(frame.insets) &&
+                    frame.insets.every(n => n === 0));
+                const { series } = slideChart(item.chart);
+                titleWidth = Array.from(series[0].titles![0]).length * 20 + 12;
+                // Count axis lines, labels, marks, series groups and legend keys.
+                drawingUnits += series.length === 2 ? 96 : 18;
+                requireValid(drawingUnits <= itemLimit);
+                for (const value of item.chart!) {
+                    if (typeof value === "string") bytes += utf8.encode(value).length;
+                }
+                requireValid(bytes <= 256 * 1024);
+            } else {
+                chartSeries(item.chart);
+                // Only spreadsheet charts must follow every cell. Slide order is z-order.
+                overlays++;
+            }
             expected++;
-            overlays++;
         } else if (overlay) {
             requireValid(!row && !col && !span && !turn && !text && fill === null);
             expected++;
@@ -613,8 +632,8 @@ export function validateSection(source: string, position: number, images: Raster
         requireValid(Array.isArray(rect) && rect.length === 4 && rect.every(Number.isFinite));
         const [x, y, w, h] = rect;
         if (chart) {
-            const cache = item.chart?.[0] === "cache";
-            requireValid(w >= (cache ? 240 : 96) && h >= (cache ? 160 : 96));
+            const cache = slide || item.chart?.[0] === "cache";
+            requireValid(w >= titleWidth && w >= (cache ? 240 : 96) && h >= (cache ? 160 : 96));
         }
         const cx = x + w / 2, cy = y + h / 2;
         const angle = rotated ? (item as SlideItem).angle : 0;
@@ -1258,7 +1277,7 @@ function cacheText(value: unknown, limit: number): string {
         !/[\x00-\x1f\x7f-\x9f\uD800-\uDFFF\uFFFE\uFFFF]/u.test(value));
     return value;
 }
-function cachedSeries(raw: unknown[]): ChartSeries[] {
+function cachedSeries(raw: unknown[], slide = false): ChartSeries[] {
     requireValid(raw.length <= 219);
     const titles = raw.slice(1,4).map(v => cacheText(v,128));
     const donut = raw[4] === "doughnut";
@@ -1300,8 +1319,97 @@ function cachedSeries(raw: unknown[]): ChartSeries[] {
         requireValid(!order || count===series[0].points.length);
         series.push({kind,xmax:0,ymax,axis:{min:ymin,step,grouped:!!grouped},points,label:cacheText(label,64),titles});
     } while (at<raw.length);
-    requireValid(at===raw.length && (donut || series.at(-1)?.kind === "line"));
+    requireValid(at===raw.length && (donut || (slide ? series.every(s => s.kind === "bar") : series.at(-1)?.kind === "line")));
     return series;
+}
+
+// A28-3. A separate envelope prevents a cached slide plot from being used
+// as a worksheet chart. The shared series validator still checks all axes,
+// references to category indices, bounds, strings and finite numbers.
+function slideChart(raw: unknown) {
+    requireValid(Array.isArray(raw) && raw.length <= 46 && raw[0] === "ppt-cache");
+    const n = raw[1];
+    requireValid(n === 2 || n === 4);
+    const palette = raw.slice(2, 2+n);
+    requireValid(palette.length === n && palette.every(color));
+    const cache = raw.slice(2+n);
+    requireValid(cache[0] === "cache" && cache[2] === "" && cache[3] === "");
+    const series = cachedSeries(cache, true);
+    requireValid(series[0].titles![0].length > 0 &&
+        series.every(s => !s.axis?.grouped && !!s.label && s.points.length === 4 &&
+            s.points.every(([category]) => typeof category === "string" && category.length > 0)));
+    if (n === 2) {
+        requireValid(series.length === 2 && series.every(s => s.kind === "bar" &&
+            s.axis?.min === 0 && s.points.every(([,y]) => Number.isInteger(y))));
+    } else {
+        requireValid(series.length === 1 && series[0].kind === "doughnut");
+    }
+    return { series, palette: palette.map(v => "#" + v) };
+}
+
+// ISO/IEC 29500-1 §21.2.2. The accepted profile has a transparent frame,
+// a bottom legend and either clustered columns or a single 55% ring.
+function drawSlideChart(box: SVGSVGElement, raw: unknown, w: number, h: number) {
+    const { series, palette } = slideChart(raw);
+    function text(parent: SVGElement, label: string, x: number, y: number, size: number,
+                  fill = "#000000", anchor = "middle") {
+        const node = element("text", {x:String(x), y:String(y), fill,
+            "text-anchor":anchor, "font-family":japanese, "font-size":String(size)});
+        node.textContent = label;
+        parent.append(node);
+    }
+    function legend(group: SVGElement, index: number, label: string) {
+        const cx = (index+0.5)*w/palette.length;
+        group.append(element("rect", {x:String(cx-22), y:String(h-20),
+            width:"10", height:"10", fill:palette[index]}));
+        text(group,label,cx-8,h-10,12,"#000000","start");
+    }
+    text(box,series[0].titles![0],w/2,24,14*96/72);
+    series.forEach(({kind, label, points, axis, ymax}, order) => {
+        const group = element("g", {"data-chart":kind, role:"img", "aria-label":
+            label+" "+points.map(p=>p.join(": ")).join(", ")});
+        box.append(group);
+        if (kind === "doughnut") {
+            const r = Math.min(w-12,h-68)/2, hole = r*0.55;
+            const polar = (rad:number,a:number) => [w/2+rad*Math.sin(a),h/2+2-rad*Math.cos(a)];
+            const total = points.reduce((sum,[,v]) => sum+v,0);
+            let start = 0;
+            points.forEach(([category,v],i) => {
+                const fraction = v/total, end = start+fraction*2*Math.PI, large = fraction>0.5?1:0;
+                const d = "M"+polar(r,start)+" A"+[r,r,0,large,1,...polar(r,end)]+
+                    " L"+polar(hole,end)+" A"+[hole,hole,0,large,0,...polar(hole,start)]+" Z";
+                group.append(element("path",{d,fill:palette[i],stroke:"#F9F9F9"}));
+                const [x,y] = polar((r+hole)/2,(start+end)/2);
+                text(group,Math.round(fraction*100)+"%",x,y+5,16,"#FFFFFF");
+                legend(group,i,String(category));
+                start = end;
+            });
+            return;
+        }
+        const left = 48, right = w-10, bottom = h-56, top = 48;
+        const band = (right-left)/points.length;
+        // gapWidth=150 is a gap of 1.5 bar widths. overlap=0.
+        const bar = band/(series.length+1.5);
+        const position = (v:number) => bottom-(bottom-top)*v/ymax;
+        if (!order) {
+            const intervals = Math.floor(ymax/axis!.step+1e-10);
+            for (let i=0; i<=intervals; i++) {
+                const tick = i*axis!.step, y = position(tick);
+                group.append(element("path",{d:"M"+left+" "+y+"H"+right,stroke:"#E5E7EB"}));
+                text(group,String(Number(tick.toPrecision(15))),left-6,y+5,16,"#000000","end");
+            }
+            group.append(element("path",{d:"M"+left+" "+top+"V"+bottom+"H"+right,
+                stroke:"#888888",fill:"none"}));
+        }
+        points.forEach(([category,v],i) => {
+            const cx = left+(i+0.5)*band, x = cx+(order-series.length/2)*bar, y = position(v);
+            group.append(element("rect",{x:String(x),y:String(y),width:String(bar),
+                height:String(bottom-y),fill:palette[order]}));
+            text(group,v.toLocaleString("en-US"),x+bar/2,y-4,11*96/72);
+            if (!order) text(group,String(category),cx,bottom+20,16);
+        });
+        legend(group, order, label!);
+    });
 }
 
 function drawCachedChart(box: SVGSVGElement, series: ChartSeries[], w:number, h:number) {
@@ -1818,7 +1926,10 @@ function drawSection({ kind, items, size: dimensions, background: colors }: Sect
                 box.append(node);
             });
         }
-        if (items[i].chart) drawChart(box, chartSeries(items[i].chart), w, h);
+        if (items[i].chart) {
+            if (kind === "pptx") drawSlideChart(box, items[i].chart, w, h);
+            else drawChart(box, chartSeries(items[i].chart), w, h);
+        }
         if (image && gap) {
             outcome.status = "partial";
             outcome.frames.push({order:i, reason:image});

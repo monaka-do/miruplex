@@ -10279,3 +10279,26 @@ cases:
     unit_test: {required: true, status: passed, version: rebuild-A29, command: cargo test --manifest-path src/rebuild/Cargo.toml --lib a29_, evidence: [src/rebuild/src/package/office/diagnostics.rs]}
     integration_test: {required: true, status: passed, version: rebuild-A29, command: python tests/rebuild/a29.py, evidence: [tests/rebuild/a29.py, docs/rebuild/a29.md]}
     benchmark: {required: false, status: not_required, reason: 既存読み込みの上限を維持し診断数の境界を試験}
+- id: CT-341
+  registration_version: 2
+  registered_at: '2026-12-24T09:20:00+00:00'
+  files: [src/rebuild/src/package/office/extended/ppt_charts.rs, src/rebuild/src/package/office/extended/slide_frame.rs, web/rebuild/view.ts, tests/rebuild/a28.py, tests/rebuild/a28_browser.py]
+  scope: pptx
+  category: charts
+  tags: [visibility, resources]
+  priority: P2
+  release_blocker: false
+  title: PowerPointの可視値照合後も2軸の棒グラフとドーナツの描画領域で停止する
+  target_version: rebuild-A28-3
+  status: tested
+  targets: [EC-01, EC-02]
+  fixtures: [A07]
+  assumptions: 合成の1枚、原本の全要素表示とは別判定
+  resolution:
+    policy: agreed
+    criterion: 2系列8本と4扇区の位置・色・数値を照合、非表示を除外し未知の書式や画像混在を拒否
+  verification:
+    lean: {required: false, status: not_required, reason: 有限描画プロファイル}
+    unit_test: {required: true, status: passed, version: rebuild-A28-3, command: python tests/rebuild/a28.py, evidence: [tests/rebuild/a28.py]}
+    integration_test: {required: true, status: passed, version: rebuild-A28-3, command: python tests/rebuild/a28_browser.py, evidence: [evidence/a28-3/README.md, tests/rebuild/a28_browser.py]}
+    benchmark: {required: false, status: not_required, reason: 上限と描画予算を維持}

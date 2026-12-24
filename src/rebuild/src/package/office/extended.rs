@@ -2,6 +2,9 @@
 //! XML and opaque resources remain addressable, but never become visible nodes.
 use super::*;
 mod embedded;
+mod ppt_charts;
+mod slide_frame;
+pub(super) use slide_frame::Plots;
 mod notes;
 mod ppt_metadata;
 mod word_aux;
@@ -250,7 +253,13 @@ fn chart_axes(node: &Node, stop: &mut Stop, first: &mut Option<Error>) -> Checke
     }
     Ok(())
 }
-fn check_charts(doc: &Input, files: &Files, left: &mut usize, stop: &mut Stop) -> Checked<()> {
+fn check_charts(
+    doc: &Input,
+    files: &Files,
+    left: &mut usize,
+    stop: &mut Stop,
+    plots: &mut Plots,
+) -> Checked<()> {
     let mut invalid = None;
     let mut budget = None;
     let mut found = None;
@@ -270,7 +279,7 @@ fn check_charts(doc: &Input, files: &Files, left: &mut usize, stop: &mut Stop) -
             let result = (|| -> Checked<()> {
                 require(slide.name == "p:sld")?;
                 let tree = slide.one("p:cSld")?.one("p:spTree")?;
-                let mut count = 0;
+                let mut selected = None;
                 for frame in tree.children.iter().filter(|n| n.name == "p:graphicFrame") {
                     let data = frame.one("a:graphic")?.one("a:graphicData")?;
                     if let Some(c) = data.child("c:chart") {
@@ -279,10 +288,12 @@ fn check_charts(doc: &Input, files: &Files, left: &mut usize, stop: &mut Stop) -
                         require(prefix(doc.profile, data.get("uri")?) == Some("c"))?;
                         let key = c.get("r:id")?;
                         doc.resolve(owner, key, "chart")?;
-                        count += usize::from(id == key);
+                        if id == key {
+                            require(selected.replace(frame).is_none())?;
+                        }
                     }
                 }
-                require(count == 1)?;
+                let frame = selected.ok_or(INVALID)?;
                 let chart = doc.root(&link.path)?;
                 let plot = chart.one("c:chart")?.one("c:plotArea")?;
                 let embedded = if let Some(ext) = chart.child("c:externalData") {
@@ -310,6 +321,19 @@ fn check_charts(doc: &Input, files: &Files, left: &mut usize, stop: &mut Stop) -
                         .verify(files.get(book).ok_or(INVALID)?, chart, plot, left)
                         .map_err(|e| ext.err(e.kind))?;
                 }
+                let mut reason = None;
+                if embedded.is_some()
+                    && doc.profile == Profile::Transitional
+                    && detailed_presentation(doc.root(&doc.main)?)
+                {
+                    rule = "chart-frame";
+                    match plots.bind(frame, chart, plot) {
+                        Ok(None) => return Ok(()),
+                        Ok(detail) => reason = detail,
+                        Err(e) if e.kind == Fault::Unsupported => (),
+                        Err(e) => return Err(e),
+                    }
+                }
                 let error = plot.err(Fault::Unsupported);
                 found.get_or_insert(error);
                 let kind = if plot.child("c:barChart").is_some() {
@@ -319,7 +343,7 @@ fn check_charts(doc: &Input, files: &Files, left: &mut usize, stop: &mut Stop) -
                 } else {
                     "plot-area"
                 };
-                stop.observe(Stage::Structure, error, kind);
+                stop.observe_reason(Stage::Structure, error, kind, reason);
                 Ok(())
             })();
             if let Err(e) = result {
@@ -392,7 +416,15 @@ fn ppt_theme_family(theme: &mut crate::Element<'_, '_>, left: &mut usize) -> Che
 
 #[cfg(test)]
 pub(super) fn parse(doc: &mut Input, files: &Files) -> Result<(), LoadError> {
-    parse_with_charts(doc, files, None, &mut Stop::default(), None).map(|_| ())
+    parse_with_charts(
+        doc,
+        files,
+        None,
+        &mut Stop::default(),
+        None,
+        &mut Plots::default(),
+    )
+    .map(|_| ())
 }
 
 pub(super) fn parse_with_charts(
@@ -401,6 +433,7 @@ pub(super) fn parse_with_charts(
     mut witness: Option<&mut Value>,
     stop: &mut Stop,
     mut order_notice: Option<&mut Option<Value>>,
+    plots: &mut Plots,
 ) -> Result<Vec<charts::Frame>, LoadError> {
     let mut left = 32768;
     let mut show_background = false;
@@ -616,7 +649,7 @@ pub(super) fn parse_with_charts(
         }
     }
     notes::validate(doc, files, &mut left)?;
-    check_charts(doc, files, &mut left, stop).map_err(at(Stage::Structure))?;
+    check_charts(doc, files, &mut left, stop, plots).map_err(at(Stage::Structure))?;
     Ok(frames)
 }
 

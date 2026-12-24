@@ -584,12 +584,14 @@ fn read_record(
     };
     let mut order_notice = None;
     let allow_order = NOTES_ORDER_APPROVED && allow_pptx && doc.profile == Profile::Transitional;
+    let mut plots = extended::Plots::new(!pixels.is_empty());
     let frames = extended::parse_with_charts(
         &mut doc,
         &files,
         witness,
         stop,
         allow_order.then_some(&mut order_notice),
+        &mut plots,
     );
     #[cfg(not(target_arch = "wasm32"))]
     {
@@ -642,7 +644,7 @@ fn read_record(
             "pptx",
             if detailed_presentation(main) {
                 if doc.profile == Profile::Transitional {
-                    deck::read(&doc, stop)
+                    deck::read(&doc, stop, &mut plots)
                 } else {
                     Err(UNSUPPORTED)
                 }
@@ -688,6 +690,7 @@ fn read_record(
         _ => return Err(at(Stage::Structure)(INVALID)),
     };
     let mut pages = pages.map_err(at(Stage::Structure))?;
+    require(plots.is_empty()).map_err(at(Stage::Structure))?;
     placements::attach(layers, &mut pages).map_err(at(Stage::Structure))?;
     if !pixels.is_empty() {
         trace.placement = Some("inline");
@@ -960,6 +963,15 @@ fn validate(kind: &str, pages: &[Page], files: &Files, doc: &Input) -> Checked<(
             // The section wire adds one LF at a verified soft break. Charge
             // its byte and line to the document-wide limits before emitting it.
             let soft = usize::from(item.preset.as_ref().is_some_and(|p| p.split.is_some()));
+            if let Some(series) = item.chart.as_ref().filter(|_| kind == "pptx") {
+                // Reserve all plot labels and primitives, even for a small ring.
+                count += 96;
+                total += series
+                    .iter()
+                    .filter_map(Value::as_str)
+                    .map(str::len)
+                    .sum::<usize>();
+            }
             total += item.text.len() + soft;
             count += 1;
             let n = usize::from(!item.text.is_empty()) + item.text.matches('\n').count() + soft;

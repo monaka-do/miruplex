@@ -6,6 +6,10 @@ use sheets::uint;
 
 mod cached;
 
+pub(super) fn bar_axis(high: f64) -> Checked<[f64; 3]> {
+    cached::bar_axis(high)
+}
+
 fn supported(ok: bool) -> Checked<()> {
     ok.then_some(()).ok_or(UNSUPPORTED)
 }

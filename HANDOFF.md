@@ -8,7 +8,7 @@ H8 の確認時点は `feature/ooxml-engine` の `5d8d1e0`。再開時は現在�
 
 [A29 の診断](docs/rebuild/a29.md)はホスト版 office のビルド後に `python tools/rebuild/diagnose.py --fixtures --compatible` で再測定。通常の読み込み成功・完全表示は別に判定する。
 
-[A23 の PowerPoint 再現改善](docs/rebuild/a23.md) は依頼者指定の未編集スマホ版 PDF で4枚64項目を照合。フォント差のみ参考。回転なしのプリセット図形のぼかし付き外影を修正。[A27](docs/rebuild/a23.md) は矢印の論理終点と描画軸端を分け、4方向の先端と短線を検査。現在は [A28](docs/rebuild/a28.md) の PowerPoint 完全表示を優先。CT-338 の編集用拡張と CT-339 の埋め込み Excel 1階層の値照合を検査後もグラフと画像予算等が残る。Excel は [A26](docs/codex-tasks-2026-12-21.md#a26) で Excel の配色・文字・凡例を照合し、A20 を再判定する。
+[A23 の PowerPoint 再現改善](docs/rebuild/a23.md) は依頼者指定の未編集スマホ版 PDF で4枚64項目を照合。フォント差のみ参考。回転なしのプリセット図形のぼかし付き外影を修正。[A27](docs/rebuild/a23.md) は矢印の論理終点と描画軸端を分け、4方向の先端と短線を検査。現在は [A28](docs/rebuild/a28.md) の PowerPoint 完全表示を優先。CT-341 の棒・ドーナツは2軸対照で描画。原本は余分な軸、画像との混在、表、継承、画像予算等が残る。Excel は [A26](docs/codex-tasks-2026-12-21.md#a26) で Excel の配色・文字・凡例を照合し、A20 を再判定する。
 
 `5d8d1e0` で確認した手順。再開時の [CI 設定](.github/workflows/ci.yml)、[検証器](tools/verify.py)、[新エンジンの検査](tools/rebuild/check_candidate.py) を参照し、Linux でリポジトリのルートから実行する。
 

@@ -408,6 +408,10 @@ fn automatic_step(span: f64) -> Checked<f64> {
         .ok_or(UNSUPPORTED)
 }
 
+pub(super) fn bar_axis(high: f64) -> Checked<[f64; 3]> {
+    Axis::default().resolve(0., high, false)
+}
+
 impl Axis {
     // Explicit CT_Scaling and CT_ValAx settings take precedence. Automatic
     // margins are an Excel approximation calibrated against A25, not ISO rules.

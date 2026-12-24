@@ -1,0 +1,15 @@
+{
+  "commit": "2f93c3050ad7ac0c6d621aa4f8d6128b1dd357f5",
+  "dirty": true,
+  "command": "python tests/rebuild/a28_browser.py",
+  "chromium": "156.0.8078.79",
+  "fonts_sha256": "e68c3f37fb914ea298c842aea11946c56b8bb1a53605b1239eb0ef0e99e13049",
+  "viewports": [
+    "1280x800@1"
+  ],
+  "output": "target/a28/plots-kgfbii87",
+  "sha256": {
+    "charts.png": "798e3f52eff586e99ac9942782b1530a946a3691bdb75491bab8b23f80315594",
+    "report.json": "fab2d1c8d00018060c5f7448fcd3d762dffe46e5a51a30f5ccd46760d11eb5a6"
+  }
+}

@@ -91,6 +91,16 @@ impl Stop {
 
     /// True only for the host collector and a recoverable local failure.
     pub(super) fn observe(&mut self, _stage: Stage, _error: Error, _rule: &'static str) -> bool {
+        self.observe_reason(_stage, _error, _rule, None)
+    }
+
+    pub(super) fn observe_reason(
+        &mut self,
+        _stage: Stage,
+        _error: Error,
+        _rule: &'static str,
+        _reason: Option<&'static str>,
+    ) -> bool {
         #[cfg(not(target_arch = "wasm32"))]
         if self.collector.is_some() {
             let (a0, detail) = self.take_rule();
@@ -101,6 +111,9 @@ impl Stop {
                 a0,
             );
             if let Some(c) = &mut self.collector {
+                if let Some(reason) = _reason {
+                    row["reason"] = json!(reason);
+                }
                 if _error.part_id == 0 && c.context != 0 {
                     row["contextPart"] = json!(c.context);
                 }

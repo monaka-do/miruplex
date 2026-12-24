@@ -302,6 +302,7 @@ fn check_node(n: &Node, mut scope: Context) -> Checked<()> {
         "a:lin"=>("ang=angle scaled=bool",""),
         "p:bgRef"=>("idx!=uint","a:srgbClr|a:schemeClr?"),
         "a:lnRef"|"a:fillRef"|"a:effectRef"=>("idx!=uint",FILL),
+        "p:spTree" if scope==Context::Slide=>("","!p:nvGrpSpPr !p:grpSpPr p:sp|p:graphicFrame*"),
         "p:spTree"=>("","!p:nvGrpSpPr !p:grpSpPr p:sp*"),
         "p:nvGrpSpPr"=>("","!p:cNvPr !p:cNvGrpSpPr !p:nvPr"),
         "p:grpSpPr"=>("","a:xfrm?"),
@@ -384,6 +385,10 @@ fn check_node(n: &Node, mut scope: Context) -> Checked<()> {
         } else {
             scope
         };
+        // Frame contents and the owner relationship are checked together.
+        if scope == Context::Slide && n.name == "p:spTree" && c.name == "p:graphicFrame" {
+            continue;
+        }
         check_node(c, child_scope)?;
     }
     if n.name == "p:bgPr" {

@@ -11,6 +11,8 @@ from load_summary import OFFICE
 
 LIMIT = 16 << 20
 MESSAGES = {
+    'extra-axis-reference': '棒グラフの2軸に未定義の軸参照が1個追加されている',
+    'mixed-picture-chart': '画像とグラフが混在する文書の描画順に未対応',
     'plot-bar': '棒グラフを含む描画領域に未対応',
     'plot-doughnut': 'ドーナツグラフを含む描画領域に未対応',
     'plot-area': 'グラフの描画領域に未対応',
@@ -57,6 +59,8 @@ def compare(old, new):
                                            if key(row) not in current],
             'loadRegressed': before['load'] != 'rejected' and doc['load'] == 'rejected',
             'primaryChanged': before['primary'] != doc['primary'],
+            'reasonChanged': [r.get('reason') for r in before['issues']] !=
+                             [r.get('reason') for r in doc['issues']],
             'warningsChanged': before['warnings'] != doc['warnings'],
             'blockedChanged': before['blocked'] != doc['blocked'],
         }
@@ -68,7 +72,7 @@ def display(report):
         print(sha, doc['load'], doc['visited'])
         for r in doc['issues']:
             marker = '*' if r == doc['primary'] else ' '
-            message = MESSAGES.get(r['rule'], '規則の検査で停止')
+            message = MESSAGES.get(r.get('reason', r['rule']), '規則の検査で停止')
             code = r['a0'] or r['stage']
             print(f"{marker} {r['severity']}[{code}.{r['rule']}] {message}"
                   f"  --> {r['stage']} part {r['part'] or r.get('contextPart', '?')} +{r['byte']}")
