@@ -46,7 +46,7 @@ class GateTest(unittest.TestCase):
             gate.extension_controls()
         expected = ['measure_office.py', 'e5.py', 'a18_2_browser.py', 'a17_1_browser.py',
                     'a17_3_browser.py', 'a18_3_browser.py', 'a18_1_browser.py', 'a18_4_browser.py',
-                    'a17_2_browser.py', 'a2.py', 'a4.py', 'a6.py', 'a21.py', 'a5.py',
+                    'a17_2_browser.py', 'a2.py', 'a4.py', 'a6.py', 'a21.py', 'a22.py', 'a5.py',
                     'image_controls.py', 'images.py']
         self.assertEqual(Counter(seen), Counter(expected))
         self.assertLess(seen.index('image_controls.py'), seen.index('images.py'))

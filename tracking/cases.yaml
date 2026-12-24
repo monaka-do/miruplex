@@ -10047,3 +10047,26 @@ cases:
       command: python tests/rebuild/a18_4_browser.py
       evidence: [docs/rebuild/a18-4.md]
     benchmark: {required: false, status: not_required, reason: 性能変更なし}
+- id: CT-331
+  registration_version: 2
+  registered_at: '2026-12-24T00:39:57.132480+00:00'
+  files: [src/rebuild/src/package/office/extended/notes.rs, tests/rebuild/a22.py, tests/rebuild/a17_1_browser.py]
+  scope: excel
+  category: visibility
+  tags: [privacy, security]
+  priority: P1
+  release_blocker: false
+  title: 書式付きの非表示コメントが単純テキスト限定の検査で停止する
+  target_version: rebuild-A22
+  status: tested
+  targets: [EC-01, EC-04]
+  fixtures: [A07]
+  assumptions: Transitional の非表示コメントで text/t を text/r/t に変えた合成例
+  resolution:
+    policy: agreed
+    criterion: 有効なランを検査して読み込み、著者・本文・非表示情報を露出せず表示指定は拒否する
+  verification:
+    lean: {required: false, status: not_required, reason: XML 構造の読込対照}
+    unit_test: {required: true, status: passed, version: rebuild-A22, command: python tests/rebuild/a22.py, evidence: [docs/rebuild/a22.md]}
+    integration_test: {required: true, status: passed, version: rebuild-A22, command: python tests/rebuild/a17_1_browser.py, evidence: [docs/rebuild/a22.md]}
+    benchmark: {required: false, status: not_required, reason: 資源上限は変更しない}

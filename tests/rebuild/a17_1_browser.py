@@ -35,6 +35,7 @@ def inspect(browser, server, before):
     page.wait_for_function('!!window.reader')
     session = page.context.new_cdp_session(page)
     seq = 0
+    markers = [AUTHOR, BODY]
 
     def render(name, data, accept):
         nonlocal seq
@@ -42,7 +43,7 @@ def inspect(browser, server, before):
         status = page.evaluate('([d,i])=>reader.openSection(new Uint8Array(d),i,1)', [list(data),seq])
         visible = page.locator('#page')
         tree = json.dumps(session.send('Accessibility.getFullAXTree'))
-        check(not any(marker in page.content()+tree+str(log) for marker in (AUTHOR,BODY)), name)
+        check(not any(marker in page.content()+tree+str(log) for marker in markers), name)
         check(not errors and page.evaluate('typeof globalThis.a171==="undefined"'), name)
         report[name] = {'sha256':digest(data), 'status':status}
         if not accept:
@@ -80,11 +81,20 @@ def inspect(browser, server, before):
         notes = render(f'notes{n}', pack(fixture(n)), not before)
         if not before:
             check(base==notes, ('DOM or PNG difference',n))
+        if n == 1 and not before:
+            from a22 import COMMENTS, FONT, VML, edit, private_parts
+            markers.extend([FONT, '_x0000_s1025'])
+            rich = edit(private_parts(), COMMENTS, 'Tahoma', FONT)
+            rich = edit(rich, COMMENTS, '<author></author>', f'<author>{AUTHOR}</author>')
+            rich = edit(rich, COMMENTS, '</r></text>', f'</r><r><t>{BODY}</t></r></text>')
+            check(base == render('rich1', pack(rich), True), 'A22 private note changed DOM or PNG')
+            render('rich-visible', pack(edit(rich, VML, 'visibility:hidden', 'visibility:visible')), False)
+            render('rich-event', pack(edit(rich, VML, '<div ', '<div onclick="globalThis.a171=1" ')), False)
     for name,data in rejected():
         render(name,data,False)
     check(server.served and set(server.served)=={report['wasm']}, 'worker module')
     page.close()
-    check(not errors and not any(m in str(log) for m in (AUTHOR,BODY)), 'late leak')
+    check(not errors and not any(m in str(log) for m in markers), 'late leak')
     (out/'report.json').write_text(json.dumps(report,indent=2)+'\n')
     print(f'A17-1: {seq} Reader checks, no leaks, execution or external requests')
 
