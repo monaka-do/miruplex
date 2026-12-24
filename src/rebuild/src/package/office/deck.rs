@@ -67,9 +67,18 @@ struct Sheet<'a> {
     has_title: bool,
 }
 impl<'a> Sheet<'a> {
-    fn parse(root: &'a Node, kind: &str, palette: &Palette) -> Checked<Self> {
+    fn parse(
+        root: &'a Node,
+        kind: &str,
+        palette: &Palette,
+        audit: Option<&mut Audit>,
+    ) -> Checked<Self> {
         require(root.name == kind)?;
-        validate(root)?;
+        if let Some(audit) = audit {
+            grammar::slide(root, audit)?;
+        } else {
+            validate(root)?;
+        }
         let common = root.one("p:cSld")?;
         if let Some(bg) = common.child("p:bg") {
             palette.background(bg)?;
@@ -192,6 +201,7 @@ impl Background {
     }
 }
 struct Plan {
+    byte: usize,
     background: Option<Background>,
     part: u64,
     hidden: bool,
@@ -259,6 +269,52 @@ pub(super) fn check_picture_owners(doc: &Input) -> Checked<()> {
     Ok(())
 }
 
+// Never return a partial plan. A collector can continue only past local
+// failures and cannot replace the first error, even at a later hard stop.
+struct Audit<'a> {
+    stop: &'a mut Stop,
+    first: Option<Error>,
+    reported: bool,
+    halted: bool,
+}
+
+impl Audit<'_> {
+    fn report(&mut self, phase: &'static str, node: &Node, error: Error) -> Checked<()> {
+        self.reported = true;
+        let first = *self.first.get_or_insert(error);
+        if !self.stop.deck_error(phase, node.part, node.byte, error) {
+            self.halted = true;
+            return Err(first);
+        }
+        Ok(())
+    }
+}
+
+// Count direct children in the already parsed trees; no relationship
+// traversal, decompression or guesses for ambiguous group headers.
+fn shape_count(doc: &Input, paths: &[&str]) -> Option<usize> {
+    paths.iter().try_fold(0usize, |total, path| {
+        let root = doc.roots.get(*path)?;
+        let tree = root.one("p:cSld").ok()?.one("p:spTree").ok()?;
+        let [nv, props, shapes @ ..] = tree.children.as_slice() else {
+            return None;
+        };
+        if root.name != "p:sld"
+            || nv.name != "p:nvGrpSpPr"
+            || props.name != "p:grpSpPr"
+            || shapes.iter().any(|sp| {
+                !matches!(
+                    sp.name.as_str(),
+                    "p:sp" | "p:graphicFrame" | "p:pic" | "p:grpSp" | "p:cxnSp" | "p:contentPart"
+                )
+            })
+        {
+            return None;
+        }
+        total.checked_add(shapes.len())
+    })
+}
+
 pub(super) fn read(
     doc: &Input,
     stop: &mut Stop,
@@ -297,7 +353,7 @@ pub(super) fn read(
     )? {
         let m = doc.root(path)?;
         let palette = Palette::parse(m, doc.root(doc.single(path, "theme")?)?)?;
-        let sheet = Sheet::parse(m, "p:sldMaster", &palette)?;
+        let sheet = Sheet::parse(m, "p:sldMaster", &palette, None)?;
         for l in slides::listing(
             doc,
             path,
@@ -307,95 +363,161 @@ pub(super) fn read(
             &mut layout_ids,
         )? {
             require(doc.single(l, "slideMaster")? == path)?;
-            let layout = Sheet::parse(doc.root(l)?, "p:sldLayout", &palette)?;
+            let layout = Sheet::parse(doc.root(l)?, "p:sldLayout", &palette, None)?;
             require(layouts.insert(l, (layout, path)).is_none())?;
         }
         masters.insert(path, Master { sheet, palette });
     }
     let mut plans = Vec::new();
     let mut repeated = LabelBudget::default();
-    for path in slides::listing(
+    let paths = slides::listing(
         doc,
         &doc.main,
         "p:sldIdLst",
         "p:sldId",
         "slide",
         &mut BTreeSet::new(),
-    )? {
-        let (layout, key) = layouts
-            .get(doc.single(path, "slideLayout")?)
-            .ok_or(INVALID)?;
-        let master = masters.get(key).ok_or(INVALID)?;
-        let root_slide = doc.root(path)?;
-        let selected = master.palette.override_for(root_slide, layout.root);
-        let palette = selected.as_ref().unwrap_or(&master.palette);
-        let slide = Sheet::parse(root_slide, "p:sld", palette)?;
-        let background = [root_slide, layout.root, master.sheet.root]
-            .iter()
-            .find_map(|n| n.child("p:cSld")?.child("p:bg"))
-            .map(|bg| palette.background(bg))
-            .transpose()?
-            .flatten();
-        let hidden = !flag(slide.root, "show", true)?;
-        let mut items = Vec::new();
-        // §19.3.1.45. The selected layout paints below all slide content.
-        // Never project master decorations, placeholders or hidden text.
-        if !hidden {
-            for &label in &layout.labels {
-                let mut item = resolve(label, layout, &master.sheet, root, palette, None)?;
-                let [x, y, w, h] = item.rect;
-                if x < 0. || y < 0. || x + w > size[0] + 1e-7 || y + h > size[1] + 1e-7 {
-                    return Err(label.err(Fault::Unsupported));
+    )?;
+    let collecting = stop.deck_collecting();
+    if collecting {
+        stop.deck_inventory(paths.len(), shape_count(doc, &paths));
+    }
+    let mut audit = Audit {
+        stop,
+        first: None,
+        reported: false,
+        halted: false,
+    };
+    for (ordinal, path) in paths.into_iter().enumerate() {
+        audit.stop.deck_slide();
+        audit.reported = false;
+        let plan = (|| -> Checked<Plan> {
+            let (layout, key) = layouts
+                .get(doc.single(path, "slideLayout")?)
+                .ok_or(INVALID)?;
+            let master = masters.get(key).ok_or(INVALID)?;
+            let root_slide = doc.root(path)?;
+            let selected = master.palette.override_for(root_slide, layout.root);
+            let palette = selected.as_ref().unwrap_or(&master.palette);
+            let slide = Sheet::parse(
+                root_slide,
+                "p:sld",
+                palette,
+                collecting.then_some(&mut audit),
+            )?;
+            let background = [root_slide, layout.root, master.sheet.root]
+                .iter()
+                .find_map(|n| n.child("p:cSld")?.child("p:bg"))
+                .map(|bg| palette.background(bg))
+                .transpose()?
+                .flatten();
+            let hidden = !flag(slide.root, "show", true)?;
+            let mut items = Vec::new();
+            // §19.3.1.45. The selected layout paints below all slide content.
+            // Never project master decorations, placeholders or hidden text.
+            if !hidden {
+                for &label in &layout.labels {
+                    let mut item = resolve(label, layout, &master.sheet, root, palette, None)?;
+                    let [x, y, w, h] = item.rect;
+                    if x < 0. || y < 0. || x + w > size[0] + 1e-7 || y + h > size[1] + 1e-7 {
+                        return Err(label.err(Fault::Unsupported));
+                    }
+                    preset::text_box(
+                        &mut item,
+                        label.one("p:spPr")?,
+                        label.one("p:txBody")?.one("a:bodyPr")?,
+                    )?;
+                    repeated.charge(item.text.len())?;
+                    items.push(item);
                 }
-                preset::text_box(
-                    &mut item,
-                    label.one("p:spPr")?,
-                    label.one("p:txBody")?.one("a:bodyPr")?,
-                )?;
-                repeated.charge(item.text.len())?;
-                items.push(item);
+            }
+            for sp in slide.shapes {
+                audit.stop.deck_shape();
+                let resolved = (|| -> Checked<()> {
+                    if sp.name == "p:pic" {
+                        if hidden {
+                            return Err(sp.err(Fault::Unsupported));
+                        }
+                        items.push(slide_picture::picture(doc, path, sp)?);
+                        return Ok(());
+                    }
+                    if sp.name == "p:graphicFrame" {
+                        let chart = plots.take(sp)?;
+                        if !hidden
+                            && !flag(
+                                sp.one("p:nvGraphicFramePr")?.one("p:cNvPr")?,
+                                "hidden",
+                                false,
+                            )?
+                        {
+                            items.push(chart);
+                        }
+                        return Ok(());
+                    }
+                    let item = resolve(sp, layout, &master.sheet, root, palette, Some(ordinal))?;
+                    if (!item.text.is_empty() || item.fill.is_some() || item.preset.is_some())
+                        && !hidden
+                        && !flag(sp.one("p:nvSpPr")?.one("p:cNvPr")?, "hidden", false)?
+                    {
+                        items.push(item)
+                    }
+
+                    Ok(())
+                })();
+                if let Err(e) = resolved {
+                    audit.report("shape", sp, e)?;
+                }
+            }
+            Ok(Plan {
+                background: if hidden { None } else { background },
+                byte: slide.root.byte,
+                part: slide.root.part,
+                hidden,
+                items,
+            })
+        })();
+        match plan {
+            Ok(plan) if audit.first.is_none() => plans.push(plan),
+            Ok(_) => (),
+            Err(e) if audit.halted => return Err(e),
+            // Grammar reports its own failed siblings, once per shape.
+            Err(_) if audit.reported => (),
+            Err(e) => {
+                let Some(node) = doc.roots.get(path) else {
+                    return Err(audit.first.unwrap_or(e));
+                };
+                audit.report("slide", node, e)?;
             }
         }
-        for sp in slide.shapes {
-            if sp.name == "p:pic" {
-                if hidden {
-                    return Err(sp.err(Fault::Unsupported));
-                }
-                items.push(slide_picture::picture(doc, path, sp)?);
-                continue;
-            }
-            if sp.name == "p:graphicFrame" {
-                let chart = plots.take(sp)?;
-                if !hidden
-                    && !flag(
-                        sp.one("p:nvGraphicFramePr")?.one("p:cNvPr")?,
-                        "hidden",
-                        false,
-                    )?
-                {
-                    items.push(chart);
-                }
-                continue;
-            }
-            let item = resolve(sp, layout, &master.sheet, root, palette, Some(plans.len()))?;
-            if (!item.text.is_empty() || item.fill.is_some() || item.preset.is_some())
-                && !hidden
-                && !flag(sp.one("p:nvSpPr")?.one("p:cNvPr")?, "hidden", false)?
-            {
-                items.push(item)
-            }
-        }
-        plans.push(Plan {
-            background: if hidden { None } else { background },
-            part: slide.root.part,
-            hidden,
-            items,
-        });
+    }
+    if let Some(first) = audit.first {
+        return Err(first);
     }
     if plans.is_empty() {
         return Err(UNSUPPORTED);
     }
-    Ok(plans.into_iter().map(|p| place(p, size)).collect())
+    let mut pages = Ok(Vec::new());
+    for plan in plans {
+        audit.stop.deck_layout();
+        let part = plan.part;
+        let byte = plan.byte;
+        match place(plan, size) {
+            Ok(page) => {
+                if let Ok(pages) = &mut pages {
+                    pages.push(page);
+                }
+            }
+            Err(e) => {
+                if pages.is_ok() {
+                    pages = Err(e);
+                }
+                if !audit.stop.deck_error("layout", part, byte, e) {
+                    break;
+                }
+            }
+        }
+    }
+    Ok(pages)
 }
 
 // Bound amplification from repeated layout text before retaining the plans.

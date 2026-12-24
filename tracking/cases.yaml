@@ -10578,3 +10578,26 @@ cases:
     unit_test: {required: true, status: passed, version: rebuild-A28-11, command: python tests/rebuild/a2811.py, evidence: [tests/rebuild/a2811.py]}
     integration_test: {required: true, status: passed, version: rebuild-A28-11, command: python tests/rebuild/a28_browser.py, evidence: [evidence/a28-11/README.md, tests/rebuild/a2811_browser.py]}
     benchmark: {required: false, status: not_required, reason: 既存の上限を維持}
+- id: CT-354
+  registration_version: 2
+  registered_at: '2026-12-24T23:07:35+00:00'
+  files: [src/rebuild/src/package/office/diagnostics.rs, src/rebuild/src/package/office/deck.rs, src/rebuild/src/package/office/deck/grammar.rs, tests/rebuild/a29.py, tools/rebuild/diagnose.py]
+  scope: pptx
+  category: drawing
+  tags: [resources]
+  priority: P2
+  release_blocker: false
+  title: 最初の図形失敗で独立した後続の停止と未検査数が分からない
+  target_version: rebuild-A29-audit
+  status: tested
+  targets: [EC-01, EC-02]
+  fixtures: [A07]
+  assumptions: 詳細経路の診断専用モード。図形の局所検査と独立したページ配置
+  resolution:
+    policy: agreed
+    criterion: 通常の主停止を維持し、複数の局所失敗・未試行・安全打切りを区別
+  verification:
+    lean: {required: false, status: not_required, reason: ホスト用の診断集計}
+    unit_test: {required: true, status: passed, version: rebuild-A29-audit, command: cargo test --manifest-path src/rebuild/Cargo.toml --lib a29_, evidence: [src/rebuild/src/package/office/diagnostics.rs]}
+    integration_test: {required: true, status: passed, version: rebuild-A29-audit, command: python tests/rebuild/a29.py, evidence: [tests/rebuild/a29.py, docs/rebuild/a29.md]}
+    benchmark: {required: false, status: not_required, reason: 同一読み込みと上限を維持し境界を試験}

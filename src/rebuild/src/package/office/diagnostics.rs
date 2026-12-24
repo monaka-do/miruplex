@@ -8,6 +8,13 @@ const CAP: usize = 64;
 #[derive(Default)]
 pub(in crate::package) struct Collector {
     issues: Vec<Value>,
+    findings: Vec<Value>,
+    deck_fatal: bool,
+    slides: Option<usize>,
+    shapes: Option<usize>,
+    slide_attempts: usize,
+    shape_attempts: usize,
+    layout_attempts: usize,
     truncated: bool,
     parts: usize,
     charts: usize,
@@ -33,10 +40,14 @@ impl Collector {
         if self.issues.iter().any(|r| r == &row) {
             return;
         }
-        if self.issues.len() == CAP {
+        if self.issues.len() + self.findings.len() >= CAP {
             self.truncated = true;
             if row["severity"] == "fatal" {
-                self.issues[CAP - 1] = row;
+                if self.findings.pop().is_some() {
+                    self.issues.push(row);
+                } else {
+                    self.issues[CAP - 1] = row;
+                }
             }
         } else {
             self.issues.push(row);
@@ -45,6 +56,74 @@ impl Collector {
 }
 
 impl Stop {
+    pub(super) fn deck_collecting(&self) -> bool {
+        #[cfg(not(target_arch = "wasm32"))]
+        return self.collector.is_some();
+        #[cfg(target_arch = "wasm32")]
+        false
+    }
+
+    pub(super) fn deck_inventory(&mut self, _slides: usize, _shapes: Option<usize>) {
+        #[cfg(not(target_arch = "wasm32"))]
+        if let Some(c) = &mut self.collector {
+            c.slides = Some(_slides);
+            c.shapes = _shapes;
+        }
+    }
+
+    pub(super) fn deck_slide(&mut self) {
+        #[cfg(not(target_arch = "wasm32"))]
+        if let Some(c) = &mut self.collector {
+            c.slide_attempts += 1;
+        }
+    }
+
+    pub(super) fn deck_shape(&mut self) {
+        #[cfg(not(target_arch = "wasm32"))]
+        if let Some(c) = &mut self.collector {
+            c.shape_attempts += 1;
+        }
+    }
+
+    pub(super) fn deck_layout(&mut self) {
+        #[cfg(not(target_arch = "wasm32"))]
+        if let Some(c) = &mut self.collector {
+            c.layout_attempts += 1;
+        }
+    }
+
+    // Keep the reader's own issue and reserve its slot even when the
+    // diagnostic walk encounters another, more severe, local failure.
+    pub(super) fn deck_error(
+        &mut self,
+        _phase: &'static str,
+        _part: u64,
+        _byte: usize,
+        _e: Error,
+    ) -> bool {
+        #[cfg(not(target_arch = "wasm32"))]
+        if let Some(c) = &mut self.collector {
+            let fatal = matches!(_e.kind, Fault::Limit | Fault::Forbidden);
+            let row = json!({"phase":_phase,"part":_part,"byte":_byte,
+                "errorPart":_e.part_id,"errorByte":_e.byte,"status":_e.kind.code()});
+            if !c.findings.contains(&row) {
+                if c.findings.len() + c.issues.len() >= CAP - 1 {
+                    c.truncated = true;
+                    if fatal {
+                        if let Some(last) = c.findings.last_mut() {
+                            *last = row;
+                        }
+                    }
+                } else {
+                    c.findings.push(row);
+                }
+            }
+            c.deck_fatal |= fatal;
+            return !c.truncated && !c.deck_fatal;
+        }
+        false
+    }
+
     #[cfg(not(target_arch = "wasm32"))]
     pub(super) fn dependencies(&mut self, doc: &Input, files: &Files) {
         if let Some(c) = &mut self.collector {
@@ -179,8 +258,13 @@ pub fn collect_diagnostics(bytes: &[u8], compatible: bool) -> Value {
             }
         }
     };
-    let fatal = c.issues.iter().any(|r| r["severity"] == "fatal");
+    let counts = |total: Option<usize>, checked: usize| json!({"total":total,"checked":checked,"unchecked":total.and_then(|n| n.checked_sub(checked))});
+    let coverage = json!({"version":1, "slides":counts(c.slides,c.slide_attempts),
+        "shapes":counts(c.shapes,c.shape_attempts),"layout":counts(c.slides,c.layout_attempts),
+        "rendering":"notRun"});
+    let fatal = c.deck_fatal || c.issues.iter().any(|r| r["severity"] == "fatal");
     json!({"version":1,"load":load,"primary":primary,"issues":c.issues,
+           "findings":c.findings,"coverage":coverage,
            "referencesToFailedParts":c.dependencies,"warnings":warnings,"blocked":blocked,"fatal":fatal,"truncated":c.truncated,
            "visited":{"parts":c.parts,"charts":c.charts}})
 }
@@ -188,6 +272,40 @@ pub fn collect_diagnostics(bytes: &[u8], compatible: bool) -> Value {
 #[cfg(all(test, not(target_arch = "wasm32")))]
 mod tests {
     use super::*;
+    #[test]
+    fn a29_deck_fatal_at_shared_cap() {
+        for fault in [Fault::Limit, Fault::Forbidden] {
+            let mut stop = Stop::default();
+            stop.collector = Some(Box::default());
+            stop.deck_inventory(1, Some(CAP + 1));
+            stop.deck_slide();
+            let mut first = None;
+            for pos in 0..=CAP {
+                stop.deck_shape();
+                let error = Error {
+                    part_id: 3,
+                    byte: pos + 1,
+                    kind: if pos == CAP - 1 {
+                        fault
+                    } else {
+                        Fault::Unsupported
+                    },
+                };
+                first.get_or_insert(error);
+                if !stop.deck_error("shape", 3, pos, error) {
+                    break;
+                }
+            }
+            let mut c = stop.collector.take().unwrap();
+            c.add(issue("Structure", first.unwrap(), "read", ""));
+            assert!(c.deck_fatal && c.truncated);
+            assert_eq!(c.shape_attempts, CAP);
+            assert_eq!(c.issues.len() + c.findings.len(), CAP);
+            assert_eq!(c.issues[0]["byte"], 1);
+            assert_eq!(c.findings.last().unwrap()["status"], fault.code());
+        }
+    }
+
     #[test]
     fn a29_cap_deduplicates_and_preserves_fatal() {
         let mut c = Collector::default();

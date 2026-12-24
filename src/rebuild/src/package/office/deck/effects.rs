@@ -255,6 +255,7 @@ mod tests {
             }
             place(
                 Plan {
+                    byte: 0,
                     background: None,
                     part: 1,
                     hidden: false,

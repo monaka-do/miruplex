@@ -44,13 +44,23 @@ def compare(old, new):
     def key(row):
         return (row.get('contextPart'), *(row[k] for k in ('stage', 'status', 'part', 'byte', 'rule', 'a0')))
 
+    def finding(row):
+        return tuple(row[k] for k in ('phase', 'part', 'byte', 'errorPart', 'errorByte', 'status'))
+
     result = {}
     for sha, doc in new['documents'].items():
         before = old['documents'][sha]
         if before['version'] != doc['version'] or before['truncated'] or doc['truncated']:
             raise ValueError
         previous, current = ({key(r) for r in d['issues']} for d in (before, doc))
+        if before['coverage']['version'] != doc['coverage']['version']:
+            raise ValueError
+        past, present = ({finding(r) for r in d['findings']} for d in (before, doc))
         result[sha] = {
+            'findingsAdded': [i for i, r in enumerate(doc['findings']) if finding(r) not in past],
+            'findingsNotObserved': [i for i, r in enumerate(before['findings']) if finding(r) not in present],
+            'coverageChanged': before['coverage'] != doc['coverage'],
+            'newFatal': doc['fatal'] and not before['fatal'],
             'added': [i for i, row in enumerate(doc['issues'])
                       if key(row) not in previous],
             # An earlier stop can also make a later issue disappear.
@@ -76,6 +86,11 @@ def display(report):
             code = r['a0'] or r['stage']
             print(f"{marker} {r['severity']}[{code}.{r['rule']}] {message}"
                   f"  --> {r['stage']} part {r['part'] or r.get('contextPart', '?')} +{r['byte']}")
+        print('  PPTX coverage', doc['coverage'])
+        print('  findings', len(doc['findings']))
+        for r in doc['findings']:
+            print(f"    {r['phase']} part {r['part']} +{r['byte']} {r['status']}"
+                  f"  --> part {r['errorPart'] or '?'} +{r['errorByte']}")
         for warning in doc['warnings']:
             print('  warning', warning)
         for owner, cause in doc['referencesToFailedParts']:
@@ -109,7 +124,9 @@ def main():
         corpus = [(sha256(raw).hexdigest(), raw)]
     docs = {sha: scan(raw, args.compatible) for sha, raw in corpus}
     counts = Counter(row['severity'] for d in docs.values() for row in d['issues'])
-    counts.update(warning=sum(len(d['warnings']) for d in docs.values()),
+    counts.update(findings=sum(len(d['findings']) for d in docs.values()),
+                  fatalDocuments=sum(d['fatal'] for d in docs.values()),
+                  warning=sum(len(d['warnings']) for d in docs.values()),
                   blocked=sum(len(d['blocked']) for d in docs.values()),
                   truncated=sum(d['truncated'] for d in docs.values()))
     report = dict(version=1, mode='compatible' if args.compatible else 'strict',
@@ -123,7 +140,7 @@ def main():
         if len(data) > 2 << 20:
             raise ValueError
         report['diff'] = diff = compare(json.loads(data), report)
-        failed = any(row['added'] or row['loadRegressed'] or
+        failed = any(row['added'] or row['findingsAdded'] or row['newFatal'] or row['loadRegressed'] or
                      (row['primaryChanged'] and not row['notObserved']) for row in diff.values())
     if args.json:
         print(json.dumps(report, ensure_ascii=False, sort_keys=True, indent=2))

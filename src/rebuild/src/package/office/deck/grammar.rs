@@ -257,7 +257,15 @@ pub(in super::super) fn validate(n: &Node) -> Checked<()> {
 
 // A21. A private placeholder must not expand the live inheritance grammar.
 // The extra geometry vocabulary is limited to standalone slide shapes.
-fn check_node(n: &Node, mut scope: Context) -> Checked<()> {
+fn check_node(n: &Node, scope: Context) -> Checked<()> {
+    inspect(n, scope, None)
+}
+
+pub(super) fn slide(n: &Node, audit: &mut Audit) -> Checked<()> {
+    inspect(n, Context::Slide, Some(audit))
+}
+
+fn inspect(n: &Node, mut scope: Context, mut audit: Option<&mut Audit>) -> Checked<()> {
     if scope == Context::Slide && n.name == "p:sp" {
         let nv = n.one("p:nvSpPr")?;
         scope = if super::direct_text(n)? {
@@ -421,6 +429,7 @@ fn check_node(n: &Node, mut scope: Context) -> Checked<()> {
     if shape && n.name == "a:prstGeom" && n.attr("prst") == Some("roundRect") {
         return super::preset::adjustment(n).map(|_| ());
     }
+    let mut first = None;
     for c in &n.children {
         let child_scope = if shape && n.name == "p:spPr" && c.name == "a:solidFill" {
             Context::ShapeFill
@@ -434,7 +443,21 @@ fn check_node(n: &Node, mut scope: Context) -> Checked<()> {
         {
             continue;
         }
-        check_node(c, child_scope)?;
+        // Only direct shape siblings are independent. A broken shape
+        // never reaches semantic resolution, nor does its containing slide.
+        if scope == Context::Slide && n.name == "p:spTree" && c.name == "p:sp" {
+            if let Some(scan) = audit.as_deref_mut() {
+                if let Err(e) = check_node(c, child_scope) {
+                    scan.report("grammar", c, e)?;
+                    first.get_or_insert(e);
+                }
+                continue;
+            }
+        }
+        inspect(c, child_scope, audit.as_deref_mut())?;
+    }
+    if let Some(e) = first {
+        return Err(e);
     }
     if n.name == "p:bgPr" {
         // §§19.3.1.2, 20.1.8.33/41. Check the supported background

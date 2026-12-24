@@ -10591,5 +10591,73 @@
         "evidence": "evidence/a28-11/README.md"
       }
     }
+  },
+  {
+    "version": 2,
+    "metric": "主停止差・超過・fatal欠落・後続試行",
+    "predicted": "各0件",
+    "method": "primary・上限・fatal・未試行を比較",
+    "id": "8f989fe5c7a44b8b888a33399779d34f",
+    "created": "2026-12-24T23:03:35+00:00",
+    "status": "implemented",
+    "peer": "qa2810",
+    "category": "安全性",
+    "files": [
+      "src/rebuild/src/package/office/diagnostics.rs",
+      "src/rebuild/src/package/office/deck.rs",
+      "src/rebuild/src/package/office/deck/grammar.rs",
+      "tools/rebuild/diagnose.py",
+      "tests/rebuild/a29.py",
+      "docs/rebuild/a29.md"
+    ],
+    "cases": [],
+    "history": [
+      {
+        "actor": "coordinator",
+        "decision": "candidate",
+        "reason": "A29 の上限境界で検証",
+        "at": "2026-12-24T23:03:35+00:00"
+      },
+      {
+        "actor": "coordinator",
+        "decision": "implemented",
+        "reason": "qa2810が通常比較と64枠の安全試験を承認",
+        "at": "2026-12-24T23:08:17+00:00"
+      }
+    ],
+    "task": "engine-a29audit",
+    "author": "root",
+    "idea": "共通64枠の境界で先頭失敗・末尾Limitと未試行を検査",
+    "basis": "qa2810提案。先頭とfatal保存の競合を検出",
+    "check": "通常対照と収集器の停止を照合",
+    "scores": {
+      "expected": {
+        "version": 1,
+        "actor": "coordinator",
+        "at": "2026-12-24T23:03:35+00:00",
+        "retrospective": false,
+        "ratings": {
+          "impact": 5,
+          "evidence": 4,
+          "reach": 3,
+          "efficiency": 5,
+          "safety": 5,
+          "testability": 5
+        },
+        "total": 90,
+        "critical": null,
+        "reason": "既存上限の境界を小さな独立試験で保証",
+        "source": "A29 設計レビュー",
+        "cost_basis": "estimate"
+      },
+      "actual": {
+        "version": 2,
+        "actor": "coordinator",
+        "at": "2026-12-24T23:08:18+00:00",
+        "hit": "yes",
+        "measured": "各0件",
+        "evidence": "docs/rebuild/a29.md"
+      }
+    }
   }
 ]

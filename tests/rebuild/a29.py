@@ -8,11 +8,139 @@ import unittest
 import a18_1 as notes
 from a18_1 import q, OFFICE
 from a28 import pictures
+from a2811 import SHAPE, numbered
 from audit_stops import inputs, pinned
 from diagnose import scan, compare
 from copy import deepcopy
 import re
 
+
+class PresentationAudit(unittest.TestCase):
+    def audit(self, doc, slides, shapes, layout):
+        result = scan(q.package(doc))
+        self.assertNotRegex(json.dumps(result), r'https?:|\.xml|\.rels|STALE_CACHE|PRIVATE|123456')
+        self.assertNotIn('model', result)
+        self.assertNotIn('pages', result)
+        coverage = result['coverage']
+        self.assertEqual(coverage['rendering'], 'notRun')
+        for name, (total, checked) in zip(('slides', 'shapes', 'layout'), (slides, shapes, layout)):
+            self.assertEqual(coverage[name], dict(total=total, checked=checked,
+                                                  unchecked=None if total is None else total-checked))
+        return result
+
+    def locations(self, doc, result, phase, ids):
+        expected = []
+        for i in ids:
+            path = notes.slide(i)
+            token = b'<p:sld ' if phase == 'layout' else b'<p:sp>'
+            expected.extend((phase, list(doc).index(path)+1, m.start(), 'unsupported')
+                            for m in re.finditer(token, doc[path]))
+        self.assertEqual([(r['phase'], r['part'], r['byte'], r['status'])
+                          for r in result['findings']], expected)
+
+    def test_local_failures(self):
+        doc = numbered(2)
+        for i in (1, 2):
+            path = notes.slide(i)
+            doc[path] = doc[path].replace(b'slidenum', b'datetimeFigureOut')
+        report = self.audit(doc, (2, 2), (2, 2), (2, 0))
+        self.assertEqual(len(report['findings']), 2)
+        self.locations(doc, report, 'shape', (1, 2))
+        self.assertEqual(report['issues'], [report['primary']])
+        self.assertEqual(report['primary']['byte'], doc[notes.slide(1)].index(b'<a:fld '))
+        for r, i in zip(report['findings'], (1, 2)):
+            self.assertEqual(r['errorByte'], doc[notes.slide(i)].index(b'<a:fld '))
+            self.assertEqual(r['errorPart'], r['part'])
+        self.assertEqual(report['load'], 'rejected')
+
+    def test_order_and_cache(self):
+        doc = numbered(2)
+        for i in (1, 2):
+            path = notes.slide(i)
+            doc[path] = doc[path].replace(b'slidenum', b'datetimeFigureOut')
+        original = scan(q.package(doc))
+        path = notes.slide(1)
+        doc[path] = doc[path].replace(b'STALE_CACHE', b'OTHER_CACHE')
+        self.assertEqual(scan(q.package(doc)), original)
+        first, second = re.findall(rb'<p:sldId [^>]+/>', doc[q.P])
+        doc[q.P] = doc[q.P].replace(first + second, second + first)
+        changed = scan(q.package(doc))
+        self.assertEqual(changed['findings'], original['findings'][::-1])
+        self.assertEqual(changed['primary']['part'], changed['findings'][0]['part'])
+        self.assertNotEqual(original['primary']['part'], changed['primary']['part'])
+
+    def test_sibling_shapes(self):
+        path = notes.slide(1)
+        for field, phase, attempts in [(b'datetimeFigureOut', 'shape', 3),
+                                      (b'PRIVATE', 'grammar', 1)]:
+            with self.subTest(phase=phase):
+                doc = numbered(2)
+                second = SHAPE.replace(b'id="9"', b'id="10"').replace(b'4294967295', b'123')
+                doc[path] = doc[path].replace(SHAPE, SHAPE+second).replace(b'slidenum', field)
+                report = self.audit(doc, (2, 2), (3, attempts), (2, 0))
+                self.locations(doc, report, phase, (1,))
+                self.assertEqual(report['issues'], [report['primary']])
+                self.assertEqual(report['load'], 'rejected')
+
+    def test_failed_slide(self):
+        doc = numbered(2)
+        path = notes.slide(1)
+        # Duplicate the shape ID. No resolution is safe on this slide.
+        doc[path] = doc[path].replace(SHAPE, SHAPE * 2)
+        report = self.audit(doc, (2, 2), (3, 1), (2, 0))
+        row, = report['findings']
+        self.assertEqual((row['phase'], row['part'], row['byte'], row['status']),
+                         ('slide', list(doc).index(path)+1, doc[path].index(b'<p:sld '), 'invalid'))
+        self.assertEqual(report['issues'], [report['primary']])
+
+    def test_truncation(self):
+        doc = numbered(2)
+        path = notes.slide(1)
+        # Keep the primary in one of 64 slots. Attempt 64 hits the limit.
+        shapes = b''.join(SHAPE.replace(b'id="9"', f'id="{i+2}"'.encode()).replace(
+            b'4294967295', str(i+10).encode()) for i in range(65))
+        doc[path] = doc[path].replace(SHAPE, shapes)
+        report = self.audit(doc, (2, 1), (66, 64), (2, 0))
+        self.assertTrue(report['truncated'])
+        self.assertEqual(report['issues'], [report['primary']])
+        ordinary = q.run_cli(OFFICE, q.package(doc))
+        for field in ('stage', 'status', 'part', 'byte'):
+            self.assertEqual(report['primary'][field], ordinary[field])
+        self.assertEqual(len(report['findings']), 63)
+        self.assertEqual(len({r['byte'] for r in report['findings']}), 63)
+
+    def test_layout_failures(self):
+        doc = numbered(2)
+        for i in (1, 2):
+            path = notes.slide(i)
+            doc[path] = doc[path].replace(b'11155680', b'12192000')
+        report = self.audit(doc, (2, 2), (2, 2), (2, 2))
+        self.locations(doc, report, 'layout', (1, 2))
+        self.assertIsNone(report['primary'])
+        self.assertEqual(report['load'], 'strict')
+        self.assertEqual([r['rule'] for r in report['issues']], ['placement'])
+
+    def test_rendering_is_independent(self):
+        # Same overflow case as a2810_browser.check. Native placement
+        # cannot establish browser font metrics or a successful paint.
+        from a2810 import mixed
+        doc = mixed((b'>B<', b'>BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB<'))
+        report = self.audit(doc, (1, 1), (1, 1), (1, 1))
+        self.assertEqual(report['load'], 'strict')
+        self.assertEqual(report['issues'], [])
+
+    def test_success_and_limit(self):
+        doc = numbered(2)
+        report = self.audit(doc, (2, 2), (2, 2), (2, 2))
+        self.assertEqual(report['load'], 'strict')
+        self.assertEqual(report['issues'], [])
+        self.assertEqual(report['findings'], [])
+        doc[notes.slide(1)] = b'<x>' + b'<a/>' * 4097 + b'</x>'
+        doc[notes.slide(2)] = doc[notes.slide(2)].replace(b'slidenum', b'PRIVATE')
+        report = self.audit(doc, (None, 0), (None, 0), (None, 0))
+        self.assertTrue(report['fatal'])
+        self.assertEqual(report['primary']['status'], 'limit')
+        self.assertEqual(report['findings'], [])
 
 
 class Diagnostics(unittest.TestCase):
@@ -78,6 +206,14 @@ class Diagnostics(unittest.TestCase):
     def test_two_charts_and_warnings(self):
         result = scan(self.corpus['6875b104'], True)
         self.assertEqual(result['visited']['charts'], 2)
+        self.assertEqual([(r['phase'], r['part'], r['byte'], r['errorPart'], r['errorByte'])
+                          for r in result['findings']], [
+            ('shape', 29, 1217, 29, 1217),
+            ('grammar', 33, 1220, 33, 1407), ('grammar', 33, 2188, 33, 2376),
+            ('grammar', 33, 3157, 33, 3345), ('grammar', 33, 4122, 33, 4533)])
+        for key, total, checked in [('slides', 6, 6), ('shapes', 35, 26), ('layout', 6, 0)]:
+            self.assertEqual(result['coverage'][key], dict(total=total, checked=checked,
+                                                          unchecked=total-checked))
         self.assertEqual([(r['stage'], r['part'], r['byte']) for r in result['issues']],
                          [('Structure', 29, 1217)])
         mixed = scan(q.package(pictures(True)), True)
@@ -118,6 +254,38 @@ class Diagnostics(unittest.TestCase):
         self.assertEqual(report['primary']['part'], q.run_cli(OFFICE, raw, '--compatible')['part'])
         self.assertEqual([r['contextPart'] for r in report['issues']], [48, 51])
         self.assertEqual(report['referencesToFailedParts'], [[25, 48], [25, 51]])
+
+    def test_audit_diff(self):
+        doc = numbered(2)
+        for i in (1, 2):
+            path = notes.slide(i)
+            doc[path] = doc[path].replace(b'slidenum', b'datetimeFigureOut')
+        raw = q.package(doc)
+        with tempfile.TemporaryDirectory() as folder:
+            src = Path(folder)/'PRIVATE.pptx'
+            src.write_bytes(raw)
+            cmd = [sys.executable, 'tools/rebuild/diagnose.py', str(src)]
+            human = subprocess.check_output(cmd)
+            self.assertIn(b'findings', human)
+            self.assertIn(b'unchecked', human)
+            self.assertNotIn(b'PRIVATE', human)
+            report = json.loads(subprocess.check_output(cmd+['--json']))
+            prior = deepcopy(report)
+            old, = prior['documents'].values()
+            old['findings'].pop()
+            baseline = Path(folder)/'baseline.json'
+            baseline.write_text(json.dumps(prior))
+            ci = cmd+['--json', '--baseline', str(baseline)]
+            diff = subprocess.run(ci, capture_output=True)
+            self.assertEqual(diff.returncode, 1)
+            row, = json.loads(diff.stdout)['diff'].values()
+            self.assertEqual(row['findingsAdded'], [1])
+            self.assertFalse(row['primaryChanged'])
+            reverse, = compare(report, prior).values()
+            self.assertEqual(reverse['findingsNotObserved'], [1])
+            old.pop('coverage')
+            baseline.write_text(json.dumps(prior))
+            self.assertEqual(subprocess.run(ci, capture_output=True).returncode, 2)
 
     def test_ci(self):
         old = dict(version=1, mode='strict', documents={'sha': scan(b'bad')})
