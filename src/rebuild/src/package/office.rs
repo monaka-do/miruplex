@@ -8,6 +8,9 @@ mod book;
 mod charts;
 mod compat;
 mod deck;
+pub(super) mod diagnostics;
+#[cfg(not(target_arch = "wasm32"))]
+pub use diagnostics::collect_diagnostics;
 mod extended;
 mod guard;
 mod media;
@@ -535,6 +538,10 @@ fn read_record(
     let graph =
         relationships::parse_graph_record(&files, true, stop, allow_master.then_some(&mut offsets))
             .map_err(at(Stage::Opc))?;
+    #[cfg(not(target_arch = "wasm32"))]
+    if !offsets.is_empty() {
+        stop.warn("P-MASTER-OVERRIDE-01/1.0");
+    }
     let mut doc = Input {
         trial_safe: try_ids && graph.profile == Profile::Transitional,
         profile: graph.profile,
@@ -583,7 +590,17 @@ fn read_record(
         witness,
         stop,
         allow_order.then_some(&mut order_notice),
-    )?;
+    );
+    #[cfg(not(target_arch = "wasm32"))]
+    {
+        if order_notice.is_some() {
+            stop.warn("P-NOTES-ORDER-01/1.0");
+        }
+        if frames.is_err() {
+            stop.dependencies(&doc, &files);
+        }
+    }
+    let frames = frames?;
     let mut layers = charts::project(&mut doc, frames).map_err(at(Stage::Structure))?;
     if !layers.is_empty() && !pixels.is_empty() {
         return Err(at(Stage::Structure)(UNSUPPORTED));

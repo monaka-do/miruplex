@@ -1,6 +1,8 @@
 //! A7: never export arbitrary part names, relationship URIs, targets or XML.
 #[derive(Default)]
 pub(super) struct Stop {
+    #[cfg(not(target_arch = "wasm32"))]
+    pub(super) collector: Option<Box<super::office::diagnostics::Collector>>,
     a0: &'static str,
     rule: &'static str,
     ordinal: u64,
@@ -72,6 +74,10 @@ impl Stop {
                 })
         });
         self.part = (fixed || numbered).then(|| path.to_owned());
+    }
+    #[cfg(not(target_arch = "wasm32"))]
+    pub(super) fn take_rule(&mut self) -> (&'static str, &'static str) {
+        (std::mem::take(&mut self.a0), std::mem::take(&mut self.rule))
     }
     #[cfg(not(target_arch = "wasm32"))]
     pub(super) fn report(self) -> serde_json::Value {

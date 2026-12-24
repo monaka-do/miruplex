@@ -8,6 +8,15 @@ fn main() {
         .unwrap();
     use rebuild_xml::package::office;
     let mode = std::env::args().nth(1);
+    if matches!(
+        mode.as_deref(),
+        Some("--diagnose" | "--diagnose-compatible")
+    ) {
+        return println!(
+            "{}",
+            office::collect_diagnostics(&raw, mode.as_deref() == Some("--diagnose-compatible"))
+        );
+    }
     if matches!(mode.as_deref(), Some("--summary" | "--summary-compatible")) {
         let (r, detail) = office::diagnose(&raw, mode.as_deref() == Some("--summary-compatible"));
         let out = match r {

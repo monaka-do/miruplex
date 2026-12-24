@@ -233,17 +233,25 @@ fn auxiliary(part: &xml::Part<'_>, profile: Profile, mime: &str) -> Checked<Node
     Ok(marker(part.part_id, first.name.local, first.byte))
 }
 
-fn chart_axes(node: &Node) -> Checked<()> {
+fn chart_axes(node: &Node, stop: &mut Stop, first: &mut Option<Error>) -> Checked<()> {
     if matches!(node.name.as_str(), "c:axId" | "c:crossAx") {
-        node.leaf(&node.name, &["val"])?;
-        sheets::uint(node.get("val")?).map_err(|_| node.err(Fault::Invalid))?;
+        let check = node
+            .leaf(&node.name, &["val"])
+            .and_then(|_| sheets::uint(node.get("val")?).map_err(|_| node.err(Fault::Invalid)));
+        if let Err(e) = check {
+            if !stop.observe(Stage::Structure, e, "chart-axis") {
+                return Err(e);
+            }
+            first.get_or_insert(e);
+        }
     }
     for child in &node.children {
-        chart_axes(child)?;
+        chart_axes(child, stop, first)?;
     }
     Ok(())
 }
-fn check_charts(doc: &Input, files: &Files, left: &mut usize) -> Checked<()> {
+fn check_charts(doc: &Input, files: &Files, left: &mut usize, stop: &mut Stop) -> Checked<()> {
+    let mut invalid = None;
     let mut budget = None;
     let mut found = None;
     for (owner, links) in &doc.links {
@@ -256,49 +264,74 @@ fn check_charts(doc: &Input, files: &Files, left: &mut usize) -> Checked<()> {
                 // Sheet anchors are checked separately by charts::bind.
                 continue;
             }
-            require(slide.name == "p:sld")?;
-            let tree = slide.one("p:cSld")?.one("p:spTree")?;
-            let mut count = 0;
-            for frame in tree.children.iter().filter(|n| n.name == "p:graphicFrame") {
-                let data = frame.one("a:graphic")?.one("a:graphicData")?;
-                if let Some(c) = data.child("c:chart") {
-                    order(data, "c:chart")?;
-                    c.leaf("c:chart", &["r:id"])?;
-                    require(prefix(doc.profile, data.get("uri")?) == Some("c"))?;
-                    let key = c.get("r:id")?;
-                    doc.resolve(owner, key, "chart")?;
-                    count += usize::from(id == key);
+            stop.visited(true, || files.get(&link.path).map_or(0, |f| f.id));
+            let mut rule = "chart-reference";
+            let mut axes = None;
+            let result = (|| -> Checked<()> {
+                require(slide.name == "p:sld")?;
+                let tree = slide.one("p:cSld")?.one("p:spTree")?;
+                let mut count = 0;
+                for frame in tree.children.iter().filter(|n| n.name == "p:graphicFrame") {
+                    let data = frame.one("a:graphic")?.one("a:graphicData")?;
+                    if let Some(c) = data.child("c:chart") {
+                        order(data, "c:chart")?;
+                        c.leaf("c:chart", &["r:id"])?;
+                        require(prefix(doc.profile, data.get("uri")?) == Some("c"))?;
+                        let key = c.get("r:id")?;
+                        doc.resolve(owner, key, "chart")?;
+                        count += usize::from(id == key);
+                    }
                 }
-            }
-            require(count == 1)?;
-            let chart = doc.root(&link.path)?;
-            let plot = chart.one("c:chart")?.one("c:plotArea")?;
-            let embedded = if let Some(ext) = chart.child("c:externalData") {
-                let rel = chart.one("c:externalData")?.get("r:id")?;
-                let book = doc
-                    .resolve(&link.path, rel, "package")
-                    .map_err(|_| ext.err(Fault::Invalid))?;
-                require(doc.single(&link.path, "package")? == book)?;
-                Some((ext, book))
-            } else {
-                require(doc.related(&link.path, "package").is_empty())?;
-                None
-            };
-            chart_axes(plot)?;
-            if let Some((ext, book)) = embedded {
-                if budget.is_none() {
-                    budget = Some(embedded::Shared::new(doc, files)?);
+                require(count == 1)?;
+                let chart = doc.root(&link.path)?;
+                let plot = chart.one("c:chart")?.one("c:plotArea")?;
+                let embedded = if let Some(ext) = chart.child("c:externalData") {
+                    let rel = chart.one("c:externalData")?.get("r:id")?;
+                    let book = doc
+                        .resolve(&link.path, rel, "package")
+                        .map_err(|_| ext.err(Fault::Invalid))?;
+                    require(doc.single(&link.path, "package")? == book)?;
+                    Some((ext, book))
+                } else {
+                    require(doc.related(&link.path, "package").is_empty())?;
+                    None
+                };
+                chart_axes(plot, stop, &mut axes)?;
+                if let Some(e) = axes {
+                    return Err(e);
                 }
-                let shared = budget.as_mut().ok_or(INVALID)?;
-                shared
-                    .verify(files.get(book).ok_or(INVALID)?, chart, plot, left)
-                    .map_err(|e| ext.err(e.kind))?;
+                rule = "chart-workbook";
+                if let Some((ext, book)) = embedded {
+                    if budget.is_none() {
+                        budget = Some(embedded::Shared::new(doc, files)?);
+                    }
+                    let shared = budget.as_mut().ok_or(INVALID)?;
+                    shared
+                        .verify(files.get(book).ok_or(INVALID)?, chart, plot, left)
+                        .map_err(|e| ext.err(e.kind))?;
+                }
+                let error = plot.err(Fault::Unsupported);
+                found.get_or_insert(error);
+                let kind = if plot.child("c:barChart").is_some() {
+                    "plot-bar"
+                } else if plot.child("c:doughnutChart").is_some() {
+                    "plot-doughnut"
+                } else {
+                    "plot-area"
+                };
+                stop.observe(Stage::Structure, error, kind);
+                Ok(())
+            })();
+            if let Err(e) = result {
+                if axes.is_none() && !stop.observe(Stage::Structure, e, rule) {
+                    return Err(invalid.unwrap_or(e));
+                }
+                invalid.get_or_insert(e);
             }
-            found.get_or_insert_with(|| plot.err(Fault::Unsupported));
         }
     }
     // An unsigned axis is necessary, not sufficient for chart support.
-    if let Some(error) = found {
+    if let Some(error) = invalid.or(found) {
         Err(error)
     } else {
         Ok(())
@@ -383,177 +416,197 @@ pub(super) fn parse_with_charts(
                 .get(*path)
                 .is_none_or(|t| t != relationships::DRAWING)
     });
+    let mut first = None;
     for (path, entry) in ordered {
         if path == MANIFEST || path.ends_with(".rels") {
             continue;
         }
-        let ty = &doc.types[path];
-        let id = entry.id;
-        let opc = at_part(id, Stage::Opc);
-        let structure = at_part(id, Stage::Structure);
-        if matches!(ty.as_str(), relationships::NOTES | relationships::VML) {
-            // The pair is validated below in its owning worksheet context.
-            doc.roots.insert(path.clone(), marker(id, ty, 0));
-            continue;
-        }
-        if !path.ends_with(".xml") {
-            match ty.as_str() {
-                "image/png" | "image/jpeg" if doc.picture(path) => {}
-                EMBED => {
-                    // Only check_charts may inspect a single internal workbook layer.
-                    require(entry.bytes.starts_with(b"PK\x03\x04")).map_err(opc)?;
-                }
-                _ => binary_part(ty, &entry.bytes).map_err(opc)?,
+        stop.visited(false, || entry.id);
+        let frame_count = frames.len();
+        let result = (|| -> Result<(), LoadError> {
+            let ty = &doc.types[path];
+            let id = entry.id;
+            let opc = at_part(id, Stage::Opc);
+            let structure = at_part(id, Stage::Structure);
+            if matches!(ty.as_str(), relationships::NOTES | relationships::VML) {
+                // The pair is validated below in its owning worksheet context.
+                doc.roots.insert(path.clone(), marker(id, ty, 0));
+                return Ok(());
             }
-            doc.roots.insert(path.clone(), marker(id, ty, 0));
-            continue;
-        }
-        let role = expected(ty);
-        let style = role == Ok("w:styles") || ty == EFFECTS;
-        let mut part = document::parse_limited(entry, if style { 12000 } else { 4096 })
-            .inspect_err(|e| {
-                if e.kind == Fault::Limit && role == Ok("c:chartSpace") && !frames.is_empty() {
-                    stop.set("S06", "chart-xml-limit", path, id, None);
+            if !path.ends_with(".xml") {
+                match ty.as_str() {
+                    "image/png" | "image/jpeg" if doc.picture(path) => {}
+                    EMBED => {
+                        // Only check_charts may inspect a single internal workbook layer.
+                        require(entry.bytes.starts_with(b"PK\x03\x04")).map_err(opc)?;
+                    }
+                    _ => binary_part(ty, &entry.bytes).map_err(opc)?,
                 }
-            })
-            .map_err(at_part(id, Stage::Xml))?;
-        if doc.trial_safe {
-            doc.trial_safe = guard::inspect(&part, ty);
-        }
-        if doc.profile == Profile::Transitional {
-            if let Some(aux) = word_aux::read(ty, &mut part, &mut left, &mut show_background)? {
-                doc.roots.insert(path.clone(), aux);
-                continue;
+                doc.roots.insert(path.clone(), marker(id, ty, 0));
+                return Ok(());
             }
-        }
-        let office_mce = matches!(
-            role,
-            Ok("w:document" | "w:hdr" | "w:ftr" | "x:worksheet" | "xdr:wsDr" | "p:sld")
-        );
-        if role == Ok("w:styles")
-            || ty == EFFECTS
-            || matches!(
-                ty.strip_prefix(MIME),
-                Some(
-                    "wordprocessingml.numbering+xml"
-                        | "wordprocessingml.fontTable+xml"
-                        | "wordprocessingml.webSettings+xml"
-                )
-            )
-        {
-            crate::mce::unused_ignorable(
-                &mut part,
-                &[
-                    "http://schemas.microsoft.com/office/word/2010/wordml",
-                    "http://schemas.microsoft.com/office/word/2010/wordprocessingDrawing",
-                ],
-            )
-            .map_err(at_part(id, Stage::Mce))?;
-        }
-        let n = if word_private::validate(ty, &mut part, doc.profile, &mut left)
-            .map_err(&structure)?
-        {
-            marker(id, ty, 0)
-        } else if let Ok(root) = role {
-            let mut selected = if office_mce {
-                crate::mce::office(&mut part, doc.profile, |ns| {
-                    prefix(doc.profile, ns).is_some()
-                        || (root == "xdr:wsDr" && ns == xdr(doc.profile))
+            let role = expected(ty);
+            let style = role == Ok("w:styles") || ty == EFFECTS;
+            let mut part = document::parse_limited(entry, if style { 12000 } else { 4096 })
+                .inspect_err(|e| {
+                    if e.kind == Fault::Limit && role == Ok("c:chartSpace") && !frames.is_empty() {
+                        stop.set("S06", "chart-xml-limit", path, id, None);
+                    }
                 })
-            } else {
-                crate::mce::select(&part, &[])
+                .map_err(at_part(id, Stage::Xml))?;
+            if doc.trial_safe {
+                doc.trial_safe = guard::inspect(&part, ty);
             }
-            .map_err(at_part(id, Stage::Mce))?;
-            // The selected sheet still has to pass normal namespace checks.
-            // Identify the first unsupported name without exporting its URI.
-            if root == "x:worksheet" && frames.iter().any(|f| f.owns(path)) {
-                let mut pending = vec![&selected];
-                while let Some(element) = pending.pop() {
-                    let start = element.start;
-                    if element_key(doc.profile, &start.name, true).is_err()
-                        || start
-                            .attributes
-                            .iter()
-                            .any(|a| key(doc.profile, &a.name).is_err())
-                    {
-                        stop.set("U07", "extension-namespace", path, id, None);
-                        return Err(structure(Error {
-                            byte: start.byte,
-                            ..UNSUPPORTED
-                        }));
-                    }
-                    pending.extend(element.children.iter().rev());
+            if doc.profile == Profile::Transitional {
+                if let Some(aux) = word_aux::read(ty, &mut part, &mut left, &mut show_background)? {
+                    doc.roots.insert(path.clone(), aux);
+                    return Ok(());
                 }
             }
-            let ppt_theme = root == "a:theme"
-                && doc.profile == Profile::Transitional
-                && expected(&doc.types[&doc.main]) == Ok("p:presentation");
-            if ppt_theme {
-                ppt_theme_family(&mut selected, &mut left).map_err(&structure)?;
-            }
-            if doc.profile == Profile::Transitional
-                && matches!(
-                    root,
-                    "p:presentation" | "p:sld" | "p:sldMaster" | "p:sldLayout"
-                )
-                && expected(&doc.types[&doc.main]) == Ok("p:presentation")
-            {
-                ppt_metadata::project(&mut selected, &mut left).map_err(&structure)?;
-            }
-            let mut n = selected_node(doc.profile, id, selected, &mut left, root == "x:worksheet")
-                .map_err(&structure)?;
-            if path == &doc.main && root == "p:presentation" && n.name == root {
-                if let Some(out) = order_notice.take() {
-                    *out = repair_list_order(&mut n, &part);
-                }
-            }
-            if root == "a:theme" {
-                if n.child("a:objectDefaults").is_some()
-                    || n.child("a:extraClrSchemeLst").is_some()
-                    || n.child("a:themeElements")
-                        .and_then(|e| e.child("a:clrScheme"))
-                        .is_some_and(|p| p.children.iter().any(|c| c.child("a:sysClr").is_some()))
-                {
-                    if doc.profile != Profile::Transitional {
-                        return Err(structure(UNSUPPORTED));
-                    }
-                    // CT_StyleMatrix uses the same inert transforms and line joins.
-                    theme::check(
-                        &n,
-                        ppt_theme || expected(&doc.types[&doc.main]) == Ok("w:document"),
+            let office_mce = matches!(
+                role,
+                Ok("w:document" | "w:hdr" | "w:ftr" | "x:worksheet" | "xdr:wsDr" | "p:sld")
+            );
+            if role == Ok("w:styles")
+                || ty == EFFECTS
+                || matches!(
+                    ty.strip_prefix(MIME),
+                    Some(
+                        "wordprocessingml.numbering+xml"
+                            | "wordprocessingml.fontTable+xml"
+                            | "wordprocessingml.webSettings+xml"
                     )
-                    .map_err(at_part(id, Stage::Xsd))?;
+                )
+            {
+                crate::mce::unused_ignorable(
+                    &mut part,
+                    &[
+                        "http://schemas.microsoft.com/office/word/2010/wordml",
+                        "http://schemas.microsoft.com/office/word/2010/wordprocessingDrawing",
+                    ],
+                )
+                .map_err(at_part(id, Stage::Mce))?;
+            }
+            let n = if word_private::validate(ty, &mut part, doc.profile, &mut left)
+                .map_err(&structure)?
+            {
+                marker(id, ty, 0)
+            } else if let Ok(root) = role {
+                let mut selected = if office_mce {
+                    crate::mce::office(&mut part, doc.profile, |ns| {
+                        prefix(doc.profile, ns).is_some()
+                            || (root == "xdr:wsDr" && ns == xdr(doc.profile))
+                    })
                 } else {
-                    let checked =
-                        crate::mce::select(&part, &[]).map_err(at_part(id, Stage::Mce))?;
-                    crate::structure::selected(id, checked, doc.profile, Role::Theme)
+                    crate::mce::select(&part, &[])
+                }
+                .map_err(at_part(id, Stage::Mce))?;
+                // The selected sheet still has to pass normal namespace checks.
+                // Identify the first unsupported name without exporting its URI.
+                if root == "x:worksheet" && frames.iter().any(|f| f.owns(path)) {
+                    let mut pending = vec![&selected];
+                    while let Some(element) = pending.pop() {
+                        let start = element.start;
+                        if element_key(doc.profile, &start.name, true).is_err()
+                            || start
+                                .attributes
+                                .iter()
+                                .any(|a| key(doc.profile, &a.name).is_err())
+                        {
+                            stop.set("U07", "extension-namespace", path, id, None);
+                            return Err(structure(Error {
+                                byte: start.byte,
+                                ..UNSUPPORTED
+                            }));
+                        }
+                        pending.extend(element.children.iter().rev());
+                    }
+                }
+                let ppt_theme = root == "a:theme"
+                    && doc.profile == Profile::Transitional
+                    && expected(&doc.types[&doc.main]) == Ok("p:presentation");
+                if ppt_theme {
+                    ppt_theme_family(&mut selected, &mut left).map_err(&structure)?;
+                }
+                if doc.profile == Profile::Transitional
+                    && matches!(
+                        root,
+                        "p:presentation" | "p:sld" | "p:sldMaster" | "p:sldLayout"
+                    )
+                    && expected(&doc.types[&doc.main]) == Ok("p:presentation")
+                {
+                    ppt_metadata::project(&mut selected, &mut left).map_err(&structure)?;
+                }
+                let mut n =
+                    selected_node(doc.profile, id, selected, &mut left, root == "x:worksheet")
+                        .map_err(&structure)?;
+                if path == &doc.main && root == "p:presentation" && n.name == root {
+                    if let Some(out) = order_notice.take() {
+                        *out = repair_list_order(&mut n, &part);
+                    }
+                }
+                if root == "a:theme" {
+                    if n.child("a:objectDefaults").is_some()
+                        || n.child("a:extraClrSchemeLst").is_some()
+                        || n.child("a:themeElements")
+                            .and_then(|e| e.child("a:clrScheme"))
+                            .is_some_and(|p| {
+                                p.children.iter().any(|c| c.child("a:sysClr").is_some())
+                            })
+                    {
+                        if doc.profile != Profile::Transitional {
+                            return Err(structure(UNSUPPORTED));
+                        }
+                        // CT_StyleMatrix uses the same inert transforms and line joins.
+                        theme::check(
+                            &n,
+                            ppt_theme || expected(&doc.types[&doc.main]) == Ok("w:document"),
+                        )
                         .map_err(at_part(id, Stage::Xsd))?;
+                    } else {
+                        let checked =
+                            crate::mce::select(&part, &[]).map_err(at_part(id, Stage::Mce))?;
+                        crate::structure::selected(id, checked, doc.profile, Role::Theme)
+                            .map_err(at_part(id, Stage::Xsd))?;
+                    }
+                }
+                if n.name != root {
+                    return Err(at(Stage::Structure)(n.err(Fault::Invalid)));
+                }
+                if matches!(root, "p:notes" | "p:notesMaster") {
+                    deck::private_part(&n).map_err(&structure)?;
+                    // Keep the XML and relationships in the original package.
+                    // Store only the root's provenance in the projection input.
+                    marker(id, root, n.byte)
+                } else {
+                    n
+                }
+            } else {
+                auxiliary(&part, doc.profile, ty).map_err(&structure)?
+            };
+            if n.name == "xdr:wsDr" && !doc.related(path, "chart").is_empty() {
+                charts::bind(doc, files, path, &n, &mut frames).map_err(structure)?;
+                if let Some(out) = witness.as_deref_mut() {
+                    *out = json!(frames
+                        .iter()
+                        .map(charts::Frame::witness)
+                        .collect::<Vec<_>>());
                 }
             }
-            if n.name != root {
-                return Err(at(Stage::Structure)(n.err(Fault::Invalid)));
+            doc.roots.insert(path.clone(), n);
+            Ok(())
+        })();
+        if let Err(e) = result {
+            // No dependent validation with incomplete roots or half-bound frames.
+            let recover = stop.observe(e.stage, e.error, "part");
+            if !recover || frames.len() != frame_count {
+                return Err(first.unwrap_or(e));
             }
-            if matches!(root, "p:notes" | "p:notesMaster") {
-                deck::private_part(&n).map_err(&structure)?;
-                // Keep the XML and relationships in the original package.
-                // Store only the root's provenance in the projection input.
-                marker(id, root, n.byte)
-            } else {
-                n
-            }
-        } else {
-            auxiliary(&part, doc.profile, ty).map_err(&structure)?
-        };
-        if n.name == "xdr:wsDr" && !doc.related(path, "chart").is_empty() {
-            charts::bind(doc, files, path, &n, &mut frames).map_err(structure)?;
-            if let Some(out) = witness.as_deref_mut() {
-                *out = json!(frames
-                    .iter()
-                    .map(charts::Frame::witness)
-                    .collect::<Vec<_>>());
-            }
+            first.get_or_insert(e);
         }
-        doc.roots.insert(path.clone(), n);
+    }
+    if let Some(e) = first {
+        return Err(e);
     }
     if show_background {
         // The main part can precede or follow settings in the package.
@@ -563,7 +616,7 @@ pub(super) fn parse_with_charts(
         }
     }
     notes::validate(doc, files, &mut left)?;
-    check_charts(doc, files, &mut left).map_err(at(Stage::Structure))?;
+    check_charts(doc, files, &mut left, stop).map_err(at(Stage::Structure))?;
     Ok(frames)
 }
 

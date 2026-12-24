@@ -10256,3 +10256,26 @@ cases:
     unit_test: {required: true, status: passed, version: rebuild-A28-2, command: cargo test --manifest-path src/rebuild/Cargo.toml --lib a28_sibling, evidence: [src/rebuild/src/package/office/extended/embedded.rs]}
     integration_test: {required: true, status: passed, version: rebuild-A28-2, command: python tests/rebuild/a21.py EmbeddedWorkbook, evidence: [tests/rebuild/a21.py, docs/rebuild/a28.md]}
     benchmark: {required: false, status: not_required, reason: 上限を維持し兄弟の境界を試験}
+- id: CT-340
+  registration_version: 2
+  registered_at: '2026-12-24T08:49:00+00:00'
+  files: [src/rebuild/src/package/office/diagnostics.rs, src/rebuild/src/package/office/extended.rs, tests/rebuild/a29.py]
+  scope: pptx
+  category: charts
+  tags: [resources]
+  priority: P2
+  release_blocker: false
+  title: 部品番号が未確定の別々のグラフ参照エラーが一件にまとめられる
+  target_version: rebuild-A29
+  status: tested
+  targets: [EC-01, EC-02]
+  fixtures: [A07]
+  assumptions: 診断専用モードで異なるグラフに同一の参照不整合。表示可否は通常経路を維持
+  resolution:
+    policy: agreed
+    criterion: 検査中の部品IDで2件を区別し、通常経路の停止位置と両参照を維持
+  verification:
+    lean: {required: false, status: not_required, reason: ホスト用の診断集計}
+    unit_test: {required: true, status: passed, version: rebuild-A29, command: cargo test --manifest-path src/rebuild/Cargo.toml --lib a29_, evidence: [src/rebuild/src/package/office/diagnostics.rs]}
+    integration_test: {required: true, status: passed, version: rebuild-A29, command: python tests/rebuild/a29.py, evidence: [tests/rebuild/a29.py, docs/rebuild/a29.md]}
+    benchmark: {required: false, status: not_required, reason: 既存読み込みの上限を維持し診断数の境界を試験}
