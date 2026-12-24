@@ -10209,3 +10209,27 @@ cases:
     unit_test: {required: true, status: passed, version: rebuild-A27, command: python tests/rebuild/a23.py, evidence: [tests/rebuild/a23_boundary.py]}
     integration_test: {required: true, status: passed, version: rebuild-A27, command: python tests/rebuild/a23.py, evidence: [docs/rebuild/a23.md, evidence/a27/record.json]}
     benchmark: {required: false, status: not_required, reason: 描画予算の変更なし}
+
+- id: CT-338
+  registration_version: 2
+  registered_at: '2026-12-24T07:49:00+00:00'
+  files: [src/rebuild/src/package/office/extended/ppt_metadata.rs, src/rebuild/src/package/office/extended.rs, tests/rebuild/a21.py]
+  scope: pptx
+  category: drawing
+  tags: [visibility, resources]
+  priority: P2
+  release_blocker: false
+  title: PowerPointの区分・空ガイドと無効な折返し設定の拡張で停止する
+  target_version: rebuild-A28-1
+  status: tested
+  targets: [EC-01, EC-02]
+  fixtures: [A07]
+  assumptions: Transitionalの主部品末尾の2拡張と図形のMac設定値0。グラフの表示は別判定
+  resolution:
+    policy: agreed
+    criterion: 正しい所属・無効設定を通し、ID重複・誤参照・不明な設定・二重リストを拒否
+  verification:
+    lean: {required: false, status: not_required, reason: 表示用の拡張構造検査}
+    unit_test: {required: true, status: passed, version: rebuild-A28-1, command: python tests/rebuild/a21.py EditingMetadata, evidence: [tests/rebuild/a21.py]}
+    integration_test: {required: true, status: passed, version: rebuild-A28-1, command: python tests/rebuild/test_measure_stops.py, evidence: [docs/rebuild/a28.md]}
+    benchmark: {required: false, status: not_required, reason: ノードと画像の予算は変更せず境界を試験}

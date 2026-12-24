@@ -184,6 +184,24 @@ mod tests {
     }
 
     #[test]
+    fn a28_tiles_do_not_reset_the_screen_budget() {
+        // Two source parts per deck. No raster is allocated for this check.
+        for (w, h, bytes) in [(1600, 1200, 66194), (1920, 1080, 93536)] {
+            let mut doc = DocumentPixels::default();
+            doc.add(w, h).unwrap();
+            doc.add(w, h).unwrap();
+            assert_eq!(Screen::default().add(bytes, w, h), Err(LIMIT));
+            let mut tiles = Screen::default();
+            tiles.add(bytes / 2, w, h / 2).unwrap();
+            assert_eq!(tiles.add(bytes / 2, w, h / 2), Err(LIMIT));
+        }
+        let mut exact = Screen::default();
+        exact.add(1, 1024, 512).unwrap();
+        exact.add(1, 1024, 512).unwrap();
+        assert_eq!(exact.add(1, 1, 1), Err(LIMIT));
+    }
+
+    #[test]
     fn enforce_budgets_before_inflating() {
         let data = part(b"IDAT", &deflate(&vec![0; 256 * (4096 * 3 + 1)]));
         assert_eq!(png(&file(&header(4096, 256), &data)), Ok((4096, 256)));

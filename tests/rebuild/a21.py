@@ -279,5 +279,48 @@ class Visibility(unittest.TestCase):
                 self.assertEqual(r['pages'][0]['items'][-1]['text'], 'guard')
 
 
+class EditingMetadata(unittest.TestCase):
+    def test_sections_guides(self):
+        base = notes.deck(2, True)
+        ext = ('<p:extLst><p:ext uri="{521415D9-36F7-43E2-AB2F-B90AF26B5E84}">'
+               '<x:sectionLst xmlns:x="http://schemas.microsoft.com/office/powerpoint/2010/main">'
+               '<x:section name="PRIVATE_SECTION" id="{e5d17206-69aa-585f-adff-7a061ad581af}">'
+               '<x:sldIdLst><x:sldId id="256"/><x:sldId id="257"/></x:sldIdLst>'
+               '</x:section></x:sectionLst></p:ext><p:ext uri="{EFAFB233-063F-42B5-8137-9DF3F51BA10A}">'
+               '<x:sldGuideLst xmlns:x="http://schemas.microsoft.com/office/powerpoint/2012/main"/>'
+               '</p:ext></p:extLst>')
+        def add(value):
+            return notes.add(base, q.P, '</p:presentation>', value)
+        result = compatible(add(ext))
+        self.assertEqual(result['status'], 'strict')
+        self.assertEqual(result['pages'], compatible(base)['pages'])
+        self.assertNotIn('PRIVATE_SECTION', str(result))
+        self.assertEqual(compatible(inverse(add(ext)))['pages'], result['pages'])
+        dup = ext.split('<x:section name=')[1].split('</x:section>')[0]
+        dup = '<x:section name=' + dup.replace('e5d17206','E5D17206').replace('<x:sldId id="256"/>','') + '</x:section>'
+        duplicate_id = ext.replace('<x:sldId id="257"/>','').replace('</x:sectionLst>',dup+'</x:sectionLst>')
+        reverse = ext.replace('256','258').replace('257','256').replace('258','257')
+        for bad in (duplicate_id, reverse, '<p:extLst/>'+ext, ext+ext, ext.replace('257','256'), ext.replace('257','258'),
+                    ext.replace('2012/main','2013/main'), ext.replace('e5d17206','bad'),
+                    ext.replace('521415D9','00000000'), ext.replace('main"/>','main"><x:guide/></x:sldGuideLst>'),
+                    ext.replace('<x:sldId id="257"/>',''),ext.replace('257"/>','257">X</x:sldId>')):
+            self.assertNotIn(compatible(add(bad))['status'], ('compatible','strict'))
+
+    def test_mac_wrap(self):
+        base = deck_guard('rect')
+        ext = ('<a:extLst><a:ext uri="{C572A759-6A51-4108-AA02-DFA0A04FC94B}">'
+               '<m:wrappingTextBoxFlag xmlns:m="http://schemas.microsoft.com/office/mac/drawingml/2011/main"'
+               ' val="0"/></a:ext></a:extLst>')
+        def read(value, end='</p:spPr>'):
+            return compatible({**base, q.S:base[q.S].replace(end.encode(),(value+end).encode(),1)})
+        self.assertEqual(read(ext)['status'], 'strict')
+        # Match the byte positions of subsequent text provenance.
+        self.assertEqual(read(ext)['pages'], read(' '*len(ext))['pages'])
+        for bad in ('<a:extLst/>'+ext, ext+ext, ext.replace('2011','2012'), ext.replace('val="0"','val="1"'),
+                    ext.replace('val="0"','val="0" other="1"')):
+            self.assertNotIn(read(bad)['status'], ('compatible','strict'))
+        self.assertNotIn(read(ext,'</p:sp>')['status'], ('compatible','strict'))
+
+
 if __name__ == "__main__":
     unittest.main()

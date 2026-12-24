@@ -2,6 +2,7 @@
 //! XML and opaque resources remain addressable, but never become visible nodes.
 use super::*;
 mod notes;
+mod ppt_metadata;
 mod word_aux;
 mod word_private;
 
@@ -242,7 +243,7 @@ fn chart_axes(node: &Node) -> Checked<()> {
     Ok(())
 }
 fn check_charts(doc: &Input) -> Checked<()> {
-    let mut found = false;
+    let mut found = None;
     for (owner, links) in &doc.links {
         for (id, link) in links {
             if !link.kind.ends_with("/chart") {
@@ -280,12 +281,12 @@ fn check_charts(doc: &Input) -> Checked<()> {
                 require(doc.related(&link.path, "package").is_empty())?;
             }
             chart_axes(plot)?;
-            found = true;
+            found.get_or_insert_with(|| plot.err(Fault::Unsupported));
         }
     }
     // An unsigned axis is necessary, not sufficient for chart support.
-    if found {
-        Err(UNSUPPORTED)
+    if let Some(error) = found {
+        Err(error)
     } else {
         Ok(())
     }
@@ -477,6 +478,15 @@ pub(super) fn parse_with_charts(
                 && expected(&doc.types[&doc.main]) == Ok("p:presentation");
             if ppt_theme {
                 ppt_theme_family(&mut selected, &mut left).map_err(&structure)?;
+            }
+            if doc.profile == Profile::Transitional
+                && matches!(
+                    root,
+                    "p:presentation" | "p:sld" | "p:sldMaster" | "p:sldLayout"
+                )
+                && expected(&doc.types[&doc.main]) == Ok("p:presentation")
+            {
+                ppt_metadata::project(&mut selected, &mut left).map_err(&structure)?;
             }
             let mut n = selected_node(doc.profile, id, selected, &mut left, root == "x:worksheet")
                 .map_err(&structure)?;
