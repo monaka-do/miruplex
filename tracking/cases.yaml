@@ -10348,3 +10348,26 @@ cases:
     unit_test: {required: true, status: passed, version: harness-H20, command: python tools/test_impact.py, evidence: [tools/test_impact.py]}
     integration_test: {required: true, status: passed, version: harness-H20, command: python tests/rebuild/test_measure_chart_impact.py, evidence: [tests/rebuild/test_measure_chart_impact.py, docs/agent-workflow.md]}
     benchmark: {required: false, status: not_required, reason: 検査範囲の確認}
+- id: CT-344
+  registration_version: 2
+  registered_at: '2026-12-24T10:49:00+00:00'
+  files: [src/rebuild/src/package/office/deck/grammar.rs, tests/rebuild/a28.py, tests/rebuild/a28_browser.py]
+  scope: pptx
+  category: typography
+  tags: [visibility]
+  priority: P2
+  release_blocker: false
+  title: レイアウトの表題に有効な編集用属性を付けると継承前に停止
+  target_version: rebuild-A28-5
+  status: tested
+  targets: [EC-01, EC-02]
+  fixtures: [A07]
+  assumptions: 合成対照の表題と未使用の本文プレースホルダー
+  resolution:
+    policy: agreed
+    criterion: 編集用案内文を出さず実スライドの本文とタイトルの書式・位置・継承元を維持
+  verification:
+    lean: {required: false, status: not_required, reason: レイアウト文法の限定対応}
+    unit_test: {required: true, status: passed, version: rebuild-A28-5, command: python tests/rebuild/a28.py LayoutPrompt, evidence: [tests/rebuild/a28.py]}
+    integration_test: {required: true, status: passed, version: rebuild-A28-5, command: python tests/rebuild/a28_browser.py, evidence: [evidence/a28-5/README.md, tests/rebuild/a28_browser.py]}
+    benchmark: {required: false, status: not_required, reason: 描画予算を維持}

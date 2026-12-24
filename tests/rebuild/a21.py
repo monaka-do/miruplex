@@ -350,7 +350,7 @@ class EmbeddedWorkbook(unittest.TestCase):
             self.assertEqual(set(r), {'stage','status','part','byte'})
             self.assertEqual(r['stage'],'Structure')
             return r['part'],r['byte']
-        self.assertEqual(stop(compatible(doc)), (13,690))
+        self.assertEqual(stop(compatible(doc)), (15,1573))
         sheet = 'xl/worksheets/sheet1.xml'
         for book in books:
             chart, = [p for p in doc if p.startswith('ppt/charts/chart') and

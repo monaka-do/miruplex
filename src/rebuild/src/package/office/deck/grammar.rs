@@ -236,6 +236,8 @@ enum Context {
     Ordinary,
     Notes,
     Slide,
+    Layout,
+    LayoutText,
     Geometry,
     TextBox,
     ShapeFill,
@@ -245,6 +247,7 @@ pub(in super::super) fn validate(n: &Node) -> Checked<()> {
     let scope = match n.name.as_str() {
         "p:notes" | "p:notesMaster" => Context::Notes,
         "p:sld" => Context::Slide,
+        "p:sldLayout" => Context::Layout,
         _ => Context::Ordinary,
     };
     check_node(n, scope)
@@ -265,6 +268,15 @@ fn check_node(n: &Node, mut scope: Context) -> Checked<()> {
             Context::Ordinary
         };
     }
+    // ISO 29500-1 §19.3.1.36. Editing prompts belong to the layout.
+    // Only the slide supplies displayed paragraphs (deck::text).
+    if scope == Context::Layout && n.name == "p:sp" {
+        scope = match super::placeholder(n)?.map(super::role) {
+            Some("title" | "body") => Context::LayoutText,
+            _ => Context::Ordinary,
+        };
+    }
+    let layout_text = scope == Context::LayoutText;
     let notes = scope == Context::Notes;
     let shape = scope == Context::Geometry;
     let textbox = scope == Context::TextBox;
@@ -317,6 +329,7 @@ fn check_node(n: &Node, mut scope: Context) -> Checked<()> {
         "p:cNvSpPr"=>("","a:spLocks?"),
         "a:spLocks"=>("noGrp=bool",""),
         "p:nvPr"=>("","p:ph?"),
+        "p:ph" if layout_text=>("type=title|body idx=uint orient=horz|vert sz=full|half|quarter hasCustomPrompt=bool",""),
         "p:ph"=>("type=title|ctrTitle|subTitle|body|obj|pic|dt|ftr|sldNum idx=uint orient=horz|vert sz=full|half|quarter",""),
         "p:spPr"=>("","a:xfrm? a:prstGeom? a:solidFill|a:noFill? a:ln? a:effectLst? a:extLst?"),
         "a:extLst"=>("",""),
@@ -326,7 +339,9 @@ fn check_node(n: &Node, mut scope: Context) -> Checked<()> {
         "a:ln" if shape=>("w=width","a:noFill|a:solidFill? a:prstDash? a:tailEnd?"),
         "a:prstDash" if shape=>("val!=solid|dash",""),
         "a:tailEnd" if shape=>("type!=triangle",""),
-        "a:ln" if textbox=>("","a:noFill?"),
+        // Empty CT_LineProperties contributes no explicit paint. Inherited
+        // styles and visible strokes remain outside this profile.
+        "a:ln" if textbox || layout_text=>("","a:noFill?"),
         "a:ln" if notes=>("w=width","a:noFill|a:solidFill"),
         "a:solidFill" if notes=>("","a:srgbClr|a:schemeClr|a:prstClr"),
         "a:prstClr" if notes=>("val!=black",""),
@@ -343,6 +358,7 @@ fn check_node(n: &Node, mut scope: Context) -> Checked<()> {
         "a:bodyPr" if textbox=>("wrap=square anchor=t|ctr|b lIns=int rIns=int tIns=int bIns=int rtlCol=bool vert=horz|eaVert","a:noAutofit|a:normAutofit?"),
         "a:noAutofit" if textbox=>("",""),
         "a:normAutofit" if textbox=>("fontScale=scale lnSpcReduction=reduction",""),
+        "a:bodyPr" if layout_text=>("wrap=square anchor=t|ctr|b lIns=int rIns=int tIns=int bIns=int rtlCol=bool vert=horz|eaVert","a:normAutofit?"),
         "a:bodyPr"=>("anchor=t|ctr|b lIns=int rIns=int tIns=int bIns=int rtlCol=bool vert=horz|eaVert","a:normAutofit?"),
         "a:pPr"|"a:defPPr"|"a:lvl1pPr"|"a:lvl2pPr"|"a:lvl3pPr"|"a:lvl4pPr"|"a:lvl5pPr"|"a:lvl6pPr"|"a:lvl7pPr"|"a:lvl8pPr"|"a:lvl9pPr"=>
             ("lvl=lvl algn=l|ctr|r defTabSz=int eaLnBrk=bool hangingPunct=bool indent=indent latinLnBrk=bool marL=margin rtl=bool",
@@ -352,6 +368,7 @@ fn check_node(n: &Node, mut scope: Context) -> Checked<()> {
         "a:buChar"=>("char!",""),
         "a:buFont"=>("typeface! pitchFamily=pitch charset=byte",""),
         "a:latin"|"a:ea"|"a:cs" if textbox=>("typeface! pitchFamily=pitch charset=byte",""),
+        "a:defRPr"|"a:endParaRPr" if layout_text=>("b=bool i=bool cap=all|none u=sng|none kern=kern lang sz=sz smtClean=bool dirty=bool","a:solidFill? a:latin? a:ea? a:cs?"),
         "a:rPr"|"a:endParaRPr" if notes || textbox=>("b=bool i=bool cap=all|none u=sng|none kern=kern lang sz=sz smtClean=bool dirty=bool","a:solidFill? a:latin? a:ea? a:cs?"),
         "a:latin"|"a:ea"|"a:cs"=>("typeface!",""),
         "a:rPr"|"a:endParaRPr"|"a:defRPr"=>("b=bool i=bool cap=all|none u=sng|none kern=kern lang sz=sz smtClean=bool","a:solidFill? a:latin? a:ea? a:cs?"),

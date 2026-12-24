@@ -80,7 +80,7 @@ class Charts(unittest.TestCase):
     def test_a29_causes(self):
         raw = next(v for h, v in pinned(inputs()).items() if h.startswith('6875b104'))
         report = scan(raw, True)
-        self.assertEqual([(r['part'], r['byte']) for r in report['issues']], [(13,690)])
+        self.assertEqual([(r['part'], r['byte']) for r in report['issues']], [(15,1573)])
         self.assertEqual(report['warnings'][-1], AXIS)
         self.assertEqual(report['load'], 'rejected')
         report = scan(q.package(pictures(True)), True)
@@ -190,6 +190,83 @@ class Charts(unittest.TestCase):
                     self.assertFalse(result.get('pages'))
                     self.assertNotIn('model', result)
 
+
+
+class LayoutPrompt(unittest.TestCase):
+    layout = 'ppt/slideLayouts/slideLayout1.xml'
+    master = 'ppt/slideMasters/slideMaster1.xml'
+
+    def fixture(self, custom=True):
+        doc = n.deck(1, False)
+        for path in (SLIDE, self.layout):
+            doc[path] = doc[path].replace(b'type="ctrTitle"', b'type="title" idx="0"')
+        layout = doc[self.layout]
+        layout = re.sub(rb'<a:t>.*?</a:t>', b'<a:t>PRIVATE_PROMPT</a:t>', layout, count=1)
+        layout = layout.replace(b'<a:lstStyle/>',
+            b'<a:lstStyle><a:lvl1pPr><a:defRPr sz="2800"/></a:lvl1pPr></a:lstStyle>', 1)
+        if custom:
+            layout = layout.replace(b'<p:ph type="title"', b'<p:ph type="title" hasCustomPrompt="1"', 1)
+            layout = layout.replace(b'</p:spPr>', b'<a:ln/></p:spPr>', 1)
+            layout = layout.replace(b'<a:bodyPr/>', b'<a:bodyPr wrap="square"/>', 1)
+            layout = layout.replace(b'sz="2800"', b'sz="2800" dirty="0"', 1)
+            layout = layout.replace(b'<a:endParaRPr ', b'<a:endParaRPr dirty="true" ', 1)
+        doc[self.layout] = layout
+        self.assertIn(b'PRIVATE_PROMPT', layout)
+        return doc
+
+    def test_layout_prompt(self):
+        base = self.fixture(False)
+        doc = self.fixture()
+        for mode in ([], ['--compatible']):
+            before = n.read(base, mode)
+            self.assertEqual(before['status'], 'strict')
+            actual = n.read(doc, mode)
+            self.assertEqual(actual['status'], 'strict')
+            self.assertNotIn('PRIVATE_PROMPT', str(actual))
+            items = actual['pages'][0]['items']
+            old = before['pages'][0]['items']
+            for key in ('text', 'px', 'rect', 'bold', 'ink', 'anchor'):
+                self.assertEqual([i[key] for i in items], [i[key] for i in old])
+            self.assertEqual([i['text'] for i in items], ['月次報告', '営業チーム'])
+            self.assertEqual(items[0]['rect'], [72., 2130425/9525, 816., 1470025/9525])
+            origin = items[0]['origin']
+            for prop in ('layoutIdx', 'off', 'ext', 'size', 'masterIdx', 'slideIdx'):
+                owner = {'masterIdx': self.master, 'slideIdx': SLIDE}.get(prop, self.layout)
+                self.assertEqual(origin[prop][0], list(doc).index(owner)+1, prop)
+            self.assertAlmostEqual(items[0]['px'], 28*96/72)
+
+    def test_unused_body_prompt(self):
+        doc = self.fixture()
+        raw = doc[self.layout]
+        first = re.search(rb'<p:sp>.*?</p:sp>', raw, re.S)[0]
+        body = first.replace(b'id="2"', b'id="90"').replace(b'idx="0"', b'idx="101"')
+        body = body.replace(b'type="title"', b'type="body"').replace(b'PRIVATE_PROMPT', b'PRIVATE_BODY')
+        doc[self.layout] = raw.replace(first, first+body)
+        for mode in ([], ['--compatible']):
+            result = n.read(doc, mode)
+            self.assertEqual(result['status'], 'strict')
+            self.assertNotIn('PRIVATE_', str(result))
+            self.assertEqual([i['text'] for i in result['pages'][0]['items']], ['月次報告', '営業チーム'])
+
+    def test_layout_boundaries(self):
+        doc = self.fixture()
+        for part, old, new in [
+            (self.layout, b'hasCustomPrompt="1"', b'hasCustomPrompt="bad"'),
+            (self.layout, b'dirty="0"', b'dirty="bad"'),
+            (self.layout, b'wrap="square"', b'wrap="none"'),
+            (self.layout, b'<a:ln/>', b'<a:ln w="12700"/>'),
+            (self.layout, b'<a:ln/>', b'<a:ln><a:solidFill><a:srgbClr val="000000"/></a:solidFill></a:ln>'),
+            (self.layout, b'idx="0"', b'idx="3"'),
+            (self.layout, b'<p:ph type="title"', b'<p:ph type="body"'),
+            (SLIDE, b'<p:ph type="title"', b'<p:ph type="title" hasCustomPrompt="1"'),
+            (self.master, b'<p:ph type="title"', b'<p:ph type="title" hasCustomPrompt="1"'),
+        ]:
+            self.assertIn(old, doc[part])
+            for mode in ([], ['--compatible']):
+                with self.subTest(part=part, mutation=new, mode=mode):
+                    result = n.read({**doc, part:doc[part].replace(old, new, 1)}, mode)
+                    self.assertNotIn('pages', result)
+                    self.assertNotIn('PRIVATE_PROMPT', str(result))
 
 
 if __name__ == '__main__':

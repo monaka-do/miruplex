@@ -155,6 +155,22 @@ def inspect(browser, server):
     assert page.evaluate('d=>reader.openCompatible(new Uint8Array(d),7,1)',
                          list(q.package(pictures(True)))) != 'ok'
     assert not svg.count()
+    # A28-5. Check real slide text, not the editing prompt from the layout.
+    from a28 import LayoutPrompt
+    prompt = LayoutPrompt()
+    for serial, method, custom in [(8, 'openDisplay', False), (9, 'openDisplay', True),
+                                   (10, 'openCompatible', True)]:
+        payload = q.package(prompt.fixture(custom))
+        assert page.evaluate('([d,id,m])=>reader[m](new Uint8Array(d),id,1)',
+                             [list(payload), serial, method]) == 'ok'
+        page.evaluate('document.fonts.ready')
+        assert 'PRIVATE_PROMPT' not in page.locator('#page').inner_html()
+        text = svg.text_content()
+        assert '月次報告' in text and '営業チーム' in text
+        if not custom:
+            baseline = svg.screenshot()
+        else:
+            assert svg.screenshot(path=out/'prompt.png') == baseline
     assert not errors
     report = dict(browser=browser.version, wasm=digest(WASM.read_bytes()), font=font_identity(),
                   viewport=[1280,800], dpr=1, mixed=digest(mixed), input=digest(raw), png=digest(png))
