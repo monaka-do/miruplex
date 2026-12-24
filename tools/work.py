@@ -9,7 +9,7 @@ from pathlib import Path
 import re
 import subprocess
 import sys
-from harness import core, observations, output, proposals, read_gate
+from harness import core, h21, observations, output, proposals, read_gate
 from tempfile import TemporaryDirectory
 from harness.core import CheckFailed, cancel, digest, handoff, locked
 
@@ -217,7 +217,8 @@ def advance(root, row, action, actor, note, *, cases=(), finding=False, allow_pr
         nonlocal draft
         read_gate.check_ledger(folder)
         draft = observations.candidate(folder, assignment, changed)
-        return select_checks(folder, assignment, changed)
+        extra = ['rebuild'] if h21.request(folder, assignment, changed) else []
+        return select_checks(folder, assignment, changed) + extra
 
     def check(folder, checks):
         if draft and 'rebuild' not in checks:
@@ -229,9 +230,11 @@ def advance(root, row, action, actor, note, *, cases=(), finding=False, allow_pr
     publish = action == 'approve' and any(
         name.startswith(observations.PREFIX) for name in row.get('changed', []))
     promote = action == 'approve' and bool(row.get('new_reads'))
-    if (publish or promote) and not confirm_safety:
+    decision = action == 'approve' and any(
+        name.startswith(h21.PREFIX) for name in row.get('changed', []))
+    if (publish or promote or decision) and not confirm_safety:
         raise ValueError('review safety evidence and specify --confirm-safety')
-    result = core.advance(root, deepcopy(row) if publish or promote else row, action, actor, note,
+    result = core.advance(root, deepcopy(row) if publish or promote or decision else row, action, actor, note,
                           cases=cases, finding=finding, manifest=manifest, select_checks=select,
                           run_checks=check, allow_protected=allow_protected, check_inputs=check_inputs,
                           override=override, preflight=evidence_preflight)
@@ -242,14 +245,17 @@ def advance(root, row, action, actor, note, *, cases=(), finding=False, allow_pr
     if promote:
         prior = (root/read_gate.LEDGER).read_bytes()
         read_gate.publish(root, result, actor, note)
-    if publish:
+    if publish or decision:
         try:
-            observations.publish(root, result, actor, note)
+            if decision:
+                h21.publish(root, result, actor, note)
+            else:
+                observations.publish(root, result, actor, note)
         except Exception:
             if promote:
                 (root/read_gate.LEDGER).write_bytes(prior)
             raise
-    if publish or promote:
+    if publish or promote or decision:
         row.clear()
         row.update(result)
     return row

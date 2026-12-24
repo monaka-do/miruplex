@@ -10417,3 +10417,26 @@ cases:
     unit_test: {required: true, status: passed, version: rebuild-A28-7, command: python tests/rebuild/a28.py SlideTitle, evidence: [tests/rebuild/a28.py]}
     integration_test: {required: true, status: passed, version: rebuild-A28-7, command: python tests/rebuild/a28_browser.py, evidence: [evidence/a28-7/README.md, tests/rebuild/a28_browser.py]}
     benchmark: {required: false, status: not_required, reason: 既存予算を維持}
+- id: CT-347
+  registration_version: 2
+  registered_at: '2026-12-24T13:22:00+00:00'
+  files: [tools/harness/h21.py, tools/harness/test_h21.py, tools/work.py]
+  scope: shared
+  category: performance
+  tags: [resources]
+  priority: P2
+  release_blocker: false
+  title: 別の実在する停止位置を実測との照合なしで識別できない
+  target_version: harness-H21-1
+  status: tested
+  targets: [EC-01, EC-02]
+  fixtures: [A07]
+  assumptions: 固定した合成対照と登録済みの証拠に限定
+  resolution:
+    policy: agreed
+    criterion: 候補ごとの再測定と独立審査で誤った位置を拒否
+  verification:
+    lean: {required: false, status: not_required, reason: 検査運用の判定}
+    unit_test: {required: true, status: passed, version: harness-H21-1, command: python tools/test_work.py StopPolicy, evidence: [tools/harness/test_h21.py]}
+    integration_test: {required: true, status: passed, version: harness-H21-1, command: python tools/verify.py work, evidence: [docs/agent-workflow.md, tools/test_work.py]}
+    benchmark: {required: false, status: not_required, reason: 判定条件を検査}
