@@ -9732,3 +9732,69 @@ cases:
       command: python tests/rebuild/a16.py
       evidence: [tests/rebuild/a16.py, docs/rebuild/a16.md]
     benchmark: {required: false, status: not_required, reason: 上限は維持}
+- id: CT-321
+  registration_version: 2
+  registered_at: '2026-12-23T23:45:41.896801+00:00'
+  files: [tools/rebuild/a19.py, tests/rebuild/test_measure_a19.py]
+  scope: shared
+  category: scheduling
+  tags: []
+  priority: P2
+  release_blocker: false
+  title: A19 の読込集計単体で互換モードだけの既存成功喪失を見逃す
+  target_version: rebuild-A21
+  status: tested
+  targets: [EC-01, EC-04]
+  fixtures: [A07]
+  assumptions: A13 での固定観測照合とは別に A19 の集計を単独で検査
+  resolution:
+    policy: agreed
+    criterion: 件数に依存せず基準原本ごとに厳密・互換の成功を両方確認する
+  verification:
+    lean: {required: false, status: not_required, reason: 集計器の有限対照}
+    unit_test:
+      required: true
+      status: passed
+      version: rebuild-A21
+      command: python tests/rebuild/test_measure_a19.py Decision.test_preserve_each_prior_read_in_both_modes
+      evidence: [tests/rebuild/test_measure_a19.py, docs/rebuild/a19.md]
+    integration_test:
+      required: true
+      status: passed
+      version: rebuild-A21
+      command: python tools/verify.py rebuild
+      evidence: [tools/rebuild/a19.py, docs/rebuild/a19.md]
+    benchmark: {required: false, status: not_required, reason: 読込判定の集計のみ}
+- id: CT-322
+  registration_version: 2
+  registered_at: '2026-12-24T00:10:16.495772+00:00'
+  files: [src/rebuild/src/package/office.rs, src/rebuild/src/package/office/deck.rs, src/rebuild/src/package/office/deck/preset.rs, tests/rebuild/a21.py]
+  scope: pptx
+  category: interaction
+  tags: [drawing, visibility, security]
+  priority: P2
+  release_blocker: false
+  title: ノート書式と逆順の一覧を含む合成原本が明示互換でも停止する
+  target_version: rebuild-A21
+  status: tested
+  targets: [EC-01, EC-02]
+  fixtures: [A07]
+  assumptions: Transitional PPTX の合成原本と縮小例。ホスト投影に限定し実機画面は未検証
+  resolution:
+    policy: agreed
+    criterion: 厳密拒否を維持し、承認した二規則の警告・元位置・スライド順・全要素を保持。非表示情報を露出しない
+  verification:
+    lean: {required: false, status: not_required, reason: 限定したパッケージの読込対照}
+    unit_test:
+      required: true
+      status: passed
+      version: rebuild-A21
+      command: python tests/rebuild/a21.py Order Private Visibility
+      evidence: [tests/rebuild/a21.py, docs/rebuild/a21.md]
+    integration_test:
+      required: true
+      status: passed
+      version: rebuild-A21
+      command: python tests/rebuild/a21.py Original
+      evidence: [tests/rebuild/a21.py, docs/rebuild/a21.md]
+    benchmark: {required: false, status: not_required, reason: 資源上限は変更しない}

@@ -246,20 +246,55 @@ def sheet(events, add):
             add('U10', 'worksheet-' + tag[len(X):])
 
 
+def bullet_font(attrs):
+    pitch = attrs.get('pitchFamily', '0')
+    charset = attrs.get('charset', '0')
+    return ('typeface' in attrs and set(attrs) <= {'typeface', 'pitchFamily', 'charset'}
+            and re.fullmatch('[0-9]{1,2}', pitch) and int(pitch) <= 82 and int(pitch) % 16 <= 2
+            and re.fullmatch('[+-]?[0-9]{1,3}', charset) and -128 <= int(charset) <= 127)
+
+
+def theme_family(events):
+    # Match only the terminal extension recognized by office::extended.
+    if len(events) < 4:
+        return False
+    guid = r'\{[0-9A-F]{8}(?:-[0-9A-F]{4}){3}-[0-9A-F]{12}\}'
+    family, attrs, parent = events[-1]
+    return (events[-3] == (A+'extLst', {}, 0)
+            and events[-2] == (A+'ext', {'uri': '{05A4C25C-085E-4340-85A3-A5531E510DB2}'}, len(events)-3)
+            and family == 'http://schemas.microsoft.com/office/thememl/2012/main}themeFamily'
+            and parent == len(events)-2 and set(attrs) == {'name', 'id', 'vid'}
+            and all(re.fullmatch(guid, attrs[key]) for key in ('id', 'vid')))
+
+
 def slides(events, add):
     root = events[0][0]
     indices = set()
-    for tag, attrs, parent in events:
+    children = {}
+    for tag, _, parent in events:
+        children.setdefault(parent, []).append(tag)
+    levels = [A+'defPPr'] + [A+f'lvl{i}pPr' for i in range(1, 10)]
+    # A21. Local matches remain unverified: the host checks the full subtree.
+    for i, (tag, attrs, parent) in enumerate(events):
+        nested = children.get(i, [])
+        owner = events[parent][0] if parent is not None else None
         if tag == P+'notesStyle' and root == P+'notesMaster':
-            add('U21', 'notes-style')
+            known = parent == 0 and not attrs and nested == [key for key in levels if key in nested]
+            add(None if known else 'U21', 'notes-style')
         elif tag == P+'hf' and root == P+'sldMaster':
-            add('U21', 'master-header-footer')
+            known = (parent == 0 and not nested and set(attrs) == {'hdr', 'ftr', 'dt', 'sldNum'}
+                     and set(attrs.values()) <= {'0', 'false'})
+            add(None if known else 'U21', 'master-header-footer')
         elif tag == P+'bgPr':
-            add('U21', 'slide-background')
+            known = root == P+'sld' and owner == P+'bg' and not attrs and nested == [A+'solidFill']
+            add(None if known else 'U21', 'slide-background')
         elif tag == A+'buFont' and set(attrs) - {'typeface'}:
-            add('U21', 'bullet-font-attributes')
+            known = root == P+'sldMaster' and owner in levels and not nested and bullet_font(attrs)
+            add(None if known else 'U21', 'bullet-font-attributes')
         elif tag == P+'cNvSpPr' and attrs:
-            add('U21', 'shape-properties')
+            known = (root == P+'sld' and owner == P+'nvSpPr' and not nested
+                     and set(attrs) == {'txBox'} and attrs['txBox'] in {'1', 'true'})
+            add(None if known else 'U21', 'shape-properties')
         elif tag in {P+'grpSp', P+'graphicFrame', P+'cxnSp'} and parent is not None and events[parent][0] == P+'spTree':
             add('U21', 'shape-tree-child')
         elif tag == P+'ph':
@@ -345,12 +380,21 @@ def scan(parts):
                                     len(digits) == 10 and digits > '4294967295'):
                                 add('K09', 'axis-out-of-range')
             elif root == A+'theme':
-                for tag, _, parent in events:
+                matrix = set()
+                for index, (tag, attrs, parent) in enumerate(events):
+                    if tag == A+'fmtScheme' or parent in matrix:
+                        matrix.add(index)
                     if tag == A+'lumMod' and events[parent][0] == A+'schemeClr':
-                        add('U11', 'theme-luminance')
+                        known = (path.startswith('ppt/theme/') and parent in matrix
+                                 and set(attrs) == {'val'} and re.fullmatch('[0-9]{1,9}', attrs['val']))
+                        add(None if known else 'U11', 'theme-luminance')
             if root in {X+'worksheet', A+'theme'}:
-                if any(tag.startswith('http://schemas.microsoft.com/') for tag, _, _ in events):
-                    add('U07', 'extension-namespace')
+                extensions = [i for i, (tag, _, _) in enumerate(events)
+                              if tag.startswith('http://schemas.microsoft.com/')]
+                if extensions:
+                    known = (root == A+'theme' and path.startswith('ppt/theme/')
+                             and extensions == [len(events)-1] and theme_family(events))
+                    add(None if known else 'U07', 'extension-namespace')
 
     def related(path):
         folder, _, name = path.rpartition('/')

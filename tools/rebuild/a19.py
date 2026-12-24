@@ -10,6 +10,8 @@ from load_summary import ROOT, OFFICE, summarize
 
 TARGET = ROOT/'target'
 RESULT = TARGET/'a19'/'result.json'
+# A21 approved original. A16 and a21.py check both rules and their warnings.
+A21_DECK = '6cb576b86c98b94f9c57b25c3fd0ba929de45f55feef3dcddfb4d7c73d0dbc72'
 WORD = ('early/plan.docx', 'Strict/w/implicit', 'Transitional/w/implicit')
 CHARTS = ('combo', 'doughnut', 'scatter', 'line')
 ANGLES = ('None','0','5400000','-5400000','10800000','2700000')
@@ -33,19 +35,24 @@ def loading(rows):
     for r in rows:
         h, mode = r['sha256'], r['mode']
         if r['stage']=='Read':
-            # A13 currently pins only strict reads, including in compatible mode.
-            require(r['reason']=='strict', 'unreviewed recovery')
+            if h == A21_DECK:
+                require(mode == 'compatible' and r['reason'] == 'compatible'
+                        and r.get('rule') == 'P-MASTER-OVERRIDE-01/1.0'
+                        and r.get('a0') is None, 'unreviewed deck recovery')
+            else:
+                require(r['reason']=='strict', 'unreviewed recovery')
             hits[mode].add(h)
             continue
         code = r.get('a0') or ''
         category = ('invalid' if code=='U03' or code.startswith('K') else
                     'safety' if code.startswith('S') else 'unsupported' if code.startswith('U') else 'unknown')
         stops.setdefault(h,{})[mode] = dict(category=category,code=code,reason=r['reason'])
-    require({h[:8] for h in hits['strict']} >= {'a214c5e3','b0b9c633'}, 'strict regression')
+    prior = {h for h, (_, reason) in PINS.items() if reason == 'strict'}
+    require(all(prior <= seen for seen in hits.values()), 'prior read regression')
     opened = set.union(*hits.values())
-    extra = sorted(h for h in opened if PINS[h][0] in ('XLSX','PPTX') and PINS[h][1]!='strict')
+    extra = sorted(opened - prior)
     return dict(unique=len(opened), modes={k:sorted(v) for k,v in hits.items()}, stops=stops,
-                new=extra, status='hold-new-screen' if len(opened)>=3 and extra else 'hold-load')
+                new=extra, status='hold-new-screen' if extra else 'hold-review')
 
 
 def reproduce():
@@ -149,8 +156,16 @@ def safety(current):
         expected = MASTER_STOPS[digest[:8]][0]
         original = evidence['original']
         require(original['a0'] == 'U03' and original['compatible'] == expected, 'master declaration')
-        for row in evidence['subsets'] or []:
-            if row.get('a0') == 'U03':
+        subsets = evidence['subsets'] or []
+        if digest == A21_DECK:
+            require([r['mask'] for r in subsets] == list(range(8)), 'A21 subsets')
+        for row in subsets:
+            if digest == A21_DECK and row['mask'] == 7:
+                # All three dangling declarations removed. Only list order is repaired.
+                require(row['reason'] == 'Structure.unsupported' and row['part'] == 7
+                        and row.get('a0') is None and row['compatible'] == 'compatible',
+                        'A21 order only')
+            elif row.get('a0') == 'U03':
                 require(row['compatible'] == expected, 'master subset')
             else:
                 require(row['reason'] == expected and 'compatible' not in row, 'unmodified modes')

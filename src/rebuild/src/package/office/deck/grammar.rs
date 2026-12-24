@@ -129,6 +129,15 @@ fn attrs(n: &Node, spec: &str) -> Checked<()> {
             "first" | "signedAngle" => range(n, key, i32::MIN as i64, i32::MAX as i64)?,
             "class" if val != "transitional" => return Err(n.mismatch(Mismatch::Type)),
             "class" => (),
+            "byte" => range(n, key, -128, 127)?,
+            "width" => range(n, key, 0, 20116800)?,
+            "pitch" => {
+                // ST_PitchFamily is a sparse enumeration of signed bytes.
+                let v = num(n, key)?;
+                if !(0..=82).contains(&v) || v % 16 > 2 {
+                    return Err(n.mismatch(Mismatch::Type));
+                }
+            }
             "extent" => range(n, key, 0, 27273042316900)?,
             "angle" => range(n, key, 0, 21599999)?,
             "margin" => range(n, key, 0, 51206400)?,
@@ -179,7 +188,43 @@ fn attrs(n: &Node, spec: &str) -> Checked<()> {
     Ok(())
 }
 
-pub(super) fn validate(n: &Node) -> Checked<()> {
+#[derive(Clone, Copy, PartialEq)]
+enum Context {
+    Ordinary,
+    Notes,
+    Slide,
+    Geometry,
+    TextBox,
+    ShapeFill,
+}
+
+pub(in super::super) fn validate(n: &Node) -> Checked<()> {
+    let scope = match n.name.as_str() {
+        "p:notes" | "p:notesMaster" => Context::Notes,
+        "p:sld" => Context::Slide,
+        _ => Context::Ordinary,
+    };
+    check_node(n, scope)
+}
+
+// A21. A private placeholder must not expand the live inheritance grammar.
+// The extra geometry vocabulary is limited to standalone slide shapes.
+fn check_node(n: &Node, mut scope: Context) -> Checked<()> {
+    if scope == Context::Slide && n.name == "p:sp" {
+        let nv = n.one("p:nvSpPr")?;
+        scope = if nv.one("p:nvPr")?.child("p:ph").is_some() {
+            Context::Ordinary
+        } else if n.child("p:txBody").is_none() {
+            Context::Geometry
+        } else if flag(nv.one("p:cNvSpPr")?, "txBox", false)? {
+            Context::TextBox
+        } else {
+            Context::Ordinary
+        };
+    }
+    let notes = scope == Context::Notes;
+    let shape = scope == Context::Geometry;
+    let textbox = scope == Context::TextBox;
     let (spec,pattern)=match n.name.as_str(){
         "p:presentation"=>("firstSlideNum=first conformance=class saveSubsetFonts=bool autoCompressPictures=bool","p:sldMasterIdLst p:notesMasterIdLst? p:sldIdLst p:sldSz? !p:notesSz p:defaultTextStyle?"),
         "p:sldMasterIdLst"|"p:sldIdLst"|"p:sldLayoutIdLst"=>return n.check(&n.name,&[]),
@@ -187,16 +232,18 @@ pub(super) fn validate(n: &Node) -> Checked<()> {
         "p:notesMasterIdLst"=>("","p:notesMasterId?"),
         "p:notesMasterId"=>("r:id!",""),
         "p:notes"=>("","!p:cSld p:clrMapOvr?"),
-        "p:notesMaster"=>("","!p:cSld !p:clrMap"),
+        "p:notesMaster"=>("","!p:cSld !p:clrMap p:notesStyle?"),
         "p:notesSz"=>("cx!=extent cy!=extent",""),
-        "p:sldMaster"=>("","!p:cSld !p:clrMap p:sldLayoutIdLst p:txStyles"),
+        "p:sldMaster"=>("","!p:cSld !p:clrMap p:sldLayoutIdLst p:hf? p:txStyles"),
+        // Only an explicitly disabled header/footer group has no live effect.
+        "p:hf"=>("sldNum!=0|false hdr!=0|false ftr!=0|false dt!=0|false",""),
         "p:clrMap"|"a:overrideClrMapping"=>{
             n.leaf(&n.name,&MAP.split_ascii_whitespace().collect::<Vec<_>>())?;
             for key in MAP.split_ascii_whitespace(){subset(n,key,SLOTS)?;}
             return Ok(())
         },
         "p:txStyles"=>("","p:titleStyle? p:bodyStyle? p:otherStyle?"),
-        "p:titleStyle"|"p:bodyStyle"|"p:otherStyle"|"p:defaultTextStyle"|"a:lstStyle"=>("",LEVELS),
+        "p:notesStyle"|"p:titleStyle"|"p:bodyStyle"|"p:otherStyle"|"p:defaultTextStyle"|"a:lstStyle"=>("",LEVELS),
         "p:sldLayout"=>("preserve=bool type=title|obj|secHead|twoObj|twoTxTwoObj|titleOnly|blank|objTx|picTx|vertTx|vertTitleAndTx","!p:cSld p:clrMapOvr?"),
         "p:sld"=>("show=bool","!p:cSld p:clrMapOvr?"),
         "p:clrMapOvr"=>("","^a:masterClrMapping|a:overrideClrMapping"),
@@ -215,16 +262,32 @@ pub(super) fn validate(n: &Node) -> Checked<()> {
         "p:spTree"=>("","!p:nvGrpSpPr !p:grpSpPr p:sp*"),
         "p:nvGrpSpPr"=>("","!p:cNvPr !p:cNvGrpSpPr !p:nvPr"),
         "p:grpSpPr"=>("","a:xfrm?"),
+        "p:sp" if shape=>("","!p:nvSpPr !p:spPr"),
+        "p:sp" if notes=>("","!p:nvSpPr !p:spPr p:style? p:txBody?"),
         "p:sp"=>("","!p:nvSpPr !p:spPr p:style? p:txBody"),
         "p:nvSpPr"=>("","!p:cNvPr !p:cNvSpPr !p:nvPr"),
         "p:cNvPr"=>("id!=uint name! hidden=bool",""),
+        "p:cNvSpPr" if textbox=>("txBox!=bool","a:spLocks?"),
+        "a:spLocks" if notes=>("noGrp=bool noRot=bool noChangeAspect=bool",""),
+        "p:ph" if notes=>("type=title|ctrTitle|subTitle|body|obj|pic|dt|ftr|sldNum|hdr|sldImg idx=uint orient=horz|vert sz=full|half|quarter",""),
         "p:cNvSpPr"=>("","a:spLocks?"),
         "a:spLocks"=>("noGrp=bool",""),
         "p:nvPr"=>("","p:ph?"),
         "p:ph"=>("type=title|ctrTitle|subTitle|body|obj|pic|dt|ftr|sldNum idx=uint orient=horz|vert sz=full|half|quarter",""),
         "p:spPr"=>("","a:xfrm? a:prstGeom? a:solidFill|a:noFill? a:ln? a:effectLst? a:extLst?"),
         "a:extLst"=>("",""),
-        "a:effectLst"=>return effects(n),
+        "a:effectLst"=>return effects(n,shape),
+        "a:xfrm" if shape=>("flipH=bool flipV=bool rot=signedAngle","!a:off !a:ext"),
+        "a:prstGeom" if shape=>("prst!=rect|ellipse|cloud|wave|can|cube|diamond|donut|flowChartDecision|heart|hexagon|homePlate|lightningBolt|line|rightArrow|roundRect|star5|triangle|wedgeRoundRectCallout","a:avLst?"),
+        "a:ln" if shape=>("w=width","a:noFill|a:solidFill? a:prstDash? a:tailEnd?"),
+        "a:prstDash" if shape=>("val!=solid|dash",""),
+        "a:tailEnd" if shape=>("type!=triangle",""),
+        "a:ln" if textbox=>("","a:noFill?"),
+        "a:ln" if notes=>("w=width","a:noFill|a:solidFill"),
+        "a:solidFill" if notes=>("","a:srgbClr|a:schemeClr|a:prstClr"),
+        "a:prstClr" if notes=>("val!=black",""),
+        "a:srgbClr" if scope==Context::ShapeFill=>("val!=rgb","a:alpha?"),
+        "a:alpha" if scope==Context::ShapeFill=>("val!=pct",""),
         "a:xfrm"=>("rot=signedAngle","a:off? a:ext? a:chOff? a:chExt?"),
         "a:off"|"a:chOff"=>("x!=coord y!=coord",""),
         "a:ext"|"a:chExt"=>("cx!=extent cy!=extent",""),
@@ -233,6 +296,7 @@ pub(super) fn validate(n: &Node) -> Checked<()> {
         "p:style"=>("","!a:lnRef !a:fillRef !a:effectRef !a:fontRef"),
         "a:fontRef"=>("idx!=major|minor",FILL),
         "p:txBody"=>("","!a:bodyPr a:lstStyle !a:p+"),
+        "a:bodyPr" if textbox=>("wrap=square anchor=t|ctr|b lIns=int rIns=int tIns=int bIns=int rtlCol=bool vert=horz|eaVert","a:normAutofit?"),
         "a:bodyPr"=>("anchor=t|ctr|b lIns=int rIns=int tIns=int bIns=int rtlCol=bool vert=horz|eaVert","a:normAutofit?"),
         "a:pPr"|"a:defPPr"|"a:lvl1pPr"|"a:lvl2pPr"|"a:lvl3pPr"|"a:lvl4pPr"|"a:lvl5pPr"|"a:lvl6pPr"|"a:lvl7pPr"|"a:lvl8pPr"|"a:lvl9pPr"=>
             ("lvl=lvl algn=l|ctr|r defTabSz=int eaLnBrk=bool hangingPunct=bool indent=indent latinLnBrk=bool marL=margin rtl=bool",
@@ -240,7 +304,10 @@ pub(super) fn validate(n: &Node) -> Checked<()> {
         "a:spcBef"=>("","^a:spcPct"),
         "a:spcPct"=>("val!=space",""),
         "a:buChar"=>("char!",""),
-        "a:buFont"|"a:latin"|"a:ea"|"a:cs"=>("typeface!",""),
+        "a:buFont"=>("typeface! pitchFamily=pitch charset=byte",""),
+        "a:latin"|"a:ea"|"a:cs" if textbox=>("typeface! pitchFamily=pitch charset=byte",""),
+        "a:rPr"|"a:endParaRPr" if notes || textbox=>("b=bool i=bool cap=all|none u=sng|none kern=kern lang sz=sz smtClean=bool dirty=bool","a:solidFill? a:latin? a:ea? a:cs?"),
+        "a:latin"|"a:ea"|"a:cs"=>("typeface!",""),
         "a:rPr"|"a:endParaRPr"|"a:defRPr"=>("b=bool i=bool cap=all|none u=sng|none kern=kern lang sz=sz smtClean=bool","a:solidFill? a:latin? a:ea? a:cs?"),
         "a:solidFill"=>("",FILL),
         "a:srgbClr"=>("val!=rgb",""),
@@ -267,7 +334,12 @@ pub(super) fn validate(n: &Node) -> Checked<()> {
     attrs(n, spec)?;
     order(n, pattern)?;
     for c in &n.children {
-        validate(c)?;
+        let child_scope = if shape && n.name == "p:spPr" && c.name == "a:solidFill" {
+            Context::ShapeFill
+        } else {
+            scope
+        };
+        check_node(c, child_scope)?;
     }
     if n.name == "p:bgPr" {
         // §§19.3.1.2, 20.1.8.33/41. Check the supported background
@@ -295,15 +367,18 @@ pub(super) fn validate(n: &Node) -> Checked<()> {
     Ok(())
 }
 
-// CT_EffectList / CT_OuterShadowEffect. Alpha is scoped to the shadow,
-// never admitted on a shape/text fill by the generic color grammar.
-fn effects(list: &Node) -> Checked<()> {
+// CT_EffectList / CT_OuterShadowEffect. Shadow opacity is independent of fill opacity.
+fn effects(list: &Node, shape: bool) -> Checked<()> {
     attrs(list, "")?;
     order(list, "a:outerShdw?")?;
     if let Some(shadow) = list.child("a:outerShdw") {
         attrs(
             shadow,
-            "blurRad=extent dist=extent dir=angle rotWithShape=bool",
+            if shape {
+                "blurRad=extent dist=extent dir=angle rotWithShape=bool sx=100000 sy=100000 kx=0 ky=0 algn=bl"
+            } else {
+                "blurRad=extent dist=extent dir=angle rotWithShape=bool"
+            },
         )?;
         order(shadow, "^a:srgbClr")?;
         let color = shadow.one("a:srgbClr")?;
@@ -362,6 +437,66 @@ mod tests {
             ),
         ] {
             assert_eq!(check(body), Err(expected), "{body}");
+        }
+    }
+
+    #[test]
+    fn a21_private_and_shape_grammar_boundaries() {
+        let check_scope = |body: &str, scope| {
+            let p = Profile::Transitional;
+            let input = format!(r#"<a:p xmlns:a="{}">{body}</a:p>"#, uri(p, "a"));
+            let part = xml::parse(1, input.as_bytes(), Default::default()).unwrap();
+            let tree = crate::mce::select(&part, &[]).unwrap();
+            let root = node(p, 1, tree, &mut 128).unwrap();
+            check_node(&root.children[0], scope)
+        };
+        for (scope, good, before, bad) in [
+            (
+                Context::TextBox,
+                r#"<a:latin typeface="Test" pitchFamily="82" charset="-128"/>"#,
+                "82",
+                "83",
+            ),
+            (
+                Context::TextBox,
+                r#"<a:ea typeface="Test" pitchFamily="0" charset="127"/>"#,
+                "127",
+                "128",
+            ),
+            (
+                Context::Notes,
+                r#"<a:spLocks noChangeAspect="true"/>"#,
+                "true",
+                "bad",
+            ),
+            (
+                Context::Notes,
+                r#"<a:ln w="0"><a:noFill/></a:ln>"#,
+                "0",
+                "-1",
+            ),
+            (
+                Context::ShapeFill,
+                r#"<a:srgbClr val="000000"><a:alpha val="100000"/></a:srgbClr>"#,
+                "100000",
+                "100001",
+            ),
+            (
+                Context::Geometry,
+                r#"<a:prstGeom prst="line"/>"#,
+                "line",
+                "unknown",
+            ),
+            (
+                Context::Geometry,
+                r#"<a:tailEnd type="triangle"/>"#,
+                "triangle",
+                "unknown",
+            ),
+        ] {
+            check_scope(good, scope).unwrap();
+            assert!(check_scope(&good.replace(before, bad), scope).is_err());
+            assert!(check_scope(good, Context::Ordinary).is_err());
         }
     }
 }

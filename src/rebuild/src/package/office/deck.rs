@@ -5,14 +5,16 @@
 //! 影のぼかし方・書体・文字の高さの忠実度は未評価。
 use super::*;
 use color::Palette;
-pub(super) use grammar::percent_literal;
-use grammar::{coordinate, flag, num, rgb, validate, SLOTS};
+use grammar::{coordinate, flag, num, rgb, SLOTS};
+pub(super) use grammar::{percent_literal, validate};
 mod color;
 #[cfg(not(target_arch = "wasm32"))]
 pub(super) mod diagnostics;
 mod effects;
 mod grammar;
+mod preset;
 mod rotation;
+pub(super) use preset::Preset;
 
 const EMU: f64 = 9525.;
 type Origin = (u64, usize, bool);
@@ -260,7 +262,7 @@ pub(super) fn read(doc: &Input, stop: &mut Stop) -> Checked<Projection> {
         let mut items = Vec::new();
         for sp in slide.shapes {
             let item = resolve(sp, layout, &master.sheet, root, palette)?;
-            if (!item.text.is_empty() || item.fill.is_some())
+            if (!item.text.is_empty() || item.fill.is_some() || item.preset.is_some())
                 && !hidden
                 && !flag(sp.one("p:nvSpPr")?.one("p:cNvPr")?, "hidden", false)?
             {
@@ -366,6 +368,17 @@ fn resolve(
     {
         return Err(UNSUPPORTED);
     }
+    if sp.child("p:txBody").is_none() {
+        if chain.len() != 1 || sp.child("p:style").is_some() {
+            return Err(sp.err(Fault::Unsupported));
+        }
+        preset::shape(&mut item, sp, props[0], geom, palette)?;
+        effects::resolve(&mut item, &chain, palette)?;
+        return Ok(item);
+    }
+    if geom.get("prst")? != "rect" {
+        return Err(geom.err(Fault::Unsupported));
+    }
     let tx = master.root.one("p:txStyles")?.child(style);
     text(
         &mut item,
@@ -375,6 +388,12 @@ fn resolve(
         palette,
     )?;
     effects::resolve(&mut item, &chain, palette)?;
+    if flag(sp.one("p:nvSpPr")?.one("p:cNvSpPr")?, "txBox", false)? {
+        if chain.len() != 1 || sp.child("p:style").is_some() {
+            return Err(sp.err(Fault::Unsupported));
+        }
+        preset::text_box(&mut item, props[0])?;
+    }
     Ok(item)
 }
 
@@ -566,9 +585,12 @@ fn same_style(a: Option<&Node>, b: Option<&Node>) -> bool {
 }
 
 // §19.3.1.45. 元の順序で描く。先行する面を背景とする重なりだけを許可する。
-fn place(plan: Plan, size: [f64; 2]) -> Checked<Page> {
+fn place(mut plan: Plan, size: [f64; 2]) -> Checked<Page> {
     if plan.items.len() > 4096 {
         return Err(LIMIT);
+    }
+    for item in &mut plan.items {
+        preset::visible_box(item, size)?;
     }
     let mut text_areas = Vec::new();
     let mut bounds: Vec<[f64; 4]> = Vec::with_capacity(plan.items.len());
@@ -586,12 +608,24 @@ fn place(plan: Plan, size: [f64; 2]) -> Checked<Page> {
         }
         effects::check_coverage(&mut text_areas, item)?;
         let mut background = None;
+        let [x, y, w, h] = preset::paint_bounds(item);
         for (prior, &[a, b, c, d]) in plan.items[..i].iter().zip(&bounds) {
             if a + c > x + 1e-7 && b + d > y + 1e-7 && a < x + w - 1e-7 && b < y + h - 1e-7 {
-                if !prior.text.is_empty() {
+                if !prior.text.is_empty()
+                    || (!item.text.is_empty()
+                        && item.fill.is_none()
+                        && preset::matching_line(prior, &item.ink))
+                {
                     return Err(UNSUPPORTED);
                 }
                 if let Some(color) = prior.fill.as_deref() {
+                    if item.text.is_empty() && item.preset.is_some() {
+                        continue; // Shape-on-shape overlap does not select a text background.
+                    }
+                    if !item.text.is_empty() && item.fill.is_none() && !preset::covers(prior, item)
+                    {
+                        return Err(UNSUPPORTED);
+                    }
                     // A rotated non-axis-aligned fill does not cover its entire bounding box.
                     if item.fill.is_none()
                         && (prior.angle.unwrap_or(0) % 5_400_000 != 0

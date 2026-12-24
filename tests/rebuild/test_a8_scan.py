@@ -12,6 +12,7 @@ R = 'http://schemas.openxmlformats.org/package/2006/relationships'
 T = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships/'
 X = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main'
 W = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main'
+A = 'http://schemas.openxmlformats.org/drawingml/2006/main'
 P = 'http://schemas.openxmlformats.org/presentationml/2006/main'
 
 
@@ -124,11 +125,31 @@ class ScanTests(unittest.TestCase):
         self.assertIn(('U20', 'notes-master-list'), rules({**files, path:
             files[path].replace(b'r:id="rNote"', b'r:id="other"')}))
         master = fixture.MASTER
-        self.assertIn(('U21', 'notes-style'), rules({**files, master:
-            files[master].replace(b'</p:notesMaster>', b'<p:notesStyle/></p:notesMaster>')}))
+        styled = {**files, master: files[master].replace(
+            b'</p:notesMaster>', b'<p:notesStyle/></p:notesMaster>')}
+        self.assert_strict(styled)
+        self.assertIn((None, 'notes-style'), rules(styled))
+        self.assertIn(('U21', 'notes-style'), rules({**files, master: files[master].replace(
+            b'</p:notesMaster>', b'<p:notesStyle><a:unknown/></p:notesStyle></p:notesMaster>')}))
         rels = fixture.rels(path)
         self.assertIn(('U05', 'unsupported-edge'), rules({**files, rels:
             files[rels].replace(b'/notesMaster"', b'/notesSlide"')}))
+
+    def test_a21_outside_static_subset(self):
+        for root, node, label in [
+                ('sldMaster', '<p:hf hdr="1" ftr="0" dt="0" sldNum="0"/>', 'master-header-footer'),
+                ('sldMaster', '<a:lvl1pPr><a:buFont typeface="x" charset="128"/></a:lvl1pPr>', 'bullet-font-attributes'),
+                ('sld', '<p:nvSpPr><p:cNvSpPr txBox="true" unknown="1"/></p:nvSpPr>', 'shape-properties'),
+                ('sld', '<p:bg><p:bgPr><a:blipFill/></p:bgPr></p:bg>', 'slide-background')]:
+            data = f'<p:{root} xmlns:p="{P}" xmlns:a="{A}">{node}</p:{root}>'
+            self.assertIn(('U21', label), rules({'ppt/slides/slide1.xml': data.encode()}))
+        theme = (f'<a:theme xmlns:a="{A}"><a:fmtScheme><a:schemeClr><a:lumMod val="x"/></a:schemeClr></a:fmtScheme>'
+                 '<x:themeFamily xmlns:x="http://schemas.microsoft.com/office/thememl/2012/main"/>'
+                 '</a:theme>')
+        for prefix in ('ppt', 'xl'):
+            result = rules({prefix+'/theme/theme1.xml': theme.encode()})
+            self.assertIn(('U11', 'theme-luminance'), result)
+            self.assertIn(('U07', 'extension-namespace'), result)
 
     def test_word_inheritance(self):
         xml = (f'<w:styles xmlns:w="{W}"><w:style w:type="character" w:styleId="a">'

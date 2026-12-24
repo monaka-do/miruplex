@@ -14,12 +14,12 @@ class Product(unittest.TestCase):
         self.rows = [dict(r, **mapping['/'.join(m.key(r))]) for r in m.baseline()]
 
     def assess(self):
-        return a19.product(self.rows, 'hold-load')
+        return a19.product(self.rows, 'hold-review')
 
     def test_office_first_and_separate(self):
         decision = self.assess()
         self.assertEqual(decision['priority'], 'office')
-        self.assertEqual(decision['loading'], 'hold-load')
+        self.assertEqual(decision['loading'], 'hold-review')
         for name, count in [('office', 11), ('iso', 25)]:
             axis = decision['axes'][name]
             self.assertEqual((axis['passed'], axis['total']), (count, 35))
@@ -37,7 +37,7 @@ class Product(unittest.TestCase):
         for r in self.rows:
             if r['axis'] == 'office':
                 r['result'] = 'pass'
-        self.assertEqual(self.assess()['priority'], 'hold-load')
+        self.assertEqual(self.assess()['priority'], 'hold-review')
         self.assertEqual(self.assess()['axes']['iso']['passed'], 25)
 
     def test_missing_duplicate_unknown_or_relabelled(self):
@@ -45,7 +45,7 @@ class Product(unittest.TestCase):
                      [dict(self.rows[0], result='unknown'), *self.rows[1:]],
                      [dict(self.rows[0], axis='office'), *self.rows[1:]]]:
             with self.assertRaises(ValueError):
-                a19.product(rows, 'hold-load')
+                a19.product(rows, 'hold-review')
 
     def test_safety_stops_before_product(self):
         from unittest.mock import patch
@@ -66,18 +66,46 @@ class Decision(unittest.TestCase):
     def test_two_are_not_four(self):
         result = a19.loading(self.rows)
         self.assertEqual(result['unique'], 2)
-        self.assertEqual(result['status'], 'hold-load')
+        self.assertEqual(result['status'], 'hold-review')
         for r in self.rows:
             if r['sha256'].startswith('31dd0f6c'):
                 r.update(stage='Read',reason='strict')
         self.assertEqual(a19.loading(self.rows)['status'], 'hold-new-screen')
         self.assertEqual(a19.loading(self.rows)['unique'], 3)
 
-    def test_additional_word_cannot_substitute(self):
+    def test_every_new_read_needs_screen(self):
         for r in self.rows:
             if r['sha256'].startswith('189e01f6'):
                 r.update(stage='Read',reason='strict')
-        self.assertEqual(a19.loading(self.rows)['status'], 'hold-load')
+        self.assertEqual(a19.loading(self.rows)['status'], 'hold-new-screen')
+
+    def test_only_approved_original_in_compatible_mode(self):
+        r = next(x for x in self.rows if x['sha256'].startswith('6cb576b8')
+                 and x['mode']=='compatible')
+        r.update(stage='Read', reason='compatible', rule='P-MASTER-OVERRIDE-01/1.0', a0=None)
+        result = a19.loading(self.rows)
+        self.assertEqual(result['new'], [r['sha256']])
+        self.assertEqual(result['status'], 'hold-new-screen')
+        self.assertNotIn(r['sha256'], result['modes']['strict'])
+        for change in [dict(rule=None), dict(rule='P-NOTES-ORDER-01/1.0'),
+                       dict(reason='strict'), dict(a0='S04')]:
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                a19.loading([dict(x, **change) if x is r else x for x in self.rows])
+        for prefix, mode in [('6cb576b8','strict'), ('8042790f','compatible')]:
+            with self.subTest(prefix=prefix), self.assertRaises(ValueError):
+                a19.loading([dict(r, sha256=x['sha256'], mode=mode)
+                             if x['sha256'].startswith(prefix) and x['mode']==mode else x
+                             for x in self.rows])
+
+    def test_preserve_each_prior_read_in_both_modes(self):
+        for mode in ('strict', 'compatible'):
+            for r in self.rows:
+                if r['mode'] == mode and r['stage'] == 'Read':
+                    with self.subTest(mode=mode, h=r['sha256'][:8]):
+                        bad = [dict(x, stage='Structure', reason='Structure.unsupported')
+                               if x is r else x for x in self.rows]
+                        with self.assertRaises(ValueError):
+                            a19.loading(bad)
 
     def test_duplicate_or_missing(self):
         for bad in (self.rows[:-1],self.rows+[self.rows[0]],self.rows[1:]+[self.rows[-1]]):

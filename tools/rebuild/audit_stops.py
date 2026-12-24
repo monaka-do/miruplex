@@ -126,6 +126,17 @@ def contrast(kind, parts):
     row = observe(data)
     if kind == 'DOCX':
         word_stop(data, parts, row)
+    elif kind == 'PPTX' and row['stage'] == 'Structure' and row['part'] and not row['a0']:
+        path = 'ppt/presentation.xml'
+        if list(parts)[row['part'] - 1] == path:
+            error = json.loads(native([OFFICE], data))
+            if (set(error) != {'stage', 'status', 'part', 'byte'} or
+                    diagnostic(error) != (row['stage'], row['reason'], row['part'])):
+                raise ValueError
+            for name in ('p:notesMasterIdLst', 'p:notesMasterId'):
+                if parts[path].startswith((f'<{name}>'.encode(), f'<{name} '.encode()), error['byte']):
+                    row.update(part_name=path, element=name, byte=error['byte'])
+                    break
     return row
 
 

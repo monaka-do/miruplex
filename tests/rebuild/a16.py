@@ -111,14 +111,38 @@ def controls(data, main):
             for name, (path, content, expected) in probes.items()}
 
 
+def check_recovery(data, parts, count):
+    # A21. The original has both defects. Only the copy without dangling
+    # declarations should need the order rule alone.
+    path = 'ppt/presentation.xml'
+    assert list(parts)[6] == path
+    assert parts[path].startswith(b'<p:sldIdLst>', 411)
+    assert parts[path].startswith(b'<p:notesMasterIdLst>', 560)
+    order_error = dict(stage='Structure', status='unsupported', part=7, byte=560)
+    result = run_cli(load_summary.OFFICE, data, '--compatible')
+    assert result['status'] == result['load'] == 'compatible' and result['retained']
+    assert len(result['pages']) == 4
+    assert sum(len(page['items']) for page in result['pages']) == 64
+    detail = result['compatibility']
+    if count:
+        assert detail['rule'] == RULE and detail['original']['a0'] == 'U03'
+        assert detail['notice'] and len(detail['changes']) == count
+        order, = detail['additional']
+    else:
+        assert run_cli(load_summary.OFFICE, data) == order_error
+        order = detail
+    assert order['rule'] == 'P-NOTES-ORDER-01/1.0' and order['original'] == order_error
+    assert order['changes'] == [411, 560] and order['notice'] and not order.get('additional')
+
+
 def subsets(reference):
     rows = {}
     for digest, data in pinned(inputs()).items():
         if PINS[digest][0] != 'PPTX':
             continue
         follow = None if reference else {
-            '6875b104': ('Structure.unsupported', 43, None, None, None),
-            '6cb576b8': ('Structure.unsupported', 31, None, None, None),
+            '6875b104': ('Structure.unsupported', 7, None, None, None),
+            '6cb576b8': ('compatible', None, None, None, None),
             '8042790f': ('Opc.forbidden', 26, 'S04', 'hyperlink', 'external-target'),
             'af4dfc3a': ('Opc.invalid', None, None, None, None),
         }[digest[:8]]
@@ -129,10 +153,9 @@ def subsets(reference):
             rows[digest] = dict(original=original, subsets=None)
             continue
         count, final, edge = AFTER[digest[:8]]
-        # A18-1 §§13.3.4–5, 19.3.1.27. Only the diagnostic copy with
-        # all dangling declarations removed reaches the notes master style.
         notes = not reference and digest.startswith('6cb576b8')
         if notes:
+            check_recovery(data, parts, count)
             final, edge = ('Structure.unsupported', None, None), None
         keys = {name.lower() for name in parts}
         missing = [m[0] for m in re.finditer(rb'<Override [^>]*PartName="/([^"]+)"[^>]*/>', parts[CT])
@@ -147,14 +170,9 @@ def subsets(reference):
                     manifest = manifest.replace(tag, b'', 1)
             last = mask == (1 << count) - 1
             data = pack({**parts, CT: manifest})
-            obs = check(data, final if last else MISSING, None if last else follow)
-            if last and notes:
-                path = 'ppt/notesMasters/notesMaster1.xml'
-                assert list(parts)[obs['part'] - 1] == path
-                assert obs['part'] == 31 and parts[path].startswith(b'<p:notesStyle>', 4870)
-                for flags in ([], ['--compatible']):
-                    error = run_cli(load_summary.OFFICE, data, *flags)
-                    assert error == dict(stage='Structure', status='unsupported', part=31, byte=4870)
+            obs = check(data, final if last else MISSING, follow if notes or not last else None)
+            if notes:
+                check_recovery(data, parts, count - mask.bit_count())
             if last:
                 assert obs.get('relationship') == edge
             else:

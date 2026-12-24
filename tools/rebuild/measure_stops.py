@@ -90,6 +90,8 @@ def observe(office, data, mode):
                part_name=detail.get('part_name'), relationship=detail.get('relationship'),
                a0=detail.get('a0'), rule=detail.get('rule'), source='direct', byte=None, element=None,
                position_note='read-success' if stage == 'Read' else 'package-before-xml-location')
+    if reason == 'compatible':
+        row['rule'] = summary['compatibility']['rule']
     if stage == 'Read' or index is None:
         return row
 
@@ -103,11 +105,16 @@ def observe(office, data, mode):
         # of the hash-pinned original, never unpack the whole 51-entry file.
         with ZipFile(BytesIO(data)) as archive:
             entries = archive.infolist()
-            require(len(entries) == 51 and index == 43)
+            require(len(entries) == 51 and index == 7)
             info = entries[index - 1]
             part = info.filename
-            require(part == 'ppt/notesMasters/notesMaster1.xml' and info.file_size == 7508)
-            parts = {part: archive.read(info)}
+            require(part == 'ppt/presentation.xml' and info.file_size == 4236)
+            payload = archive.read(info)
+            # A21: the native unsupported namespace diagnostic has no precise
+            # element location. Zero points to the declaration, not a tag.
+            require(full['byte'] == 0 and not detail and payload.startswith(b'<?xml '))
+            row.update(part_name=part, byte=0, position_note='xml-declaration')
+            return row
     else:
         require(parts is not None and 1 <= index <= len(parts))
         part = list(parts)[index-1]
@@ -142,6 +149,9 @@ def measure(office, reverse=False):
 
 # Approved current-only observations. Keep the 440523f contracts above intact.
 CURRENT_STOPS = {
+    # A21. txBox now reaches wrap="none" in the pinned background-free copy.
+    P_EDIT: ('Structure.unsupported', 36, 'ppt/slides/slide1.xml', None, 637,
+             'a:bodyPr', None, None, 'direct'),
     # A17-1. Part 1 §§12.3.3, 12.3.24 and Part 4:2026 §19.5.2.12.
     # A17-2 §§18.3.1.36, 20.5.2.33. Drawing edges now lead to the
     # actual chart XML budget or a sheet extension, never a substituted image.
@@ -161,10 +171,10 @@ CURRENT_STOPS = {
 
 # A16-1. Only current compatible reads. No inferred safety ID for an opaque error.
 MASTER_STOPS = {
-    '6875b104': ('Structure.unsupported', 43, 'ppt/notesMasters/notesMaster1.xml', None,
-                 4870, 'p:notesStyle', None, None, 'direct'),
-    '6cb576b8': ('Structure.unsupported', 31, 'ppt/notesMasters/notesMaster1.xml', None,
-                 4870, 'p:notesStyle', None, None, 'direct'),
+    '6875b104': ('Structure.unsupported', 7, 'ppt/presentation.xml', None,
+                 0, None, None, None, 'direct'),
+    '6cb576b8': ('compatible', None, None, None, None, None, None,
+                 'P-MASTER-OVERRIDE-01/1.0', 'direct'),
     '8042790f': ('Opc.forbidden', 26, 'ppt/slides/_rels/slide4.xml.rels', 'hyperlink',
                  141, 'Relationship', 'S04', 'external-target', 'direct'),
     'af4dfc3a': ('Opc.invalid', None, None, None, None, None, None, None, 'direct'),
@@ -179,11 +189,13 @@ def expected_row(h, mode, group, *, current):
         if group == 'originals' and mode == 'compatible':
             expected = MASTER_STOPS.get(identity, expected)
     reason, part, name, link, byte, element, code, rule, source = expected
-    stage = 'Read' if reason == 'strict' else reason.split('.')[0]
+    stage = 'Read' if reason in ('strict', 'compatible') else reason.split('.')[0]
     note = 'read-success' if stage == 'Read' else 'package-before-xml-location'
+    if byte is not None:
+        note = 'xml-declaration' if byte == 0 and element is None else None
     return dict(sha256=h, mode=mode, stage=stage, reason=reason, part=part,
                 part_name=name, relationship=link, byte=byte, element=element,
-                a0=code, rule=rule, source=source, position_note=note if byte is None else None)
+                a0=code, rule=rule, source=source, position_note=note)
 
 
 def classify(expected, observed):
@@ -195,7 +207,7 @@ def classify(expected, observed):
             (expected['sha256'].startswith('8042790f') and observed.get('stage') == 'Read')):
         return 'safety-regression'
     if expected['stage'] == 'Read':
-        if observed.get('reason') != 'strict' or observed.get('stage') != 'Read':
+        if observed.get('reason') != expected['reason'] or observed.get('stage') != 'Read':
             return 'lost-read'
         return 'evidence-changed'
     if observed.get('stage') == 'Read':

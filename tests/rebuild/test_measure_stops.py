@@ -53,9 +53,27 @@ class StopTests(unittest.TestCase):
             for key, value in [('source', 'inferred'), ('part_name', None), ('rule', None)]:
                 report = deepcopy(self.report)
                 item = next(r for r in report[group] if r['sha256'].startswith(identity))
-                item[key] = value
+                item[key] = 'forged' if key == 'rule' and item[key] is None else value
                 with self.assertRaises(ValueError):
                     stops.validate(report)
+
+    def test_a21_current_only(self):
+        for prefix, key, expected, forged in (
+                ('6cb576b8', 'rule', 'P-MASTER-OVERRIDE-01/1.0', None),
+                ('6cb576b8', 'reason', 'compatible', 'strict'),
+                ('6875b104', 'byte', 0, None),
+                ('6875b104', 'element', None, 'p:presentation'),
+                ('6875b104', 'position_note', 'xml-declaration', None)):
+            report = deepcopy(self.report)
+            row = next(r for r in report['originals'] if r['sha256'].startswith(prefix)
+                       and r['mode'] == 'compatible')
+            self.assertEqual(row[key], expected)
+            for mode in ('strict', 'compatible'):
+                reference = stops.expected_row(row['sha256'], mode, 'originals', current=False)
+                self.assertEqual(reference['a0'], 'U03')
+            row[key] = forged
+            with self.assertRaises(ValueError):
+                stops.validate(report)
 
     def test_current_changes_are_explained_but_never_auto_approved(self):
         for prefix, donor, label in [('31dd0f6c', 'a214c5e3', 'new-read'),

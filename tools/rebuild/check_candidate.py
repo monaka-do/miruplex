@@ -516,7 +516,7 @@ def extension_controls():
 
     def formats_and_compatibility():
         for name in ('e5', 'a18_2_browser', 'a17_1_browser', 'a17_3_browser',
-                     'a18_3_browser', 'a18_1_browser', 'a18_4_browser', 'a17_2_browser', 'a2', 'a4', 'a6'):
+                     'a18_3_browser', 'a18_1_browser', 'a18_4_browser', 'a17_2_browser', 'a2', 'a4', 'a6', 'a21'):
             invoke(*PY, f'tests/rebuild/{name}.py')
 
     pair(measurement_and_images, formats_and_compatibility)

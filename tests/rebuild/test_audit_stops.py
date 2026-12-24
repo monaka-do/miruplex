@@ -101,16 +101,23 @@ class AuditTests(unittest.TestCase):
         self.assertEqual({x['part'] for x in rows['28e617cd']['static'] if x['a0'] == 'S06'},
                          {'xl/worksheets/sheet2.xml', 'xl/charts/chart1.xml'})
         self.assertNotIn('xl/worksheets/sheet2.xml', {x['part'] for x in rows['28e617cd']['isolated']})
-        # A18-1 §§13.3.4–5, 19.3.1.27. The master is now recognized.
-        # Removing notes but retaining the referencing ID makes the deck invalid.
-        deck = {c['change']: c for c in rows['6cb576b8']['controls']}
-        self.assertEqual(len(deck), 8)
-        style = deck['unused-overrides']
-        self.assertEqual((style['reason'], style['part_name'], style['a0']),
-                         ('Structure.unsupported', 'ppt/notesMasters/notesMaster1.xml', 'U21'))
-        dangling = deck['known-theme']
-        self.assertEqual((dangling['reason'], dangling['part']), ('Structure.invalid', 7))
-        self.assertEqual(deck['notes-master-reference']['a0'], 'U21')
+        # A21. Strict diagnostic copies retain the inverse lists, then an
+        # orphaned ID, before removing that ID. Never count these as originals.
+        deck = rows['6cb576b8']['controls']
+        self.assertEqual([c['change'] for c in deck], [
+            'unused-overrides', 'notes', 'theme-extensions', 'known-theme',
+            'notes-master-reference', 'header-footer', 'bullet-font', 'slide-background'])
+        self.assertEqual([(c['reason'], c['part'], c['part_name'], c.get('byte')) for c in deck],
+                         [('Structure.unsupported', 7, 'ppt/presentation.xml', 560)]
+                         + [('Structure.invalid', 7, 'ppt/presentation.xml', 580)] * 3
+                         + [('strict', None, None, None)] * 4)
+        self.assertEqual([c['element'] for c in deck[:4]], ['p:notesMasterIdLst'] + ['p:notesMasterId'] * 3)
+        self.assertEqual(rows['6cb576b8']['original']['a0'], 'U03')
+        findings = rows['6cb576b8']['static']
+        self.assertFalse({c['a0'] for c in findings} & {'U07', 'U11', 'U21'})
+        self.assertTrue({c['rule'] for c in findings if c['a0'] is None} >= {
+            'notes-style', 'master-header-footer', 'shape-properties', 'slide-background',
+            'bullet-font-attributes', 'theme-luminance', 'extension-namespace'})
         self.assertEqual(report['by_evidence']['original']['S04'], 2)
         self.assertEqual(report['by_evidence']['controls']['S04'], 1)
         self.assertEqual(report['affected']['S06'], 1)

@@ -92,7 +92,10 @@ pub(super) fn listing<'a>(
 }
 
 fn presentation(doc: &Input) -> Checked<()> {
-    let root = doc.root(&doc.main)?;
+    presentation_root(doc.root(&doc.main)?)
+}
+
+pub(super) fn presentation_root(root: &Node) -> Checked<()> {
     root.check("p:presentation", &[])?;
     sequence(
         root,

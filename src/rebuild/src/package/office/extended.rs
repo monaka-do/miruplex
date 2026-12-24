@@ -263,9 +263,61 @@ fn check_charts(doc: &Input) -> Checked<()> {
     }
 }
 
+// CT_OfficeStyleSheet/extLst. Check only the Office theme-family leaf;
+// do not register its namespace globally or enable it in MCE choices.
+fn ppt_theme_family(theme: &mut crate::Element<'_, '_>, left: &mut usize) -> Checked<()> {
+    let drawing = uri(Profile::Transitional, "a");
+    let Some(list) = theme
+        .children
+        .last()
+        .filter(|e| e.start.name.uri.as_deref() == Some(drawing) && e.start.name.local == "extLst")
+    else {
+        return Ok(());
+    };
+    let [ext] = list.children.as_slice() else {
+        return Err(UNSUPPORTED);
+    };
+    let [family] = ext.children.as_slice() else {
+        return Err(UNSUPPORTED);
+    };
+    if ext.start.name.uri.as_deref() != Some(drawing)
+        || ext.start.name.local != "ext"
+        || family.start.name.uri.as_deref()
+            != Some("http://schemas.microsoft.com/office/thememl/2012/main")
+        || family.start.name.local != "themeFamily"
+        || !list.start.attributes.is_empty()
+        || ext.start.attributes.len() != 1
+        || attr(ext.start, "uri") != Some("{05A4C25C-085E-4340-85A3-A5531E510DB2}")
+        || family.start.attributes.len() != 3
+        || !family.children.is_empty()
+        || [list, ext, family]
+            .iter()
+            .any(|e| !e.text.trim_matches([' ', '\t', '\r', '\n']).is_empty())
+    {
+        return Err(UNSUPPORTED);
+    }
+    get(family.start, "name")?;
+    for key in ["id", "vid"] {
+        let value = get(family.start, key)?;
+        require(
+            value.len() == 38
+                && value.bytes().enumerate().all(|(i, b)| match i {
+                    0 => b == b'{',
+                    37 => b == b'}',
+                    9 | 14 | 19 | 24 => b == b'-',
+                    _ => b.is_ascii_hexdigit() && !b.is_ascii_lowercase(),
+                }),
+        )?;
+    }
+    // Same charge as node(): three elements, four attributes.
+    *left = left.checked_sub(7).ok_or(LIMIT)?;
+    theme.children.pop();
+    Ok(())
+}
+
 #[cfg(test)]
 pub(super) fn parse(doc: &mut Input, files: &Files) -> Result<(), LoadError> {
-    parse_with_charts(doc, files, None, &mut Stop::default()).map(|_| ())
+    parse_with_charts(doc, files, None, &mut Stop::default(), None).map(|_| ())
 }
 
 pub(super) fn parse_with_charts(
@@ -273,6 +325,7 @@ pub(super) fn parse_with_charts(
     files: &Files,
     mut witness: Option<&mut Value>,
     stop: &mut Stop,
+    mut order_notice: Option<&mut Option<Value>>,
 ) -> Result<Vec<charts::Frame>, LoadError> {
     let mut left = 32768;
     let mut show_background = false;
@@ -361,7 +414,7 @@ pub(super) fn parse_with_charts(
         {
             marker(id, ty, 0)
         } else if let Ok(root) = role {
-            let selected = if office_mce {
+            let mut selected = if office_mce {
                 crate::mce::office(&mut part, doc.profile, |ns| {
                     prefix(doc.profile, ns).is_some()
                         || (root == "xdr:wsDr" && ns == xdr(doc.profile))
@@ -391,7 +444,18 @@ pub(super) fn parse_with_charts(
                     pending.extend(element.children.iter().rev());
                 }
             }
-            let n = node(doc.profile, id, selected, &mut left).map_err(&structure)?;
+            let ppt_theme = root == "a:theme"
+                && doc.profile == Profile::Transitional
+                && expected(&doc.types[&doc.main]) == Ok("p:presentation");
+            if ppt_theme {
+                ppt_theme_family(&mut selected, &mut left).map_err(&structure)?;
+            }
+            let mut n = node(doc.profile, id, selected, &mut left).map_err(&structure)?;
+            if path == &doc.main && root == "p:presentation" && n.name == root {
+                if let Some(out) = order_notice.take() {
+                    *out = repair_list_order(&mut n, &part);
+                }
+            }
             if root == "a:theme" {
                 if n.child("a:objectDefaults").is_some()
                     || n.child("a:extraClrSchemeLst").is_some()
@@ -402,8 +466,12 @@ pub(super) fn parse_with_charts(
                     if doc.profile != Profile::Transitional {
                         return Err(structure(UNSUPPORTED));
                     }
-                    theme::check(&n, expected(&doc.types[&doc.main]) == Ok("w:document"))
-                        .map_err(at_part(id, Stage::Xsd))?;
+                    // CT_StyleMatrix uses the same inert transforms and line joins.
+                    theme::check(
+                        &n,
+                        ppt_theme || expected(&doc.types[&doc.main]) == Ok("w:document"),
+                    )
+                    .map_err(at_part(id, Stage::Xsd))?;
                 } else {
                     let checked =
                         crate::mce::select(&part, &[]).map_err(at_part(id, Stage::Mce))?;

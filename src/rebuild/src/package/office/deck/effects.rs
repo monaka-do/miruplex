@@ -2,11 +2,13 @@
 use super::*;
 
 pub(super) fn resolve(item: &mut Item, chain: &[&Node], palette: &Palette) -> Checked<()> {
-    let bodies = chain
-        .iter()
-        .map(|sp| sp.one("p:txBody")?.one("a:bodyPr"))
-        .collect::<Checked<Vec<_>>>()?;
-    text_frame(item, &bodies)?;
+    if item.preset.is_none() {
+        let bodies = chain
+            .iter()
+            .map(|sp| sp.one("p:txBody")?.one("a:bodyPr"))
+            .collect::<Checked<Vec<_>>>()?;
+        text_frame(item, &bodies)?;
+    }
     // Presence of an explicit effect list, even empty, supersedes a
     // theme reference. The parent chain admits direct formatting only.
     for sp in chain {

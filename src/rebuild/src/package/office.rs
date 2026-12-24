@@ -144,6 +144,7 @@ struct Page {
 }
 #[derive(Debug, Default, PartialEq)]
 struct Item {
+    preset: Option<deck::Preset>,
     underline: Option<&'static str>,
     underlines: Vec<(usize, &'static str)>,
     chart: Option<Vec<Value>>,
@@ -331,12 +332,57 @@ pub fn read_trial(bytes: &[u8]) -> Result<Book, LoadError> {
 const DRAWING_IDS_APPROVED: bool = true;
 
 const MASTER_OVERRIDE_APPROVED: bool = true;
+const NOTES_ORDER_APPROVED: bool = true;
+
+fn detailed_presentation(root: &Node) -> bool {
+    root.child("p:defaultTextStyle").is_some() || root.attr("saveSubsetFonts").is_some()
+}
+
+// CT_Presentation (Part 1 §19.2.1.26). Only swap the two whole lists, never
+// entries. Keep each node's original byte position for all downstream checks.
+fn repair_list_order(root: &mut Node, part: &xml::Part<'_>) -> Option<Value> {
+    let [first, slides, notes, ..] = root.children.as_slice() else {
+        return None;
+    };
+    if first.name != "p:sldMasterIdLst"
+        || slides.name != "p:sldIdLst"
+        || notes.name != "p:notesMasterIdLst"
+        || root.children[3..]
+            .iter()
+            .any(|n| matches!(n.name.as_str(), "p:sldIdLst" | "p:notesMasterIdLst"))
+    {
+        return None;
+    }
+    const MC: &str = "http://schemas.openxmlformats.org/markup-compatibility/2006";
+    if part.events().iter().any(|e| matches!(e, Event::Start(s)
+        if s.name.uri.as_deref() == Some(MC) || s.attributes.iter().any(|a| a.name.uri.as_deref() == Some(MC)))) {
+        return None;
+    }
+    // Require the ordinary validator to have stopped at this inversion.
+    let err = if detailed_presentation(root) {
+        deck::validate(root)
+    } else {
+        slides::presentation_root(root)
+    }
+    .err()?;
+    if err.byte != notes.byte || !matches!(err.kind, Fault::Unsupported | Fault::Invalid) {
+        return None;
+    }
+    let detail = json!({
+        "rule":"P-NOTES-ORDER-01/1.0",
+        "original":{"stage":"Structure","status":err.kind.code(),"part":root.part,"byte":err.byte},
+        "changes":[slides.byte,notes.byte],
+        "notice":"スライド一覧とノートマスター一覧の配置順を閲覧時だけ補正しました。スライド順と原本は変更していません"
+    });
+    root.children.swap(1, 2);
+    Some(detail)
+}
 
 /// Opt-in rules only. The ordinary reader remains strict.
 pub fn read_compatible(bytes: &[u8]) -> Result<Book, LoadError> {
     read_with(
         bytes,
-        if DRAWING_IDS_APPROVED || MASTER_OVERRIDE_APPROVED {
+        if DRAWING_IDS_APPROVED || MASTER_OVERRIDE_APPROVED || NOTES_ORDER_APPROVED {
             Mode::Compatible
         } else {
             Mode::Strict
@@ -491,7 +537,17 @@ fn read_record(
         Some(("xdr:wsDr", out)) => Some(&mut **out),
         _ => None,
     };
-    let frames = extended::parse_with_charts(&mut doc, &files, witness, stop)?;
+    let mut order_notice = None;
+    let allow_order = NOTES_ORDER_APPROVED
+        && matches!(mode, Mode::Compatible)
+        && doc.profile == Profile::Transitional;
+    let frames = extended::parse_with_charts(
+        &mut doc,
+        &files,
+        witness,
+        stop,
+        allow_order.then_some(&mut order_notice),
+    )?;
     let mut layers = charts::project(&mut doc, frames).map_err(at(Stage::Structure))?;
     if !layers.is_empty() && !pixels.is_empty() {
         return Err(at(Stage::Structure)(UNSUPPORTED));
@@ -531,8 +587,7 @@ fn read_record(
     let (kind, pages) = match main.name.as_str() {
         "p:presentation" => (
             "pptx",
-            if main.child("p:defaultTextStyle").is_some() || main.attr("saveSubsetFonts").is_some()
-            {
+            if detailed_presentation(main) {
                 if doc.profile == Profile::Transitional {
                     deck::read(&doc, stop)
                 } else {
@@ -598,6 +653,18 @@ fn read_record(
         "changes":offsets,
         "notice":"実体も参照もないスライドマスターの型宣言を閲覧時だけ除外しました。原本は変更していません"
     }));
+    if let Some(detail) = order_notice {
+        if let Some(first) = &mut compatibility {
+            first["notice"] = json!(format!(
+                "{}。{}",
+                first["notice"].as_str().unwrap(),
+                detail["notice"].as_str().unwrap()
+            ));
+            first["additional"] = json!([detail]);
+        } else {
+            compatibility = Some(detail);
+        }
+    }
     if matches!(mode, Mode::Compatible) {
         if let Some(t) = trial.take() {
             let mut detail = t.details;
@@ -923,6 +990,9 @@ impl Item {
     fn wire(&self, rich: bool, book: Option<&Book>) -> Value {
         let mut v = json!({"text":self.text,"rect":self.rect,"px":self.px,"bold":self.bold,"fill":self.fill,"ink":self.ink,
             "row":self.row,"col":self.col,"span":self.span,"turn":self.turn});
+        if let Some(preset) = &self.preset {
+            v["preset"] = preset.wire();
+        }
         if let Some(chart) = &self.chart {
             v["chart"] = json!(chart);
         }
@@ -1072,7 +1142,10 @@ impl Book {
         let projection = match &self.pages {
             Ok(pages) => pages,
             Err(stop) => {
-                return json!({"kind":self.kind,"pages":[],"load":"strict","model":model,"stage":"Layout","status":format!("{:?}",stop.kind).to_ascii_lowercase()})
+                if let Some(detail) = self.compatibility() {
+                    return json!({"kind":self.kind,"pages":[],"load":"compatible","compatibility":detail,"model":model,"stage":"Layout","status":stop.kind.code()});
+                }
+                return json!({"kind":self.kind,"pages":[],"load":"strict","model":model,"stage":"Layout","status":format!("{:?}",stop.kind).to_ascii_lowercase()});
             }
         };
         let pages = projection
