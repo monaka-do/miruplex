@@ -3,10 +3,10 @@
 #![forbid(unsafe_code)]
 use std::io::{self, Write};
 
-const DATA: &[u8] = include_bytes!(env!("A28_PINNED_PART"));
+pub(crate) const DATA: &[u8] = include_bytes!(env!("A28_PINNED_PART"));
 const SCREEN: usize = 1 << 20;
 
-fn png_half() -> Vec<u8> {
+pub(crate) fn png_half() -> Vec<u8> {
     let decoder = png::Decoder::new_with_limits(DATA, png::Limits { bytes: 1 << 20 });
     let mut r = decoder.read_info().unwrap();
     let info = r.info();
@@ -35,7 +35,7 @@ fn png_half() -> Vec<u8> {
     dest
 }
 
-fn jpeg_scaled(w: u16, h: u16) -> Vec<u8> {
+pub(crate) fn jpeg_scaled(w: u16, h: u16) -> Vec<u8> {
     let mut d = jpeg_decoder::Decoder::new(DATA);
     d.set_max_decoding_buffer_size(w as usize * h as usize * 3);
     d.read_info().unwrap();
@@ -53,7 +53,7 @@ fn jpeg_scaled(w: u16, h: u16) -> Vec<u8> {
 
 // Fixed display boxes of the two JPEG slides. No OOXML cropping, overlays,
 // or color effects are applied here. Sample the centers with bilinear weights.
-fn fit(src: &[u8], w: usize, h: usize, width: usize, height: usize) -> Vec<u8> {
+pub(crate) fn fit(src: &[u8], w: usize, h: usize, width: usize, height: usize) -> Vec<u8> {
     let axis = |i: usize, input: usize, out: usize| {
         let pos =
             ((i as f64 + 0.5) * input as f64 / out as f64 - 0.5).clamp(0., (input - 1) as f64);
