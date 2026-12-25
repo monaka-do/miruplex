@@ -80,8 +80,9 @@ class Charts(unittest.TestCase):
     def test_a29_causes(self):
         raw = next(v for h, v in pinned(inputs()).items() if h.startswith('6875b104'))
         report = scan(raw, True)
-        self.assertEqual([(r['stage'], r['rule']) for r in report['issues']], [('Layout', 'placement')])
-        self.assertEqual(report['warnings'][-3:], [AXIS, 'P-DUP-PPR-01/1.0', 'P-BULLET-SIZE-01/1.0'])
+        self.assertEqual(report['issues'], [])
+        self.assertEqual(report['findings'], [])
+        self.assertEqual(report['warnings'][-4:], [AXIS, 'P-DUP-PPR-01/1.0', 'P-BULLET-SIZE-01/1.0', 'P-CHEVRON-INSET-01/1.0'])
         self.assertEqual(report['load'], 'compatible')
         report = scan(q.package(pictures(True)), True)
         self.assertEqual([(r['part'], r['reason']) for r in report['issues']],

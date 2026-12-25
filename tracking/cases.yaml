@@ -10693,3 +10693,26 @@ cases:
     unit_test: {required: true, status: passed, version: rebuild-A28-15, command: python tests/rebuild/a2815.py, evidence: [tests/rebuild/a2815.py]}
     integration_test: {required: true, status: passed, version: rebuild-A28-15, command: python tests/rebuild/a28_browser.py, evidence: [evidence/a28-12/README.md, tests/rebuild/a2815_browser.py]}
     benchmark: {required: false, status: not_required, reason: 既存の上限を維持}
+- id: CT-359
+  registration_version: 2
+  registered_at: '2026-12-25T00:41:56+00:00'
+  files: [src/rebuild/src/package/office/deck/preset.rs, web/rebuild/view.ts, tests/rebuild/a2816.py, tests/rebuild/a2816_browser.py]
+  scope: pptx
+  category: drawing
+  tags: [visibility]
+  priority: P2
+  release_blocker: false
+  title: 山形の切り欠きと白い先頭数字が重なり配置を拒否
+  target_version: rebuild-A28-16
+  status: tested
+  targets: [EC-01, EC-02]
+  fixtures: [A07]
+  assumptions: 承認済みの明示互換で可視の山形と直後の番号付きラベルのみ
+  resolution:
+    policy: agreed
+    criterion: 元の可視性と補正後の全インクを検査し、失敗時は表示しない
+  verification:
+    lean: {required: false, status: not_required, reason: 図形と文字の描画検査}
+    unit_test: {required: true, status: passed, version: rebuild-A28-16, command: python tests/rebuild/a2816.py, evidence: [tests/rebuild/a2816.py]}
+    integration_test: {required: true, status: passed, version: rebuild-A28-16, command: python tests/rebuild/a28_browser.py, evidence: [evidence/a28-16/README.md, tests/rebuild/a2816_browser.py]}
+    benchmark: {required: false, status: not_required, reason: 既存の上限を維持}

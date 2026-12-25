@@ -148,11 +148,13 @@ class OrderPin(unittest.TestCase):
             path.parent.mkdir(parents=True)
             with patch('harness.h21_office.registry',return_value={}):
                 current = b"result = compatible(doc)\n        self.assertEqual((result['load'], result['stage'], result['status'], result['pages']),\n                         ('compatible', 'Layout', 'unsupported', []))"
-                self.assertEqual(raw.count(current), 1)
-                previous = raw.replace(current, b'self.assertEqual(stop(compatible(doc)), (29,1217))')
+                placed = b"result = compatible(doc)\n        self.assertEqual((result['load'], result['status']), ('compatible', 'compatible'))\n        self.assertEqual([len(p['items']) for p in result['pages']], [3, 13, 6, 24, 17, 2])\n        self.assertEqual(sum('chart' in i for i in result['pages'][2]['items']), 2)"
+                self.assertEqual(raw.count(placed), 1)
+                layout = raw.replace(placed, current)
+                previous = layout.replace(current, b'self.assertEqual(stop(compatible(doc)), (29,1217))')
                 variants = [previous.replace(b'(29,1217)', f'({part},{offset})'.encode())
                             for part, offset in ((21,1467),(21,2476),(21,2533),(21,8429),(29,1217))]
-                for variant in [*variants, raw]:
+                for variant in [*variants, layout, raw]:
                     path.write_bytes(variant)
                     with self.assertRaisesRegex(ValueError,'strict'):
                         office(folder,data,[])

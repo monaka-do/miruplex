@@ -206,22 +206,20 @@ class Diagnostics(unittest.TestCase):
     def test_two_charts_and_warnings(self):
         result = scan(self.corpus['6875b104'], True)
         self.assertEqual(result['visited']['charts'], 2)
-        self.assertEqual([(r['phase'], r['part'], r['byte'], r['errorPart'], r['errorByte'])
-                          for r in result['findings']], [
-            ('layout', 33, 57, 0, 0)])
+        self.assertEqual(result['findings'], [])
+        self.assertEqual(result['blocked'], [])
         self.assertIsNone(result['primary'])
         self.assertEqual(result['load'], 'compatible')
         for key, total, checked in [('slides', 6, 6), ('shapes', 35, 35), ('layout', 6, 6)]:
             self.assertEqual(result['coverage'][key], dict(total=total, checked=checked,
                                                           unchecked=total-checked))
-        self.assertEqual([(r['stage'], r['part'], r['byte']) for r in result['issues']],
-                         [('Layout', 0, 0)])
+        self.assertEqual(result['issues'], [])
         mixed = scan(q.package(pictures(True)), True)
         self.assertEqual([(r['rule'], r['part'], r['byte']) for r in mixed['issues']],
                          [('plot-bar', 43, 1114), ('plot-doughnut', 46, 1087)])
         self.assertEqual(mixed['referencesToFailedParts'], [[36, 43], [36, 46]])
         previous = ['P-MASTER-OVERRIDE-01/1.0', 'P-NOTES-ORDER-01/1.0']
-        self.assertEqual(result['warnings'], previous + ['P-BAR-AXIS-01/1.0', 'P-DUP-PPR-01/1.0', 'P-BULLET-SIZE-01/1.0'])
+        self.assertEqual(result['warnings'], previous + ['P-BAR-AXIS-01/1.0', 'P-DUP-PPR-01/1.0', 'P-BULLET-SIZE-01/1.0', 'P-CHEVRON-INSET-01/1.0'])
         self.assertEqual(previous, scan(self.corpus['6cb576b8'], True)['warnings'])
 
     def test_axes_and_priority(self):
@@ -310,7 +308,10 @@ class Diagnostics(unittest.TestCase):
             source = Path(folder) / 'PRIVATE.pptx'
             source.write_bytes(self.corpus['6875b104'])
             cmd = [sys.executable, notes.ROOT/'tools/rebuild/diagnose.py', source, '--compatible']
-            self.assertIn(b'layout part 33 +57', subprocess.check_output(cmd))
+            human = subprocess.check_output(cmd)
+            self.assertIn(b'findings 0', human)
+            self.assertIn(b'warning P-CHEVRON-INSET-01/1.0', human)
+            self.assertNotIn(b'PRIVATE', human)
             source.write_bytes(q.package(pictures(True)))
             human = subprocess.check_output(cmd)
             self.assertIn(b'plot-bar', human)

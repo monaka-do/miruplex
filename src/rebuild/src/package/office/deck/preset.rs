@@ -322,6 +322,151 @@ pub(super) fn visible_box(item: &mut Item, [width, height]: [f64; 2]) -> Checked
     Ok(())
 }
 
+// P-CHEVRON-INSET-01. A separate, single-run label with the original
+// defaults. Never join a projected pair across a hidden or skipped shape.
+fn label_source<'a>(tree: &'a Node, prior: &Item, label: &Item) -> Option<&'a Node> {
+    let a = prior.origin.get("element")?;
+    let b = label.origin.get("element")?;
+    let pair = tree
+        .children
+        .windows(2)
+        .find(|pair| element(&pair[0]) == *a && element(&pair[1]) == *b)?;
+    let sp = &pair[1];
+    let body = sp.one("p:txBody").ok()?;
+    let frame = body.one("a:bodyPr").ok()?;
+    frame.leaf("a:bodyPr", &["wrap", "anchor", "rtlCol"]).ok()?;
+    let para = body.one("a:p").ok()?;
+    order(para, "a:pPr a:r a:endParaRPr?").ok()?;
+    let p = para.one("a:pPr").ok()?;
+    p.check("a:pPr", &["marL", "indent"]).ok()?;
+    order(p, "a:buNone").ok()?;
+    let run = para.one("a:r").ok()?.one("a:rPr").ok()?;
+    run.check("a:rPr", &["sz", "b", "lang", "dirty"]).ok()?;
+    order(run, "a:solidFill").ok()?;
+    let ink = run.one("a:solidFill").ok()?.one("a:srgbClr").ok()?;
+    if sp.child("p:style").is_some()
+        || frame.attr("wrap") != Some("square")
+        || frame.attr("anchor") != Some("ctr")
+        || flag(frame, "rtlCol", false).ok()?
+        || !body.one("a:lstStyle").ok()?.children.is_empty()
+        || num(p, "marL").ok()? != 0
+        || num(p, "indent").ok()? != 0
+        || num(run, "sz").ok()? != 2000
+        || !flag(run, "b", false).ok()?
+        || rgb(ink, "val").ok()? != "FFFFFF"
+    {
+        return None;
+    }
+    Some(sp)
+}
+
+fn label_inset(prior: &Item, label: &Item, [width, height]: [f64; 2]) -> Option<f64> {
+    let base = prior.preset.as_ref()?;
+    let text = label.preset.as_ref()?;
+    if base.kind != "chevron"
+        || base.stroke.is_some()
+        || base.opacity != 1.
+        || base.flip != [false, false]
+        || base.adjustment.is_some()
+        || prior.fill.as_deref().is_none_or(|c| c == "FFFFFF")
+        || text.kind != "textBox"
+        || label.ink != "FFFFFF"
+        || label.fill.is_some()
+        || label.align != 0
+        || label.anchor != 1
+        || !label.bold
+        || label.italic
+        || label.underline.is_some()
+        || !label.underlines.is_empty()
+        || !label.runs.is_empty()
+        || label.insets != Some([9.6, 4.8, 9.6, 4.8])
+        || covers(prior, label)
+    {
+        return None;
+    }
+    let jp = |c: char| matches!(c,'ぁ'..='ゖ'|'ァ'..='ヶ'|'一'..='鿿');
+    let mut chars = label.text.chars();
+    if !chars.next()?.is_ascii_digit()
+        || !(0..3).all(|_| chars.next().is_some_and(jp))
+        || chars.next()? != '：'
+        || !(0..2).all(|_| chars.next().is_some_and(jp))
+        || chars.next().is_some()
+    {
+        return None;
+    }
+    let [x, y, w, h] = base.frame;
+    let [left, top, lw, lh] = text.frame;
+    let side = (w - lw) / 2.;
+    let inset = w.min(h) / 2. - side + 1.;
+    if x < 0.
+        || y < 0.
+        || x + w > width
+        || y + h > height
+        || side <= 0.
+        || top != y
+        || h != lh
+        || (x + side - left).abs() > 1e-7
+        || inset <= 10.6
+        || inset > 20.6
+        || 7. * label.px > lw - 2. * inset
+    {
+        return None;
+    }
+    Some(inset)
+}
+
+pub(super) fn fit_labels(
+    plan: &mut Plan,
+    root: &Node,
+    size: [f64; 2],
+    pending: &mut Vec<InsetChange>,
+) {
+    if plan.hidden
+        || plan.items.len() > 4096
+        || plan
+            .background
+            .as_ref()
+            .is_none_or(|bg| bg.colors != ["FFFFFF"])
+        || plan.items.iter().any(|s| {
+            s.shadow.is_some() || s.angle.is_some() || s.chart.is_some() || s.image.is_some()
+        })
+    {
+        return;
+    }
+    let Ok(tree) = root.one("p:cSld").and_then(|n| n.one("p:spTree")) else {
+        return;
+    };
+    for i in 1..plan.items.len() {
+        if pending.len() >= 3 {
+            break;
+        }
+        let prior = &plan.items[i - 1];
+        let label = &plan.items[i];
+        let Some(inset) = label_inset(prior, label, size) else {
+            continue;
+        };
+        let Some(sp) = label_source(tree, prior, label) else {
+            continue;
+        };
+        // The entire original chevron, not just the narrowed text area,
+        // must be isolated from paints before and after the pair.
+        let [x, y, w, h] = prior.rect;
+        if plan.items.iter().enumerate().any(|(j, s)| {
+            if j == i || j == i - 1 {
+                return false;
+            }
+            let [a, b, c, d] = paint_bounds(s);
+            a + c > x && b + d > y && a < x + w && b < y + h
+        }) {
+            continue;
+        }
+        let label = &mut plan.items[i];
+        label.insets = Some([inset, 4.8, inset, 4.8]);
+        source(label, "chevronInset", element(sp));
+        pending.push((sp.part, sp.byte, 9.6, inset));
+    }
+}
+
 // The bounding rectangle of a preset is not necessarily covered by its paint.
 // Prove coverage of the whole foreground line box, never a glyph sample.
 // Account for the inner half of the outline using an expanded line box.

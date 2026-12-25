@@ -15,7 +15,7 @@ RESULT = TARGET/'a19'/'result.json'
 A21_DECK = '6cb576b86c98b94f9c57b25c3fd0ba929de45f55feef3dcddfb4d7c73d0dbc72'
 A28_DECK = '6875b1047d670902470878404008fe2f22925376610e9ce358d34597a486b0d1'
 A28_WARNINGS = ['P-MASTER-OVERRIDE-01/1.0', 'P-NOTES-ORDER-01/1.0', 'P-BAR-AXIS-01/1.0',
-                'P-DUP-PPR-01/1.0', 'P-BULLET-SIZE-01/1.0']
+                'P-DUP-PPR-01/1.0', 'P-BULLET-SIZE-01/1.0', 'P-CHEVRON-INSET-01/1.0']
 WORD = ('early/plan.docx', 'Strict/w/implicit', 'Transitional/w/implicit')
 CHARTS = ('combo', 'doughnut', 'scatter', 'line')
 ANGLES = ('None','0','5400000','-5400000','10800000','2700000')

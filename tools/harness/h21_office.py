@@ -78,6 +78,8 @@ def office(root,data,changed):
                     '0e464a96737eea40284901b690d550a95a044673c19df537c16ca067112435f6',
                     # A28-14. Same Order, compatible read with a placement stop.
                     '71b66cbb56738b98d1bf706246afffa58dc5a6704f9642fdf73b55edc396ae78',
+                    # A28-16. Same Order, all six pages placed.
+                    'f2716140907c699e0ba396cec210abfa5531e08b7de2723e1eb5df3f010b729c',
                 },'approval scope')
     else:
         require(case in reg and data['authority']=='MS-OI29500/'+reg[case]['clause'], 'authority')

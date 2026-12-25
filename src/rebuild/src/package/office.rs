@@ -373,6 +373,8 @@ const NOTES_ORDER_APPROVED: bool = true;
 const BAR_AXIS_APPROVED: bool = true;
 const DUP_PPR_APPROVED: bool = true;
 const BULLET_SIZE_APPROVED: bool = true;
+const CHEVRON_INSET_APPROVED: bool = true;
+const CHEVRON_INSET: &str = "P-CHEVRON-INSET-01/1.0";
 
 fn detailed_presentation(root: &Node) -> bool {
     root.child("p:defaultTextStyle").is_some() || root.attr("saveSubsetFonts").is_some()
@@ -428,6 +430,7 @@ pub fn read_compatible(bytes: &[u8]) -> Result<Book, LoadError> {
             || BAR_AXIS_APPROVED
             || DUP_PPR_APPROVED
             || BULLET_SIZE_APPROVED
+            || CHEVRON_INSET_APPROVED
         {
             Mode::Compatible
         } else {
@@ -607,6 +610,7 @@ fn read_record(
     let mut plain_slides = BTreeSet::new();
     let allow_ppr = DUP_PPR_APPROVED && allow_pptx && doc.profile == Profile::Transitional;
     let allow_bullet = BULLET_SIZE_APPROVED && allow_pptx && doc.profile == Profile::Transitional;
+    let allow_inset = CHEVRON_INSET_APPROVED && allow_pptx && doc.profile == Profile::Transitional;
     let allow_order = NOTES_ORDER_APPROVED && allow_pptx && doc.profile == Profile::Transitional;
     let mut plots = extended::Plots::new(
         BAR_AXIS_APPROVED && allow_pptx && doc.profile == Profile::Transitional,
@@ -617,7 +621,7 @@ fn read_record(
         witness,
         stop,
         allow_order.then_some(&mut order_notice),
-        (allow_ppr || allow_bullet).then_some(&mut plain_slides),
+        (allow_ppr || allow_bullet || allow_inset).then_some(&mut plain_slides),
         &mut plots,
     );
     #[cfg(not(target_arch = "wasm32"))]
@@ -690,13 +694,20 @@ fn read_record(
             _ => Value::Null,
         };
     }
+    let mut inset_changes = Vec::new();
     let mut trial = None;
     let (kind, pages) = match main.name.as_str() {
         "p:presentation" => (
             "pptx",
             if detailed_presentation(main) {
                 if doc.profile == Profile::Transitional {
-                    deck::read(&doc, stop, &mut plots)
+                    deck::read(
+                        &doc,
+                        stop,
+                        &mut plots,
+                        allow_inset.then_some(&mut inset_changes),
+                        &plain_slides,
+                    )
                 } else {
                     Err(UNSUPPORTED)
                 }
@@ -755,6 +766,18 @@ fn read_record(
         }
         Ok(pages)
     });
+    // Native projection is a candidate. Reader checks the actual glyph masks
+    // before exposing a corrected label or its notice.
+    let inset_notice = (pages.is_ok() && !inset_changes.is_empty()).then(|| {
+        #[cfg(not(target_arch = "wasm32"))]
+        stop.warn(CHEVRON_INSET);
+        json!({
+            "rule":CHEVRON_INSET,
+            "original":{"stage":"Layout","status":"unsupported"},
+            "changes":inset_changes,
+            "notice":"山形の切り欠きにかかる番号付きラベルの左右余白を閲覧時だけ広げました。原本は変更していません"
+        })
+    });
     let mut compatibility = (!offsets.is_empty()).then(|| json!({
         "rule":"P-MASTER-OVERRIDE-01/1.0",
         "original":{"stage":"Opc","status":"invalid","part":files[MANIFEST].id,"a0":"U03","rule":"override-without-part"},
@@ -766,6 +789,7 @@ fn read_record(
         .chain(plots.axis_notice())
         .chain(paragraph_notice)
         .chain(bullet_notice)
+        .chain(inset_notice)
     {
         if let Some(first) = &mut compatibility {
             first["notice"] = json!(format!(
@@ -1124,6 +1148,9 @@ impl Item {
         let mut v = json!({"text":self.text,"rect":self.rect,"px":self.px,"bold":self.bold,"fill":self.fill,"ink":self.ink,
             "row":self.row,"col":self.col,"span":self.span,"turn":self.turn});
         if let Some(preset) = &self.preset {
+            if self.origin.contains_key("chevronInset") {
+                v["chevronInset"] = json!(true);
+            }
             v["preset"] = if book.is_some() {
                 if let Some(at) = preset.split {
                     let mut text = self.text.clone();
@@ -1258,10 +1285,19 @@ impl Book {
                     .map(|i| i.wire(p.size.is_some(), Some(self)))
                     .collect();
                 let mut v = json!({"kind":self.kind,"position":position,"items":items});
-                // The Reader already paints a white canvas. Preserve the RC0
-                // Worker shape while retaining the resolved color in report().
+                // The document-level notice also appears on untouched pages.
+                // Bind the markers and explicit background to this page only.
+                let labels: Vec<_> = p
+                    .items
+                    .iter()
+                    .enumerate()
+                    .filter_map(|(i, item)| item.origin.contains_key("chevronInset").then_some(i))
+                    .collect();
+                if !labels.is_empty() {
+                    v["chevronLabels"] = json!(labels);
+                }
                 if let Some(bg) = &p.background {
-                    if bg.colors != ["FFFFFF"] {
+                    if bg.colors != ["FFFFFF"] || !labels.is_empty() {
                         v["background"] = json!(bg.colors);
                     }
                 }

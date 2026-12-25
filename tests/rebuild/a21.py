@@ -351,8 +351,9 @@ class EmbeddedWorkbook(unittest.TestCase):
             self.assertEqual(r['stage'],'Structure')
             return r['part'],r['byte']
         result = compatible(doc)
-        self.assertEqual((result['load'], result['stage'], result['status'], result['pages']),
-                         ('compatible', 'Layout', 'unsupported', []))
+        self.assertEqual((result['load'], result['status']), ('compatible', 'compatible'))
+        self.assertEqual([len(p['items']) for p in result['pages']], [3, 13, 6, 24, 17, 2])
+        self.assertEqual(sum('chart' in i for i in result['pages'][2]['items']), 2)
         sheet = 'xl/worksheets/sheet1.xml'
         for book in books:
             chart, = [p for p in doc if p.startswith('ppt/charts/chart') and

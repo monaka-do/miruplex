@@ -317,10 +317,14 @@ fn shape_count(doc: &Input, paths: &[&str]) -> Option<usize> {
     })
 }
 
+pub(super) type InsetChange = (u64, usize, f64, f64);
+
 pub(super) fn read(
     doc: &Input,
     stop: &mut Stop,
     plots: &mut extended::Plots,
+    insets: Option<&mut Vec<InsetChange>>,
+    plain: &BTreeSet<u64>,
 ) -> Checked<Projection> {
     let root = doc.root(&doc.main)?;
     validate(root)?;
@@ -390,7 +394,7 @@ pub(super) fn read(
         reported: false,
         halted: false,
     };
-    for (ordinal, path) in paths.into_iter().enumerate() {
+    for (ordinal, path) in paths.iter().copied().enumerate() {
         audit.stop.deck_slide();
         audit.reported = false;
         let plan = (|| -> Checked<Plan> {
@@ -522,10 +526,14 @@ pub(super) fn read(
         return Err(UNSUPPORTED);
     }
     let mut pages = Ok(Vec::new());
-    for plan in plans {
+    let mut pending = Vec::new();
+    for (mut plan, path) in plans.into_iter().zip(paths) {
         audit.stop.deck_layout();
         let part = plan.part;
         let byte = plan.byte;
+        if insets.is_some() && plain.contains(&part) && doc.profile == Profile::Transitional {
+            preset::fit_labels(&mut plan, doc.root(path)?, size, &mut pending);
+        }
         match place(plan, size) {
             Ok(page) => {
                 if let Ok(pages) = &mut pages {
@@ -541,6 +549,10 @@ pub(super) fn read(
                 }
             }
         }
+    }
+    // No warning or partial correction is committed for rejected placement.
+    if let (Ok(_), Some(changes)) = (&pages, insets) {
+        changes.extend(pending);
     }
     Ok(pages)
 }

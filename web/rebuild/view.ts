@@ -367,6 +367,7 @@ interface SheetItem extends RichItem {
     missing: boolean;
 }
 interface SlideItem extends RichItem {
+    chevronInset?: true;
     cellBorder?: string;
     preset?: Preset;
     angle?: number;
@@ -394,7 +395,8 @@ const notesRule = "P-NOTES-ORDER-01/1.0";
 const barAxisRule = "P-BAR-AXIS-01/1.0";
 const paragraphRule = "P-DUP-PPR-01/1.0";
 const bulletRule = "P-BULLET-SIZE-01/1.0";
-const slideRules = [masterRule, notesRule, barAxisRule, paragraphRule, bulletRule] as const;
+const chevronRule = "P-CHEVRON-INSET-01/1.0";
+const slideRules = [masterRule, notesRule, barAxisRule, paragraphRule, bulletRule, chevronRule] as const;
 type SlideRule = typeof slideRules[number];
 interface SlideReport {
     rules: SlideRule[];
@@ -405,6 +407,8 @@ function slideMessage({rules}: SlideReport) {
         "実体も参照もないスライドマスターの型宣言を閲覧時だけ除外しました。" :
         rule === notesRule ?
         "スライド一覧とノートマスター一覧の配置順を閲覧時だけ補正しました。スライド順は保持しています。" :
+        rule === chevronRule ?
+        "山形の切り欠きにかかる番号付きラベルの左右余白を閲覧時だけ広げました。" :
         rule === bulletRule ?
         "箇条書きの記号サイズ100000を閲覧時だけ100%として扱いました。" :
         rule === paragraphRule ?
@@ -429,6 +433,7 @@ export async function sourceHash(input: ArrayBuffer) {
 
 interface Section {
     background?: string[];
+    chevronLabels?: number[];
     trial?: Adjustment;
     compatibility?: SlideRule[];
     size?: [number, number];
@@ -548,6 +553,12 @@ export function validateSection(source: string, position: number, images: Raster
         }
         keys.push("compatibility");
     }
+    if (slide && Object.hasOwn(section, "chevronLabels")) {
+        const targets = section.chevronLabels;
+        requireValid(!!section.compatibility?.includes(chevronRule) && Array.isArray(targets) &&
+            targets.length >= 1 && targets.length <= 3);
+        keys.push("chevronLabels");
+    }
     if (slide && Object.hasOwn(section, "background")) {
         const bg = section.background;
         requireValid(Array.isArray(bg) && (bg.length === 1 || bg.length === 2) && bg.every(color));
@@ -596,6 +607,7 @@ export function validateSection(source: string, position: number, images: Raster
         if (slide && Object.hasOwn(item, "underline")) extra.push("underline");
         if (slide && Object.hasOwn(item, "underlines")) extra.push("underlines");
         if (slide && Object.hasOwn(item, "cellBorder")) extra.push("cellBorder");
+        if (slide && Object.hasOwn(item, "chevronInset")) extra.push("chevronInset");
         if (slide && Object.hasOwn(item, "runs")) extra.push("runs");
         expected += extra.length;
         exactFields(item, chart ? [...fieldsPerItem, "chart"] : overlay ? [...fieldsPerItem, "image"] : extra.length ? [...fieldsPerItem, ...extra] : fieldsPerItem);
@@ -852,6 +864,7 @@ export function validateSection(source: string, position: number, images: Raster
         }
     }
     requireValid(fields === expected);
+    if (slide) validateChevronInsets(section);
     return section;
 }
 
@@ -1781,6 +1794,113 @@ function paintPadding(preset?: Preset): [number,number] {
     return [margin, preset[0] === "wedgeRoundRectCallout" ? preset[4] / 8 : 0];
 }
 
+// CT-359. The notice covers the document, but a marker applies only to
+// this adjacent background and label. Derive the adjustment from both frames.
+function validateChevronInsets(section: Section) {
+    const items = section.items as SlideItem[];
+    const [width, height] = section.size!;
+    const targets = section.chevronLabels ?? [];
+    const close = (a:number,b:number) => Math.abs(a-b) < 1e-7;
+    let pairs = 0;
+    for (const [i, label] of items.entries()) {
+        if (!Object.hasOwn(label,"chevronInset")) continue;
+        const shape = items[i-1];
+        requireValid(label.chevronInset === true && targets[pairs++] === i &&
+            section.background?.length === 1 && section.background[0] === "FFFFFF" &&
+            shape?.preset?.[0] === "chevron" && label.preset?.[0] === "textBox");
+        for (const item of [shape,label]) {
+            const p = item.preset!;
+            requireValid(p.length === 8 && p[5] === 1 && !p[6] && !p[7] && !item.cellBorder &&
+                !item.underline && !item.underlines && !item.runs);
+        }
+        const [,left,top,w,h] = shape.preset;
+        const [,x,y,lw,lh] = label.preset;
+        const gap = (w-lw)/2, inset = Math.min(w,h)/2-gap+1;
+        requireValid(left >= 0 && top >= 0 && left+w <= width && top+h <= height &&
+            shape.fill !== null && shape.fill !== "FFFFFF" && !shape.text &&
+            label.fill === null && label.ink === "FFFFFF" && label.align === 0 &&
+            label.anchor === 1 && label.bold && !label.italic && close(label.px,2000/75) &&
+            /^[0-9][ぁ-ゖァ-ヶ一-鿿]{3}：[ぁ-ゖァ-ヶ一-鿿]{2}$/u.test(label.text) &&
+            gap > 0 && close(x,left+gap) && y === top && lh === h &&
+            close(label.rect[1],top+(h-label.rect[3])/2) && close(label.rect[0],x) &&
+            inset > 10.6 && inset <= 20.6 && lw-2*inset >= 7*label.px &&
+            label.insets.every((v,k)=>close(v,k%2 ? 0 : inset)));
+        for (const other of items) {
+            requireValid(!other.shadow && other.angle === undefined && !other.turn &&
+                !other.chart && !other.image);
+            if (other === shape || other === label) continue;
+            const [a,b,c,d] = other.rect, [pad,tip] = paintPadding(other.preset);
+            const box = other.preset?.[0] === "textBox";
+            requireValid(a+c+(box ? -other.insets[2] : pad) <= left ||
+                a+(box ? other.insets[0] : -pad) >= left+w || b+d+pad+tip <= top || b-pad >= top+h);
+        }
+    }
+    requireValid(pairs === targets.length);
+}
+
+// Same line metrics, font and subpixel origin as richText. Probe at most
+// three short lines before attaching anything to the host. Never scale to fit.
+function checkChevronInk(shape: SlideItem, label: SlideItem) {
+    const [x,y,w,h] = label.rect;
+    const [sx,sy,sw,sh] = shape.rect;
+    const font = "bold " + label.px + "px " + japanese;
+    requireValid(document.fonts.check(font,label.text));
+    const canvas = document.createElement("canvas");
+    const left = Math.floor(x)-4, top = Math.floor(y)-4;
+    canvas.width = Math.ceil(x + Math.min(256,w))-left+4;
+    canvas.height = Math.ceil(y+h)-top+4;
+    const ctx = canvas.getContext("2d", {willReadFrequently:true});
+    requireValid(!!ctx);
+    ctx.direction = "ltr";
+    setFont(ctx,label);
+    const m = ctx.measureText(label.text);
+    const scale = Math.min(1, h / (m.fontBoundingBoxAscent + m.fontBoundingBoxDescent));
+    const baseline = (y-top+h/2)/scale + (m.fontBoundingBoxAscent-m.fontBoundingBoxDescent)/2;
+    // A glyph could lie entirely beyond the probe, without touching its border.
+    const limit = Math.min(w-label.insets[0],256)-label.insets[0];
+    requireValid(scale > 0 && Number.isFinite(baseline) && m.width > 0 &&
+        m.width <= limit+1e-7 && m.actualBoundingBoxRight <= limit &&
+        m.actualBoundingBoxLeft <= 9.6);
+    function ink(text:string, inset:number, face=font) {
+        ctx!.resetTransform();
+        ctx!.clearRect(0,0,canvas.width,canvas.height);
+        ctx!.font = face;
+        ctx!.scale(1,scale);
+        ctx!.fillText(text,x-left+inset,baseline);
+        return ctx!.getImageData(0,0,canvas.width,canvas.height).data;
+    }
+    const before = ink(label.text,9.6);
+    const digit = ink(label.text[0],9.6);
+    const after = ink(label.text,label.insets[0]);
+    const probe = ink(label.text,9.6,"bold "+label.px+"px Noto Sans CJK JP, monospace");
+    let visible = 0, solid = 0, body = 0, moved = 0;
+    for (let i=3;i<before.length;i+=4) {
+        requireValid(before[i] === probe[i]);
+        if (!(before[i] || after[i] || digit[i])) continue;
+        const col = (i>>2)%canvas.width, row = Math.floor((i>>2)/canvas.width);
+        const a = left + col + .5, b = top + row + .5;
+        requireValid(col > 0 && col+1 < canvas.width && row > 0 && row+1 < canvas.height &&
+            b >= y && b <= y+h && a >= x && a <= x+w);
+        const edge = Math.min(sw,sh) * Math.min(b-sy,sy+sh-b)/sh;
+        const inside = a >= sx+edge && a <= sx+sw-Math.min(sw,sh)/2+edge;
+        if (digit[i]) {
+            requireValid(before[i] === digit[i]);
+            if (digit[i] >= 224) {
+                solid++;
+                if (inside) visible++;
+            }
+        } else if (before[i]) {
+            requireValid(inside);
+            body++;
+        }
+        if (after[i]) {
+            requireValid(inside);
+            moved++;
+        }
+    }
+    requireValid(visible >= 8 && visible*4 >= solid && body > 0 && moved > 0);
+}
+
 // Default preset guides, adapted from Apache POI 5.4.1 (assets/presets-LICENSE.txt).
 // Compute in the uncut frame; the outer page clips off-slide portions.
 function drawPreset(box: SVGSVGElement, item: SlideItem) {
@@ -1956,6 +2076,10 @@ function drawConditional(box: SVGSVGElement, rule: Conditional, w: number, h: nu
 
 function drawSection({ kind, items, size: dimensions, background: colors }: Section, rasters: ReturnType<typeof imagePaths>, fragment = 1) {
     const [width, height] = dimensions ?? [960, 720];
+    if (kind === "pptx") {
+        const slide = items as SlideItem[];
+        slide.forEach((item,i) => { if (item.chevronInset) checkChevronInk(slide[i-1],item); });
+    }
     const svg = element("svg", { width: String(width), height: String(height),
         viewBox: dimensions ? "0 0 " + width + " " + height : page });
     if (colors) {
@@ -2124,6 +2248,7 @@ interface Ticket extends Request {
     compatibility?: SlideReport;
     digest?: Promise<string>;
     fonts?: string[];
+    labels?: SlideItem[];
     draw?: () => ReturnType<typeof drawSection>;
     fragment: number;
     fragments: number;
@@ -2320,6 +2445,9 @@ export class Reader {
                         if (section.trial) t.trial = { ...section.trial, sourceSha256: data.sourceSha256 };
                         const paths = imagePaths(images, data.pixels);
                         t.draw = () => drawSection(section, paths, t.fragment);
+                        if (section.compatibility?.includes(chevronRule)) {
+                            t.labels = (section.items as SlideItem[]).filter(item=>item.chevronInset);
+                        }
                         t.fonts = section.size || section.kind === "word" ? ['16px "Noto Sans CJK JP"', '16px "Noto Color Emoji"'] :
                             section.items.some(item => item.bold) ? [font, "bold " + font] : [font];
                     } else {
@@ -2359,6 +2487,9 @@ export class Reader {
         try {
             const fonts = t.fonts ?? [font];
             await Promise.all(fonts.map(f => document.fonts.load(f)));
+            for (const label of t.labels ?? []) {
+                await document.fonts.load("bold "+label.px+"px "+japanese,label.text);
+            }
             if (running !== t) return;
             await document.fonts.ready;
             if (running !== t) return;
@@ -2466,6 +2597,7 @@ export class Reader {
         }
         t.input = undefined;
         t.draw = undefined;
+        t.labels = undefined;
         t.source = undefined;
         t.svg = undefined;
         if (this.#current === t) this.#current = undefined;

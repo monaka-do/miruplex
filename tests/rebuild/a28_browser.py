@@ -92,11 +92,11 @@ def inspect(browser, server):
         const check = value => validateSection(JSON.stringify({
             position:1,kind:"pptx",size:[1280,720],items:value}),1);
         check(items);
-        const rules = ['P-MASTER-OVERRIDE-01/1.0', 'P-NOTES-ORDER-01/1.0', 'P-BAR-AXIS-01/1.0', 'P-DUP-PPR-01/1.0', 'P-BULLET-SIZE-01/1.0'];
+        const rules = ['P-MASTER-OVERRIDE-01/1.0', 'P-NOTES-ORDER-01/1.0', 'P-BAR-AXIS-01/1.0', 'P-DUP-PPR-01/1.0', 'P-BULLET-SIZE-01/1.0', 'P-CHEVRON-INSET-01/1.0'];
         const test = (compatibility, enabled=true) => validateSection(JSON.stringify({
             position:1,kind:'pptx',size:[1280,720],items,compatibility}),1,[],false,false,enabled);
         for(let mask=1;mask<(1<<rules.length);mask++) test(rules.filter((r,i)=>mask & (1<<i)));
-        for(const invalid of [[rules[4], rules[4]], [rules[4],rules[3]], [],[rules[3],rules[2]],[rules[3],rules[3]],[rules[2],rules[0]],[rules[2],rules[2]],['unknown'],[rules]]) {
+        for(const invalid of [[rules[5], rules[4]], [rules[5], rules[5]], [rules[4], rules[4]], [rules[4],rules[3]], [],[rules[3],rules[2]],[rules[3],rules[3]],[rules[2],rules[0]],[rules[2],rules[2]],['unknown'],[rules]]) {
             try {test(invalid)} catch {continue}
             return false;
         }
@@ -309,6 +309,8 @@ def inspect(browser, server):
     check_14(page, svg, notice, load_pair, out)
     from a2815_browser import check as check_15
     check_15(page, svg, notice, load_pair, out)
+    from a2816_browser import check as check_16
+    check_16(page, svg, notice, load_pair, out)
     assert not errors
     report = dict(browser=browser.version, wasm=digest(WASM.read_bytes()), font=font_identity(),
                   viewport=[1280,800], dpr=1, mixed=digest(mixed), input=digest(raw), png=digest(png))

@@ -120,8 +120,8 @@ class Decision(unittest.TestCase):
         report = scan(raw, True)
         warnings = report['warnings']
         self.assertEqual(warnings, ['P-MASTER-OVERRIDE-01/1.0', 'P-NOTES-ORDER-01/1.0',
-                                    'P-BAR-AXIS-01/1.0', 'P-DUP-PPR-01/1.0', 'P-BULLET-SIZE-01/1.0'])
-        errors = [dict(warnings=warnings[:i]+warnings[i+1:]) for i in range(5)]
+                                    'P-BAR-AXIS-01/1.0', 'P-DUP-PPR-01/1.0', 'P-BULLET-SIZE-01/1.0', 'P-CHEVRON-INSET-01/1.0'])
+        errors = [dict(warnings=warnings[:i]+warnings[i+1:]) for i in range(len(warnings))]
         errors.extend([dict(warnings=warnings[::-1]), dict(warnings=warnings+[warnings[0]]),
                        dict(fatal=True), dict(truncated=True), dict(load='strict'),
                        dict(primary={'status':'invalid'})])
