@@ -10808,3 +10808,28 @@ cases:
     unit_test: {required: true, status: passed, version: rebuild-A28-25, command: python tests/rebuild/a2825.py, evidence: [tests/rebuild/a2825.py]}
     integration_test: {required: true, status: passed, version: rebuild-A28-25, command: python tests/rebuild/a2825_browser.py, evidence: [evidence/a28-25/README.md, tests/rebuild/a2825_browser.py]}
     benchmark: {required: false, status: not_required, reason: 既存の上限を維持}
+- id: CT-364
+  registration_version: 2
+  registered_at: '2026-12-25T06:42:04+00:00'
+  files: [tools/rebuild/a30.py, tools/rebuild/a30_load.js, formal/ImageBudget.lean, tests/rebuild/test_measure_a30.py]
+  scope: shared
+  category: resources
+  tags: [drawing]
+  priority: P2
+  release_blocker: false
+  title: 画像予算512 KiBをRGBAにも使うと512×257画素の転送を拒否
+  target_version: trial-A30
+  status: modeled
+  model: formal/ImageBudget.lean
+  assumptions: 隔離台帳の論理予約。製品採用と実メモリの証明は含まない
+  model_run: {version: trial-A30, command: python -B tools/rebuild/a30_formal.py, evidence: docs/rebuild/a30-formal.md, scope: ImageBudget}
+  targets: [EC-01, EC-02]
+  fixtures: [A07]
+  resolution:
+    policy: baseline_or_trial
+    criterion: 画素・入力・転送・生存を区別し、製品の既存上限は維持する
+  verification:
+    lean: {required: true, status: passed, proof_scope: ImageBudgetの同期予約と解放、累積の8定理, axiom_review: 全定理propextのみ, version: trial-A30, command: python -B tools/rebuild/a30_formal.py, evidence: [formal/ImageBudget.lean, docs/rebuild/a30-formal.md]}
+    unit_test: {required: true, status: passed, version: trial-A30, command: python -B tests/rebuild/test_measure_a30.py, evidence: [tests/rebuild/test_measure_a30.py]}
+    integration_test: {required: true, status: pending, reason: 製品統合はA28-28で別判定}
+    benchmark: {required: true, status: passed, version: trial-A30, command: python -B tools/rebuild/a30_load.py, evidence: [docs/rebuild/a30-load.md, tools/rebuild/a30_load.py]}
