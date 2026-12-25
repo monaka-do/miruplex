@@ -1,4 +1,4 @@
-async () => {
+async (experiment) => {
     // Diagnostic only. Import the same build as the foreground Reader.
     const {imagePaths} = await import("/view.js");
     const width = 960, height = 540;
@@ -134,6 +134,8 @@ async () => {
         if (node instanceof HTMLCanvasElement) node.width = node.height = 0;
         if (node instanceof SVGImageElement) node.removeAttribute("href");
     }
+
+    if (experiment === "a28-worker") window.a28Tools = {validate, canvas, insertImage, release};
 
     window.paint = async (mode, rgba, svg) => {
         validate(mode, rgba, svg);
