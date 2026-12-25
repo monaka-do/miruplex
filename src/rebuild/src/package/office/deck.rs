@@ -14,6 +14,16 @@ mod effects;
 mod grammar;
 pub(super) mod paragraph;
 mod preset;
+pub(super) fn text_shadow(item: &Item) -> bool {
+    item.preset
+        .as_ref()
+        .is_some_and(|p| p.is_text_box() && p.split.is_none())
+        && !item.text.is_empty()
+        && item.runs.is_empty()
+        && item.angle.is_none()
+        && !item.text.contains('\n')
+}
+
 mod rotation;
 mod slide_picture;
 pub(super) mod spacing;
@@ -253,7 +263,11 @@ pub(super) fn background_reference(root: &Node) -> Checked<Option<&str>> {
         .transpose()
 }
 
-pub(super) fn check_picture_owners(doc: &Input, files: &Files) -> Checked<()> {
+pub(super) fn check_picture_owners(
+    doc: &Input,
+    files: &Files,
+    streaming: &background::Reservation,
+) -> Checked<()> {
     let mut backgrounds = std::collections::BTreeSet::new();
     for path in doc.links.keys() {
         let images = doc.related(path, "image");
@@ -310,7 +324,7 @@ pub(super) fn check_picture_owners(doc: &Input, files: &Files) -> Checked<()> {
             if doc.types[images[0].1] != "image/png" {
                 return Err(tree.err(Fault::Unsupported));
             }
-            if backgrounds.insert(entry.id) {
+            if backgrounds.insert(entry.id) && !streaming.contains(entry.id) {
                 // No inflation until prepare_pictures has charged all placements.
                 media::rgb_stream(&entry.bytes).map_err(|e| Error {
                     part_id: entry.id,
@@ -1168,6 +1182,7 @@ fn place(mut plan: Plan, size: [f64; 2]) -> Checked<Page> {
         }
         effects::check_coverage(&mut text_areas, item)?;
         let mut background = None;
+        let mut blended = false;
         let [x, y, w, h] = preset::paint_bounds(item);
         for (prior, &[a, b, c, d]) in plan.items[..i].iter().zip(&bounds) {
             if a + c > x + 1e-7 && b + d > y + 1e-7 && a < x + w - 1e-7 && b < y + h - 1e-7 {
@@ -1177,6 +1192,22 @@ fn place(mut plan: Plan, size: [f64; 2]) -> Checked<Page> {
                     || item.image.is_some()
                 {
                     return Err(UNSUPPORTED);
+                }
+                if i + 1 == plan.items.len()
+                    && preset::highlight(item, prior, plan.background.as_ref())
+                {
+                    if plan.items[..i]
+                        .iter()
+                        .zip(&bounds)
+                        .any(|(layer, &[l, t, w, h])| {
+                            (layer.fill.is_some() || layer.shadow.is_some())
+                                && (layer.shadow.is_some()
+                                    || (l + w > a && a + c > l && t + h > b && b + d > t))
+                        })
+                    {
+                        return Err(UNSUPPORTED);
+                    }
+                    continue;
                 }
                 if !prior.text.is_empty()
                     || (!item.text.is_empty()
@@ -1207,6 +1238,18 @@ fn place(mut plan: Plan, size: [f64; 2]) -> Checked<Page> {
                     {
                         return Err(UNSUPPORTED);
                     }
+                    if !item.text.is_empty()
+                        && (blended
+                            || (preset::translucent(prior) && background.is_some())
+                            || preset::blended(prior, plan.background.as_ref(), &item.ink)
+                            || item
+                                .runs
+                                .iter()
+                                .any(|r| preset::blended(prior, plan.background.as_ref(), &r.ink)))
+                    {
+                        return Err(UNSUPPORTED);
+                    }
+                    blended = preset::translucent(prior);
                     background = Some(color);
                 }
             }

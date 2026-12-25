@@ -11,6 +11,7 @@ mod deck;
 pub(super) mod diagnostics;
 #[cfg(not(target_arch = "wasm32"))]
 pub use diagnostics::collect_diagnostics;
+mod background;
 mod extended;
 mod guard;
 mod media;
@@ -546,7 +547,7 @@ fn read_record(
     let try_ids =
         matches!(mode, Mode::Trial) || (DRAWING_IDS_APPROVED && matches!(mode, Mode::Compatible));
     trace.display = matches!(mode, Mode::Display);
-    let files = unpack_record(
+    let mut files = unpack_record(
         bytes,
         Budget {
             extended: true,
@@ -590,16 +591,19 @@ fn read_record(
     }
     // Budget every distinct display part before any pixel plane is allocated.
     let mut pixels = media::DocumentPixels::default();
+    let mut streaming = background::Reservation::default();
     for (path, entry) in &files {
         if path == MANIFEST || !doc.picture(path) {
             continue;
         }
-        let (w, h) = media::bounds(&doc.types[path], &entry.bytes).map_err(|err| {
-            at(Stage::Structure)(Error {
-                part_id: entry.id,
-                ..err
-            })
-        })?;
+        let (w, h) = streaming
+            .reserve(&doc, &doc.types[path], entry.id, &entry.bytes, allow_pptx)
+            .map_err(|err| {
+                at(Stage::Structure)(Error {
+                    part_id: entry.id,
+                    ..err
+                })
+            })?;
         if pixels.add(w, h).is_err() {
             return Err(at(Stage::Opc)(Error {
                 part_id: entry.id,
@@ -621,6 +625,9 @@ fn read_record(
         BAR_AXIS_APPROVED && allow_pptx && doc.profile == Profile::Transitional,
         LINE_PROFILE_APPROVED && allow_pptx && doc.profile == Profile::Transitional,
     );
+    let candidates = streaming
+        .preflight(&doc, &files)
+        .map_err(at(Stage::Structure))?;
     let frames = extended::parse_with_charts(
         &mut doc,
         &files,
@@ -630,6 +637,7 @@ fn read_record(
         (allow_ppr || allow_bullet || allow_inset).then_some(&mut plain_slides),
         &mut plots,
         &web,
+        candidates,
     );
     #[cfg(not(target_arch = "wasm32"))]
     {
@@ -644,6 +652,9 @@ fn read_record(
         }
     }
     let frames = frames?;
+    streaming
+        .owners(&doc, &files)
+        .map_err(at(Stage::Structure))?;
     let web_notice = (!web.is_empty()).then(|| {
         const RULE: &str = "P-WEB-OFF-01/1.0";
         #[cfg(not(target_arch = "wasm32"))]
@@ -678,7 +689,7 @@ fn read_record(
             // Rich slides place pictures in spTree order. Do not route a codec
             // failure to the partial-frame renderer in this profile.
             trace.display = false;
-            deck::check_picture_owners(&doc, &files).map_err(at(Stage::Structure))?;
+            deck::check_picture_owners(&doc, &files, &streaming).map_err(at(Stage::Structure))?;
         } else if trace.display {
             layers = placements::extract(&mut doc).map_err(at(Stage::Structure))?;
         } else {
@@ -772,7 +783,20 @@ fn read_record(
     if !pixels.is_empty() {
         trace.placement = Some("inline");
     }
+    let originals = streaming
+        .project(&pages, &mut files)
+        .map_err(at(Stage::Structure))?;
+    let stream_notice = originals.keys().map(|k| files[k].id).min().map(|id| {
+        const RULE: &str = "P-PNG-STREAM-01/1.0";
+        #[cfg(not(target_arch = "wasm32"))]
+        stop.warn(RULE);
+        json!({"rule":RULE,"original":{"stage":"Structure","status":"limit","part":id},
+            "notice":"背景PNGを行単位で読み込み、表示用に縦横を半分に縮小しました。"})
+    });
     let pictures = checked_pictures(&pages, &files, &doc, trial.as_ref(), trace)?;
+    for (path, bytes) in originals {
+        files.get_mut(&path).expect("reserved part").bytes = bytes;
+    }
     let pages = pages.and_then(|pages| {
         // Accepted trials have already passed validate under the original ID diagnostic.
         if trial.is_none() {
@@ -822,6 +846,7 @@ fn read_record(
         .chain(web_notice)
         .chain(jpeg_notice)
         .chain(line_notice)
+        .chain(stream_notice)
     {
         if let Some(first) = &mut compatibility {
             first["notice"] = json!(format!(
@@ -1141,7 +1166,7 @@ fn validate(kind: &str, pages: &[Page], files: &Files, doc: &Input) -> Checked<(
             if let Some((dx, dy, radius, color, opacity)) = &item.shadow {
                 require(
                     item.insets.is_some()
-                        && item.fill.is_some()
+                        && (item.fill.is_some() || deck::text_shadow(item))
                         && color.len() == 6
                         && color
                             .bytes()

@@ -60,7 +60,7 @@ def diagnostic(result, compatible=False):
     if compatible and result.get("load") == "compatible" and result["compatibility"]["rule"] in (
             "W-DRAW-ID-01/1.0", "P-MASTER-OVERRIDE-01/1.0", "P-NOTES-ORDER-01/1.0", "P-BAR-AXIS-01/1.0",
             "P-DUP-PPR-01/1.0", "P-BULLET-SIZE-01/1.0", "P-CHEVRON-INSET-01/1.0", "P-WEB-OFF-01/1.0", "P-JPG-MIME-01/1.0",
-            "P-LINE-PROFILE-01/1.0"):
+            "P-LINE-PROFILE-01/1.0", "P-PNG-STREAM-01/1.0"):
         return "Read", "compatible", None
     # A layout stop after successful parsing is not a read failure.
     if result.get("load") == "strict":

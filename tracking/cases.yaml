@@ -10902,3 +10902,72 @@ cases:
     unit_test: {required: true, status: passed, version: trial-A28-28, command: python -B tests/rebuild/a28_background.py, evidence: [tests/rebuild/a28_background.py, docs/rebuild/a28-background.md]}
     integration_test: {required: true, status: passed, version: trial-A28-28, command: python -B tests/rebuild/a28_background_browser.py, evidence: [tests/rebuild/a28_background_browser.py, evidence/a28-background/README.md]}
     benchmark: {required: false, status: not_required, reason: 表示と拒否の対照}
+- id: CT-368
+  registration_version: 2
+  registered_at: '2026-12-25T09:10:47+00:00'
+  files: [src/rebuild/src/package/office/background.rs, src/rebuild/src/package/office/media/stream_bg.rs]
+  scope: pptx
+  category: drawing
+  tags: [visibility]
+  priority: P2
+  release_blocker: false
+  title: PNG背景の原寸と表示用の同時保持が区別されない
+  target_version: trial-A28-28
+  status: tested
+  targets: [EC-01, EC-02]
+  fixtures: [A07]
+  assumptions: 背景単独と前景派生の分離試験。原本は拒否
+  resolution:
+    policy: baseline_or_trial
+    criterion: 前景なしの2倍背景だけを行処理し全画素一致、上限不足と破損は拒否
+  verification:
+    lean: {required: false, status: not_required, reason: 合成画面の実測}
+    unit_test: {required: true, status: passed, version: trial-A28-28, command: python -B tests/rebuild/a28_stream.py, evidence: [tests/rebuild/a28_stream.py, docs/rebuild/a28-stream.md]}
+    integration_test: {required: true, status: passed, version: trial-A28-28, command: python -B tests/rebuild/a28_stream_browser.py, evidence: [tests/rebuild/a28_stream_browser.py, docs/rebuild/a28-stream.md, evidence/a28-stream/README.md]}
+    benchmark: {required: false, status: not_required, reason: 採否を判断する分離対照}
+- id: CT-369
+  registration_version: 2
+  registered_at: '2026-12-25T09:10:47+00:00'
+  files: [src/rebuild/src/package/office/deck/paragraph.rs, src/rebuild/src/package/office/deck/spacing/foreground.rs, web/rebuild/view.ts]
+  scope: pptx
+  category: drawing
+  tags: [visibility]
+  priority: P2
+  release_blocker: false
+  title: PPTXの複数段落・強調図形・文字影を含む前景が停止
+  target_version: trial-A28-28
+  status: tested
+  targets: [EC-01, EC-02]
+  fixtures: [A07]
+  assumptions: 背景単独と前景派生の分離試験。原本は拒否
+  resolution:
+    policy: baseline_or_trial
+    criterion: 可視15図形と4枚の配置、全テキスト、影と折れ線が合い、異なる設定は拒否
+  verification:
+    lean: {required: false, status: not_required, reason: 合成画面の実測}
+    unit_test: {required: true, status: passed, version: trial-A28-28, command: python -B tests/rebuild/a28_foreground_text.py, evidence: [tests/rebuild/a28_foreground_text.py, docs/rebuild/a28-stream.md]}
+    integration_test: {required: true, status: passed, version: trial-A28-28, command: python -B tests/rebuild/a28_fg_browser.py, evidence: [tests/rebuild/a28_fg_browser.py, docs/rebuild/a28-stream.md, evidence/a28-stream/README.md]}
+    benchmark: {required: false, status: not_required, reason: 採否を判断する分離対照}
+- id: CT-370
+  registration_version: 2
+  registered_at: '2026-12-25T09:10:47+00:00'
+  files: [tools/rebuild/a28_mask_cost.py, docs/rebuild/a28-stream.md]
+  scope: pptx
+  category: drawing
+  tags: [visibility]
+  priority: P2
+  release_blocker: false
+  title: 不可視色を除いた背景が描画区間を超過
+  target_version: trial-A28-28
+  status: specified
+  targets: [EC-01, EC-02]
+  fixtures: [A07]
+  assumptions: 背景単独と前景派生の分離試験。原本は拒否
+  resolution:
+    policy: baseline_or_trial
+    criterion: 被覆後の両面が非干渉と描画予算を満たすまで原本を拒否
+  verification:
+    lean: {required: false, status: not_required, reason: 合成画面の実測}
+    unit_test: {required: true, status: passed, version: trial-A28-28, command: python -B tests/rebuild/a28_overlay.py, evidence: [tests/rebuild/a28_overlay.py, docs/rebuild/a28-stream.md]}
+    integration_test: {required: true, status: passed, version: trial-A28-28, command: python -B tools/rebuild/a28_mask_cost.py, evidence: [tools/rebuild/a28_mask_cost.py, docs/rebuild/a28-stream.md, evidence/a28-stream/README.md]}
+    benchmark: {required: false, status: not_required, reason: 採否を判断する分離対照}

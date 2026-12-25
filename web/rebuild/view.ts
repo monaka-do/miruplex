@@ -399,7 +399,7 @@ const bulletRule = "P-BULLET-SIZE-01/1.0";
 const chevronRule = "P-CHEVRON-INSET-01/1.0";
 const lineRule = "P-LINE-PROFILE-01/1.0";
 const webRule = "P-WEB-OFF-01/1.0";
-const slideRules = [masterRule, notesRule, barAxisRule, paragraphRule, bulletRule, chevronRule, webRule, "P-JPG-MIME-01/1.0", lineRule] as const;
+const slideRules = [masterRule, notesRule, barAxisRule, paragraphRule, bulletRule, chevronRule, webRule, "P-JPG-MIME-01/1.0", lineRule, "P-PNG-STREAM-01/1.0"] as const;
 type SlideRule = typeof slideRules[number];
 interface SlideReport {
     rules: SlideRule[];
@@ -414,6 +414,8 @@ function slideMessage({rules}: SlideReport) {
         "外部Webリンクを無効化しました。" :
         rule === "P-JPG-MIME-01/1.0" ?
         "画像の型指定 image/jpg を検査し、閲覧時だけ JPEG として扱いました。" :
+        rule === "P-PNG-STREAM-01/1.0" ?
+        "背景PNGを行単位で読み込み、表示用に縦横を半分に縮小しました。" :
         rule === lineRule ?
         "折れ線を標準として扱い、未定義の第3軸と負値反転指定を除外し、マーカーの順序を閲覧時だけ補正しました。" :
         rule === chevronRule ?
@@ -843,7 +845,9 @@ export function validateSection(source: string, position: number, images: Raster
             if (Object.hasOwn(item,"runs")) requireValid(top === 0 && bottom === 0);
             requireValid(!text || (w > left + right && h - top - bottom + tolerance >= px * 1.25 * count));
             if (shadow !== null) {
-                requireValid(fill !== null && Array.isArray(shadow) && shadow.length === 5);
+                const singleText = (item as SlideItem).preset?.[0] === "textBox" &&
+                    !!text && !text.includes("\n") && !Object.hasOwn(item,"runs") && !angle;
+                requireValid((fill !== null || singleText) && Array.isArray(shadow) && shadow.length === 5);
                 const [dx, dy, radius, rgb, opacity] = shadow;
                 requireValid([dx, dy, radius, opacity].every(Number.isFinite) &&
                     Math.abs(dx) <= 256 && Math.abs(dy) <= 256 && radius >= 0 && radius <= 64 &&
@@ -1845,13 +1849,14 @@ function validatePreset(item: SlideItem, width: number, height: number): number 
     const noStroke = p.length === 13 && weight === null && rgb === null && dash === null && arrow === null;
     if (p.length !== 8 && !noStroke) {
         requireValid(typeof weight === "number" && weight > 0 && weight <= 128 && color(rgb) &&
-            typeof dash === "boolean" && typeof arrow === "boolean" && (!(dash || arrow) || kind === "line"));
+            typeof dash === "boolean" && typeof arrow === "boolean" && (!(dash || arrow) || kind === "line" ||
+                (kind === "ellipse" && dash && !arrow && weight >= 1 && weight <= 2 && w === h && w <= 512 && opacity <= .125)));
     }
     const [left,top,boxWidth,boxHeight] = item.rect;
     const same = (a: number, b: number) => Math.abs(a-b) <= 1e-7;
     if (kind === "textBox") {
         const trim = Math.max(0,-x,x+w-width);
-        requireValid(!fx && !fy && !weight && !item.angle && !item.shadow && opacity === 1 &&
+        requireValid(!fx && !fy && !weight && !item.angle && opacity === 1 &&
             /^[^\n\r\t]+(?:\n[^\n\r\t]+)?$/.test(item.text) && !item.fill &&
             same(boxHeight,item.px*1.25*item.text.split("\n").length) &&
             same(x+trim,left) && same(w-2*trim,boxWidth) &&
@@ -2168,6 +2173,60 @@ function drawConditional(box: SVGSVGElement, rule: Conditional, w: number, h: nu
     if (border) box.append(element("rect", {...size, fill:"none", stroke:"#"+rgb, "stroke-width":"1"}));
 }
 
+// A28. The last translucent ellipse may highlight centered lines only if
+// the measured ink clears even the solid envelope of its dashed stroke.
+function checkHighlight(items: SlideItem[], ctx: CanvasRenderingContext2D) {
+    const last=items[items.length-1], preset=last?.preset;
+    if (preset?.[0] !== "ellipse" || !preset[10] || preset[5] > .125) return;
+    const [,x,y,w,h,,,,weight]=preset;
+    const mask=document.createElement("canvas");
+    mask.width=Math.ceil(w)+4;
+    mask.height=Math.ceil(h)+4;
+    const probe=mask.getContext("2d",{willReadFrequently:true});
+    requireValid(!!probe && !!weight);
+    const left=Math.floor(x)-2, top=Math.floor(y)-2;
+    const box=element("svg",{});
+    drawPreset(box,last);
+    const path=box.querySelector("path")?.getAttribute("d");
+    requireValid(!!path);
+    probe.translate(x-left,y-top);
+    probe.lineWidth=weight;
+    probe.setLineDash([weight*4,weight*3]);
+    probe.stroke(new Path2D(path));
+    const stroke=probe.getImageData(0,0,mask.width,mask.height).data;
+    let checks=0;
+    for (const label of items.slice(0,-1)) {
+        const [a,b,c,d]=label.rect;
+        if (!label.text || a!==x || w!==c || b<=y || b+d>=y+h) continue;
+        requireValid(label.align===1 && !label.runs && !label.text.includes("\n") &&
+            label.insets.every(v=>v===0) && !label.underline && !label.underlines);
+        setFont(ctx,label);
+        const m=ctx.measureText(label.text);
+        const ascent=m.fontBoundingBoxAscent, descent=m.fontBoundingBoxDescent;
+        const scale=Math.min(1,d/(ascent+descent));
+        const baseline=b+d/2+scale*(ascent-descent)/2;
+        const dx=Math.max(m.width/2+m.actualBoundingBoxLeft,m.actualBoundingBoxRight-m.width/2);
+        const dy=Math.max(y+h/2-baseline+scale*m.actualBoundingBoxAscent,
+            baseline+scale*m.actualBoundingBoxDescent-y-h/2);
+        requireValid(m.width>0 && m.width<=c && ++checks<=2);
+        if (Math.hypot(dx,dy)+2+weight/2 <= w/2) continue;
+        // The corners of an advance box need not contain ink.
+        probe.resetTransform();
+        probe.clearRect(0,0,mask.width,mask.height);
+        setFont(probe,label);
+        probe.textAlign="center";
+        probe.scale(1,scale);
+        probe.fillText(label.text,a+c/2-left, (baseline-top)/scale);
+        const ink=probe.getImageData(0,0,mask.width,mask.height).data;
+        let solid=0;
+        for(let i=3;i<ink.length;i+=4) {
+            if(ink[i]) requireValid(stroke[i]===0);
+            if(ink[i]>128) solid++;
+        }
+        requireValid(solid>0);
+    }
+}
+
 function drawSection({ kind, items, size: dimensions, background: colors }: Section, rasters: ReturnType<typeof imagePaths>, fragment = 1) {
     const [width, height] = dimensions ?? [960, 720];
     if (kind === "pptx") {
@@ -2186,6 +2245,7 @@ function drawSection({ kind, items, size: dimensions, background: colors }: Sect
         svg.setAttribute("aria-description", "数式は再計算していません。保存値の鮮度は不明です。未保存の計算結果は「未計算」と表示します。");
     }
     const ctx = dimensions ? document.createElement("canvas").getContext("2d") : null;
+    if (dimensions && kind==="pptx" && ctx) checkHighlight(items as SlideItem[],ctx);
     let plan: ReturnType<WordLines["paginate"]> | undefined;
     if (dimensions && kind === "word") {
         requireValid(!!ctx);

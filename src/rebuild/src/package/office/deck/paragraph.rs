@@ -35,6 +35,57 @@ fn duplicate(shape: &Node) -> Option<usize> {
         .then_some(b.byte)
 }
 
+// A28 foreground. Only the approved repeated, non-bulleted direct
+// formatting. A different setting, run count or position is not repaired.
+fn spaced(shape: &Node) -> Option<Vec<usize>> {
+    let nv = shape.one("p:nvSpPr").ok()?;
+    if shape.name != "p:sp"
+        || flag(nv.one("p:cNvPr").ok()?, "hidden", false).ok()?
+        || nv.one("p:cNvSpPr").ok()?.attr("txBox") != Some("1")
+        || !nv.one("p:nvPr").ok()?.children.is_empty()
+        || shape.child("p:style").is_some()
+    {
+        return None;
+    }
+    let body = shape.one("p:txBody").ok()?;
+    order(body, "a:bodyPr a:lstStyle a:p+").ok()?;
+    if body.children.len() != 10 || body.one("a:bodyPr").ok()?.attr("anchor") != Some("t") {
+        return None;
+    }
+    let mut offsets = Vec::new();
+    for para in &body.children[2..] {
+        let (end, children) = para.children.split_last()?;
+        if end.name != "a:endParaRPr"
+            || !(2..=18).contains(&children.len())
+            || children.len() % 2 != 0
+        {
+            return None;
+        }
+        for (i, pair) in children.chunks_exact(2).enumerate() {
+            let p = &pair[0];
+            p.check("a:pPr", &["indent", "marL"]).ok()?;
+            order(p, "a:spcAft a:buNone").ok()?;
+            p.one("a:buNone").ok()?.leaf("a:buNone", &[]).ok()?;
+            let space = p.one("a:spcAft").ok()?;
+            space.check("a:spcAft", &[]).ok()?;
+            order(space, "a:spcPts").ok()?;
+            let points = space.one("a:spcPts").ok()?;
+            points.leaf("a:spcPts", &["val"]).ok()?;
+            if pair[1].name != "a:r"
+                || p.attr("indent") != Some("0")
+                || p.attr("marL") != Some("0")
+                || points.attr("val") != Some("200")
+            {
+                return None;
+            }
+            if i != 0 {
+                offsets.push(p.byte);
+            }
+        }
+    }
+    (offsets.len() == 18).then_some(offsets)
+}
+
 fn slide(root: &mut Node, changes: &mut Vec<(u64, usize)>) -> Option<()> {
     if root.name != "p:sld" || !flag(root, "show", true).ok()? {
         return None;
@@ -48,6 +99,42 @@ fn slide(root: &mut Node, changes: &mut Vec<(u64, usize)>) -> Option<()> {
     .ok()?
     {
         return None;
+    }
+    if let Some((index, offsets)) = tree
+        .children
+        .iter()
+        .enumerate()
+        .find_map(|(i, s)| spaced(s).map(|v| (i, v)))
+    {
+        let err = validate(root).err()?;
+        if err.byte != offsets[0] || err.kind != Fault::Unsupported || !changes.is_empty() {
+            return None;
+        }
+        let part = root.part;
+        let tree = child_mut(child_mut(root, "p:cSld")?, "p:spTree")?;
+        let shape = &mut tree.children[index];
+        let body = child_mut(shape, "p:txBody")?;
+        let mut removed = Vec::with_capacity(offsets.len());
+        for (i, para) in body.children.iter_mut().enumerate().skip(2) {
+            for j in (2..para.children.len() - 1).step_by(2).rev() {
+                removed.push((i, j, para.children.remove(j)));
+            }
+        }
+        // A sibling may have its own independent compatibility rule. Check
+        // this entire corrected shape before issuing a warning, or undo it.
+        if grammar::slide_shape(shape).is_err()
+            || !matches!(spacing::project(shape, None), Ok(Some(_)))
+        {
+            let body = child_mut(shape, "p:txBody")?;
+            for (i, j, p) in removed.into_iter().rev() {
+                body.children[i].children.insert(j, p);
+            }
+            return None;
+        }
+        // Other shapes may still require an independently approved bullet
+        // conversion. Both that path and the reader validate the entire slide.
+        changes.extend(offsets.into_iter().map(|byte| (part, byte)));
+        return Some(());
     }
     let at = tree.children.iter().find_map(duplicate)?;
     // Never attribute a preceding structural failure to this exception.
@@ -90,6 +177,32 @@ pub(in super::super) fn repair(doc: &mut Input, plain: &BTreeSet<u64>) -> Option
     .into_iter()
     .map(str::to_owned)
     .collect();
+    // The extended approval covers one box in the entire presentation.
+    // Check all eligible slides before mutating any one of them, so order
+    // cannot hide a mixed old/new repair or a second extended box.
+    let mut old = false;
+    let mut extended = false;
+    for path in &paths {
+        let root = doc.roots.get(path)?;
+        if !plain.contains(&root.part) {
+            continue;
+        }
+        let Some(tree) = root.child("p:cSld").and_then(|s| s.child("p:spTree")) else {
+            continue;
+        };
+        for shape in &tree.children {
+            old |= duplicate(shape).is_some();
+            if spaced(shape).is_some() {
+                if extended {
+                    return None;
+                }
+                extended = true;
+            }
+            if old && extended {
+                return None;
+            }
+        }
+    }
     let mut changes = Vec::new();
     for path in paths {
         if let Some(root) = doc.roots.get_mut(&path).filter(|r| plain.contains(&r.part)) {

@@ -3,6 +3,7 @@ use super::{consume, require, Checked, INVALID, LIMIT, UNSUPPORTED};
 use flate2::{Decompress, FlushDecompress, Status};
 
 mod entropy;
+pub(super) mod stream_bg;
 pub(super) mod support;
 use support::Variant;
 const SIGNATURE: &[u8] = b"\x89PNG\r\n\x1a\n";

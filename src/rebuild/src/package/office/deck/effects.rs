@@ -26,7 +26,22 @@ pub(super) fn resolve(item: &mut Item, chain: &[&Node], palette: &Palette) -> Ch
         };
         source(item, "effectLst", element(list));
         if let Some(shadow) = list.child("a:outerShdw") {
-            if item.fill.is_none() {
+            // A28: rectangular transparent text box. Only identity shadow
+            // transforms on a single run, never approximate it with a filled box.
+            if item.fill.is_none()
+                && !(chain.len() == 1
+                    && flag(sp.one("p:nvSpPr")?.one("p:cNvSpPr")?, "txBox", false)?
+                    && sp.one("p:spPr")?.child("a:noFill").is_some()
+                    && sp.one("p:txBody")?.one("a:p")?.one("a:r").is_ok()
+                    && !item.text.is_empty()
+                    && item.angle.is_none()
+                    && shadow.attr("sx") == Some("100000")
+                    && shadow.attr("sy") == Some("100000")
+                    && shadow.attr("kx") == Some("0")
+                    && shadow.attr("ky") == Some("0")
+                    && shadow.attr("algn") == Some("bl")
+                    && !flag(shadow, "rotWithShape", true)?)
+            {
                 return Err(shadow.err(Fault::Unsupported));
             }
             outer_shadow(item, shadow)?;

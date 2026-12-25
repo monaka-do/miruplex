@@ -425,20 +425,22 @@ pub(super) fn parse(doc: &mut Input, files: &Files) -> Result<(), LoadError> {
         None,
         &mut Plots::default(),
         &BTreeMap::new(),
+        BTreeMap::new(),
     )
     .map(|_| ())
 }
 
 #[allow(clippy::too_many_arguments)]
-pub(super) fn parse_with_charts(
+pub(super) fn parse_with_charts<'a>(
     doc: &mut Input,
-    files: &Files,
+    files: &'a Files,
     mut witness: Option<&mut Value>,
     stop: &mut Stop,
     mut order_notice: Option<&mut Option<Value>>,
     mut plain_slides: Option<&mut BTreeSet<u64>>,
     plots: &mut Plots,
     web: &BTreeMap<String, BTreeSet<String>>,
+    mut candidates: BTreeMap<String, xml::Part<'a>>,
 ) -> Result<Vec<charts::Frame>, LoadError> {
     let mut left = 32768;
     let mut show_background = false;
@@ -485,7 +487,10 @@ pub(super) fn parse_with_charts(
             }
             let role = expected(ty);
             let style = role == Ok("w:styles") || ty == EFFECTS;
-            let mut part = document::parse_limited(entry, if style { 12000 } else { 4096 })
+            let mut part = candidates
+                .remove(path)
+                .map(Ok)
+                .unwrap_or_else(|| document::parse_limited(entry, if style { 12000 } else { 4096 }))
                 .inspect_err(|e| {
                     if e.kind == Fault::Limit && role == Ok("c:chartSpace") && !frames.is_empty() {
                         stop.set("S06", "chart-xml-limit", path, id, None);

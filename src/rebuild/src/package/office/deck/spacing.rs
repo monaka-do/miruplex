@@ -1,5 +1,6 @@
 //! CT-357. One unwrapped run per paragraph, explicit hanging bullets only.
 use super::*;
+mod foreground;
 
 pub(super) fn explicit(p: &Node) -> bool {
     p.child("a:spcAft").is_some() || p.child("a:buSzPct").is_some()
@@ -30,10 +31,19 @@ pub(super) fn list(sp: &Node, palette: &Palette) -> Checked<Option<Vec<Item>>> {
 
 // A compatibility preflight checks the same geometry and direct formatting
 // without projecting anything. The reader still resolves the actual palette.
-fn project(sp: &Node, palette: Option<&Palette>) -> Checked<Option<Vec<Item>>> {
+pub(super) fn project(sp: &Node, palette: Option<&Palette>) -> Checked<Option<Vec<Item>>> {
     let Some(body) = sp.child("p:txBody") else {
         return Ok(None);
     };
+    if body.children.iter().filter(|p| p.name == "a:p").count() > 1
+        && body.children.iter().any(|p| {
+            p.child("a:pPr")
+                .is_some_and(|p| p.child("a:buNone").is_some())
+        })
+        && flag(sp.one("p:nvSpPr")?.one("p:cNvSpPr")?, "txBox", false)?
+    {
+        return foreground::rows(sp, body, palette).map(Some);
+    }
     if !body
         .children
         .iter()

@@ -14,6 +14,9 @@ pub(in super::super) struct Preset {
     stroke: Option<(f64, String, bool, bool)>,
 }
 impl Preset {
+    pub(super) fn is_text_box(&self) -> bool {
+        self.kind == "textBox"
+    }
     // The Worker protocol caps JSON at depth four. Keep the host report
     // descriptive while encoding section coordinates and stroke as scalars.
     pub(in super::super) fn section(&self) -> Value {
@@ -161,6 +164,16 @@ pub(super) fn shape(
     } else {
         1.
     };
+    if !line
+        && stroke.as_ref().is_some_and(|s| s.2)
+        && !(kind == "ellipse"
+            && item.rect[2] == item.rect[3]
+            && item.rect[2] <= 512.
+            && opacity <= 0.125
+            && stroke.as_ref().is_some_and(|s| (1.0..=2.).contains(&s.0)))
+    {
+        return Err(UNSUPPORTED);
+    }
     for key in ["flipH", "flipV"] {
         if tr.attr(key).is_some() {
             source(item, key, tr.origin(key));
@@ -189,7 +202,7 @@ pub(super) fn text_box(item: &mut Item, props: &Node, body: &Node) -> Checked<()
     if item.text.is_empty()
         || item.fill.is_some()
         || item.angle.is_some()
-        || item.shadow.is_some()
+        || (item.shadow.is_some() && (!item.runs.is_empty() || props.child("a:noFill").is_none()))
         || item.text.contains(['\n', '\r', '\t'])
         || props
             .child("a:ln")
@@ -470,12 +483,80 @@ pub(super) fn fit_labels(
 // The bounding rectangle of a preset is not necessarily covered by its paint.
 // Prove coverage of the whole foreground line box, never a glyph sample.
 // Account for the inner half of the outline using an expanded line box.
+// A translucent rectangle affects contrast even when its outline misses
+// the text. Require a single known solid backdrop and no other fill layer.
+pub(super) fn blended(prior: &Item, base: Option<&Background>, ink: &str) -> bool {
+    let Some(p) = &prior.preset else { return false };
+    if p.opacity == 1. {
+        return false;
+    }
+    let Some([bg]) = base.map(|b| b.colors.as_slice()) else {
+        return true;
+    };
+    let Some(fill) = &prior.fill else { return true };
+    // Include quantization of alpha and the composited channel.
+    (0..6).step_by(2).all(|i| {
+        let channel = |s: &str| u8::from_str_radix(&s[i..i + 2], 16).unwrap() as f64;
+        (channel(bg) * (1. - p.opacity) + channel(fill) * p.opacity - channel(ink)).abs() <= 2.
+    })
+}
+
+pub(super) fn translucent(item: &Item) -> bool {
+    item.preset.as_ref().is_some_and(|p| p.opacity < 1.)
+}
+
+// A single final highlight. The viewer checks the actual measured text
+// inside the inner edge before attaching either layer.
+pub(super) fn highlight(shape: &Item, label: &Item, base: Option<&Background>) -> bool {
+    let Some([bg]) = base.map(|b| b.colors.as_slice()) else {
+        return false;
+    };
+    if (0..6).step_by(2).all(|i| {
+        let channel = |s: &str| u8::from_str_radix(&s[i..i + 2], 16).unwrap();
+        channel(bg).abs_diff(channel(&label.ink)) <= 4
+    }) {
+        return false;
+    }
+
+    let (Some(s), Some(t)) = (&shape.preset, &label.preset) else {
+        return false;
+    };
+    let [x, y, w, h] = s.frame;
+    let [a, b, c, d] = label.rect;
+    s.kind == "ellipse"
+        && s.opacity > 0.
+        && s.opacity <= 0.125
+        && s.stroke
+            .as_ref()
+            .is_some_and(|(width, _, dash, arrow)| *width >= 1. && *width <= 2. && *dash && !arrow)
+        && shape.angle.is_none()
+        && shape.shadow.is_none()
+        && w == h
+        && w <= 512.
+        && t.is_text_box()
+        && t.split.is_none()
+        && label.align == 1
+        && label.fill.is_none()
+        && label.shadow.is_none()
+        && label.runs.is_empty()
+        && !label.text.is_empty()
+        && label.underline.is_none()
+        && a == x
+        && c == w
+        && b > y
+        && b + d < y + h
+        && label.insets == Some([0.; 4])
+}
+
 pub(super) fn covers(prior: &Item, item: &Item) -> bool {
     let Some(p) = &prior.preset else {
         return true; // original rectangular path, checked in place()
     };
     if item.angle.unwrap_or(0) != 0
-        || p.opacity != 1.
+        || (p.opacity != 1.
+            && !(p.kind == "rect"
+                && p.opacity <= 0.5
+                && item.preset.as_ref().is_some_and(Preset::is_text_box)))
         || prior.angle.unwrap_or(0) % rotation::FULL as i32 != 0
     {
         return false;
@@ -497,7 +578,23 @@ pub(super) fn covers(prior: &Item, item: &Item) -> bool {
         // text box must fit, including its outermost corner at (dx, dy).
         "roundRect"
             if p.stroke.as_ref().is_none_or(|(_, ink, dash, arrow)| {
-                !dash && !arrow && Some(ink) == prior.fill.as_ref()
+                !dash
+                    && !arrow
+                    && (Some(ink) == prior.fill.as_ref()
+                        || (p.adjustment.is_some()
+                            && item.preset.as_ref().is_some_and(|text| {
+                                // Unlike the fill, a contrasting stroke must also
+                                // clear the original text viewport before insets.
+                                let [a, b, c, d] = text.frame;
+                                let pad = margin
+                                    + width.min(height) * f64::from(p.adjustment.unwrap_or(16667))
+                                        / 100000.;
+                                text.is_text_box()
+                                    && a > left + pad
+                                    && b > top + pad
+                                    && a + c < left + width - pad
+                                    && b + d < top + height - pad
+                            })))
             }) =>
         {
             let radius = width.min(height) * f64::from(p.adjustment.unwrap_or(16667)) / 100000.;

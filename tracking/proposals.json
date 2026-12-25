@@ -10838,5 +10838,121 @@
         "cost_basis": "estimate"
       }
     }
+  },
+  {
+    "version": 2,
+    "metric": "転送と表示の差",
+    "predicted": "0画素",
+    "method": "配置ごと比較",
+    "id": "d89dfe85f308428fb86ead41b4bd2253",
+    "created": "2026-12-25T08:52:47+00:00",
+    "status": "deferred",
+    "peer": "root",
+    "category": "テスト",
+    "files": [
+      "src/rebuild/src/package/office/deck.rs",
+      "src/rebuild/src/package/office/deck/grammar.rs",
+      "docs/rebuild/a28-background.md"
+    ],
+    "cases": [],
+    "history": [
+      {
+        "actor": "root",
+        "decision": "deferred",
+        "reason": "前景付きの製品転送時に判定、現段階は拒否",
+        "at": "2026-12-25T08:56:41+00:00"
+      }
+    ],
+    "task": "engine-png-resume",
+    "author": "qa2810",
+    "idea": "1→4→1と逆順で転送面を比較",
+    "basis": "同じPNGの別マスク流用防止",
+    "check": "CT365の文字と線で色差替",
+    "scores": {
+      "expected": {
+        "version": 1,
+        "actor": "root",
+        "at": "2026-12-25T08:53:14+00:00",
+        "retrospective": false,
+        "ratings": {
+          "impact": 5,
+          "evidence": 5,
+          "reach": 4,
+          "efficiency": 4,
+          "safety": 5,
+          "testability": 5
+        },
+        "total": 94,
+        "critical": null,
+        "reason": "原本の被覆は異なる",
+        "source": "docs/rebuild/a2828-png.md",
+        "cost_basis": "estimate"
+      }
+    }
+  },
+  {
+    "version": 2,
+    "metric": "復号回数",
+    "predicted": "0回",
+    "method": "不足時コールバックなし",
+    "id": "86b0a06d6f334cabb674f935650733cf",
+    "created": "2026-12-25T08:52:47+00:00",
+    "status": "implemented",
+    "peer": "qa2810",
+    "category": "安全性",
+    "files": [
+      "src/rebuild/src/package/office/deck.rs",
+      "src/rebuild/src/package/office/deck/grammar.rs",
+      "docs/rebuild/a28-background.md"
+    ],
+    "cases": [],
+    "history": [
+      {
+        "actor": "qa2810",
+        "decision": "candidate",
+        "reason": "走査の事前予約の検査を実施",
+        "at": "2026-12-25T08:56:47+00:00"
+      },
+      {
+        "actor": "qa2810",
+        "decision": "implemented",
+        "reason": "事前予約に走査全量と同時保持を追加し不足対照に合格",
+        "at": "2026-12-25T09:08:32+00:00"
+      }
+    ],
+    "task": "engine-png-resume",
+    "author": "root",
+    "idea": "復号前に全走査・展開分予約",
+    "basis": "内部先読み",
+    "check": "先頭行のみの残量",
+    "scores": {
+      "expected": {
+        "version": 1,
+        "actor": "qa2810",
+        "at": "2026-12-25T08:53:14+00:00",
+        "retrospective": false,
+        "ratings": {
+          "impact": 5,
+          "evidence": 5,
+          "reach": 5,
+          "efficiency": 5,
+          "safety": 5,
+          "testability": 5
+        },
+        "total": 100,
+        "critical": null,
+        "reason": "先読みを上限内に固定できる",
+        "source": "docs/rebuild/a2828-png.md",
+        "cost_basis": "estimate"
+      },
+      "actual": {
+        "version": 2,
+        "actor": "qa2810",
+        "at": "2026-12-25T09:09:12+00:00",
+        "hit": "yes",
+        "measured": "不足時0回",
+        "evidence": "src/rebuild/src/package/office/background.rs"
+      }
+    }
   }
 ]

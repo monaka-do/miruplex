@@ -152,6 +152,7 @@ mod tests {
             "P-WEB-OFF-01/1.0",
             "P-JPG-MIME-01/1.0",
             "P-LINE-PROFILE-01/1.0",
+            "P-PNG-STREAM-01/1.0",
         ];
         let section = |detail| pptx_section(json!({"kind":"pptx","compatibility":detail}));
         for mask in 1..(1 << rules.len()) {
@@ -292,7 +293,7 @@ fn pptx_section(mut value: serde_json::Value) -> (serde_json::Value, u32) {
     let rejected = || (json!({"structure":"unsupported"}), 0);
     let more = match detail.get("additional") {
         None => &[][..],
-        Some(serde_json::Value::Array(a)) if (1..=8).contains(&a.len()) => a.as_slice(),
+        Some(serde_json::Value::Array(a)) if (1..=9).contains(&a.len()) => a.as_slice(),
         _ => return rejected(),
     };
     let mut rules = Vec::new();
@@ -306,6 +307,7 @@ fn pptx_section(mut value: serde_json::Value) -> (serde_json::Value, u32) {
         "P-WEB-OFF-01/1.0",
         "P-JPG-MIME-01/1.0",
         LINE,
+        "P-PNG-STREAM-01/1.0",
     ]
     .into_iter();
     for (i, event) in std::iter::once(detail).chain(more).enumerate() {

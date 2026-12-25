@@ -262,6 +262,10 @@ fn check_node(n: &Node, scope: Context) -> Checked<()> {
     inspect(n, scope, None)
 }
 
+pub(super) fn slide_shape(n: &Node) -> Checked<()> {
+    check_node(n, Context::Slide)
+}
+
 pub(super) fn cell_paragraph(n: &Node) -> Checked<()> {
     check_node(n, Context::TextBox)
 }
@@ -371,7 +375,7 @@ fn inspect(n: &Node, mut scope: Context, mut audit: Option<&mut Audit>) -> Check
         "p:ph"=>("type=title|ctrTitle|subTitle|body|obj|pic|dt|ftr|sldNum idx=uint orient=horz|vert sz=full|half|quarter",""),
         "p:spPr"=>("","a:xfrm? a:prstGeom? a:solidFill|a:noFill? a:ln? a:effectLst? a:extLst?"),
         "a:extLst"=>("",""),
-        "a:effectLst"=>return effects(n,shape),
+        "a:effectLst"=>return effects(n,shape || textbox),
         "a:xfrm" if shape=>("flipH=bool flipV=bool rot=signedAngle","!a:off !a:ext"),
         "a:prstGeom" if shape=>("prst!=rect|ellipse|cloud|wave|can|chevron|cube|diamond|donut|flowChartDecision|heart|hexagon|homePlate|lightningBolt|line|rightArrow|roundRect|star5|triangle|wedgeRoundRectCallout","a:avLst?"),
         "a:ln" if shape=>("w=width","a:noFill|a:solidFill? a:prstDash? a:tailEnd?"),
@@ -398,6 +402,7 @@ fn inspect(n: &Node, mut scope: Context, mut audit: Option<&mut Audit>) -> Check
         "a:normAutofit" if textbox=>("fontScale=scale lnSpcReduction=reduction",""),
         "a:bodyPr" if layout_text=>("wrap=square anchor=t|ctr|b lIns=int rIns=int tIns=int bIns=int rtlCol=bool vert=horz|eaVert","a:normAutofit?"),
         "a:bodyPr"=>("anchor=t|ctr|b lIns=int rIns=int tIns=int bIns=int rtlCol=bool vert=horz|eaVert","a:normAutofit?"),
+        "a:pPr" if textbox && spacing::explicit(n) && n.child("a:buNone").is_some()=>("marL=0 indent=0","a:spcAft a:buNone"),
         "a:pPr" if textbox && spacing::explicit(n)=>("lvl=lvl marL=margin indent=indent","a:spcAft a:buSzPct a:buChar"),
         "a:spcAft" if textbox=>("","a:spcPts"),
         "a:spcPts" if textbox=>("val!=spacingPoint",""),

@@ -1,0 +1,18 @@
+{
+  "commit": "ae72cbb312a14d3c4a107f2d62c14fb6e7445d50",
+  "dirty": true,
+  "command": "python -B tests/rebuild/a28_stream_browser.py",
+  "chromium": "156.0.8078.79",
+  "fonts_sha256": "e68c3f37fb914ea298c842aea11946c56b8bb1a53605b1239eb0ef0e99e13049",
+  "viewports": [
+    "1440x900@1"
+  ],
+  "output": "target/a28-stream/screens-o81pqa_7",
+  "sha256": {
+    "0.png": "723da84459ae94c40959bba77eb8a37d1fbc8e4c5a7a0b2ab6e22b7cb36c2e3d",
+    "1.png": "92a3448f208eaaff4f5cdbf08c4d597f02fe376c1c176bbc539146b21d448690",
+    "2.png": "723da84459ae94c40959bba77eb8a37d1fbc8e4c5a7a0b2ab6e22b7cb36c2e3d",
+    "expected.png": "19b484980c2ec76f3929a8efd73bf07e5723f6ce7134c4b4a0c2969c82bb00bb",
+    "report.json": "d118fcdd778ab9e2f3d51a909c49f0829ac71230f5a4a531adeb6e438d49e979"
+  }
+}
