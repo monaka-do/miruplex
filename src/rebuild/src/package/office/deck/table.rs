@@ -1,4 +1,4 @@
-//! DrawingML §§21.1.3.13–18. Only direct, unmerged, uniformly ruled cells.
+//! DrawingML §§21.1.3.13–18. Only direct, single-axis merged, uniformly ruled cells.
 use super::*;
 
 fn container(n: &Node, pattern: &str) -> Checked<()> {
@@ -13,10 +13,11 @@ fn solid(n: &Node) -> Checked<String> {
     rgb(c, "val")
 }
 
-fn border(n: &Node) -> Checked<String> {
+fn border(n: &Node) -> Checked<(String, u32)> {
     n.check(&n.name, &["w", "cap", "cmpd", "algn"])?;
     order(n, "!a:solidFill a:prstDash? a:round? a:headEnd? a:tailEnd?")?;
-    if num(n, "w")? != 9525
+    let width = num(n, "w")?;
+    if !matches!(width, 6350 | 9525)
         || n.attr("cap").unwrap_or("flat") != "flat"
         || n.attr("cmpd").unwrap_or("sng") != "sng"
         || n.attr("algn").unwrap_or("ctr") != "ctr"
@@ -41,11 +42,11 @@ fn border(n: &Node) -> Checked<String> {
             }
         }
     }
-    solid(n.one("a:solidFill")?)
+    Ok((solid(n.one("a:solidFill")?)?, width as u32))
 }
 
-fn cell(tc: &Node, rect: [f64; 4], rule: &mut Option<String>) -> Checked<Item> {
-    container(tc, "!a:txBody !a:tcPr")?;
+fn cell(tc: &Node, rect: [f64; 4], rule: &mut Option<(String, u32)>) -> Checked<Item> {
+    order(tc, "!a:txBody !a:tcPr")?;
     let pr = tc.one("a:tcPr")?;
     pr.check(&pr.name, &["marL", "marT", "marR", "marB", "anchor"])?;
     order(pr, "!a:lnL !a:lnR !a:lnT !a:lnB a:solidFill?")?;
@@ -120,7 +121,7 @@ fn cell(tc: &Node, rect: [f64; 4], rule: &mut Option<String>) -> Checked<Item> {
     if let Some(run) = para.child("a:r") {
         let fmt = run.one("a:rPr")?;
         fmt.check("a:rPr", &["lang", "sz", "b", "dirty", "i"])?;
-        order(fmt, "!a:solidFill")?;
+        order(fmt, "!a:solidFill a:latin? a:ea? a:cs?")?;
         item.px = num(fmt, "sz")? as f64 / 75.;
         item.bold = flag(fmt, "b", false)?;
         item.italic = flag(fmt, "i", false)?;
@@ -132,7 +133,12 @@ fn cell(tc: &Node, rect: [f64; 4], rule: &mut Option<String>) -> Checked<Item> {
     Ok(item)
 }
 
-pub(super) fn project(frame: &Node, remaining: usize) -> Checked<Vec<Item>> {
+pub(super) fn append(
+    frame: &Node,
+    items: &mut Vec<Item>,
+    unpainted: &mut usize,
+    hidden: bool,
+) -> Checked<()> {
     container(frame, "!p:nvGraphicFramePr !p:xfrm !a:graphic")?;
     let nv = frame.one("p:nvGraphicFramePr")?;
     container(nv, "!p:cNvPr !p:cNvGraphicFramePr !p:nvPr")?;
@@ -176,9 +182,14 @@ pub(super) fn project(frame: &Node, remaining: usize) -> Checked<Vec<Item>> {
     if !(2..=1000).contains(&cols) {
         return Err(grid.err(Fault::Unsupported));
     }
+    let remaining = 4096usize
+        .saturating_sub(items.len())
+        .saturating_sub(*unpainted);
     if rows > remaining / cols {
         return Err(t.err(Fault::Limit));
     }
+    // Reserve before allocating; diagnostic continuation must keep this debit.
+    *unpainted += rows * cols;
     let tr = frame.one("p:xfrm")?;
     container(tr, "!a:off !a:ext")?;
     let off = tr.one("a:off")?;
@@ -205,23 +216,124 @@ pub(super) fn project(frame: &Node, remaining: usize) -> Checked<Vec<Item>> {
         return Err(grid.err(Fault::Unsupported));
     }
     // Use the explicit row heights, never squeeze text into a stale frame height.
-    let mut cells = Vec::with_capacity(cols * rows);
-    let mut rule = None;
-    for row in t.children.iter().filter(|n| n.name == "a:tr") {
+    let rows: Vec<_> = t.children.iter().filter(|n| n.name == "a:tr").collect();
+    let mut heights = Vec::new();
+    for row in &rows {
         row.check("a:tr", &["h"])?;
         order(row, "!a:tc+")?;
         require(row.children.len() == cols)?;
-        let h = dim(row, "h")?;
+        heights.push(dim(row, "h")?);
+    }
+    // Every continuation must be covered once and contain no hidden payload.
+    // Keep charging the entire rectangular grid, not just visible cells.
+    let mut cells = Vec::with_capacity(cols * rows.len());
+    let mut covered = vec![None; cols * rows.len()];
+    let mut rule = None;
+    for (r, row) in rows.iter().enumerate() {
         let mut left = x;
-        for ((tc, col), &width) in row.children.iter().zip(&grid.children).zip(&widths) {
-            let mut item = cell(tc, [left, y, width, h], &mut rule)?;
+        for (c, tc) in row.children.iter().enumerate() {
+            let index = r * cols + c;
+            let origin_x = left;
+            left += widths[c];
+            if let Some(attr) = covered[index] {
+                tc.check("a:tc", &[attr])?;
+                require(flag(tc, attr, false)?)?;
+                order(tc, "!a:tcPr")?;
+                tc.one("a:tcPr")?.leaf("a:tcPr", &[])?;
+                continue;
+            }
+            tc.check("a:tc", &["gridSpan", "rowSpan"])?;
+            let span = |attr, remaining: usize| -> Checked<usize> {
+                if tc.attr(attr).is_none() {
+                    return Ok(1);
+                }
+                let value = num(tc, attr)? as usize;
+                require((2..=remaining).contains(&value))?;
+                Ok(value)
+            };
+            let dx = span("gridSpan", cols - c)?;
+            let dy = span("rowSpan", rows.len() - r)?;
+            if dx > 1 && dy > 1 {
+                return Err(tc.err(Fault::Unsupported));
+            }
+            for i in 1..dx {
+                require(covered[index + i].replace("hMerge").is_none())?;
+            }
+            for i in 1..dy {
+                require(covered[index + i * cols].replace("vMerge").is_none())?;
+            }
+            let rect = [
+                origin_x,
+                y,
+                widths[c..c + dx].iter().sum(),
+                heights[r..r + dy].iter().sum(),
+            ];
+            let mut item = cell(tc, rect, &mut rule)?;
             source(&mut item, "off", element(off));
-            source(&mut item, "width", col.origin("w"));
+            source(&mut item, "width", grid.children[c].origin("w"));
             source(&mut item, "height", row.origin("h"));
             cells.push(item);
-            left += width;
         }
-        y += h;
+        y += heights[r];
     }
-    Ok(cells)
+    if !flag(props, "hidden", false)? && !hidden {
+        *unpainted -= cells.len();
+        items.extend(cells);
+    }
+    Ok(())
+}
+
+// Project at the table boundary because the input XML budget may reject a
+// document of this size earlier. Leave all product limits unchanged.
+#[test]
+fn two_merged_grids() {
+    let frame = |id: usize, cols: usize, rows: usize| {
+        let profile = Profile::Transitional;
+        use std::fmt::Write;
+        let mut borders = String::new();
+        for s in ["L", "R", "T", "B"] {
+            write!(borders, r#"<a:ln{s} w="6350"><a:solidFill><a:srgbClr val="000000"/></a:solidFill></a:ln{s}>"#).unwrap();
+        }
+        let row = format!(
+            r#"<a:tr h="914400"><a:tc gridSpan="{cols}"><a:txBody><a:bodyPr/><a:p><a:pPr/></a:p></a:txBody><a:tcPr>{borders}</a:tcPr></a:tc>{}</a:tr>"#,
+            r#"<a:tc hMerge="1"><a:tcPr/></a:tc>"#.repeat(cols - 1)
+        );
+        let src = format!(
+            r#"<p:graphicFrame xmlns:p="{}" xmlns:a="{}">
+            <p:nvGraphicFramePr><p:cNvPr id="{id}" name="T"/><p:cNvGraphicFramePr/><p:nvPr/></p:nvGraphicFramePr>
+            <p:xfrm><a:off x="0" y="{}"/><a:ext cx="{}" cy="{}"/></p:xfrm>
+            <a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/table">
+            <a:tbl><a:tblGrid>{}</a:tblGrid>{}</a:tbl>
+            </a:graphicData></a:graphic></p:graphicFrame>"#,
+            uri(profile, "p"),
+            uri(profile, "a"),
+            id * 4000000,
+            cols * 9525,
+            rows * 914400,
+            r#"<a:gridCol w="9525"/>"#.repeat(cols),
+            row.repeat(rows)
+        );
+        let part = xml::parse(1, src.as_bytes(), xml::Limits::default()).unwrap();
+        node(
+            profile,
+            1,
+            crate::mce::select(&part, &[]).unwrap(),
+            &mut 16384,
+        )
+        .unwrap()
+    };
+    let first = frame(1, 512, 4);
+    let exact = frame(2, 512, 4);
+    let over = frame(2, 683, 3);
+    for hidden in [true, false] {
+        let mut cells = Vec::new();
+        let mut unpainted = 0;
+        append(&first, &mut cells, &mut unpainted, hidden).unwrap();
+        assert_eq!(cells.len(), if hidden { 0 } else { 4 });
+        assert!(
+            matches!(append(&over,&mut cells,&mut unpainted,false),Err(e) if e.kind==Fault::Limit)
+        );
+        append(&exact, &mut cells, &mut unpainted, false).unwrap();
+        assert_eq!(unpainted + cells.len(), 4096);
+    }
 }

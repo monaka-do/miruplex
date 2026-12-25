@@ -1,0 +1,18 @@
+{
+  "commit": "e33baeb589d0f4e0f0b969b6ffb4d16438056c4b",
+  "dirty": true,
+  "command": "python -B tests/rebuild/a2827_browser.py",
+  "chromium": "156.0.8078.79",
+  "fonts_sha256": "e68c3f37fb914ea298c842aea11946c56b8bb1a53605b1239eb0ef0e99e13049",
+  "viewports": [
+    "1024x1280@1"
+  ],
+  "output": "target/a2827/screens-q_suzc37",
+  "sha256": {
+    "both.png": "5f376c31ce9103af863e3f769e318388d791056c226abb827807070c75338078",
+    "photo.png": "1d9ecc44b8368f30f425c8c70306d9e1711a4c6316b4764d182d3b8745480991",
+    "report.json": "bc6a76cca1cba747670204293ee0f3376975d508daccc8a1104ebde689735d1b",
+    "reverse.png": "5f376c31ce9103af863e3f769e318388d791056c226abb827807070c75338078",
+    "table.png": "08d960cb87ebeece18d0f9823875ef7a96809f12a60abf9b50d9bc52455ca62b"
+  }
+}

@@ -264,8 +264,15 @@ pub(super) fn check_picture_owners(doc: &Input) -> Checked<()> {
         }
         let tree = root.one("p:cSld")?.one("p:spTree")?;
         tree.one("p:pic")?;
-        if tree.child("p:graphicFrame").is_some() {
-            return Err(tree.err(Fault::Unsupported));
+        // Rich table cells paint in spTree order. Keep every other frame
+        // (including charts) out of picture slides, regardless of visibility.
+        for frame in tree.children.iter().filter(|n| n.name == "p:graphicFrame") {
+            let data = frame.one("a:graphic")?.one("a:graphicData")?;
+            if data.get("uri")? != "http://schemas.openxmlformats.org/drawingml/2006/table"
+                || data.child("a:tbl").is_none()
+            {
+                return Err(tree.err(Fault::Unsupported));
+            }
         }
     }
     Ok(())
@@ -437,6 +444,7 @@ pub(super) fn read(
                     items.push(item);
                 }
             }
+            let mut unpainted = 0;
             for sp in slide.shapes {
                 audit.stop.deck_shape();
                 let resolved = (|| -> Checked<()> {
@@ -454,16 +462,7 @@ pub(super) fn read(
                             .child("a:tbl")
                             .is_some()
                         {
-                            let cells = table::project(sp, 4096usize.saturating_sub(items.len()))?;
-                            if !flag(
-                                sp.one("p:nvGraphicFramePr")?.one("p:cNvPr")?,
-                                "hidden",
-                                false,
-                            )? && !hidden
-                            {
-                                items.extend(cells);
-                            }
-                            return Ok(());
+                            return table::append(sp, &mut items, &mut unpainted, hidden);
                         }
                         let chart = plots.take(sp)?;
                         if !hidden
@@ -493,6 +492,9 @@ pub(super) fn read(
 
                     Ok(())
                 })();
+                if unpainted > 0 && items.len() > 4096 - unpainted {
+                    audit.report("shape", sp, sp.err(Fault::Limit))?;
+                }
                 if let Err(e) = resolved {
                     audit.report("shape", sp, e)?;
                 }

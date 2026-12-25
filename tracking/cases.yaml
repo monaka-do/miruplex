@@ -10739,3 +10739,26 @@ cases:
     unit_test: {required: true, status: passed, version: rebuild-A28-26, command: python tests/rebuild/a2826.py, evidence: [tests/rebuild/a2826.py]}
     integration_test: {required: true, status: passed, version: rebuild-A28-26, command: python tests/rebuild/a2826_browser.py, evidence: [evidence/a28-26/README.md, tests/rebuild/a2826_browser.py]}
     benchmark: {required: false, status: not_required, reason: 既存の上限を維持}
+- id: CT-361
+  registration_version: 2
+  registered_at: '2026-12-25T05:51:18+00:00'
+  files: [src/rebuild/src/package/office/deck/table.rs, web/rebuild/view.ts, tests/rebuild/a2827.py, tests/rebuild/a2827_browser.py]
+  scope: pptx
+  category: drawing
+  tags: [visibility]
+  priority: P2
+  release_blocker: false
+  title: 同じスライドの写真と結合表の併置が停止
+  target_version: rebuild-A28-27
+  status: tested
+  targets: [EC-01, EC-02]
+  fixtures: [A07]
+  assumptions: IDを分離し小さな合成PNGを使った4行3列の表との非重複配置
+  resolution:
+    policy: agreed
+    criterion: 単独と併置の画素、境界、XML順を照合し重複ID・重なり・隠し内容を拒否
+  verification:
+    lean: {required: false, status: not_required, reason: 既存予算内の入力と表示の照合}
+    unit_test: {required: true, status: passed, version: rebuild-A28-27, command: python tests/rebuild/a2827.py, evidence: [tests/rebuild/a2827.py]}
+    integration_test: {required: true, status: passed, version: rebuild-A28-27, command: python tests/rebuild/a2827_browser.py, evidence: [evidence/a28-27/README.md, tests/rebuild/a2827_browser.py]}
+    benchmark: {required: false, status: not_required, reason: 既存の上限を維持}

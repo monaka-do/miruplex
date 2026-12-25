@@ -369,6 +369,7 @@ interface SheetItem extends RichItem {
 interface SlideItem extends RichItem {
     chevronInset?: true;
     cellBorder?: string;
+    cellBorderEmu?: 6350;
     preset?: Preset;
     angle?: number;
     underline?: "sng" | "none";
@@ -607,6 +608,11 @@ export function validateSection(source: string, position: number, images: Raster
         if (slide && Object.hasOwn(item, "underline")) extra.push("underline");
         if (slide && Object.hasOwn(item, "underlines")) extra.push("underlines");
         if (slide && Object.hasOwn(item, "cellBorder")) extra.push("cellBorder");
+        const thinCell = slide && Object.hasOwn(item, "cellBorderEmu");
+        if (thinCell) {
+            requireValid(Object.hasOwn(item, "cellBorder") && (item as SlideItem).cellBorderEmu === 6350);
+            extra.push("cellBorderEmu");
+        }
         if (slide && Object.hasOwn(item, "chevronInset")) extra.push("chevronInset");
         if (slide && Object.hasOwn(item, "runs")) extra.push("runs");
         expected += extra.length;
@@ -787,7 +793,7 @@ export function validateSection(source: string, position: number, images: Raster
             const { insets, anchor, shadow, underline, underlines } = item as SlideItem;
             if (Object.hasOwn(item, "cellBorder")) {
                 const edge = (item as SlideItem).cellBorder;
-                requireValid(typeof edge === "string" && color(edge) && extra.length === 1 &&
+                requireValid(typeof edge === "string" && color(edge) && extra.length === (thinCell ? 2 : 1) &&
                     shadow === null && !turn && (item as SlideItem).image === null && count <= 1 &&
                     Array.isArray(insets) && insets.every(v => v >= 1));
             }
@@ -2212,9 +2218,9 @@ function drawSection({ kind, items, size: dimensions, background: colors }: Sect
             if (kind === "pptx") {
                 const { shadow, cellBorder } = item as SlideItem;
                 if (cellBorder) {
-                    // Each cell viewport contributes half of the shared 1px stroke.
+                    // Each cell viewport contributes half of the shared stroke.
                     background.setAttribute("stroke", "#" + cellBorder);
-                    background.setAttribute("stroke-width", "1");
+                    background.setAttribute("stroke-width", String(((item as SlideItem).cellBorderEmu ?? 9525) / 9525));
                 }
                 if (shadow) {
                     const [sx, sy, radius, rgb, opacity] = shadow;
