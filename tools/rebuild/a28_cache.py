@@ -62,7 +62,7 @@ ABI = """
 """
 
 
-def wasm(folder,profile=False,fast=False):
+def wasm(folder,profile=False,fast=False,early=False):
     media = ROOT/'src/rebuild/src/package/office/media.rs'
     text = media.read_text()
     header = text[text.index('const SIGNATURE:'):text.index('pub(super) fn rgb_stream')]
@@ -74,6 +74,18 @@ def wasm(folder,profile=False,fast=False):
                     ('Vec::with_capacity(PIXELS * 4)', 'Vec::with_capacity(if emit {PIXELS*4} else {0})')]:
         check(stream_src.count(old)==1)
         stream_src = stream_src.replace(old,new)
+    if early:
+        # Hit only after pinned input verification and committed full decode.
+        # Keep mask, PNG payload/CRC and all row reservations on both paths.
+        marker='    let mut decoder = Decompress::new(true);'
+        check(stream_src.count(marker)==1)
+        stream_src=stream_src.replace(marker, """    if !emit {
+        for y in 0..H {
+            charge(W, ROW, if y % 2 == 0 { 0 } else { W / 2 })?;
+        }
+        return Ok(Vec::new());
+    }
+"""+marker)
     if fast:
         from a28_profile import candidate
         stream_src=candidate(stream_src)
@@ -214,6 +226,7 @@ def main():
     mode=parser.add_mutually_exclusive_group()
     mode.add_argument('--profile',action='store_true')
     mode.add_argument('--compare-paeth',action='store_true')
+    mode.add_argument('--compare-early',action='store_true')
     args=parser.parse_args()
     out=Path(mkdtemp(prefix='a28-cache-',dir=ROOT/'target'))
     print(out.relative_to(ROOT),flush=True)
@@ -222,6 +235,8 @@ def main():
         binary=trial.build(Path(tmp))
         module=wasm(Path(tmp),args.profile)
         fast=wasm(Path(tmp),fast=True) if args.compare_paeth else None
+        if args.compare_early:
+            fast=wasm(Path(tmp),early=True)
         handler=partial(fg.CandidateHandler,directory=str(fg.vertical.SITE))
         with ThreadingHTTPServer(('127.0.0.1',0),handler) as server,sync_playwright() as api:
             server.served=[]
@@ -235,7 +250,7 @@ def main():
                 if fast:
                     from a28_profile import compare
                     result['candidate']=fg.digest(fast)
-                    compare(page,refs,out,result)
+                    compare(page,refs,out,result,early=args.compare_early)
                 else:
                     measure(page,refs,out,result)
                 if args.profile:

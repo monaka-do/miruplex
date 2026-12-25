@@ -74,16 +74,19 @@ if __name__=='__main__':
     test_rows()
 
 
-def compare(page,refs,out,result):
+def compare(page,refs,out,result,early=False):
     import json
     import os
     import a28_compare as bench
     from a28_cache import pair
     cases=[(doc,on) for doc in ('fixed','standalone') for on in (0,1)]
+    if early:
+        cases=[(doc,1) for doc in ('fixed','standalone')]
+        result['mode']='verified-before-inflate'
     rows={}
     # Same Chromium page, separately warmed continuous Workers, AB/BA pairs.
     for i in range(110):
-        shift=i%4
+        shift=i%len(cases)
         for doc,on in cases[shift:]+cases[:shift]:
             for fast in (i%2,1-i%2):
                 key=f'{doc}-{on}-{fast}'
@@ -102,7 +105,7 @@ def compare(page,refs,out,result):
             stats={}
             for stage,index in [('first',0),('revisit',2)]:
                 stats[stage]={field:pair(t[index][field] for t in trips)
-                              for field in ('total','ready','safety','generate','transferDisplay')}
+                              for field in ('total','ready','safety','generate','transferDisplay','verifiedLookup')}
             for i,p in enumerate([1,4,1] if doc=='fixed' else [2,0,2]):
                 reply=page.evaluate('cacheShot' if fast else 'original.cacheShot',[doc,bool(on),i])
                 check(bool(reply.get('hit'))==(on and i==2))

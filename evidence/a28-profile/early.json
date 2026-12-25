@@ -1,0 +1,20 @@
+{
+  "commit": "2a3dad543533a7773a0e3d6145c57937509158ff",
+  "dirty": true,
+  "command": "python -B tools/rebuild/a28_cache.py --compare-early",
+  "chromium": "156.0.8078.79",
+  "fonts_sha256": "e68c3f37fb914ea298c842aea11946c56b8bb1a53605b1239eb0ef0e99e13049",
+  "viewports": [
+    "1440x900@1",
+    "1440x900@2"
+  ],
+  "output": "target/a28-cache-awe31no9",
+  "sha256": {
+    "fixed-1-0.png": "b8e6934e17deabeb4f166bb7bd2e43aa90101ff8ca78eaedec08b1c59d92bcfe",
+    "fixed-1-1.png": "b8e6934e17deabeb4f166bb7bd2e43aa90101ff8ca78eaedec08b1c59d92bcfe",
+    "raw.json": "b1b52a1521c8bbbc2b32daa793c4e47d7704175d2e372fc29f6dee3c797e28d3",
+    "report.json": "eaf5fb17283812748dbec9a7dcc3eed61068f9ec619f247dd9a2c4bd24d0ddbe",
+    "standalone-1-0.png": "723da84459ae94c40959bba77eb8a37d1fbc8e4c5a7a0b2ab6e22b7cb36c2e3d",
+    "standalone-1-1.png": "723da84459ae94c40959bba77eb8a37d1fbc8e4c5a7a0b2ab6e22b7cb36c2e3d"
+  }
+}

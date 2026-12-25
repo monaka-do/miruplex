@@ -40,15 +40,20 @@ function stamp(stage) {
     detail[field]=(detail[field] || 0)+(end-last);
     last=end;
 }
-async function checked(msg, hit) {
+async function verifiedInputs(msg) {
     const begin=detail && now();
     const {png,native,screen,p}=msg;
     for (const [data,len,pin] of [[png,93536,pins.png],[native,size,pins['native'+p]],
                                  [screen,size,pins['screen'+p]]]) {
-        requireOK(data instanceof Uint8Array && data.byteLength===len &&
+        requireOK(data instanceof Uint8Array && data.buffer instanceof ArrayBuffer && data.byteLength===len &&
             data.buffer.byteLength===len && await hash(data)===pin);
     }
-    // Account and check the entire stream on every visit, including a hit.
+    return begin;
+}
+async function checked(msg, hit, begin) {
+    const {png,native,screen,p}=msg;
+    // Both builds check the envelope and account every row. The experimental
+    // module reuses the first full decode only on a verified, committed hit.
     const hashed=detail && now();
     const input=new Uint8Array(wasm.memory.buffer,wasm.input(),93536+size);
     input.set(png); input.set(native,93536);
@@ -93,9 +98,12 @@ async function paint(msg) {
         requireOK(valid() && (doc==="fixed" ? (p===1 || p===4) : p===2));
         if (detail) detail={};
         const start=now();
+        const begin=await verifiedInputs(msg);
+        requireOK(valid());
+        const verified=now();
         const k=key(p), hit=enabled && cache.get(k);
         const found=now();
-        const data=await checked(msg,hit);
+        const data=await checked(msg,hit,begin);
         requireOK(valid());
         const safe=now();
         if (enabled && !hit) entry=register(data,fault);
@@ -113,7 +121,7 @@ async function paint(msg) {
         });
         requireOK(valid());
         pending={id,k,entry};
-        const timings={detail,lookup:found-start,safety:safe-found,store:prepared-safe,generate:drawn-prepared};
+        const timings={detail,lookup:found-verified,verifiedLookup:found-start,safety:safe-found+verified-start,store:prepared-safe,generate:drawn-prepared};
         postMessage({id,status:"ok",epoch,bitmap,timings,hit:!!hit,
             skipped:enabled && !hit && !entry,stamp:performance.timeOrigin+now()},
             fault==="send" ? [bitmap,bitmap] : [bitmap]);
