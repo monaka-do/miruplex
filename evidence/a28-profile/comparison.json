@@ -1,0 +1,24 @@
+{
+  "commit": "956b5d6ad0a6fb0ac776eb6db944950f5dd56a74",
+  "dirty": true,
+  "command": "python -B tools/rebuild/a28_cache.py --compare-paeth",
+  "chromium": "156.0.8078.79",
+  "fonts_sha256": "e68c3f37fb914ea298c842aea11946c56b8bb1a53605b1239eb0ef0e99e13049",
+  "viewports": [
+    "1440x900@1",
+    "1440x900@2"
+  ],
+  "output": "target/a28-cache-uqove5gn",
+  "sha256": {
+    "fixed-0-0.png": "b8e6934e17deabeb4f166bb7bd2e43aa90101ff8ca78eaedec08b1c59d92bcfe",
+    "fixed-0-1.png": "b8e6934e17deabeb4f166bb7bd2e43aa90101ff8ca78eaedec08b1c59d92bcfe",
+    "fixed-1-0.png": "b8e6934e17deabeb4f166bb7bd2e43aa90101ff8ca78eaedec08b1c59d92bcfe",
+    "fixed-1-1.png": "b8e6934e17deabeb4f166bb7bd2e43aa90101ff8ca78eaedec08b1c59d92bcfe",
+    "raw.json": "382832707b455a2623fb6338d9e3dcc0aa268f414f463bda5940c4e7e27e0b74",
+    "report.json": "28f179b55e3efd51fb3d8459c75fa2e3fb2a09e18ffcb447873ccea796dd36cb",
+    "standalone-0-0.png": "723da84459ae94c40959bba77eb8a37d1fbc8e4c5a7a0b2ab6e22b7cb36c2e3d",
+    "standalone-0-1.png": "723da84459ae94c40959bba77eb8a37d1fbc8e4c5a7a0b2ab6e22b7cb36c2e3d",
+    "standalone-1-0.png": "723da84459ae94c40959bba77eb8a37d1fbc8e4c5a7a0b2ab6e22b7cb36c2e3d",
+    "standalone-1-1.png": "723da84459ae94c40959bba77eb8a37d1fbc8e4c5a7a0b2ab6e22b7cb36c2e3d"
+  }
+}

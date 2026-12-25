@@ -62,7 +62,7 @@ ABI = """
 """
 
 
-def wasm(folder):
+def wasm(folder,profile=False,fast=False):
     media = ROOT/'src/rebuild/src/package/office/media.rs'
     text = media.read_text()
     header = text[text.index('const SIGNATURE:'):text.index('pub(super) fn rgb_stream')]
@@ -74,6 +74,12 @@ def wasm(folder):
                     ('Vec::with_capacity(PIXELS * 4)', 'Vec::with_capacity(if emit {PIXELS*4} else {0})')]:
         check(stream_src.count(old)==1)
         stream_src = stream_src.replace(old,new)
+    if fast:
+        from a28_profile import candidate
+        stream_src=candidate(stream_src)
+    if profile:
+        from a28_profile import instrument
+        stream_src=instrument(stream_src)
     (folder/'package/office/media/stream_bg.rs').write_text(stream_src)
     target = 'wasm32-unknown-unknown'
     deps = ROOT/'target/rebuild-vertical'/target/'release/deps'
@@ -92,7 +98,7 @@ def encode(b):
     return b64encode(b).decode()
 
 
-def prepare(browser,server,binary,wasm_bytes,errors):
+def prepare(browser,server,binary,wasm_bytes,errors,alternate=None):
     origin=f'http://127.0.0.1:{server.server_port}'
     page,high=[trial.reader(browser,origin,n,errors) for n in (1,2)]
     parts,raw=fixed.inputs()
@@ -142,7 +148,13 @@ def prepare(browser,server,binary,wasm_bytes,errors):
     script='const pins='+json.dumps(PINS)+';\n'+(HERE/'a31_pool.js').read_text()+'\n'+(HERE/'a28_cache_worker.js').read_text()
     page.context.route(origin+'/a28_cache_worker.js',lambda route: route.fulfill(
         content_type='application/javascript',body=script))
-    boot=page.evaluate((HERE/'a28_cache.js').read_text(),[encode(wasm_bytes),{str(k):v for k,v in inputs.items()}])
+    def start(module):
+        return page.evaluate((HERE/'a28_cache.js').read_text(),
+                             [encode(module),{str(k):v for k,v in inputs.items()}])
+    boot=start(wasm_bytes)
+    if alternate:
+        page.evaluate('()=>{window.original={trip,cacheShot,cacheTests}}')
+        boot=[boot,start(alternate)]
     return page,refs,boot,privacy
 
 
@@ -197,12 +209,19 @@ def measure(page,refs,out,result):
 
 
 def main():
+    import argparse
+    parser=argparse.ArgumentParser()
+    mode=parser.add_mutually_exclusive_group()
+    mode.add_argument('--profile',action='store_true')
+    mode.add_argument('--compare-paeth',action='store_true')
+    args=parser.parse_args()
     out=Path(mkdtemp(prefix='a28-cache-',dir=ROOT/'target'))
     print(out.relative_to(ROOT),flush=True)
     errors=[]
     with TemporaryDirectory(dir=ROOT/'target') as tmp:
         binary=trial.build(Path(tmp))
-        module=wasm(Path(tmp))
+        module=wasm(Path(tmp),args.profile)
+        fast=wasm(Path(tmp),fast=True) if args.compare_paeth else None
         handler=partial(fg.CandidateHandler,directory=str(fg.vertical.SITE))
         with ThreadingHTTPServer(('127.0.0.1',0),handler) as server,sync_playwright() as api:
             server.served=[]
@@ -210,10 +229,20 @@ def main():
             try:
                 browser=api.chromium.launch(executable_path=os.getenv('CHROME_BIN','/usr/bin/chromium'),
                     args=['--no-sandbox','--disable-background-networking'])
-                page,refs,boot,privacy=prepare(browser,server,binary,module,errors)
+                page,refs,boot,privacy=prepare(browser,server,binary,module,errors,fast)
                 result=dict(pins=PINS,os=platform.platform(),browser=browser.version,
                     workerInitMs=boot,decoder=fg.digest(module),privacy=privacy,load=os.getloadavg())
-                measure(page,refs,out,result)
+                if fast:
+                    from a28_profile import compare
+                    result['candidate']=fg.digest(fast)
+                    compare(page,refs,out,result)
+                else:
+                    measure(page,refs,out,result)
+                if args.profile:
+                    from a28_profile import summarize
+                    summarize(result,out)
+                if fast:
+                    result['controlResources']=page.evaluate('original.cacheTests')
                 result['resources']=page.evaluate('cacheTests')
                 check(not errors)
                 result['external']=len(errors)

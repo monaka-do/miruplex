@@ -1,0 +1,20 @@
+{
+  "commit": "956b5d6ad0a6fb0ac776eb6db944950f5dd56a74",
+  "dirty": true,
+  "command": "python -B tools/rebuild/a28_cache.py --profile",
+  "chromium": "156.0.8078.79",
+  "fonts_sha256": "e68c3f37fb914ea298c842aea11946c56b8bb1a53605b1239eb0ef0e99e13049",
+  "viewports": [
+    "1440x900@1",
+    "1440x900@2"
+  ],
+  "output": "target/a28-cache-hj5yy2ni",
+  "sha256": {
+    "fixed-0.png": "b8e6934e17deabeb4f166bb7bd2e43aa90101ff8ca78eaedec08b1c59d92bcfe",
+    "fixed-1.png": "b8e6934e17deabeb4f166bb7bd2e43aa90101ff8ca78eaedec08b1c59d92bcfe",
+    "raw.json": "ade55623341637c1085fdcd50f9c776f903bd08cbd53606ebb9e62d093d24608",
+    "report.json": "20386aa02f589c9edb88b2eac00dcb3735594ec21897e2cbbb406a5d0bb462f4",
+    "standalone-0.png": "723da84459ae94c40959bba77eb8a37d1fbc8e4c5a7a0b2ab6e22b7cb36c2e3d",
+    "standalone-1.png": "723da84459ae94c40959bba77eb8a37d1fbc8e4c5a7a0b2ab6e22b7cb36c2e3d"
+  }
+}

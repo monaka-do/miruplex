@@ -33,7 +33,15 @@ async function hash(data) {
     const b=await crypto.subtle.digest("SHA-256",data);
     return Array.from(new Uint8Array(b),v=>v.toString(16).padStart(2,"0")).join("");
 }
+let detail, last;
+function stamp(stage) {
+    const end=now();
+    const field=["maskBits","pngCRC","account","inflate","paeth","otherFilter","reduce","account","inflate"][stage];
+    detail[field]=(detail[field] || 0)+(end-last);
+    last=end;
+}
 async function checked(msg, hit) {
+    const begin=detail && now();
     const {png,native,screen,p}=msg;
     for (const [data,len,pin] of [[png,93536,pins.png],[native,size,pins['native'+p]],
                                  [screen,size,pins['screen'+p]]]) {
@@ -41,9 +49,13 @@ async function checked(msg, hit) {
             data.buffer.byteLength===len && await hash(data)===pin);
     }
     // Account and check the entire stream on every visit, including a hit.
+    const hashed=detail && now();
     const input=new Uint8Array(wasm.memory.buffer,wasm.input(),93536+size);
     input.set(png); input.set(native,93536);
+    const copied=detail && now();
+    last=copied;
     const ptr=wasm.run(hit ? 0 : 1);
+    const decoded=detail && now();
     requireOK(hit ? ptr===1 : ptr>1);
     const data=hit ? hit.data : new Uint8Array(wasm.memory.buffer,ptr,bytes);
     for (let i=0,j=0;i<size;i++,j+=4) {
@@ -53,7 +65,10 @@ async function checked(msg, hit) {
         } else if (!native[i]) requireOK(!(data[j]|data[j+1]|data[j+2]|data[j+3]));
         else requireOK(data[j+3]===255);
     }
+    const masked=detail && now();
     requireOK(await hash(data)===pins['rgba'+p]);
+    if (detail) Object.assign(detail,{inputHash:hashed-begin,copy:copied-hashed,
+        wasm:decoded-copied,screen:masked-decoded,outputHash:now()-masked});
     return data;
 }
 function register(data, fault) {
@@ -76,6 +91,7 @@ async function paint(msg) {
     let surface,bitmap,entry;
     try {
         requireOK(valid() && (doc==="fixed" ? (p===1 || p===4) : p===2));
+        if (detail) detail={};
         const start=now();
         const k=key(p), hit=enabled && cache.get(k);
         const found=now();
@@ -97,7 +113,7 @@ async function paint(msg) {
         });
         requireOK(valid());
         pending={id,k,entry};
-        const timings={lookup:found-start,safety:safe-found,store:prepared-safe,generate:drawn-prepared};
+        const timings={detail,lookup:found-start,safety:safe-found,store:prepared-safe,generate:drawn-prepared};
         postMessage({id,status:"ok",epoch,bitmap,timings,hit:!!hit,
             skipped:enabled && !hit && !entry,stamp:performance.timeOrigin+now()},
             fault==="send" ? [bitmap,bitmap] : [bitmap]);
@@ -127,7 +143,8 @@ self.onmessage=async ({data:m})=>{
     }
     if (m.op==="init") {
         requireOK(!wasm);
-        wasm=new WebAssembly.Instance(m.module).exports;
+        if (WebAssembly.Module.imports(m.module).length) detail={};
+        wasm=new WebAssembly.Instance(m.module,{probe:{stamp}}).exports;
         wasm.input();
     } else if (m.op==="reset") {
         reset(m);
