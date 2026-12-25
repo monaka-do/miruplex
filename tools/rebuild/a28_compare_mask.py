@@ -121,10 +121,10 @@ def _controls(root, original, keep, hidden, mask, all_bits):
                 omitScreenDiff=screen_leak)
 
 
-def surfaces(one, two, binary):
+def surfaces(one, two, binary, *, foreground=None, verify_masks=None):
     """DPR2 as a native visibility hypothesis, independent DPR1 final clipping."""
     parts = cost.fg.derivative()
-    raw = cost.fg.fg.pack(parts)
+    raw = cost.fg.fg.pack(parts) if foreground is None else foreground
     positions = (1,4)
     keep, hidden = {}, {}
     for pos in positions:
@@ -134,6 +134,8 @@ def surfaces(one, two, binary):
     all_bits = np.full((540,960),15,np.uint8)
     base = cost.reduce(binary,all_bits)
     masks = {p:_bits(keep[p]) for p in positions}
+    if verify_masks is not None:
+        verify_masks(masks,hidden)
     actual = {p:cost.reduce(binary,masks[p]) for p in positions}
     visible = np.ones((2,960,2),bool)
     rows = _rows(cost.probe.fixed())

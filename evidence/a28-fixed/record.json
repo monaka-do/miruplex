@@ -1,0 +1,26 @@
+{
+  "commit": "4ed26c77a6c8f0b36546737136a7b70cf5eb609a",
+  "dirty": true,
+  "command": "python -B tools/rebuild/a28_bitmap.py --worker --fixed-mask",
+  "chromium": "156.0.8078.79",
+  "fonts_sha256": "e68c3f37fb914ea298c842aea11946c56b8bb1a53605b1239eb0ef0e99e13049",
+  "viewports": [
+    "1440x900@1",
+    "1440x900@2"
+  ],
+  "output": "target/a28-bitmap-ci8vimke",
+  "sha256": {
+    "bitmap-0-1.png": "b8e6934e17deabeb4f166bb7bd2e43aa90101ff8ca78eaedec08b1c59d92bcfe",
+    "bitmap-0-4.png": "d60406b8fd610cb730f30f2c3f95574e0b5b0b12fcfab1fba5936a08a92d6da4",
+    "bitmap-1-1.png": "b8e6934e17deabeb4f166bb7bd2e43aa90101ff8ca78eaedec08b1c59d92bcfe",
+    "bitmap-1-4.png": "d60406b8fd610cb730f30f2c3f95574e0b5b0b12fcfab1fba5936a08a92d6da4",
+    "image-0-1.png": "3a2518c5714186b9a71244cf73e883e420c2df2c34ca09255a1f11f5083f4181",
+    "image-0-4.png": "b6d259d56f1fc59d199e498eb73570d1e9f217c03c97f8be2035f8b2bd1486da",
+    "image-1-1.png": "3a2518c5714186b9a71244cf73e883e420c2df2c34ca09255a1f11f5083f4181",
+    "image-1-4.png": "b6d259d56f1fc59d199e498eb73570d1e9f217c03c97f8be2035f8b2bd1486da",
+    "raw.json": "3edf2a82655a8592816956e16b51ae2474aadbdb79a749d08f1de6fc75c2b176",
+    "report.json": "e749f29ef40dcc7c07ef1af4d30343a90ae59303068118d3450a204d417266bd",
+    "rgba-0-1.png": "b8e6934e17deabeb4f166bb7bd2e43aa90101ff8ca78eaedec08b1c59d92bcfe",
+    "rgba-0-4.png": "d60406b8fd610cb730f30f2c3f95574e0b5b0b12fcfab1fba5936a08a92d6da4"
+  }
+}

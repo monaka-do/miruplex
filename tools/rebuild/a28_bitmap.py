@@ -62,11 +62,20 @@ def memory_trial(session, page, args):
     return dict(peakMiB=max(samples), n=len(samples), baseline=samples[0])
 
 
-def inspect(browser, server, binary, out):
+def inspect(browser, server, binary, out, fixed=False):
     errors = []
     origin = f'http://127.0.0.1:{server.server_port}'
     page, high = [trial.reader(browser,origin,n,errors) for n in (1,2)]
-    base, planes, privacy = bench.surfaces(page,high,binary)
+    if fixed:
+        import a28_fixed
+        parts,raw = a28_fixed.inputs()
+        base, planes, privacy = bench.surfaces(page,high,binary,foreground=raw,verify_masks=a28_fixed.masks)
+        for pos in (1,4):
+            a28_fixed.pin(f'rgba{pos}',planes[pos].tobytes())
+    else:
+        base, planes, privacy = bench.surfaces(page,high,binary)
+        parts = fg.derivative()
+        raw = fg.fg.pack(parts)
     high.close()
     script = Path(__file__).with_name('a28_bitmap_worker.js')
     page.context.route(origin+'/'+script.name,lambda route: route.fulfill(
@@ -74,8 +83,6 @@ def inspect(browser, server, binary, out):
     page.evaluate(bench.JS.read_text(),'a28-worker')
     page.evaluate(bench.SETUP)
     page.evaluate(Path(__file__).with_suffix('.js').read_text())
-    parts = fg.derivative()
-    raw = fg.fg.pack(parts)
     refs = {}
     for pos in (1,4):
         bench.layer(page,pos,raw,parts)
@@ -85,6 +92,13 @@ def inspect(browser, server, binary, out):
     check(not errors and server.served and set(server.served)=={fg.digest(fg.WASM.read_bytes())})
     report = dict(browser=browser.version, wasm=server.served[0], privacy=privacy,
                   results={}, faults={}, unsupported=[])
+    if fixed:
+        a28_fixed.measure(browser,page,planes,refs,report,out)
+        check(not errors)
+        report['externalAttempts'] = len(errors)
+        (out/'report.json').write_text(json.dumps(report,indent=2))
+        print('OK',len(report['results']),report['bitmaps'],report['unsupported'])
+        return
     cdp = page.context.new_cdp_session(page)
     session = browser.new_browser_cdp_session()
     cdp.send('Performance.enable')
@@ -158,7 +172,8 @@ def inspect(browser, server, binary, out):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser()
     parser.add_argument('--worker',action='store_true',required=True)
-    parser.parse_args()
+    parser.add_argument('--fixed-mask',action='store_true')
+    args = parser.parse_args()
     out = Path(mkdtemp(prefix='a28-bitmap-',dir=ROOT/'target'))
     print(out.relative_to(ROOT),flush=True)
     with TemporaryDirectory(dir=ROOT/'target') as tmp:
@@ -170,7 +185,7 @@ if __name__ == '__main__':
             try:
                 browser = api.chromium.launch(args=['--no-sandbox','--disable-background-networking'],
                     executable_path=os.environ.get('CHROME_BIN','/usr/bin/chromium'))
-                inspect(browser,server,binary,out)
+                inspect(browser,server,binary,out,args.fixed_mask)
                 browser.close()
             finally:
                 server.shutdown()

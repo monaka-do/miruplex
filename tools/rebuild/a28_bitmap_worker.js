@@ -1,15 +1,18 @@
 // Served only by the isolated benchmark. One request, one checked surface.
-self.onmessage = async ({data: {mode, id, rgba, fault}}) => {
+const boot = performance.timeOrigin + performance.now();
+let sequence = 0;
+self.onmessage = async function render({data: {mode, id, rgba, fault, reuse}}) {
     const start = performance.now();
     let surface, bitmap, png;
     let created = 0, closed = 0;
     const send = (status, value) => {
-        const reply = {id, status, rgba, value, created, closed,
+        const reply = {id, boot, sequence:sequence+1, status, rgba, value, created, closed,
                        worker: performance.now() - start};
         const transfers = [rgba.buffer];
         if (value) transfers.push(value);
         if (fault === "send" && value) transfers.push(value); // DataCloneError
         self.postMessage(reply, transfers);
+        sequence++;
     };
     try {
         if (!["image","bitmap"].includes(mode) || !(rgba instanceof Uint8Array) ||
@@ -49,6 +52,7 @@ self.onmessage = async ({data: {mode, id, rgba, fault}}) => {
         send(["cancel","limit"].includes(err.message) ? err.message : "failed");
     } finally {
         if (surface) surface.width = surface.height = 0;
-        self.close();
+        if (reuse === true) self.onmessage = render;
+        else self.close();
     }
 };
