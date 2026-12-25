@@ -10659,5 +10659,70 @@
         "evidence": "docs/rebuild/a29.md"
       }
     }
+  },
+  {
+    "version": 2,
+    "metric": "接続Canvas数・非ゼロ面積数・再実行時の不一致画素数",
+    "predicted": "すべて0件",
+    "method": "DOM件数と候補寸法、再実行時の全画素比較",
+    "id": "de2413e578fb49aea2693841c8632308",
+    "created": "2026-12-25T02:02:59+00:00",
+    "status": "implemented",
+    "peer": "root",
+    "category": "安全性",
+    "files": [
+      "tools/rebuild/a2818.js"
+    ],
+    "cases": [],
+    "history": [
+      {
+        "actor": "root",
+        "decision": "candidate",
+        "reason": "異常時の表示残存を検証するため採用",
+        "at": "2026-12-25T02:03:23+00:00"
+      },
+      {
+        "actor": "root",
+        "decision": "implemented",
+        "reason": "固定画像の4枚目で例外後の破棄を確認済み",
+        "at": "2026-12-25T02:03:57+00:00"
+      }
+    ],
+    "task": "engine-a2818",
+    "author": "qa2810",
+    "idea": "4配置の最後のCanvasで途中失敗を注入し旧画面と候補の破棄を検査",
+    "basis": "事前予算拒否だけでは描画後に残る部分画面を検出できない",
+    "check": "成功→4枚目の途中失敗→再成功を同じページで試す",
+    "file_scoped": true,
+    "scores": {
+      "expected": {
+        "version": 1,
+        "actor": "root",
+        "at": "2026-12-25T02:03:18+00:00",
+        "retrospective": false,
+        "ratings": {
+          "impact": 4,
+          "evidence": 4,
+          "reach": 3,
+          "efficiency": 5,
+          "safety": 5,
+          "testability": 5
+        },
+        "total": 84,
+        "critical": null,
+        "reason": "画面途中の異常を固定画像だけで検査できる。製品外の試行限定。",
+        "source": "tools/rebuild/a2818.js",
+        "cost_basis": "estimate"
+      },
+      "actual": {
+        "version": 2,
+        "actor": "root",
+        "at": "2026-12-25T02:04:40+00:00",
+        "hit": "yes",
+        "measured": "接続0件、非ゼロ面積0件、再実行不一致0画素",
+        "evidence": "docs/rebuild/a2818.md",
+        "reason": "4枚目途中の例外後を実測、固定画像限定。"
+      }
+    }
   }
 ]

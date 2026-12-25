@@ -28,7 +28,7 @@ def libraries():
     return result
 
 
-def trial():
+def trial(browser_probe=None):
     libs = libraries()
     docs = host.pinned(host.inputs())
     previous = json.loads(subprocess.check_output(
@@ -65,6 +65,8 @@ def trial():
             for mode, record in metrics['observations'].items():
                 name = {'1':'background', '2':'photo', '3':'squares'}[mode]
                 host.check(record['hash'] == previous[name]['rgb_sha256'])
+            if browser_probe is not None:
+                metrics["canvas"] = browser_probe(module, metrics["observations"])
             observations[prefix] = metrics
     print(json.dumps(observations, indent=2))
 
