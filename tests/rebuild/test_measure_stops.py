@@ -57,6 +57,26 @@ class StopTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     stops.validate(report)
 
+    def test_media_budget_current_only(self):
+        for prefix, part, name in [('8042790f',33,'ppt/media/Slide-1-image-1.png'),
+                                   ('af4dfc3a',29,'ppt/media/image-1-1.jpg')]:
+            digest, = [h for h in stops.PINS if h.startswith(prefix)]
+            for mode in ('strict', 'compatible'):
+                reference = stops.expected_row(digest, mode, 'originals', current=False)
+                self.assertEqual((reference['a0'],reference['rule']),('U03','override-without-part'))
+            rows = {r['mode']:r for r in self.report['originals'] if r['sha256']==digest}
+            self.assertEqual(rows['strict'],stops.expected_row(digest,'strict','originals',current=False))
+            expected = dict(reason='Structure.limit',part=part,part_name=name,byte=0,
+                            element=None,position_note='binary-media',source='direct',a0=None,rule=None)
+            self.assertEqual({k:rows['compatible'][k] for k in expected},expected)
+            for key,value in [('position_note','xml-declaration'),('part',part+1),('byte',1),
+                              ('element','p:pic'),('source','inferred'),('a0','S03'),('stage','Read')]:
+                report = deepcopy(self.report)
+                row = next(r for r in report['originals'] if r['sha256']==digest and r['mode']=='compatible')
+                row[key] = value
+                with self.assertRaisesRegex(ValueError,'safety-regression'):
+                    stops.validate(report)
+
     def test_a21_current_only(self):
         for prefix, key, expected, forged in (
                 ('6cb576b8', 'rule', 'P-MASTER-OVERRIDE-01/1.0', None),

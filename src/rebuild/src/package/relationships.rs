@@ -3,6 +3,8 @@
 use super::*;
 
 pub(super) struct Graph {
+    pub(super) disabled_web: BTreeMap<String, BTreeSet<String>>,
+    pub(super) jpeg_aliases: Vec<u64>,
     pub(super) links: BTreeMap<String, BTreeMap<String, Link>>,
     pub(super) types: BTreeMap<String, String>,
     pub(super) profile: Profile,
@@ -113,7 +115,17 @@ pub(super) fn content_types_record(
     files: &Files,
     multi: bool,
     stop: &mut Stop,
+    changes: Option<&mut Vec<usize>>,
+) -> Checked<BTreeMap<String, String>> {
+    content_types_policy(files, multi, stop, changes, false)
+}
+
+fn content_types_policy(
+    files: &Files,
+    multi: bool,
+    stop: &mut Stop,
     mut changes: Option<&mut Vec<usize>>,
+    allow_jpg: bool,
 ) -> Checked<BTreeMap<String, String>> {
     let part = metadata(files.get(MANIFEST).ok_or(INVALID)?)?;
     let mut tags = Tags::root(&part, TYPES, "Types")?;
@@ -175,6 +187,11 @@ pub(super) fn content_types_record(
     // the capability check, never declaration syntax or uniqueness.
     for (ext, mime) in &defaults {
         if present.contains(ext) {
+            // A28-25. Provisional only: validate all effective types, package
+            // profile, owners and image bytes before committing a notice.
+            if allow_jpg && ext == "jpg" && *mime == "image/jpg" {
+                continue;
+            }
             check_default(ext, mime, multi)?;
         }
     }
@@ -186,7 +203,9 @@ pub(super) fn content_types_record(
             .or_else(|| defaults.get(&ext))
             .ok_or(INVALID)?;
         // XML 部品の正確な MIME は下で所有者・関係型と一緒に検査。
-        if ext == "xml" {
+        if allow_jpg && ext == "jpg" && defaults.get("jpg") == Some(&"image/jpg") {
+            require(!overrides.contains_key(&path.to_ascii_lowercase()))?;
+        } else if ext == "xml" {
             require(mime == XML || mime.ends_with("+xml") && mime != REL_TYPE)?;
         } else {
             check_default(&ext, mime, multi)?;
@@ -295,7 +314,10 @@ pub(super) fn parse_graph_record(
     stop: &mut Stop,
     mut changes: Option<&mut Vec<usize>>,
 ) -> Checked<Graph> {
-    let types = content_types_record(files, multi, stop, changes.as_deref_mut())?;
+    let mut disabled_web = BTreeMap::new();
+    let allow_jpg = multi && changes.is_some();
+    let mut types = content_types_policy(files, multi, stop, changes.as_deref_mut(), allow_jpg)?;
+    let mut jpeg_aliases = Vec::new();
     let mut links = BTreeMap::new();
     // At 48 entries, even a manifest, root relationships and 23 pairs
     // (owner + relationships) had at most 24 * 127 edges. Bound both
@@ -309,8 +331,24 @@ pub(super) fn parse_graph_record(
             stop.set("S01", "relationship-bytes", name, entry.id, None);
             return Err(LIMIT);
         }
-        let rows =
-            read_links(&owner, entry, stop, &mut edges).inspect_err(|_| stop.locate(name))?;
+        let eligible =
+            multi && changes.is_some() && types.get(&owner).is_some_and(|ty| ty == SLIDE);
+        let mut rows = read_links_with_policy(&owner, entry, stop, &mut edges, eligible)
+            .inspect_err(|_| stop.locate(name))?;
+        if eligible {
+            let mut ids = BTreeSet::new();
+            rows.retain(|id, link| {
+                if link.path.is_empty() {
+                    ids.insert(id.clone());
+                    false
+                } else {
+                    true
+                }
+            });
+            if !ids.is_empty() {
+                disabled_web.insert(owner.clone(), ids);
+            }
+        }
         // ISO/IEC 29500-2:2021 §6.5.3.3: zero or more Relationship
         // elements. Retain the owner in the graph for closure accounting.
         if rows.is_empty()
@@ -344,6 +382,20 @@ pub(super) fn parse_graph_record(
         multi && profile == Profile::Transitional && types.get(&main).is_some_and(|t| t == EXCEL);
     let transitional_ppt =
         multi && profile == Profile::Transitional && types.get(&main).is_some_and(|t| t == PPT);
+    if !disabled_web.is_empty() && !transitional_ppt {
+        return Err(Error {
+            kind: Fault::Forbidden,
+            ..INVALID
+        });
+    }
+    for (path, mime) in &mut types {
+        if mime == "image/jpg" {
+            require(transitional_ppt && extension(path)? == "jpg")?;
+            jpeg_aliases.push(files[path].id);
+            *mime = JPEG.to_string();
+            stop.jpeg_observation("jpg-mime", "U03", files[MANIFEST].id, files[path].id);
+        }
+    }
     if changes.is_some_and(|v| !v.is_empty()) {
         // All relationship tables were read above, including unreachable owners.
         // A missing target can never qualify as an unused declaration.
@@ -490,7 +542,22 @@ pub(super) fn parse_graph_record(
                     }
                 })?,
             }
-            require(targets.insert(&link.path))?;
+            let slide_jpeg =
+                transitional_ppt && owner == SLIDE && extra == Some("image") && dest == JPEG;
+            if dest == JPEG && jpeg_aliases.contains(&files[&link.path].id) {
+                require(slide_jpeg)?;
+            }
+            // ISO 29500-2 §6.5.3.4: identifiers are unique per source.
+            // Keep distinct IDs and charge each reference, never merge them.
+            if !targets.insert(&link.path) {
+                require(slide_jpeg)?;
+                stop.jpeg_observation(
+                    "jpeg-target-reuse",
+                    "U04",
+                    files[path].id,
+                    files[&link.path].id,
+                );
+            }
             // 早期群では1シート・1スライド・1マスターまで。マスター下は複数可。
             if !(roles.insert(dest)
                 || owner == MASTER && dest == LAYOUT
@@ -521,6 +588,8 @@ pub(super) fn parse_graph_record(
     }
     require(seen.len() + links.len() == types.len())?;
     Ok(Graph {
+        disabled_web,
+        jpeg_aliases,
         links,
         types,
         profile,

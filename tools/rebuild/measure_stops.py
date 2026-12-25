@@ -128,6 +128,20 @@ def observe(office, data, mode):
     offset = full['byte']
     require(type(offset) is int and 0 <= offset < len(parts[part]))
     require(not detail or (detail['part_name'], detail['ordinal']) == (part, index))
+    # A28-24/25: binary media have no XML tag at offset zero. Restrict
+    # this evidence to the original archives and exact, verified media.
+    media = {
+        '8042790fd584d8ab29f4db2f6120d5da7998e3d77816ad2bca0090365c4b3916':
+            (33, 'ppt/media/Slide-1-image-1.png', 93536, bytes.fromhex('89504e470d0a1a0a')),
+        'af4dfc3a897766feb72ede9fe997baee47261c140f0e8d31f38e2d508cebbb11':
+            (29, 'ppt/media/image-1-1.jpg', 66194, bytes.fromhex('ffd8ff')),
+    }
+    if compatible and reason == 'Structure.limit' and digest in media:
+        ordinal, name, size, signature = media[digest]
+        require((index, part, offset, len(parts[part])) == (ordinal, name, 0, size))
+        require(parts[part].startswith(signature))
+        row.update(part_name=part, byte=offset, position_note='binary-media')
+        return row
     match = re.compile(rb'<([a-zA-Z0-9:]+)(?=[\s/>])').match(parts[part], offset)
     require(match is not None)
     tag = match[1].decode('ascii')
@@ -181,9 +195,10 @@ MASTER_STOPS = {
                  'P-MASTER-OVERRIDE-01/1.0', 'direct'),
     '6cb576b8': ('compatible', None, None, None, None, None, None,
                  'P-MASTER-OVERRIDE-01/1.0', 'direct'),
-    '8042790f': ('Opc.forbidden', 26, 'ppt/slides/_rels/slide4.xml.rels', 'hyperlink',
-                 141, 'Relationship', 'S04', 'external-target', 'direct'),
-    'af4dfc3a': ('Opc.invalid', None, None, None, None, None, None, None, 'direct'),
+    '8042790f': ('Structure.limit', 33, 'ppt/media/Slide-1-image-1.png', None,
+                 0, None, None, None, 'direct'),
+    'af4dfc3a': ('Structure.limit', 29, 'ppt/media/image-1-1.jpg', None,
+                 0, None, None, None, 'direct'),
 }
 
 
@@ -199,6 +214,8 @@ def expected_row(h, mode, group, *, current):
     note = 'read-success' if stage == 'Read' else 'package-before-xml-location'
     if byte is not None:
         note = 'xml-declaration' if byte == 0 and element is None else None
+    if reason == 'Structure.limit' and identity in ('8042790f', 'af4dfc3a'):
+        note = 'binary-media'
     return dict(sha256=h, mode=mode, stage=stage, reason=reason, part=part,
                 part_name=name, relationship=link, byte=byte, element=element,
                 a0=code, rule=rule, source=source, position_note=note)
@@ -208,8 +225,8 @@ def classify(expected, observed):
     """Classify an exact mismatch. Neither more reads nor a later stop approves it."""
     if expected == observed:
         return 'unchanged'
-    # A16 reveals a second, external-target stop behind the dangling override.
-    if ((expected['a0'] or '').startswith('S') or
+    # Both new media stops are hard refusals, even without an A0 ID.
+    if (expected['reason'] == 'Structure.limit' or (expected['a0'] or '').startswith('S') or
             (expected['sha256'].startswith('8042790f') and observed.get('stage') == 'Read')):
         return 'safety-regression'
     if expected['stage'] == 'Read':

@@ -77,6 +77,8 @@ def check(data, expected, follow=None):
         assert normal['sha256'] == compatible['sha256']
         assert tuple(compatible.get(k) for k in ('reason', 'part', 'a0', 'relationship', 'rule')) == follow, compatible
         normal['compatible'] = compatible['reason']
+        if follow[0] == 'Structure.limit':
+            normal['compatible_part'] = compatible['part']
     assert tuple(normal.get(k) for k in ('reason', 'a0', 'rule')) == expected, normal
     return normal
 
@@ -143,8 +145,8 @@ def subsets(reference):
         follow = None if reference else {
             '6875b104': ('compatible', None, None, None, None),
             '6cb576b8': ('compatible', None, None, None, None),
-            '8042790f': ('Opc.forbidden', 26, 'S04', 'hyperlink', 'external-target'),
-            'af4dfc3a': ('Opc.invalid', None, None, None, None),
+            '8042790f': ('Structure.limit', 33, None, None, None),
+            'af4dfc3a': ('Structure.limit', 29, None, None, None),
         }[digest[:8]]
         original = check(data, MISSING, follow)
         parts = unpack(data)
@@ -154,6 +156,7 @@ def subsets(reference):
             continue
         count, final, edge = AFTER[digest[:8]]
         notes = not reference and digest.startswith('6cb576b8')
+        media = not reference and digest.startswith(('8042790f', 'af4dfc3a'))
         if notes:
             check_recovery(data, parts, count)
             final, edge = ('Structure.unsupported', None, None), None
@@ -170,7 +173,20 @@ def subsets(reference):
                     manifest = manifest.replace(tag, b'', 1)
             last = mask == (1 << count) - 1
             data = pack({**parts, CT: manifest})
-            obs = check(data, final if last else MISSING, follow if notes or not last else None)
+            # A28-24/25 still require strict refusal after the last removal.
+            # The current compatible reader alone reaches the media budget.
+            obs = check(data, final if last else MISSING, follow if notes or media or not last else None)
+            if media and last:
+                if digest.startswith('8042790f'):
+                    path = 'ppt/slides/_rels/slide4.xml.rels'
+                    assert (obs['part'],obs['part_name']) == (26,path)
+                    assert parts[path].startswith(b'<Relationship ',141)
+                    assert run_cli(load_summary.OFFICE, data) == dict(
+                        stage='Opc', status='forbidden', part=26, byte=141)
+                else:
+                    assert obs['part'] is None
+                    assert run_cli(load_summary.OFFICE, data) == dict(
+                        stage='Opc', status='invalid', part=0, byte=0)
             if notes:
                 check_recovery(data, parts, count - mask.bit_count())
             if last:

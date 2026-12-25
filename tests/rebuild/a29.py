@@ -198,10 +198,27 @@ class Diagnostics(unittest.TestCase):
                         self.assertIsNone(report['primary'])
                     self.assertNotRegex(json.dumps(report), r'https?:|\.xml|\.rels|PRIVATE|HIDDEN_NOTE')
                     self.assertNotIn('model', report)
-                    if sha in ('82420251', '7cf89562', '8042790f') and compatible:
+                    if compatible and sha in ('8042790f','af4dfc3a'):
+                        part = 33 if sha == '8042790f' else 29
+                        self.assertEqual(report['primary'], dict(stage='Structure',status='limit',
+                            part=part,byte=0,a0=None,rule='read',severity='fatal'))
+                        self.assertEqual(report['warnings'], ['P-MASTER-OVERRIDE-01/1.0'])
+                        self.assertTrue(report['fatal'])
+                        self.assertEqual(report['visited'], dict(parts=0, charts=0))
+                    if sha in ('82420251', '7cf89562') and compatible:
                         self.assertEqual(report['primary']['a0'], 'S04')
                         self.assertTrue(report['fatal'])
                         self.assertEqual(report['visited']['parts'], 0)
+
+    def test_forbidden_target_before_media(self):
+        from a2824 import fixture
+        for doc in [fixture(role='image'), fixture(url='file:///PRIVATE_PATH'),
+                    fixture(url='javascript:PRIVATE_PATH')]:
+            report = scan(q.package(doc), True)
+            self.assertEqual(report['primary']['a0'], 'S04')
+            self.assertTrue(report['fatal'])
+            self.assertEqual(report['visited'], dict(parts=0, charts=0))
+            self.assertNotIn('PRIVATE_PATH', json.dumps(report))
 
     def test_two_charts_and_warnings(self):
         result = scan(self.corpus['6875b104'], True)

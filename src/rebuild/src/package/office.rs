@@ -566,6 +566,8 @@ fn read_record(
     if !offsets.is_empty() {
         stop.warn("P-MASTER-OVERRIDE-01/1.0");
     }
+    let web = graph.disabled_web;
+    let jpeg_aliases = graph.jpeg_aliases;
     let mut doc = Input {
         trial_safe: try_ids && graph.profile == Profile::Transitional,
         profile: graph.profile,
@@ -623,6 +625,7 @@ fn read_record(
         allow_order.then_some(&mut order_notice),
         (allow_ppr || allow_bullet || allow_inset).then_some(&mut plain_slides),
         &mut plots,
+        &web,
     );
     #[cfg(not(target_arch = "wasm32"))]
     {
@@ -637,6 +640,13 @@ fn read_record(
         }
     }
     let frames = frames?;
+    let web_notice = (!web.is_empty()).then(|| {
+        const RULE: &str = "P-WEB-OFF-01/1.0";
+        #[cfg(not(target_arch = "wasm32"))]
+        stop.warn(RULE);
+        json!({"rule":RULE,"original":{"stage":"Opc","status":"forbidden","a0":"S04"},
+               "notice":"外部Webリンクを無効化しました。原本は変更していません"})
+    });
     let paragraph_notice = allow_ppr
         .then(|| deck::paragraph::repair(&mut doc, &plain_slides))
         .flatten();
@@ -664,7 +674,7 @@ fn read_record(
             // Rich slides place pictures in spTree order. Do not route a codec
             // failure to the partial-frame renderer in this profile.
             trace.display = false;
-            deck::check_picture_owners(&doc).map_err(at(Stage::Structure))?;
+            deck::check_picture_owners(&doc, &files).map_err(at(Stage::Structure))?;
         } else if trace.display {
             layers = placements::extract(&mut doc).map_err(at(Stage::Structure))?;
         } else {
@@ -778,6 +788,16 @@ fn read_record(
             "notice":"山形の切り欠きにかかる番号付きラベルの左右余白を閲覧時だけ広げました。原本は変更していません"
         })
     });
+    // Only after complete JPEG validation, including entropy and exact EOI.
+    let jpeg_notice=(!jpeg_aliases.is_empty() && pages.is_ok()).then(||json!({
+        "rule":"P-JPG-MIME-01/1.0",
+        "original":{"stage":"Opc","status":"invalid","part":files[MANIFEST].id,"a0":"U03","rule":"jpg-mime"},
+        "changes":jpeg_aliases,
+        "notice":"画像の型指定 image/jpg を検査し、閲覧時だけ JPEG として扱いました。原本は変更していません"
+    }));
+    if !jpeg_aliases.is_empty() && pages.is_err() {
+        return Err(at(Stage::Opc)(INVALID));
+    }
     let mut compatibility = (!offsets.is_empty()).then(|| json!({
         "rule":"P-MASTER-OVERRIDE-01/1.0",
         "original":{"stage":"Opc","status":"invalid","part":files[MANIFEST].id,"a0":"U03","rule":"override-without-part"},
@@ -790,6 +810,8 @@ fn read_record(
         .chain(paragraph_notice)
         .chain(bullet_notice)
         .chain(inset_notice)
+        .chain(web_notice)
+        .chain(jpeg_notice)
     {
         if let Some(first) = &mut compatibility {
             first["notice"] = json!(format!(

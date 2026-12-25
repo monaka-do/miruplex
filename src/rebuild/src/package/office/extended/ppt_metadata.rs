@@ -157,3 +157,83 @@ pub(super) fn project(root: &mut Element, left: &mut usize) -> Checked<()> {
     }
     visit(root, p, &["cSld", "spTree", "sp", "spPr"], left)
 }
+
+// Part 1 §20.1.2.2.15. Remove click metadata only at the two observed
+// locations, after binding every occurrence to a discarded web edge.
+pub(super) fn disable_web(
+    root: &mut Element,
+    ids: &BTreeSet<String>,
+    left: &mut usize,
+) -> Checked<()> {
+    let mut seen = BTreeSet::new();
+    fn walk(
+        n: &mut Element,
+        path: &[&str],
+        ids: &BTreeSet<String>,
+        seen: &mut BTreeSet<String>,
+        left: &mut usize,
+    ) -> Checked<()> {
+        let a = uri(Profile::Transitional, "a");
+        if let Some((name, rest)) = path.split_first() {
+            let (ns, tag) = name.split_once(':').ok_or(INVALID)?;
+            for child in &mut n.children {
+                if named(child, uri(Profile::Transitional, ns), tag) {
+                    walk(child, rest, ids, seen, left)?;
+                }
+            }
+            return Ok(());
+        }
+        let Some(index) = n.children.iter().position(|c| named(c, a, "hlinkClick")) else {
+            return Ok(());
+        };
+        let click = &n.children[index];
+        check(click, a, "hlinkClick", click.start.attributes.len(), left)?;
+        let mut id = None;
+        for attr in &click.start.attributes {
+            match (
+                attr.name.uri.as_deref(),
+                attr.name.local,
+                attr.value.as_str(),
+            ) {
+                (Some(TRANS), "id", v) if ids.contains(v) => id = Some(v),
+                (None, "invalidUrl" | "action" | "tgtFrame" | "tooltip", "")
+                | (None, "history", "1")
+                | (None, "highlightClick" | "endSnd", "0") => (),
+                _ => return Err(UNSUPPORTED),
+            }
+        }
+        if let [list] = click.children.as_slice() {
+            check(list, a, "extLst", 0, left)?;
+            let [ext] = list.children.as_slice() else {
+                return Err(UNSUPPORTED);
+            };
+            check(ext, a, "ext", 1, left)?;
+            require(get(ext.start, "uri")? == "{A12FA001-AC4F-418D-AE19-62706E023703}")?;
+            let [clr] = ext.children.as_slice() else {
+                return Err(UNSUPPORTED);
+            };
+            check(
+                clr,
+                "http://schemas.microsoft.com/office/drawing/2018/hyperlinkcolor",
+                "hlinkClr",
+                1,
+                left,
+            )?;
+            require(clr.children.is_empty() && get(clr.start, "val")? == "tx")?;
+        } else {
+            require(click.children.is_empty())?;
+        }
+        seen.insert(id.ok_or(INVALID)?.to_owned());
+        n.children.remove(index);
+        require(!n.children.iter().any(|c| named(c, a, "hlinkClick")))
+    }
+    for path in [
+        &["p:cSld", "p:spTree", "p:sp", "p:nvSpPr", "p:cNvPr"][..],
+        &[
+            "p:cSld", "p:spTree", "p:sp", "p:txBody", "a:p", "a:r", "a:rPr",
+        ],
+    ] {
+        walk(root, path, ids, &mut seen, left)?;
+    }
+    require(&seen == ids)
+}

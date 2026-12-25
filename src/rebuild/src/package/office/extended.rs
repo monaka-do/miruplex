@@ -424,10 +424,12 @@ pub(super) fn parse(doc: &mut Input, files: &Files) -> Result<(), LoadError> {
         None,
         None,
         &mut Plots::default(),
+        &BTreeMap::new(),
     )
     .map(|_| ())
 }
 
+#[allow(clippy::too_many_arguments)]
 pub(super) fn parse_with_charts(
     doc: &mut Input,
     files: &Files,
@@ -436,6 +438,7 @@ pub(super) fn parse_with_charts(
     mut order_notice: Option<&mut Option<Value>>,
     mut plain_slides: Option<&mut BTreeSet<u64>>,
     plots: &mut Plots,
+    web: &BTreeMap<String, BTreeSet<String>>,
 ) -> Result<Vec<charts::Frame>, LoadError> {
     let mut left = 32768;
     let mut show_background = false;
@@ -585,6 +588,15 @@ pub(super) fn parse_with_charts(
                     )
                     && expected(&doc.types[&doc.main]) == Ok("p:presentation")
                 {
+                    if let Some(ids) = web.get(path) {
+                        require(
+                            root == "p:sld"
+                                && plain_slides.as_deref().is_some_and(|set| set.contains(&id)),
+                        )
+                        .map_err(&structure)?;
+                        ppt_metadata::disable_web(&mut selected, ids, &mut left)
+                            .map_err(&structure)?;
+                    }
                     ppt_metadata::project(&mut selected, &mut left).map_err(&structure)?;
                 }
                 let mut n =

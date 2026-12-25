@@ -39,6 +39,7 @@ def loading(rows):
     for r in rows:
         h, mode = r['sha256'], r['mode']
         if r['stage']=='Read':
+            require(not h.startswith(('8042790f','af4dfc3a')), 'unreviewed media read')
             if h in (A21_DECK, A28_DECK):
                 require(mode == 'compatible' and r['reason'] == 'compatible'
                         and r.get('rule') == 'P-MASTER-OVERRIDE-01/1.0'
@@ -60,6 +61,8 @@ def loading(rows):
         code = r.get('a0') or ''
         category = ('invalid' if code=='U03' or code.startswith('K') else
                     'safety' if code.startswith('S') else 'unsupported' if code.startswith('U') else 'unknown')
+        if h.startswith(('8042790f','af4dfc3a')) and r['reason'] == 'Structure.limit':
+            category = 'safety'  # Direct limit, no inferred A0 ID.
         stops.setdefault(h,{})[mode] = dict(category=category,code=code,reason=r['reason'])
     prior = {h for h, (_, reason) in PINS.items() if reason == 'strict'}
     require(all(prior <= seen for seen in hits.values()), 'prior read regression')
@@ -191,6 +194,24 @@ def screens(before, build):
     return dict(word=metrics(6,items),excel=metrics(16,cells),pptx=metrics(12,shapes)),evidence
 
 
+def media_safety(prefix, original, subsets):
+    # A28-24/25. A16 checks every subset; removing all dangling declarations
+    # must still expose the original strict OPC refusal before any media read.
+    web = prefix == '8042790f'
+    count, part = (8, 33) if web else (4, 29)
+    require([r['mask'] for r in subsets] == list(range(count)), 'media subsets')
+    for row in [original, *subsets]:
+        require((row.get('compatible'), row.get('compatible_part')) ==
+                ('Structure.limit', part), 'media budget')
+    def strict(row):
+        return tuple(row.get(k) for k in ('reason','part','a0','rule','relationship'))
+    require(all(strict(r) == ('Opc.invalid', 1, 'U03', 'override-without-part', None)
+                for r in [original, *subsets[:-1]]), 'strict master refusal')
+    require(strict(subsets[-1]) == (('Opc.forbidden', 26, 'S04', 'external-target', 'hyperlink')
+                                   if web else ('Opc.invalid', None, None, None, None)),
+            'strict media refusal')
+
+
 def safety(current):
     opc = current['opc']
     from measure_stops import MASTER_STOPS
@@ -201,6 +222,9 @@ def safety(current):
         original = evidence['original']
         require(original['a0'] == 'U03' and original['compatible'] == expected, 'master declaration')
         subsets = evidence['subsets'] or []
+        if digest.startswith(('8042790f','af4dfc3a')):
+            media_safety(digest[:8], original, subsets)
+            continue
         if digest == A21_DECK:
             require([r['mask'] for r in subsets] == list(range(8)), 'A21 subsets')
         for row in subsets:
@@ -217,8 +241,6 @@ def safety(current):
         for key in ('missing-target','duplicate','wrong-type'):
             require(opc[fmt][key]['reason']=='Opc.invalid', 'OPC refusal')
         require(opc[fmt]['external']['a0']=='S04', 'external')
-    jpeg, = [v for h,v in opc['diagnostics'].items() if h.startswith('af4dfc3a')]
-    require(jpeg['subsets'][-1]['mask']==3 and jpeg['subsets'][-1]['reason']=='Opc.invalid','S03')
     for h,code in [('28e617cd','S06'),('7cf89562','S04'),('82420251','S04')]:
         rows = [r for r in current['originals'] if r['sha256'].startswith(h)]
         require(len(rows)==2 and all(r['a0']==code for r in rows),code)

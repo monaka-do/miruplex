@@ -63,6 +63,31 @@ class Decision(unittest.TestCase):
                           reason='strict' if h.startswith(('a214c5e3','b0b9c633','31dd0f6c')) else 'Structure.unsupported',
                           a0='U07') for h in a19.PINS for mode in ('strict','compatible')]
 
+    def test_media_limit_cannot_replace_strict_refusal(self):
+        for prefix, count, part, final in [
+                ('8042790f',8,33,dict(reason='Opc.forbidden',part=26,a0='S04',
+                                     relationship='hyperlink',rule='external-target')),
+                ('af4dfc3a',4,29,dict(reason='Opc.invalid',part=None))]:
+            original = dict(reason='Opc.invalid',part=1,a0='U03',rule='override-without-part',
+                            compatible='Structure.limit',compatible_part=part)
+            subsets = [dict(original,mask=i) for i in range(count-1)]
+            subsets.append(dict(final,mask=count-1,compatible='Structure.limit',compatible_part=part))
+            a19.media_safety(prefix,original,subsets)
+            for mask,change in [(0,dict(compatible_part=part+1)),(1,dict(compatible='compatible')),
+                                (-1,dict(part=1)),(-1,dict(reason='strict')),(-1,dict(rule='forged'))]:
+                bad = list(subsets)
+                bad[mask] = dict(bad[mask],**change)
+                with self.assertRaises(ValueError):
+                    a19.media_safety(prefix,original,bad)
+            with self.assertRaises(ValueError):
+                a19.media_safety(prefix,original,subsets[:-1])
+            row = next(x for x in self.rows if x['sha256'].startswith(prefix) and x['mode']=='compatible')
+            row.update(reason='Structure.limit',a0=None)
+            stop = a19.loading(self.rows)['stops'][row['sha256']]['compatible']
+            self.assertEqual(stop,dict(category='safety',code='',reason='Structure.limit'))
+            with self.assertRaisesRegex(ValueError,'unreviewed media read'):
+                a19.loading([dict(x,stage='Read',reason='strict') if x is row else x for x in self.rows])
+
     def test_three_are_not_four(self):
         result = a19.loading(self.rows)
         self.assertEqual(result['unique'], 3)

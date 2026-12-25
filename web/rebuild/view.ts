@@ -397,7 +397,8 @@ const barAxisRule = "P-BAR-AXIS-01/1.0";
 const paragraphRule = "P-DUP-PPR-01/1.0";
 const bulletRule = "P-BULLET-SIZE-01/1.0";
 const chevronRule = "P-CHEVRON-INSET-01/1.0";
-const slideRules = [masterRule, notesRule, barAxisRule, paragraphRule, bulletRule, chevronRule] as const;
+const webRule = "P-WEB-OFF-01/1.0";
+const slideRules = [masterRule, notesRule, barAxisRule, paragraphRule, bulletRule, chevronRule, webRule, "P-JPG-MIME-01/1.0"] as const;
 type SlideRule = typeof slideRules[number];
 interface SlideReport {
     rules: SlideRule[];
@@ -408,6 +409,10 @@ function slideMessage({rules}: SlideReport) {
         "実体も参照もないスライドマスターの型宣言を閲覧時だけ除外しました。" :
         rule === notesRule ?
         "スライド一覧とノートマスター一覧の配置順を閲覧時だけ補正しました。スライド順は保持しています。" :
+        rule === webRule ?
+        "外部Webリンクを無効化しました。" :
+        rule === "P-JPG-MIME-01/1.0" ?
+        "画像の型指定 image/jpg を検査し、閲覧時だけ JPEG として扱いました。" :
         rule === chevronRule ?
         "山形の切り欠きにかかる番号付きラベルの左右余白を閲覧時だけ広げました。" :
         rule === bulletRule ?
@@ -544,7 +549,8 @@ export function validateSection(source: string, position: number, images: Raster
     }
     if (Object.hasOwn(section, "compatibility")) {
         const rules = section.compatibility;
-        requireValid(compatible && !trial && slide && Array.isArray(rules) &&
+        requireValid(compatible && !trial && section.kind === "pptx" && Array.isArray(rules) &&
+            (slide || (rules.length === 1 && rules[0] === webRule)) &&
             rules.length > 0 && rules.length <= slideRules.length);
         let previous = -1;
         for (const rule of rules) {

@@ -56,6 +56,38 @@ impl Collector {
 }
 
 impl Stop {
+    // A28-25. Non-fatal observations on the original graph, even when
+    // a later resource cap prevents an image verdict. No target strings.
+    pub(in crate::package) fn jpeg_observation(
+        &mut self,
+        _phase: &str,
+        _id: &str,
+        _owner: u64,
+        _part: u64,
+    ) {
+        #[cfg(not(target_arch = "wasm32"))]
+        if let Some(c) = &mut self.collector {
+            if let Some(row) = c.findings.iter_mut().find(|row| {
+                row["phase"] == _phase && row["part"] == _owner && row["errorPart"] == _part
+            }) {
+                if let Some(count) = row["relationships"].as_u64() {
+                    row["relationships"] = json!(count + 1);
+                }
+                return;
+            }
+            if c.findings.len() + c.issues.len() < CAP - 1 {
+                let mut row = json!({"phase":_phase,"stage":"Opc","part":_owner,"byte":0,
+                    "errorPart":_part,"errorByte":0,"status":"observed","a0":_id,"rule":_phase});
+                if _phase == "jpeg-target-reuse" {
+                    row["relationships"] = json!(2);
+                }
+                c.findings.push(row);
+            } else {
+                c.truncated = true;
+            }
+        }
+    }
+
     pub(super) fn deck_collecting(&self) -> bool {
         #[cfg(not(target_arch = "wasm32"))]
         return self.collector.is_some();

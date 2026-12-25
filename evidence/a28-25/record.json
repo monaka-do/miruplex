@@ -1,0 +1,14 @@
+{
+  "commit": "e33baeb589d0f4e0f0b969b6ffb4d16438056c4b",
+  "dirty": true,
+  "command": "python -B tests/rebuild/a2825_browser.py",
+  "chromium": "156.0.8078.79",
+  "fonts_sha256": "e68c3f37fb914ea298c842aea11946c56b8bb1a53605b1239eb0ef0e99e13049",
+  "viewports": [
+    "1280x800@1"
+  ],
+  "output": "target/a2825/screens",
+  "sha256": {
+    "alias.png": "e5293fc9ed692b556cc1836a01d630ce82d936dc600e28e7fadf07c8b767ef14"
+  }
+}

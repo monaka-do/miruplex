@@ -244,13 +244,40 @@ pub(super) fn note_reference(doc: &Input, root: &Node) -> Checked<()> {
     }
 }
 
-pub(super) fn check_picture_owners(doc: &Input) -> Checked<()> {
+pub(super) fn check_picture_owners(doc: &Input, files: &Files) -> Checked<()> {
     for path in doc.links.keys() {
         let images = doc.related(path, "image");
         if images.is_empty() {
             continue;
         }
         let root = doc.root(path)?;
+        // drawing_references already bound every ID. Charge each picture
+        // before the current single-placement renderer rejects multi-picture
+        // slides, including repeated references to the same physical JPEG.
+        if root.name == "p:sld"
+            && images.len() > 1
+            && images
+                .iter()
+                .all(|(_, dest)| doc.types[*dest] == "image/jpeg")
+        {
+            let mut screen = media::Screen::default();
+            for pic in root
+                .one("p:cSld")?
+                .one("p:spTree")?
+                .children
+                .iter()
+                .filter(|c| c.name == "p:pic")
+            {
+                let id = pic.one("p:blipFill")?.one("a:blip")?.get("r:embed")?;
+                let target = doc.resolve(path, id, "image")?;
+                let entry = files.get(target).ok_or(INVALID)?;
+                let (w, h) = media::bounds(&doc.types[target], &entry.bytes)?;
+                screen.add(entry.bytes.len(), w, h).map_err(|e| Error {
+                    part_id: entry.id,
+                    ..e
+                })?;
+            }
+        }
         if root.name != "p:sld"
             || images.len() != 1
             || doc

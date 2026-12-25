@@ -277,6 +277,40 @@ fn read_links(
     stop: &mut Stop,
     edges: &mut Ledger,
 ) -> Checked<BTreeMap<String, Link>> {
+    read_links_with_policy(source, bytes, stop, edges, false)
+}
+
+// Only inert HTTP(S) targets on Transitional slide hyperlink edges. Never
+// persist a target or hand it to a URL parser, navigator, or network API.
+fn inert_web(s: &str) -> bool {
+    let Some(rest) = s
+        .strip_prefix("https://")
+        .or_else(|| s.strip_prefix("http://"))
+    else {
+        return false;
+    };
+    let host = rest.split(['/', '?', '#']).next().unwrap_or("");
+    host.len() <= 253
+        && host.contains('.')
+        && host.split('.').all(|label| {
+            !label.is_empty()
+                && label.len() <= 63
+                && !label.starts_with('-')
+                && !label.ends_with('-')
+                && label
+                    .bytes()
+                    .all(|c| c.is_ascii_alphanumeric() || c == b'-')
+        })
+        && rest.bytes().all(|c| c.is_ascii_graphic() && c != b'\\')
+}
+
+fn read_links_with_policy(
+    source: &str,
+    bytes: &Entry,
+    stop: &mut Stop,
+    edges: &mut Ledger,
+    allow_web: bool,
+) -> Checked<BTreeMap<String, Link>> {
     let part = metadata(bytes)?;
     let mut tags = Tags::root(&part, RELS, "Relationships")?;
     let mut links = BTreeMap::new();
@@ -284,7 +318,15 @@ fn read_links(
         let row = tags.empty("Relationship", &["Id", "Type", "Target", "TargetMode"])?;
         let path = get(row, "Target")?;
         let mode = attr(row, "TargetMode").unwrap_or("Internal");
-        if mode == "External" || path.contains(':') || path.starts_with("//") || path.contains('\\')
+        let disabled = allow_web
+            && mode == "External"
+            && inert_web(path)
+            && get(row, "Type")?.rsplit_once('/') == Some((TRANS, "hyperlink"));
+        if !disabled
+            && (mode == "External"
+                || path.contains(':')
+                || path.starts_with("//")
+                || path.contains('\\'))
         {
             stop.set("S04", "external-target", "", bytes.id, attr(row, "Type"));
             return Err(Error {
@@ -293,7 +335,7 @@ fn read_links(
                 kind: Fault::Forbidden,
             });
         }
-        if mode != "Internal" {
+        if mode != "Internal" && !disabled {
             return Err(UNSUPPORTED);
         }
         let id = get(row, "Id")?;
@@ -306,7 +348,11 @@ fn read_links(
         }
         let link = Link {
             kind: get(row, "Type")?.to_owned(),
-            path: target(source, path)?,
+            path: if disabled {
+                String::new()
+            } else {
+                target(source, path)?
+            },
         };
         require(links.insert(id.to_owned(), link).is_none())?;
     }

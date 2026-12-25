@@ -1,4 +1,4 @@
-//! ISO/IEC 29500-1 §§15.2.14, 19.3, 20.1. Direct, rectangular PNGs only.
+//! ISO/IEC 29500-1 §§15.2.14, 19.3, 20.1. Direct, rectangular PNGs and JPEGs only.
 //! The package reader validates all image data and charges source dimensions;
 //! prepare_pictures charges each visible placement again before decoding.
 use super::*;
@@ -45,7 +45,9 @@ pub(super) fn picture(doc: &Input, path: &str, pic: &Node) -> Checked<Item> {
         .resolve(path, blip.get("r:embed")?, "image")
         .map_err(|_| blip.err(Fault::Invalid))?;
     let image = doc.root(target)?;
-    if image.name != "image/png" || doc.types.get(target).map(String::as_str) != Some("image/png") {
+    if !matches!(image.name.as_str(), "image/png" | "image/jpeg")
+        || doc.types.get(target) != Some(&image.name)
+    {
         return Err(blip.err(Fault::Unsupported));
     }
     branch(fill, "a:stretch", "a:fillRect")?

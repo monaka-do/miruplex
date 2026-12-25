@@ -10762,3 +10762,49 @@ cases:
     unit_test: {required: true, status: passed, version: rebuild-A28-27, command: python tests/rebuild/a2827.py, evidence: [tests/rebuild/a2827.py]}
     integration_test: {required: true, status: passed, version: rebuild-A28-27, command: python tests/rebuild/a2827_browser.py, evidence: [evidence/a28-27/README.md, tests/rebuild/a2827_browser.py]}
     benchmark: {required: false, status: not_required, reason: 既存の上限を維持}
+- id: CT-362
+  registration_version: 2
+  registered_at: '2026-12-25T05:59:33+00:00'
+  files: [src/rebuild/src/package/relationships.rs, web/rebuild/view.ts, tests/rebuild/a2824.py, tests/rebuild/a2824_browser.py]
+  scope: pptx
+  category: drawing
+  tags: [visibility]
+  priority: P2
+  release_blocker: false
+  title: 外部Webリンクを含むスライドがOPCで停止
+  target_version: rebuild-A28-24
+  status: tested
+  targets: [EC-01, EC-02]
+  fixtures: [A07]
+  assumptions: 明示互換のTransitional PPTXで可視図形上のHTTP・HTTPSリンクに限定
+  resolution:
+    policy: agreed
+    criterion: リンクの操作・通信・URL露出を防ぎ警告、外部画像と厳密解析は拒否
+  verification:
+    lean: {required: false, status: not_required, reason: 既存予算内の入力と表示の照合}
+    unit_test: {required: true, status: passed, version: rebuild-A28-24, command: python tests/rebuild/a2824.py, evidence: [tests/rebuild/a2824.py]}
+    integration_test: {required: true, status: passed, version: rebuild-A28-24, command: python tests/rebuild/a2824_browser.py, evidence: [evidence/a28-24/README.md, tests/rebuild/a2824_browser.py]}
+    benchmark: {required: false, status: not_required, reason: 既存の上限を維持}
+- id: CT-363
+  registration_version: 2
+  registered_at: '2026-12-25T05:59:34+00:00'
+  files: [src/rebuild/src/package/relationships.rs, web/rebuild/view.ts, tests/rebuild/a2825.py, tests/rebuild/a2825_browser.py]
+  scope: pptx
+  category: drawing
+  tags: [visibility]
+  priority: P2
+  release_blocker: false
+  title: 非標準JPEG宣言と同一宛先の複数関係が識別できない
+  target_version: rebuild-A28-25
+  status: tested
+  targets: [EC-01, EC-02]
+  fixtures: [A07]
+  assumptions: 宣言補正は明示互換のTransitional PPTXのみ
+  resolution:
+    policy: agreed
+    criterion: 実体と参照を照合し宣言補正は通知、4配置を個別課金し上限超過は拒否
+  verification:
+    lean: {required: false, status: not_required, reason: 既存予算内の入力と表示の照合}
+    unit_test: {required: true, status: passed, version: rebuild-A28-25, command: python tests/rebuild/a2825.py, evidence: [tests/rebuild/a2825.py]}
+    integration_test: {required: true, status: passed, version: rebuild-A28-25, command: python tests/rebuild/a2825_browser.py, evidence: [evidence/a28-25/README.md, tests/rebuild/a2825_browser.py]}
+    benchmark: {required: false, status: not_required, reason: 既存の上限を維持}

@@ -76,10 +76,15 @@ def check_boundary(page):
     assert note['load'] == 'compatible' and 'PRIVATE_NOTE' not in note['source']
     assert note['sourceSha256'] == sha256(notes).hexdigest()
     slide = 'ppt/slides/slide1.xml'
+    from a2824 import fixture, q
     for data, stop in (
         (edit(slide, b'<p:sld ', b'<p:sld show="0" '), 'meaning:suppressed'),
         (edit(slide, b'</p:sld>', b'<script/></p:sld>'), 'structure:unsupported'),
-        (originals['8042790fd584d8ab29f4db2f6120d5da7998e3d77816ad2bca0090365c4b3916'], 'package:forbidden'),
+        (originals['8042790fd584d8ab29f4db2f6120d5da7998e3d77816ad2bca0090365c4b3916'], 'structure:limit'),
+        (originals['af4dfc3a897766feb72ede9fe997baee47261c140f0e8d31f38e2d508cebbb11'], 'structure:limit'),
+        (q.package(fixture(role='image')), 'package:forbidden'),
+        (q.package(fixture(url='file:///PRIVATE_PATH')), 'package:forbidden'),
+        (q.package(fixture(url='javascript:PRIVATE_PATH')), 'package:forbidden'),
         (originals['b0b9c633ebbc077a81969257270a51d52ac9cfd26e5971854f4ee1388078bf79'], 'structure:unsupported'),
     ):
         message = request(data)
