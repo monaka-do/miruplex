@@ -345,6 +345,9 @@ pub(super) fn covers(prior: &Item, item: &Item) -> bool {
     let dy = (y + t - cy).abs().max((y + h - b - cy).abs()) + margin;
     match p.kind.as_str() {
         "rect" => dx <= rx && dy <= ry,
+        // CT-356. The unadjusted chevron is solid throughout the central
+        // strip, but the left notch and the tapered tip are not rectangles.
+        "chevron" => p.stroke.is_none() && dx <= rx - width.min(height) / 2. && dy <= ry,
         "ellipse" => (dx / rx).powi(2) + (dy / ry).powi(2) <= 1.,
         // Only the unadjusted preset is supported. The default corner radius
         // is 16667/100000 of the shorter side; the central strip is solid.

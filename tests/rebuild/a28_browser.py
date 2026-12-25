@@ -303,6 +303,8 @@ def inspect(browser, server):
     check_number(page, svg, notice, load_pair, out)
     from a2812_browser import check as check_12
     check_12(page, svg, notice, load_pair, out)
+    from a2813_browser import check as check_13
+    check_13(page, svg, notice, load_pair, out)
     assert not errors
     report = dict(browser=browser.version, wasm=digest(WASM.read_bytes()), font=font_identity(),
                   viewport=[1280,800], dpr=1, mixed=digest(mixed), input=digest(raw), png=digest(png))

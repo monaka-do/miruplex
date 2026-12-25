@@ -10624,3 +10624,26 @@ cases:
     unit_test: {required: true, status: passed, version: rebuild-A28-12, command: python tests/rebuild/a2812.py, evidence: [tests/rebuild/a2812.py]}
     integration_test: {required: true, status: passed, version: rebuild-A28-12, command: python tests/rebuild/a28_browser.py, evidence: [evidence/a28-12/README.md, tests/rebuild/a2812_browser.py]}
     benchmark: {required: false, status: not_required, reason: 既存の上限を維持}
+- id: CT-356
+  registration_version: 2
+  registered_at: '2026-12-24T23:31:35+00:00'
+  files: [src/rebuild/src/package/office/deck/preset.rs, tests/rebuild/a2813.py, tests/rebuild/a2813_browser.py]
+  scope: pptx
+  category: drawing
+  tags: [visibility]
+  priority: P2
+  release_blocker: false
+  title: 山形のプリセットで停止
+  target_version: rebuild-A28-13
+  status: tested
+  targets: [EC-01, EC-02]
+  fixtures: [A07]
+  assumptions: 調整なしの山形
+  resolution:
+    policy: agreed
+    criterion: 切込みと先端を再現し文字のはみ出しを防ぐ
+  verification:
+    lean: {required: false, status: not_required, reason: 図形と文字の描画検査}
+    unit_test: {required: true, status: passed, version: rebuild-A28-13, command: python tests/rebuild/a2813.py, evidence: [tests/rebuild/a2813.py]}
+    integration_test: {required: true, status: passed, version: rebuild-A28-13, command: python tests/rebuild/a28_browser.py, evidence: [evidence/a28-12/README.md, tests/rebuild/a2813_browser.py]}
+    benchmark: {required: false, status: not_required, reason: 既存の上限を維持}

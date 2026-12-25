@@ -369,7 +369,7 @@ fn inspect(n: &Node, mut scope: Context, mut audit: Option<&mut Audit>) -> Check
         "a:extLst"=>("",""),
         "a:effectLst"=>return effects(n,shape),
         "a:xfrm" if shape=>("flipH=bool flipV=bool rot=signedAngle","!a:off !a:ext"),
-        "a:prstGeom" if shape=>("prst!=rect|ellipse|cloud|wave|can|cube|diamond|donut|flowChartDecision|heart|hexagon|homePlate|lightningBolt|line|rightArrow|roundRect|star5|triangle|wedgeRoundRectCallout","a:avLst?"),
+        "a:prstGeom" if shape=>("prst!=rect|ellipse|cloud|wave|can|chevron|cube|diamond|donut|flowChartDecision|heart|hexagon|homePlate|lightningBolt|line|rightArrow|roundRect|star5|triangle|wedgeRoundRectCallout","a:avLst?"),
         "a:ln" if shape=>("w=width","a:noFill|a:solidFill? a:prstDash? a:tailEnd?"),
         "a:prstDash" if shape=>("val!=solid|dash",""),
         "a:tailEnd" if shape=>("type!=triangle",""),

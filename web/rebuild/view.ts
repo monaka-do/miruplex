@@ -1760,7 +1760,7 @@ function validatePreset(item: SlideItem, width: number, height: number): number 
         requireValid(pen > 0 && pen/9525 === weight && length > 0 && length/9525 === w+h);
         return Math.ceil(length / (7*pen));
     }
-    requireValid(["rect","ellipse","cloud","wave","can","cube","diamond","donut","flowChartDecision",
+    requireValid(["rect","ellipse","cloud","wave","can","chevron","cube","diamond","donut","flowChartDecision",
         "heart","hexagon","homePlate","lightningBolt","rightArrow","roundRect","star5","triangle",
         "wedgeRoundRectCallout"].includes(kind) && !fx && !fy && !!item.fill && w > 0 && h > 0);
     const clip = !weight && !item.shadow && item.angle === undefined;
@@ -1840,6 +1840,8 @@ function drawPreset(box: SVGSVGElement, item: SlideItem) {
         path(`M0 ${b}L${a} 0L${w} ${b}L${a} ${h}Z`); break;
     case "hexagon":
         path(`M0 ${b}L${q} 0H${w-q}L${w} ${b}L${w-q} ${h}H${q}Z`); break;
+    // Default chevron adj=50000. The left notch and right tip share the same inset.
+    case "chevron": path(`M0 0H${w-s/2}L${w} ${b}L${w-s/2} ${h}H0L${s/2} ${b}Z`); break;
     case "homePlate": path(`M0 0H${w-s/2}L${w} ${b}L${w-s/2} ${h}H0Z`); break;
     case "rightArrow":
         path(`M0 ${b/2}H${w-s/2}V0L${w} ${b}L${w-s/2} ${h}V${1.5*b}H0Z`); break;
