@@ -76,6 +76,8 @@ def office(root,data,changed):
                     '8ccce05baf2ba6a3b4441f14fb87fd7d2cd8fa6643e2b3319a21f12e56a8a1ef',
                     # A28-11. Same Order, current table stop.
                     '0e464a96737eea40284901b690d550a95a044673c19df537c16ca067112435f6',
+                    # A28-14. Same Order, compatible read with a placement stop.
+                    '71b66cbb56738b98d1bf706246afffa58dc5a6704f9642fdf73b55edc396ae78',
                 },'approval scope')
     else:
         require(case in reg and data['authority']=='MS-OI29500/'+reg[case]['clause'], 'authority')

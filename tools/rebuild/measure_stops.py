@@ -177,8 +177,8 @@ CURRENT_STOPS = {
 
 # A16-1. Only current compatible reads. No inferred safety ID for an opaque error.
 MASTER_STOPS = {
-    '6875b104': ('Structure.unsupported', 29, 'ppt/slides/slide4.xml', None,
-                 1217, 'p:graphicFrame', None, None, 'direct'),
+    '6875b104': ('compatible', None, None, None, None, None, None,
+                 'P-MASTER-OVERRIDE-01/1.0', 'direct'),
     '6cb576b8': ('compatible', None, None, None, None, None, None,
                  'P-MASTER-OVERRIDE-01/1.0', 'direct'),
     '8042790f': ('Opc.forbidden', 26, 'ppt/slides/_rels/slide4.xml.rels', 'hyperlink',

@@ -393,7 +393,8 @@ const masterRule = "P-MASTER-OVERRIDE-01/1.0";
 const notesRule = "P-NOTES-ORDER-01/1.0";
 const barAxisRule = "P-BAR-AXIS-01/1.0";
 const paragraphRule = "P-DUP-PPR-01/1.0";
-const slideRules = [masterRule, notesRule, barAxisRule, paragraphRule] as const;
+const bulletRule = "P-BULLET-SIZE-01/1.0";
+const slideRules = [masterRule, notesRule, barAxisRule, paragraphRule, bulletRule] as const;
 type SlideRule = typeof slideRules[number];
 interface SlideReport {
     rules: SlideRule[];
@@ -404,6 +405,8 @@ function slideMessage({rules}: SlideReport) {
         "実体も参照もないスライドマスターの型宣言を閲覧時だけ除外しました。" :
         rule === notesRule ?
         "スライド一覧とノートマスター一覧の配置順を閲覧時だけ補正しました。スライド順は保持しています。" :
+        rule === bulletRule ?
+        "箇条書きの記号サイズ100000を閲覧時だけ100%として扱いました。" :
         rule === paragraphRule ?
         "重複した同一の段落設定を閲覧時だけ除外しました。" :
         "棒グラフの末尾にある3番目の軸参照は、対応する軸がないため閲覧時だけ除外しました。"

@@ -10647,3 +10647,26 @@ cases:
     unit_test: {required: true, status: passed, version: rebuild-A28-13, command: python tests/rebuild/a2813.py, evidence: [tests/rebuild/a2813.py]}
     integration_test: {required: true, status: passed, version: rebuild-A28-13, command: python tests/rebuild/a28_browser.py, evidence: [evidence/a28-12/README.md, tests/rebuild/a2813_browser.py]}
     benchmark: {required: false, status: not_required, reason: 既存の上限を維持}
+- id: CT-357
+  registration_version: 2
+  registered_at: '2026-12-24T23:31:35+00:00'
+  files: [src/rebuild/src/package/office/deck/spacing.rs, tests/rebuild/a2814.py, tests/rebuild/a2814_browser.py]
+  scope: pptx
+  category: typography
+  tags: [visibility]
+  priority: P2
+  release_blocker: false
+  title: 段落後間隔の指定で停止
+  target_version: rebuild-A28-14
+  status: tested
+  targets: [EC-01, EC-02]
+  fixtures: [A07]
+  assumptions: 百分率でサイズを明示した箇条書き
+  resolution:
+    policy: agreed
+    criterion: 記号と本文を分け段落間に指定の間隔を置く
+  verification:
+    lean: {required: false, status: not_required, reason: 図形と文字の描画検査}
+    unit_test: {required: true, status: passed, version: rebuild-A28-14, command: python tests/rebuild/a2814.py, evidence: [tests/rebuild/a2814.py]}
+    integration_test: {required: true, status: passed, version: rebuild-A28-14, command: python tests/rebuild/a28_browser.py, evidence: [evidence/a28-12/README.md, tests/rebuild/a2814_browser.py]}
+    benchmark: {required: false, status: not_required, reason: 既存の上限を維持}

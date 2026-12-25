@@ -208,20 +208,20 @@ class Diagnostics(unittest.TestCase):
         self.assertEqual(result['visited']['charts'], 2)
         self.assertEqual([(r['phase'], r['part'], r['byte'], r['errorPart'], r['errorByte'])
                           for r in result['findings']], [
-            ('shape', 29, 1217, 29, 1217),
-            ('grammar', 33, 1220, 33, 1407), ('grammar', 33, 2188, 33, 2376),
-            ('grammar', 33, 3157, 33, 3345), ('grammar', 33, 4122, 33, 4533)])
-        for key, total, checked in [('slides', 6, 6), ('shapes', 35, 26), ('layout', 6, 0)]:
+            ('layout', 21, 57, 0, 0), ('layout', 33, 57, 0, 0)])
+        self.assertIsNone(result['primary'])
+        self.assertEqual(result['load'], 'compatible')
+        for key, total, checked in [('slides', 6, 6), ('shapes', 35, 35), ('layout', 6, 6)]:
             self.assertEqual(result['coverage'][key], dict(total=total, checked=checked,
                                                           unchecked=total-checked))
         self.assertEqual([(r['stage'], r['part'], r['byte']) for r in result['issues']],
-                         [('Structure', 29, 1217)])
+                         [('Layout', 0, 0)])
         mixed = scan(q.package(pictures(True)), True)
         self.assertEqual([(r['rule'], r['part'], r['byte']) for r in mixed['issues']],
                          [('plot-bar', 43, 1114), ('plot-doughnut', 46, 1087)])
         self.assertEqual(mixed['referencesToFailedParts'], [[36, 43], [36, 46]])
         previous = ['P-MASTER-OVERRIDE-01/1.0', 'P-NOTES-ORDER-01/1.0']
-        self.assertEqual(result['warnings'], previous + ['P-BAR-AXIS-01/1.0', 'P-DUP-PPR-01/1.0'])
+        self.assertEqual(result['warnings'], previous + ['P-BAR-AXIS-01/1.0', 'P-DUP-PPR-01/1.0', 'P-BULLET-SIZE-01/1.0'])
         self.assertEqual(previous, scan(self.corpus['6cb576b8'], True)['warnings'])
 
     def test_axes_and_priority(self):
@@ -310,7 +310,7 @@ class Diagnostics(unittest.TestCase):
             source = Path(folder) / 'PRIVATE.pptx'
             source.write_bytes(self.corpus['6875b104'])
             cmd = [sys.executable, notes.ROOT/'tools/rebuild/diagnose.py', source, '--compatible']
-            self.assertIn(b'part 29 +1217', subprocess.check_output(cmd))
+            self.assertIn(b'layout part 33 +57', subprocess.check_output(cmd))
             source.write_bytes(q.package(pictures(True)))
             human = subprocess.check_output(cmd)
             self.assertIn(b'plot-bar', human)

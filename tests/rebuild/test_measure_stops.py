@@ -61,9 +61,11 @@ class StopTests(unittest.TestCase):
         for prefix, key, expected, forged in (
                 ('6cb576b8', 'rule', 'P-MASTER-OVERRIDE-01/1.0', None),
                 ('6cb576b8', 'reason', 'compatible', 'strict'),
-                ('6875b104', 'byte', 1217, 1114),
-                ('6875b104', 'element', 'p:graphicFrame', 'c:plotArea'),
-                ('6875b104', 'position_note', None, 'xml-declaration')):
+                ('6875b104', 'byte', None, 1217),
+                ('6875b104', 'element', None, 'p:graphicFrame'),
+                ('6875b104', 'rule', 'P-MASTER-OVERRIDE-01/1.0', None),
+                ('6875b104', 'reason', 'compatible', 'strict'),
+                ('6875b104', 'position_note', 'read-success', 'xml-declaration')):
             report = deepcopy(self.report)
             row = next(r for r in report['originals'] if r['sha256'].startswith(prefix)
                        and r['mode'] == 'compatible')

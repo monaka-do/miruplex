@@ -68,7 +68,7 @@ class Decision(unittest.TestCase):
         self.assertEqual(result['unique'], 3)
         self.assertEqual(result['status'], 'hold-review')
         for r in self.rows:
-            if r['sha256'].startswith('6875b104'):
+            if r['sha256'].startswith('189e01f6'):
                 r.update(stage='Read',reason='strict')
         self.assertEqual(a19.loading(self.rows)['status'], 'hold-new-screen')
         self.assertEqual(a19.loading(self.rows)['unique'], 4)
@@ -96,6 +96,38 @@ class Decision(unittest.TestCase):
                 a19.loading([dict(r, sha256=x['sha256'], mode=mode)
                              if x['sha256'].startswith(prefix) and x['mode']==mode else x
                              for x in self.rows])
+
+    def test_five_warning_original(self):
+        from unittest.mock import patch
+        from audit_stops import inputs, pinned
+        from diagnose import scan
+        from measure_stops import observe
+        raw = next(data for h, data in pinned(inputs()).items() if h.startswith('6875b104'))
+        strict, compat = [observe(a19.OFFICE, raw, mode) for mode in ('strict', 'compatible')]
+        rows = [strict, compat] + [x for x in self.rows if x['sha256']!=compat['sha256']]
+        result = a19.loading(rows)
+        self.assertEqual(result['unique'], 4)
+        self.assertEqual(result['new'], [compat['sha256']])
+        self.assertEqual(result['status'], 'hold-new-screen')
+        self.assertNotIn(compat['sha256'], result['modes']['strict'])
+        self.assertEqual(result['stops'][compat['sha256']]['strict']['code'], 'U03')
+        for row, mutation in [(strict, dict(stage='Read',reason='strict')),
+                              (strict, dict(a0=None)), (compat, dict(reason='strict')),
+                              (compat, dict(rule=None)), (compat, dict(rule='P-BULLET-SIZE-01/1.0')),
+                              (compat, dict(a0='S04'))]:
+            with self.subTest(mutation=mutation), self.assertRaises(ValueError):
+                a19.loading([dict(x, **mutation) if x is row else x for x in rows])
+        report = scan(raw, True)
+        warnings = report['warnings']
+        self.assertEqual(warnings, ['P-MASTER-OVERRIDE-01/1.0', 'P-NOTES-ORDER-01/1.0',
+                                    'P-BAR-AXIS-01/1.0', 'P-DUP-PPR-01/1.0', 'P-BULLET-SIZE-01/1.0'])
+        errors = [dict(warnings=warnings[:i]+warnings[i+1:]) for i in range(5)]
+        errors.extend([dict(warnings=warnings[::-1]), dict(warnings=warnings+[warnings[0]]),
+                       dict(fatal=True), dict(truncated=True), dict(load='strict'),
+                       dict(primary={'status':'invalid'})])
+        for mutation in errors:
+            with self.subTest(mutation=mutation), patch.object(a19, 'scan', return_value=dict(report, **mutation)), self.assertRaises(ValueError):
+                a19.loading(rows)
 
     def test_preserve_each_prior_read_in_both_modes(self):
         for mode in ('strict', 'compatible'):

@@ -176,6 +176,7 @@ fn attrs(n: &Node, spec: &str) -> Checked<()> {
             "extent" => range(n, key, 0, 27273042316900)?,
             "angle" => range(n, key, 0, 21599999)?,
             "margin" => range(n, key, 0, 51206400)?,
+            "spacingPoint" => range(n, key, 0, 158400)?,
             "indent" => range(n, key, -51206400, 51206400)?,
             "sz" => range(n, key, 100, 400000)?,
             "kern" => range(n, key, 0, 400000)?,
@@ -394,6 +395,10 @@ fn inspect(n: &Node, mut scope: Context, mut audit: Option<&mut Audit>) -> Check
         "a:normAutofit" if textbox=>("fontScale=scale lnSpcReduction=reduction",""),
         "a:bodyPr" if layout_text=>("wrap=square anchor=t|ctr|b lIns=int rIns=int tIns=int bIns=int rtlCol=bool vert=horz|eaVert","a:normAutofit?"),
         "a:bodyPr"=>("anchor=t|ctr|b lIns=int rIns=int tIns=int bIns=int rtlCol=bool vert=horz|eaVert","a:normAutofit?"),
+        "a:pPr" if textbox && spacing::explicit(n)=>("lvl=lvl marL=margin indent=indent","a:spcAft a:buSzPct a:buChar"),
+        "a:spcAft" if textbox=>("","a:spcPts"),
+        "a:spcPts" if textbox=>("val!=spacingPoint",""),
+        "a:buSzPct" if textbox=>return spacing::bullet_size(n),
         "a:pPr"|"a:defPPr"|"a:lvl1pPr"|"a:lvl2pPr"|"a:lvl3pPr"|"a:lvl4pPr"|"a:lvl5pPr"|"a:lvl6pPr"|"a:lvl7pPr"|"a:lvl8pPr"|"a:lvl9pPr"=>
             ("lvl=lvl algn=l|ctr|r defTabSz=int eaLnBrk=bool hangingPunct=bool indent=indent latinLnBrk=bool marL=margin rtl=bool",
              "a:spcBef? a:buFont? a:buChar|a:buNone? a:defRPr?"),

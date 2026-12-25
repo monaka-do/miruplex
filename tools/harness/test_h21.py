@@ -147,9 +147,12 @@ class OrderPin(unittest.TestCase):
             path = folder/'tests/rebuild/a21.py'
             path.parent.mkdir(parents=True)
             with patch('harness.h21_office.registry',return_value={}):
-                for part, offset in ((21,1467),(21,2476),(21,2533),(21,8429),(29,1217)):
-                    variant = raw.replace(b'(29,1217)', f'({part},{offset})'.encode())
-                    self.assertEqual(variant.count(f'({part},{offset})'.encode()), 1)
+                current = b"result = compatible(doc)\n        self.assertEqual((result['load'], result['stage'], result['status'], result['pages']),\n                         ('compatible', 'Layout', 'unsupported', []))"
+                self.assertEqual(raw.count(current), 1)
+                previous = raw.replace(current, b'self.assertEqual(stop(compatible(doc)), (29,1217))')
+                variants = [previous.replace(b'(29,1217)', f'({part},{offset})'.encode())
+                            for part, offset in ((21,1467),(21,2476),(21,2533),(21,8429),(29,1217))]
+                for variant in [*variants, raw]:
                     path.write_bytes(variant)
                     with self.assertRaisesRegex(ValueError,'strict'):
                         office(folder,data,[])

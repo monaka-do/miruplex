@@ -16,6 +16,7 @@ pub(super) mod paragraph;
 mod preset;
 mod rotation;
 mod slide_picture;
+pub(super) mod spacing;
 mod table;
 pub(super) use preset::Preset;
 
@@ -469,6 +470,12 @@ pub(super) fn read(
                             )?
                         {
                             items.push(chart);
+                        }
+                        return Ok(());
+                    }
+                    if let Some(list) = spacing::list(sp, palette)? {
+                        if !hidden && !flag(sp.one("p:nvSpPr")?.one("p:cNvPr")?, "hidden", false)? {
+                            items.extend(list);
                         }
                         return Ok(());
                     }

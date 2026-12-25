@@ -5,13 +5,17 @@ import json
 from pathlib import Path
 import sys
 
-from audit_stops import PINS
+from audit_stops import PINS, inputs, pinned
+from diagnose import scan
 from load_summary import ROOT, OFFICE, summarize
 
 TARGET = ROOT/'target'
 RESULT = TARGET/'a19'/'result.json'
 # A21 approved original. A16 and a21.py check both rules and their warnings.
 A21_DECK = '6cb576b86c98b94f9c57b25c3fd0ba929de45f55feef3dcddfb4d7c73d0dbc72'
+A28_DECK = '6875b1047d670902470878404008fe2f22925376610e9ce358d34597a486b0d1'
+A28_WARNINGS = ['P-MASTER-OVERRIDE-01/1.0', 'P-NOTES-ORDER-01/1.0', 'P-BAR-AXIS-01/1.0',
+                'P-DUP-PPR-01/1.0', 'P-BULLET-SIZE-01/1.0']
 WORD = ('early/plan.docx', 'Strict/w/implicit', 'Transitional/w/implicit')
 CHARTS = ('combo', 'doughnut', 'scatter', 'line')
 ANGLES = ('None','0','5400000','-5400000','10800000','2700000')
@@ -35,10 +39,20 @@ def loading(rows):
     for r in rows:
         h, mode = r['sha256'], r['mode']
         if r['stage']=='Read':
-            if h == A21_DECK:
+            if h in (A21_DECK, A28_DECK):
                 require(mode == 'compatible' and r['reason'] == 'compatible'
                         and r.get('rule') == 'P-MASTER-OVERRIDE-01/1.0'
                         and r.get('a0') is None, 'unreviewed deck recovery')
+                if h == A28_DECK:
+                    strict = next(x for x in rows if x['sha256']==h and x['mode']=='strict')
+                    require((strict['stage'], strict['reason'], strict.get('a0'), strict.get('rule')) ==
+                            ('Opc', 'Opc.invalid', 'U03', 'override-without-part'), 'A28 strict refusal')
+                    # A13 records the primary rule only. Check the complete chain on
+                    # the hash-pinned original. Read success does not imply placement.
+                    audit = scan(pinned(inputs())[h], True)
+                    require(audit['load']=='compatible' and audit['primary'] is None
+                            and not audit['fatal'] and not audit['truncated']
+                            and audit['warnings']==A28_WARNINGS, 'A28 recovery warnings')
             else:
                 require(r['reason']=='strict', 'unreviewed recovery')
             hits[mode].add(h)
