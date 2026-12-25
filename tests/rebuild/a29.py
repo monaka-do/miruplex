@@ -208,7 +208,7 @@ class Diagnostics(unittest.TestCase):
         self.assertEqual(result['visited']['charts'], 2)
         self.assertEqual([(r['phase'], r['part'], r['byte'], r['errorPart'], r['errorByte'])
                           for r in result['findings']], [
-            ('layout', 21, 57, 0, 0), ('layout', 33, 57, 0, 0)])
+            ('layout', 33, 57, 0, 0)])
         self.assertIsNone(result['primary'])
         self.assertEqual(result['load'], 'compatible')
         for key, total, checked in [('slides', 6, 6), ('shapes', 35, 35), ('layout', 6, 6)]:

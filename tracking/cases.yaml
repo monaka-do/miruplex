@@ -10670,3 +10670,26 @@ cases:
     unit_test: {required: true, status: passed, version: rebuild-A28-14, command: python tests/rebuild/a2814.py, evidence: [tests/rebuild/a2814.py]}
     integration_test: {required: true, status: passed, version: rebuild-A28-14, command: python tests/rebuild/a28_browser.py, evidence: [evidence/a28-12/README.md, tests/rebuild/a2814_browser.py]}
     benchmark: {required: false, status: not_required, reason: 既存の上限を維持}
+- id: CT-358
+  registration_version: 2
+  registered_at: '2026-12-25T00:17:58+00:00'
+  files: [src/rebuild/src/package/office/deck/preset.rs, tests/rebuild/a2815.py, tests/rebuild/a2815_browser.py]
+  scope: pptx
+  category: drawing
+  tags: [visibility]
+  priority: P2
+  release_blocker: false
+  title: 同色線を持つ角丸背景の上に別の文字枠があると配置で停止
+  target_version: rebuild-A28-15
+  status: tested
+  targets: [EC-01, EC-02]
+  fixtures: [A07]
+  assumptions: 無回転・不透明な角丸背景の内側に限る
+  resolution:
+    policy: agreed
+    criterion: 角丸の半径と線幅を含む内包を確認し影を背景に使わない
+  verification:
+    lean: {required: false, status: not_required, reason: 図形と文字の描画検査}
+    unit_test: {required: true, status: passed, version: rebuild-A28-15, command: python tests/rebuild/a2815.py, evidence: [tests/rebuild/a2815.py]}
+    integration_test: {required: true, status: passed, version: rebuild-A28-15, command: python tests/rebuild/a28_browser.py, evidence: [evidence/a28-12/README.md, tests/rebuild/a2815_browser.py]}
+    benchmark: {required: false, status: not_required, reason: 既存の上限を維持}

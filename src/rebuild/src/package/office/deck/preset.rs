@@ -348,6 +348,18 @@ pub(super) fn covers(prior: &Item, item: &Item) -> bool {
         // CT-356. The unadjusted chevron is solid throughout the central
         // strip, but the left notch and the tapered tip are not rectangles.
         "chevron" => p.stroke.is_none() && dx <= rx - width.min(height) / 2. && dy <= ry,
+        // CT-358. Match drawPreset's clamped DrawingML radius. The entire
+        // text box must fit, including its outermost corner at (dx, dy).
+        "roundRect"
+            if p.stroke.as_ref().is_none_or(|(_, ink, dash, arrow)| {
+                !dash && !arrow && Some(ink) == prior.fill.as_ref()
+            }) =>
+        {
+            let radius = width.min(height) * f64::from(p.adjustment.unwrap_or(16667)) / 100000.;
+            let corner_x = (dx - (rx - radius)).max(0.);
+            let corner_y = (dy - (ry - radius)).max(0.);
+            dx <= rx && dy <= ry && corner_x.hypot(corner_y) <= radius
+        }
         "ellipse" => (dx / rx).powi(2) + (dy / ry).powi(2) <= 1.,
         // Only the unadjusted preset is supported. The default corner radius
         // is 16667/100000 of the shorter side; the central strip is solid.
