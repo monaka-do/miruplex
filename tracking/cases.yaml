@@ -10971,3 +10971,26 @@ cases:
     unit_test: {required: true, status: passed, version: trial-A28-28, command: python -B tests/rebuild/a28_overlay.py, evidence: [tests/rebuild/a28_overlay.py, docs/rebuild/a28-stream.md]}
     integration_test: {required: true, status: passed, version: trial-A28-28, command: python -B tools/rebuild/a28_mask_cost.py, evidence: [tools/rebuild/a28_mask_cost.py, docs/rebuild/a28-stream.md, evidence/a28-stream/README.md]}
     benchmark: {required: false, status: not_required, reason: 採否を判断する分離対照}
+- id: CT-371
+  registration_version: 2
+  registered_at: '2026-12-25T09:50:05+00:00'
+  files: [tools/rebuild/a28_compare.py, tools/rebuild/a28_compare.js, tools/rebuild/a28_compare_mask.py, tools/rebuild/a28_compare_layers.py]
+  scope: pptx
+  category: drawing
+  tags: [visibility]
+  priority: P2
+  release_blocker: false
+  title: 加工済み背景単独の全画素一致だけでは合成画面の一致を保証できない
+  target_version: trial-A28
+  status: specified
+  targets: [EC-01, EC-02]
+  fixtures: [A07]
+  assumptions: 隔離したChromiumでDPR 2の原寸被覆を仮定。製品は拒否継続
+  resolution:
+    policy: baseline_or_trial
+    criterion: 不可視色の非干渉と合成後の表示一致を独立に検査
+  verification:
+    lean: {required: false, status: not_required, reason: ブラウザの画素比較}
+    unit_test: {required: true, status: passed, version: trial-A28, command: python -B tools/rebuild/a28_compare_layers.py, evidence: [tools/rebuild/a28_compare_layers.py, docs/rebuild/a28-compare.md]}
+    integration_test: {required: true, status: passed, version: trial-A28, command: python -B tools/rebuild/a28_compare.py, evidence: [tools/rebuild/a28_compare.py, evidence/a28-compare/README.md]}
+    benchmark: {required: false, status: not_required, reason: 採用前の隔離計測}

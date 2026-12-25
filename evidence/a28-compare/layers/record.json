@@ -1,0 +1,19 @@
+{
+  "commit": "d978b083e27e874386d81cda48319f3c3a9cd62d",
+  "dirty": true,
+  "command": "python -B tools/rebuild/a28_compare_layers.py",
+  "chromium": "156.0.8078.79",
+  "fonts_sha256": "e68c3f37fb914ea298c842aea11946c56b8bb1a53605b1239eb0ef0e99e13049",
+  "viewports": [
+    "1440x900@1"
+  ],
+  "output": "target/a28-layers-aw_efanm",
+  "sha256": {
+    "image.png": "a6fb7bfa07c4c986af7eca0291833418f7e21132fb7ff2b8032a5e9bf047a647",
+    "png.png": "a6fb7bfa07c4c986af7eca0291833418f7e21132fb7ff2b8032a5e9bf047a647",
+    "rect.png": "a6fb7bfa07c4c986af7eca0291833418f7e21132fb7ff2b8032a5e9bf047a647",
+    "results.json": "0607f7df19869f969d81db8134771e99d6c964d9757aded2aa3b78911780f640",
+    "rgba.png": "a6fb7bfa07c4c986af7eca0291833418f7e21132fb7ff2b8032a5e9bf047a647",
+    "svg.png": "a6fb7bfa07c4c986af7eca0291833418f7e21132fb7ff2b8032a5e9bf047a647"
+  }
+}

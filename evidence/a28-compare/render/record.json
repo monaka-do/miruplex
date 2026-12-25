@@ -1,0 +1,23 @@
+{
+  "commit": "d978b083e27e874386d81cda48319f3c3a9cd62d",
+  "dirty": true,
+  "command": "python -B tools/rebuild/a28_compare.py",
+  "chromium": "156.0.8078.79",
+  "fonts_sha256": "e68c3f37fb914ea298c842aea11946c56b8bb1a53605b1239eb0ef0e99e13049",
+  "viewports": [
+    "1440x900@1"
+  ],
+  "output": "target/a28-compare-8qrntt4j",
+  "sha256": {
+    "image-1.png": "3a2518c5714186b9a71244cf73e883e420c2df2c34ca09255a1f11f5083f4181",
+    "image-2.png": "3b5758e30379de5efd4254e9cb44c13dfcbb6262649d28933a305998f7d1442d",
+    "png-1.png": "b8e6934e17deabeb4f166bb7bd2e43aa90101ff8ca78eaedec08b1c59d92bcfe",
+    "png-2.png": "972ce4bb9579ba97d7fe5135fcac8df05ce8878d08ea218e47df5de51def4ca3",
+    "raw.json": "01a30a84a49878f6e67c9d8e1f387dc823545e5dd2f316ca8d1935cefb414680",
+    "rect-2.png": "3b5758e30379de5efd4254e9cb44c13dfcbb6262649d28933a305998f7d1442d",
+    "report.json": "fc170d6523cee8721fef937aa113c2d758d829cd67918974e70a962804eea12f",
+    "rgba-1.png": "b8e6934e17deabeb4f166bb7bd2e43aa90101ff8ca78eaedec08b1c59d92bcfe",
+    "rgba-2.png": "972ce4bb9579ba97d7fe5135fcac8df05ce8878d08ea218e47df5de51def4ca3",
+    "svg-2.png": "3b5758e30379de5efd4254e9cb44c13dfcbb6262649d28933a305998f7d1442d"
+  }
+}

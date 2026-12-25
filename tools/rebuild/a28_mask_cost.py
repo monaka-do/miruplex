@@ -58,11 +58,11 @@ fn main() { package::office::run() }
 """
 
 
-def build(folder):
+def build(folder, data=None):
     media = ROOT/'src/rebuild/src/package/office/media.rs'
     text = media.read_text()
     header = text[text.index('const SIGNATURE:'):text.index('pub(super) fn rgb_stream')]
-    (folder/'source.png').write_bytes(probe.fixed())
+    (folder/'source.png').write_bytes(probe.fixed() if data is None else data)
     (folder/'package/office/media').mkdir(parents=True)
     (folder/'package/office/media/stream_bg.rs').write_bytes((media.parent/'media/stream_bg.rs').read_bytes())
     (folder/'mask.rs').write_text(WRAPPER.replace('/* header */', header))
