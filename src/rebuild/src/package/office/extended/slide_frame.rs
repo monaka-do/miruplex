@@ -7,15 +7,27 @@ pub(in crate::package::office) struct Plots {
     frames: BTreeMap<(u64, usize), Item>,
 
     allow_axis: bool,
+    allow_line: bool,
+    lines: Vec<(u64, usize, usize)>,
     removed: Vec<(u64, usize, usize)>,
 }
 
 impl Plots {
-    pub(in crate::package::office) fn new(allow_axis: bool) -> Self {
+    pub(in crate::package::office) fn new(allow_axis: bool, allow_line: bool) -> Self {
         Self {
             allow_axis,
+            allow_line,
             ..Self::default()
         }
+    }
+    pub(in crate::package::office) fn line_notice(&self) -> Option<Value> {
+        let &(part, byte, _) = self.lines.first()?;
+        Some(json!({
+            "rule":LINE_PROFILE,
+            "original":{"stage":"Structure","status":"unsupported","part":part,"byte":byte},
+            "changes": self.lines.iter().map(|&(id, _, at)| (id,at)).collect::<Vec<_>>(),
+            "notice":"折れ線を標準として扱い、未定義の第3軸と負値反転指定を除外し、マーカーの順序を閲覧時だけ補正しました。原本は変更していません"
+        }))
     }
     pub(in crate::package::office) fn axis_notice(&self) -> Option<Value> {
         let &(part, byte, _) = self.removed.first()?;
@@ -82,7 +94,11 @@ impl Plots {
         if extra && !self.allow_axis {
             return Ok(Some("extra-axis-reference"));
         }
-        let data = ppt_charts::series(chart, plot, rect[2])?;
+        let repair = self.allow_line
+            && plot
+                .child("c:lineChart")
+                .is_some_and(|g| g.child("c:grouping").is_none());
+        let data = ppt_charts::series(chart, plot, rect[2], repair)?;
         // series() checks the complete group sequence. Only two axis
         // definitions and their reciprocal crossAx are permitted. No other
         // group, axis, extension or unmatched reference may consume this ID.
@@ -97,6 +113,10 @@ impl Plots {
         // appends overlays and cannot preserve the slide's drawing order.
         if same_slide_image {
             return Ok(Some("mixed-picture-chart"));
+        }
+        if repair {
+            self.lines
+                .push((plot.part, plot.byte, plot.one("c:lineChart")?.byte));
         }
         let item = Item {
             chart: Some(data),

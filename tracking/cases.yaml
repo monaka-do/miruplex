@@ -10730,10 +10730,10 @@ cases:
   status: tested
   targets: [EC-01, EC-02]
   fixtures: [A07]
-  assumptions: 相互参照する2軸、既定尺度、平滑化なし、5分類の合成対照に限定
+  assumptions: 相互参照する2軸、既定尺度、平滑化なし、5分類の規格対照と承認済み明示互換に限定
   resolution:
     policy: agreed
-    criterion: 1階層の可視セルとキャッシュを照合し10点の位置と色を検査、未承認の4補正は拒否
+    criterion: 1階層の可視セルとキャッシュを照合し10点の位置と色を検査、4条件が揃う場合だけ明示互換で警告し厳密では拒否
   verification:
     lean: {required: false, status: not_required, reason: 既存予算内の入力と表示の照合}
     unit_test: {required: true, status: passed, version: rebuild-A28-26, command: python tests/rebuild/a2826.py, evidence: [tests/rebuild/a2826.py]}

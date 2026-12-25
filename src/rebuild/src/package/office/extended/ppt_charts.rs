@@ -418,7 +418,7 @@ fn line_labels(parent: &Node) -> Checked<()> {
     Ok(())
 }
 
-fn line_profile(chart: &Node, plot: &Node, width: f64) -> Checked<Vec<Value>> {
+fn line_profile(chart: &Node, plot: &Node, width: f64, repair: bool) -> Checked<Vec<Value>> {
     if width < 500. {
         return Err(UNSUPPORTED);
     }
@@ -447,12 +447,21 @@ fn line_profile(chart: &Node, plot: &Node, width: f64) -> Checked<Vec<Value>> {
     fixed_paint(props, "12141C")?;
     child(child(props, "a:ln", "a:noFill")?, "a:noFill", "")?;
     child(props, "a:effectLst", "")?;
-    let group = child(
-        plot,
-        "c:lineChart",
-        "c:grouping c:varyColors c:ser c:ser c:dLbls c:marker c:axId c:axId",
-    )?;
-    expect(group, "c:grouping", "standard")?;
+    // P-LINE-PROFILE-01. Accept only the entire alternate sequence. Project
+    // standard grouping and bind the first two IDs without copying the XML tree.
+    let group = plot.one("c:lineChart")?;
+    if repair {
+        shape(
+            group,
+            "c:varyColors c:ser c:ser c:dLbls c:marker c:axId c:axId c:axId",
+        )?;
+    } else {
+        shape(
+            group,
+            "c:grouping c:varyColors c:ser c:ser c:dLbls c:marker c:axId c:axId",
+        )?;
+        expect(group, "c:grouping", "standard")?;
+    }
     expect(group, "c:varyColors", "0")?;
     expect(group, "c:marker", "1")?;
     line_labels(group)?;
@@ -463,16 +472,26 @@ fn line_profile(chart: &Node, plot: &Node, width: f64) -> Checked<Vec<Value>> {
         .map(|n| sheets::uint(val(n)?));
     let x = ids.next().ok_or(INVALID)??;
     let y = ids.next().ok_or(INVALID)??;
+    if repair {
+        let tail = ids.next().ok_or(INVALID)??;
+        require(tail != x && tail != y)?;
+    }
     require(x != y && ids.next().is_none())?;
     axis(plot.one("c:catAx")?, true, x, y, true)?;
     axis(plot.one("c:valAx")?, false, y, x, true)?;
     let mut series = Vec::new();
     let mut colors = Vec::new();
     for s in group.children.iter().filter(|n| n.name == "c:ser") {
-        shape(
-            s,
-            "c:idx c:order c:tx c:spPr c:marker c:dLbls c:cat c:val c:smooth",
-        )?;
+        if repair {
+            shape(s,"c:idx c:order c:tx c:spPr c:invertIfNegative c:dLbls c:marker c:cat c:val c:smooth")?;
+            expect(s, "c:invertIfNegative", "0")?;
+        } else {
+            shape(
+                s,
+                "c:idx c:order c:tx c:spPr c:marker c:dLbls c:cat c:val c:smooth",
+            )?;
+        }
+        // Resolve by name in schema order, including full validation of both nodes.
         let marker = child(s, "c:marker", "c:symbol c:size c:spPr")?;
         expect(marker, "c:symbol", "circle")?;
         expect(marker, "c:size", "8")?;
@@ -518,9 +537,14 @@ fn line_profile(chart: &Node, plot: &Node, width: f64) -> Checked<Vec<Value>> {
     Ok(out)
 }
 
-pub(super) fn series(chart: &Node, plot: &Node, width: f64) -> Checked<Vec<Value>> {
+pub(super) fn series(
+    chart: &Node,
+    plot: &Node,
+    width: f64,
+    repair_line: bool,
+) -> Checked<Vec<Value>> {
     if plot.child("c:lineChart").is_some() {
-        return line_profile(chart, plot, width);
+        return line_profile(chart, plot, width, repair_line);
     }
     let title = decorations(chart)?;
     if title.chars().count() as f64 * 20. + 12. > width {

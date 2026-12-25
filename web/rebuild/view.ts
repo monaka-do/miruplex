@@ -397,8 +397,9 @@ const barAxisRule = "P-BAR-AXIS-01/1.0";
 const paragraphRule = "P-DUP-PPR-01/1.0";
 const bulletRule = "P-BULLET-SIZE-01/1.0";
 const chevronRule = "P-CHEVRON-INSET-01/1.0";
+const lineRule = "P-LINE-PROFILE-01/1.0";
 const webRule = "P-WEB-OFF-01/1.0";
-const slideRules = [masterRule, notesRule, barAxisRule, paragraphRule, bulletRule, chevronRule, webRule, "P-JPG-MIME-01/1.0"] as const;
+const slideRules = [masterRule, notesRule, barAxisRule, paragraphRule, bulletRule, chevronRule, webRule, "P-JPG-MIME-01/1.0", lineRule] as const;
 type SlideRule = typeof slideRules[number];
 interface SlideReport {
     rules: SlideRule[];
@@ -413,6 +414,8 @@ function slideMessage({rules}: SlideReport) {
         "外部Webリンクを無効化しました。" :
         rule === "P-JPG-MIME-01/1.0" ?
         "画像の型指定 image/jpg を検査し、閲覧時だけ JPEG として扱いました。" :
+        rule === lineRule ?
+        "折れ線を標準として扱い、未定義の第3軸と負値反転指定を除外し、マーカーの順序を閲覧時だけ補正しました。" :
         rule === chevronRule ?
         "山形の切り欠きにかかる番号付きラベルの左右余白を閲覧時だけ広げました。" :
         rule === bulletRule ?

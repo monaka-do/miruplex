@@ -370,6 +370,8 @@ const DRAWING_IDS_APPROVED: bool = true;
 
 const MASTER_OVERRIDE_APPROVED: bool = true;
 const NOTES_ORDER_APPROVED: bool = true;
+const LINE_PROFILE_APPROVED: bool = true;
+const LINE_PROFILE: &str = "P-LINE-PROFILE-01/1.0";
 const BAR_AXIS_APPROVED: bool = true;
 const DUP_PPR_APPROVED: bool = true;
 const BULLET_SIZE_APPROVED: bool = true;
@@ -427,6 +429,7 @@ pub fn read_compatible(bytes: &[u8]) -> Result<Book, LoadError> {
         if DRAWING_IDS_APPROVED
             || MASTER_OVERRIDE_APPROVED
             || NOTES_ORDER_APPROVED
+            || LINE_PROFILE_APPROVED
             || BAR_AXIS_APPROVED
             || DUP_PPR_APPROVED
             || BULLET_SIZE_APPROVED
@@ -616,6 +619,7 @@ fn read_record(
     let allow_order = NOTES_ORDER_APPROVED && allow_pptx && doc.profile == Profile::Transitional;
     let mut plots = extended::Plots::new(
         BAR_AXIS_APPROVED && allow_pptx && doc.profile == Profile::Transitional,
+        LINE_PROFILE_APPROVED && allow_pptx && doc.profile == Profile::Transitional,
     );
     let frames = extended::parse_with_charts(
         &mut doc,
@@ -798,6 +802,11 @@ fn read_record(
     if !jpeg_aliases.is_empty() && pages.is_err() {
         return Err(at(Stage::Opc)(INVALID));
     }
+    let line_notice = plots.line_notice();
+    #[cfg(not(target_arch = "wasm32"))]
+    if line_notice.is_some() {
+        stop.warn(LINE_PROFILE);
+    }
     let mut compatibility = (!offsets.is_empty()).then(|| json!({
         "rule":"P-MASTER-OVERRIDE-01/1.0",
         "original":{"stage":"Opc","status":"invalid","part":files[MANIFEST].id,"a0":"U03","rule":"override-without-part"},
@@ -812,6 +821,7 @@ fn read_record(
         .chain(inset_notice)
         .chain(web_notice)
         .chain(jpeg_notice)
+        .chain(line_notice)
     {
         if let Some(first) = &mut compatibility {
             first["notice"] = json!(format!(

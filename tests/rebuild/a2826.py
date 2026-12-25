@@ -2,12 +2,13 @@
 import re
 import unittest
 from a28 import q, n, SLIDE, inputs, pinned, scan
+from load_summary import summarize
 
 BAR = 'ppt/charts/chart3.xml'
 
-def control(repair=True):
+def control(repair=True, slides=1):
     src = q.parts(next(v for h, v in pinned(inputs()).items() if h.startswith('8042790f')))
-    d = n.deck(1, False)
+    d = n.deck(slides, False)
     d.update({k:v for k,v in src.items() if k.startswith(('ppt/charts/', 'ppt/embeddings/'))})
     if repair:
         c = d[BAR].replace(b'<c:lineChart>', b'<c:lineChart><c:grouping val="standard"/>')
@@ -53,8 +54,59 @@ class PrimaryLine(unittest.TestCase):
             self.assertFalse(result.get('pages'))
             self.assertNotIn('model', result)
 
+    def test_explicit_profile(self):
+        doc = control(False)
+        for args in ([], ['--trial']):
+            self.assertFalse(n.read(doc, args).get('pages'))
+        result = n.read(doc, ['--compatible'])
+        self.assertEqual(result['load'], 'compatible')
+        rule = 'P-LINE-PROFILE-01/1.0'
+        self.assertEqual(result['compatibility']['rule'], rule)
+        self.assertEqual(result['compatibility']['original'], n.read(doc, []))
+        self.assertEqual(result['compatibility']['changes'],
+                         [[list(doc).index(BAR)+1, doc[BAR].index(b'<c:lineChart>')]])
+        self.assertEqual(scan(q.package(doc), True)['warnings'], [rule])
+        summary = summarize([q.package(doc)], compatible=True)
+        self.assertEqual(summary['opened'], 1)
+        self.assertEqual(summary['documents'][0]['reason'], 'compatible')
+        self.assertEqual(result['pages'][0]['items'][0]['chart'],
+                         n.read(control(), [])['pages'][0]['items'][0]['chart'])
+
+    def test_profile_boundaries(self):
+        doc = control(False)
+        chart = doc[BAR]
+        tail = b'<c:axId val="2094734556"/>'
+        invert = b'<c:invertIfNegative val="0"/>'
+        def swap(c, count=0):
+            return re.sub(rb'(<c:dLbls>.*?</c:dLbls>)(<c:marker>.*?</c:marker>)',
+                          rb'\2\1', c, count=count, flags=re.S)
+        for mask in range(1, 15):
+            with self.subTest(partial=mask):
+                c = chart
+                if mask & 1:
+                    c = c.replace(b'<c:lineChart>', b'<c:lineChart><c:grouping val="standard"/>')
+                if mask & 2:
+                    c = c.replace(tail, b'')
+                if mask & 4:
+                    c = c.replace(invert, b'')
+                if mask & 8:
+                    c = swap(c)
+                self.assertNotEqual(chart, c)
+                self.reject({**doc, BAR:c})
+        for invalid in [
+            swap(chart, 1), chart.replace(invert, b'', 1),
+            chart.replace(invert, b'<c:invertIfNegative val="1"/>', 1),
+            chart.replace(tail, b'<c:axId val="2094734552"/>'),
+            chart.replace(tail, tail+tail),
+            chart.replace(b'<c:crossAx val="2094734552"', b'<c:crossAx val="2094734556"'),
+            chart.replace(b'<c:size val="8"', b'<c:size val="9"', 1),
+            chart.replace(b'<c:autoUpdate val="0"', b'<c:autoUpdate val="1"'),
+            chart.replace(b'<c:v>', b'<c:v>wrong', 1)
+        ]:
+            self.assertNotEqual(chart, invalid)
+            self.reject({**doc, BAR:invalid})
+
     def test_invalid(self):
-        self.reject(control(False))
         doc = control()
         for old,new in [
             (b'<c:grouping val="standard"/>',b''),

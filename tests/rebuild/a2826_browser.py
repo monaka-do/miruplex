@@ -53,6 +53,22 @@ def inspect(browser, server):
     report = dict(browser=browser.version, wasm=digest(WASM.read_bytes()), input=digest(raw),
                   fonts=digest(b'\n'.join(fonts)+b'\n'), viewport=[1280,800], dpr=1, png=digest(png))
     (ROOT/'target/a2826.json').write_text(json.dumps(report))
+    before = svg.evaluate('s=>s.outerHTML')
+    original = q.package(control(False, slides=2))
+    assert page.evaluate('d=>reader.openDisplay(new Uint8Array(d),2,1)', list(original)) != 'ok'
+    assert not svg.count()
+    for position in (1, 2):
+        assert page.evaluate('([d,i])=>reader.openCompatible(new Uint8Array(d),3,i)',
+                             [list(original), position]) == 'ok'
+        notice = page.locator('[data-pptx-compatibility]')
+        assert notice.is_visible() and '折れ線' in notice.inner_text()
+        assert page.evaluate('reader.snapshot().compatibility') == dict(
+            rules=['P-LINE-PROFILE-01/1.0'], sourceSha256=digest(original))
+        if position == 1:
+            assert svg.evaluate('s=>s.outerHTML') == before
+            page.screenshot(path=ROOT/'target/a2826-notice.png')
+        else:
+            assert svg.count() == 1 and not groups.count()
     # Alter only the Worker payload, retaining a positive control for the same frame.
     results = page.evaluate("""async data => {
         let variant;
