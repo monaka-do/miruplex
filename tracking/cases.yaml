@@ -10716,3 +10716,26 @@ cases:
     unit_test: {required: true, status: passed, version: rebuild-A28-16, command: python tests/rebuild/a2816.py, evidence: [tests/rebuild/a2816.py]}
     integration_test: {required: true, status: passed, version: rebuild-A28-16, command: python tests/rebuild/a28_browser.py, evidence: [evidence/a28-16/README.md, tests/rebuild/a2816_browser.py]}
     benchmark: {required: false, status: not_required, reason: 既存の上限を維持}
+- id: CT-360
+  registration_version: 2
+  registered_at: '2026-12-25T05:48:51+00:00'
+  files: [src/rebuild/src/package/office/extended/ppt_charts.rs, web/rebuild/view.ts, tests/rebuild/a2826.py, tests/rebuild/a2826_browser.py]
+  scope: pptx
+  category: drawing
+  tags: [visibility]
+  priority: P2
+  release_blocker: false
+  title: 内部Excelを参照する主軸の折れ線2系列が停止
+  target_version: rebuild-A28-26
+  status: tested
+  targets: [EC-01, EC-02]
+  fixtures: [A07]
+  assumptions: 相互参照する2軸、既定尺度、平滑化なし、5分類の合成対照に限定
+  resolution:
+    policy: agreed
+    criterion: 1階層の可視セルとキャッシュを照合し10点の位置と色を検査、未承認の4補正は拒否
+  verification:
+    lean: {required: false, status: not_required, reason: 既存予算内の入力と表示の照合}
+    unit_test: {required: true, status: passed, version: rebuild-A28-26, command: python tests/rebuild/a2826.py, evidence: [tests/rebuild/a2826.py]}
+    integration_test: {required: true, status: passed, version: rebuild-A28-26, command: python tests/rebuild/a2826_browser.py, evidence: [evidence/a28-26/README.md, tests/rebuild/a2826_browser.py]}
+    benchmark: {required: false, status: not_required, reason: 既存の上限を維持}

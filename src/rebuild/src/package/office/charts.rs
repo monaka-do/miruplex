@@ -6,6 +6,10 @@ use sheets::uint;
 
 mod cached;
 
+pub(super) fn line_axis(low: f64, high: f64) -> Checked<[f64; 3]> {
+    cached::line_axis(low, high)
+}
+
 pub(super) fn bar_axis(high: f64) -> Checked<[f64; 3]> {
     cached::bar_axis(high)
 }

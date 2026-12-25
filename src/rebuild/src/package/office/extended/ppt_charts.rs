@@ -84,11 +84,20 @@ enum LabelRole {
     Legend,
     BarValue,
     RingDefaults,
+    LineLegend,
+    LineAxis,
+    LineDefaults,
     RingValue,
 }
 
 fn run_props(node: &Node, role: LabelRole) -> Checked<()> {
     let (size, color, face) = match role {
+        LabelRole::LineLegend => {
+            shape(node, "a:solidFill")?;
+            return fixed_paint(node, "E6E6F0");
+        }
+        LabelRole::LineAxis => ("1200", "9AA0B4", "Arial"),
+        LabelRole::LineDefaults => ("1200", "000000", "Arial"),
         LabelRole::Title => ("1400", "000000", "+mn-lt"),
         LabelRole::Axis => ("1200", "000000", "+mn-lt"),
         LabelRole::Legend => ("", "", "+mn-lt"),
@@ -126,7 +135,9 @@ fn paragraph(body: &Node, role: LabelRole) -> Checked<&Node> {
     child(body, "a:lstStyle", "")?;
     let sequence = match role {
         LabelRole::Title => "a:pPr a:r",
-        LabelRole::Legend | LabelRole::Axis => "a:pPr a:endParaRPr",
+        LabelRole::Legend | LabelRole::Axis | LabelRole::LineLegend | LabelRole::LineAxis => {
+            "a:pPr a:endParaRPr"
+        }
         _ => "a:pPr",
     };
     let p = child(body, "a:p", sequence)?;
@@ -228,7 +239,7 @@ fn labels(node: &Node, ring: bool) -> Checked<()> {
     expect(list, "c:showLeaderLines", "0")
 }
 
-fn axis(n: &Node, cat: bool, id: u32, other: u32) -> Checked<()> {
+fn axis(n: &Node, cat: bool, id: u32, other: u32, dark: bool) -> Checked<()> {
     let common = "c:axId c:scaling c:delete c:axPos";
     let ticks =
         "c:numFmt c:majorTickMark c:minorTickMark c:tickLblPos c:spPr c:txPr c:crossAx c:crosses";
@@ -246,7 +257,11 @@ fn axis(n: &Node, cat: bool, id: u32, other: u32) -> Checked<()> {
             &format!("{common} c:majorGridlines {ticks} c:crossBetween"),
         )?;
         let grid = child(n, "c:majorGridlines", "c:spPr")?;
-        line(child(grid, "c:spPr", "a:ln")?, "6350", "E5E7EB")?;
+        line(
+            child(grid, "c:spPr", "a:ln")?,
+            "6350",
+            if dark { "2E3245" } else { "E5E7EB" },
+        )?;
         expect(n, "c:crossBetween", "between")?;
     }
     for (name, expected) in [("c:axId", id), ("c:crossAx", other)] {
@@ -267,7 +282,14 @@ fn axis(n: &Node, cat: bool, id: u32, other: u32) -> Checked<()> {
     expect(n, "c:minorTickMark", "none")?;
     expect(n, "c:tickLblPos", if cat { "low" } else { "nextTo" })?;
     line(child(n, "c:spPr", "a:ln")?, "12700", "888888")?;
-    paragraph(n.one("c:txPr")?, LabelRole::Axis)?;
+    paragraph(
+        n.one("c:txPr")?,
+        if dark {
+            LabelRole::LineAxis
+        } else {
+            LabelRole::Axis
+        },
+    )?;
     expect(n, "c:crosses", "autoZero")
 }
 
@@ -285,8 +307,8 @@ fn axes(plot: &Node) -> Checked<(u32, u32, bool)> {
     require(x != y)?;
     let extra = ids.next().transpose()?;
     require(ids.next().is_none() && extra.is_none_or(|z| z != x && z != y))?;
-    axis(plot.one("c:catAx")?, true, x, y)?;
-    axis(plot.one("c:valAx")?, false, y, x)?;
+    axis(plot.one("c:catAx")?, true, x, y, false)?;
+    axis(plot.one("c:valAx")?, false, y, x, false)?;
     Ok((x, y, extra.is_some()))
 }
 
@@ -339,10 +361,10 @@ fn points(cache: &Node) -> impl Iterator<Item = &Node> {
 
 type Series<'a> = (&'a str, Vec<(&'a str, f64)>);
 
-// Exactly four points per series in this label/legend layout. The embedded
+// Fixed point count per label/legend layout. The embedded
 // reader already checks numeric and string formats, ranges, indices, counts
 // and equality with the corresponding worksheet cells.
-fn data(s: &Node, ring: bool) -> Checked<Series<'_>> {
+fn data(s: &Node, ring: bool, count: usize) -> Checked<Series<'_>> {
     let title = s.one("c:tx")?.one("c:strRef")?.one("c:strCache")?;
     let label = text(title.one("c:pt")?.one("c:v")?, 64)?;
     let cat = s.one("c:cat")?;
@@ -355,7 +377,7 @@ fn data(s: &Node, ring: bool) -> Checked<Series<'_>> {
     if let Some(code) = values.child("c:formatCode") {
         require(text(code, 64)? == "General")?;
     }
-    require(points(categories).count() == 4 && points(values).count() == 4)?;
+    require(points(categories).count() == count && points(values).count() == count)?;
     let mut pairs = Vec::new();
     for (x, y) in points(categories).zip(points(values)) {
         let name = text(x.one("c:v")?, 64)?;
@@ -377,7 +399,129 @@ fn data(s: &Node, ring: bool) -> Checked<Series<'_>> {
     Ok((label, pairs))
 }
 
+// Standalone two-line slide profile. No combination or secondary axis.
+fn line_labels(parent: &Node) -> Checked<()> {
+    let n=child(parent,"c:dLbls","c:numFmt c:txPr c:showLegendKey c:showVal c:showCatName c:showSerName c:showPercent c:showBubbleSize c:showLeaderLines")?;
+    fmt(n, "#,##0", "0")?;
+    paragraph(n.one("c:txPr")?, LabelRole::LineDefaults)?;
+    for key in [
+        "c:showLegendKey",
+        "c:showVal",
+        "c:showCatName",
+        "c:showSerName",
+        "c:showPercent",
+        "c:showBubbleSize",
+        "c:showLeaderLines",
+    ] {
+        expect(n, key, "0")?;
+    }
+    Ok(())
+}
+
+fn line_profile(chart: &Node, plot: &Node, width: f64) -> Checked<Vec<Value>> {
+    if width < 500. {
+        return Err(UNSUPPORTED);
+    }
+    shape(
+        chart,
+        "c:date1904 c:roundedCorners c:chart c:spPr c:externalData",
+    )?;
+    expect(chart, "c:date1904", "0")?;
+    expect(chart, "c:roundedCorners", "1")?;
+    clear(chart)?;
+    let root = child(
+        chart,
+        "c:chart",
+        "c:autoTitleDeleted c:plotArea c:legend c:plotVisOnly c:dispBlanksAs",
+    )?;
+    expect(root, "c:autoTitleDeleted", "1")?;
+    expect(root, "c:plotVisOnly", "1")?;
+    expect(root, "c:dispBlanksAs", "span")?;
+    let legend = child(root, "c:legend", "c:legendPos c:overlay c:txPr")?;
+    expect(legend, "c:legendPos", "t")?;
+    expect(legend, "c:overlay", "0")?;
+    paragraph(legend.one("c:txPr")?, LabelRole::LineLegend)?;
+    shape(plot, "c:layout c:lineChart c:catAx c:valAx c:spPr")?;
+    child(plot, "c:layout", "")?;
+    let props = child(plot, "c:spPr", "a:solidFill a:ln a:effectLst")?;
+    fixed_paint(props, "12141C")?;
+    child(child(props, "a:ln", "a:noFill")?, "a:noFill", "")?;
+    child(props, "a:effectLst", "")?;
+    let group = child(
+        plot,
+        "c:lineChart",
+        "c:grouping c:varyColors c:ser c:ser c:dLbls c:marker c:axId c:axId",
+    )?;
+    expect(group, "c:grouping", "standard")?;
+    expect(group, "c:varyColors", "0")?;
+    expect(group, "c:marker", "1")?;
+    line_labels(group)?;
+    let mut ids = group
+        .children
+        .iter()
+        .filter(|n| n.name == "c:axId")
+        .map(|n| sheets::uint(val(n)?));
+    let x = ids.next().ok_or(INVALID)??;
+    let y = ids.next().ok_or(INVALID)??;
+    require(x != y && ids.next().is_none())?;
+    axis(plot.one("c:catAx")?, true, x, y, true)?;
+    axis(plot.one("c:valAx")?, false, y, x, true)?;
+    let mut series = Vec::new();
+    let mut colors = Vec::new();
+    for s in group.children.iter().filter(|n| n.name == "c:ser") {
+        shape(
+            s,
+            "c:idx c:order c:tx c:spPr c:marker c:dLbls c:cat c:val c:smooth",
+        )?;
+        let marker = child(s, "c:marker", "c:symbol c:size c:spPr")?;
+        expect(marker, "c:symbol", "circle")?;
+        expect(marker, "c:size", "8")?;
+        expect(s, "c:smooth", "0")?;
+        line_labels(s)?;
+        let color = paint(s.one("c:spPr")?)?;
+        require(color != "12141C" && !colors.contains(&color))?;
+        for (node, w) in [(s, "38100"), (marker, "9525")] {
+            let p = child(node, "c:spPr", "a:solidFill a:ln a:effectLst")?;
+            fixed_paint(p, &color)?;
+            line(p, w, &color)?;
+            child(p, "a:effectLst", "")?;
+        }
+        colors.push(color);
+        series.push(data(s, false, 5)?);
+    }
+    let [(a, left), (b, right)] = series.as_slice() else {
+        return Err(INVALID);
+    };
+    require(left.iter().zip(right).all(|(l, r)| l.0 == r.0))?;
+    let mut low = f64::MAX;
+    let mut high = 0_f64;
+    for (_, v) in left.iter().chain(right) {
+        low = low.min(*v);
+        high = high.max(*v);
+    }
+    let [step, min, max] = charts::line_axis(low, high)?;
+    let mut out = vec![
+        json!("ppt-line"),
+        json!(x),
+        json!(y),
+        json!(step),
+        json!(min),
+        json!(max),
+        json!(colors[0]),
+        json!(colors[1]),
+        json!(a),
+        json!(b),
+    ];
+    for ((name, v), (_, u)) in left.iter().zip(right) {
+        out.extend([json!(name), json!(v), json!(u)]);
+    }
+    Ok(out)
+}
+
 pub(super) fn series(chart: &Node, plot: &Node, width: f64) -> Checked<Vec<Value>> {
+    if plot.child("c:lineChart").is_some() {
+        return line_profile(chart, plot, width);
+    }
     let title = decorations(chart)?;
     if title.chars().count() as f64 * 20. + 12. > width {
         return Err(chart.err(Fault::Unsupported));
@@ -415,7 +559,7 @@ pub(super) fn series(chart: &Node, plot: &Node, width: f64) -> Checked<Vec<Value
         let index = series.len().to_string();
         expect(s, "c:idx", &index)?;
         expect(s, "c:order", &index)?;
-        series.push(data(s, ring)?);
+        series.push(data(s, ring, 4)?);
     }
     let [step, min, max] = if ring {
         [0.; 3]

@@ -341,7 +341,15 @@ fn match_cache(chart: &Node, plot: &Node, sheet: &str, cells: &[Vec<&str>]) -> C
     require(visible.get("val")? == "1")?;
     let mut groups = plot.children.iter().filter(|n| n.name.ends_with("Chart"));
     let group = groups.next().ok_or(UNSUPPORTED)?;
-    if groups.next().is_some() || !matches!(group.name.as_str(), "c:barChart" | "c:doughnutChart") {
+    // §21.2.2.97 CT_LineChart cannot bind a bar-only direction.
+    // Reject mixed chart grammar before trusting any embedded values.
+    if (group.name == "c:lineChart" && group.child("c:barDir").is_some())
+        || groups.next().is_some()
+        || !matches!(
+            group.name.as_str(),
+            "c:barChart" | "c:doughnutChart" | "c:lineChart"
+        )
+    {
         return Err(UNSUPPORTED);
     }
     let series = group

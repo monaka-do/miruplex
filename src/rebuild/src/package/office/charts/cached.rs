@@ -408,6 +408,10 @@ fn automatic_step(span: f64) -> Checked<f64> {
         .ok_or(UNSUPPORTED)
 }
 
+pub(super) fn line_axis(low: f64, high: f64) -> Checked<[f64; 3]> {
+    Axis::default().resolve(low, high, true)
+}
+
 pub(super) fn bar_axis(high: f64) -> Checked<[f64; 3]> {
     Axis::default().resolve(0., high, false)
 }

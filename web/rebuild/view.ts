@@ -634,7 +634,7 @@ export function validateSection(source: string, position: number, images: Raster
                     frame.anchor === 0 && frame.shadow === null && Array.isArray(frame.insets) &&
                     frame.insets.every(n => n === 0));
                 const { series } = slideChart(item.chart);
-                titleWidth = Array.from(series[0].titles![0]).length * 20 + 12;
+                titleWidth = series[0].kind==="line" ? 500 : Array.from(series[0].titles![0]).length * 20 + 12;
                 // Count axis lines, labels, marks, series groups and legend keys.
                 drawingUnits += series.length === 2 ? 96 : 18;
                 requireValid(drawingUnits <= itemLimit);
@@ -1474,7 +1474,33 @@ function cachedSeries(raw: unknown[], slide = false): ChartSeries[] {
 // A28-3. A separate envelope prevents a cached slide plot from being used
 // as a worksheet chart. The shared series validator still checks all axes,
 // references to category indices, bounds, strings and finite numbers.
+// A28-26. Two primary lines share a single category/value pair and scale.
+// A compact record keeps the previous per-chart item limit intact.
+function slideLines(raw: unknown[]) {
+    const [,x,y,step,min,max,a,b,left,right] = raw as
+        [string,number,number,number,number,number,string,string,string,string];
+    requireValid(raw.length===25 && [x,y].every(v=>Number.isInteger(v) && v>=0 && v<=0xffffffff) &&
+        x!==y && [step,min,max].every(Number.isFinite) && min>=0 && min<max && max<=2e12 &&
+        step>0 && step>=max*1e-14 && min+step>min && step<=2e12 &&
+        (max-min)/step<=32+1e-10 && Math.abs((max-min)/step-Math.round((max-min)/step))<1e-8 &&
+        step<=max-min+step*1e-10 && [a,b].every(c=>color(c) && c!=="12141C") && a!==b);
+    const series: ChartSeries[] = [left,right].map((name,i)=>{
+        const label = cacheText(name,64);
+        requireValid(!!label);
+        const points: ChartSeries["points"] = [];
+        for(let j=10;j<25;j+=3){
+            const category = cacheText(raw[j],64), value = raw[j+1+i];
+            requireValid(!!category && typeof value==="number" && Number.isSafeInteger(value) &&
+                !Object.is(value,-0) && value>=min && value<=max && value<=1e12);
+            points.push([category,value]);
+        }
+        return {kind:"line",label,points,xmax:0,ymax:max,axis:{min,step,grouped:false},titles:["","",""]};
+    });
+    return {series,palette:["#"+a,"#"+b]};
+}
+
 function slideChart(raw: unknown) {
+    if (Array.isArray(raw) && raw[0]==="ppt-line") return slideLines(raw);
     requireValid(Array.isArray(raw) && raw.length <= 46 && raw[0] === "ppt-cache");
     const n = raw[1];
     requireValid(n === 2 || n === 4);
@@ -1497,7 +1523,7 @@ function slideChart(raw: unknown) {
 
 // ISO/IEC 29500-1 §21.2.2. The accepted profile has a transparent frame,
 // a bottom legend and either clustered columns or a single 55% ring.
-function drawSlideChart(box: SVGSVGElement, raw: unknown, w: number, h: number) {
+function drawSlideChart(box: SVGSVGElement, raw: unknown, w: number, h: number, ctx: CanvasRenderingContext2D | null) {
     const { series, palette } = slideChart(raw);
     function text(parent: SVGElement, label: string, x: number, y: number, size: number,
                   fill = "#000000", anchor = "middle") {
@@ -1511,6 +1537,59 @@ function drawSlideChart(box: SVGSVGElement, raw: unknown, w: number, h: number) 
         group.append(element("rect", {x:String(cx-22), y:String(h-20),
             width:"10", height:"10", fill:palette[index]}));
         text(group,label,cx-8,h-10,12,"#000000","start");
+    }
+    if (series[0].kind==="line") {
+        const {min,step}=series[0].axis!, max=series[0].ymax;
+        const x=(i:number)=>72+(i+0.5)*(w-88)/5;
+        const y=(value:number)=>h-36-(value-min)*(h-80)/(max-min);
+        // Fonts are ready here. Check ink and advance before creating any chart nodes.
+        requireValid(!!ctx);
+        const check = (label:string, size:number, cx:number, baseline:number, anchor:number,
+                       left:number, right:number, top:number, bottom:number) => {
+            ctx.font = size+"px "+japanese;
+            const m = ctx.measureText(label), start = cx-anchor*m.width;
+            requireValid(start-Math.max(0,m.actualBoundingBoxLeft) >= left &&
+                start+Math.max(m.width,m.actualBoundingBoxRight) <= right &&
+                baseline-m.actualBoundingBoxAscent >= top && baseline+m.actualBoundingBoxDescent <= bottom);
+        };
+        ctx.save();
+        ctx.textAlign = "left";
+        ctx.textBaseline = "alphabetic";
+        series.forEach(({label},i)=>{
+            const cx=(i+0.5)*w/2;
+            check(label!,16,cx-23,25,0,cx-29,(i+1)*w/2-1,0,34);
+        });
+        const band=(w-88)/5;
+        series[0].points.forEach(([name],j)=>
+            check(String(name),16,x(j),h-12,0.5,x(j)-band/2+1,x(j)+band/2-1,h-30,h));
+        const half=(h-80)*step/(max-min)/2;
+        const tick=(v:number)=>String(+v.toPrecision(12));
+        for(let i=0;i<=Math.round((max-min)/step);i++){
+            const v=min+i*step;
+            check(tick(v),12,64,y(v)+4,1,0,70,Math.max(35,y(v)-half+0.5),Math.min(h-29,y(v)+half-0.5));
+        }
+        ctx.restore();
+        box.append(element("rect",{x:"72",y:"44",width:String(w-88),height:String(h-80),fill:"#12141C"}));
+        for(let i=0;i<=Math.round((max-min)/step);i++){
+            const v=min+i*step;
+            box.append(element("path",{d:`M72 ${y(v)}H${w-16}`,stroke:"#2E3245",fill:"none"}));
+            text(box,tick(v),64,y(v)+4,12,"#9AA0B4","end");
+        }
+        box.append(element("path",{d:`M72 44V${h-36}H${w-16}`,stroke:"#888888",fill:"none"}));
+        series[0].points.forEach(([name],j)=>text(box,String(name),x(j),h-12,16,"#9AA0B4"));
+        series.forEach(({label,points},i)=>{
+            const group=element("g",{"data-chart":"line",role:"img",
+                "aria-label":label+" "+points.map(p=>p.join(": ")).join(", ")});
+            box.append(group);
+            const ink=palette[i], cx=(i+0.5)*w/2;
+            group.append(element("path",{d:`M${cx-54} 20h24`,stroke:ink,"stroke-width":"4"}));
+            text(group,label!,cx-23,25,16,"#E6E6F0","start");
+            const d=points.map(([,v],j)=>(j?"L":"M")+x(j)+" "+y(v)).join(" ");
+            group.append(element("path",{d,stroke:ink,"stroke-width":"4","stroke-linejoin":"round",fill:"none"}));
+            points.forEach(([,v],j)=>group.append(element("circle",{cx:String(x(j)),cy:String(y(v)),
+                r:String(8*96/144),fill:ink,stroke:ink})));
+        });
+        return;
     }
     text(box,series[0].titles![0],w/2,24,14*96/72);
     series.forEach(({kind, label, points, axis, ymax}, order) => {
@@ -2201,7 +2280,7 @@ function drawSection({ kind, items, size: dimensions, background: colors }: Sect
             });
         }
         if (items[i].chart) {
-            if (kind === "pptx") drawSlideChart(box, items[i].chart, w, h);
+            if (kind === "pptx") drawSlideChart(box, items[i].chart, w, h, ctx);
             else drawChart(box, chartSeries(items[i].chart), w, h);
         }
         if (image && gap) {
