@@ -10724,5 +10724,69 @@
         "reason": "4枚目途中の例外後を実測、固定画像限定。"
       }
     }
+  },
+  {
+    "version": 2,
+    "metric": "改変通過数・正常誤拒否数",
+    "predicted": "各0件",
+    "method": "同じPNG検査を通す",
+    "id": "885e578e158747d09b87f1a722329c4a",
+    "created": "2026-12-25T02:24:25+00:00",
+    "status": "implemented",
+    "peer": "root",
+    "category": "安全性",
+    "files": [
+      "tools/rebuild/a2819.py"
+    ],
+    "cases": [],
+    "history": [
+      {
+        "actor": "root",
+        "decision": "candidate",
+        "reason": "秘匿の独立した対照が必要",
+        "at": "2026-12-25T02:24:26+00:00"
+      },
+      {
+        "actor": "root",
+        "decision": "implemented",
+        "reason": "透明画素の赤1を検出する対照を追加",
+        "at": "2026-12-25T02:27:38+00:00"
+      }
+    ],
+    "task": "engine-a2819",
+    "author": "qa2810",
+    "idea": "透明画素のRGBだけを変更したPNGを合成し転送前の拒否対照にする",
+    "basis": "Canvasでα0のRGBが消えても元PNGの画素から読める",
+    "check": "透明画素1点にRGB値を設定し再符号化した対照を拒否",
+    "file_scoped": true,
+    "scores": {
+      "expected": {
+        "version": 1,
+        "actor": "root",
+        "at": "2026-12-25T02:24:26+00:00",
+        "retrospective": false,
+        "ratings": {
+          "impact": 5,
+          "evidence": 5,
+          "reach": 3,
+          "efficiency": 5,
+          "safety": 5,
+          "testability": 5
+        },
+        "total": 94,
+        "critical": null,
+        "reason": "非表示色の転送をブラウザ前で検出する",
+        "source": "docs/rebuild/a2818.md",
+        "cost_basis": "estimate"
+      },
+      "actual": {
+        "version": 2,
+        "actor": "root",
+        "at": "2026-12-25T02:27:39+00:00",
+        "hit": "yes",
+        "measured": "改変通過0件、正常誤拒否0件",
+        "evidence": "docs/rebuild/a2819.md"
+      }
+    }
   }
 ]
