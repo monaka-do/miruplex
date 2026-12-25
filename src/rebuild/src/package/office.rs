@@ -164,6 +164,7 @@ struct TextRun {
 
 #[derive(Debug, Default, PartialEq)]
 struct Item {
+    cell_border: Option<String>,
     runs: Vec<TextRun>,
     conditional: Option<Value>,
     preset: Option<deck::Preset>,
@@ -1193,6 +1194,9 @@ impl Item {
                         .flat_map(|(end, u)| [json!(end), json!(u)])
                         .collect();
                     v["underlines"] = Value::Array(values);
+                }
+                if let Some(rgb) = &self.cell_border {
+                    v["cellBorder"] = json!(rgb);
                 }
                 v["insets"] = json!(insets);
                 v["anchor"] = json!(self.anchor);

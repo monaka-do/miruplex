@@ -261,6 +261,10 @@ fn check_node(n: &Node, scope: Context) -> Checked<()> {
     inspect(n, scope, None)
 }
 
+pub(super) fn cell_paragraph(n: &Node) -> Checked<()> {
+    check_node(n, Context::TextBox)
+}
+
 pub(super) fn slide(n: &Node, audit: &mut Audit) -> Checked<()> {
     inspect(n, Context::Slide, Some(audit))
 }

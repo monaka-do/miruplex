@@ -16,6 +16,7 @@ pub(super) mod paragraph;
 mod preset;
 mod rotation;
 mod slide_picture;
+mod table;
 pub(super) use preset::Preset;
 
 const EMU: f64 = 9525.;
@@ -442,6 +443,23 @@ pub(super) fn read(
                         return Ok(());
                     }
                     if sp.name == "p:graphicFrame" {
+                        if sp
+                            .one("a:graphic")?
+                            .one("a:graphicData")?
+                            .child("a:tbl")
+                            .is_some()
+                        {
+                            let cells = table::project(sp, 4096usize.saturating_sub(items.len()))?;
+                            if !flag(
+                                sp.one("p:nvGraphicFramePr")?.one("p:cNvPr")?,
+                                "hidden",
+                                false,
+                            )? && !hidden
+                            {
+                                items.extend(cells);
+                            }
+                            return Ok(());
+                        }
                         let chart = plots.take(sp)?;
                         if !hidden
                             && !flag(

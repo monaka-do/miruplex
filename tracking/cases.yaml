@@ -10601,3 +10601,26 @@ cases:
     unit_test: {required: true, status: passed, version: rebuild-A29-audit, command: cargo test --manifest-path src/rebuild/Cargo.toml --lib a29_, evidence: [src/rebuild/src/package/office/diagnostics.rs]}
     integration_test: {required: true, status: passed, version: rebuild-A29-audit, command: python tests/rebuild/a29.py, evidence: [tests/rebuild/a29.py, docs/rebuild/a29.md]}
     benchmark: {required: false, status: not_required, reason: 同一読み込みと上限を維持し境界を試験}
+- id: CT-355
+  registration_version: 2
+  registered_at: '2026-12-24T23:31:35+00:00'
+  files: [src/rebuild/src/package/office/deck/table.rs, tests/rebuild/a2812.py, tests/rebuild/a2812_browser.py]
+  scope: pptx
+  category: tables
+  tags: [visibility]
+  priority: P2
+  release_blocker: false
+  title: DrawingMLの表で停止
+  target_version: rebuild-A28-12
+  status: tested
+  targets: [EC-01, EC-02]
+  fixtures: [A07]
+  assumptions: 直接指定の5行4列と非結合セル
+  resolution:
+    policy: agreed
+    criterion: 行高と列幅を保ち余白・罫線・非表示を検査
+  verification:
+    lean: {required: false, status: not_required, reason: 図形と文字の描画検査}
+    unit_test: {required: true, status: passed, version: rebuild-A28-12, command: python tests/rebuild/a2812.py, evidence: [tests/rebuild/a2812.py]}
+    integration_test: {required: true, status: passed, version: rebuild-A28-12, command: python tests/rebuild/a28_browser.py, evidence: [evidence/a28-12/README.md, tests/rebuild/a2812_browser.py]}
+    benchmark: {required: false, status: not_required, reason: 既存の上限を維持}

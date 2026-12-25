@@ -367,6 +367,7 @@ interface SheetItem extends RichItem {
     missing: boolean;
 }
 interface SlideItem extends RichItem {
+    cellBorder?: string;
     preset?: Preset;
     angle?: number;
     underline?: "sng" | "none";
@@ -591,6 +592,7 @@ export function validateSection(source: string, position: number, images: Raster
         if (slide && Object.hasOwn(item, "preset")) extra.push("preset");
         if (slide && Object.hasOwn(item, "underline")) extra.push("underline");
         if (slide && Object.hasOwn(item, "underlines")) extra.push("underlines");
+        if (slide && Object.hasOwn(item, "cellBorder")) extra.push("cellBorder");
         if (slide && Object.hasOwn(item, "runs")) extra.push("runs");
         expected += extra.length;
         exactFields(item, chart ? [...fieldsPerItem, "chart"] : overlay ? [...fieldsPerItem, "image"] : extra.length ? [...fieldsPerItem, ...extra] : fieldsPerItem);
@@ -768,6 +770,12 @@ export function validateSection(source: string, position: number, images: Raster
         }
         if (slide) {
             const { insets, anchor, shadow, underline, underlines } = item as SlideItem;
+            if (Object.hasOwn(item, "cellBorder")) {
+                const edge = (item as SlideItem).cellBorder;
+                requireValid(typeof edge === "string" && color(edge) && extra.length === 1 &&
+                    shadow === null && !turn && (item as SlideItem).image === null && count <= 1 &&
+                    Array.isArray(insets) && insets.every(v => v >= 1));
+            }
             if (Object.hasOwn(item,"preset")) {
                 drawingUnits += validatePreset(item as SlideItem,width,height);
                 requireValid(drawingUnits <= itemLimit);
@@ -1351,7 +1359,7 @@ function richText(box: SVGSVGElement, item: RichItem, ctx: CanvasRenderingContex
             node.setAttribute("y", String(top + [0,inner / 2,inner][align]));
         } else if (word) {
             requireValid(metrics.width <= w - (inset + right) + 1e-7);
-        } else if (slide?.preset?.[0] === "textBox") {
+        } else if (slide?.cellBorder || slide?.preset?.[0] === "textBox") {
             // A soft break is already part of Rust's validated paint area.
             // Never squeeze or clip an unmeasured run to make it fit.
             requireValid(metrics.width <= available + 1e-7);
@@ -1994,7 +2002,12 @@ function drawSection({ kind, items, size: dimensions, background: colors }: Sect
             const item = items[i] as RichItem;
             box.setAttribute("data-row-span", String(item.rowSpan));
             if (kind === "pptx") {
-                const { shadow } = item as SlideItem;
+                const { shadow, cellBorder } = item as SlideItem;
+                if (cellBorder) {
+                    // Each cell viewport contributes half of the shared 1px stroke.
+                    background.setAttribute("stroke", "#" + cellBorder);
+                    background.setAttribute("stroke-width", "1");
+                }
                 if (shadow) {
                     const [sx, sy, radius, rgb, opacity] = shadow;
                     // The model stores slide-space shadows. CSS filters run before the box rotates.
