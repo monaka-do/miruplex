@@ -10833,3 +10833,49 @@ cases:
     unit_test: {required: true, status: passed, version: trial-A30, command: python -B tests/rebuild/test_measure_a30.py, evidence: [tests/rebuild/test_measure_a30.py]}
     integration_test: {required: true, status: pending, reason: 製品統合はA28-28で別判定}
     benchmark: {required: true, status: passed, version: trial-A30, command: python -B tools/rebuild/a30_load.py, evidence: [docs/rebuild/a30-load.md, tools/rebuild/a30_load.py]}
+- id: CT-365
+  registration_version: 2
+  registered_at: '2026-12-25T07:45:10+00:00'
+  files: [tools/rebuild/a2828_png.py, tools/rebuild/a2828_png.rs, docs/rebuild/a2828-png.md]
+  scope: pptx
+  category: visibility
+  tags: [drawing]
+  priority: P2
+  release_blocker: false
+  title: 原寸3列の被覆を縮小後1列で除外すると540画素に隠れた色が残る
+  target_version: trial-A28-28
+  status: specified
+  targets: [EC-01, EC-02]
+  fixtures: [A07]
+  assumptions: 未採用の画像処理候補。現行製品は原寸上限で拒否
+  resolution:
+    policy: baseline_or_trial
+    criterion: 縮小に寄与する原寸画素まで確認し部分被覆を拒否
+  verification:
+    lean: {required: false, status: not_required, reason: 合成画像の画素対照}
+    unit_test: {required: true, status: passed, version: trial-A28-28, command: python -B tools/rebuild/a2828_png.py, evidence: [tools/rebuild/a2828_png.py, docs/rebuild/a2828-png.md]}
+    integration_test: {required: true, status: pending, reason: 製品採用保留}
+    benchmark: {required: false, status: not_required, reason: 未採用の秘匿検査}
+- id: CT-366
+  registration_version: 2
+  registered_at: '2026-12-25T07:45:10+00:00'
+  files: [tools/rebuild/a2828_jpeg.py, docs/rebuild/a2828-jpeg.md]
+  scope: pptx
+  category: visibility
+  tags: [drawing]
+  priority: P2
+  release_blocker: false
+  title: JPEGの圧縮前の不可視色は局所的な保護帯だけでは隔離できない
+  target_version: trial-A28-28
+  status: specified
+  targets: [EC-01, EC-02]
+  fixtures: [A07]
+  assumptions: 未採用の画像処理候補。現行製品は原寸上限で拒否
+  resolution:
+    policy: baseline_or_trial
+    criterion: 不可視色の非干渉と可視画素の保持が両立しない経路は拒否
+  verification:
+    lean: {required: false, status: not_required, reason: 合成画像の画素対照}
+    unit_test: {required: true, status: passed, version: trial-A28-28, command: python -B tools/rebuild/a2828_jpeg.py, evidence: [tools/rebuild/a2828_jpeg.py, docs/rebuild/a2828-jpeg.md]}
+    integration_test: {required: true, status: pending, reason: 製品採用保留}
+    benchmark: {required: false, status: not_required, reason: 未採用の秘匿検査}
