@@ -10788,5 +10788,55 @@
         "evidence": "docs/rebuild/a2819.md"
       }
     }
+  },
+  {
+    "version": 2,
+    "metric": "転送面の不一致画素数・非表示RGBの残存数",
+    "predicted": "各0件",
+    "method": "配置順ごとの転送前RGBAと単独対照を比較",
+    "id": "95914be83e9b40eda9d62584f432a7f1",
+    "created": "2026-12-25T02:51:01+00:00",
+    "status": "candidate",
+    "peer": "root",
+    "category": "安全性",
+    "files": [
+      "docs/rebuild/a28.md"
+    ],
+    "cases": [],
+    "history": [
+      {
+        "actor": "root",
+        "decision": "candidate",
+        "reason": "製品統合時の完了条件に採用し実測は留保",
+        "at": "2026-12-25T02:51:02+00:00"
+      }
+    ],
+    "task": "engine-a28plan",
+    "author": "qa2810",
+    "idea": "同じ部品を使う可視範囲の異なる2配置でキャッシュ混入対照を追加",
+    "basis": "af4の4配置は同じ部品。部品キーだけでは切抜き前の再公開が起こりうる",
+    "check": "矩形と切抜きの順を入れ替えWorker転送面と単独結果を照合",
+    "file_scoped": true,
+    "scores": {
+      "expected": {
+        "version": 1,
+        "actor": "root",
+        "at": "2026-12-25T02:51:02+00:00",
+        "retrospective": false,
+        "ratings": {
+          "impact": 5,
+          "evidence": 4,
+          "reach": 4,
+          "efficiency": 5,
+          "safety": 5,
+          "testability": 5
+        },
+        "total": 93,
+        "critical": null,
+        "reason": "同じ部品の反復配置で異なる可視領域を確認できる。実測は製品統合時。",
+        "source": "docs/rebuild/a2819.md",
+        "cost_basis": "estimate"
+      }
+    }
   }
 ]
