@@ -10879,3 +10879,26 @@ cases:
     unit_test: {required: true, status: passed, version: trial-A28-28, command: python -B tools/rebuild/a2828_jpeg.py, evidence: [tools/rebuild/a2828_jpeg.py, docs/rebuild/a2828-jpeg.md]}
     integration_test: {required: true, status: pending, reason: 製品採用保留}
     benchmark: {required: false, status: not_required, reason: 未採用の秘匿検査}
+- id: CT-367
+  registration_version: 2
+  registered_at: '2026-12-25T08:37:24+00:00'
+  files: [src/rebuild/src/package/office.rs, src/rebuild/src/package/office/deck.rs, src/rebuild/src/package/office/deck/slide_picture.rs, src/rebuild/src/package/office/deck/grammar.rs, src/rebuild/src/package/office/media.rs]
+  scope: pptx
+  category: drawing
+  tags: [visibility]
+  priority: P2
+  release_blocker: false
+  title: スライド直下の背景PNGの内部参照が解決されない
+  target_version: trial-A28-28
+  status: tested
+  targets: [EC-01, EC-02]
+  fixtures: [A07]
+  assumptions: 上限内RGB8の全面伸長。前景と継承図形なし
+  resolution:
+    policy: baseline_or_trial
+    criterion: 背景の全画素が一致し、外部・透過・破損・重なりを拒否
+  verification:
+    lean: {required: false, status: not_required, reason: 合成背景の描画対照}
+    unit_test: {required: true, status: passed, version: trial-A28-28, command: python -B tests/rebuild/a28_background.py, evidence: [tests/rebuild/a28_background.py, docs/rebuild/a28-background.md]}
+    integration_test: {required: true, status: passed, version: trial-A28-28, command: python -B tests/rebuild/a28_background_browser.py, evidence: [tests/rebuild/a28_background_browser.py, evidence/a28-background/README.md]}
+    benchmark: {required: false, status: not_required, reason: 表示と拒否の対照}

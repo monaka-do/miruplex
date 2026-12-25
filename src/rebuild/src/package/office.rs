@@ -882,6 +882,16 @@ fn drawing_references(doc: &Input) -> Checked<()> {
             let root = doc.root(owner)?;
             let mut pending = vec![root];
             let mut seen = BTreeSet::new();
+            if kind == "image"
+                && root.name == "p:sld"
+                && doc.profile == Profile::Transitional
+                && detailed_presentation(doc.root(&doc.main)?)
+            {
+                if let Some(id) = deck::background_reference(root)? {
+                    doc.resolve(owner, id, "image")?;
+                    seen.insert(id);
+                }
+            }
             while let Some(parent) = pending.pop() {
                 for child in &parent.children {
                     let key = match (parent.name.as_str(), child.name.as_str()) {

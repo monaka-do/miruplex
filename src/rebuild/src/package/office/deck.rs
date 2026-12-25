@@ -82,7 +82,10 @@ impl<'a> Sheet<'a> {
             validate(root)?;
         }
         let common = root.one("p:cSld")?;
-        if let Some(bg) = common.child("p:bg") {
+        if let Some(bg) = common
+            .child("p:bg")
+            .filter(|_| slide_picture::background_props(root).is_none())
+        {
             palette.background(bg)?;
         }
         let tree = common.one("p:spTree")?;
@@ -244,7 +247,14 @@ pub(super) fn note_reference(doc: &Input, root: &Node) -> Checked<()> {
     }
 }
 
+pub(super) fn background_reference(root: &Node) -> Checked<Option<&str>> {
+    slide_picture::background_props(root)
+        .map(|p| slide_picture::background_blip(p)?.get("r:embed"))
+        .transpose()
+}
+
 pub(super) fn check_picture_owners(doc: &Input, files: &Files) -> Checked<()> {
+    let mut backgrounds = std::collections::BTreeSet::new();
     for path in doc.links.keys() {
         let images = doc.related(path, "image");
         if images.is_empty() {
@@ -290,6 +300,25 @@ pub(super) fn check_picture_owners(doc: &Input, files: &Files) -> Checked<()> {
             return Err(root.err(Fault::Unsupported));
         }
         let tree = root.one("p:cSld")?.one("p:spTree")?;
+        if background_reference(root)?.is_some() {
+            if tree.children.len() != 2 || doc.profile != Profile::Transitional {
+                return Err(tree.err(Fault::Unsupported));
+            }
+            let entry = files.get(images[0].1).ok_or(INVALID)?;
+            // Only direct RGB8 PNGs. Reuse the verified picture pipeline;
+            // do not expand the set of accepted codecs or ignore hidden alpha.
+            if doc.types[images[0].1] != "image/png" {
+                return Err(tree.err(Fault::Unsupported));
+            }
+            if backgrounds.insert(entry.id) {
+                // No inflation until prepare_pictures has charged all placements.
+                media::rgb_stream(&entry.bytes).map_err(|e| Error {
+                    part_id: entry.id,
+                    ..e
+                })?;
+            }
+            continue;
+        }
         tree.one("p:pic")?;
         // Rich table cells paint in spTree order. Keep every other frame
         // (including charts) out of picture slides, regardless of visibility.
@@ -445,14 +474,28 @@ pub(super) fn read(
                 palette,
                 collecting.then_some(&mut audit),
             )?;
-            let background = [root_slide, layout.root, master.sheet.root]
-                .iter()
-                .find_map(|n| n.child("p:cSld")?.child("p:bg"))
-                .map(|bg| palette.background(bg))
-                .transpose()?
-                .flatten();
+            let image_bg = slide_picture::background_props(root_slide);
+            let background = if image_bg.is_some() {
+                None
+            } else {
+                [root_slide, layout.root, master.sheet.root]
+                    .iter()
+                    .find_map(|n| n.child("p:cSld")?.child("p:bg"))
+                    .map(|bg| palette.background(bg))
+                    .transpose()?
+                    .flatten()
+            };
             let hidden = !flag(slide.root, "show", true)?;
             let mut items = Vec::new();
+            if let Some(props) = image_bg {
+                // Never transfer a full background plane beneath unverified foreground ink.
+                for root in [root_slide, layout.root, master.sheet.root] {
+                    if hidden || root.one("p:cSld")?.one("p:spTree")?.children.len() != 2 {
+                        return Err(props.err(Fault::Unsupported));
+                    }
+                }
+                items.push(slide_picture::background_item(doc, path, props, size)?);
+            }
             // §19.3.1.45. The selected layout paints below all slide content.
             // Never project master decorations, placeholders or hidden text.
             if !hidden {

@@ -1,0 +1,17 @@
+{
+  "commit": "3116ca7f49147f67485c2036496a188ed1a3c384",
+  "dirty": true,
+  "command": "python -B tests/rebuild/a28_background_browser.py",
+  "chromium": "156.0.8078.79",
+  "fonts_sha256": "e68c3f37fb914ea298c842aea11946c56b8bb1a53605b1239eb0ef0e99e13049",
+  "viewports": [
+    "1440x900@1"
+  ],
+  "output": "target/bg28/screens-b0chkz5e",
+  "sha256": {
+    "0.png": "45c435f109e0ddaea8c11712d708e9248f77d5a1e9a89cc5584364849d058990",
+    "1.png": "dbeb00256c1aff1c54f9bb1b7724096ba6685526d4368c23c18551e261c023c3",
+    "2.png": "45c435f109e0ddaea8c11712d708e9248f77d5a1e9a89cc5584364849d058990",
+    "report.json": "ab4a514bdfbf8a75821b4d562ace22fcd72ee0577d544960a0937ef574b03293"
+  }
+}

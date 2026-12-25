@@ -91,3 +91,63 @@ pub(super) fn picture(doc: &Input, path: &str, pic: &Node) -> Checked<Item> {
         ..Item::default()
     })
 }
+
+// ISO/IEC 29500-1 §§19.3.1.1–2, 20.1.8. Only an unmodified,
+// full-extent stretch. Do not treat an arbitrary descendant blip as a picture.
+pub(super) fn background_blip(props: &Node) -> Checked<&Node> {
+    props.check("p:bgPr", &[])?;
+    order(props, "!a:blipFill a:effectLst?")?;
+    if let Some(e) = props.child("a:effectLst") {
+        e.leaf("a:effectLst", &[])?;
+    }
+    let fill = props.one("a:blipFill")?;
+    fill.check("a:blipFill", &["dpi", "rotWithShape"])?;
+    if fill.attr("dpi").is_some_and(|v| v != "0") || !flag(fill, "rotWithShape", true)? {
+        return Err(fill.err(Fault::Unsupported));
+    }
+    order(fill, "!a:blip a:srcRect? !a:stretch")?;
+    let blip = fill.one("a:blip")?;
+    blip.check("a:blip", &["r:embed"])?;
+    blip.get("r:embed")?;
+    order(blip, "a:lum?")?;
+    if let Some(lum) = blip.child("a:lum") {
+        lum.leaf("a:lum", &[])?;
+    }
+    if let Some(src) = fill.child("a:srcRect") {
+        src.leaf("a:srcRect", &[])?;
+    }
+    let stretch = branch(fill, "a:stretch", "a:fillRect?")?;
+    if let Some(rect) = stretch.child("a:fillRect") {
+        rect.leaf("a:fillRect", &[])?;
+    }
+    Ok(blip)
+}
+
+pub(super) fn background_props(root: &Node) -> Option<&Node> {
+    let p = root.child("p:cSld")?.child("p:bg")?.child("p:bgPr")?;
+    p.child("a:blipFill").map(|_| p)
+}
+
+pub(super) fn background_item(
+    doc: &Input,
+    path: &str,
+    props: &Node,
+    size: [f64; 2],
+) -> Checked<Item> {
+    let blip = background_blip(props)?;
+    let target = doc.resolve(path, blip.get("r:embed")?, "image")?;
+    let image = doc.root(target)?;
+    if image.name != "image/png" || doc.types.get(target) != Some(&image.name) {
+        return Err(blip.err(Fault::Unsupported));
+    }
+    Ok(Item {
+        image: Some(image.part),
+        rect: [0., 0., size[0], size[1]],
+        px: 1.,
+        ink: "000000".into(),
+        insets: Some([0.; 4]),
+        origin: BTreeMap::from([("element".into(), element(props))]),
+        sources: vec![props.part, image.part],
+        ..Item::default()
+    })
+}

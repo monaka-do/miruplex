@@ -23,7 +23,7 @@ fn chunk<'a>(input: &mut &'a [u8]) -> Checked<(&'a [u8], &'a [u8])> {
     Ok((kind, payload))
 }
 
-pub(super) fn png(data: &[u8]) -> Checked<(u32, u32)> {
+pub(super) fn rgb_stream(data: &[u8]) -> Checked<(u32, u32, Vec<u8>)> {
     if data.len() > 512 << 10 {
         return Err(LIMIT);
     }
@@ -56,6 +56,11 @@ pub(super) fn png(data: &[u8]) -> Checked<(u32, u32)> {
             _ => return Err(UNSUPPORTED),
         }
     }
+    Ok((width, height, stream))
+}
+
+pub(super) fn png(data: &[u8]) -> Checked<(u32, u32)> {
+    let (width, height, stream) = rgb_stream(data)?;
     // 最大 3 MiB + 行先頭バイト。1バイト余分に確保し、展開超過や
     // 後続の別ストリームを検出する。フィルタ値は各行 0–4 のみ。
     let stride = 1 + 3 * width as usize;

@@ -589,6 +589,8 @@ def verify_candidate(proof, work):
     invoke(*PY, "tests/rebuild/a2826_browser.py")
     invoke(*PY, "tests/rebuild/a2827.py")
     invoke(*PY, "tests/rebuild/a2827_browser.py")
+    invoke(*PY, "tests/rebuild/a28_background.py")
+    invoke(*PY, "tests/rebuild/a28_background_browser.py")
     invoke(*PY, "tests/rebuild/a2824.py")
     invoke(*PY, "tests/rebuild/a2824_browser.py")
     invoke(*PY, "tests/rebuild/a2825.py")

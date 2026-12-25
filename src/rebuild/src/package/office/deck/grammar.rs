@@ -271,6 +271,9 @@ pub(super) fn slide(n: &Node, audit: &mut Audit) -> Checked<()> {
 }
 
 fn inspect(n: &Node, mut scope: Context, mut audit: Option<&mut Audit>) -> Checked<()> {
+    if scope == Context::Slide && n.name == "p:bgPr" && n.child("a:blipFill").is_some() {
+        return super::slide_picture::background_blip(n).map(|_| ());
+    }
     if scope == Context::Slide && n.name == "p:sp" {
         let nv = n.one("p:nvSpPr")?;
         scope = if super::direct_text(n)? {
