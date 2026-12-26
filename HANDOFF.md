@@ -4,6 +4,10 @@
 
 H8 の確認時点は `feature/ooxml-engine` の `5d8d1e0`。再開時は現在のチェックアウトで `git status --short --branch` と `git rev-parse HEAD` を実行する。新エンジンの開発先は3形式とも `src/rebuild/`。
 
+## 現在の利用形態
+
+利用者決定 LV-01。主開発対象は **LocalView**。取得権限のある元ファイルを、保存場所を問わずブラウザ内で解析し、表示まで完結する。[基本ポリシー案 v0.3](docs/rebuild/policy-v0.3.md) の個別条項・既存試験の移行・製品経路の採用は未承認。
+
 ## 再開手順
 
 [A29 の診断](docs/rebuild/a29.md)はホスト版 office のビルド後に `python tools/rebuild/diagnose.py --fixtures --compatible` で再測定。通常の読み込み成功・完全表示は別に判定する。 A29監査後は findings と coverage も確認。[A28-16](docs/rebuild/a28.md)で6875b104は明示互換で35図形を解析し全6枚を表示。完全表示2/4。8042790fとaf4dfc3aはOPCと画像予算の課題が残る。A19は厳密3件、明示互換5件。公開保留。
