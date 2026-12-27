@@ -1,0 +1,17 @@
+{
+  "commit": "54f97a620134f1bedc66ad41858c0671e9a98e53",
+  "dirty": true,
+  "command": "A2822_TARGET=$PWD/target/rebuild-vertical PYTHONPATH=tests/rebuild:tools/rebuild python -B tests/rebuild/a28_layers.py",
+  "chromium": "156.0.8078.79",
+  "fonts_sha256": "e68c3f37fb914ea298c842aea11946c56b8bb1a53605b1239eb0ef0e99e13049",
+  "viewports": [
+    "1440x900@1"
+  ],
+  "output": "target/a28-layers-1wj1mfy4",
+  "sha256": {
+    "2.png": "4be5fa2b34fb6b9dea5dd977077b693f92aec4bcc71c9af0f6af61484c660575",
+    "3.png": "5d793822c94b104000b67dc3c65cef25af8b610c853af60c6aef0c5e002fb4ae",
+    "4.png": "4be5fa2b34fb6b9dea5dd977077b693f92aec4bcc71c9af0f6af61484c660575",
+    "report.json": "2b0e57c48e291f969654594ebe858b9b68cb8f986526d68ca4f20b868179723d"
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "commit": "54f97a620134f1bedc66ad41858c0671e9a98e53",
+  "dirty": true,
+  "command": "A2822_TARGET=$PWD/target/rebuild-vertical PYTHONPATH=tests/rebuild:tools/rebuild python -B tests/rebuild/a28_layers.py",
+  "chromium": "156.0.8078.79",
+  "fonts_sha256": "e68c3f37fb914ea298c842aea11946c56b8bb1a53605b1239eb0ef0e99e13049",
+  "viewports": [
+    "1440x900@1"
+  ],
+  "output": "target/a28-foreground-ujel7rl6",
+  "sha256": {
+    "0.png": "dd00598c6cb37a731aaeca46f9f45478023acb5c12fe8a6ce903611818e749f4",
+    "1.png": "a2fcb3d1f82a3ed5d7caa1f6c209162a513c29f7cb5720623e3ac210efde7f0a",
+    "2.png": "91699a355732f937b88f0dbbefa21aa0fac26648a76c3525e33635989207ff31",
+    "3.png": "893c387a8ce2b486862204cea6721ee0f0e6f6706abacf08f857949497741611",
+    "4.png": "dd00598c6cb37a731aaeca46f9f45478023acb5c12fe8a6ce903611818e749f4",
+    "report.json": "f089dfb1b1747783fbd494b9bffa6c2ff3173dc8fac8253e65f14dae09c7e9a0"
+  }
+}

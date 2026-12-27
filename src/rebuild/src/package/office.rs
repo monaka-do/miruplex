@@ -732,6 +732,7 @@ fn read_record(
                         &mut plots,
                         allow_inset.then_some(&mut inset_changes),
                         &plain_slides,
+                        &streaming,
                     )
                 } else {
                     Err(UNSUPPORTED)

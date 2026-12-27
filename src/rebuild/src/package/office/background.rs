@@ -1,6 +1,10 @@
 //! A28. Admission is distinct from rendering. A candidate is never a drawable image.
 use super::*;
 
+// Only flipped in the disposable test copy built by tests/rebuild/a28_layers.py.
+// No document, compatibility toggle or normal Cargo build can opt in.
+const LAYER_TRIAL: bool = false;
+
 // The two PNGs are reduced serially. Conservatively include both full
 // encoded output capacities even while decoding, and count the IDAT copy.
 // Input stays charged to the archive. Codec state has a separate budget.
@@ -21,6 +25,8 @@ fn admit(count: usize, scan: usize, bytes: usize) -> Checked<()> {
 pub(super) struct Reservation {
     parts: BTreeSet<u64>,
     expanded: usize,
+    // Image part -> (owning slide part, pre-compatibility shape offsets in paint order).
+    layers: BTreeMap<u64, (u64, Vec<usize>)>,
 }
 
 impl Reservation {
@@ -63,7 +69,7 @@ impl Reservation {
     // entering compatibility repair, even if the final tree might omit a
     // hidden shape or an MCE branch. Reuse the bounded parse in extended.
     pub(super) fn preflight<'a>(
-        &self,
+        &mut self,
         doc: &Input,
         files: &'a Files,
     ) -> Checked<BTreeMap<String, crate::xml::Part<'a>>> {
@@ -93,11 +99,17 @@ impl Reservation {
             let part =
                 document::parse_limited(files.get(owner).ok_or(limit)?, 4096).map_err(|_| limit)?;
             let mut background = false;
+            let mut offsets = Vec::new();
             for event in part.events() {
                 if let crate::xml::Event::Start(n) = event {
                     match n.name.local {
                         "bg" if n.name.uri.as_deref() == Some(uri(doc.profile, "p")) => {
                             background = true
+                        }
+                        "sp" if LAYER_TRIAL
+                            && n.name.uri.as_deref() == Some(uri(doc.profile, "p")) =>
+                        {
+                            offsets.push(n.byte);
                         }
                         "sp" | "pic" | "grpSp" | "graphicFrame" | "cxnSp" | "contentPart"
                         | "AlternateContent" => return Err(limit),
@@ -108,9 +120,51 @@ impl Reservation {
             if !background {
                 return Err(limit);
             }
+            if !offsets.is_empty() {
+                self.layers.insert(id, (part.part_id, offsets));
+            }
             parsed.insert(owner.clone(), part);
         }
         Ok(parsed)
+    }
+
+    pub(super) fn has_layers(&self, slide: u64) -> bool {
+        self.layers.values().any(|(owner, _)| *owner == slide)
+    }
+
+    pub(super) fn matches_tree(&self, id: u64, root: &Node) -> Checked<bool> {
+        let tree = root.one("p:cSld")?.one("p:spTree")?;
+        let Some((owner, offsets)) = self.layers.get(&id) else {
+            return Ok(tree.children.len() == 2);
+        };
+        Ok(root.part == *owner
+            && tree.children.len() == 2 + offsets.len()
+            && tree
+                .children
+                .iter()
+                .skip(2)
+                .zip(offsets)
+                .all(|(sp, at)| sp.name == "p:sp" && sp.part == *owner && sp.byte == *at))
+    }
+
+    // Re-bind the original XML to the resolved plan, then to the final projection.
+    pub(super) fn checked_layers(&self, owner: u64, items: &[Item]) -> Checked<bool> {
+        let Some(id) = items.first().and_then(|item| item.image) else {
+            return Ok(false);
+        };
+        let Some((slide, offsets)) = self.layers.get(&id) else {
+            return Ok(false);
+        };
+        require(
+            *slide == owner
+                && items[0].sources == [owner, id]
+                && items.len() == 1 + offsets.len()
+                && items[1..].iter().zip(offsets).all(|(item, at)| {
+                    item.origin.get("element") == Some(&(owner, *at, true))
+                        && deck::layer_fill(item)
+                }),
+        )?;
+        Ok(true)
     }
 
     pub(super) fn owners(&self, doc: &Input, files: &Files) -> Checked<()> {
@@ -129,7 +183,7 @@ impl Reservation {
                     || root.name != "p:sld"
                     || !eligible.insert(id)
                     || deck::background_reference(root)? != Some(key)
-                    || root.one("p:cSld")?.one("p:spTree")?.children.len() != 2
+                    || !self.matches_tree(id, root)?
                 {
                     return Err(Error {
                         part_id: id,
@@ -164,7 +218,11 @@ impl Reservation {
                     continue;
                 };
                 if page.hidden
-                    || page.items.len() != 1
+                    || (if self.layers.contains_key(&id) {
+                        !self.checked_layers(page.part, &page.items)?
+                    } else {
+                        page.items.len() != 1
+                    })
                     || page.size != Some([960., 540.])
                     || item.rect != [0., 0., 960., 540.]
                     || page.background.is_some()
@@ -181,7 +239,12 @@ impl Reservation {
         }
         require(charged == self.parts)?;
         for (path, entry) in files.iter_mut().filter(|(_, e)| charged.contains(&e.id)) {
-            let bytes = media::stream_bg::reduce(&entry.bytes).map_err(|e| Error {
+            let bytes = if self.layers.contains_key(&entry.id) {
+                media::stream_bg::reduce_layer(&entry.bytes)
+            } else {
+                media::stream_bg::reduce(&entry.bytes)
+            }
+            .map_err(|e| Error {
                 part_id: entry.id,
                 ..e
             })?;

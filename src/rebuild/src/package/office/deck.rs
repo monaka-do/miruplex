@@ -14,6 +14,19 @@ mod effects;
 mod grammar;
 pub(super) mod paragraph;
 mod preset;
+pub(super) fn layer_fill(item: &Item) -> bool {
+    item.image.is_none()
+        && item.chart.is_none()
+        && item.text.is_empty()
+        && item.shadow.is_none()
+        && item.angle.is_none()
+        && item.fill.is_some()
+        && item
+            .preset
+            .as_ref()
+            .is_some_and(|p| p.layer_fill(item.rect))
+}
+
 pub(super) fn text_shadow(item: &Item) -> bool {
     item.preset
         .as_ref()
@@ -315,7 +328,9 @@ pub(super) fn check_picture_owners(
         }
         let tree = root.one("p:cSld")?.one("p:spTree")?;
         if background_reference(root)?.is_some() {
-            if tree.children.len() != 2 || doc.profile != Profile::Transitional {
+            if !streaming.matches_tree(files.get(images[0].1).ok_or(INVALID)?.id, root)?
+                || doc.profile != Profile::Transitional
+            {
                 return Err(tree.err(Fault::Unsupported));
             }
             let entry = files.get(images[0].1).ok_or(INVALID)?;
@@ -402,6 +417,7 @@ pub(super) fn read(
     plots: &mut extended::Plots,
     insets: Option<&mut Vec<InsetChange>>,
     plain: &BTreeSet<u64>,
+    streaming: &background::Reservation,
 ) -> Checked<Projection> {
     let root = doc.root(&doc.main)?;
     validate(root)?;
@@ -504,11 +520,18 @@ pub(super) fn read(
             if let Some(props) = image_bg {
                 // Never transfer a full background plane beneath unverified foreground ink.
                 for root in [root_slide, layout.root, master.sheet.root] {
-                    if hidden || root.one("p:cSld")?.one("p:spTree")?.children.len() != 2 {
+                    if hidden
+                        || (root.one("p:cSld")?.one("p:spTree")?.children.len() != 2
+                            && (root.part != root_slide.part || !streaming.has_layers(root.part)))
+                    {
                         return Err(props.err(Fault::Unsupported));
                     }
                 }
-                items.push(slide_picture::background_item(doc, path, props, size)?);
+                let bg = slide_picture::background_item(doc, path, props, size)?;
+                if !streaming.matches_tree(bg.image.ok_or(INVALID)?, root_slide)? {
+                    return Err(UNSUPPORTED);
+                }
+                items.push(bg);
             }
             // §19.3.1.45. The selected layout paints below all slide content.
             // Never project master decorations, placeholders or hidden text.
@@ -528,10 +551,27 @@ pub(super) fn read(
                     items.push(item);
                 }
             }
+            let layered = streaming.has_layers(root_slide.part);
             let mut unpainted = 0;
             for sp in slide.shapes {
                 audit.stop.deck_shape();
                 let resolved = (|| -> Checked<()> {
+                    if layered {
+                        // Only direct solid fills with an explicit no-stroke contract.
+                        let props = sp.one("p:spPr")?;
+                        let line = props.one("a:ln")?;
+                        if sp.child("p:txBody").is_some()
+                            || sp.child("p:style").is_some()
+                            || placeholder(sp)?.is_some()
+                            || props.child("a:effectLst").is_some()
+                            || props.child("a:extLst").is_some()
+                            || line.child("a:noFill").is_none()
+                            || flag(sp.one("p:nvSpPr")?.one("p:cNvPr")?, "hidden", false)?
+                        {
+                            return Err(UNSUPPORTED);
+                        }
+                        props.one("a:solidFill")?.one("a:srgbClr")?.one("a:alpha")?;
+                    }
                     if sp.name == "p:pic" {
                         if hidden {
                             return Err(sp.err(Fault::Unsupported));
@@ -620,7 +660,13 @@ pub(super) fn read(
         if insets.is_some() && plain.contains(&part) && doc.profile == Profile::Transitional {
             preset::fit_labels(&mut plan, doc.root(path)?, size, &mut pending);
         }
-        match place(plan, size) {
+        let placed = if streaming.checked_layers(part, &plan.items)? {
+            let plane = plan.items[0].image;
+            place_with_plane(plan, size, plane)
+        } else {
+            place(plan, size)
+        };
+        match placed {
             Ok(page) => {
                 if let Ok(pages) = &mut pages {
                     pages.push(page);
@@ -1159,7 +1205,11 @@ fn same_style(a: Option<&Node>, b: Option<&Node>) -> bool {
 }
 
 // §19.3.1.45. 元の順序で描く。先行する面を背景とする重なりだけを許可する。
-fn place(mut plan: Plan, size: [f64; 2]) -> Checked<Page> {
+fn place(plan: Plan, size: [f64; 2]) -> Checked<Page> {
+    place_with_plane(plan, size, None)
+}
+
+fn place_with_plane(mut plan: Plan, size: [f64; 2], plane: Option<u64>) -> Checked<Page> {
     if plan.items.len() > 4096 {
         return Err(LIMIT);
     }
@@ -1186,6 +1236,10 @@ fn place(mut plan: Plan, size: [f64; 2]) -> Checked<Page> {
         let [x, y, w, h] = preset::paint_bounds(item);
         for (prior, &[a, b, c, d]) in plan.items[..i].iter().zip(&bounds) {
             if a + c > x + 1e-7 && b + d > y + 1e-7 && a < x + w - 1e-7 && b < y + h - 1e-7 {
+                if plane.is_some() && prior.image == plane {
+                    // Only the verified bottom plane. Foreground pairs retain all checks.
+                    continue;
+                }
                 if prior.chart.is_some()
                     || item.chart.is_some()
                     || prior.image.is_some()

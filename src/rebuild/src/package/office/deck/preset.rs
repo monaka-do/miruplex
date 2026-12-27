@@ -14,6 +14,22 @@ pub(in super::super) struct Preset {
     stroke: Option<(f64, String, bool, bool)>,
 }
 impl Preset {
+    // Check the original frame before visible_box clips it, and again after placement.
+    pub(super) fn layer_fill(&self, rect: [f64; 4]) -> bool {
+        let [x, y, w, h] = self.frame;
+        self.frame == rect
+            && x >= 0.
+            && y >= 0.
+            && w > 0.
+            && h > 0.
+            && x + w <= 960.
+            && y + h <= 540.
+            && self.stroke.is_none()
+            && self.flip == [false; 2]
+            && self.opacity > 0.
+            && self.opacity < 1.
+    }
+
     pub(super) fn is_text_box(&self) -> bool {
         self.kind == "textBox"
     }

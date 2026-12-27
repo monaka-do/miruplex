@@ -154,6 +154,16 @@ pub(in crate::package::office) fn decode(
 /// Only for a caller that certified an entirely visible background and reserved
 /// the full source costs before entry. Input bytes do not prove slide visibility.
 pub(in crate::package::office) fn reduce(data: &[u8]) -> Checked<Vec<u8>> {
+    average_all(data)
+}
+
+/// Trial caller verified an independent background plane, placement and budgets.
+/// All samples contribute to this plane; final visibility is not certified.
+pub(in crate::package::office) fn reduce_layer(data: &[u8]) -> Checked<Vec<u8>> {
+    average_all(data)
+}
+
+fn average_all(data: &[u8]) -> Checked<Vec<u8>> {
     let mut left = [W * H, ROW * H, PIXELS];
     let rgba = decode(data, &vec![15; PIXELS], |source, bytes, pixels| {
         for (budget, spent) in left.iter_mut().zip([source, bytes, pixels]) {
