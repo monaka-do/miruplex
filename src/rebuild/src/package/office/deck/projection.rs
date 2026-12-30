@@ -106,12 +106,30 @@ fn check_rows(body: &Node, children: &[Item]) -> Checked<()> {
         }
         let row = rows.next().ok_or(INVALID)?;
         let mut rest = row.text.as_str();
-        let mut runs = para.children.iter().filter(|r| r.name == "a:r").peekable();
-        let first = runs.peek().ok_or(INVALID)?.one("a:t")?;
-        require(row.origin.get("text") == Some(&element(first)))?;
-        for run in runs {
-            rest = rest.strip_prefix(&run.one("a:t")?.text).ok_or(INVALID)?;
+        // Only foreground::rows emits multiple runs (up to nine). Keep the
+        // single-run list contract, which has no numbered text origins.
+        const KEYS: [&str; 9] = [
+            "text0", "text1", "text2", "text3", "text4", "text5", "text6", "text7", "text8",
+        ];
+        let mut count = 0;
+        let mut end = 0;
+        for run in para.children.iter().filter(|r| r.name == "a:r") {
+            let text = run.one("a:t")?;
+            if count == 0 {
+                require(row.origin.get("text") == Some(&element(text)))?;
+            }
+            if !row.runs.is_empty() {
+                let key = *KEYS.get(count).ok_or(INVALID)?;
+                end += text.text.chars().count();
+                require(
+                    row.origin.get(key) == Some(&element(text))
+                        && row.runs.get(count).is_some_and(|style| style.end == end),
+                )?;
+            }
+            rest = rest.strip_prefix(&text.text).ok_or(INVALID)?;
+            count += 1;
         }
+        require(count > 0 && row.runs.len() == if count == 1 { 0 } else { count })?;
         require(rest.is_empty())?;
     }
     require(rows.next().is_none())

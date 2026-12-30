@@ -144,3 +144,37 @@ fn skipped_and_unrelated_items() {
     map.groups[1].kind = Kind::Other;
     assert!(map.check(7, &items).is_err());
 }
+
+#[test]
+fn same_text_different_run_sources() {
+    let mut body = node("p:txBody", 1, vec![node("a:p", 2, vec![])]);
+    let mut row = item(0, 4, "甲甲甲");
+    for (i, at) in [4, 6, 8].into_iter().enumerate() {
+        let mut t = node("a:t", at, vec![]);
+        t.text = "甲".into();
+        source(&mut row, &format!("text{i}"), element(&t));
+        body.children[0].children.push(node("a:r", at - 1, vec![t]));
+        row.runs.push(TextRun {
+            end: i + 1,
+            px: 12.,
+            bold: false,
+            italic: false,
+            ink: "000000".into(),
+            underline: "none",
+        });
+    }
+    let valid = |r: &Item| check_rows(&body, std::slice::from_ref(r)).is_ok();
+    assert!(valid(&row));
+    source(&mut row, "text1", (7, 8, true));
+    source(&mut row, "text2", (7, 6, true));
+    assert!(!valid(&row));
+    source(&mut row, "text1", (7, 6, true));
+    row.origin.remove("text2");
+    assert!(!valid(&row));
+    source(&mut row, "text2", (7, 8, true));
+    row.runs[1].end = 3;
+    assert!(!valid(&row));
+    row.runs[1].end = 2;
+    row.runs.pop();
+    assert!(!valid(&row));
+}
