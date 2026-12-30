@@ -138,7 +138,7 @@ async function render(input: unknown, receipt?: Receipt, position?: number, mode
     const output = region(engine, engine.mp_output(), length);
     const source = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(output);
     if (position !== undefined) {
-        const { validateSection, imagePaths, sourceHash } = await import("./view.js");
+        const { validateSection, checkImagePixels, sourceHash } = await import("./view.js");
         const images: Raster[] = [];
         try {
             const section = validateSection(source, position, images,
@@ -156,7 +156,7 @@ async function render(input: unknown, receipt?: Receipt, position?: number, mode
             const pixels: Uint8Array[] = [];
             try {
                 for (const image of images) pixels.push(await decode(image));
-                imagePaths(images, pixels);
+                checkImagePixels(images, pixels);
             } catch (error) {
                 return error instanceof RangeError ? "drawing:limit" : "drawing:invalid";
             }

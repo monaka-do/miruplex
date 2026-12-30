@@ -890,6 +890,14 @@ export function validateSection(source: string, position: number, images: Raster
 // 画素は RGB24 の転送バッファだけを許可。色ごとに横一列の区間をまとめる。
 // URL・外部参照・入力に由来する SVG 命令は一切用いない。
 export function imagePaths(images: Raster[], pixels: unknown) {
+    return scanImages(images, pixels, true);
+}
+
+export function checkImagePixels(images: Raster[], pixels: unknown): void {
+    scanImages(images, pixels, false);
+}
+
+function scanImages(images: Raster[], pixels: unknown, draw: boolean) {
     if (!images.length) {
         requireValid(pixels === undefined);
         return [];
@@ -913,8 +921,13 @@ export function imagePaths(images: Raster[], pixels: unknown) {
                        (!alpha || a === rgb[offset+3]));
                 const color = (a << 24) | (r << 16) | (g << 8) | b;
                 const path = paths.get(color);
-                if (++runs > 32768 || (!path && ++colors > 4096)) throw new RangeError("image limit");
-                paths.set(color, (path ?? "") + "M" + start + " " + y + "h" + (x-start) + "v1H" + start + "z");
+                if (++runs > 32768 || (path === undefined && ++colors > 4096)) throw new RangeError("image limit");
+                if (draw) {
+                    paths.set(color, (path ?? "") + "M" + start + " " + y + "h" + (x-start) + "v1H" + start + "z");
+                } else if (path === undefined) {
+                    // Worker は配置内の既出色だけを記録。空文字も登録済みとして数える。
+                    paths.set(color, "");
+                }
             }
         }
         return { width, height, paths };
