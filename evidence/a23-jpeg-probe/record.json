@@ -1,0 +1,16 @@
+{
+  "base": "de17b67a9b0e6fdae9985d744769fadeb3037526",
+  "sha256": {
+    "target/a23-jpeg.MXoS89Vu/result.json": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "target/a23-jpeg.akJxZDKS/result.json": "36f56361476e74dbcf5eb5f5e02b490e2b27ded118850cd6bbfb750ef112751b",
+    "tools/rebuild/a23_jpeg_probe.mjs": "824a842d60b001b0f90da51211badc7b6a322224663cd92ce1dc64ffdf4533ba",
+    "tools/rebuild/a23_jpeg_probe.py": "e5ab3c4da9bdb329aee566cde303edac3e1f53720794987340e64cc59aa5aa89",
+    "tools/rebuild/a23_jpeg_probe.rs": "3d622297cdd850dfd66f22c26a60457d8b917e1c7d5b7ed494d648fa864b53ca",
+    "src/rebuild/Cargo.lock": "f91995a1290d83bdd8bd1965f02ba1b72f5a4b23286c93b08f597a065068ade8",
+    "web/rebuild/view.ts": "e6dd05182c1cb9362e14ae1dbb4a73dc5133749fa2c0481716dfac64c777119b",
+    "src/rebuild/src/package/office/media/entropy.rs": "d93b13b21b6b01383eef788589aaaf12f0a2f9c0f9250f07b03abe8635d47b51",
+    "tools/rebuild/a28_raster_probe.rs": "627664ce4ac23b9493e489194727fc7cb29fe374c0a87827ffa197d7b91e48ca"
+  },
+  "document": "6958335b7f7bbe1d963f59c4c208ec8bb079ab65265f1ba8f1feb2cde1511ae9",
+  "jpeg": "058f9ada8d551b9b665618a054e33b1a5984138da455f8246a2347a6a1ccafd3"
+}

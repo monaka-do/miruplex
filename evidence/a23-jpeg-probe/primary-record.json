@@ -1,0 +1,56 @@
+{
+  "base": "de17b67a9b0e6fdae9985d744769fadeb3037526",
+  "sha256": {
+    "target/a23-primary.tljGiCuL/result.json": "20e75831660b3ff352bfacb6455e8ef77acc02fafc37845e89d943f85f55b7b7",
+    "tools/rebuild/a23_jpeg_probe.mjs": "824a842d60b001b0f90da51211badc7b6a322224663cd92ce1dc64ffdf4533ba",
+    "tools/rebuild/a23_jpeg_probe.py": "b23a68b8b53061fb72896fcb181c3f80d653153067969314cc18a6305375ee8b",
+    "tools/rebuild/a23_jpeg_probe.rs": "f345992c99a4c7c96773030c72c109f1dfe4ae434b7ce597b6528ed2dcf35a2a",
+    "src/rebuild/Cargo.lock": "f91995a1290d83bdd8bd1965f02ba1b72f5a4b23286c93b08f597a065068ade8",
+    "web/rebuild/view.ts": "e6dd05182c1cb9362e14ae1dbb4a73dc5133749fa2c0481716dfac64c777119b",
+    "src/rebuild/src/package/office/media/entropy.rs": "d93b13b21b6b01383eef788589aaaf12f0a2f9c0f9250f07b03abe8635d47b51",
+    "tools/rebuild/a28_raster_probe.rs": "627664ce4ac23b9493e489194727fc7cb29fe374c0a87827ffa197d7b91e48ca"
+  },
+  "document": "6958335b7f7bbe1d963f59c4c208ec8bb079ab65265f1ba8f1feb2cde1511ae9",
+  "jpeg": "058f9ada8d551b9b665618a054e33b1a5984138da455f8246a2347a6a1ccafd3",
+  "mpf": {
+    "first_bytes": 368020,
+    "gain_map_sha256": "d9ccaeaf7b3f702c70a16ab33955f95f24788398a16f88ec12be90115ae1725f",
+    "primary_sha256": "e42dbdd26b22d7b489d6f09bdc2758afae2f96f3d40fc560160e3a0c30ecbe5c",
+    "second_bytes": 1691,
+    "secondary_sof": [
+      500,
+      375,
+      1
+    ]
+  },
+  "view_js": "0bd644f658e8734a05f4b6e0556169cca84869fa983823456e0a4fa1118e42df",
+  "A": {
+    "charge": 750000,
+    "fits": false,
+    "height": 1000,
+    "paths": {
+      "accepted": false,
+      "colors": 167482,
+      "runs": 634237,
+      "sha256": "504d8c5548c3772174b68b0ebabf8c6442faa2fa6650a17339445da645548c42"
+    },
+    "png_bytes": 1541513,
+    "png_ok": false,
+    "width": 750
+  },
+  "B": {
+    "charge": 997394,
+    "fits": false,
+    "height": 574,
+    "paths": {
+      "accepted": false,
+      "colors": 131482,
+      "runs": 220862,
+      "sha256": "e8cf70f978f990398121403eb92fbaf03dcd5f33a4ae943930b31a87bb78a32e"
+    },
+    "png_bytes": 549922,
+    "png_ok": false,
+    "width": 431
+  },
+  "whole_part_stop": true
+}
