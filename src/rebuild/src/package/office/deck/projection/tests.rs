@@ -178,3 +178,43 @@ fn same_text_different_run_sources() {
     row.runs.pop();
     assert!(!valid(&row));
 }
+
+#[test]
+fn final_text_layers_rebind_every_parent() {
+    let xml = [shape(10), shape(30)];
+    let mut rows = [
+        item(10, 13, "•"),
+        item(10, 15, "same"),
+        item(30, 33, "•"),
+        item(30, 35, "same"),
+    ];
+    check_text_layers(&xml, &rows).unwrap();
+    assert!(check_text_layers(&xml, &rows[2..]).is_err());
+    assert!(check_text_layers(&xml[..1], &rows).is_err());
+    assert!(check_text_layers(&xml, &rows[1..]).is_err());
+    for (a, b) in [(0, 1), (1, 3), (0, 2)] {
+        rows.swap(a, b);
+        assert!(check_text_layers(&xml, &rows).is_err());
+        rows.swap(a, b);
+    }
+    rows[1] = item(10, 13, "•");
+    assert!(check_text_layers(&xml, &rows).is_err());
+    rows[1] = item(10, 15, "same");
+    rows[1].fill = Some("FFFFFF".into());
+    assert!(check_text_layers(&xml, &rows).is_err());
+}
+
+#[test]
+fn text_layer_marker_cannot_carry_runs() {
+    let xml = [shape(10)];
+    let mut rows = [item(10, 13, "•"), item(10, 15, "same")];
+    rows[0].runs.push(TextRun {
+        end: 1,
+        px: 12.,
+        bold: false,
+        italic: false,
+        ink: "000000".into(),
+        underline: "none",
+    });
+    assert!(check_text_layers(&xml, &rows).is_err());
+}

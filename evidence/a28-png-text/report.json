@@ -1,0 +1,120 @@
+{
+  "font": {
+    "family": "Liberation Sans",
+    "style": "Regular",
+    "file": "LiberationSans-Regular.ttf",
+    "sha256": "bade59d822652f76e6941aa87b40a87c13d1cc70db98ededb5011127efafd1d3"
+  },
+  "browser": "156.0.8078.79",
+  "1": {
+    "input": "54ca34334e12b5da84c14d41294ceda096641ce3924e358aa5a4ed913e62fc70",
+    "png": "f2fa333108780523ff34379cad9460140cc91687def62b17560cd006433a23df",
+    "changed": [
+      855
+    ]
+  },
+  "2": {
+    "input": "5ad736deff0a0e81c617be3e5e97f48b26164c2d2a359e8793f7239f67ed8a76",
+    "png": "c3ab872c62c60f58ce53e74688baa42a277b673011fe6fd117499f25bb1bbf42",
+    "changed": [
+      449
+    ]
+  },
+  "3": {
+    "input": "5db47aa96613c947b05c10b8aa64ff0747fb4fe80734b7955bb5faccb831ca46",
+    "png": "91a86ba9e7c3f636b7958de6743c63e67b36247b1d44b92d6b7f10e22e60ad90",
+    "changed": [
+      332,
+      537
+    ]
+  },
+  "4": {
+    "input": "3ab9372358f4274d52217d870fe1138af1d78f82da1a7ebf3f7e7dccaa3af5a6",
+    "png": "3d2bfbb9e27f19f85e94c6abf34103ce33c1d1dc7f3b14c52a03e15a1574346e",
+    "changed": [
+      729,
+      369
+    ]
+  },
+  "5": {
+    "input": "bc2417431189c513521f0d16c5994e12cb4414ab3a65403f19ed46105d07d85e",
+    "png": "c74e253aa93ed3c4e3e797ba2f2aed2564f3acbfe2c1a674f6351d1acdb679ec",
+    "changed": [
+      37,
+      332,
+      37,
+      537
+    ]
+  },
+  "6": {
+    "input": "3f24c99e7185e684b5d62a00ba2a44841ab5fe40f1451e4a382c27adcd439a0d",
+    "png": "fe8e049e4d19490cd391644cc2524134a2d7a51b5c8b0779c2c6dcf00e322fe2",
+    "changed": [
+      313,
+      83,
+      332,
+      83,
+      537
+    ]
+  },
+  "7": {
+    "input": "293860bada0ac95d1111da884a99190b7ceee7e028187f9cb786db1fff3b419d",
+    "png": "57def8a736802d6ea7810fdd3ce49a54cc8d09f6c99c81adeebb55651975a85b",
+    "changed": [
+      313,
+      83,
+      297
+    ]
+  },
+  "8": {
+    "input": "371910ecd0828990a5eb59fbcb4156f2ce96db5eaaee2ae140d99f95b617e070",
+    "png": "cf6d20765c01d657588b396be046c76c40e2c28a62b0949677cd9e1dc997ad10",
+    "changed": [
+      332,
+      537,
+      422
+    ]
+  },
+  "9": {
+    "input": "2963ccef9354d509f19b03e65a99047a8bc0a3a5c8631a58638982a15c06deed",
+    "png": "fe3ffa1c78f4fa5a2e25b3efc0893f4fe2ef7f16da1d37e65d24f1d920bf2028",
+    "changed": [
+      464
+    ]
+  },
+  "10": {
+    "input": "6aa33b8f778361f5aa827ae8b1c5c9152df04c15230e8370d31bf4628a0631b9",
+    "png": "92a3448f208eaaff4f5cdbf08c4d597f02fe376c1c176bbc539146b21d448690",
+    "changed": [
+      0
+    ]
+  },
+  "contrast": "f2fa333108780523ff34379cad9460140cc91687def62b17560cd006433a23df",
+  "11": {
+    "input": "d6bd2f8900785ff581c107b4f9175bf24536ced956d02588e99ec42d08f9c38e",
+    "png": "2761662bbd345340fc42c88dbf1c6a5eb0cac0e7e7e748aa574a48b5cfa5a6b1",
+    "changed": [
+      936
+    ]
+  },
+  "12": {
+    "input": "7b4cb745769230e8f3a42c007f1f0df8af207f08958d72e6343702514db324dc",
+    "png": "cad8529dd0c1880e37c70d171102f179392202b2be6f3e12c6033380ff8de68b",
+    "changed": [
+      953
+    ]
+  },
+  "runs": {
+    "input": "7291db9d190ff233031673221f104da8d9c45f22e22fccad0df198196c4c4c3b",
+    "status": "drawing:limit"
+  },
+  "colors": {
+    "input": "197dae3610a9cce638913acb4961d3ebbd759f8fdbd934bc4400f585d45e67c6",
+    "status": "drawing:limit"
+  },
+  "000000": {
+    "input": "54ca34334e12b5da84c14d41294ceda096641ce3924e358aa5a4ed913e62fc70",
+    "status": "ok"
+  },
+  "wasm": "157a4577b7692022f672feb7e0cb08b61442b79b79569dd2cb0423de6821b5eb"
+}

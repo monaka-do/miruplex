@@ -95,12 +95,17 @@ impl<'a> Projection<'a> {
 // Read roles in XML order, independently of the count and spacing of emitted rows.
 // Both list renderers record the first text source; only foreground records textN.
 fn check_rows(body: &Node, children: &[Item]) -> Checked<()> {
+    check_paragraphs(body, children, false)
+}
+
+fn check_paragraphs(body: &Node, children: &[Item], text_trial: bool) -> Checked<()> {
     let mut rows = children.iter();
     for para in body.children.iter().filter(|p| p.name == "a:p") {
         if let Some(mark) = para.child("a:pPr").and_then(|p| p.child("a:buChar")) {
             let row = rows.next().ok_or(INVALID)?;
             require(
-                row.origin.get("text") == Some(&mark.origin("char"))
+                (!text_trial || row.runs.is_empty())
+                    && row.origin.get("text") == Some(&mark.origin("char"))
                     && row.text == mark.get("char")?,
             )?;
         }
@@ -133,6 +138,70 @@ fn check_rows(body: &Node, children: &[Item]) -> Checked<()> {
         require(rest.is_empty())?;
     }
     require(rows.next().is_none())
+}
+
+// Reconstruct each contiguous range from the original owners, independently
+// of the recorded group endpoints. Repeat after placement and attachment.
+pub(in super::super) fn check_text_layers(shapes: &[Node], mut items: &[Item]) -> Checked<()> {
+    for sp in shapes {
+        let parent = element(sp);
+        let count = items
+            .iter()
+            .take_while(|it| it.origin.get("element") == Some(&parent))
+            .count();
+        require(count > 0)?;
+        let (children, rest) = items.split_at(count);
+        require(children.iter().all(|it| {
+            !it.text.trim().is_empty()
+                && it.image.is_none()
+                && it.chart.is_none()
+                && it.fill.is_none()
+                && it.shadow.is_none()
+                && it.angle.is_none()
+                && it.preset.as_ref().is_none_or(|p| p.is_text_box())
+        }))?;
+        let body = sp.one("p:txBody")?;
+        if let [row] = children {
+            check_single_text(body.one("a:p")?, row)?;
+        } else {
+            check_paragraphs(body, children, true)?;
+        }
+        items = rest;
+    }
+    require(items.is_empty())
+}
+
+// A single paragraph uses deck::text, not the nine-run foreground
+// expander. Uniform formatting is coalesced in that wire representation.
+fn check_single_text(para: &Node, row: &Item) -> Checked<()> {
+    require(
+        para.child("a:pPr")
+            .and_then(|p| p.child("a:buChar"))
+            .is_none(),
+    )?;
+    let mut rest = row.text.as_str();
+    let mut end = 0;
+    let mut count = 0;
+    let mut first = None;
+    for run in para.children.iter().filter(|n| n.name == "a:r") {
+        let t = run.one("a:t")?;
+        if count == 0 {
+            require(row.origin.get("text") == Some(&element(t)))?;
+            first = run.child("a:rPr");
+        }
+        rest = rest.strip_prefix(&t.text).ok_or(INVALID)?;
+        if row.runs.is_empty() {
+            require(same_style(first, run.child("a:rPr")))?;
+        } else {
+            end += t.text.chars().count();
+            require(
+                row.runs.get(count).is_some_and(|r| r.end == end)
+                    && row.origin.get(&format!("text{count}")) == Some(&element(t)),
+            )?;
+        }
+        count += 1;
+    }
+    require(count > 0 && rest.is_empty() && (row.runs.is_empty() || row.runs.len() == count))
 }
 
 #[cfg(test)]

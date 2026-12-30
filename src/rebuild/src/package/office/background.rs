@@ -4,6 +4,8 @@ use super::*;
 // Only flipped in the disposable test copy built by tests/rebuild/a28_layers.py.
 // No document, compatibility toggle or normal Cargo build can opt in.
 const LAYER_TRIAL: bool = false;
+// Separate disposable build. Neither trial enables the other.
+pub(super) const TEXT_TRIAL: bool = false;
 
 // The two PNGs are reduced serially. Conservatively include both full
 // encoded output capacities even while decoding, and count the IDAT copy.
@@ -106,7 +108,7 @@ impl Reservation {
                         "bg" if n.name.uri.as_deref() == Some(uri(doc.profile, "p")) => {
                             background = true
                         }
-                        "sp" if LAYER_TRIAL
+                        "sp" if (LAYER_TRIAL || TEXT_TRIAL)
                             && n.name.uri.as_deref() == Some(uri(doc.profile, "p")) =>
                         {
                             offsets.push(n.byte);
@@ -148,13 +150,25 @@ impl Reservation {
     }
 
     // Re-bind the original XML to the resolved plan, then to the final projection.
-    pub(super) fn checked_layers(&self, owner: u64, items: &[Item]) -> Checked<bool> {
+    pub(super) fn checked_layers(&self, owner: u64, items: &[Item], doc: &Input) -> Checked<bool> {
         let Some(id) = items.first().and_then(|item| item.image) else {
             return Ok(false);
         };
         let Some((slide, offsets)) = self.layers.get(&id) else {
             return Ok(false);
         };
+        if TEXT_TRIAL {
+            require(*slide == owner && items[0].sources == [owner, id])?;
+            let root = doc
+                .roots
+                .values()
+                .find(|n| n.part == owner)
+                .ok_or(INVALID)?;
+            require(self.matches_tree(id, root)?)?;
+            let tree = root.one("p:cSld")?.one("p:spTree")?;
+            deck::check_text_layers(&tree.children[2..], &items[1..])?;
+            return Ok(true);
+        }
         require(
             *slide == owner
                 && items[0].sources == [owner, id]
@@ -205,6 +219,7 @@ impl Reservation {
         &self,
         pages: &Projection,
         files: &mut Files,
+        doc: &Input,
     ) -> Checked<BTreeMap<String, Vec<u8>>> {
         let mut originals = BTreeMap::new();
         if self.parts.is_empty() {
@@ -219,7 +234,7 @@ impl Reservation {
                 };
                 if page.hidden
                     || (if self.layers.contains_key(&id) {
-                        !self.checked_layers(page.part, &page.items)?
+                        !self.checked_layers(page.part, &page.items, doc)?
                     } else {
                         page.items.len() != 1
                     })

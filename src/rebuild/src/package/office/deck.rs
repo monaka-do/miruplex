@@ -15,6 +15,7 @@ mod grammar;
 pub(super) mod paragraph;
 mod preset;
 mod projection;
+pub(super) use projection::check_text_layers;
 pub(super) fn layer_fill(item: &Item) -> bool {
     item.image.is_none()
         && item.chart.is_none()
@@ -562,7 +563,24 @@ pub(super) fn read(
                 let mut kind = None;
                 audit.stop.deck_shape();
                 let resolved = (|| -> Checked<()> {
-                    if layered {
+                    if layered && background::TEXT_TRIAL {
+                        let props = sp.one("p:spPr")?;
+                        order(props, "a:xfrm a:prstGeom a:noFill a:ln?")?;
+                        props.one("a:xfrm")?.check("a:xfrm", &[])?;
+                        if let Some(line) = props.child("a:ln") {
+                            line.leaf("a:ln", &[])?;
+                        }
+                        let nv = sp.one("p:nvSpPr")?;
+                        if sp.child("p:txBody").is_none()
+                            || sp.child("p:style").is_some()
+                            || placeholder(sp)?.is_some()
+                            || !flag(nv.one("p:cNvSpPr")?, "txBox", false)?
+                            || flag(nv.one("p:cNvPr")?, "hidden", false)?
+                            || props.one("a:prstGeom")?.get("prst")? != "rect"
+                        {
+                            return Err(UNSUPPORTED);
+                        }
+                    } else if layered {
                         // Only direct solid fills with an explicit no-stroke contract.
                         let props = sp.one("p:spPr")?;
                         let line = props.one("a:ln")?;
@@ -613,7 +631,17 @@ pub(super) fn read(
                         }
                         return Ok(());
                     }
-                    let item = resolve(sp, layout, &master.sheet, root, palette, Some(ordinal))?;
+                    let mut item =
+                        resolve(sp, layout, &master.sheet, root, palette, Some(ordinal))?;
+                    if layered && background::TEXT_TRIAL {
+                        let para = sp.one("p:txBody")?.one("a:p")?;
+                        let first = para
+                            .children
+                            .iter()
+                            .find(|n| n.name == "a:r")
+                            .ok_or(UNSUPPORTED)?;
+                        source(&mut item, "text", element(first.one("a:t")?));
+                    }
                     if (!item.text.is_empty() || item.fill.is_some() || item.preset.is_some())
                         && !hidden
                         && !flag(sp.one("p:nvSpPr")?.one("p:cNvPr")?, "hidden", false)?
@@ -681,7 +709,7 @@ pub(super) fn read(
         if plan.items.len() <= 4096 {
             projection.check(part, &plan.items)?;
         }
-        let placed = if streaming.checked_layers(part, &plan.items)? {
+        let placed = if streaming.checked_layers(part, &plan.items, doc)? {
             let plane = plan.items[0].image;
             place_with_plane(plan, size, plane)
         } else {
@@ -1334,9 +1362,13 @@ fn place_with_plane(mut plan: Plan, size: [f64; 2], plane: Option<u64>) -> Check
         let hidden = |ink: &str| {
             item.fill.as_deref().or(background).map_or_else(
                 || {
-                    plan.background
-                        .as_ref()
-                        .map_or(ink == "FFFFFF", |bg| bg.may_hide(ink))
+                    plan.background.as_ref().map_or_else(
+                        || {
+                            // Only the verified PNG plane, never an unknown slide backdrop.
+                            !(background::TEXT_TRIAL && plane.is_some()) && ink == "FFFFFF"
+                        },
+                        |bg| bg.may_hide(ink),
+                    )
                 },
                 |rgb| rgb == ink,
             )

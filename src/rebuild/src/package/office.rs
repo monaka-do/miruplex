@@ -785,7 +785,7 @@ fn read_record(
         trace.placement = Some("inline");
     }
     let originals = streaming
-        .project(&pages, &mut files)
+        .project(&pages, &mut files, &doc)
         .map_err(at(Stage::Structure))?;
     let stream_notice = originals.keys().map(|k| files[k].id).min().map(|id| {
         const RULE: &str = "P-PNG-STREAM-01/1.0";
