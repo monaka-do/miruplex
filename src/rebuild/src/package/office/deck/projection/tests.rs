@@ -1,0 +1,146 @@
+use super::*;
+
+fn node(name: &str, byte: usize, children: Vec<Node>) -> Node {
+    Node {
+        name: name.into(),
+        byte,
+        part: 7,
+        children,
+        attrs: Default::default(),
+        text: String::new(),
+    }
+}
+fn shape(byte: usize) -> Node {
+    let mut mark = node("a:buChar", byte + 2, vec![]);
+    mark.attrs.insert("char".into(), ("•".into(), byte + 3));
+    let mut t = node("a:t", byte + 5, vec![]);
+    t.text = "same".into();
+    node(
+        "p:sp",
+        byte,
+        vec![node(
+            "p:txBody",
+            byte + 1,
+            vec![node(
+                "a:p",
+                byte + 1,
+                vec![
+                    node("a:pPr", byte + 1, vec![mark]),
+                    node("a:r", byte + 4, vec![t]),
+                ],
+            )],
+        )],
+    )
+}
+fn item(parent: usize, at: usize, text: &str) -> Item {
+    let mut it = Item {
+        text: text.into(),
+        ..Default::default()
+    };
+    source(&mut it, "element", (7, parent, true));
+    source(&mut it, "text", (7, at, true));
+    it
+}
+
+#[test]
+fn parent_ranges() {
+    let xml = [shape(10), shape(30)];
+    let mut map = Projection::new(&xml, 1);
+    map.record(0, 1, 3, Kind::Rows).unwrap();
+    map.record(1, 3, 5, Kind::Rows).unwrap();
+    let mut items = [
+        Item::default(),
+        item(10, 13, "•"),
+        item(10, 15, "same"),
+        item(30, 33, "•"),
+        item(30, 35, "same"),
+    ];
+    assert!(map.check(7, &items).is_ok());
+    assert!(map.check(8, &items).is_err());
+    assert!(map.check(7, &items[..4]).is_err());
+    for (a, b) in [(1, 2), (2, 4), (1, 3)] {
+        items.swap(a, b);
+        assert!(map.check(7, &items).is_err());
+        items.swap(a, b);
+    }
+    items[2] = item(10, 13, "•");
+    assert!(map.check(7, &items).is_err());
+    items[2] = item(10, 15, "changed");
+    assert!(map.check(7, &items).is_err());
+    items[2] = item(10, 15, "same");
+    for end in [1, 2, 4, 6] {
+        map.groups[0].end = end;
+        assert!(map.check(7, &items).is_err());
+    }
+}
+
+#[test]
+fn one_and_many() {
+    let mut shape = shape(10);
+    let body = &mut shape.children[0];
+    body.children[0].children[0].children.clear();
+    let mut t = node("a:t", 22, vec![]);
+    t.text = "same".into();
+    body.children
+        .push(node("a:p", 20, vec![node("a:r", 21, vec![t])]));
+    let xml = [shape, node("p:sp", 30, vec![])];
+    let mut map = Projection::new(&xml, 0);
+    map.record(0, 0, 2, Kind::Rows).unwrap();
+    map.record(1, 2, 3, Kind::Single).unwrap();
+    let mut items = [
+        item(10, 15, "same"),
+        item(10, 22, "same"),
+        item(30, 32, "same"),
+    ];
+    assert!(map.check(7, &items).is_ok());
+    items.swap(0, 1);
+    assert!(map.check(7, &items).is_err());
+    items[0] = item(10, 15, "same");
+    assert!(map.check(7, &items).is_err());
+    items[1] = item(10, 22, "same");
+    items[2].origin.insert("element".into(), (8, 30, true));
+    assert!(map.check(7, &items).is_err());
+}
+
+#[test]
+fn boundaries_and_failed_reservation() {
+    let xml = [node("p:sp", 30, vec![])];
+    let mut map = Projection::new(&xml, 4095);
+    assert_eq!(map.reserve(usize::MAX), Err(LIMIT));
+    assert!(map.groups.is_empty());
+    assert_eq!(map.groups.capacity(), 0);
+    assert_eq!(map.record(0, 4095, 4097, Kind::Single), Err(LIMIT));
+    assert!(map.record(0, 4095, 4095, Kind::Single).is_err());
+    assert!(map.record(0, 4094, 4096, Kind::Single).is_err());
+    assert!(map.record(1, 4095, 4096, Kind::Single).is_err());
+    assert!(map.groups.is_empty());
+    map.record(0, 4095, 4096, Kind::Single).unwrap();
+    assert_eq!(map.next(), 4096);
+    println!(
+        "group={} projection={} capacity={}",
+        std::mem::size_of::<Group>(),
+        std::mem::size_of::<Projection>(),
+        map.groups.capacity()
+    );
+}
+
+#[test]
+fn skipped_and_unrelated_items() {
+    let xml = [
+        node("p:sp", 10, vec![]),
+        node("p:pic", 20, vec![]),
+        node("p:sp", 30, vec![]),
+    ];
+    let mut map = Projection::new(&xml, 0);
+    map.record(1, 0, 1, Kind::Other).unwrap();
+    let ptr = map.groups.as_ptr();
+    map.record(2, 1, 2, Kind::Single).unwrap();
+    assert_eq!(ptr, map.groups.as_ptr());
+    let items = [Item::default(), item(30, 31, "title")];
+    assert!(map.check(7, &items).is_ok());
+    map.groups[1].index = 0;
+    assert!(map.check(7, &items).is_err());
+    map.groups[1].index = 2;
+    map.groups[1].kind = Kind::Other;
+    assert!(map.check(7, &items).is_err());
+}

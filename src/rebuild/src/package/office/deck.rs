@@ -14,6 +14,7 @@ mod effects;
 mod grammar;
 pub(super) mod paragraph;
 mod preset;
+mod projection;
 pub(super) fn layer_fill(item: &Item) -> bool {
     item.image.is_none()
         && item.chart.is_none()
@@ -490,7 +491,7 @@ pub(super) fn read(
     for (ordinal, path) in paths.iter().copied().enumerate() {
         audit.stop.deck_slide();
         audit.reported = false;
-        let plan = (|| -> Checked<Plan> {
+        let plan = (|| -> Checked<(Plan, projection::Projection<'_>)> {
             let (layout, key) = layouts
                 .get(doc.single(path, "slideLayout")?)
                 .ok_or(INVALID)?;
@@ -553,7 +554,12 @@ pub(super) fn read(
             }
             let layered = streaming.has_layers(root_slide.part);
             let mut unpainted = 0;
-            for sp in slide.shapes {
+            // Sheet::parse takes the children after the two tree headers.
+            let tree = root_slide.one("p:cSld")?.one("p:spTree")?;
+            let mut projection = projection::Projection::new(&tree.children[2..], items.len());
+            for (index, sp) in slide.shapes.into_iter().enumerate() {
+                let start = items.len();
+                let mut kind = None;
                 audit.stop.deck_shape();
                 let resolved = (|| -> Checked<()> {
                     if layered {
@@ -602,6 +608,7 @@ pub(super) fn read(
                     }
                     if let Some(list) = spacing::list(sp, palette)? {
                         if !hidden && !flag(sp.one("p:nvSpPr")?.one("p:cNvPr")?, "hidden", false)? {
+                            kind = Some(projection::Kind::Rows);
                             items.extend(list);
                         }
                         return Ok(());
@@ -611,6 +618,7 @@ pub(super) fn read(
                         && !hidden
                         && !flag(sp.one("p:nvSpPr")?.one("p:cNvPr")?, "hidden", false)?
                     {
+                        kind = Some(projection::Kind::Single);
                         items.push(item)
                     }
 
@@ -621,15 +629,24 @@ pub(super) fn read(
                 }
                 if let Err(e) = resolved {
                     audit.report("shape", sp, e)?;
+                } else if items.len() <= 4096 && audit.first.is_none() {
+                    if let Some(kind) = kind {
+                        projection.record(index, start, items.len(), kind)?;
+                    } else if start != items.len() {
+                        projection.record(index, start, items.len(), projection::Kind::Other)?;
+                    }
                 }
             }
-            Ok(Plan {
-                background: if hidden { None } else { background },
-                byte: slide.root.byte,
-                part: slide.root.part,
-                hidden,
-                items,
-            })
+            Ok((
+                Plan {
+                    background: if hidden { None } else { background },
+                    byte: slide.root.byte,
+                    part: slide.root.part,
+                    hidden,
+                    items,
+                },
+                projection,
+            ))
         })();
         match plan {
             Ok(plan) if audit.first.is_none() => plans.push(plan),
@@ -653,12 +670,16 @@ pub(super) fn read(
     }
     let mut pages = Ok(Vec::new());
     let mut pending = Vec::new();
-    for (mut plan, path) in plans.into_iter().zip(paths) {
+    for ((mut plan, projection), path) in plans.into_iter().zip(paths) {
         audit.stop.deck_layout();
         let part = plan.part;
         let byte = plan.byte;
         if insets.is_some() && plain.contains(&part) && doc.profile == Profile::Transitional {
             preset::fit_labels(&mut plan, doc.root(path)?, size, &mut pending);
+        }
+        // Leave the existing over-limit rejection and diagnostic order intact.
+        if plan.items.len() <= 4096 {
+            projection.check(part, &plan.items)?;
         }
         let placed = if streaming.checked_layers(part, &plan.items)? {
             let plane = plan.items[0].image;
@@ -668,6 +689,7 @@ pub(super) fn read(
         };
         match placed {
             Ok(page) => {
+                projection.check(page.part, &page.items)?;
                 if let Ok(pages) = &mut pages {
                     pages.push(page);
                 }

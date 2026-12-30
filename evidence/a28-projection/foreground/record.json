@@ -1,0 +1,20 @@
+{
+  "commit": "0d3a6a31fac6656fd9dc5d5f5e913f7a3f20a9dc",
+  "dirty": true,
+  "command": "python -B -c 'from a28_layers import verify,Path; p=Path(\"target/a28-projection\").resolve(); verify(p/\"build/debug/examples/office\",p/\"site\")'",
+  "chromium": "156.0.8078.79",
+  "fonts_sha256": "e68c3f37fb914ea298c842aea11946c56b8bb1a53605b1239eb0ef0e99e13049",
+  "viewports": [
+    "1440x900@1"
+  ],
+  "output": "target/a28-foreground-snnt3sdz",
+  "sha256": {
+    "0.png": "dd00598c6cb37a731aaeca46f9f45478023acb5c12fe8a6ce903611818e749f4",
+    "1.png": "a2fcb3d1f82a3ed5d7caa1f6c209162a513c29f7cb5720623e3ac210efde7f0a",
+    "2.png": "91699a355732f937b88f0dbbefa21aa0fac26648a76c3525e33635989207ff31",
+    "3.png": "893c387a8ce2b486862204cea6721ee0f0e6f6706abacf08f857949497741611",
+    "4.png": "dd00598c6cb37a731aaeca46f9f45478023acb5c12fe8a6ce903611818e749f4",
+    "report.json": "7fb398a2169455e78a82d2369785b035101ea896401f712680e00f45ce7548cd"
+  },
+  "wasm": "1499fb855bd5a10b2a1a1df2ab2ca079308c682160b0944389c4b993378f4607"
+}
