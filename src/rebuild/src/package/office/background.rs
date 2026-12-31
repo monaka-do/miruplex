@@ -6,6 +6,11 @@ use super::*;
 const LAYER_TRIAL: bool = false;
 // Separate disposable build. Neither trial enables the other.
 pub(super) const TEXT_TRIAL: bool = false;
+// Set only in the separate mixed trial copy. Reuse both isolated controls.
+const MIXED_TRIAL: bool = false;
+pub(super) const fn mixed() -> bool {
+    MIXED_TRIAL
+}
 
 // The two PNGs are reduced serially. Conservatively include both full
 // encoded output capacities even while decoding, and count the IDAT copy.
@@ -108,7 +113,7 @@ impl Reservation {
                         "bg" if n.name.uri.as_deref() == Some(uri(doc.profile, "p")) => {
                             background = true
                         }
-                        "sp" if (LAYER_TRIAL || TEXT_TRIAL)
+                        "sp" if (LAYER_TRIAL || TEXT_TRIAL || MIXED_TRIAL)
                             && n.name.uri.as_deref() == Some(uri(doc.profile, "p")) =>
                         {
                             offsets.push(n.byte);
@@ -157,7 +162,7 @@ impl Reservation {
         let Some((slide, offsets)) = self.layers.get(&id) else {
             return Ok(false);
         };
-        if TEXT_TRIAL {
+        if TEXT_TRIAL || MIXED_TRIAL {
             require(*slide == owner && items[0].sources == [owner, id])?;
             let root = doc
                 .roots
@@ -166,7 +171,11 @@ impl Reservation {
                 .ok_or(INVALID)?;
             require(self.matches_tree(id, root)?)?;
             let tree = root.one("p:cSld")?.one("p:spTree")?;
-            deck::check_text_layers(&tree.children[2..], &items[1..])?;
+            if MIXED_TRIAL {
+                deck::check_mixed_layers(&tree.children[2..], &items[1..])?;
+            } else {
+                deck::check_text_layers(&tree.children[2..], &items[1..])?;
+            }
             return Ok(true);
         }
         require(

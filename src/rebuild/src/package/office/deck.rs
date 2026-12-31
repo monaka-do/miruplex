@@ -15,7 +15,7 @@ mod grammar;
 pub(super) mod paragraph;
 mod preset;
 mod projection;
-pub(super) use projection::check_text_layers;
+pub(super) use projection::{check_mixed_layers, check_text_layers};
 pub(super) fn layer_fill(item: &Item) -> bool {
     item.image.is_none()
         && item.chart.is_none()
@@ -563,7 +563,10 @@ pub(super) fn read(
                 let mut kind = None;
                 audit.stop.deck_shape();
                 let resolved = (|| -> Checked<()> {
-                    if layered && background::TEXT_TRIAL {
+                    let text_layer = layered
+                        && (background::TEXT_TRIAL
+                            || (background::mixed() && sp.child("p:txBody").is_some()));
+                    if text_layer {
                         let props = sp.one("p:spPr")?;
                         order(props, "a:xfrm a:prstGeom a:noFill a:ln?")?;
                         props.one("a:xfrm")?.check("a:xfrm", &[])?;
@@ -584,6 +587,12 @@ pub(super) fn read(
                         // Only direct solid fills with an explicit no-stroke contract.
                         let props = sp.one("p:spPr")?;
                         let line = props.one("a:ln")?;
+                        if background::mixed() {
+                            props.one("a:xfrm")?.check("a:xfrm", &[])?;
+                            if props.one("a:prstGeom")?.get("prst")? != "rect" {
+                                return Err(UNSUPPORTED);
+                            }
+                        }
                         if sp.child("p:txBody").is_some()
                             || sp.child("p:style").is_some()
                             || placeholder(sp)?.is_some()
@@ -633,7 +642,7 @@ pub(super) fn read(
                     }
                     let mut item =
                         resolve(sp, layout, &master.sheet, root, palette, Some(ordinal))?;
-                    if layered && background::TEXT_TRIAL {
+                    if text_layer {
                         let para = sp.one("p:txBody")?.one("a:p")?;
                         let first = para
                             .children
@@ -710,8 +719,8 @@ pub(super) fn read(
             projection.check(part, &plan.items)?;
         }
         let placed = if streaming.checked_layers(part, &plan.items, doc)? {
-            let plane = plan.items[0].image;
-            place_with_plane(plan, size, plane)
+            let id = plan.items[0].image.ok_or(INVALID)?;
+            place_with_plane(plan, size, Some((id, &projection)))
         } else {
             place(plan, size)
         };
@@ -1259,12 +1268,21 @@ fn place(plan: Plan, size: [f64; 2]) -> Checked<Page> {
     place_with_plane(plan, size, None)
 }
 
-fn place_with_plane(mut plan: Plan, size: [f64; 2], plane: Option<u64>) -> Checked<Page> {
+fn place_with_plane(
+    mut plan: Plan,
+    size: [f64; 2],
+    layers: Option<(u64, &projection::Projection<'_>)>,
+) -> Checked<Page> {
+    let plane = layers.map(|(id, _)| id);
     if plan.items.len() > 4096 {
         return Err(LIMIT);
     }
     for item in &mut plan.items {
         preset::visible_box(item, size)?;
+    }
+    let mixed = background::mixed() && plane.is_some();
+    if let Some((_, projection)) = layers.filter(|_| mixed) {
+        projection.check_mixed_placement(&plan.items)?;
     }
     let mut text_areas = Vec::new();
     let mut bounds: Vec<[f64; 4]> = Vec::with_capacity(plan.items.len());
@@ -1328,6 +1346,12 @@ fn place_with_plane(mut plan: Plan, size: [f64; 2], plane: Option<u64>) -> Check
                     if item.text.is_empty() && item.preset.is_some() {
                         continue; // Shape-on-shape overlap does not select a text background.
                     }
+                    // Only the mixed trial has proved the single preceding rect,
+                    // XML parent frame and all placed rows (including bullets).
+                    // The solid-colour readability estimate cannot model a PNG.
+                    if mixed && !item.text.is_empty() {
+                        continue;
+                    }
                     if !item.text.is_empty() && item.fill.is_none() && !preset::covers(prior, item)
                     {
                         return Err(UNSUPPORTED);
@@ -1365,7 +1389,8 @@ fn place_with_plane(mut plan: Plan, size: [f64; 2], plane: Option<u64>) -> Check
                     plan.background.as_ref().map_or_else(
                         || {
                             // Only the verified PNG plane, never an unknown slide backdrop.
-                            !(background::TEXT_TRIAL && plane.is_some()) && ink == "FFFFFF"
+                            !(mixed || (background::TEXT_TRIAL && plane.is_some()))
+                                && ink == "FFFFFF"
                         },
                         |bg| bg.may_hide(ink),
                     )

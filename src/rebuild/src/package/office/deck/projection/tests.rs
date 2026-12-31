@@ -218,3 +218,48 @@ fn text_layer_marker_cannot_carry_runs() {
     });
     assert!(check_text_layers(&xml, &rows).is_err());
 }
+
+// The logical text frame survives paragraph expansion. No rect is needed
+// to detect a row that escaped its own parent (including a hanging marker).
+#[test]
+fn mixed_rebinds_the_whole_range_inside_the_original_frame() {
+    let mut sp = shape(10);
+    let mut off = node("a:off", 30, vec![]);
+    let mut ext = node("a:ext", 31, vec![]);
+    for key in ["x", "y"] {
+        off.attrs.insert(key.into(), ("95250".into(), 30));
+    }
+    for key in ["cx", "cy"] {
+        ext.attrs.insert(key.into(), ("952500".into(), 31));
+    }
+    sp.children
+        .push(node("p:spPr", 28, vec![node("a:xfrm", 29, vec![off, ext])]));
+    let xml = [sp];
+    let mut rows = [item(10, 13, "•"), item(10, 15, "same")];
+    rows[0].rect = [10., 40., 20., 30.];
+    rows[1].rect = [30., 40., 80., 30.];
+    check_mixed_layers(&xml, &rows).unwrap();
+    rows[0].rect[0] = 9.;
+    assert_eq!(check_mixed_layers(&xml, &rows), Err(UNSUPPORTED));
+    rows[0].rect[0] = 10.;
+    rows[1].rect[2] = 81.;
+    assert_eq!(check_mixed_layers(&xml, &rows), Err(UNSUPPORTED));
+    rows[1].rect[2] = 80.;
+    rows.swap(0, 1);
+    assert!(check_mixed_layers(&xml, &rows).is_err());
+    rows.swap(0, 1);
+    assert!(check_mixed_layers(&xml, &rows[..1]).is_err());
+    assert!(check_mixed_layers(&[], &rows).is_err());
+    source(&mut rows[1], "element", (8, 10, true));
+    assert!(check_mixed_layers(&xml, &rows).is_err());
+}
+
+#[test]
+fn mixed_contact_crossing_and_clipping() {
+    let frame = [80., 60., 600., 180.];
+    assert!(!intersects(frame, [680., 0., 200., 400.]));
+    assert!(intersects(frame, [679., 0., 200., 400.]));
+    assert!(contains([0., 0., 680., 240.], frame));
+    assert!(!contains([0., 0., 679., 240.], frame));
+    assert!(!contains([0., 0., 960., 540.], [-1., 0., 100., 100.]));
+}

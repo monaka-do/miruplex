@@ -30,6 +30,14 @@ impl Preset {
             && self.opacity < 1.
     }
 
+    pub(super) fn mixed_rect(&self) -> bool {
+        self.kind == "rect" && self.adjustment.is_none()
+    }
+
+    pub(super) fn mixed_backdrop(&self) -> bool {
+        self.mixed_rect() && self.opacity > 0. && self.opacity <= 0.5
+    }
+
     pub(super) fn is_text_box(&self) -> bool {
         self.kind == "textBox"
     }

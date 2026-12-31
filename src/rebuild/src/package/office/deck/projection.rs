@@ -57,6 +57,13 @@ impl<'a> Projection<'a> {
         });
         Ok(())
     }
+    // visible_box may change the logical box. Validate both the original
+    // parent and its entire emitted range before separating colour checks.
+    pub(super) fn check_mixed_placement(&self, items: &[Item]) -> Checked<()> {
+        require(self.prefix == 1 && !items.is_empty())?;
+        check_mixed_layers(self.shapes, &items[1..])
+    }
+
     pub(super) fn check(&self, owner: u64, items: &[Item]) -> Checked<()> {
         require(self.next() == items.len() && self.prefix <= items.len())?;
         let mut start = self.prefix;
@@ -138,6 +145,91 @@ fn check_paragraphs(body: &Node, children: &[Item], text_trial: bool) -> Checked
         require(rest.is_empty())?;
     }
     require(rows.next().is_none())
+}
+
+fn contains([x, y, w, h]: [f64; 4], [a, b, c, d]: [f64; 4]) -> bool {
+    c > 0. && d > 0. && x <= a && y <= b && a + c <= x + w && b + d <= y + h
+}
+
+fn intersects([x, y, w, h]: [f64; 4], [a, b, c, d]: [f64; 4]) -> bool {
+    a + c > x + 1e-7 && b + d > y + 1e-7 && a < x + w - 1e-7 && b < y + h - 1e-7
+}
+
+fn parent_frame(sp: &Node) -> Checked<[f64; 4]> {
+    let transform = sp.one("p:spPr")?.one("a:xfrm")?;
+    let off = transform.one("a:off")?;
+    let ext = transform.one("a:ext")?;
+    let frame = [
+        coordinate(off, "x")?,
+        coordinate(off, "y")?,
+        num(ext, "cx")? as f64,
+        num(ext, "cy")? as f64,
+    ]
+    .map(|v| v / EMU);
+    if !contains([0., 0., 960., 540.], frame) {
+        return Err(UNSUPPORTED);
+    }
+    Ok(frame)
+}
+
+// A single parent cannot straddle a boundary, even if every line happens
+// to fit. Test both sides of the XML order so a later fill cannot hide ink.
+fn check_backdrop(frame: [f64; 4], first: usize, rows: &[Item], items: &[Item]) -> Checked<()> {
+    if rows.iter().any(|row| {
+        !contains(frame, row.slide_bounds()) || !contains(frame, preset::paint_bounds(row))
+    }) {
+        return Err(UNSUPPORTED);
+    }
+    let mut covered = false;
+    for (index, rect) in items.iter().enumerate() {
+        if rect.fill.is_none() || !intersects(frame, rect.rect) {
+            continue;
+        }
+        if covered
+            || index >= first
+            || !contains(rect.rect, frame)
+            || !rect.preset.as_ref().is_some_and(Preset::mixed_backdrop)
+        {
+            return Err(UNSUPPORTED);
+        }
+        covered = true;
+    }
+    Ok(())
+}
+
+// Rebind against the XML rather than trusting recorded kinds or endpoints.
+// The extra scan per text parent is bounded by the existing item ceiling;
+// no pair table and no cross-slide state.
+pub(in super::super) fn check_mixed_layers(shapes: &[Node], items: &[Item]) -> Checked<()> {
+    if items.len() >= 4096 {
+        return Err(LIMIT);
+    }
+    let mut first = 0;
+    for sp in shapes {
+        let parent = element(sp);
+        let count = items[first..]
+            .iter()
+            .take_while(|it| it.origin.get("element") == Some(&parent))
+            .count();
+        require(count > 0)?;
+        let children = &items[first..first + count];
+        let frame = parent_frame(sp)?;
+        if sp.child("p:txBody").is_some() {
+            check_text_layers(std::slice::from_ref(sp), children)?;
+            check_backdrop(frame, first, children, items)?;
+        } else {
+            let [rect] = children else {
+                return Err(INVALID);
+            };
+            require(
+                layer_fill(rect)
+                    && rect.rect == frame
+                    && rect.preset.as_ref().is_some_and(Preset::mixed_rect),
+            )?;
+        }
+        first += count;
+    }
+    require(first == items.len())
 }
 
 // Reconstruct each contiguous range from the original owners, independently

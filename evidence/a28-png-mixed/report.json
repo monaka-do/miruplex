@@ -1,0 +1,240 @@
+{
+  "font": {
+    "family": "Liberation Sans",
+    "style": "Regular",
+    "file": "LiberationSans-Regular.ttf",
+    "sha256": "bade59d822652f76e6941aa87b40a87c13d1cc70db98ededb5011127efafd1d3"
+  },
+  "browser": "156.0.8078.79",
+  "trials": {
+    "background": {
+      "input": "39c4cd8c3ae997a0327b6d4b14d1099dcc7e2255865cb01142157a4304040387",
+      "status": "ok",
+      "png": "2b4cfd949a84a96237a42d6b34c1aede2c115908fbcb63a0b111a78efd02d06c"
+    },
+    "direct": {
+      "input": "26b5cf3dec57b893491da366303e3c391a8f99a4b5280b2b914a849ef974d7e2",
+      "status": "ok",
+      "png": "cf48722810e972cf812753d1ca8ed989ac321cc2403c6081bb207c48933e59f0"
+    },
+    "rect-separate": {
+      "input": "9d6c2637f0ae0ecada4f86bc7be0aa0b53fde579eef526f41fb3f3343902dcc8",
+      "status": "ok",
+      "png": "de70a7ec387b6e8a71aadcc4bcc0e79f903d8a860849343e4b1ecfa8b74157f8"
+    },
+    "separate": {
+      "input": "f1a7fd7051518ee9aebe23953e8ec62e16e4f90009db594af6c92c23434709c5",
+      "status": "ok",
+      "png": "12d7b44f79e0824fb722bf8cae8c7ac942c7484687d3d1cf34808dc658420bfd",
+      "changed": [
+        564
+      ],
+      "readability": "not rated"
+    },
+    "rect-touch": {
+      "input": "eca372c400596673c219ddc5c7296e8f821f6a2f339a3f102af2bad78afb2ebf",
+      "status": "ok",
+      "png": "3ba3cbf78016aad986e478edaaed0d2dd552a7b57afc9ca746a1f3876f923812"
+    },
+    "touch": {
+      "input": "129ce51318fc9e3e53f4363493a39df2fbfa4ca3b6c2ba820a1f62bc7ab93f61",
+      "status": "ok",
+      "png": "96bbc3eaa7cc6010135f5209174e7ab7b1798ff0600f240e2d1a0ea173a940a2",
+      "changed": [
+        564
+      ],
+      "readability": "not rated"
+    },
+    "rect-inside": {
+      "input": "0119a060418b98e7a21ec147ef2703ea47cd2671d2328ffdd29b1f9ce072274e",
+      "status": "ok",
+      "png": "f397fa5b31600eaccaae46642f21f5bebabfec44afe769be02205369acfd658f"
+    },
+    "inside": {
+      "input": "dcb36cdc29cd9a319d84c252ab38892536d7895bf0299378737ae9f1372e24a8",
+      "status": "ok",
+      "png": "45110d3ee1197fbeb43e4d94417ea051ced38ac9074445e6c5adb366b47bfe04",
+      "changed": [
+        564
+      ],
+      "readability": "not rated"
+    },
+    "rect-blue-base": {
+      "input": "e34d149a9e2562c0413d721c64be045cad987419a2758528baea80d8edf07ab6",
+      "status": "ok",
+      "png": "489b2b17721a19753a3155221d40a43fc5efd70536bc3d5bc1f5089301cd1475"
+    },
+    "blue-base": {
+      "input": "135102872b0fa800993176a98398e328ee9561642cc6e11d6b52d2f677048449",
+      "status": "ok",
+      "png": "b4c478f6ec1e713c05ba6d46a2e8d5e94c0ef23705b72348e0c99b3526ee987f",
+      "changed": [
+        564
+      ],
+      "readability": "not rated"
+    },
+    "bullet": {
+      "input": "717472e84a5a20d6be5b982a4462e101ef5a910546f90efb87fee619bcf322b7",
+      "status": "ok",
+      "png": "a371330e0ce7692a10ea80d37d312d5e6bb6e4003d8653946d14496c2b20043d",
+      "changed": [
+        37,
+        336,
+        37,
+        369
+      ],
+      "readability": "not rated"
+    },
+    "triangle": {
+      "input": "e24c5773dfb2e7032c85b3c6ef895237a174105dd116e2a5ed2a8645f94af765",
+      "status": "ok",
+      "png": "c505ba5643f32e6fea6e4c2097cf8de1eb857242e2460290fe08280f6f73e5e5",
+      "changed": [
+        313,
+        83,
+        422
+      ],
+      "readability": "not rated"
+    },
+    "runs": {
+      "input": "6a79a81582d07161634f33203d2ed873adc78a5310ff7b38cb30581e53c86e15",
+      "status": "ok",
+      "png": "ed6ffd08400edd76118da00f5bde015473a3c40e99e43c3f03b2ed9796b4a9ff",
+      "changed": [
+        729,
+        369
+      ],
+      "readability": "not rated"
+    },
+    "rect-parents": {
+      "input": "4b8ee596040f719e3ec2f85d22e751289b7775816bf87bd61c74dcf04fe6d81a",
+      "status": "ok",
+      "png": "79f381605c91a4631430ce0926f54aad6796e12315a8705b2f3f04fdc90f6ca9"
+    },
+    "parents": {
+      "input": "d7ccfc57483e96aff838701ca26cf72c2de7cf4a7499ca924ff58e8963230931",
+      "status": "ok",
+      "png": "13b8ae788341991a17fcee1a3aae370b5686116d53bef72d56c35ebf125f1703",
+      "changed": [
+        564,
+        422
+      ],
+      "readability": "not rated"
+    },
+    "rect-same": {
+      "input": "c9af82d37b9cce60fde49231941eea0a7fa23259adcbbbe28e05515594e38fd4",
+      "status": "ok",
+      "png": "eaa984aa805f071a54bcb207a61de2ac78f7489bbc86915d3709a428fd8f568d"
+    },
+    "same": {
+      "input": "73b44844a6dfb2fae5f59832fa5bc14e61378c25b70c098ba980e818b646bf0e",
+      "status": "ok",
+      "png": "eaa984aa805f071a54bcb207a61de2ac78f7489bbc86915d3709a428fd8f568d",
+      "changed": [
+        0
+      ],
+      "readability": "no contrast"
+    },
+    "ink-fill": {
+      "input": "bf1f19cb986264b5ace5f776f06700fc6fdcade8b1212be8c1350612982802ab",
+      "status": "ok",
+      "png": "33be5a309173be210d6396638a39d1b82d2277a8be2ddd542d88eff77b4f78be",
+      "changed": [
+        560
+      ],
+      "readability": "not rated"
+    },
+    "budget-runs": {
+      "input": "89d8934d6e5574bb56932f7a5c33ee3ba4e9202a2a6317ffa3363ac9ae8136ba",
+      "status": "drawing:limit"
+    },
+    "budget-colors": {
+      "input": "ed0102978f869001a515318aa695cfc45978c952d4016fed6882a829ada9efb2",
+      "status": "drawing:limit"
+    },
+    "budget-000000": {
+      "input": "dcb36cdc29cd9a319d84c252ab38892536d7895bf0299378737ae9f1372e24a8",
+      "status": "ok",
+      "png": "45110d3ee1197fbeb43e4d94417ea051ced38ac9074445e6c5adb366b47bfe04"
+    }
+  },
+  "view_limits": "both at and above",
+  "wasm": "636ba064cfd8c5ea4a089bd38db50cf48d77d0a2c394da0b9b6b2dd6d05ee9af",
+  "supplement": {
+    "shadow": "Structure.unsupported",
+    "layout": "Structure.unsupported",
+    "master": "Structure.unsupported",
+    "white-on-default": "Layout.unsupported",
+    "two-rectangles": "compatible"
+  },
+  "normal_and_strict": {
+    "count": 10,
+    "each": "Structure.limit"
+  },
+  "negative": {
+    "cross": [
+      "Structure",
+      "unsupported"
+    ],
+    "marker-out": [
+      "Structure",
+      "unsupported"
+    ],
+    "reverse": [
+      "Structure",
+      "unsupported"
+    ],
+    "double": [
+      "Structure",
+      "unsupported"
+    ],
+    "text-cross": [
+      "Structure",
+      "unsupported"
+    ],
+    "opacity": [
+      "Structure",
+      "unsupported"
+    ],
+    "opaque": [
+      "Structure",
+      "invalid"
+    ],
+    "transparent": [
+      "Structure",
+      "unsupported"
+    ],
+    "hidden": [
+      "Structure",
+      "unsupported"
+    ],
+    "line": [
+      "Structure",
+      "unsupported"
+    ],
+    "rotate": [
+      "Structure",
+      "unsupported"
+    ],
+    "effect": [
+      "Structure",
+      "unsupported"
+    ],
+    "other-image": [
+      "Structure",
+      "limit"
+    ],
+    "ellipse": [
+      "Structure",
+      "unsupported"
+    ],
+    "crc": [
+      "Structure",
+      "invalid"
+    ],
+    "capacity": [
+      "Structure",
+      "limit"
+    ]
+  }
+}
