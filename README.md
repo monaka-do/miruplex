@@ -31,7 +31,7 @@ npm run preview
 | 画面表示・Worker・メモリ管理 | [TypeScript](web/)、[デモ](demo/) |
 | 仕様と採用判断 | [要求仕様](spec/requirements.yaml)、[設計判断](decisions.md)、[v0.8 の対策](controls-08.md) |
 | 回帰試験と性能比較 | [テスト](tests/)、[画像差分](visual/README.md)、[性能計測](PERFORMANCE.md) |
-| 制御モデルの検証 | [Lean](formal/README.md)、[TLA+](formal/tla/README.md) |
+| 形式検証 | [全開発共通の適用判断と設計完了条件](docs/agent-workflow.md#形式検証の適用判断と設計完了条件)、[Lean](formal/README.md)、[TLA+](formal/tla/README.md)、必要に応じてAlloy |
 | 反例と検証結果 | [台帳の使い方](tracking/README.md)、[反例台帳](tracking/cases.yaml)、[証跡一覧](evidence/README.md) |
 | 開発の経緯 | [現在の引き継ぎ](HANDOFF.md)、[2026年の作業記録](docs/history/handoff-2026.md)、[過去の設計・フェーズ別報告](docs/history/README.md) |
 
