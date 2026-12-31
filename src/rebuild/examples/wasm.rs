@@ -4,7 +4,9 @@
 use std::cell::RefCell;
 
 use rebuild_xml::package::office::MAX_INPUT;
-const OUTPUT_LIMIT: usize = 1 << 20;
+#[path = "session/response.rs"]
+mod response;
+use response::{pptx_section, OUTPUT_LIMIT};
 enum State {
     Ready,
     Input(Vec<u8>),
@@ -270,61 +272,8 @@ enum SectionMode {
     PptxCompatible,
 }
 
-// Only fixed rule IDs cross the boundary. No offsets, notices or document data
-// from the host-side diagnostic become part of the browser's warning.
-fn pptx_section(mut value: serde_json::Value) -> (serde_json::Value, u32) {
-    use serde_json::json;
-    const MASTER: &str = "P-MASTER-OVERRIDE-01/1.0";
-    const ORDER: &str = "P-NOTES-ORDER-01/1.0";
-    if value.get("kind").is_none() {
-        return (value, 0); // suppressed, invalid position or layout stop
-    }
-    if value["kind"] != "pptx" {
-        return (json!({"structure":"unsupported"}), 0);
-    }
-    let Some(detail) = value.get("compatibility") else {
-        return (value, 1);
-    };
-    const AXIS: &str = "P-BAR-AXIS-01/1.0";
-    const PPR: &str = "P-DUP-PPR-01/1.0";
-    const LINE: &str = "P-LINE-PROFILE-01/1.0";
-    const INSET: &str = "P-CHEVRON-INSET-01/1.0";
-    const BULLET: &str = "P-BULLET-SIZE-01/1.0";
-    let rejected = || (json!({"structure":"unsupported"}), 0);
-    let more = match detail.get("additional") {
-        None => &[][..],
-        Some(serde_json::Value::Array(a)) if (1..=9).contains(&a.len()) => a.as_slice(),
-        _ => return rejected(),
-    };
-    let mut rules = Vec::new();
-    let mut allowed = [
-        MASTER,
-        ORDER,
-        AXIS,
-        PPR,
-        BULLET,
-        INSET,
-        "P-WEB-OFF-01/1.0",
-        "P-JPG-MIME-01/1.0",
-        LINE,
-        "P-PNG-STREAM-01/1.0",
-    ]
-    .into_iter();
-    for (i, event) in std::iter::once(detail).chain(more).enumerate() {
-        let Some(rule) = event["rule"].as_str() else {
-            return rejected();
-        };
-        if (i > 0 && event.get("additional").is_some()) || !allowed.any(|v| v == rule) {
-            return rejected();
-        }
-        rules.push(rule);
-    }
-    value["compatibility"] = json!(rules);
-    (value, 3)
-}
-
 fn section(position: u32, mode: SectionMode) -> u32 {
-    use rebuild_xml::package::{office, Stage};
+    use rebuild_xml::package::office;
     let read = match mode {
         SectionMode::Strict => office::read,
         SectionMode::Trial => office::read_trial,
@@ -338,19 +287,9 @@ fn section(position: u32, mode: SectionMode) -> u32 {
                 pptx_section(doc.section(position))
             }
             Ok(doc) => (doc.section(position), if doc.is_trial() { 2 } else { 1 }),
-            Err(e) => {
-                let stage = match e.stage {
-                    Stage::Zip | Stage::Opc => "package",
-                    Stage::Xml => "xml",
-                    _ => "structure",
-                };
-                (serde_json::json!({(stage):e.error.kind.code()}), 0)
-            }
+            Err(e) => response::rejected(e),
         };
-        let mut result = value.to_string();
-        if result.len() > OUTPUT_LIMIT {
-            result = serde_json::json!({"drawing":"limit"}).to_string();
-        }
+        let result = response::bounded(value);
         let length = result.len() as u32;
         *state = State::Output(result, loaded);
         length

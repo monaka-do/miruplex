@@ -20,7 +20,7 @@ interface Engine {
     mp_output(): number;
 }
 
-function region(engine: Engine, ptr: number, size: number): Uint8Array {
+export function region(engine: Pick<Engine, "memory">, ptr: number, size: number): Uint8Array {
     // memory.grow 前の buffer は使わない。最大ページ数はビルド時にも固定。
     const buffer = engine.memory.buffer;
     if (buffer.byteLength > memoryLimit || !Number.isSafeInteger(ptr) ||
@@ -59,7 +59,7 @@ function diagnostic(source: string): string {
     return failure ?? "worker:invalid";
 }
 
-interface Receipt {
+export interface Receipt {
     generation: number;
     load: "none" | "strict" | "trial" | "compatible" | "rejected";
     sourceSha256?: string;
@@ -101,11 +101,8 @@ async function decode({ bytes, width, height, alpha }: Raster) {
     }
 }
 
-async function render(input: unknown, receipt?: Receipt, position?: number, mode?: "document" | "section" | "trial" | "display" | "compatible"): Promise<string> {
-    if (!(input instanceof ArrayBuffer) || !input.byteLength) return "package:invalid";
-    if (input.byteLength > (position === undefined ? inputLimit : sectionInputLimit)) return "package:limit";
-
-    const response = await fetch(new URL("./wasm.wasm", import.meta.url), {
+export async function loadEngine(url: URL) {
+    const response = await fetch(url, {
         mode: "same-origin", credentials: "omit", redirect: "error",
     });
     if (!response.ok) return "worker:failed";
@@ -115,6 +112,15 @@ async function render(input: unknown, receipt?: Receipt, position?: number, mode
     const bytes = await response.arrayBuffer();
     if (bytes.byteLength !== size) return "worker:invalid";
     const { instance } = await WebAssembly.instantiate(bytes, {});
+    return instance;
+}
+
+async function render(input: unknown, receipt?: Receipt, position?: number, mode?: "document" | "section" | "trial" | "display" | "compatible"): Promise<string> {
+    if (!(input instanceof ArrayBuffer) || !input.byteLength) return "package:invalid";
+    if (input.byteLength > (position === undefined ? inputLimit : sectionInputLimit)) return "package:limit";
+
+    const instance = await loadEngine(new URL("./wasm.wasm", import.meta.url));
+    if (typeof instance === "string") return instance;
     const engine = instance.exports as unknown as Engine;
     const ptr = position === undefined ? engine.mp_input(input.byteLength) : engine.mp_section_input(input.byteLength);
     region(engine, ptr, input.byteLength).set(new Uint8Array(input));
@@ -138,35 +144,7 @@ async function render(input: unknown, receipt?: Receipt, position?: number, mode
     const output = region(engine, engine.mp_output(), length);
     const source = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(output);
     if (position !== undefined) {
-        const { validateSection, checkImagePixels, sourceHash } = await import("./view.js");
-        const images: Raster[] = [];
-        try {
-            const section = validateSection(source, position, images,
-                mode === "trial" && adjusted, mode === "display", mode === "compatible" && adjusted);
-            if (mode === "compatible" && section.kind !== "pptx") return "worker:invalid";
-            if (adjusted !== !!(section.trial || section.compatibility)) return "worker:invalid";
-        }
-        catch {
-            try { return diagnostic(source); } catch { return "worker:invalid"; }
-        }
-        if (!receipt || (!adjusted && receipt.load !== "strict")) return "worker:invalid";
-        // WASM には原本を一度だけ渡す。指紋は WASM メモリから取り直さない。
-        const digest = adjusted ? await sourceHash(input) : undefined;
-        if (images.length) {
-            const pixels: Uint8Array[] = [];
-            try {
-                for (const image of images) pixels.push(await decode(image));
-                checkImagePixels(images, pixels);
-            } catch (error) {
-                return error instanceof RangeError ? "drawing:limit" : "drawing:invalid";
-            }
-            receipt.pixels = pixels;
-        }
-        if (digest) {
-            receipt.sourceSha256 = digest;
-            receipt.load = mode === "compatible" ? "compatible" : "trial";
-        }
-        return source;
+        return checkedSection(source, position, mode, adjusted, input, receipt);
     }
     if (!source.startsWith("<")) return diagnostic(source);
     if (receipt) {
@@ -177,7 +155,44 @@ async function render(input: unknown, receipt?: Receipt, position?: number, mode
     return source;
 }
 
-self.addEventListener("message", async (event: MessageEvent<unknown>) => {
+// One validation/decoding boundary. A session supplies the verified digest
+// of its transferred input, never a second retained document buffer.
+export async function checkedSection(source: string, position: number,
+    mode: Parameters<typeof render>[3], adjusted: boolean,
+    input: ArrayBuffer | string, receipt?: Receipt): Promise<string> {
+    const { validateSection, checkImagePixels, sourceHash } = await import("./view.js");
+    const images: Raster[] = [];
+    try {
+        const section = validateSection(source, position, images,
+            mode === "trial" && adjusted, mode === "display", mode === "compatible" && adjusted);
+        if ((mode === "compatible" || typeof input === "string") && section.kind !== "pptx") return "worker:invalid";
+        if (adjusted !== !!(section.trial || section.compatibility)) return "worker:invalid";
+    }
+    catch {
+        try { return diagnostic(source); } catch { return "worker:invalid"; }
+    }
+    if (!receipt || (!adjusted && receipt.load !== "strict")) return "worker:invalid";
+    // WASM には原本を一度だけ渡す。指紋は WASM メモリから取り直さない。
+    const digest = adjusted ? await (typeof input === "string" ? input : sourceHash(input)) : undefined;
+    if (images.length) {
+        const pixels: Uint8Array[] = [];
+        try {
+            for (const image of images) pixels.push(await decode(image));
+            checkImagePixels(images, pixels);
+        } catch (error) {
+            return error instanceof RangeError ? "drawing:limit" : "drawing:invalid";
+        }
+        receipt.pixels = pixels;
+    }
+    if (digest) {
+        receipt.sourceSha256 = digest;
+        receipt.load = mode === "compatible" ? "compatible" : "trial";
+    }
+    return source;
+}
+
+export { diagnostic, memoryLimit, moduleLimit, outputLimit };
+export const oneShot = async (event: MessageEvent<unknown>) => {
     try {
         const data = event.data;
         if (data instanceof ArrayBuffer) {
@@ -208,4 +223,5 @@ self.addEventListener("message", async (event: MessageEvent<unknown>) => {
     } finally {
         self.close();
     }
-}, { once: true });
+};
+self.addEventListener("message", oneShot, { once: true });

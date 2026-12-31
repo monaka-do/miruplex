@@ -10994,3 +10994,49 @@ cases:
     unit_test: {required: true, status: passed, version: trial-A28, command: python -B tools/rebuild/a28_compare_layers.py, evidence: [tools/rebuild/a28_compare_layers.py, docs/rebuild/a28-compare.md]}
     integration_test: {required: true, status: passed, version: trial-A28, command: python -B tools/rebuild/a28_compare.py, evidence: [tools/rebuild/a28_compare.py, evidence/a28-compare/README.md]}
     benchmark: {required: false, status: not_required, reason: 採用前の隔離計測}
+- id: CT-372
+  scope: pptx
+  category: scheduling
+  tags: [interaction]
+  priority: P1
+  release_blocker: false
+  title: フォント待機中取消で旧互換面の読込状態が変わる
+  target_version: trial-S1
+  registration_version: 2
+  registered_at: '2026-12-31T14:16:06.537762+00:00'
+  files: [web/rebuild/s1-reader.ts, tests/rebuild/s1_session.py, formal/tla/SessionDisplay.tla]
+  status: specified
+  targets: [JOB-02]
+  fixtures: [T08]
+  assumptions: 合成PPTXの隔離セッション。製品未採用
+  resolution:
+    policy: baseline_or_trial
+    criterion: 確定面と履歴を維持し取消結果だけを記録
+  verification:
+    lean: {required: false, status: not_required, reason: 読込状態の非同期遷移をTLCと負の対照で検査}
+    unit_test: {required: false, status: not_required, reason: Readerと実Workerの接続を専用ブラウザ試験で検査}
+    integration_test: {required: true, status: passed, version: trial-S1, command: 'python -B tests/rebuild/s1_session.py', evidence: [tests/rebuild/s1_session.py, evidence/s1-round4/README.md]}
+    benchmark: {required: false, status: not_required, reason: 読込と表示の整合だけを対象とする}
+- id: CT-373
+  scope: pptx
+  category: scheduling
+  tags: [interaction]
+  priority: P1
+  release_blocker: false
+  title: 出力超過を厳密読込の失敗に読み替える
+  target_version: trial-S1
+  registration_version: 2
+  registered_at: '2026-12-31T14:16:06.537840+00:00'
+  files: [web/rebuild/s1-reader.ts, tests/rebuild/s1_load.py, formal/tla/SessionDisplay.tla]
+  status: specified
+  targets: [IN-05]
+  fixtures: [A07]
+  assumptions: 合成PPTXの隔離セッション。製品未採用
+  resolution:
+    policy: baseline_or_trial
+    criterion: 部分表示せず厳密読込成功と描画拒否の両方を維持
+  verification:
+    lean: {required: false, status: not_required, reason: 読込状態の非同期遷移をTLCと負の対照で検査}
+    unit_test: {required: false, status: not_required, reason: Readerと実Workerの接続を専用ブラウザ試験で検査}
+    integration_test: {required: true, status: passed, version: trial-S1, command: 'python -B tests/rebuild/s1_load.py s1 "$OUT/pins.json"', evidence: [tests/rebuild/s1_load.py, evidence/s1-round4/README.md]}
+    benchmark: {required: false, status: not_required, reason: 読込と表示の整合だけを対象とする}

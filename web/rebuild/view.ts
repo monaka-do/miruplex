@@ -2444,6 +2444,88 @@ function dispatch() {
     next.start();
 }
 
+export function validReceipt(data: any, generation: number, mode: Ticket["mode"]) {
+    if (!data || data.generation !== generation ||
+        !["none","strict","rejected","trial","compatible"].includes(data.load) ||
+        typeof data.source !== "string" || !Number.isSafeInteger(data.capacity) ||
+        data.capacity < 0 || data.capacity > 64 * mib ||
+        (data.load !== "none" && !data.capacity)) return false;
+    const hasPixels = Object.hasOwn(data, "pixels");
+    const adjusted = data.load === "trial" || data.load === "compatible";
+    if (adjusted && (mode !== data.load || typeof data.sourceSha256 !== "string" ||
+            !/^[a-f0-9]{64}$/.test(data.sourceSha256) || failure.test(data.source)) ||
+        !adjusted && Object.hasOwn(data,"sourceSha256") ||
+        Array.isArray(data) || Object.keys(data).length !== (hasPixels ? 5 : 4) + Number(adjusted) ||
+        (hasPixels && (mode === "document" || !Array.isArray(data.pixels) || failure.test(data.source)))) {
+        return false;
+    }
+    return true;
+}
+
+// Shared presentation boundary. Each caller owns its scheduling and DOM lifetime.
+export type Presentation = Pick<Ticket, "mode" | "position" | "fragment" | "trial" |
+    "compatibility" | "draw" | "labels" | "fonts" | "outcome">;
+export function prepareSection(t: Presentation, data: {
+    source: string; load: Load; pixels?: unknown; sourceSha256?: string;
+}) {
+    const adjusted = data.load === "trial" || data.load === "compatible";
+    const images: Raster[] = [];
+    const section = validateSection(data.source, t.position, images,
+        data.load === "trial", t.mode === "display", data.load === "compatible");
+    requireValid(t.mode !== "compatible" || section.kind === "pptx");
+    requireValid(!!(section.trial || section.compatibility) === adjusted);
+    if (section.compatibility) t.compatibility = {rules: section.compatibility, sourceSha256: data.sourceSha256!};
+    if (section.trial) t.trial = { ...section.trial, sourceSha256: data.sourceSha256! };
+    const paths = imagePaths(images, data.pixels);
+    t.draw = () => drawSection(section, paths, t.fragment);
+    if (section.compatibility?.includes(chevronRule)) {
+        t.labels = (section.items as SlideItem[]).filter(item=>item.chevronInset);
+    }
+    t.fonts = section.size || section.kind === "word" ? ['16px "Noto Sans CJK JP"', '16px "Noto Color Emoji"'] :
+        section.items.some(item => item.bold) ? [font, "bold " + font] : [font];
+    return section.kind;
+}
+
+export function partialNotice(t: Presentation) {
+    let notice: HTMLDivElement | undefined;
+    if (t.outcome?.status === "partial") {
+        // Attach warning and frame together, then validate both in the same turn.
+        notice = document.createElement("div");
+        notice.setAttribute("role", "status");
+        notice.setAttribute("aria-live","polite");
+        notice.setAttribute("aria-atomic","true");
+        notice.style.cssText = "padding:6px 10px;color:#603600;background:#fff4d9;font:14px/22px sans-serif;white-space:normal";
+        notice.textContent = "部分表示 ・ 復号未対応の画像を枠で表示 " +
+            t.outcome.frames.map(f => "要素" + (f.order+1) + "（" + codec(f.reason) + "）").join("、");
+    }
+    return notice;
+}
+
+export function reportNotice(t: Presentation, previous?: HTMLDivElement) {
+    // 見える通知を確立してから文書を出す。画像や選択領域とは分ける。
+    const partial = previous?.textContent;
+    const notice = document.createElement("div");
+    notice.setAttribute("role", "status");
+    notice.setAttribute("aria-live", "polite");
+    notice.setAttribute("aria-atomic", "true");
+    notice.style.cssText = "box-sizing:border-box;padding:4px 8px;min-height:32px;" +
+        "font:14px/24px sans-serif;color:#15344b;background:#fef3d4;white-space:normal";
+    if (t.compatibility) notice.setAttribute("data-pptx-compatibility", "");
+    notice.textContent = (t.compatibility ? slideMessage(t.compatibility) : trialMessage) +
+        (partial ? "。 " + partial : "");
+    return notice;
+}
+
+export function visibleNotice(notice: HTMLDivElement, svg?: SVGSVGElement) {
+    requireValid(notice.isConnected && !notice.closest('[inert],[aria-hidden="true" i]') &&
+        notice.checkVisibility({opacityProperty:true,visibilityProperty:true}) &&
+        notice.clientWidth > 0 && notice.clientHeight > 0 &&
+        notice.scrollHeight <= notice.clientHeight && notice.scrollWidth <= notice.clientWidth);
+    if (svg) requireValid(notice.getBoundingClientRect().bottom <= svg.getBoundingClientRect().top);
+}
+
+export { budget, display, template, failure, font, japanese, requireValid, mib };
+
 export class Reader {
     readonly #host: HTMLElement;
     #current?: Ticket;
@@ -2582,20 +2664,8 @@ export class Reader {
                 terminate(t);
                 if (t.cancelled || !this.#alive()) return this.#finish(t, "cancelled");
                 const data = event.data;
-                if (!data || data.generation !== t.generation ||
-                    !["none","strict","rejected","trial","compatible"].includes(data.load) ||
-                    typeof data.source !== "string" || !Number.isSafeInteger(data.capacity) ||
-                    data.capacity < 0 || data.capacity > 64 * mib ||
-                    (data.load !== "none" && !data.capacity)) return this.#finish(t, "worker:invalid");
-                const hasPixels = Object.hasOwn(data, "pixels");
+                if (!validReceipt(data, t.generation, t.mode)) return this.#finish(t, "worker:invalid");
                 const adjusted = data.load === "trial" || data.load === "compatible";
-                if (adjusted && (t.mode !== data.load || typeof data.sourceSha256 !== "string" ||
-                        !/^[a-f0-9]{64}$/.test(data.sourceSha256) || failure.test(data.source)) ||
-                    !adjusted && Object.hasOwn(data,"sourceSha256") ||
-                    Array.isArray(data) || Object.keys(data).length !== (hasPixels ? 5 : 4) + Number(adjusted) ||
-                    (hasPixels && (t.mode === "document" || !Array.isArray(data.pixels) || failure.test(data.source)))) {
-                    return this.#finish(t, "worker:invalid");
-                }
                 this.#capacity = data.capacity;
                 // 互換の表示・通知は出所照合と明示的な確定の両方が必要。
                 this.#load = adjusted ? "rejected" : data.load;
@@ -2603,20 +2673,7 @@ export class Reader {
                 if (!adjusted && this.#load !== "strict") return this.#finish(t, "worker:invalid");
                 try {
                     if (t.mode !== "document") {
-                        const images: Raster[] = [];
-                        const section = validateSection(data.source, t.position, images,
-                            data.load === "trial", t.mode === "display", data.load === "compatible");
-                        requireValid(t.mode !== "compatible" || section.kind === "pptx");
-                        requireValid(!!(section.trial || section.compatibility) === adjusted);
-                        if (section.compatibility) t.compatibility = {rules: section.compatibility, sourceSha256: data.sourceSha256};
-                        if (section.trial) t.trial = { ...section.trial, sourceSha256: data.sourceSha256 };
-                        const paths = imagePaths(images, data.pixels);
-                        t.draw = () => drawSection(section, paths, t.fragment);
-                        if (section.compatibility?.includes(chevronRule)) {
-                            t.labels = (section.items as SlideItem[]).filter(item=>item.chevronInset);
-                        }
-                        t.fonts = section.size || section.kind === "word" ? ['16px "Noto Sans CJK JP"', '16px "Noto Color Emoji"'] :
-                            section.items.some(item => item.bold) ? [font, "bold " + font] : [font];
+                        prepareSection(t, data);
                     } else {
                         t.svg = parseSvg(data.source);
                     }
@@ -2635,13 +2692,6 @@ export class Reader {
         } catch {
             this.#finish(t, "worker:failed");
         }
-    }
-
-    #visible(notice: HTMLDivElement) {
-        requireValid(notice.isConnected && !notice.closest('[inert],[aria-hidden="true" i]') &&
-            notice.checkVisibility({opacityProperty:true,visibilityProperty:true}) &&
-            notice.clientWidth > 0 && notice.clientHeight > 0 &&
-            notice.scrollHeight <= notice.clientHeight && notice.scrollWidth <= notice.clientWidth);
     }
 
     async #prepare(t: Ticket) {
@@ -2676,32 +2726,12 @@ export class Reader {
             catch { return this.#finish(t, "viewer:invalid"); }
         }
         if (!t.svg) return this.#finish(t, "viewer:invalid");
-        let notice: HTMLDivElement | undefined;
-        if (t.outcome?.status === "partial") {
-            // Attach warning and frame together, then validate both in the same turn.
-            notice = document.createElement("div");
-            notice.setAttribute("role", "status");
-            notice.setAttribute("aria-live","polite");
-            notice.setAttribute("aria-atomic","true");
-            notice.style.cssText = "padding:6px 10px;color:#603600;background:#fff4d9;font:14px/22px sans-serif;white-space:normal";
-            notice.textContent = "部分表示 ・ 復号未対応の画像を枠で表示 " +
-                t.outcome.frames.map(f => "要素" + (f.order+1) + "（" + codec(f.reason) + "）").join("、");
-        }
+        let notice = partialNotice(t);
         if (report) {
-            // 見える通知を確立してから文書を出す。画像や選択領域とは分ける。
             try {
-                const partial = notice?.textContent;
-                notice = document.createElement("div");
-                notice.setAttribute("role", "status");
-                notice.setAttribute("aria-live", "polite");
-                notice.setAttribute("aria-atomic", "true");
-                notice.style.cssText = "box-sizing:border-box;padding:4px 8px;min-height:32px;" +
-                    "font:14px/24px sans-serif;color:#15344b;background:#fef3d4;white-space:normal";
-                if (t.compatibility) notice.setAttribute("data-pptx-compatibility", "");
-                notice.textContent = (t.compatibility ? slideMessage(t.compatibility) : trialMessage) +
-                    (partial ? "。 " + partial : "");
+                notice = reportNotice(t, notice);
                 this.#host.prepend(notice);
-                this.#visible(notice);
+                visibleNotice(notice);
             } catch {
                 notice?.remove();
                 return this.#finish(t, "viewer:invalid");
@@ -2721,8 +2751,7 @@ export class Reader {
         if (notice) {
             // 兄弟要素に依存する CSS も確定前に再検査。同一タスク内で差し戻す。
             try {
-                this.#visible(notice);
-                requireValid(notice.getBoundingClientRect().bottom <= t.svg.getBoundingClientRect().top);
+                visibleNotice(notice, t.svg);
             } catch {
                 t.svg.remove();
                 notice.remove();
