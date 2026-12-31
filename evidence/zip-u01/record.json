@@ -1,0 +1,26 @@
+{
+  "commit": "39b1700af1dcc377f8553de6a2e736e09e16bdbf",
+  "dirty": true,
+  "command": "PYTHONPATH=tests/rebuild:tools/rebuild python -B -u tests/rebuild/zip_u01.py >target/zip-u01/verification.log 2>&1",
+  "chromium": null,
+  "fonts_sha256": null,
+  "viewports": [],
+  "output": "target/zip-u01",
+  "sha256": {
+    "verification.log": "2dc814de65fedb8f1321532c08c20ffdab492d2d911590a905eaddcb02b33693"
+  },
+  "source_sha256": {
+    "src/rebuild/src/package.rs": "b07f5aa99c248d5de6c65f6de2978b24f7013e50e7f785f5a82863f142a6e6e8",
+    "src/rebuild/src/package/office.rs": "3f1a86fbd8192b328aa519b5d991cb0b3f02a4b7e678d0447987b567bf1a0d21",
+    "src/rebuild/src/package/office/extended/embedded.rs": "4bb65fca7bd43ef91d24fce3d3844eb67470e0c674d574ebb80970068fc3499a",
+    "tests/rebuild/zip_u01.py": "f80f29f96b01fc60eb25cc5be9a3ca355adf9936935c61f3fa8fc5781d3018c1"
+  },
+  "binaries": {
+    "normal/office": "7f2ea529b318761eeb747314ef08b7d46efa76f0eeced5c0d8e5e877264d9df5",
+    "normal/load": "caaa64ccb0ff0c4ea7e35c6429582d0786ad9ab00f6e6b99e27c524dd3120eac",
+    "normal/inspect": "b618d622e52d8087a8716530d02382496880f5d3f03d56ea67ca1bae866eff50",
+    "trial/office": "b5200bb492843129e8d3e4ff7cf0b2c0180af659c2a5be0a6ce0f239eb27f19c",
+    "trial/load": "e30992039f334495c7b4cf55f5b74c3673c92465091c75bef2b037738803f0b1",
+    "trial/inspect": "8c225311b4f66a6088dd1e46c5d6a236e94ca8b2eab00a97a4108904d3dd349e"
+  }
+}

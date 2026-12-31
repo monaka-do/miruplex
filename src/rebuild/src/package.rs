@@ -661,10 +661,39 @@ fn unpack(bytes: &[u8]) -> Checked<Files> {
 }
 
 fn unpack_with(bytes: &[u8], budget: Budget) -> Checked<Files> {
-    unpack_record(bytes, budget, &mut Stop::default())
+    unpack_record(bytes, budget, &mut Stop::default(), ZipScope::Legacy)
 }
-fn unpack_record(bytes: &[u8], mut budget: Budget, stop: &mut Stop) -> Checked<Files> {
-    unpack_charged(bytes, &mut budget, stop, &mut Ledger::new(25 << 20), false)
+
+enum ZipScope {
+    Legacy,
+    Detail,
+    Embedded,
+}
+
+// Enabled only in the U01 test copy. The embedded reader also sets extended.
+const U01_OUTER_TRIAL: bool = false;
+
+fn unpack_record(
+    bytes: &[u8],
+    mut budget: Budget,
+    stop: &mut Stop,
+    scope: ZipScope,
+) -> Checked<Files> {
+    unpack_charged(bytes, &mut budget, stop, &mut Ledger::new(25 << 20), scope)
+}
+
+// APPNOTE 6.3.10 §4.6.10. Accept exactly one local Growth Hint.
+// PadVal is the initial padding, never a cursor, allocation size or actual length.
+fn growth_hint(extra: &[u8]) -> Checked<()> {
+    require(extra.len() >= 8)?;
+    let size = usize::from(word(extra, 2));
+    require(
+        word(extra, 0) == 0xa220
+            && size >= 4
+            && size + 4 == extra.len()
+            && word(extra, 4) == 0xa028
+            && extra[8..].iter().all(|&byte| byte == 0),
+    )
 }
 
 // Only the embedded worksheet reader can opt in to empty folder records.
@@ -674,8 +703,10 @@ fn unpack_charged(
     budget: &mut Budget,
     stop: &mut Stop,
     cost: &mut Ledger,
-    embedded: bool,
+    scope: ZipScope,
 ) -> Checked<Files> {
+    let embedded = matches!(scope, ZipScope::Embedded);
+    let trial = U01_OUTER_TRIAL && matches!(scope, ZipScope::Detail);
     if bytes.len() > budget.input {
         return Err(LIMIT);
     }
@@ -703,11 +734,16 @@ fn unpack_charged(
     for index in 0..count {
         let c = consume(&mut central, 46)?;
         require(&c[..4] == b"PK\x01\x02" && dword(c, 42) as usize == local_size - local.len())?;
-        // extra・注釈・分割・暗号化・descriptor・非通常ファイルを対象外とする。
+        // 中央extra・注釈・分割・暗号化・descriptor・非通常ファイルを対象外とする。
         let directory = embedded && dword(c, 38) == 0x10;
         let mode = word(c, 40) & 0xf000;
+        let flags = if trial && word(c, 10) == 8 {
+            0x0806 // Deflate compression options and UTF-8 only.
+        } else {
+            0x0800
+        };
         if c[30..36] != [0; 6]
-            || word(c, 8) & !0x0800 != 0
+            || word(c, 8) & !flags != 0
             || !matches!(mode, 0 | 0x8000)
             || !directory && c[38] & 0x10 != 0
         {
@@ -760,9 +796,13 @@ fn unpack_charged(
         let h = consume(&mut local, 30)?;
         require(
             &h[..4] == b"PK\x03\x04"
-                && h[4..30] == c[6..32]
+                && h[4..28] == c[6..30]
+                && (trial || word(h, 28) == 0)
                 && consume(&mut local, name_len)? == raw,
         )?;
+        if trial && word(h, 28) != 0 {
+            growth_hint(consume(&mut local, usize::from(word(h, 28)))?)?;
+        }
         // Keep large opaque resources out of XML parsing and bound every allocation.
         let limit = if budget.extended && (binary(name) || name.ends_with(".xlsx")) {
             office::MAX_INPUT

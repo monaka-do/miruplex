@@ -73,7 +73,7 @@ impl Shared {
             &mut self.zip,
             &mut Stop::default(),
             &mut self.cost,
-            true,
+            ZipScope::Embedded,
         )?;
         // Only the table-bearing workbook profile is supported in this stage.
         if !files.contains_key(TABLE) && !files.contains_key("xl/worksheets/_rels/sheet1.xml.rels")
@@ -484,8 +484,14 @@ mod tests {
         writer.write_all(b"<a/>").unwrap();
         let bytes = writer.finish().unwrap().into_inner();
         let read = |b: &mut Shared| {
-            unpack_charged(&bytes, &mut b.zip, &mut Stop::default(), &mut b.cost, true)
-                .map(|f| f.len())
+            unpack_charged(
+                &bytes,
+                &mut b.zip,
+                &mut Stop::default(),
+                &mut b.cost,
+                ZipScope::Embedded,
+            )
+            .map(|f| f.len())
         };
         let fee = 2048 + 8 * 5 + 4;
         for (entries, total, cost) in [

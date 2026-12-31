@@ -558,6 +558,7 @@ fn read_record(
             ..archive::EXPANDED
         },
         stop,
+        ZipScope::Detail,
     )
     .map_err(at(Stage::Zip))?;
     let mut offsets = Vec::new();
