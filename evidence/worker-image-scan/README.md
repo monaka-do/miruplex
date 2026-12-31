@@ -24,6 +24,10 @@ python3 -B tests/rebuild/worker_image_scan.py bench
 - 新版の既存A3合成Word RGB8＋6形式、42点、診断2、破損7。A5の合成部分表示5・完全5、CMYK、停止11、復号失敗・取消・再試行・最新要求・文書切替も通過。A5末尾のA1資料測定だけ呼出し対象外。旧新の直接対照は実Workerの到達確認を追加後にも照合。統合後の全検証は範囲外。
 - [計測値](timing.json) は各行が Worker検査関数・画面側パス関数・Reader.openDisplay応答の順でms。前二者は2色交互256×128の上限一致、独立したChromiumモジュールWorkerとメインで各10回平均。後者は別の合成PPTX通常配置1回、描画完了通知までで物理表示時刻ではない。版の順番を交互に変えて2組予熱・10組本測定。計数フックなし。中央値は5.660→0.395、2.945→3.160、179.60→172.05。Worker関数では短縮。画面側は中央値増加、Readerはばらつきが大きく、全体高速化も無退行も断定しない。
 
+## 別枠のNode 24起動
+
+P0で既存node実体 /opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node の版文字列 v24.22.3 とSHA-256 acbe4b8d9153b841ed0697cbfc4f93e767386620edb745ab9358306c0a6f31aa を照合し、当該コマンドだけPATH先頭を固定。既存 tests/rebuild/common_image.py probe で --jitless、old space 64 MiB、AS 512 MiB、CPU 10秒・経過15秒、seccomp・回収処理を維持。子exit -5（Linux SIGTRAP）、監督終了1。標準エラーは既存仕様で破棄。P1・P2の結果は未取得。原因未確定、以降は未実施。制限・ランタイム設定の変更なし。
+
 ## 独立レビューと追補
 
 実装に不参加の scan_review が1回静的確認。sha256.txt の16件と新旧3画面を照合。阻害・重要なし。空文字を登録済みとする判定、画面での再検査、転送前の拒否と限定した性能評価を確認。対象はその時点の実装・試験2ファイル・記録。実装は査読後も不変。
